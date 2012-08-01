@@ -1,0 +1,24 @@
+package net.minecraft.server.command;
+
+import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandSource;
+import net.minecraft.server.MinecraftServer;
+
+public class ToggleDownfallCommand extends AbstractCommand {
+    @Override
+    public String getCommandName() {
+        return "toggledownfall";
+    }
+
+    @Override
+    public void execute(CommandSource var1, String[] var2) {
+        this.toggleDownfall();
+        method_2890(var1, "commands.downfall.success");
+    }
+
+    protected void toggleDownfall() {
+        MinecraftServer.getServer().worlds[0].method_3733();
+        MinecraftServer.getServer().worlds[0].getLevelProperties().setThundering(true);
+    }
+}
+

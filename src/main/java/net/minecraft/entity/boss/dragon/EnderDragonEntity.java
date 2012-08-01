@@ -1,0 +1,532 @@
+package net.minecraft.entity.boss.dragon;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.EndPortalBlock;
+import net.minecraft.entity.EndCrystalEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.class_956;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+public class EnderDragonEntity extends class_956 {
+    public double field_3742;
+    public double field_3751;
+    public double field_3752;
+    public double[][] segmentCircularBuffer = new double[64][3];
+    public int latestSegment = -1;
+    public EnderDragonPart[] parts;
+    public EnderDragonPart partHead;
+    public EnderDragonPart partBody;
+    public EnderDragonPart partTail1;
+    public EnderDragonPart partTail2;
+    public EnderDragonPart partTail3;
+    public EnderDragonPart partWingRight;
+    public EnderDragonPart partWingLeft;
+    public float prevWingPosition = 0.0F;
+    public float wingPosition = 0.0F;
+    public boolean field_3744 = false;
+    public boolean field_3745 = false;
+    private Entity target;
+    public int field_3746 = 0;
+    public EndCrystalEntity connectedCrystal = null;
+
+    public EnderDragonEntity(World var1) {
+        super(var1);
+        this.parts = new EnderDragonPart[]{
+            this.partHead = new EnderDragonPart(this, "head", 6.0F, 6.0F),
+            this.partBody = new EnderDragonPart(this, "body", 8.0F, 8.0F),
+            this.partTail1 = new EnderDragonPart(this, "tail", 4.0F, 4.0F),
+            this.partTail2 = new EnderDragonPart(this, "tail", 4.0F, 4.0F),
+            this.partTail3 = new EnderDragonPart(this, "tail", 4.0F, 4.0F),
+            this.partWingRight = new EnderDragonPart(this, "wing", 4.0F, 4.0F),
+            this.partWingLeft = new EnderDragonPart(this, "wing", 4.0F, 4.0F)
+        };
+        this.field_3734 = 200;
+        this.method_2668(this.field_3734);
+        this.texture = "/mob/enderdragon/ender.png";
+        this.setBounds(16.0F, 8.0F);
+        this.noClip = true;
+        this.isFireImmune = true;
+        this.field_3751 = 100.0;
+        this.ignoreCameraFrustum = true;
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.track(16, new Integer(this.field_3734));
+    }
+
+    public double[] getSegmentProperties(int var1, float var2) {
+        if (this.health <= 0) {
+            var2 = 0.0F;
+        }
+
+        var2 = 1.0F - var2;
+        int var3 = this.latestSegment - var1 * 1 & 63;
+        int var4 = this.latestSegment - var1 * 1 - 1 & 63;
+        double[] var5 = new double[3];
+        double var6 = this.segmentCircularBuffer[var3][0];
+        double var8 = MathHelper.wrapDegrees(this.segmentCircularBuffer[var4][0] - var6);
+        var5[0] = var6 + var8 * var2;
+        var6 = this.segmentCircularBuffer[var3][1];
+        var8 = this.segmentCircularBuffer[var4][1] - var6;
+        var5[1] = var6 + var8 * var2;
+        var5[2] = this.segmentCircularBuffer[var3][2] + (this.segmentCircularBuffer[var4][2] - this.segmentCircularBuffer[var3][2]) * var2;
+        return var5;
+    }
+
+    @Override
+    public void method_2651() {
+        this.prevWingPosition = this.wingPosition;
+        if (!this.world.isClient) {
+            this.dataTracker.setProperty(16, this.health);
+        }
+
+        if (this.health <= 0) {
+            float var26 = (this.random.nextFloat() - 0.5F) * 8.0F;
+            float var30 = (this.random.nextFloat() - 0.5F) * 4.0F;
+            float var31 = (this.random.nextFloat() - 0.5F) * 8.0F;
+            this.world.spawnParticle("largeexplode", this.x + var26, this.y + 2.0 + var30, this.z + var31, 0.0, 0.0, 0.0);
+        } else {
+            this.tickWithEndCrystals();
+            float var1 = 0.2F / (MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 10.0F + 1.0F);
+            var1 *= (float)Math.pow(2.0, this.velocityY);
+            if (this.field_3745) {
+                this.wingPosition += var1 * 0.5F;
+            } else {
+                this.wingPosition += var1;
+            }
+
+            this.yaw = MathHelper.wrapDegrees(this.yaw);
+            if (this.latestSegment < 0) {
+                for (int var2 = 0; var2 < this.segmentCircularBuffer.length; var2++) {
+                    this.segmentCircularBuffer[var2][0] = this.yaw;
+                    this.segmentCircularBuffer[var2][1] = this.y;
+                }
+            }
+
+            if (++this.latestSegment == this.segmentCircularBuffer.length) {
+                this.latestSegment = 0;
+            }
+
+            this.segmentCircularBuffer[this.latestSegment][0] = this.yaw;
+            this.segmentCircularBuffer[this.latestSegment][1] = this.y;
+            if (this.world.isClient) {
+                if (this.field_3338 > 0) {
+                    double var27 = this.x + (this.field_3339 - this.x) / this.field_3338;
+                    double var4 = this.y + (this.field_3340 - this.y) / this.field_3338;
+                    double var6 = this.z + (this.field_3341 - this.z) / this.field_3338;
+                    double var8 = MathHelper.wrapDegrees(this.field_3342 - this.yaw);
+                    this.yaw = (float)(this.yaw + var8 / this.field_3338);
+                    this.pitch = (float)(this.pitch + (this.field_3343 - this.pitch) / this.field_3338);
+                    this.field_3338--;
+                    this.updatePosition(var27, var4, var6);
+                    this.setRotation(this.yaw, this.pitch);
+                }
+            } else {
+                double var28 = this.field_3742 - this.x;
+                double var32 = this.field_3751 - this.y;
+                double var35 = this.field_3752 - this.z;
+                double var37 = var28 * var28 + var32 * var32 + var35 * var35;
+                if (this.target != null) {
+                    this.field_3742 = this.target.x;
+                    this.field_3752 = this.target.z;
+                    double var10 = this.field_3742 - this.x;
+                    double var12 = this.field_3752 - this.z;
+                    double var14 = Math.sqrt(var10 * var10 + var12 * var12);
+                    double var16 = 0.4F + var14 / 80.0 - 1.0;
+                    if (var16 > 10.0) {
+                        var16 = 10.0;
+                    }
+
+                    this.field_3751 = this.target.boundingBox.minY + var16;
+                } else {
+                    this.field_3742 = this.field_3742 + this.random.nextGaussian() * 2.0;
+                    this.field_3752 = this.field_3752 + this.random.nextGaussian() * 2.0;
+                }
+
+                if (this.field_3744 || var37 < 100.0 || var37 > 22500.0 || this.horizontalCollision || this.verticalCollision) {
+                    this.method_2906();
+                }
+
+                var32 /= MathHelper.sqrt(var28 * var28 + var35 * var35);
+                float var40 = 0.6F;
+                if (var32 < -var40) {
+                    var32 = -var40;
+                }
+
+                if (var32 > var40) {
+                    var32 = var40;
+                }
+
+                this.velocityY += var32 * 0.1F;
+                this.yaw = MathHelper.wrapDegrees(this.yaw);
+                double var11 = 180.0 - Math.atan2(var28, var35) * 180.0 / (float) Math.PI;
+                double var13 = MathHelper.wrapDegrees(var11 - this.yaw);
+                if (var13 > 50.0) {
+                    var13 = 50.0;
+                }
+
+                if (var13 < -50.0) {
+                    var13 = -50.0;
+                }
+
+                Vec3d var15 = Vec3d.getVec3dPool().getOrCreate(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
+                Vec3d var49 = Vec3d.getVec3dPool()
+                    .getOrCreate(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F))
+                    .normalize();
+                float var17 = (float)(var49.dotProduct(var15) + 0.5) / 1.5F;
+                if (var17 < 0.0F) {
+                    var17 = 0.0F;
+                }
+
+                this.field_3349 *= 0.8F;
+                float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
+                double var19 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0 + 1.0;
+                if (var19 > 40.0) {
+                    var19 = 40.0;
+                }
+
+                this.field_3349 = (float)(this.field_3349 + var13 * (0.7F / var19 / var18));
+                this.yaw = this.yaw + this.field_3349 * 0.1F;
+                float var21 = (float)(2.0 / (var19 + 1.0));
+                float var22 = 0.06F;
+                this.updateVelocity(0.0F, -1.0F, var22 * (var17 * var21 + (1.0F - var21)));
+                if (this.field_3745) {
+                    this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
+                } else {
+                    this.move(this.velocityX, this.velocityY, this.velocityZ);
+                }
+
+                Vec3d var23 = Vec3d.getVec3dPool().getOrCreate(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                float var24 = (float)(var23.dotProduct(var49) + 1.0) / 2.0F;
+                var24 = 0.8F + 0.15F * var24;
+                this.velocityX *= var24;
+                this.velocityZ *= var24;
+                this.velocityY *= 0.91F;
+            }
+
+            this.field_3313 = this.yaw;
+            this.partHead.width = this.partHead.height = 3.0F;
+            this.partTail1.width = this.partTail1.height = 2.0F;
+            this.partTail2.width = this.partTail2.height = 2.0F;
+            this.partTail3.width = this.partTail3.height = 2.0F;
+            this.partBody.height = 3.0F;
+            this.partBody.width = 5.0F;
+            this.partWingRight.height = 2.0F;
+            this.partWingRight.width = 4.0F;
+            this.partWingLeft.height = 3.0F;
+            this.partWingLeft.width = 4.0F;
+            float var29 = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
+            float var3 = MathHelper.cos(var29);
+            float var34 = -MathHelper.sin(var29);
+            float var5 = this.yaw * (float) Math.PI / 180.0F;
+            float var36 = MathHelper.sin(var5);
+            float var7 = MathHelper.cos(var5);
+            this.partBody.tick();
+            this.partBody.refreshPositionAndAngles(this.x + var36 * 0.5F, this.y, this.z - var7 * 0.5F, 0.0F, 0.0F);
+            this.partWingRight.tick();
+            this.partWingRight.refreshPositionAndAngles(this.x + var7 * 4.5F, this.y + 2.0, this.z + var36 * 4.5F, 0.0F, 0.0F);
+            this.partWingLeft.tick();
+            this.partWingLeft.refreshPositionAndAngles(this.x - var7 * 4.5F, this.y + 2.0, this.z - var36 * 4.5F, 0.0F, 0.0F);
+            if (!this.world.isClient && this.hurtTime == 0) {
+                this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingRight.boundingBox.expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
+                this.launchLivingEntities(this.world.getEntitiesIn(this, this.partWingLeft.boundingBox.expand(4.0, 2.0, 4.0).offset(0.0, -2.0, 0.0)));
+                this.damageLivingEntities(this.world.getEntitiesIn(this, this.partHead.boundingBox.expand(1.0, 1.0, 1.0)));
+            }
+
+            double[] var38 = this.getSegmentProperties(5, 1.0F);
+            double[] var9 = this.getSegmentProperties(0, 1.0F);
+            float var41 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.field_3349 * 0.01F);
+            float var43 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.field_3349 * 0.01F);
+            this.partHead.tick();
+            this.partHead
+                .refreshPositionAndAngles(
+                    this.x + var41 * 5.5F * var3, this.y + (var9[1] - var38[1]) * 1.0 + var34 * 5.5F, this.z - var43 * 5.5F * var3, 0.0F, 0.0F
+                );
+
+            for (int var39 = 0; var39 < 3; var39++) {
+                EnderDragonPart var42 = null;
+                if (var39 == 0) {
+                    var42 = this.partTail1;
+                }
+
+                if (var39 == 1) {
+                    var42 = this.partTail2;
+                }
+
+                if (var39 == 2) {
+                    var42 = this.partTail3;
+                }
+
+                double[] var44 = this.getSegmentProperties(12 + var39 * 2, 1.0F);
+                float var45 = this.yaw * (float) Math.PI / 180.0F + this.wrapYawChange(var44[0] - var38[0]) * (float) Math.PI / 180.0F * 1.0F;
+                float var46 = MathHelper.sin(var45);
+                float var47 = MathHelper.cos(var45);
+                float var48 = 1.5F;
+                float var50 = (var39 + 1) * 2.0F;
+                var42.tick();
+                var42.refreshPositionAndAngles(
+                    this.x - (var36 * var48 + var46 * var50) * var3,
+                    this.y + (var44[1] - var38[1]) * 1.0 - (var50 + var48) * var34 + 1.5,
+                    this.z + (var7 * var48 + var47 * var50) * var3,
+                    0.0F,
+                    0.0F
+                );
+            }
+
+            if (!this.world.isClient) {
+                this.field_3745 = this.destroyBlocks(this.partHead.boundingBox) | this.destroyBlocks(this.partBody.boundingBox);
+            }
+        }
+    }
+
+    /**
+     * Things to do every tick related to end crystals. The Ender Dragon:
+     * 
+     * * Disconnects from its crystal if it is removed
+     * * If it is connected to a crystal, then heals every 10 ticks
+     * * With a 1 in 10 chance each tick, searches for the nearest crystal and connects to it if present
+     */
+    private void tickWithEndCrystals() {
+        if (this.connectedCrystal != null) {
+            if (this.connectedCrystal.removed) {
+                if (!this.world.isClient) {
+                    this.method_2896(this.partHead, DamageSource.field_3138, 10);
+                }
+
+                this.connectedCrystal = null;
+            } else if (this.ticksAlive % 10 == 0 && this.health < this.field_3734) {
+                this.health++;
+            }
+        }
+
+        if (this.random.nextInt(10) == 0) {
+            float var1 = 32.0F;
+            List var2 = this.world.getEntitiesInBox(EndCrystalEntity.class, this.boundingBox.expand(var1, var1, var1));
+            EndCrystalEntity var3 = null;
+            double var4 = Double.MAX_VALUE;
+
+            for (EndCrystalEntity var7 : var2) {
+                double var8 = var7.squaredDistanceTo(this);
+                if (var8 < var4) {
+                    var4 = var8;
+                    var3 = var7;
+                }
+            }
+
+            this.connectedCrystal = var3;
+        }
+    }
+
+    private void launchLivingEntities(List var1) {
+        double var2 = (this.partBody.boundingBox.minX + this.partBody.boundingBox.maxX) / 2.0;
+        double var4 = (this.partBody.boundingBox.minZ + this.partBody.boundingBox.maxZ) / 2.0;
+
+        for (Entity var7 : var1) {
+            if (var7 instanceof MobEntity) {
+                double var8 = var7.x - var2;
+                double var10 = var7.z - var4;
+                double var12 = var8 * var8 + var10 * var10;
+                var7.addVelocity(var8 / var12 * 4.0, 0.2F, var10 / var12 * 4.0);
+            }
+        }
+    }
+
+    private void damageLivingEntities(List var1) {
+        for (Entity var3 : var1) {
+            if (var3 instanceof MobEntity) {
+                var3.damage(DamageSource.mob(this), 10);
+            }
+        }
+    }
+
+    private void method_2906() {
+        this.field_3744 = false;
+        if (this.random.nextInt(2) == 0 && !this.world.playerEntities.isEmpty()) {
+            this.target = (Entity)this.world.playerEntities.get(this.random.nextInt(this.world.playerEntities.size()));
+        } else {
+            boolean var1 = false;
+
+            do {
+                this.field_3742 = 0.0;
+                this.field_3751 = 70.0F + this.random.nextFloat() * 50.0F;
+                this.field_3752 = 0.0;
+                this.field_3742 = this.field_3742 + (this.random.nextFloat() * 120.0F - 60.0F);
+                this.field_3752 = this.field_3752 + (this.random.nextFloat() * 120.0F - 60.0F);
+                double var2 = this.x - this.field_3742;
+                double var4 = this.y - this.field_3751;
+                double var6 = this.z - this.field_3752;
+                var1 = var2 * var2 + var4 * var4 + var6 * var6 > 100.0;
+            } while (!var1);
+
+            this.target = null;
+        }
+    }
+
+    private float wrapYawChange(double var1) {
+        return (float)MathHelper.wrapDegrees(var1);
+    }
+
+    private boolean destroyBlocks(Box var1) {
+        int var2 = MathHelper.floor(var1.minX);
+        int var3 = MathHelper.floor(var1.minY);
+        int var4 = MathHelper.floor(var1.minZ);
+        int var5 = MathHelper.floor(var1.maxX);
+        int var6 = MathHelper.floor(var1.maxY);
+        int var7 = MathHelper.floor(var1.maxZ);
+        boolean var8 = false;
+        boolean var9 = false;
+
+        for (int var10 = var2; var10 <= var5; var10++) {
+            for (int var11 = var3; var11 <= var6; var11++) {
+                for (int var12 = var4; var12 <= var7; var12++) {
+                    int var13 = this.world.getBlock(var10, var11, var12);
+                    if (var13 != 0) {
+                        if (var13 != Block.OBSIDIAN.id && var13 != Block.END_STONE.id && var13 != Block.BEDROCK.id) {
+                            var9 = true;
+                            this.world.method_3690(var10, var11, var12, 0);
+                        } else {
+                            var8 = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (var9) {
+            double var16 = var1.minX + (var1.maxX - var1.minX) * this.random.nextFloat();
+            double var17 = var1.minY + (var1.maxY - var1.minY) * this.random.nextFloat();
+            double var14 = var1.minZ + (var1.maxZ - var1.minZ) * this.random.nextFloat();
+            this.world.spawnParticle("largeexplode", var16, var17, var14, 0.0, 0.0, 0.0);
+        }
+
+        return var8;
+    }
+
+    @Override
+    public boolean method_2896(EnderDragonPart var1, DamageSource var2, int var3) {
+        if (var1 != this.partHead) {
+            var3 = var3 / 4 + 1;
+        }
+
+        float var4 = this.yaw * (float) Math.PI / 180.0F;
+        float var5 = MathHelper.sin(var4);
+        float var6 = MathHelper.cos(var4);
+        this.field_3742 = this.x + var5 * 5.0F + (this.random.nextFloat() - 0.5F) * 2.0F;
+        this.field_3751 = this.y + this.random.nextFloat() * 3.0F + 1.0;
+        this.field_3752 = this.z - var6 * 5.0F + (this.random.nextFloat() - 0.5F) * 2.0F;
+        this.target = null;
+        if (var2.getAttacker() instanceof PlayerEntity || var2 == DamageSource.field_3138) {
+            this.method_2897(var2, var3);
+        }
+
+        return true;
+    }
+
+    @Override
+    protected void method_2596() {
+        this.field_3746++;
+        if (this.field_3746 >= 180 && this.field_3746 <= 200) {
+            float var1 = (this.random.nextFloat() - 0.5F) * 8.0F;
+            float var2 = (this.random.nextFloat() - 0.5F) * 4.0F;
+            float var3 = (this.random.nextFloat() - 0.5F) * 8.0F;
+            this.world.spawnParticle("hugeexplosion", this.x + var1, this.y + 2.0 + var2, this.z + var3, 0.0, 0.0, 0.0);
+        }
+
+        if (!this.world.isClient && this.field_3746 > 150 && this.field_3746 % 5 == 0) {
+            int var4 = 1000;
+
+            while (var4 > 0) {
+                int var6 = ExperienceOrbEntity.roundToOrbSize(var4);
+                var4 -= var6;
+                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var6));
+            }
+        }
+
+        this.move(0.0, 0.1F, 0.0);
+        this.field_3313 = this.yaw += 20.0F;
+        if (this.field_3746 == 200 && !this.world.isClient) {
+            int var5 = 2000;
+
+            while (var5 > 0) {
+                int var7 = ExperienceOrbEntity.roundToOrbSize(var5);
+                var5 -= var7;
+                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var7));
+            }
+
+            this.method_2899(MathHelper.floor(this.x), MathHelper.floor(this.z));
+            this.remove();
+        }
+    }
+
+    private void method_2899(int var1, int var2) {
+        byte var3 = 64;
+        EndPortalBlock.field_331 = true;
+        byte var4 = 4;
+
+        for (int var5 = var3 - 1; var5 <= var3 + 32; var5++) {
+            for (int var6 = var1 - var4; var6 <= var1 + var4; var6++) {
+                for (int var7 = var2 - var4; var7 <= var2 + var4; var7++) {
+                    double var8 = var6 - var1;
+                    double var10 = var7 - var2;
+                    double var12 = var8 * var8 + var10 * var10;
+                    if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
+                        if (var5 < var3) {
+                            if (!(var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5))) {
+                                this.world.method_3690(var6, var5, var7, Block.BEDROCK.id);
+                            }
+                        } else if (var5 > var3) {
+                            this.world.method_3690(var6, var5, var7, 0);
+                        } else if (var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
+                            this.world.method_3690(var6, var5, var7, Block.BEDROCK.id);
+                        } else {
+                            this.world.method_3690(var6, var5, var7, Block.END_PORTAL.id);
+                        }
+                    }
+                }
+            }
+        }
+
+        this.world.method_3690(var1, var3 + 0, var2, Block.BEDROCK.id);
+        this.world.method_3690(var1, var3 + 1, var2, Block.BEDROCK.id);
+        this.world.method_3690(var1, var3 + 2, var2, Block.BEDROCK.id);
+        this.world.method_3690(var1 - 1, var3 + 2, var2, Block.TORCH.id);
+        this.world.method_3690(var1 + 1, var3 + 2, var2, Block.TORCH.id);
+        this.world.method_3690(var1, var3 + 2, var2 - 1, Block.TORCH.id);
+        this.world.method_3690(var1, var3 + 2, var2 + 1, Block.TORCH.id);
+        this.world.method_3690(var1, var3 + 3, var2, Block.BEDROCK.id);
+        this.world.method_3690(var1, var3 + 4, var2, Block.DRAGON_EGG.id);
+        EndPortalBlock.field_331 = false;
+    }
+
+    @Override
+    protected void checkDespawn() {
+    }
+
+    @Override
+    public Entity[] getParts() {
+        return this.parts;
+    }
+
+    @Override
+    public boolean collides() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_2904() {
+        return this.dataTracker.getInt(16);
+    }
+}
+

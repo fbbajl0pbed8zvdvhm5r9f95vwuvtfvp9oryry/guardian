@@ -1,0 +1,46 @@
+package net.minecraft.client.render.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class FireballEntityRenderer extends EntityRenderer {
+    private float speed;
+
+    public FireballEntityRenderer(float var1) {
+        this.speed = var1;
+    }
+
+    public void render(ExplosiveProjectileEntity var1, double var2, double var4, double var6, float var8, float var9) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+        GL11.glEnable(32826);
+        float var10 = this.speed;
+        GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
+        byte var11 = 46;
+        this.method_1529("/gui/items.png");
+        Tessellator var12 = Tessellator.INSTANCE;
+        float var13 = (var11 % 16 * 16 + 0) / 256.0F;
+        float var14 = (var11 % 16 * 16 + 16) / 256.0F;
+        float var15 = (var11 / 16 * 16 + 0) / 256.0F;
+        float var16 = (var11 / 16 * 16 + 16) / 256.0F;
+        float var17 = 1.0F;
+        float var18 = 0.5F;
+        float var19 = 0.25F;
+        GL11.glRotatef(180.0F - this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(-this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
+        var12.begin();
+        var12.normal(0.0F, 1.0F, 0.0F);
+        var12.vertex(0.0F - var18, 0.0F - var19, 0.0, var13, var16);
+        var12.vertex(var17 - var18, 0.0F - var19, 0.0, var14, var16);
+        var12.vertex(var17 - var18, 1.0F - var19, 0.0, var14, var15);
+        var12.vertex(0.0F - var18, 1.0F - var19, 0.0, var13, var15);
+        var12.end();
+        GL11.glDisable(32826);
+        GL11.glPopMatrix();
+    }
+}
+

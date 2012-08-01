@@ -1,0 +1,30 @@
+package net.minecraft.structure;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class class_1278 extends class_1262 {
+    public class_1275 field_4928;
+    public List field_4929;
+    public List field_4930;
+    public ArrayList field_4931 = new ArrayList();
+
+    public class_1278(Random var1, int var2, int var3) {
+        super(var1, var2, var3);
+        this.field_4929 = new ArrayList();
+
+        for (class_1275 var7 : NetherFortressPieces.method_4055()) {
+            var7.field_4925 = 0;
+            this.field_4929.add(var7);
+        }
+
+        this.field_4930 = new ArrayList();
+
+        for (class_1275 var11 : NetherFortressPieces.method_4057()) {
+            var11.field_4925 = 0;
+            this.field_4930.add(var11);
+        }
+    }
+}
+

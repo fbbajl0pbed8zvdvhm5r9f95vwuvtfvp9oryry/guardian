@@ -1,0 +1,142 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+public class CakeBlock extends Block {
+    protected CakeBlock(int var1, int var2) {
+        super(var1, var2, Material.CAKE);
+        this.setTickRandomly(true);
+    }
+
+    @Override
+    public void onRender(BlockView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        float var6 = 0.0625F;
+        float var7 = (1 + var5 * 2) / 16.0F;
+        float var8 = 0.5F;
+        this.setBoundingBox(var7, 0.0F, var6, 1.0F - var6, var8, 1.0F - var6);
+    }
+
+    @Override
+    public void setBlockItemBounds() {
+        float var1 = 0.0625F;
+        float var2 = 0.5F;
+        this.setBoundingBox(var1, 0.0F, var1, 1.0F - var1, var2, 1.0F - var1);
+    }
+
+    @Override
+    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        float var6 = 0.0625F;
+        float var7 = (1 + var5 * 2) / 16.0F;
+        float var8 = 0.5F;
+        return Box.getLocalPool().getOrCreate(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8 - var6, var4 + 1 - var6);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        float var6 = 0.0625F;
+        float var7 = (1 + var5 * 2) / 16.0F;
+        float var8 = 0.5F;
+        return Box.getLocalPool().getOrCreate(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
+    }
+
+    @Override
+    public int method_396(int var1, int var2) {
+        if (var1 == 1) {
+            return this.field_439;
+        } else if (var1 == 0) {
+            return this.field_439 + 3;
+        } else {
+            return var2 > 0 && var1 == 4 ? this.field_439 + 2 : this.field_439 + 1;
+        }
+    }
+
+    @Override
+    public int method_395(int var1) {
+        if (var1 == 1) {
+            return this.field_439;
+        } else {
+            return var1 == 0 ? this.field_439 + 3 : this.field_439 + 1;
+        }
+    }
+
+    @Override
+    public boolean renderAsNormalBlock() {
+        return false;
+    }
+
+    @Override
+    public boolean hasTransparency() {
+        return false;
+    }
+
+    @Override
+    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        this.method_286(var1, var2, var3, var4, var5);
+        return true;
+    }
+
+    @Override
+    public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        this.method_286(var1, var2, var3, var4, var5);
+    }
+
+    private void method_286(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        if (var5.canConsume(false)) {
+            var5.getHungerManager().add(2, 0.1F);
+            int var6 = var1.getBlockData(var2, var3, var4) + 1;
+            if (var6 >= 6) {
+                var1.method_3690(var2, var3, var4, 0);
+            } else {
+                var1.method_3672(var2, var3, var4, var6);
+                var1.method_3714(var2, var3, var4);
+            }
+        }
+    }
+
+    @Override
+    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
+        return !super.canPlaceBlockAt(var1, var2, var3, var4) ? false : this.canStayPlaced(var1, var2, var3, var4);
+    }
+
+    @Override
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+        if (!this.canStayPlaced(var1, var2, var3, var4)) {
+            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
+            var1.method_3690(var2, var3, var4, 0);
+        }
+    }
+
+    @Override
+    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
+        return var1.getMaterial(var2, var3 - 1, var4).isSolid();
+    }
+
+    @Override
+    public int getDropCount(Random var1) {
+        return 0;
+    }
+
+    @Override
+    public int method_398(int var1, Random var2, int var3) {
+        return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_407(World var1, int var2, int var3, int var4) {
+        return Item.CAKE.id;
+    }
+}
+

@@ -1,0 +1,693 @@
+package net.minecraft.server.world;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCategory;
+import net.minecraft.entity.EntityTracker;
+import net.minecraft.entity.LightningBoltEntity;
+import net.minecraft.entity.MobSpawnerHelper;
+import net.minecraft.entity.SpawnEntry;
+import net.minecraft.entity.Tradable;
+import net.minecraft.entity.mob.WaterCreatureEntity;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.network.class_640;
+import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
+import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerWorldManager;
+import net.minecraft.util.ProgressListener;
+import net.minecraft.util.ScheduledTick;
+import net.minecraft.util.WeightedRandomChestContent;
+import net.minecraft.util.class_797;
+import net.minecraft.util.collection.IntObjectStorage;
+import net.minecraft.util.collection.Weighting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.profiler.Profiler;
+import net.minecraft.world.LayeredBiomeSource;
+import net.minecraft.world.SaveHandler;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkProvider;
+import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.ChunkStorage;
+import net.minecraft.world.chunk.ServerChunkProvider;
+import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.gen.feature.BonusChestFeature;
+import net.minecraft.world.level.LevelInfo;
+
+public class ServerWorld extends World {
+    private final MinecraftServer server;
+    private final EntityTracker entityTracker;
+    private final PlayerWorldManager playerWorldManager;
+    private Set field_2811;
+    private TreeSet scheduledTicks;
+    public ServerChunkProvider chunkCache;
+    public boolean field_2821 = false;
+    public boolean savingDisabled;
+    private boolean ready;
+    private class_797[] field_2815 = new class_797[]{new class_797(null), new class_797(null)};
+    private int field_2816 = 0;
+    private static final WeightedRandomChestContent[] field_2817 = new WeightedRandomChestContent[]{
+        new WeightedRandomChestContent(Item.STICK.id, 0, 1, 3, 10),
+        new WeightedRandomChestContent(Block.PLANKS.id, 0, 1, 3, 10),
+        new WeightedRandomChestContent(Block.LOG.id, 0, 1, 3, 10),
+        new WeightedRandomChestContent(Item.STONE_AXE.id, 0, 1, 1, 3),
+        new WeightedRandomChestContent(Item.WOOD_AXE.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.STONE_PICKAXE.id, 0, 1, 1, 3),
+        new WeightedRandomChestContent(Item.WOOD_PICKAXE.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.APPLE.id, 0, 2, 3, 5),
+        new WeightedRandomChestContent(Item.BREAD.id, 0, 2, 3, 3)
+    };
+    private IntObjectStorage field_2818;
+
+    public ServerWorld(MinecraftServer var1, SaveHandler var2, String var3, int var4, LevelInfo var5, Profiler var6) {
+        super(var2, var3, var5, Dimension.getById(var4), var6);
+        this.server = var1;
+        this.entityTracker = new EntityTracker(this);
+        this.playerWorldManager = new PlayerWorldManager(this, var1.getPlayerManager().getViewDistance());
+        if (this.field_2818 == null) {
+            this.field_2818 = new IntObjectStorage();
+        }
+
+        if (this.field_2811 == null) {
+            this.field_2811 = new HashSet();
+        }
+
+        if (this.scheduledTicks == null) {
+            this.scheduledTicks = new TreeSet();
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.getLevelProperties().isHardcore() && this.difficulty < 3) {
+            this.difficulty = 3;
+        }
+
+        this.dimension.biomeSource.method_3859();
+        if (this.isReady()) {
+            boolean var1 = false;
+            if (this.spawnAnimals && this.difficulty >= 1) {
+            }
+
+            if (!var1) {
+                long var2 = this.levelProperties.getTimeOfDay() + 24000L;
+                this.levelProperties.setDayTime(var2 - var2 % 24000L);
+                this.awakenPlayers();
+            }
+        }
+
+        this.profiler.push("mobSpawner");
+        MobSpawnerHelper.method_3796(this, this.spawnAnimals, this.spawnMonsters && this.levelProperties.getTimeOfDay() % 400L == 0L);
+        this.profiler.swap("chunkSource");
+        this.chunkProvider.tickChunks();
+        int var4 = this.method_3597(1.0F);
+        if (var4 != this.ambientDarkness) {
+            this.ambientDarkness = var4;
+        }
+
+        this.method_2131();
+        this.levelProperties.setDayTime(this.levelProperties.getTimeOfDay() + 1L);
+        this.profiler.swap("tickPending");
+        this.method_3644(false);
+        this.profiler.swap("tickTiles");
+        this.tickBlocks();
+        this.profiler.swap("chunkMap");
+        this.playerWorldManager.method_2111();
+        this.profiler.swap("village");
+        this.villageState.method_2839();
+        this.zombieSiegeManager.method_2835();
+        this.profiler.pop();
+        this.method_2131();
+    }
+
+    public SpawnEntry method_2136(EntityCategory var1, int var2, int var3, int var4) {
+        List var5 = this.getChunkProvider().method_3865(var1, var2, var3, var4);
+        return var5 != null && !var5.isEmpty() ? (SpawnEntry)Weighting.getRandom(this.random, var5) : null;
+    }
+
+    @Override
+    public void updateSleepingStatus() {
+        this.ready = !this.playerEntities.isEmpty();
+
+        for (PlayerEntity var2 : this.playerEntities) {
+            if (!var2.method_2641()) {
+                this.ready = false;
+                break;
+            }
+        }
+    }
+
+    protected void awakenPlayers() {
+        this.ready = false;
+
+        for (PlayerEntity var2 : this.playerEntities) {
+            if (var2.method_2641()) {
+                var2.awaken(false, false, true);
+            }
+        }
+
+        this.resetWeather();
+    }
+
+    private void resetWeather() {
+        this.levelProperties.setRainTime(0);
+        this.levelProperties.setRaining(false);
+        this.levelProperties.setThunderTime(0);
+        this.levelProperties.setThundering(false);
+    }
+
+    public boolean isReady() {
+        if (this.ready && !this.isClient) {
+            for (PlayerEntity var2 : this.playerEntities) {
+                if (!var2.isSleepingLongEnough()) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setDefaultSpawnClient() {
+        if (this.levelProperties.getSpawnY() <= 0) {
+            this.levelProperties.setSpawnY(64);
+        }
+
+        int var1 = this.levelProperties.getSpawnX();
+        int var2 = this.levelProperties.getSpawnZ();
+        int var3 = 0;
+
+        while (this.getSpawnBlock(var1, var2) == 0) {
+            var1 += this.random.nextInt(8) - this.random.nextInt(8);
+            var2 += this.random.nextInt(8) - this.random.nextInt(8);
+            if (++var3 == 10000) {
+                break;
+            }
+        }
+
+        this.levelProperties.setSpawnX(var1);
+        this.levelProperties.setSpawnZ(var2);
+    }
+
+    @Override
+    protected void tickBlocks() {
+        super.tickBlocks();
+        int var1 = 0;
+        int var2 = 0;
+
+        for (ChunkPos var4 : this.field_4530) {
+            int var5 = var4.x * 16;
+            int var6 = var4.z * 16;
+            this.profiler.push("getChunk");
+            Chunk var7 = this.getChunk(var4.x, var4.z);
+            this.method_3605(var5, var6, var7);
+            this.profiler.swap("tickChunk");
+            var7.tick();
+            this.profiler.swap("thunder");
+            if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
+                this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
+                int var8 = this.lcgBlockSeed >> 2;
+                int var9 = var5 + (var8 & 15);
+                int var10 = var6 + (var8 >> 8 & 15);
+                int var11 = this.getSurfaceY(var9, var10);
+                if (this.isBeingRainedOn(var9, var11, var10)) {
+                    this.addEntity(new LightningBoltEntity(this, var9, var11, var10));
+                    this.field_4553 = 2;
+                }
+            }
+
+            this.profiler.swap("iceandsnow");
+            if (this.random.nextInt(16) == 0) {
+                this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
+                int var19 = this.lcgBlockSeed >> 2;
+                int var21 = var19 & 15;
+                int var23 = var19 >> 8 & 15;
+                int var25 = this.getSurfaceY(var21 + var5, var23 + var6);
+                if (this.method_3732(var21 + var5, var25 - 1, var23 + var6)) {
+                    this.method_3690(var21 + var5, var25 - 1, var23 + var6, Block.ICE.id);
+                }
+
+                if (this.isRaining() && this.canSnowLand(var21 + var5, var25, var23 + var6)) {
+                    this.method_3690(var21 + var5, var25, var23 + var6, Block.SNOW_LAYER.id);
+                }
+
+                if (this.isRaining()) {
+                    Biome var12 = this.getBiome(var21 + var5, var23 + var6);
+                    if (var12.method_3830()) {
+                        int var13 = this.getBlock(var21 + var5, var25 - 1, var23 + var6);
+                        if (var13 != 0) {
+                            Block.BLOCKS[var13].method_457(this, var21 + var5, var25 - 1, var23 + var6);
+                        }
+                    }
+                }
+            }
+
+            this.profiler.swap("tickTiles");
+
+            for (ChunkSection var26 : var7.getBlockStorage()) {
+                if (var26 != null && var26.hasTickableBlocks()) {
+                    for (int var27 = 0; var27 < 3; var27++) {
+                        this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
+                        int var28 = this.lcgBlockSeed >> 2;
+                        int var14 = var28 & 15;
+                        int var15 = var28 >> 8 & 15;
+                        int var16 = var28 >> 16 & 15;
+                        int var17 = var26.getBlock(var14, var16, var15);
+                        var2++;
+                        Block var18 = Block.BLOCKS[var17];
+                        if (var18 != null && var18.ticksRandomly()) {
+                            var1++;
+                            var18.onTick(this, var14 + var5, var16 + var26.getYOffset(), var15 + var6, this.random);
+                        }
+                    }
+                }
+            }
+
+            this.profiler.pop();
+        }
+    }
+
+    @Override
+    public void method_3599(int var1, int var2, int var3, int var4, int var5) {
+        ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
+        byte var7 = 8;
+        if (this.immediateUpdates) {
+            if (this.isRegionLoaded(var6.x - var7, var6.y - var7, var6.z - var7, var6.x + var7, var6.y + var7, var6.z + var7)) {
+                int var8 = this.getBlock(var6.x, var6.y, var6.z);
+                if (var8 == var6.blockId && var8 > 0) {
+                    Block.BLOCKS[var8].onTick(this, var6.x, var6.y, var6.z, this.random);
+                }
+            }
+        } else {
+            if (this.isRegionLoaded(var1 - var7, var2 - var7, var3 - var7, var1 + var7, var2 + var7, var3 + var7)) {
+                if (var4 > 0) {
+                    var6.setTime(var5 + this.levelProperties.getTimeOfDay());
+                }
+
+                if (!this.field_2811.contains(var6)) {
+                    this.field_2811.add(var6);
+                    this.scheduledTicks.add(var6);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void method_3653(int var1, int var2, int var3, int var4, int var5) {
+        ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
+        if (var4 > 0) {
+            var6.setTime(var5 + this.levelProperties.getTimeOfDay());
+        }
+
+        if (!this.field_2811.contains(var6)) {
+            this.field_2811.add(var6);
+            this.scheduledTicks.add(var6);
+        }
+    }
+
+    @Override
+    public boolean method_3644(boolean var1) {
+        int var2 = this.scheduledTicks.size();
+        if (var2 != this.field_2811.size()) {
+            throw new IllegalStateException("TickNextTick list out of synch");
+        }
+
+        if (var2 > 1000) {
+            var2 = 1000;
+        }
+
+        for (int var3 = 0; var3 < var2; var3++) {
+            ScheduledTick var4 = (ScheduledTick)this.scheduledTicks.first();
+            if (!var1 && var4.time > this.levelProperties.getTimeOfDay()) {
+                break;
+            }
+
+            this.scheduledTicks.remove(var4);
+            this.field_2811.remove(var4);
+            byte var5 = 8;
+            if (this.isRegionLoaded(var4.x - var5, var4.y - var5, var4.z - var5, var4.x + var5, var4.y + var5, var4.z + var5)) {
+                int var6 = this.getBlock(var4.x, var4.y, var4.z);
+                if (var6 == var4.blockId && var6 > 0) {
+                    Block.BLOCKS[var6].onTick(this, var4.x, var4.y, var4.z, this.random);
+                }
+            }
+        }
+
+        return !this.scheduledTicks.isEmpty();
+    }
+
+    @Override
+    public List getScheduledTicks(Chunk var1, boolean var2) {
+        ArrayList var3 = null;
+        ChunkPos var4 = var1.getChunkPos();
+        int var5 = var4.x << 4;
+        int var6 = var5 + 16;
+        int var7 = var4.z << 4;
+        int var8 = var7 + 16;
+        Iterator var9 = this.scheduledTicks.iterator();
+
+        while (var9.hasNext()) {
+            ScheduledTick var10 = (ScheduledTick)var9.next();
+            if (var10.x >= var5 && var10.x < var6 && var10.z >= var7 && var10.z < var8) {
+                if (var2) {
+                    this.field_2811.remove(var10);
+                    var9.remove();
+                }
+
+                if (var3 == null) {
+                    var3 = new ArrayList();
+                }
+
+                var3.add(var10);
+            }
+        }
+
+        return var3;
+    }
+
+    @Override
+    public void checkChunk(Entity var1, boolean var2) {
+        if (!this.server.shouldSpawnAnimals() && (var1 instanceof AnimalEntity || var1 instanceof WaterCreatureEntity)) {
+            var1.remove();
+        }
+
+        if (!this.server.shouldSpawnNpcs() && var1 instanceof Tradable) {
+            var1.remove();
+        }
+
+        if (!(var1.rider instanceof PlayerEntity)) {
+            super.checkChunk(var1, var2);
+        }
+    }
+
+    public void method_2139(Entity var1, boolean var2) {
+        super.checkChunk(var1, var2);
+    }
+
+    @Override
+    protected ChunkProvider getChunkCache() {
+        ChunkStorage var1 = this.saveHandler.getChunkWriter(this.dimension);
+        this.chunkCache = new ServerChunkProvider(this, var1, this.dimension.createChunkGenerator());
+        return this.chunkCache;
+    }
+
+    public List method_2134(int var1, int var2, int var3, int var4, int var5, int var6) {
+        ArrayList var7 = new ArrayList();
+
+        for (BlockEntity var9 : this.blockEntities) {
+            if (var9.x >= var1 && var9.y >= var2 && var9.z >= var3 && var9.x < var4 && var9.y < var5 && var9.z < var6) {
+                var7.add(var9);
+            }
+        }
+
+        return var7;
+    }
+
+    @Override
+    public boolean method_3637(PlayerEntity var1, int var2, int var3, int var4) {
+        int var5 = MathHelper.abs(var2 - this.levelProperties.getSpawnX());
+        int var6 = MathHelper.abs(var4 - this.levelProperties.getSpawnZ());
+        if (var5 > var6) {
+            var6 = var5;
+        }
+
+        return var6 > 16 || this.server.getPlayerManager().canCheat(var1.username) || this.server.isSinglePlayer();
+    }
+
+    @Override
+    protected void setPropertiesInitialized(LevelInfo var1) {
+        if (this.field_2818 == null) {
+            this.field_2818 = new IntObjectStorage();
+        }
+
+        if (this.field_2811 == null) {
+            this.field_2811 = new HashSet();
+        }
+
+        if (this.scheduledTicks == null) {
+            this.scheduledTicks = new TreeSet();
+        }
+
+        this.init(var1);
+        super.setPropertiesInitialized(var1);
+    }
+
+    protected void init(LevelInfo var1) {
+        if (!this.dimension.containsWorldSpawn()) {
+            this.levelProperties.setSpawnPos(0, this.dimension.getAverageYLevel(), 0);
+        } else {
+            this.field_4523 = true;
+            LayeredBiomeSource var2 = this.dimension.biomeSource;
+            List var3 = var2.getBiomes();
+            Random var4 = new Random(this.getSeed());
+            Vec3i var5 = var2.method_3855(0, 0, 256, var3, var4);
+            int var6 = 0;
+            int var7 = this.dimension.getAverageYLevel();
+            int var8 = 0;
+            if (var5 != null) {
+                var6 = var5.x;
+                var8 = var5.z;
+            } else {
+                System.out.println("Unable to find spawn biome");
+            }
+
+            int var9 = 0;
+
+            while (!this.dimension.isSpawnableBlock(var6, var8)) {
+                var6 += var4.nextInt(64) - var4.nextInt(64);
+                var8 += var4.nextInt(64) - var4.nextInt(64);
+                if (++var9 == 1000) {
+                    break;
+                }
+            }
+
+            this.levelProperties.setSpawnPos(var6, var7, var8);
+            this.field_4523 = false;
+            if (var1.hasBonusChest()) {
+                this.placeBonusChest();
+            }
+        }
+    }
+
+    protected void placeBonusChest() {
+        BonusChestFeature var1 = new BonusChestFeature(field_2817, 10);
+
+        for (int var2 = 0; var2 < 10; var2++) {
+            int var3 = this.levelProperties.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
+            int var4 = this.levelProperties.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
+            int var5 = this.method_3708(var3, var4) + 1;
+            if (var1.method_4028(this, this.random, var3, var5, var4)) {
+                break;
+            }
+        }
+    }
+
+    public BlockPos getWorldSpawn() {
+        return this.dimension.getWorldSpawn();
+    }
+
+    public void method_2138(boolean var1, ProgressListener var2) {
+        if (this.chunkProvider.isSavingEnabled()) {
+            if (var2 != null) {
+                var2.setTitle("Saving level");
+            }
+
+            this.method_2132();
+            if (var2 != null) {
+                var2.setTask("Saving chunks");
+            }
+
+            this.chunkProvider.saveChunks(var1, var2);
+        }
+    }
+
+    protected void method_2132() {
+        this.readSaveLock();
+        this.saveHandler.saveWorld(this.levelProperties, this.server.getPlayerManager().getUserData());
+        this.persistentStateManager.save();
+    }
+
+    @Override
+    protected void onEntitySpawned(Entity var1) {
+        super.onEntitySpawned(var1);
+        this.field_2818.set(var1.id, var1);
+        Entity[] var2 = var1.getParts();
+        if (var2 != null) {
+            for (Entity var6 : var2) {
+                this.field_2818.set(var6.id, var6);
+            }
+        }
+    }
+
+    @Override
+    protected void onEntityRemoved(Entity var1) {
+        super.onEntityRemoved(var1);
+        this.field_2818.remove(var1.id);
+        Entity[] var2 = var1.getParts();
+        if (var2 != null) {
+            for (Entity var6 : var2) {
+                this.field_2818.remove(var6.id);
+            }
+        }
+    }
+
+    public Entity method_2133(int var1) {
+        return (Entity)this.field_2818.get(var1);
+    }
+
+    @Override
+    public boolean addEntity(Entity var1) {
+        if (super.addEntity(var1)) {
+            this.server.getPlayerManager().sendToAround(var1.x, var1.y, var1.z, 512.0, this.dimension.dimensionType, new class_640(var1));
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void sendEntityStatus(Entity var1, byte var2) {
+        EntityStatusS2CPacket var3 = new EntityStatusS2CPacket(var1.id, var2);
+        this.getEntityTracker().sendToAllTrackingEntities(var1, var3);
+    }
+
+    @Override
+    public Explosion method_3630(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
+        Explosion var10 = new Explosion(this, var1, var2, var4, var6, var8);
+        var10.createFire = var9;
+        var10.collectBlocksAndDamageEntities();
+        var10.affectWorld(false);
+
+        for (PlayerEntity var12 : this.playerEntities) {
+            if (var12.squaredDistanceTo(var2, var4, var6) < 4096.0) {
+                ((ServerPlayerEntity)var12)
+                    .field_2823
+                    .sendPacket(new ExplosionS2CPacket(var2, var4, var6, var8, var10.affectedBlocks, (Vec3d)var10.getAffectedPlayers().get(var12)));
+            }
+        }
+
+        return var10;
+    }
+
+    @Override
+    public void method_3654(int var1, int var2, int var3, int var4, int var5, int var6) {
+        BlockAction var7 = new BlockAction(var1, var2, var3, var4, var5, var6);
+
+        for (BlockAction var9 : this.field_2815[this.field_2816]) {
+            if (var9.equals(var7)) {
+                return;
+            }
+        }
+
+        this.field_2815[this.field_2816].add(var7);
+    }
+
+    private void method_2131() {
+        while (!this.field_2815[this.field_2816].isEmpty()) {
+            int var1 = this.field_2816;
+            this.field_2816 ^= 1;
+
+            for (BlockAction var3 : this.field_2815[var1]) {
+                if (this.method_2137(var3)) {
+                    this.server
+                        .getPlayerManager()
+                        .sendToAround(
+                            var3.method_3810(),
+                            var3.method_3811(),
+                            var3.method_3812(),
+                            64.0,
+                            this.dimension.dimensionType,
+                            new BlockEventS2CPacket(
+                                var3.method_3810(), var3.method_3811(), var3.method_3812(), var3.method_3815(), var3.getType(), var3.getData()
+                            )
+                        );
+                }
+            }
+
+            this.field_2815[var1].clear();
+        }
+    }
+
+    private boolean method_2137(BlockAction var1) {
+        int var2 = this.getBlock(var1.method_3810(), var1.method_3811(), var1.method_3812());
+        if (var2 == var1.method_3815()) {
+            Block.BLOCKS[var2].method_435(this, var1.method_3810(), var1.method_3811(), var1.method_3812(), var1.getType(), var1.getData());
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void close() {
+        this.saveHandler.clear();
+    }
+
+    @Override
+    protected void tickWeather() {
+        boolean var1 = this.isRaining();
+        super.tickWeather();
+        if (var1 != this.isRaining()) {
+            if (var1) {
+                this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(2, 0));
+            } else {
+                this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(1, 0));
+            }
+        }
+    }
+
+    public MinecraftServer getServer() {
+        return this.server;
+    }
+
+    public EntityTracker getEntityTracker() {
+        return this.entityTracker;
+    }
+
+    public void method_2135(long var1) {
+        long var3 = var1 - this.levelProperties.getTimeOfDay();
+
+        for (ScheduledTick var6 : this.field_2811) {
+            var6.time += var3;
+        }
+
+        for (Block var8 : Block.BLOCKS) {
+            if (var8 != null) {
+                var8.method_423(this, var3, var1);
+            }
+        }
+
+        this.setTimeOfDay(var1);
+    }
+
+    public PlayerWorldManager getPlayerWorldManager() {
+        return this.playerWorldManager;
+    }
+}
+

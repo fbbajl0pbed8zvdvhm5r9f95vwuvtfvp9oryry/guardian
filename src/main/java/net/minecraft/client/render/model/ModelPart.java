@@ -1,0 +1,214 @@
+package net.minecraft.client.render.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.ModelBox;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.TextureOffset;
+import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.util.GlAllocationUtils;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class ModelPart {
+    public float textureWidth = 64.0F;
+    public float textureHeight = 32.0F;
+    private int textureOffsetU;
+    private int textureOffsetV;
+    public float pivotX;
+    public float pivotY;
+    public float pivotZ;
+    public float posX;
+    public float posY;
+    public float posZ;
+    private boolean compiledList = false;
+    private int glList = 0;
+    public boolean mirror = false;
+    public boolean visible = true;
+    public boolean hide = false;
+    public List cuboids = new ArrayList();
+    public List modelList;
+    public final String name;
+    private EntityModel renderer;
+
+    public ModelPart(EntityModel var1, String var2) {
+        this.renderer = var1;
+        var1.parts.add(this);
+        this.name = var2;
+        this.setTextureSize(var1.textureWidth, var1.textureHeight);
+    }
+
+    public ModelPart(EntityModel var1) {
+        this(var1, null);
+    }
+
+    public ModelPart(EntityModel var1, int var2, int var3) {
+        this(var1);
+        this.setTextureOffset(var2, var3);
+    }
+
+    public void add(ModelPart var1) {
+        if (this.modelList == null) {
+            this.modelList = new ArrayList();
+        }
+
+        this.modelList.add(var1);
+    }
+
+    public ModelPart setTextureOffset(int var1, int var2) {
+        this.textureOffsetU = var1;
+        this.textureOffsetV = var2;
+        return this;
+    }
+
+    public ModelPart addCuboid(String var1, float var2, float var3, float var4, int var5, int var6, int var7) {
+        var1 = this.name + "." + var1;
+        TextureOffset var8 = this.renderer.getTexture(var1);
+        this.setTextureOffset(var8.x, var8.y);
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var2, var3, var4, var5, var6, var7, 0.0F).setName(var1));
+        return this;
+    }
+
+    public ModelPart addCuboid(float var1, float var2, float var3, int var4, int var5, int var6) {
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var1, var2, var3, var4, var5, var6, 0.0F));
+        return this;
+    }
+
+    public void addCuboid(float var1, float var2, float var3, int var4, int var5, int var6, float var7) {
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var1, var2, var3, var4, var5, var6, var7));
+    }
+
+    public void setPivot(float var1, float var2, float var3) {
+        this.pivotX = var1;
+        this.pivotY = var2;
+        this.pivotZ = var3;
+    }
+
+    public void render(float var1) {
+        if (!this.hide) {
+            if (this.visible) {
+                if (!this.compiledList) {
+                    this.compileList(var1);
+                }
+
+                if (this.posX != 0.0F || this.posY != 0.0F || this.posZ != 0.0F) {
+                    GL11.glPushMatrix();
+                    GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    if (this.posZ != 0.0F) {
+                        GL11.glRotatef(this.posZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                    }
+
+                    if (this.posY != 0.0F) {
+                        GL11.glRotatef(this.posY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                    }
+
+                    if (this.posX != 0.0F) {
+                        GL11.glRotatef(this.posX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                    }
+
+                    GL11.glCallList(this.glList);
+                    if (this.modelList != null) {
+                        for (ModelPart var7 : this.modelList) {
+                            var7.render(var1);
+                        }
+                    }
+
+                    GL11.glPopMatrix();
+                } else if (this.pivotX == 0.0F && this.pivotY == 0.0F && this.pivotZ == 0.0F) {
+                    GL11.glCallList(this.glList);
+                    if (this.modelList != null) {
+                        for (ModelPart var6 : this.modelList) {
+                            var6.render(var1);
+                        }
+                    }
+                } else {
+                    GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    GL11.glCallList(this.glList);
+                    if (this.modelList != null) {
+                        for (ModelPart var3 : this.modelList) {
+                            var3.render(var1);
+                        }
+                    }
+
+                    GL11.glTranslatef(-this.pivotX * var1, -this.pivotY * var1, -this.pivotZ * var1);
+                }
+            }
+        }
+    }
+
+    public void rotateAndRender(float var1) {
+        if (!this.hide) {
+            if (this.visible) {
+                if (!this.compiledList) {
+                    this.compileList(var1);
+                }
+
+                GL11.glPushMatrix();
+                GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                if (this.posY != 0.0F) {
+                    GL11.glRotatef(this.posY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                }
+
+                if (this.posX != 0.0F) {
+                    GL11.glRotatef(this.posX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                }
+
+                if (this.posZ != 0.0F) {
+                    GL11.glRotatef(this.posZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                }
+
+                GL11.glCallList(this.glList);
+                GL11.glPopMatrix();
+            }
+        }
+    }
+
+    public void preRender(float var1) {
+        if (!this.hide) {
+            if (this.visible) {
+                if (!this.compiledList) {
+                    this.compileList(var1);
+                }
+
+                if (this.posX != 0.0F || this.posY != 0.0F || this.posZ != 0.0F) {
+                    GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    if (this.posZ != 0.0F) {
+                        GL11.glRotatef(this.posZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
+                    }
+
+                    if (this.posY != 0.0F) {
+                        GL11.glRotatef(this.posY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
+                    }
+
+                    if (this.posX != 0.0F) {
+                        GL11.glRotatef(this.posX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
+                    }
+                } else if (this.pivotX != 0.0F || this.pivotY != 0.0F || this.pivotZ != 0.0F) {
+                    GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                }
+            }
+        }
+    }
+
+    private void compileList(float var1) {
+        this.glList = GlAllocationUtils.genLists(1);
+        GL11.glNewList(this.glList, 4864);
+        Tessellator var2 = Tessellator.INSTANCE;
+
+        for (ModelBox var4 : this.cuboids) {
+            var4.method_1184(var2, var1);
+        }
+
+        GL11.glEndList();
+        this.compiledList = true;
+    }
+
+    public ModelPart setTextureSize(int var1, int var2) {
+        this.textureWidth = var1;
+        this.textureHeight = var2;
+        return this;
+    }
+}
+

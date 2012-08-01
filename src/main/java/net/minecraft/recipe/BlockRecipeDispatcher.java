@@ -1,0 +1,22 @@
+package net.minecraft.recipe;
+
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+
+public class BlockRecipeDispatcher {
+    public void register(RecipeDispatcher var1) {
+        var1.method_3495(new ItemStack(Block.field_407), "###", "# #", "###", '#', Block.PLANKS);
+        var1.method_3495(new ItemStack(Block.ENDERCHEST), "###", "#E#", "###", '#', Block.OBSIDIAN, 'E', Item.EYE_OF_ENDER);
+        var1.method_3495(new ItemStack(Block.FURNACE), "###", "# #", "###", '#', Block.STONE_BRICKS);
+        var1.method_3495(new ItemStack(Block.CRAFTING_TABLE), "##", "##", '#', Block.PLANKS);
+        var1.method_3495(new ItemStack(Block.SANDSTONE), "##", "##", '#', Block.SAND_BLOCK);
+        var1.method_3495(new ItemStack(Block.SANDSTONE, 4, 2), "##", "##", '#', Block.SANDSTONE);
+        var1.method_3495(new ItemStack(Block.SANDSTONE, 1, 1), "#", "#", '#', new ItemStack(Block.STONE_SLAB, 1, 1));
+        var1.method_3495(new ItemStack(Block.STONE_BRICK, 4), "##", "##", '#', Block.STONE_BLOCK);
+        var1.method_3495(new ItemStack(Block.IRON_BARS, 16), "###", "###", '#', Item.IRON_INGOT);
+        var1.method_3495(new ItemStack(Block.GLASS_PANE, 16), "###", "###", '#', Block.GLASS_BLOCK);
+        var1.method_3495(new ItemStack(Block.REDSTONE_LAMP, 1), " R ", "RGR", " R ", 'R', Item.REDSTONE, 'G', Block.GLOWSTONE);
+    }
+}
+

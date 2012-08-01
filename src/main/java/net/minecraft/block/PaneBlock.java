@@ -1,0 +1,145 @@
+package net.minecraft.block;
+
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+public class PaneBlock extends Block {
+    private int field_332;
+    private final boolean canDrop;
+
+    protected PaneBlock(int var1, int var2, int var3, Material var4, boolean var5) {
+        super(var1, var2, var4);
+        this.field_332 = var3;
+        this.canDrop = var5;
+        this.setItemGroup(ItemGroup.DECORATIONS);
+    }
+
+    @Override
+    public int method_398(int var1, Random var2, int var3) {
+        return !this.canDrop ? 0 : super.method_398(var1, var2, var3);
+    }
+
+    @Override
+    public boolean hasTransparency() {
+        return false;
+    }
+
+    @Override
+    public boolean renderAsNormalBlock() {
+        return false;
+    }
+
+    @Override
+    public int getBlockType() {
+        return 18;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlock(var2, var3, var4);
+        return var6 == this.id ? false : super.shouldRenderSide(var1, var2, var3, var4, var5);
+    }
+
+    @Override
+    public void appendCollisionBoxes(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        boolean var8 = this.method_390(var1.getBlock(var2, var3, var4 - 1));
+        boolean var9 = this.method_390(var1.getBlock(var2, var3, var4 + 1));
+        boolean var10 = this.method_390(var1.getBlock(var2 - 1, var3, var4));
+        boolean var11 = this.method_390(var1.getBlock(var2 + 1, var3, var4));
+        if ((!var10 || !var11) && (var10 || var11 || var8 || var9)) {
+            if (var10 && !var11) {
+                this.setBoundingBox(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);
+                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+            } else if (!var10 && var11) {
+                this.setBoundingBox(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
+                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+            }
+        } else {
+            this.setBoundingBox(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
+            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+        }
+
+        if ((!var8 || !var9) && (var10 || var11 || var8 || var9)) {
+            if (var8 && !var9) {
+                this.setBoundingBox(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F);
+                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+            } else if (!var8 && var9) {
+                this.setBoundingBox(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F);
+                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+            }
+        } else {
+            this.setBoundingBox(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F);
+            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+        }
+    }
+
+    @Override
+    public void setBlockItemBounds() {
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Override
+    public void onRender(BlockView var1, int var2, int var3, int var4) {
+        float var5 = 0.4375F;
+        float var6 = 0.5625F;
+        float var7 = 0.4375F;
+        float var8 = 0.5625F;
+        boolean var9 = this.method_390(var1.getBlock(var2, var3, var4 - 1));
+        boolean var10 = this.method_390(var1.getBlock(var2, var3, var4 + 1));
+        boolean var11 = this.method_390(var1.getBlock(var2 - 1, var3, var4));
+        boolean var12 = this.method_390(var1.getBlock(var2 + 1, var3, var4));
+        if ((!var11 || !var12) && (var11 || var12 || var9 || var10)) {
+            if (var11 && !var12) {
+                var5 = 0.0F;
+            } else if (!var11 && var12) {
+                var6 = 1.0F;
+            }
+        } else {
+            var5 = 0.0F;
+            var6 = 1.0F;
+        }
+
+        if ((!var9 || !var10) && (var11 || var12 || var9 || var10)) {
+            if (var9 && !var10) {
+                var7 = 0.0F;
+            } else if (!var9 && var10) {
+                var8 = 1.0F;
+            }
+        } else {
+            var7 = 0.0F;
+            var8 = 1.0F;
+        }
+
+        this.setBoundingBox(var5, 0.0F, var7, var6, 1.0F, var8);
+    }
+
+    public final boolean method_390(int var1) {
+        return Block.field_493[var1] || var1 == this.id || var1 == Block.GLASS_BLOCK.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_391() {
+        return this.field_332;
+    }
+
+    @Override
+    protected boolean requiresSilkTouch() {
+        return true;
+    }
+
+    @Override
+    protected ItemStack method_448(int var1) {
+        return new ItemStack(this.id, 1, var1);
+    }
+}
+

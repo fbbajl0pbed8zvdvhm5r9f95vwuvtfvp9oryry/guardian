@@ -1,0 +1,159 @@
+package net.minecraft.entity.passive;
+
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.mob.WaterCreatureEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public class SquidEntity extends WaterCreatureEntity {
+    public float tiltAngle = 0.0F;
+    public float prevTiltAngle = 0.0F;
+    public float rollAngle = 0.0F;
+    public float prevRollAngle = 0.0F;
+    public float thrustTimer = 0.0F;
+    public float prevThrustTimer = 0.0F;
+    public float tentacleAngle = 0.0F;
+    public float prevTentacleAngle = 0.0F;
+    private float constantVelocityRate = 0.0F;
+    private float thrustTimerSpeed = 0.0F;
+    private float turningSpeed = 0.0F;
+    private float constantVelocityX = 0.0F;
+    private float constantVelocityY = 0.0F;
+    private float constantVelocityZ = 0.0F;
+
+    public SquidEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/squid.png";
+        this.setBounds(0.95F, 0.95F);
+        this.thrustTimerSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
+    }
+
+    @Override
+    public int method_2599() {
+        return 10;
+    }
+
+    @Override
+    protected String getAmbientSound() {
+        return null;
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return null;
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return null;
+    }
+
+    @Override
+    protected float method_2602() {
+        return 0.4F;
+    }
+
+    @Override
+    protected int dropOnDeathItemId() {
+        return 0;
+    }
+
+    @Override
+    protected void method_2587(boolean var1, int var2) {
+        int var3 = this.random.nextInt(3 + var2) + 1;
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            this.dropItem(new ItemStack(Item.DYES, 1, 0), 0.0F);
+        }
+    }
+
+    @Override
+    public boolean isTouchingWater() {
+        return this.world.method_3610(this.boundingBox.expand(0.0, -0.6F, 0.0), Material.WATER, this);
+    }
+
+    @Override
+    public void method_2651() {
+        super.method_2651();
+        this.prevTiltAngle = this.tiltAngle;
+        this.prevRollAngle = this.rollAngle;
+        this.prevThrustTimer = this.thrustTimer;
+        this.prevTentacleAngle = this.tentacleAngle;
+        this.thrustTimer = this.thrustTimer + this.thrustTimerSpeed;
+        if (this.thrustTimer > (float) (Math.PI * 2)) {
+            this.thrustTimer -= (float) (Math.PI * 2);
+            if (this.random.nextInt(10) == 0) {
+                this.thrustTimerSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
+            }
+        }
+
+        if (this.isTouchingWater()) {
+            if (this.thrustTimer < (float) Math.PI) {
+                float var1 = this.thrustTimer / (float) Math.PI;
+                this.tentacleAngle = MathHelper.sin(var1 * var1 * (float) Math.PI) * (float) Math.PI * 0.25F;
+                if (var1 > 0.75) {
+                    this.constantVelocityRate = 1.0F;
+                    this.turningSpeed = 1.0F;
+                } else {
+                    this.turningSpeed *= 0.8F;
+                }
+            } else {
+                this.tentacleAngle = 0.0F;
+                this.constantVelocityRate *= 0.9F;
+                this.turningSpeed *= 0.99F;
+            }
+
+            if (!this.world.isClient) {
+                this.velocityX = this.constantVelocityX * this.constantVelocityRate;
+                this.velocityY = this.constantVelocityY * this.constantVelocityRate;
+                this.velocityZ = this.constantVelocityZ * this.constantVelocityRate;
+            }
+
+            float var2 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            this.field_3313 = this.field_3313 + (-((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.field_3313) * 0.1F;
+            this.yaw = this.field_3313;
+            this.rollAngle = this.rollAngle + (float) Math.PI * this.turningSpeed * 1.5F;
+            this.tiltAngle = this.tiltAngle + (-((float)Math.atan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.tiltAngle) * 0.1F;
+        } else {
+            this.tentacleAngle = MathHelper.abs(MathHelper.sin(this.thrustTimer)) * (float) Math.PI * 0.25F;
+            if (!this.world.isClient) {
+                this.velocityX = 0.0;
+                this.velocityY -= 0.08;
+                this.velocityY *= 0.98F;
+                this.velocityZ = 0.0;
+            }
+
+            this.tiltAngle = (float)(this.tiltAngle + (-90.0F - this.tiltAngle) * 0.02);
+        }
+    }
+
+    @Override
+    public void method_2657(float var1, float var2) {
+        this.move(this.velocityX, this.velocityY, this.velocityZ);
+    }
+
+    @Override
+    protected void method_2635() {
+        this.mobTicks++;
+        if (this.mobTicks > 100) {
+            this.constantVelocityX = this.constantVelocityY = this.constantVelocityZ = 0.0F;
+        } else if (this.random.nextInt(50) == 0
+            || !this.touchingWater
+            || this.constantVelocityX == 0.0F && this.constantVelocityY == 0.0F && this.constantVelocityZ == 0.0F) {
+            float var1 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            this.constantVelocityX = MathHelper.cos(var1) * 0.2F;
+            this.constantVelocityY = -0.1F + this.random.nextFloat() * 0.2F;
+            this.constantVelocityZ = MathHelper.sin(var1) * 0.2F;
+        }
+
+        this.checkDespawn();
+    }
+
+    @Override
+    public boolean canSpawn() {
+        return this.y > 45.0 && this.y < 63.0 && super.canSpawn();
+    }
+}
+

@@ -1,0 +1,40 @@
+package net.minecraft.client.render.entity.model;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.TextureOffset;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+
+@Environment(EnvType.CLIENT)
+public abstract class EntityModel {
+    public float handSwingProgress;
+    public boolean riding = false;
+    public List parts = new ArrayList();
+    public boolean child = true;
+    private Map textureMap = new HashMap();
+    public int textureWidth = 64;
+    public int textureHeight = 32;
+
+    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    }
+
+    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
+    }
+
+    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    }
+
+    protected void putTexture(String var1, int var2, int var3) {
+        this.textureMap.put(var1, new TextureOffset(var2, var3));
+    }
+
+    public TextureOffset getTexture(String var1) {
+        return (TextureOffset)this.textureMap.get(var1);
+    }
+}
+

@@ -1,0 +1,103 @@
+package net.minecraft.entity.ai.goal;
+
+import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+
+public class TemptGoal extends Goal {
+    private PathAwareEntity mob;
+    private float field_3609;
+    private double lastPlayerX;
+    private double lastPlayerY;
+    private double lastPlayerZ;
+    private double lastPlayerPitch;
+    private double lastPlayerYaw;
+    private PlayerEntity closestPlayer;
+    private int cooldown = 0;
+    private boolean active;
+    private int field_3618;
+    private boolean canBeScared;
+    private boolean field_3620;
+
+    public TemptGoal(PathAwareEntity var1, float var2, int var3, boolean var4) {
+        this.mob = var1;
+        this.field_3609 = var2;
+        this.field_3618 = var3;
+        this.canBeScared = var4;
+        this.setCategoryBits(3);
+    }
+
+    @Override
+    public boolean canStart() {
+        if (this.cooldown > 0) {
+            this.cooldown--;
+            return false;
+        }
+
+        this.closestPlayer = this.mob.world.getClosestPlayer(this.mob, 10.0);
+        if (this.closestPlayer == null) {
+            return false;
+        }
+
+        ItemStack var1 = this.closestPlayer.getMainHandStack();
+        return var1 == null ? false : var1.id == this.field_3618;
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        if (this.canBeScared) {
+            if (this.mob.squaredDistanceTo(this.closestPlayer) < 36.0) {
+                if (this.closestPlayer.squaredDistanceTo(this.lastPlayerX, this.lastPlayerY, this.lastPlayerZ) > 0.010000000000000002) {
+                    return false;
+                }
+
+                if (Math.abs(this.closestPlayer.pitch - this.lastPlayerPitch) > 5.0 || Math.abs(this.closestPlayer.yaw - this.lastPlayerYaw) > 5.0) {
+                    return false;
+                }
+            } else {
+                this.lastPlayerX = this.closestPlayer.x;
+                this.lastPlayerY = this.closestPlayer.y;
+                this.lastPlayerZ = this.closestPlayer.z;
+            }
+
+            this.lastPlayerPitch = this.closestPlayer.pitch;
+            this.lastPlayerYaw = this.closestPlayer.yaw;
+        }
+
+        return this.canStart();
+    }
+
+    @Override
+    public void start() {
+        this.lastPlayerX = this.closestPlayer.x;
+        this.lastPlayerY = this.closestPlayer.y;
+        this.lastPlayerZ = this.closestPlayer.z;
+        this.active = true;
+        this.field_3620 = this.mob.getNavigation().method_2771();
+        this.mob.getNavigation().method_2780(false);
+    }
+
+    @Override
+    public void stop() {
+        this.closestPlayer = null;
+        this.mob.getNavigation().stop();
+        this.cooldown = 100;
+        this.active = false;
+        this.mob.getNavigation().method_2780(this.field_3620);
+    }
+
+    @Override
+    public void tick() {
+        this.mob.getLookControl().lookAt(this.closestPlayer, 30.0F, this.mob.getLookPitchSpeed());
+        if (this.mob.squaredDistanceTo(this.closestPlayer) < 6.25) {
+            this.mob.getNavigation().stop();
+        } else {
+            this.mob.getNavigation().method_2779(this.closestPlayer, this.field_3609);
+        }
+    }
+
+    public boolean isActive() {
+        return this.active;
+    }
+}
+

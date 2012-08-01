@@ -1,0 +1,226 @@
+package net.minecraft.item;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffectStrings;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.thrown.PotionEntity;
+import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.CommonI18n;
+import net.minecraft.util.UseAction;
+import net.minecraft.world.World;
+
+public class PotionItem extends Item {
+    private HashMap field_4383 = new HashMap();
+    private static final Map STATUS_EFFECTS_2 = new LinkedHashMap();
+
+    public PotionItem(int var1) {
+        super(var1);
+        this.setMaxCount(1);
+        this.setUnbreakable(true);
+        this.setMaxDamage(0);
+        this.setItemGroup(ItemGroup.BREWING);
+    }
+
+    public List getCustomPotionEffects(ItemStack var1) {
+        return this.getPotionEffects(var1.getData());
+    }
+
+    public List getPotionEffects(int var1) {
+        List var2 = (List)this.field_4383.get(var1);
+        if (var2 == null) {
+            var2 = StatusEffectStrings.getPotionEffects(var1, false);
+            this.field_4383.put(var1, var2);
+        }
+
+        return var2;
+    }
+
+    @Override
+    public ItemStack onFinishUse(ItemStack var1, World var2, PlayerEntity var3) {
+        if (!var3.abilities.creativeMode) {
+            var1.count--;
+        }
+
+        if (!var2.isClient) {
+            List var4 = this.getCustomPotionEffects(var1);
+            if (var4 != null) {
+                for (StatusEffectInstance var6 : var4) {
+                    var3.method_2654(new StatusEffectInstance(var6));
+                }
+            }
+        }
+
+        if (!var3.abilities.creativeMode) {
+            if (var1.count <= 0) {
+                return new ItemStack(Item.GLASS_BOTTLE);
+            }
+
+            var3.inventory.insertStack(new ItemStack(Item.GLASS_BOTTLE));
+        }
+
+        return var1;
+    }
+
+    @Override
+    public int getMaxUseTime(ItemStack var1) {
+        return 32;
+    }
+
+    @Override
+    public UseAction getUseAction(ItemStack var1) {
+        return UseAction.DRINK;
+    }
+
+    @Override
+    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
+        if (isThrowable(var1.getData())) {
+            if (!var3.abilities.creativeMode) {
+                var1.count--;
+            }
+
+            var2.playSound(var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
+            if (!var2.isClient) {
+                var2.spawnEntity(new PotionEntity(var2, var3, var1.getData()));
+            }
+
+            return var1;
+        } else {
+            var3.setUseItem(var1, this.getMaxUseTime(var1));
+            return var1;
+        }
+    }
+
+    @Override
+    public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_3343(int var1) {
+        return isThrowable(var1) ? 154 : 140;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_3369(int var1, int var2) {
+        return var2 == 0 ? 141 : super.method_3369(var1, var2);
+    }
+
+    public static boolean isThrowable(int var0) {
+        return (var0 & 16384) != 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_3344(int var1, int var2) {
+        return var2 > 0 ? 16777215 : StatusEffectStrings.getColor(var1, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_3397() {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isInstant(int var1) {
+        List var2 = this.getPotionEffects(var1);
+        if (var2 != null && !var2.isEmpty()) {
+            for (StatusEffectInstance var4 : var2) {
+                if (StatusEffect.STATUS_EFFECTS[var4.getEffectId()].isInstant()) {
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            return false;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getDisplayName(ItemStack var1) {
+        if (var1.getData() == 0) {
+            return CommonI18n.translate("item.emptyPotion.name").trim();
+        }
+
+        String var2 = "";
+        if (isThrowable(var1.getData())) {
+            var2 = CommonI18n.translate("potion.prefix.grenade").trim() + " ";
+        }
+
+        List var3 = Item.POTION.getCustomPotionEffects(var1);
+        if (var3 != null && !var3.isEmpty()) {
+            String var5 = ((StatusEffectInstance)var3.get(0)).getTranslationKey();
+            var5 = var5 + ".postfix";
+            return var2 + CommonI18n.translate(var5).trim();
+        } else {
+            String var4 = StatusEffectStrings.method_3478(var1.getData());
+            return CommonI18n.translate(var4).trim() + " " + super.getDisplayName(var1);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void method_3352(ItemStack var1, List var2) {
+        if (var1.getData() != 0) {
+            List var3 = Item.POTION.getCustomPotionEffects(var1);
+            if (var3 != null && !var3.isEmpty()) {
+                for (StatusEffectInstance var5 : var3) {
+                    String var6 = CommonI18n.translate(var5.getTranslationKey()).trim();
+                    if (var5.getAmplifier() > 0) {
+                        var6 = var6 + " " + CommonI18n.translate("potion.potency." + var5.getAmplifier()).trim();
+                    }
+
+                    if (var5.getDuration() > 20) {
+                        var6 = var6 + " (" + StatusEffect.getFormattedDuration(var5) + ")";
+                    }
+
+                    if (StatusEffect.STATUS_EFFECTS[var5.getEffectId()].isNegative()) {
+                        var2.add("§c" + var6);
+                    } else {
+                        var2.add("§7" + var6);
+                    }
+                }
+            } else {
+                String var4 = CommonI18n.translate("potion.empty").trim();
+                var2.add("§7" + var4);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasEnchantmentGlint(ItemStack var1) {
+        List var2 = this.getCustomPotionEffects(var1);
+        return var2 != null && !var2.isEmpty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void method_3345(int var1, ItemGroup var2, List var3) {
+        super.method_3345(var1, var2, var3);
+        if (STATUS_EFFECTS_2.isEmpty()) {
+            for (int var4 = 0; var4 <= 32767; var4++) {
+                List var5 = StatusEffectStrings.getPotionEffects(var4, false);
+                if (var5 != null && !var5.isEmpty()) {
+                    STATUS_EFFECTS_2.put(var5, var4);
+                }
+            }
+        }
+
+        for (int var7 : STATUS_EFFECTS_2.values()) {
+            var3.add(new ItemStack(var1, 1, var7));
+        }
+    }
+}
+

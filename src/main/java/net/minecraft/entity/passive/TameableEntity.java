@@ -1,0 +1,125 @@
+package net.minecraft.entity.passive;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.ai.goal.SitGoal;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.World;
+
+public abstract class TameableEntity extends AnimalEntity {
+    protected SitGoal sitGoal = new SitGoal(this);
+
+    public TameableEntity(World var1) {
+        super(var1);
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.track(16, (byte)0);
+        this.dataTracker.track(17, "");
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        if (this.method_2719() == null) {
+            var1.putString("Owner", "");
+        } else {
+            var1.putString("Owner", this.method_2719());
+        }
+
+        var1.putBoolean("Sitting", this.isSitting());
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        String var2 = var1.getString("Owner");
+        if (var2.length() > 0) {
+            this.method_2713(var2);
+            this.setTamed(true);
+        }
+
+        this.sitGoal.setEnabledWithOwner(var1.getBoolean("Sitting"));
+    }
+
+    protected void showEmoteParticle(boolean var1) {
+        String var2 = "heart";
+        if (!var1) {
+            var2 = "smoke";
+        }
+
+        for (int var3 = 0; var3 < 7; var3++) {
+            double var4 = this.random.nextGaussian() * 0.02;
+            double var6 = this.random.nextGaussian() * 0.02;
+            double var8 = this.random.nextGaussian() * 0.02;
+            this.world
+                .spawnParticle(
+                    var2,
+                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.y + 0.5 + this.random.nextFloat() * this.height,
+                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    var4,
+                    var6,
+                    var8
+                );
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void handleStatus(byte var1) {
+        if (var1 == 7) {
+            this.showEmoteParticle(true);
+        } else if (var1 == 6) {
+            this.showEmoteParticle(false);
+        } else {
+            super.handleStatus(var1);
+        }
+    }
+
+    public boolean isTamed() {
+        return (this.dataTracker.getByte(16) & 4) != 0;
+    }
+
+    public void setTamed(boolean var1) {
+        byte var2 = this.dataTracker.getByte(16);
+        if (var1) {
+            this.dataTracker.setProperty(16, (byte)(var2 | 4));
+        } else {
+            this.dataTracker.setProperty(16, (byte)(var2 & -5));
+        }
+    }
+
+    public boolean isSitting() {
+        return (this.dataTracker.getByte(16) & 1) != 0;
+    }
+
+    public void setSitting(boolean var1) {
+        byte var2 = this.dataTracker.getByte(16);
+        if (var1) {
+            this.dataTracker.setProperty(16, (byte)(var2 | 1));
+        } else {
+            this.dataTracker.setProperty(16, (byte)(var2 & -2));
+        }
+    }
+
+    public String method_2719() {
+        return this.dataTracker.getString(17);
+    }
+
+    public void method_2713(String var1) {
+        this.dataTracker.setProperty(17, var1);
+    }
+
+    public MobEntity method_2720() {
+        return this.world.getPlayerByName(this.method_2719());
+    }
+
+    public SitGoal getSitGoal() {
+        return this.sitGoal;
+    }
+}
+

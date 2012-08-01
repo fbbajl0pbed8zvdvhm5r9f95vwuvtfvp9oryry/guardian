@@ -1,0 +1,76 @@
+package net.minecraft.client.gui.widget;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawableHelper;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class ButtonWidget extends DrawableHelper {
+    protected int width = 200;
+    protected int height = 20;
+    public int x;
+    public int y;
+    public String message;
+    public int id;
+    public boolean active = true;
+    public boolean visible = true;
+
+    public ButtonWidget(int var1, int var2, int var3, String var4) {
+        this(var1, var2, var3, 200, 20, var4);
+    }
+
+    public ButtonWidget(int var1, int var2, int var3, int var4, int var5, String var6) {
+        this.id = var1;
+        this.x = var2;
+        this.y = var3;
+        this.width = var4;
+        this.height = var5;
+        this.message = var6;
+    }
+
+    protected int getYImage(boolean var1) {
+        byte var2 = 1;
+        if (!this.active) {
+            var2 = 0;
+        } else if (var1) {
+            var2 = 2;
+        }
+
+        return var2;
+    }
+
+    public void method_891(Minecraft var1, int var2, int var3) {
+        if (this.visible) {
+            TextRenderer var4 = var1.textRenderer;
+            GL11.glBindTexture(3553, var1.textureManager.getTextureFromPath("/gui/gui.png"));
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            boolean var5 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+            int var6 = this.getYImage(var5);
+            this.drawTexture(this.x, this.y, 0, 46 + var6 * 20, this.width / 2, this.height);
+            this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var6 * 20, this.width / 2, this.height);
+            this.method_893(var1, var2, var3);
+            int var7 = 14737632;
+            if (!this.active) {
+                var7 = -6250336;
+            } else if (var5) {
+                var7 = 16777120;
+            }
+
+            this.drawCenteredString(var4, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, var7);
+        }
+    }
+
+    protected void method_893(Minecraft var1, int var2, int var3) {
+    }
+
+    public void mouseReleased(int var1, int var2) {
+    }
+
+    public boolean method_894(Minecraft var1, int var2, int var3) {
+        return this.active && this.visible && var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+    }
+}
+

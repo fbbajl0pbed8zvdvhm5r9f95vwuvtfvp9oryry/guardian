@@ -1,0 +1,81 @@
+package net.minecraft.structure;
+
+import java.util.List;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.util.WeightedRandomChestContent;
+import net.minecraft.util.class_32;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.world.World;
+
+public class class_15 extends class_31 {
+    private static final WeightedRandomChestContent[] field_27 = new WeightedRandomChestContent[]{
+        new WeightedRandomChestContent(Item.ENDER_PEARL.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.DIAMOND.id, 0, 1, 3, 3),
+        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 5, 10),
+        new WeightedRandomChestContent(Item.GOLD_INGOT.id, 0, 1, 3, 5),
+        new WeightedRandomChestContent(Item.REDSTONE.id, 0, 4, 9, 5),
+        new WeightedRandomChestContent(Item.BREAD.id, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Item.APPLE.id, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Item.IRON_PICKAXE.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_SWORD.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.CHESTPLATE_IRON.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.HELMET_IRON.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.LEGGINGS_IRON.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.BOOTS_IRON.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1)
+    };
+    private final class_32 field_28;
+    private boolean field_29;
+
+    public class_15(int var1, Random var2, BlockBox var3, int var4) {
+        super(var1);
+        this.field_65 = var4;
+        this.field_28 = this.method_40(var2);
+        this.boundingBox = var3;
+    }
+
+    @Override
+    public void fillOpenings(StructurePiece var1, List var2, Random var3) {
+        this.method_39((class_27)var1, var2, var3, 1, 1);
+    }
+
+    public static class_15 method_25(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+        BlockBox var7 = BlockBox.rotated(var2, var3, var4, -1, -1, 0, 5, 5, 7, var5);
+        return method_42(var7) && StructurePiece.getOverlappingPiece(var0, var7) == null ? new class_15(var6, var1, var7, var5) : null;
+    }
+
+    @Override
+    public boolean generate(World var1, Random var2, BlockBox var3) {
+        if (this.isTouchingLiquid(var1, var3)) {
+            return false;
+        }
+
+        this.method_64(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.method_21());
+        this.method_41(var1, var2, var3, this.field_28, 1, 1, 0);
+        this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 6);
+        this.method_62(var1, var3, 3, 1, 2, 3, 1, 4, Block.STONE_BRICK.id, Block.STONE_BRICK.id, false);
+        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 1, 1, var3);
+        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 1, 5, var3);
+        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 2, 2, var3);
+        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 2, 4, var3);
+
+        for (int var4 = 2; var4 <= 4; var4++) {
+            this.method_56(var1, Block.STONE_SLAB.id, 5, 2, 1, var4, var3);
+        }
+
+        if (!this.field_29) {
+            int var7 = this.applyYTransform(2);
+            int var5 = this.applyXTransform(3, 3);
+            int var6 = this.applyZTransform(3, 3);
+            if (var3.intersects(var5, var7, var6)) {
+                this.field_29 = true;
+                this.method_69(var1, var3, var2, 3, 2, 3, field_27, 2 + var2.nextInt(2));
+            }
+        }
+
+        return true;
+    }
+}
+

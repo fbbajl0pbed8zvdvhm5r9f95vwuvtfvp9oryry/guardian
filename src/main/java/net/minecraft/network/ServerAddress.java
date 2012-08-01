@@ -1,0 +1,84 @@
+package net.minecraft.network;
+
+import java.util.Hashtable;
+import javax.naming.directory.Attributes;
+import javax.naming.directory.InitialDirContext;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public class ServerAddress {
+    private final String address;
+    private final int port;
+
+    private ServerAddress(String var1, int var2) {
+        this.address = var1;
+        this.port = var2;
+    }
+
+    public String getAddress() {
+        return this.address;
+    }
+
+    public int getPort() {
+        return this.port;
+    }
+
+    public static ServerAddress parse(String var0) {
+        if (var0 == null) {
+            return null;
+        }
+
+        String[] var1 = var0.split(":");
+        if (var0.startsWith("[")) {
+            int var2 = var0.indexOf("]");
+            if (var2 > 0) {
+                String var3 = var0.substring(1, var2);
+                String var4 = var0.substring(var2 + 1).trim();
+                if (var4.startsWith(":") && var4.length() > 0) {
+                    var4 = var4.substring(1);
+                    var1 = new String[]{var3, var4};
+                } else {
+                    var1 = new String[]{var3};
+                }
+            }
+        }
+
+        if (var1.length > 2) {
+            var1 = new String[]{var0};
+        }
+
+        String var5 = var1[0];
+        int var6 = var1.length > 1 ? portOrDefault(var1[1], 25565) : 25565;
+        if (var6 == 25565) {
+            String[] var8 = resolveSrv(var5);
+            var5 = var8[0];
+            var6 = portOrDefault(var8[1], 25565);
+        }
+
+        return new ServerAddress(var5, var6);
+    }
+
+    private static String[] resolveSrv(String var0) {
+        try {
+            Hashtable var1 = new Hashtable();
+            var1.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
+            var1.put("java.naming.provider.url", "dns:");
+            InitialDirContext var2 = new InitialDirContext(var1);
+            Attributes var3 = var2.getAttributes("_minecraft._tcp." + var0, new String[]{"SRV"});
+            String[] var4 = var3.get("srv").get().toString().split(" ", 4);
+            return new String[]{var4[3], var4[2]};
+        } catch (Throwable var5) {
+            return new String[]{var0, Integer.toString(25565)};
+        }
+    }
+
+    private static int portOrDefault(String var0, int var1) {
+        try {
+            return Integer.parseInt(var0.trim());
+        } catch (Exception var3) {
+            return var1;
+        }
+    }
+}
+

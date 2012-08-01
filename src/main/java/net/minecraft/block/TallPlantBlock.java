@@ -1,0 +1,91 @@
+package net.minecraft.block;
+
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.color.world.FoliageColors;
+import net.minecraft.client.color.world.GrassColors;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.stat.Stats;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+public class TallPlantBlock extends FlowerBlock {
+    protected TallPlantBlock(int var1, int var2) {
+        super(var1, var2, Material.REPLACEABLE_PLANT);
+        float var3 = 0.4F;
+        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.8F, 0.5F + var3);
+    }
+
+    @Override
+    public int method_396(int var1, int var2) {
+        if (var2 == 1) {
+            return this.field_439;
+        } else if (var2 == 2) {
+            return this.field_439 + 16 + 1;
+        } else {
+            return var2 == 0 ? this.field_439 + 16 : this.field_439;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getColor() {
+        double var1 = 0.5;
+        double var3 = 1.0;
+        return GrassColors.getColor(var1, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_459(int var1) {
+        return var1 == 0 ? 16777215 : FoliageColors.getDefaultColor();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getTint(BlockView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        return var5 == 0 ? 16777215 : var1.getBiome(var2, var4).getGrassColor();
+    }
+
+    @Override
+    public int method_398(int var1, Random var2, int var3) {
+        return var2.nextInt(8) == 0 ? Item.WHEAT_SEEDS.id : -1;
+    }
+
+    @Override
+    public int getBonusDrops(int var1, Random var2) {
+        return 1 + var2.nextInt(var1 * 2 + 1);
+    }
+
+    @Override
+    public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
+        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().id == Item.SHEARS.id) {
+            var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
+            this.method_422(var1, var3, var4, var5, new ItemStack(Block.TALLGRASS, 1, var6));
+        } else {
+            super.method_424(var1, var2, var3, var4, var5, var6);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_463(World var1, int var2, int var3, int var4) {
+        return var1.getBlockData(var2, var3, var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+        for (int var4 = 1; var4 < 3; var4++) {
+            var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+}
+

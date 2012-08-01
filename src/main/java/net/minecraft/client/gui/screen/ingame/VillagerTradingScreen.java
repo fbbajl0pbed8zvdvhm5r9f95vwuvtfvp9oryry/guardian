@@ -1,0 +1,144 @@
+package net.minecraft.client.gui.screen.ingame;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.class_424;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.entity.data.Trader;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.screen.VillagerScreenHandler;
+import net.minecraft.util.CommonI18n;
+import net.minecraft.village.TradeOffer;
+import net.minecraft.village.TraderOfferList;
+import net.minecraft.world.World;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class VillagerTradingScreen extends HandledScreen {
+    private Trader trader;
+    private class_424 field_1406;
+    private class_424 field_1407;
+    private int page = 0;
+
+    public VillagerTradingScreen(PlayerInventory var1, Trader var2, World var3) {
+        super(new VillagerScreenHandler(var1, var2, var3));
+        this.trader = var2;
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        int var1 = (this.width - this.backgroundWidth) / 2;
+        int var2 = (this.height - this.backgroundHeight) / 2;
+        this.buttons.add(this.field_1406 = new class_424(1, var1 + 120 + 27, var2 + 24 - 1, true));
+        this.buttons.add(this.field_1407 = new class_424(2, var1 + 36 - 19, var2 + 24 - 1, false));
+        this.field_1406.active = false;
+        this.field_1407.active = false;
+    }
+
+    @Override
+    protected void method_1135() {
+        this.textRenderer.method_964(CommonI18n.translate("entity.Villager.name"), 56, 6, 4210752);
+        this.textRenderer.method_964(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        TraderOfferList var1 = this.trader.getOffers(this.mc.playerEntity);
+        if (var1 != null) {
+            this.field_1406.active = this.page < var1.size() - 1;
+            this.field_1407.active = this.page > 0;
+        }
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        boolean var2 = false;
+        if (var1 == this.field_1406) {
+            this.page++;
+            var2 = true;
+        } else if (var1 == this.field_1407) {
+            this.page--;
+            var2 = true;
+        }
+
+        if (var2) {
+            ((VillagerScreenHandler)this.screenHandler).setRecipeIndex(this.page);
+            ByteArrayOutputStream var3 = new ByteArrayOutputStream();
+            DataOutputStream var4 = new DataOutputStream(var3);
+
+            try {
+                var4.writeInt(this.page);
+                this.mc.method_2960().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3.toByteArray()));
+            } catch (Exception var6) {
+                var6.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    protected void drawBackground(float var1, int var2, int var3) {
+        int var4 = this.mc.textureManager.getTextureFromPath("/gui/trading.png");
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.mc.textureManager.bindTexture(var4);
+        int var5 = (this.width - this.backgroundWidth) / 2;
+        int var6 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        super.render(var1, var2, var3);
+        TraderOfferList var4 = this.trader.getOffers(this.mc.playerEntity);
+        if (var4 != null && !var4.isEmpty()) {
+            int var5 = (this.width - this.backgroundWidth) / 2;
+            int var6 = (this.height - this.backgroundHeight) / 2;
+            GL11.glPushMatrix();
+            int var7 = this.page;
+            TradeOffer var8 = (TradeOffer)var4.get(var7);
+            ItemStack var9 = var8.getFirstStack();
+            ItemStack var10 = var8.getSecondStack();
+            ItemStack var11 = var8.getResult();
+            DiffuseLighting.enable();
+            GL11.glDisable(2896);
+            GL11.glEnable(32826);
+            GL11.glEnable(2903);
+            GL11.glEnable(2896);
+            field_1346.zOffset = 100.0F;
+            field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
+            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
+            if (var10 != null) {
+                field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
+                field_1346.renderItem(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
+            }
+
+            field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
+            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
+            field_1346.zOffset = 0.0F;
+            GL11.glDisable(2896);
+            if (this.isPointWithinBounds(36, 24, 16, 16, var1, var2)) {
+                this.method_1132(var9, var1, var2);
+            } else if (var10 != null && this.isPointWithinBounds(62, 24, 16, 16, var1, var2)) {
+                this.method_1132(var10, var1, var2);
+            } else if (this.isPointWithinBounds(120, 24, 16, 16, var1, var2)) {
+                this.method_1132(var11, var1, var2);
+            }
+
+            GL11.glPopMatrix();
+            GL11.glEnable(2896);
+            GL11.glEnable(2929);
+            DiffuseLighting.enableNormally();
+        }
+    }
+
+    public Trader getTrader() {
+        return this.trader;
+    }
+}
+

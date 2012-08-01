@@ -1,0 +1,216 @@
+package net.minecraft.entity.passive;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.FollowTargetGoal;
+import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
+import net.minecraft.entity.ai.goal.GoToWalkTargetGoal;
+import net.minecraft.entity.ai.goal.IronGolemLookGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.MoveThroughVillageGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.village.Village;
+import net.minecraft.world.World;
+
+public class IronGolemEntity extends GolemEntity {
+    private int field_3724 = 0;
+    Village village = null;
+    private int attackTicksLeft;
+    private int lookingAtVillagerTicksLeft;
+
+    public IronGolemEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/villager_golem.png";
+        this.setBounds(1.4F, 2.9F);
+        this.getNavigation().method_2780(true);
+        this.goals.add(1, new MeleeAttackGoal(this, 0.25F, true));
+        this.goals.add(2, new GoToEntityTargetGoal(this, 0.22F, 32.0F));
+        this.goals.add(3, new MoveThroughVillageGoal(this, 0.16F, true));
+        this.goals.add(4, new GoToWalkTargetGoal(this, 0.16F));
+        this.goals.add(5, new IronGolemLookGoal(this));
+        this.goals.add(6, new WanderAroundGoal(this, 0.16F));
+        this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goals.add(8, new LookAroundGoal(this));
+        this.attackGoals.add(1, new TrackIronGolemTargetGoal(this));
+        this.attackGoals.add(2, new RevengeGoal(this, false));
+        this.attackGoals.add(3, new FollowTargetGoal(this, HostileEntity.class, 16.0F, 0, false, true));
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.track(16, (byte)0);
+    }
+
+    @Override
+    public boolean method_2608() {
+        return true;
+    }
+
+    @Override
+    protected void mobTick() {
+        if (--this.field_3724 <= 0) {
+            this.field_3724 = 70 + this.random.nextInt(50);
+            this.village = this.world.villageState.method_2841(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 32);
+            if (this.village == null) {
+                this.method_2592();
+            } else {
+                BlockPos var1 = this.village.method_2812();
+                this.method_2625(var1.x, var1.y, var1.z, this.village.getRadius());
+            }
+        }
+
+        super.mobTick();
+    }
+
+    @Override
+    public int method_2599() {
+        return 100;
+    }
+
+    @Override
+    protected int method_2664(int var1) {
+        return var1;
+    }
+
+    @Override
+    public void method_2651() {
+        super.method_2651();
+        if (this.attackTicksLeft > 0) {
+            this.attackTicksLeft--;
+        }
+
+        if (this.lookingAtVillagerTicksLeft > 0) {
+            this.lookingAtVillagerTicksLeft--;
+        }
+
+        if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 2.5000003E-7F && this.random.nextInt(5) == 0) {
+            int var1 = MathHelper.floor(this.x);
+            int var2 = MathHelper.floor(this.y - 0.2F - this.heightOffset);
+            int var3 = MathHelper.floor(this.z);
+            int var4 = this.world.getBlock(var1, var2, var3);
+            if (var4 > 0) {
+                this.world
+                    .spawnParticle(
+                        "tilecrack_" + var4,
+                        this.x + (this.random.nextFloat() - 0.5) * this.width,
+                        this.boundingBox.minY + 0.1,
+                        this.z + (this.random.nextFloat() - 0.5) * this.width,
+                        4.0 * (this.random.nextFloat() - 0.5),
+                        0.5,
+                        (this.random.nextFloat() - 0.5) * 4.0
+                    );
+            }
+        }
+    }
+
+    @Override
+    public boolean canAttackEntity(Class var1) {
+        return this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1) ? false : super.canAttackEntity(var1);
+    }
+
+    @Override
+    public boolean method_2671(Entity var1) {
+        this.attackTicksLeft = 10;
+        this.world.sendEntityStatus(this, (byte)4);
+        boolean var2 = var1.damage(DamageSource.mob(this), 7 + this.random.nextInt(15));
+        if (var2) {
+            var1.velocityY += 0.4F;
+        }
+
+        this.world.playSound(this, "mob.irongolem.throw", 1.0F, 1.0F);
+        return var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void handleStatus(byte var1) {
+        if (var1 == 4) {
+            this.attackTicksLeft = 10;
+            this.world.playSound(this, "mob.irongolem.throw", 1.0F, 1.0F);
+        } else if (var1 == 11) {
+            this.lookingAtVillagerTicksLeft = 400;
+        } else {
+            super.handleStatus(var1);
+        }
+    }
+
+    public Village method_2870() {
+        return this.village;
+    }
+
+    public void setLookingAtVillager(boolean var1) {
+        this.lookingAtVillagerTicksLeft = var1 ? 400 : 0;
+        this.world.sendEntityStatus(this, (byte)11);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getAttackTicksLeft() {
+        return this.attackTicksLeft;
+    }
+
+    @Override
+    protected String getAmbientSound() {
+        return "none";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.irongolem.hit";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.irongolem.death";
+    }
+
+    @Override
+    protected void method_2494(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.irongolem.walk", 1.0F, 1.0F);
+    }
+
+    @Override
+    protected void method_2587(boolean var1, int var2) {
+        int var3 = this.random.nextInt(3);
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            this.method_2526(Block.RED_FLOWER.id, 1);
+        }
+
+        int var6 = 3 + this.random.nextInt(3);
+
+        for (int var5 = 0; var5 < var6; var5++) {
+            this.method_2526(Item.IRON_INGOT.id, 1);
+        }
+    }
+
+    public int getLookingAtVillagerTicks() {
+        return this.lookingAtVillagerTicksLeft;
+    }
+
+    public boolean isPlayerCreated() {
+        return (this.dataTracker.getByte(16) & 1) != 0;
+    }
+
+    public void setPlayerCreated(boolean var1) {
+        byte var2 = this.dataTracker.getByte(16);
+        if (var1) {
+            this.dataTracker.setProperty(16, (byte)(var2 | 1));
+        } else {
+            this.dataTracker.setProperty(16, (byte)(var2 & -2));
+        }
+    }
+}
+

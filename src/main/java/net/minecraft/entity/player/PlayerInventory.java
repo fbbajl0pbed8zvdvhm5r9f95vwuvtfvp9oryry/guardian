@@ -1,0 +1,500 @@
+package net.minecraft.entity.player;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+
+public class PlayerInventory implements Inventory {
+    public ItemStack[] main = new ItemStack[36];
+    public ItemStack[] armor = new ItemStack[4];
+    public int selectedSlot = 0;
+    @Environment(EnvType.CLIENT)
+    private ItemStack field_3969;
+    public PlayerEntity player;
+    private ItemStack cursorStack;
+    public boolean dirty = false;
+
+    public PlayerInventory(PlayerEntity var1) {
+        this.player = var1;
+    }
+
+    public ItemStack getMainHandStack() {
+        return this.selectedSlot < 9 && this.selectedSlot >= 0 ? this.main[this.selectedSlot] : null;
+    }
+
+    public static int getHotbarSize() {
+        return 9;
+    }
+
+    private int method_3145(int var1) {
+        for (int var2 = 0; var2 < this.main.length; var2++) {
+            if (this.main[var2] != null && this.main[var2].id == var1) {
+                return var2;
+            }
+        }
+
+        return -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private int method_3135(int var1, int var2) {
+        for (int var3 = 0; var3 < this.main.length; var3++) {
+            if (this.main[var3] != null && this.main[var3].id == var1 && this.main[var3].getData() == var2) {
+                return var3;
+            }
+        }
+
+        return -1;
+    }
+
+    private int getSlotWithItemStack(ItemStack var1) {
+        for (int var2 = 0; var2 < this.main.length; var2++) {
+            if (this.main[var2] != null
+                && this.main[var2].id == var1.id
+                && this.main[var2].isStackable()
+                && this.main[var2].count < this.main[var2].getMaxCount()
+                && this.main[var2].count < this.getInvMaxStackAmount()
+                && (!this.main[var2].isUnbreakable() || this.main[var2].getData() == var1.getData())
+                && ItemStack.equalsIgnoreDamage(this.main[var2], var1)) {
+                return var2;
+            }
+        }
+
+        return -1;
+    }
+
+    public int getEmptySlot() {
+        for (int var1 = 0; var1 < this.main.length; var1++) {
+            if (this.main[var1] == null) {
+                return var1;
+            }
+        }
+
+        return -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void method_3124(int var1, int var2, boolean var3, boolean var4) {
+        int var5 = -1;
+        this.field_3969 = this.getMainHandStack();
+        if (var3) {
+            var5 = this.method_3135(var1, var2);
+        } else {
+            var5 = this.method_3145(var1);
+        }
+
+        if (var5 >= 0 && var5 < 9) {
+            this.selectedSlot = var5;
+        } else {
+            if (var4 && var1 > 0) {
+                int var6 = this.getEmptySlot();
+                if (var6 >= 0 && var6 < 9) {
+                    this.selectedSlot = var6;
+                }
+
+                this.method_3128(Item.ITEMS[var1], var2);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void scrollInHotbar(int var1) {
+        if (var1 > 0) {
+            var1 = 1;
+        }
+
+        if (var1 < 0) {
+            var1 = -1;
+        }
+
+        this.selectedSlot -= var1;
+
+        while (this.selectedSlot < 0) {
+            this.selectedSlot += 9;
+        }
+
+        while (this.selectedSlot >= 9) {
+            this.selectedSlot -= 9;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void method_3128(Item var1, int var2) {
+        if (var1 != null) {
+            int var3 = this.method_3135(var1.id, var2);
+            if (var3 >= 0) {
+                this.main[var3] = this.main[this.selectedSlot];
+            }
+
+            if (this.field_3969 != null
+                && this.field_3969.isEnchantable()
+                && this.method_3135(this.field_3969.id, this.field_3969.getDamage()) == this.selectedSlot) {
+                return;
+            }
+
+            this.main[this.selectedSlot] = new ItemStack(Item.ITEMS[var1.id], 1, var2);
+        }
+    }
+
+    private int method_3140(ItemStack var1) {
+        int var2 = var1.id;
+        int var3 = var1.count;
+        if (var1.getMaxCount() == 1) {
+            int var7 = this.getEmptySlot();
+            if (var7 < 0) {
+                return var3;
+            }
+
+            if (this.main[var7] == null) {
+                this.main[var7] = ItemStack.copyOf(var1);
+            }
+
+            return 0;
+        } else {
+            int var4 = this.getSlotWithItemStack(var1);
+            if (var4 < 0) {
+                var4 = this.getEmptySlot();
+            }
+
+            if (var4 < 0) {
+                return var3;
+            }
+
+            if (this.main[var4] == null) {
+                this.main[var4] = new ItemStack(var2, 0, var1.getData());
+                if (var1.hasNbt()) {
+                    this.main[var4].setNbt((NbtCompound)var1.getNbt().copy());
+                }
+            }
+
+            int var5 = var3;
+            if (var5 > this.main[var4].getMaxCount() - this.main[var4].count) {
+                var5 = this.main[var4].getMaxCount() - this.main[var4].count;
+            }
+
+            if (var5 > this.getInvMaxStackAmount() - this.main[var4].count) {
+                var5 = this.getInvMaxStackAmount() - this.main[var4].count;
+            }
+
+            if (var5 == 0) {
+                return var3;
+            }
+
+            var3 -= var5;
+            this.main[var4].count += var5;
+            this.main[var4].pickupTick = 5;
+            return var3;
+        }
+    }
+
+    public void updateItems() {
+        for (int var1 = 0; var1 < this.main.length; var1++) {
+            if (this.main[var1] != null) {
+                this.main[var1].inventoryTick(this.player.world, this.player, var1, this.selectedSlot == var1);
+            }
+        }
+    }
+
+    public boolean method_3137(int var1) {
+        int var2 = this.method_3145(var1);
+        if (var2 < 0) {
+            return false;
+        }
+
+        if (--this.main[var2].count <= 0) {
+            this.main[var2] = null;
+        }
+
+        return true;
+    }
+
+    public boolean method_3139(int var1) {
+        int var2 = this.method_3145(var1);
+        return var2 >= 0;
+    }
+
+    public boolean insertStack(ItemStack var1) {
+        if (var1.isDamaged()) {
+            int var3 = this.getEmptySlot();
+            if (var3 >= 0) {
+                this.main[var3] = ItemStack.copyOf(var1);
+                this.main[var3].pickupTick = 5;
+                var1.count = 0;
+                return true;
+            } else if (this.player.abilities.creativeMode) {
+                var1.count = 0;
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            int var2;
+            do {
+                var2 = var1.count;
+                var1.count = this.method_3140(var1);
+            } while (var1.count > 0 && var1.count < var2);
+
+            if (var1.count == var2 && this.player.abilities.creativeMode) {
+                var1.count = 0;
+                return true;
+            } else {
+                return var1.count < var2;
+            }
+        }
+    }
+
+    @Override
+    public ItemStack takeInvStack(int var1, int var2) {
+        ItemStack[] var3 = this.main;
+        if (var1 >= this.main.length) {
+            var3 = this.armor;
+            var1 -= this.main.length;
+        }
+
+        if (var3[var1] != null) {
+            if (var3[var1].count <= var2) {
+                ItemStack var5 = var3[var1];
+                var3[var1] = null;
+                return var5;
+            }
+
+            ItemStack var4 = var3[var1].split(var2);
+            if (var3[var1].count == 0) {
+                var3[var1] = null;
+            }
+
+            return var4;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public ItemStack removeInvStack(int var1) {
+        ItemStack[] var2 = this.main;
+        if (var1 >= this.main.length) {
+            var2 = this.armor;
+            var1 -= this.main.length;
+        }
+
+        if (var2[var1] != null) {
+            ItemStack var3 = var2[var1];
+            var2[var1] = null;
+            return var3;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public void setInvStack(int var1, ItemStack var2) {
+        ItemStack[] var3 = this.main;
+        if (var1 >= var3.length) {
+            var1 -= var3.length;
+            var3 = this.armor;
+        }
+
+        var3[var1] = var2;
+    }
+
+    public float getMiningSpeed(Block var1) {
+        float var2 = 1.0F;
+        if (this.main[this.selectedSlot] != null) {
+            var2 *= this.main[this.selectedSlot].getMiningSpeedMultiplier(var1);
+        }
+
+        return var2;
+    }
+
+    public NbtList serialize(NbtList var1) {
+        for (int var2 = 0; var2 < this.main.length; var2++) {
+            if (this.main[var2] != null) {
+                NbtCompound var3 = new NbtCompound();
+                var3.putByte("Slot", (byte)var2);
+                this.main[var2].toNbt(var3);
+                var1.addItem(var3);
+            }
+        }
+
+        for (int var4 = 0; var4 < this.armor.length; var4++) {
+            if (this.armor[var4] != null) {
+                NbtCompound var5 = new NbtCompound();
+                var5.putByte("Slot", (byte)(var4 + 100));
+                this.armor[var4].toNbt(var5);
+                var1.addItem(var5);
+            }
+        }
+
+        return var1;
+    }
+
+    public void deserialize(NbtList var1) {
+        this.main = new ItemStack[36];
+        this.armor = new ItemStack[4];
+
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            NbtCompound var3 = (NbtCompound)var1.getItem(var2);
+            int var4 = var3.getByte("Slot") & 255;
+            ItemStack var5 = ItemStack.fromNbt(var3);
+            if (var5 != null) {
+                if (var4 >= 0 && var4 < this.main.length) {
+                    this.main[var4] = var5;
+                }
+
+                if (var4 >= 100 && var4 < this.armor.length + 100) {
+                    this.armor[var4 - 100] = var5;
+                }
+            }
+        }
+    }
+
+    @Override
+    public int getInvSize() {
+        return this.main.length + 4;
+    }
+
+    @Override
+    public ItemStack getInvStack(int var1) {
+        ItemStack[] var2 = this.main;
+        if (var1 >= var2.length) {
+            var1 -= var2.length;
+            var2 = this.armor;
+        }
+
+        return var2[var1];
+    }
+
+    @Override
+    public String getInvName() {
+        return "container.inventory";
+    }
+
+    @Override
+    public int getInvMaxStackAmount() {
+        return 64;
+    }
+
+    public int method_3127(Entity var1) {
+        ItemStack var2 = this.getInvStack(this.selectedSlot);
+        return var2 != null ? var2.method_3410(var1) : 1;
+    }
+
+    public boolean canToolBreak(Block var1) {
+        if (var1.material.doesBlockMovement()) {
+            return true;
+        }
+
+        ItemStack var2 = this.getInvStack(this.selectedSlot);
+        return var2 != null ? var2.isEffectiveOn(var1) : false;
+    }
+
+    public int getArmorProtectionValue() {
+        int var1 = 0;
+
+        for (ItemStack var5 : this.armor) {
+            if (var5 != null && var5.getItem() instanceof ArmorItem) {
+                int var6 = ((ArmorItem)var5.getItem()).protection;
+                var1 += var6;
+            }
+        }
+
+        return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int var1) {
+        return this.armor[var1];
+    }
+
+    public void method_3143(int var1) {
+        var1 /= 4;
+        if (var1 < 1) {
+            var1 = 1;
+        }
+
+        for (int var2 = 0; var2 < this.armor.length; var2++) {
+            if (this.armor[var2] != null && this.armor[var2].getItem() instanceof ArmorItem) {
+                this.armor[var2].method_3406(var1, this.player);
+                if (this.armor[var2].count == 0) {
+                    this.armor[var2] = null;
+                }
+            }
+        }
+    }
+
+    public void dropAll() {
+        for (int var1 = 0; var1 < this.main.length; var1++) {
+            if (this.main[var1] != null) {
+                this.player.dropStack(this.main[var1], true);
+                this.main[var1] = null;
+            }
+        }
+
+        for (int var2 = 0; var2 < this.armor.length; var2++) {
+            if (this.armor[var2] != null) {
+                this.player.dropStack(this.armor[var2], true);
+                this.armor[var2] = null;
+            }
+        }
+    }
+
+    @Override
+    public void markDirty() {
+        this.dirty = true;
+    }
+
+    public void setCursorStack(ItemStack var1) {
+        this.cursorStack = var1;
+    }
+
+    public ItemStack getCursorStack() {
+        return this.cursorStack;
+    }
+
+    @Override
+    public boolean canPlayerUseInv(PlayerEntity var1) {
+        return this.player.removed ? false : !(var1.squaredDistanceTo(this.player) > 64.0);
+    }
+
+    public boolean contains(ItemStack var1) {
+        for (ItemStack var5 : this.armor) {
+            if (var5 != null && var5.method_3431(var1)) {
+                return true;
+            }
+        }
+
+        for (ItemStack var9 : this.main) {
+            if (var9 != null && var9.method_3431(var1)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public void method_2390() {
+    }
+
+    @Override
+    public void method_2387() {
+    }
+
+    public void copy(PlayerInventory var1) {
+        for (int var2 = 0; var2 < this.main.length; var2++) {
+            this.main[var2] = ItemStack.copyOf(var1.main[var2]);
+        }
+
+        for (int var3 = 0; var3 < this.armor.length; var3++) {
+            this.armor[var3] = ItemStack.copyOf(var1.armor[var3]);
+        }
+    }
+}
+

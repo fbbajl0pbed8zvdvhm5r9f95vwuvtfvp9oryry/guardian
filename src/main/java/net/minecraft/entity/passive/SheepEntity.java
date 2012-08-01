@@ -1,0 +1,251 @@
+package net.minecraft.entity.passive;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.ai.goal.BreedGoal;
+import net.minecraft.entity.ai.goal.EatGrassGoal;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.FollowParentGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.TemptGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public class SheepEntity extends AnimalEntity {
+    public static final float[][] field_3706 = new float[][]{
+        {1.0F, 1.0F, 1.0F},
+        {0.95F, 0.7F, 0.2F},
+        {0.9F, 0.5F, 0.85F},
+        {0.6F, 0.7F, 0.95F},
+        {0.9F, 0.9F, 0.2F},
+        {0.5F, 0.8F, 0.1F},
+        {0.95F, 0.7F, 0.8F},
+        {0.3F, 0.3F, 0.3F},
+        {0.6F, 0.6F, 0.6F},
+        {0.3F, 0.6F, 0.7F},
+        {0.7F, 0.4F, 0.9F},
+        {0.2F, 0.4F, 0.8F},
+        {0.5F, 0.4F, 0.3F},
+        {0.4F, 0.5F, 0.2F},
+        {0.8F, 0.3F, 0.3F},
+        {0.1F, 0.1F, 0.1F}
+    };
+    private int eatGrassTimer;
+    private EatGrassGoal eatGrassGoal = new EatGrassGoal(this);
+
+    public SheepEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/sheep.png";
+        this.setBounds(0.9F, 1.3F);
+        float var2 = 0.23F;
+        this.getNavigation().method_2780(true);
+        this.goals.add(0, new SwimGoal(this));
+        this.goals.add(1, new EscapeDangerGoal(this, 0.38F));
+        this.goals.add(2, new BreedGoal(this, var2));
+        this.goals.add(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
+        this.goals.add(4, new FollowParentGoal(this, 0.25F));
+        this.goals.add(5, this.eatGrassGoal);
+        this.goals.add(6, new WanderAroundGoal(this, var2));
+        this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goals.add(8, new LookAroundGoal(this));
+    }
+
+    @Override
+    protected boolean method_2608() {
+        return true;
+    }
+
+    @Override
+    protected void creatureTick() {
+        this.eatGrassTimer = this.eatGrassGoal.getTimer();
+        super.creatureTick();
+    }
+
+    @Override
+    public void method_2651() {
+        if (this.world.isClient) {
+            this.eatGrassTimer = Math.max(0, this.eatGrassTimer - 1);
+        }
+
+        super.method_2651();
+    }
+
+    @Override
+    public int method_2599() {
+        return 8;
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.track(16, new Byte((byte)0));
+    }
+
+    @Override
+    protected void method_2587(boolean var1, int var2) {
+        if (!this.isSheared()) {
+            this.dropItem(new ItemStack(Block.WOOL.id, 1, this.method_2866()), 0.0F);
+        }
+    }
+
+    @Override
+    protected int dropOnDeathItemId() {
+        return Block.WOOL.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void handleStatus(byte var1) {
+        if (var1 == 10) {
+            this.eatGrassTimer = 40;
+        } else {
+            super.handleStatus(var1);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_2864(float var1) {
+        if (this.eatGrassTimer <= 0) {
+            return 0.0F;
+        } else if (this.eatGrassTimer >= 4 && this.eatGrassTimer <= 36) {
+            return 1.0F;
+        } else {
+            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - var1) / 4.0F : -(this.eatGrassTimer - 40 - var1) / 4.0F;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_2865(float var1) {
+        if (this.eatGrassTimer > 4 && this.eatGrassTimer <= 36) {
+            float var2 = (this.eatGrassTimer - 4 - var1) / 32.0F;
+            return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(var2 * 28.7F);
+        } else {
+            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch / (180.0F / (float)Math.PI);
+        }
+    }
+
+    @Override
+    public boolean method_2537(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        if (var2 != null && var2.id == Item.SHEARS.id && !this.isSheared() && !this.method_2662()) {
+            if (!this.world.isClient) {
+                this.setSheared(true);
+                int var3 = 1 + this.random.nextInt(3);
+
+                for (int var4 = 0; var4 < var3; var4++) {
+                    ItemEntity var5 = this.dropItem(new ItemStack(Block.WOOL.id, 1, this.method_2866()), 1.0F);
+                    var5.velocityY = var5.velocityY + this.random.nextFloat() * 0.05F;
+                    var5.velocityX = var5.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    var5.velocityZ = var5.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                }
+            }
+
+            var2.method_3406(1, var1);
+        }
+
+        return super.method_2537(var1);
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        var1.putBoolean("Sheared", this.isSheared());
+        var1.putByte("Color", (byte)this.method_2866());
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        this.setSheared(var1.getBoolean("Sheared"));
+        this.method_2862(var1.getByte("Color"));
+    }
+
+    @Override
+    protected String getAmbientSound() {
+        return "mob.sheep";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.sheep";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.sheep";
+    }
+
+    public int method_2866() {
+        return this.dataTracker.getByte(16) & 15;
+    }
+
+    public void method_2862(int var1) {
+        byte var2 = this.dataTracker.getByte(16);
+        this.dataTracker.setProperty(16, (byte)(var2 & 240 | var1 & 15));
+    }
+
+    public boolean isSheared() {
+        return (this.dataTracker.getByte(16) & 16) != 0;
+    }
+
+    public void setSheared(boolean var1) {
+        byte var2 = this.dataTracker.getByte(16);
+        if (var1) {
+            this.dataTracker.setProperty(16, (byte)(var2 | 16));
+        } else {
+            this.dataTracker.setProperty(16, (byte)(var2 & -17));
+        }
+    }
+
+    public static int method_2861(Random var0) {
+        int var1 = var0.nextInt(100);
+        if (var1 < 5) {
+            return 15;
+        } else if (var1 < 10) {
+            return 7;
+        } else if (var1 < 15) {
+            return 8;
+        } else if (var1 < 18) {
+            return 12;
+        } else {
+            return var0.nextInt(500) == 0 ? 6 : 0;
+        }
+    }
+
+    @Override
+    public AnimalEntity method_2851(AnimalEntity var1) {
+        SheepEntity var2 = (SheepEntity)var1;
+        SheepEntity var3 = new SheepEntity(this.world);
+        if (this.random.nextBoolean()) {
+            var3.method_2862(this.method_2866());
+        } else {
+            var3.method_2862(var2.method_2866());
+        }
+
+        return var3;
+    }
+
+    @Override
+    public void onEatingGrass() {
+        this.setSheared(false);
+        if (this.method_2662()) {
+            int var1 = this.age() + 1200;
+            if (var1 > 0) {
+                var1 = 0;
+            }
+
+            this.setAge(var1);
+        }
+    }
+}
+

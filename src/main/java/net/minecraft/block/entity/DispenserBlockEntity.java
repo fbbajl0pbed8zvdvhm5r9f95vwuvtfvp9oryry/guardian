@@ -1,0 +1,146 @@
+package net.minecraft.block.entity;
+
+import java.util.Random;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+
+public class DispenserBlockEntity extends BlockEntity implements Inventory {
+    private ItemStack[] items = new ItemStack[9];
+    private Random field_529 = new Random();
+
+    @Override
+    public int getInvSize() {
+        return 9;
+    }
+
+    @Override
+    public ItemStack getInvStack(int var1) {
+        return this.items[var1];
+    }
+
+    @Override
+    public ItemStack takeInvStack(int var1, int var2) {
+        if (this.items[var1] != null) {
+            if (this.items[var1].count <= var2) {
+                ItemStack var4 = this.items[var1];
+                this.items[var1] = null;
+                this.markDirty();
+                return var4;
+            }
+
+            ItemStack var3 = this.items[var1].split(var2);
+            if (this.items[var1].count == 0) {
+                this.items[var1] = null;
+            }
+
+            this.markDirty();
+            return var3;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public ItemStack removeInvStack(int var1) {
+        if (this.items[var1] != null) {
+            ItemStack var2 = this.items[var1];
+            this.items[var1] = null;
+            return var2;
+        } else {
+            return null;
+        }
+    }
+
+    public int chooseNonEmptySlot() {
+        int var1 = -1;
+        int var2 = 1;
+
+        for (int var3 = 0; var3 < this.items.length; var3++) {
+            if (this.items[var3] != null && this.field_529.nextInt(var2++) == 0) {
+                var1 = var3;
+            }
+        }
+
+        return var1;
+    }
+
+    @Override
+    public void setInvStack(int var1, ItemStack var2) {
+        this.items[var1] = var2;
+        if (var2 != null && var2.count > this.getInvMaxStackAmount()) {
+            var2.count = this.getInvMaxStackAmount();
+        }
+
+        this.markDirty();
+    }
+
+    public int addToFirstFreeSlot(ItemStack var1) {
+        for (int var2 = 0; var2 < this.items.length; var2++) {
+            if (this.items[var2] == null || this.items[var2].id == 0) {
+                this.items[var2] = var1;
+                return var2;
+            }
+        }
+
+        return -1;
+    }
+
+    @Override
+    public String getInvName() {
+        return "container.dispenser";
+    }
+
+    @Override
+    public void fromNbt(NbtCompound var1) {
+        super.fromNbt(var1);
+        NbtList var2 = var1.getList("Items");
+        this.items = new ItemStack[this.getInvSize()];
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            int var5 = var4.getByte("Slot") & 255;
+            if (var5 >= 0 && var5 < this.items.length) {
+                this.items[var5] = ItemStack.fromNbt(var4);
+            }
+        }
+    }
+
+    @Override
+    public void toNbt(NbtCompound var1) {
+        super.toNbt(var1);
+        NbtList var2 = new NbtList();
+
+        for (int var3 = 0; var3 < this.items.length; var3++) {
+            if (this.items[var3] != null) {
+                NbtCompound var4 = new NbtCompound();
+                var4.putByte("Slot", (byte)var3);
+                this.items[var3].toNbt(var4);
+                var2.addItem(var4);
+            }
+        }
+
+        var1.put("Items", var2);
+    }
+
+    @Override
+    public int getInvMaxStackAmount() {
+        return 64;
+    }
+
+    @Override
+    public boolean canPlayerUseInv(PlayerEntity var1) {
+        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+    }
+
+    @Override
+    public void method_2390() {
+    }
+
+    @Override
+    public void method_2387() {
+    }
+}
+

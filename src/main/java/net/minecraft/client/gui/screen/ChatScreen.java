@@ -1,0 +1,257 @@
+package net.minecraft.client.gui.screen;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.class_360;
+import net.minecraft.client.class_373;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.network.packet.s2c.play.ChatSuggestionS2CPacket;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+@Environment(EnvType.CLIENT)
+public class ChatScreen extends Screen {
+    private String originalChatText = "";
+    private int messageHistorySize = -1;
+    private boolean foundNames = false;
+    private boolean waiting = false;
+    private int currentSelection = 0;
+    private List suggestions = new ArrayList();
+    private URI field_1073 = null;
+    protected TextFieldWidget chatField;
+    private String lastChatFieldText = "";
+
+    public ChatScreen() {
+    }
+
+    public ChatScreen(String var1) {
+        this.lastChatFieldText = var1;
+    }
+
+    @Override
+    public void init() {
+        Keyboard.enableRepeatEvents(true);
+        this.messageHistorySize = this.mc.inGameHud.getChatHud().getMessageHistory().size();
+        this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
+        this.chatField.setMaxLength(100);
+        this.chatField.setHasBorder(false);
+        this.chatField.setFocused(true);
+        this.chatField.setText(this.lastChatFieldText);
+        this.chatField.setFocusUnlocked(false);
+    }
+
+    @Override
+    public void removed() {
+        Keyboard.enableRepeatEvents(false);
+        this.mc.inGameHud.getChatHud().resetScroll();
+    }
+
+    @Override
+    public void tick() {
+        this.chatField.tick();
+    }
+
+    @Override
+    protected void keyPressed(char var1, int var2) {
+        this.waiting = false;
+        if (var2 == 15) {
+            this.showSuggestion();
+        } else {
+            this.foundNames = false;
+        }
+
+        if (var2 == 1) {
+            this.mc.openScreen(null);
+        } else if (var2 == 28) {
+            String var3 = this.chatField.getText().trim();
+            if (var3.length() > 0) {
+                this.mc.inGameHud.getChatHud().addToMessageHistory(var3);
+                if (!this.mc.isCommand(var3)) {
+                    this.mc.playerEntity.method_1262(var3);
+                }
+            }
+
+            this.mc.openScreen(null);
+        } else if (var2 == 200) {
+            this.setChatFromHistory(-1);
+        } else if (var2 == 208) {
+            this.setChatFromHistory(1);
+        } else if (var2 == 201) {
+            this.mc.inGameHud.getChatHud().scroll(19);
+        } else if (var2 == 209) {
+            this.mc.inGameHud.getChatHud().scroll(-19);
+        } else {
+            this.chatField.keyPressed(var1, var2);
+        }
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        int var1 = Mouse.getEventDWheel();
+        if (var1 != 0) {
+            if (var1 > 1) {
+                var1 = 1;
+            }
+
+            if (var1 < -1) {
+                var1 = -1;
+            }
+
+            if (!hasShiftDown()) {
+                var1 *= 7;
+            }
+
+            this.mc.inGameHud.getChatHud().scroll(var1);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int var1, int var2, int var3) {
+        if (var3 == 0 && this.mc.options.chatLink) {
+            class_373 var4 = this.mc.inGameHud.getChatHud().method_897(Mouse.getX(), Mouse.getY());
+            if (var4 != null) {
+                URI var5 = var4.method_995();
+                if (var5 != null) {
+                    if (this.mc.options.chatLinkPrompt) {
+                        this.field_1073 = var5;
+                        this.mc.openScreen(new class_360(this, this, var4.method_994(), 0, var4));
+                    } else {
+                        this.method_909(var5);
+                    }
+
+                    return;
+                }
+            }
+        }
+
+        this.chatField.mouseClicked(var1, var2, var3);
+        super.mouseClicked(var1, var2, var3);
+    }
+
+    @Override
+    public void confirmResult(boolean var1, int var2) {
+        if (var2 == 0) {
+            if (var1) {
+                this.method_909(this.field_1073);
+            }
+
+            this.field_1073 = null;
+            this.mc.openScreen(this);
+        }
+    }
+
+    private void method_909(URI var1) {
+        try {
+            Class var2 = Class.forName("java.awt.Desktop");
+            Object var3 = var2.getMethod("getDesktop").invoke(null);
+            var2.getMethod("browse", URI.class).invoke(var3, var1);
+        } catch (Throwable var4) {
+            var4.printStackTrace();
+        }
+    }
+
+    public void showSuggestion() {
+        if (this.foundNames) {
+            this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
+            if (this.currentSelection >= this.suggestions.size()) {
+                this.currentSelection = 0;
+            }
+        } else {
+            int var1 = this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false);
+            this.suggestions.clear();
+            this.currentSelection = 0;
+            String var2 = this.chatField.getText().substring(var1).toLowerCase();
+            String var3 = this.chatField.getText().substring(0, this.chatField.getCursor());
+            this.requestAutocomplete(var3, var2);
+            if (this.suggestions.isEmpty()) {
+                return;
+            }
+
+            this.foundNames = true;
+            this.chatField.eraseCharacters(var1 - this.chatField.getCursor());
+        }
+
+        if (this.suggestions.size() > 1) {
+            StringBuilder var4 = new StringBuilder();
+
+            for (String var6 : this.suggestions) {
+                if (var4.length() > 0) {
+                    var4.append(", ");
+                }
+
+                var4.append(var6);
+            }
+
+            this.mc.inGameHud.getChatHud().addMessage(var4.toString(), 1);
+        }
+
+        this.chatField.write((String)this.suggestions.get(this.currentSelection++));
+    }
+
+    private void requestAutocomplete(String var1, String var2) {
+        if (var1.length() >= 1) {
+            this.mc.playerEntity.field_1667.sendPacket(new ChatSuggestionS2CPacket(var1));
+            this.waiting = true;
+        }
+    }
+
+    public void setChatFromHistory(int var1) {
+        int var2 = this.messageHistorySize + var1;
+        int var3 = this.mc.inGameHud.getChatHud().getMessageHistory().size();
+        if (var2 < 0) {
+            var2 = 0;
+        }
+
+        if (var2 > var3) {
+            var2 = var3;
+        }
+
+        if (var2 != this.messageHistorySize) {
+            if (var2 == var3) {
+                this.messageHistorySize = var3;
+                this.chatField.setText(this.originalChatText);
+            } else {
+                if (this.messageHistorySize == var3) {
+                    this.originalChatText = this.chatField.getText();
+                }
+
+                this.chatField.setText((String)this.mc.inGameHud.getChatHud().getMessageHistory().get(var2));
+                this.messageHistorySize = var2;
+            }
+        }
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        fill(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
+        this.chatField.render();
+        super.render(var1, var2, var3);
+    }
+
+    public void setSuggestions(String[] var1) {
+        if (this.waiting) {
+            this.suggestions.clear();
+
+            for (String var5 : var1) {
+                if (var5.length() > 0) {
+                    this.suggestions.add(var5);
+                }
+            }
+
+            if (this.suggestions.size() > 0) {
+                this.foundNames = true;
+                this.showSuggestion();
+            }
+        }
+    }
+
+    @Override
+    public boolean shouldPauseGame() {
+        return false;
+    }
+}
+

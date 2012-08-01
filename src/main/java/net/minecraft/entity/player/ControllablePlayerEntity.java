@@ -1,0 +1,201 @@
+package net.minecraft.entity.player;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.util.Session;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.network.class_645;
+import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerLookC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerPositionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerPositionLookC2SPacket;
+import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.CloseHandledScreenS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.stat.Stat;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+@Environment(EnvType.CLIENT)
+public class ControllablePlayerEntity extends ClientPlayerEntity {
+    public ClientLoopbackPlayNetworkHandler field_1667;
+    private double field_1678;
+    private double field_1668;
+    private double field_1669;
+    private double field_1670;
+    private float field_1671;
+    private float field_1672;
+    private boolean field_1673 = false;
+    private boolean field_1674 = false;
+    private boolean field_1675 = false;
+    private int field_1676 = 0;
+    private boolean field_1677 = false;
+
+    public ControllablePlayerEntity(Minecraft var1, World var2, Session var3, ClientLoopbackPlayNetworkHandler var4) {
+        super(var1, var2, var3, 0);
+        this.field_1667 = var4;
+    }
+
+    @Override
+    public boolean damage(DamageSource var1, int var2) {
+        return false;
+    }
+
+    @Override
+    public void method_2667(int var1) {
+    }
+
+    @Override
+    public void tick() {
+        if (this.world.isPosLoaded(MathHelper.floor(this.x), 0, MathHelper.floor(this.z))) {
+            super.tick();
+            this.method_1260();
+        }
+    }
+
+    public void method_1260() {
+        boolean var1 = this.isSprinting();
+        if (var1 != this.field_1675) {
+            if (var1) {
+                this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 4));
+            } else {
+                this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 5));
+            }
+
+            this.field_1675 = var1;
+        }
+
+        boolean var2 = this.isSneaking();
+        if (var2 != this.field_1674) {
+            if (var2) {
+                this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 1));
+            } else {
+                this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 2));
+            }
+
+            this.field_1674 = var2;
+        }
+
+        double var3 = this.x - this.field_1678;
+        double var5 = this.boundingBox.minY - this.field_1668;
+        double var7 = this.z - this.field_1670;
+        double var9 = this.yaw - this.field_1671;
+        double var11 = this.pitch - this.field_1672;
+        boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.field_1676 >= 20;
+        boolean var14 = var9 != 0.0 || var11 != 0.0;
+        if (this.vehicle != null) {
+            if (var14) {
+                this.field_1667.sendPacket(new PlayerPositionC2SPacket(this.velocityX, -999.0, -999.0, this.velocityZ, this.onGround));
+            } else {
+                this.field_1667
+                    .sendPacket(new PlayerPositionLookC2SPacket(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
+            }
+
+            var13 = false;
+        } else if (var13 && var14) {
+            this.field_1667.sendPacket(new PlayerPositionLookC2SPacket(this.x, this.boundingBox.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
+        } else if (var13) {
+            this.field_1667.sendPacket(new PlayerPositionC2SPacket(this.x, this.boundingBox.minY, this.y, this.z, this.onGround));
+        } else if (var14) {
+            this.field_1667.sendPacket(new PlayerLookC2SPacket(this.yaw, this.pitch, this.onGround));
+        } else if (this.field_1673 != this.onGround) {
+            this.field_1667.sendPacket(new PlayerMoveC2SPacket(this.onGround));
+        }
+
+        this.field_1676++;
+        this.field_1673 = this.onGround;
+        if (var13) {
+            this.field_1678 = this.x;
+            this.field_1668 = this.boundingBox.minY;
+            this.field_1669 = this.y;
+            this.field_1670 = this.z;
+            this.field_1676 = 0;
+        }
+
+        if (var14) {
+            this.field_1671 = this.yaw;
+            this.field_1672 = this.pitch;
+        }
+    }
+
+    @Override
+    public ItemEntity dropSelectedStack() {
+        this.field_1667.sendPacket(new PlayerActionC2SPacket(4, 0, 0, 0, 0));
+        return null;
+    }
+
+    @Override
+    protected void spawnItemEntity(ItemEntity var1) {
+    }
+
+    public void method_1262(String var1) {
+        this.field_1667.sendPacket(new ChatMessageS2CPacket(var1));
+    }
+
+    @Override
+    public void method_3207() {
+        super.method_3207();
+        this.field_1667.sendPacket(new class_645(this, 1));
+    }
+
+    @Override
+    public void requestRespawn() {
+        this.field_1667.sendPacket(new ClientStatusC2SPacket(1));
+    }
+
+    @Override
+    protected void method_2653(DamageSource var1, int var2) {
+        this.method_2668(this.method_2600() - var2);
+    }
+
+    @Override
+    public void closeHandledScreen() {
+        this.field_1667.sendPacket(new CloseHandledScreenS2CPacket(this.openScreenHandler.syncId));
+        this.inventory.setCursorStack(null);
+        super.closeHandledScreen();
+    }
+
+    @Override
+    public void method_1304(int var1) {
+        if (this.field_1677) {
+            super.method_1304(var1);
+        } else {
+            this.method_2668(var1);
+            this.field_1677 = true;
+        }
+    }
+
+    @Override
+    public void incrementStat(Stat var1, int var2) {
+        if (var1 != null) {
+            if (var1.localOnly) {
+                super.incrementStat(var1, var2);
+            }
+        }
+    }
+
+    public void method_1261(Stat var1, int var2) {
+        if (var1 != null) {
+            if (!var1.localOnly) {
+                super.incrementStat(var1, var2);
+            }
+        }
+    }
+
+    @Override
+    public void sendAbilitiesUpdate() {
+        this.field_1667.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
+    }
+
+    @Override
+    public boolean method_3182() {
+        return true;
+    }
+}
+

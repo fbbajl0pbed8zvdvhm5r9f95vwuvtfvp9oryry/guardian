@@ -1,0 +1,51 @@
+package net.minecraft.util;
+
+public class ScheduledTick implements Comparable {
+    private static long entries = 0L;
+    public int x;
+    public int y;
+    public int z;
+    public int blockId;
+    public long time;
+    private long id = entries++;
+
+    public ScheduledTick(int var1, int var2, int var3, int var4) {
+        this.x = var1;
+        this.y = var2;
+        this.z = var3;
+        this.blockId = var4;
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (!(var1 instanceof ScheduledTick)) {
+            return false;
+        }
+
+        ScheduledTick var2 = (ScheduledTick)var1;
+        return this.x == var2.x && this.y == var2.y && this.z == var2.z && this.blockId == var2.blockId;
+    }
+
+    @Override
+    public int hashCode() {
+        return (this.x * 1024 * 1024 + this.z * 1024 + this.y) * 256 + this.blockId;
+    }
+
+    public ScheduledTick setTime(long var1) {
+        this.time = var1;
+        return this;
+    }
+
+    public int compareTo(ScheduledTick var1) {
+        if (this.time < var1.time) {
+            return -1;
+        } else if (this.time > var1.time) {
+            return 1;
+        } else if (this.id < var1.id) {
+            return -1;
+        } else {
+            return this.id > var1.id ? 1 : 0;
+        }
+    }
+}
+

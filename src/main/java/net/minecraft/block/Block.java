@@ -1,0 +1,1423 @@
+package net.minecraft.block;
+
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.GrassBlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.LeavesItem;
+import net.minecraft.item.LilyPadItem;
+import net.minecraft.item.StickyPistonBlockItem;
+import net.minecraft.item.StoneSlabItem;
+import net.minecraft.item.VariantBlockItem;
+import net.minecraft.item.WoolItem;
+import net.minecraft.item.class_1085;
+import net.minecraft.item.class_1086;
+import net.minecraft.item.class_1092;
+import net.minecraft.item.class_1094;
+import net.minecraft.item.class_1098;
+import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.GlassSoundGroup;
+import net.minecraft.sound.LadderSoundGroup;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.CommonI18n;
+import net.minecraft.util.class_171;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+/**
+ * The Block class provides useful methods and fields for creation of Blocks.
+ * All blocks extend the Block class.
+ * The Block class also registers all the blocks.
+ */
+public class Block {
+    private ItemGroup itemGroup;
+    public static final BlockSoundGroup UNKNOWN_SOUND_GROUP = new BlockSoundGroup("stone", 1.0F, 1.0F);
+    public static final BlockSoundGroup WOOD_SOUND_GROUP = new BlockSoundGroup("wood", 1.0F, 1.0F);
+    public static final BlockSoundGroup GRAVEL_SOUND_GROUP = new BlockSoundGroup("gravel", 1.0F, 1.0F);
+    public static final BlockSoundGroup GRASS_SOUND_GROUP = new BlockSoundGroup("grass", 1.0F, 1.0F);
+    public static final BlockSoundGroup STONE_SOUND_GROUP = new BlockSoundGroup("stone", 1.0F, 1.0F);
+    public static final BlockSoundGroup METAL_SOUND_GROUP = new BlockSoundGroup("stone", 1.0F, 1.5F);
+    public static final BlockSoundGroup GLASS_SOUND_GROUP = new GlassSoundGroup("stone", 1.0F, 1.0F);
+    public static final BlockSoundGroup CLOTH_SOUND_GROUP = new BlockSoundGroup("cloth", 1.0F, 1.0F);
+    public static final BlockSoundGroup SAND_SOUND_GROUP = new LadderSoundGroup("sand", 1.0F, 1.0F);
+    public static final Block[] BLOCKS = new Block[4096];
+    public static final boolean[] field_493 = new boolean[4096];
+    public static final int[] field_494 = new int[4096];
+    public static final boolean[] field_495 = new boolean[4096];
+    public static final int[] field_496 = new int[4096];
+    public static final boolean[] field_497 = new boolean[4096];
+    public static boolean[] field_498 = new boolean[4096];
+    public static final Block STONE_BLOCK = new StoneBlock(1, 1)
+        .setStrength(1.5F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("stone");
+    public static final GrassBlock GRASS_BLOCK = (GrassBlock)new GrassBlock(2)
+        .setStrength(0.6F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("grass");
+    public static final Block DIRT = new DirtBlock(3, 2).setStrength(0.5F).setBlockSoundGroup(GRAVEL_SOUND_GROUP).setTranslationKey("dirt");
+    public static final Block STONE_BRICKS = new Block(4, 16, Material.STONE)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("stonebrick")
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block PLANKS = new PlanksBlock(5)
+        .setStrength(2.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("wood")
+        .method_472();
+    public static final Block SAPLING = new SaplingBlock(6, 15)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("sapling")
+        .method_472();
+    public static final Block BEDROCK = new Block(7, 17, Material.STONE)
+        .setUnbreakable()
+        .setResistance(6000000.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("bedrock")
+        .disableStats()
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block field_334 = new FlowingFluidBlock(8, Material.WATER)
+        .setStrength(100.0F)
+        .method_462(3)
+        .setTranslationKey("water")
+        .disableStats()
+        .method_472();
+    public static final Block WATER = new FluidBlock(9, Material.WATER)
+        .setStrength(100.0F)
+        .method_462(3)
+        .setTranslationKey("water")
+        .disableStats()
+        .method_472();
+    public static final Block field_336 = new FlowingFluidBlock(10, Material.LAVA)
+        .setStrength(0.0F)
+        .method_393(1.0F)
+        .method_462(255)
+        .setTranslationKey("lava")
+        .disableStats()
+        .method_472();
+    public static final Block LAVA = new FluidBlock(11, Material.LAVA)
+        .setStrength(100.0F)
+        .method_393(1.0F)
+        .method_462(255)
+        .setTranslationKey("lava")
+        .disableStats()
+        .method_472();
+    public static final Block SAND_BLOCK = new SandBlock(12, 18).setStrength(0.5F).setBlockSoundGroup(SAND_SOUND_GROUP).setTranslationKey("sand");
+    public static final Block GRAVEL_BLOCK = new GravelBlock(13, 19).setStrength(0.6F).setBlockSoundGroup(GRAVEL_SOUND_GROUP).setTranslationKey("gravel");
+    public static final Block GOLD_ORE = new OreBlock(14, 32)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreGold");
+    public static final Block IRON_ORE = new OreBlock(15, 33)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreIron");
+    public static final Block COAL_ORE = new OreBlock(16, 34)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreCoal");
+    public static final Block LOG = new LogBlock(17).setStrength(2.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("log").method_472();
+    public static final LeavesBlock LEAVES = (LeavesBlock)new LeavesBlock(18, 52)
+        .setStrength(0.2F)
+        .method_462(1)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("leaves")
+        .method_472();
+    public static final Block SPONGE = new SpongeBlock(19).setStrength(0.6F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("sponge");
+    public static final Block GLASS_BLOCK = new GlassBlock(20, 49, Material.GLASS, false)
+        .setStrength(0.3F)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .setTranslationKey("glass");
+    public static final Block LAPIS_ORE = new OreBlock(21, 160)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreLapis");
+    public static final Block LAPIS_BLOCK = new Block(22, 144, Material.STONE)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("blockLapis")
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block DISPENSER = new DispenserBlock(23)
+        .setStrength(3.5F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("dispenser")
+        .method_472();
+    public static final Block SANDSTONE = new SandstoneBlock(24)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setStrength(0.8F)
+        .setTranslationKey("sandStone")
+        .method_472();
+    public static final Block NOTEBLOCK = new NoteBlock(25).setStrength(0.8F).setTranslationKey("musicBlock").method_472();
+    public static final Block BED = new BedBlock(26).setStrength(0.2F).setTranslationKey("bed").disableStats().method_472();
+    public static final Block POWERED_RAIL = new RailBlock(27, 179, true)
+        .setStrength(0.7F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("goldenRail")
+        .method_472();
+    public static final Block DETECTOR_RAIL = new DetectorRailBlock(28, 195)
+        .setStrength(0.7F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("detectorRail")
+        .method_472();
+    public static final Block field_355 = new PistonBlock(29, 106, true).setTranslationKey("pistonStickyBase").method_472();
+    public static final Block COBWEB = new CobwebBlock(30, 11).method_462(1).setStrength(4.0F).setTranslationKey("web");
+    public static final TallPlantBlock TALLGRASS = (TallPlantBlock)new TallPlantBlock(31, 39)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("tallgrass");
+    public static final DeadBushBlock DEADBUSH = (DeadBushBlock)new DeadBushBlock(32, 55)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("deadbush");
+    public static final Block field_359 = new PistonBlock(33, 107, false).setTranslationKey("pistonBase").method_472();
+    public static final PistonHeadBlock PISTON_HEAD = (PistonHeadBlock)new PistonHeadBlock(34, 107).method_472();
+    public static final Block WOOL = new WoolBlockOld().setStrength(0.8F).setBlockSoundGroup(CLOTH_SOUND_GROUP).setTranslationKey("cloth").method_472();
+    public static final PistonExtensionBlock PISTON_EXTENSION = new PistonExtensionBlock(36);
+    public static final FlowerBlock YELLOW_FLOWER = (FlowerBlock)new FlowerBlock(37, 13)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("flower");
+    public static final FlowerBlock RED_FLOWER = (FlowerBlock)new FlowerBlock(38, 12)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("rose");
+    public static final FlowerBlock BROWN_MUSHROOM = (FlowerBlock)new MushroomPlantBlock(39, 29)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .method_393(0.125F)
+        .setTranslationKey("mushroom");
+    public static final FlowerBlock RED_MUSHROOM = (FlowerBlock)new MushroomPlantBlock(40, 28)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("mushroom");
+    public static final Block GOLD_BLOCK = new MetalBlockBlock(41, 23)
+        .setStrength(3.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("blockGold");
+    public static final Block IRON_BLOCK = new MetalBlockBlock(42, 22)
+        .setStrength(5.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("blockIron");
+    public static final SlabBlock DOUBLE_STONE_SLAB = (SlabBlock)new StoneSlabBlock(43, true)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("stoneSlab");
+    public static final SlabBlock STONE_SLAB = (SlabBlock)new StoneSlabBlock(44, false)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("stoneSlab");
+    public static final Block BRICKS = new Block(45, 7, Material.STONE)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("brick")
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block TNT = new TntBlock(46, 8).setStrength(0.0F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("tnt");
+    public static final Block BOOKSHELF = new BookshelfBlock(47, 35).setStrength(1.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("bookshelf");
+    public static final Block MOSSY_COBBLESTONE = new Block(48, 36, Material.STONE)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("stoneMoss")
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block OBSIDIAN = new ObsidianBlock(49, 37)
+        .setStrength(50.0F)
+        .setResistance(2000.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("obsidian");
+    public static final Block TORCH = new TorchBlock(50, 80)
+        .setStrength(0.0F)
+        .method_393(0.9375F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("torch")
+        .method_472();
+    public static final FireBlock FIRE = (FireBlock)new FireBlock(51, 31)
+        .setStrength(0.0F)
+        .method_393(1.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("fire")
+        .disableStats();
+    public static final Block SPAWNER = new MobSpawnerBlock(52, 65)
+        .setStrength(5.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("mobSpawner")
+        .disableStats();
+    public static final Block WOODEN_STAIRS = new StairsBlock(53, PLANKS, 0).setTranslationKey("stairsWood").method_472();
+    public static final Block field_407 = new ChestBlock(54).setStrength(2.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("chest").method_472();
+    public static final Block field_408 = new RedstoneWireBlock(55, 164)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(UNKNOWN_SOUND_GROUP)
+        .setTranslationKey("redstoneDust")
+        .disableStats()
+        .method_472();
+    public static final Block DIAMOND_ORE = new OreBlock(56, 50)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreDiamond");
+    public static final Block DIAMOND_BLOCK = new MetalBlockBlock(57, 24)
+        .setStrength(5.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("blockDiamond");
+    public static final Block CRAFTING_TABLE = new CraftingTableBlock(58).setStrength(2.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("workbench");
+    public static final Block WHEAT = new CropBlock(59, 88)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("crops")
+        .disableStats()
+        .method_472();
+    public static final Block FARMLAND = new FarmlandBlock(60)
+        .setStrength(0.6F)
+        .setBlockSoundGroup(GRAVEL_SOUND_GROUP)
+        .setTranslationKey("farmland")
+        .method_472();
+    public static final Block FURNACE = new FurnaceBlock(61, false)
+        .setStrength(3.5F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("furnace")
+        .method_472()
+        .setItemGroup(ItemGroup.DECORATIONS);
+    public static final Block LIT_FURNACE = new FurnaceBlock(62, true)
+        .setStrength(3.5F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .method_393(0.875F)
+        .setTranslationKey("furnace")
+        .method_472();
+    public static final Block STANDING_SIGN = new AbstractSignBlock(63, SignBlockEntity.class, true)
+        .setStrength(1.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("sign")
+        .disableStats()
+        .method_472();
+    public static final Block WOODEN_DOOR = new DoorBlock(64, Material.WOOD)
+        .setStrength(3.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("doorWood")
+        .disableStats()
+        .method_472();
+    public static final Block LADDER_BLOCK = new LadderBlock(65, 83)
+        .setStrength(0.4F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("ladder")
+        .method_472();
+    public static final Block RAIL_BLOCK = new RailBlock(66, 128, false)
+        .setStrength(0.7F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("rail")
+        .method_472();
+    public static final Block STONE_STAIRS = new StairsBlock(67, STONE_BRICKS, 0).setTranslationKey("stairsStone").method_472();
+    public static final Block WALL_SIGN = new AbstractSignBlock(68, SignBlockEntity.class, false)
+        .setStrength(1.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("sign")
+        .disableStats()
+        .method_472();
+    public static final Block LEVER = new LeverBlock(69, 96).setStrength(0.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("lever").method_472();
+    public static final Block STONE_PRESSURE_PLATE;
+    public static final Block IRON_DOOR = new DoorBlock(71, Material.IRON)
+        .setStrength(5.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("doorIron")
+        .disableStats()
+        .method_472();
+    public static final Block WOODEN_PRESSURE_PLATE;
+    public static final Block REDSTONE_ORE = new RedstoneOreBlock(73, 51, false)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreRedstone")
+        .method_472()
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block LIT_REDSTONE_ORE = new RedstoneOreBlock(74, 51, true)
+        .method_393(0.625F)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreRedstone")
+        .method_472();
+    public static final Block REDSTONE_TORCH = new RedstoneTorchBlock(75, 115, false)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("notGate")
+        .method_472();
+    public static final Block LIT_REDSTONE_TORCH = new RedstoneTorchBlock(76, 99, true)
+        .setStrength(0.0F)
+        .method_393(0.5F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("notGate")
+        .method_472()
+        .setItemGroup(ItemGroup.REDSTONE);
+    public static final Block STONE_BUTTON;
+    public static final Block SNOW_LAYER = new SnowLayerBlock(78, 66)
+        .setStrength(0.1F)
+        .setBlockSoundGroup(CLOTH_SOUND_GROUP)
+        .setTranslationKey("snow")
+        .method_472()
+        .method_462(0);
+    public static final Block ICE = new IceBlock(79, 67).setStrength(0.5F).method_462(3).setBlockSoundGroup(GLASS_SOUND_GROUP).setTranslationKey("ice");
+    public static final Block SNOW_BLOCK = new SnowBlock(80, 66).setStrength(0.2F).setBlockSoundGroup(CLOTH_SOUND_GROUP).setTranslationKey("snow");
+    public static final Block CACTUS = new CactusBlock(81, 70).setStrength(0.4F).setBlockSoundGroup(CLOTH_SOUND_GROUP).setTranslationKey("cactus");
+    public static final Block CLAY = new ClayBlock(82, 72).setStrength(0.6F).setBlockSoundGroup(GRAVEL_SOUND_GROUP).setTranslationKey("clay");
+    public static final Block SUGARCANE = new SugarCaneBlock(83, 73)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("reeds")
+        .disableStats();
+    public static final Block JUKEBOX = new JukeboxBlock(84, 74)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("jukebox")
+        .method_472();
+    public static final Block WOODEN_FENCE = new FenceBlock(85, 4)
+        .setStrength(2.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("fence");
+    public static final Block PUMPKIN = new PumpkinBlock(86, 102, false)
+        .setStrength(1.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("pumpkin")
+        .method_472();
+    public static final Block NETHERRACK = new NetherrackBlock(87, 103).setStrength(0.4F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("hellrock");
+    public static final Block SOULSAND = new SoulSandBlock(88, 104).setStrength(0.5F).setBlockSoundGroup(SAND_SOUND_GROUP).setTranslationKey("hellsand");
+    public static final Block GLOWSTONE = new GlowstoneBlock(89, 105, Material.GLASS)
+        .setStrength(0.3F)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .method_393(1.0F)
+        .setTranslationKey("lightgem");
+    public static final NetherPortalBlock NETHER_PORTAL = (NetherPortalBlock)new NetherPortalBlock(90, 14)
+        .setStrength(-1.0F)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .method_393(0.75F)
+        .setTranslationKey("portal");
+    public static final Block JACK_O_LANTERN = new PumpkinBlock(91, 102, true)
+        .setStrength(1.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .method_393(1.0F)
+        .setTranslationKey("litpumpkin")
+        .method_472();
+    public static final Block CAKE = new CakeBlock(92, 121)
+        .setStrength(0.5F)
+        .setBlockSoundGroup(CLOTH_SOUND_GROUP)
+        .setTranslationKey("cake")
+        .disableStats()
+        .method_472();
+    public static final Block field_447 = new RepeaterBlock(93, false)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("diode")
+        .disableStats()
+        .method_472();
+    public static final Block field_448 = new RepeaterBlock(94, true)
+        .setStrength(0.0F)
+        .method_393(0.625F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("diode")
+        .disableStats()
+        .method_472();
+    public static final Block LOCKED_CHEST = new LockedChestBlock(95)
+        .setStrength(0.0F)
+        .method_393(1.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("lockedchest")
+        .setTickRandomly(true)
+        .method_472();
+    public static final Block TRAPDOOR = new TrapdoorBlock(96, Material.WOOD)
+        .setStrength(3.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("trapdoor")
+        .disableStats()
+        .method_472();
+    public static final Block MONSTER_EGG = new InfestedBlock(97).setStrength(0.75F).setTranslationKey("monsterStoneEgg");
+    public static final Block STONE_BRICK = new StoneBrickBlock(98)
+        .setStrength(1.5F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("stonebricksmooth");
+    public static final Block BROWN_MUSHROOM_BLOCK = new MushroomBlock(99, Material.WOOD, 142, 0)
+        .setStrength(0.2F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("mushroom")
+        .method_472();
+    public static final Block RED_MUSHROOM_BLOCK = new MushroomBlock(100, Material.WOOD, 142, 1)
+        .setStrength(0.2F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("mushroom")
+        .method_472();
+    public static final Block IRON_BARS = new PaneBlock(101, 85, 85, Material.IRON, true)
+        .setStrength(5.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("fenceIron");
+    public static final Block GLASS_PANE = new PaneBlock(102, 49, 148, Material.GLASS, false)
+        .setStrength(0.3F)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .setTranslationKey("thinGlass");
+    public static final Block MELON = new MelonBlock(103).setStrength(1.0F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("melon");
+    public static final Block PUMPKIN_STEM = new StemBlock(104, PUMPKIN)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("pumpkinStem")
+        .method_472();
+    public static final Block MELON_STEM = new StemBlock(105, MELON)
+        .setStrength(0.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("pumpkinStem")
+        .method_472();
+    public static final Block VINE = new VineBlock(106).setStrength(0.2F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("vine").method_472();
+    public static final Block FENCE_GATE = new FenceGateBlock(107, 4)
+        .setStrength(2.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("fenceGate")
+        .method_472();
+    public static final Block BRICK_STAIRS = new StairsBlock(108, BRICKS, 0).setTranslationKey("stairsBrick").method_472();
+    public static final Block STONE_BRICK_STAIRS = new StairsBlock(109, STONE_BRICK, 0).setTranslationKey("stairsStoneBrickSmooth").method_472();
+    public static final MyceliumBlock MYCELIUM = (MyceliumBlock)new MyceliumBlock(110)
+        .setStrength(0.6F)
+        .setBlockSoundGroup(GRASS_SOUND_GROUP)
+        .setTranslationKey("mycel");
+    public static final Block LILY_PAD = new LilyPadBlock(111, 76).setStrength(0.0F).setBlockSoundGroup(GRASS_SOUND_GROUP).setTranslationKey("waterlily");
+    public static final Block NETHER_BRICKS = new Block(112, 224, Material.STONE)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("netherBrick")
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block NETHER_BRICK_FENCE = new FenceBlock(113, 224, Material.STONE)
+        .setStrength(2.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("netherFence");
+    public static final Block NETHER_BRICK_STAIRS = new StairsBlock(114, NETHER_BRICKS, 0).setTranslationKey("stairsNetherBrick").method_472();
+    public static final Block NETHER_WART = new NetherWartBlock(115).setTranslationKey("netherStalk").method_472();
+    public static final Block ENCHANTING_TABLE = new EnchantingTableBlock(116).setStrength(5.0F).setResistance(2000.0F).setTranslationKey("enchantmentTable");
+    public static final Block BREWING_STAND = new BrewingStandBlock(117).setStrength(0.5F).method_393(0.125F).setTranslationKey("brewingStand").method_472();
+    public static final Block field_419 = new CauldronBlock(118).setStrength(2.0F).setTranslationKey("cauldron").method_472();
+    public static final Block END_PORTAL = new EndPortalBlock(119, Material.PORTAL).setStrength(-1.0F).setResistance(6000000.0F);
+    public static final Block END_PORTAL_FRAME = new EndPortalFrameBlock(120)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .method_393(0.125F)
+        .setStrength(-1.0F)
+        .setTranslationKey("endPortalFrame")
+        .method_472()
+        .setResistance(6000000.0F)
+        .setItemGroup(ItemGroup.DECORATIONS);
+    public static final Block END_STONE = new Block(121, 175, Material.STONE)
+        .setStrength(3.0F)
+        .setResistance(15.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("whiteStone")
+        .setItemGroup(ItemGroup.BUILDING_BLOCKS);
+    public static final Block DRAGON_EGG = new DragonEggBlock(122, 167)
+        .setStrength(3.0F)
+        .setResistance(15.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .method_393(0.125F)
+        .setTranslationKey("dragonEgg");
+    public static final Block REDSTONE_LAMP = new RedstoneLampBlock(123, false)
+        .setStrength(0.3F)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .setTranslationKey("redstoneLight")
+        .setItemGroup(ItemGroup.REDSTONE);
+    public static final Block LIT_REDSTONE_LAMP = new RedstoneLampBlock(124, true)
+        .setStrength(0.3F)
+        .setBlockSoundGroup(GLASS_SOUND_GROUP)
+        .setTranslationKey("redstoneLight");
+    public static final SlabBlock DOUBLE_WOODEN_SLAB = (SlabBlock)new WoodSlabBlock(125, true)
+        .setStrength(2.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("woodSlab");
+    public static final SlabBlock WOODEN_SLAB = (SlabBlock)new WoodSlabBlock(126, false)
+        .setStrength(2.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("woodSlab");
+    public static final Block COCOA = new CocoaBlock(127)
+        .setStrength(0.2F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setTranslationKey("cocoa")
+        .method_472();
+    public static final Block SANDSTONE_STAIRS = new StairsBlock(128, SANDSTONE, 0).setTranslationKey("stairsSandStone").method_472();
+    public static final Block EMERALD_ORE = new OreBlock(129, 171)
+        .setStrength(3.0F)
+        .setResistance(5.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("oreEmerald");
+    public static final Block ENDERCHEST = new EnderChestBlock(130)
+        .setStrength(22.5F)
+        .setResistance(1000.0F)
+        .setBlockSoundGroup(STONE_SOUND_GROUP)
+        .setTranslationKey("enderChest")
+        .method_472()
+        .method_393(0.5F);
+    public static final TripwireHookBlock TRIPWIRE_HOOK = (TripwireHookBlock)new TripwireHookBlock(131).setTranslationKey("tripWireSource").method_472();
+    public static final Block TRIPWIRE = new TripwireBlock(132).setTranslationKey("tripWire").method_472();
+    public static final Block EMERALD_BLOCK = new MetalBlockBlock(133, 25)
+        .setStrength(5.0F)
+        .setResistance(10.0F)
+        .setBlockSoundGroup(METAL_SOUND_GROUP)
+        .setTranslationKey("blockEmerald");
+    public static final Block SPRUCE_STAIRS = new StairsBlock(134, PLANKS, 1).setTranslationKey("stairsWoodSpruce").method_472();
+    public static final Block BIRCH_STAIRS = new StairsBlock(135, PLANKS, 2).setTranslationKey("stairsWoodBirch").method_472();
+    public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setTranslationKey("stairsWoodJungle").method_472();
+    public int field_439;
+    public final int id;
+    /**
+     * Stores the current block's hardness
+     */
+    protected float hardness;
+    /**
+     * Stores the current block's resistance
+     */
+    protected float blastResistance;
+    protected boolean field_469 = true;
+    /**
+     * Specifies whether the current block is tracked for stats
+     */
+    protected boolean stats = true;
+    /**
+     * Specifies whether the current block ticks randomly
+     */
+    protected boolean randomTicks;
+    /**
+     * Specifies whether the current block has a block entity
+     */
+    protected boolean blockEntity;
+    /**
+     * Stores the Minimum value on the X axis for the voxel shape
+     */
+    public double boundingBoxMinX;
+    /**
+     * Stores the Minimum value on the Y axis for the voxel shape
+     */
+    public double boundingBoxMinY;
+    /**
+     * Stores the Minimum value on the Z axis for the voxel shape
+     */
+    public double boundingBoxMinZ;
+    /**
+     * Stores the Maximum value on the X axis for the voxel shape
+     */
+    public double boundingBoxMaxX;
+    /**
+     * Stores the Maximum value on the Y axis for the voxel shape
+     */
+    public double boundingBoxMaxY;
+    /**
+     * Stores the Maximum value on the Z axis for the voxel shape
+     */
+    public double boundingBoxMaxZ;
+    public BlockSoundGroup soundGroup = UNKNOWN_SOUND_GROUP;
+    /**
+     * Stores the current block's particles' gravity
+     */
+    public float particleGravity = 1.0F;
+    /**
+     * Stores the current block's material
+     * @see net.minecraft.block.material.Material
+     */
+    public final Material material;
+    /**
+     * Stores the current block's slipperiness
+     * Used By Ice and Packed Ice
+     */
+    public float slipperiness = 0.6F;
+    /**
+     * Stores the block's translation key
+     */
+    private String translationKey;
+
+    protected Block(int var1, Material var2) {
+        if (BLOCKS[var1] != null) {
+            throw new IllegalArgumentException("Slot " + var1 + " is already occupied by " + BLOCKS[var1] + " when adding " + this);
+        }
+
+        this.material = var2;
+        BLOCKS[var1] = this;
+        this.id = var1;
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        field_493[var1] = this.hasTransparency();
+        field_494[var1] = this.hasTransparency() ? 255 : 0;
+        field_495[var1] = !var2.isTranslucent();
+    }
+
+    protected Block method_472() {
+        field_497[this.id] = true;
+        return this;
+    }
+
+    protected void method_477() {
+    }
+
+    protected Block(int var1, int var2, Material var3) {
+        this(var1, var3);
+        this.field_439 = var2;
+    }
+
+    protected Block setBlockSoundGroup(BlockSoundGroup var1) {
+        this.soundGroup = var1;
+        return this;
+    }
+
+    protected Block method_462(int var1) {
+        field_494[this.id] = var1;
+        return this;
+    }
+
+    protected Block method_393(float var1) {
+        field_496[this.id] = (int)(15.0F * var1);
+        return this;
+    }
+
+    /**
+     * Sets the block's resistance. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param resistance the block's resistance
+     */
+    protected Block setResistance(float var1) {
+        this.blastResistance = var1 * 3.0F;
+        return this;
+    }
+
+    public static boolean isSolid(int var0) {
+        Block var1 = BLOCKS[var0];
+        return var1 == null ? false : var1.material.isOpaque() && var1.renderAsNormalBlock();
+    }
+
+    /**
+     * Returns whether the block can be rendered as a normal block
+     * @return Whether the block can be rendered as a normal block
+     */
+    public boolean renderAsNormalBlock() {
+        return true;
+    }
+
+    public boolean method_446(BlockView var1, int var2, int var3, int var4) {
+        return !this.material.blocksMovement();
+    }
+
+    public int getBlockType() {
+        return 0;
+    }
+
+    /**
+     * Sets the current block's strength. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param strength the block's strength
+     */
+    protected Block setStrength(float var1) {
+        this.hardness = var1;
+        if (this.blastResistance < var1 * 5.0F) {
+            this.blastResistance = var1 * 5.0F;
+        }
+
+        return this;
+    }
+
+    /**
+     * Sets the current block as unbreakable. Used in registering blocks.
+     * Setting the strength as -1 makes the block unbreakable. Used by barriers and command blocks.
+     * @return The current block
+     */
+    protected Block setUnbreakable() {
+        this.setStrength(-1.0F);
+        return this;
+    }
+
+    public float getHardness(World var1, int var2, int var3, int var4) {
+        return this.hardness;
+    }
+
+    /**
+     * Sets whether the current block has random ticks. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param tickRandomly whether the current block should have random ticks
+     */
+    protected Block setTickRandomly(boolean var1) {
+        this.randomTicks = var1;
+        return this;
+    }
+
+    /**
+     * Returns whether the current block has random ticks
+     * @return Whether the current block has random ticks
+     */
+    public boolean ticksRandomly() {
+        return this.randomTicks;
+    }
+
+    /**
+     * Returns whether the current block has a block entity
+     * @return Whether the current block has a block entity
+     */
+    public boolean hasBlockEntity() {
+        return this.blockEntity;
+    }
+
+    /**
+     * Sets the block's bounding box. It accepts six parameters: The minimum and maximum for each of the three axes.
+     * 
+     * @param minX minimum X value
+     * @param minY minimum Y value
+     * @param minZ minimum Z value
+     * @param maxX maximum X value
+     * @param maxY maximum Y value
+     * @param maxZ maximum Z value
+     */
+    public void setBoundingBox(float var1, float var2, float var3, float var4, float var5, float var6) {
+        this.boundingBoxMinX = var1;
+        this.boundingBoxMinY = var2;
+        this.boundingBoxMinZ = var3;
+        this.boundingBoxMaxX = var4;
+        this.boundingBoxMaxY = var5;
+        this.boundingBoxMaxZ = var6;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_458(BlockView var1, int var2, int var3, int var4) {
+        return var1.method_3779(var2, var3, var4, field_496[var1.getBlock(var2, var3, var4)]);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getLight(BlockView var1, int var2, int var3, int var4) {
+        return var1.getLightmapCoordinates(var2, var3, var4, field_496[var1.getBlock(var2, var3, var4)]);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
+        if (var5 == 0 && this.boundingBoxMinY > 0.0) {
+            return true;
+        } else if (var5 == 1 && this.boundingBoxMaxY < 1.0) {
+            return true;
+        } else if (var5 == 2 && this.boundingBoxMinZ > 0.0) {
+            return true;
+        } else if (var5 == 3 && this.boundingBoxMaxZ < 1.0) {
+            return true;
+        } else if (var5 == 4 && this.boundingBoxMinX > 0.0) {
+            return true;
+        } else {
+            return var5 == 5 && this.boundingBoxMaxX < 1.0 ? true : !var1.isTransparent(var2, var3, var4);
+        }
+    }
+
+    public boolean method_452(BlockView var1, int var2, int var3, int var4, int var5) {
+        return var1.getMaterial(var2, var3, var4).isSolid();
+    }
+
+    public int method_396(int var1, int var2) {
+        return this.method_395(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_439(BlockView var1, int var2, int var3, int var4, int var5) {
+        return this.method_396(var5, var1.getBlockData(var2, var3, var4));
+    }
+
+    public int method_395(int var1) {
+        return this.field_439;
+    }
+
+    public void appendCollisionBoxes(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        Box var8 = this.getBoundingBox(var1, var2, var3, var4);
+        if (var8 != null && var5.intersects(var8)) {
+            var6.add(var8);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
+        return Box.getLocalPool()
+            .getOrCreate(
+                var2 + this.boundingBoxMinX,
+                var3 + this.boundingBoxMinY,
+                var4 + this.boundingBoxMinZ,
+                var2 + this.boundingBoxMaxX,
+                var3 + this.boundingBoxMaxY,
+                var4 + this.boundingBoxMaxZ
+            );
+    }
+
+    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+        return Box.getLocalPool()
+            .getOrCreate(
+                var2 + this.boundingBoxMinX,
+                var3 + this.boundingBoxMinY,
+                var4 + this.boundingBoxMinZ,
+                var2 + this.boundingBoxMaxX,
+                var3 + this.boundingBoxMaxY,
+                var4 + this.boundingBoxMaxZ
+            );
+    }
+
+    public boolean hasTransparency() {
+        return true;
+    }
+
+    public boolean method_400(int var1, boolean var2) {
+        return this.hasCollision();
+    }
+
+    /**
+     * Returns whether a block has collision, i.e. stops entities
+     * @return Whether a block has collision
+     */
+    public boolean hasCollision() {
+        return true;
+    }
+
+    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
+    }
+
+    public void onDestroyed(World var1, int var2, int var3, int var4, int var5) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
+    }
+
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    }
+
+    public int method_473() {
+        return 10;
+    }
+
+    public void breakNaturally(World var1, int var2, int var3, int var4) {
+    }
+
+    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    }
+
+    /**
+     * Returns the amount of items the block should drop on breaking without bonus rolls.
+     * @return Amount of items to be dropped
+     * 
+     * @param rand random object
+     */
+    public int getDropCount(Random var1) {
+        return 1;
+    }
+
+    public int method_398(int var1, Random var2, int var3) {
+        return this.id;
+    }
+
+    public float method_405(PlayerEntity var1, World var2, int var3, int var4, int var5) {
+        float var6 = this.getHardness(var2, var3, var4, var5);
+        if (var6 < 0.0F) {
+            return 0.0F;
+        } else {
+            return !var1.isUsingEffectiveTool(this) ? 1.0F / var6 / 100.0F : var1.getMiningSpeed(this) / var6 / 30.0F;
+        }
+    }
+
+    public final void canStayPlaced(World var1, int var2, int var3, int var4, int var5, int var6) {
+        this.method_410(var1, var2, var3, var4, var5, 1.0F, var6);
+    }
+
+    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+        if (!var1.isClient) {
+            int var8 = this.getBonusDrops(var7, var1.random);
+
+            for (int var9 = 0; var9 < var8; var9++) {
+                if (!(var1.random.nextFloat() > var6)) {
+                    int var10 = this.method_398(var5, var1.random, var7);
+                    if (var10 > 0) {
+                        this.method_422(var1, var2, var3, var4, new ItemStack(var10, 1, this.method_431(var5)));
+                    }
+                }
+            }
+        }
+    }
+
+    protected void method_422(World var1, int var2, int var3, int var4, ItemStack var5) {
+        if (!var1.isClient) {
+            float var6 = 0.7F;
+            double var7 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
+            double var9 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
+            double var11 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
+            ItemEntity var13 = new ItemEntity(var1, var2 + var7, var3 + var9, var4 + var11, var5);
+            var13.pickupDelay = 10;
+            var1.spawnEntity(var13);
+        }
+    }
+
+    protected void method_461(World var1, int var2, int var3, int var4, int var5) {
+        if (!var1.isClient) {
+            while (var5 > 0) {
+                int var6 = ExperienceOrbEntity.roundToOrbSize(var5);
+                var5 -= var6;
+                var1.spawnEntity(new ExperienceOrbEntity(var1, var2 + 0.5, var3 + 0.5, var4 + 0.5, var6));
+            }
+        }
+    }
+
+    protected int method_431(int var1) {
+        return 0;
+    }
+
+    /**
+     * Returns the block's blast resistance as per the entity provided.
+     * @return Blast Resistance
+     * 
+     * @param entity the entity that blast resistance must be calculated for
+     */
+    public float getBlastResistance(Entity var1) {
+        return this.blastResistance / 5.0F;
+    }
+
+    public BlockHitResult method_414(World var1, int var2, int var3, int var4, Vec3d var5, Vec3d var6) {
+        this.onRender(var1, var2, var3, var4);
+        var5 = var5.offset(-var2, -var3, -var4);
+        var6 = var6.offset(-var2, -var3, -var4);
+        Vec3d var7 = var5.lerpForX(var6, this.boundingBoxMinX);
+        Vec3d var8 = var5.lerpForX(var6, this.boundingBoxMaxX);
+        Vec3d var9 = var5.lerpForY(var6, this.boundingBoxMinY);
+        Vec3d var10 = var5.lerpForY(var6, this.boundingBoxMaxY);
+        Vec3d var11 = var5.lerpForZ(var6, this.boundingBoxMinZ);
+        Vec3d var12 = var5.lerpForZ(var6, this.boundingBoxMaxZ);
+        if (!this.isVecWithinYZBounds(var7)) {
+            var7 = null;
+        }
+
+        if (!this.isVecWithinYZBounds(var8)) {
+            var8 = null;
+        }
+
+        if (!this.isVecWithinXZBounds(var9)) {
+            var9 = null;
+        }
+
+        if (!this.isVecWithinXZBounds(var10)) {
+            var10 = null;
+        }
+
+        if (!this.isVecWithinXYBounds(var11)) {
+            var11 = null;
+        }
+
+        if (!this.isVecWithinXYBounds(var12)) {
+            var12 = null;
+        }
+
+        Vec3d var13 = null;
+        if (var7 != null && (var13 == null || var5.squaredDistanceTo(var7) < var5.squaredDistanceTo(var13))) {
+            var13 = var7;
+        }
+
+        if (var8 != null && (var13 == null || var5.squaredDistanceTo(var8) < var5.squaredDistanceTo(var13))) {
+            var13 = var8;
+        }
+
+        if (var9 != null && (var13 == null || var5.squaredDistanceTo(var9) < var5.squaredDistanceTo(var13))) {
+            var13 = var9;
+        }
+
+        if (var10 != null && (var13 == null || var5.squaredDistanceTo(var10) < var5.squaredDistanceTo(var13))) {
+            var13 = var10;
+        }
+
+        if (var11 != null && (var13 == null || var5.squaredDistanceTo(var11) < var5.squaredDistanceTo(var13))) {
+            var13 = var11;
+        }
+
+        if (var12 != null && (var13 == null || var5.squaredDistanceTo(var12) < var5.squaredDistanceTo(var13))) {
+            var13 = var12;
+        }
+
+        if (var13 == null) {
+            return null;
+        }
+
+        byte var14 = -1;
+        if (var13 == var7) {
+            var14 = 4;
+        }
+
+        if (var13 == var8) {
+            var14 = 5;
+        }
+
+        if (var13 == var9) {
+            var14 = 0;
+        }
+
+        if (var13 == var10) {
+            var14 = 1;
+        }
+
+        if (var13 == var11) {
+            var14 = 2;
+        }
+
+        if (var13 == var12) {
+            var14 = 3;
+        }
+
+        return new BlockHitResult(var2, var3, var4, var14, var13.offset(var2, var3, var4));
+    }
+
+    private boolean isVecWithinYZBounds(Vec3d var1) {
+        return var1 == null
+            ? false
+            : var1.y >= this.boundingBoxMinY && var1.y <= this.boundingBoxMaxY && var1.z >= this.boundingBoxMinZ && var1.z <= this.boundingBoxMaxZ;
+    }
+
+    private boolean isVecWithinXZBounds(Vec3d var1) {
+        return var1 == null
+            ? false
+            : var1.x >= this.boundingBoxMinX && var1.x <= this.boundingBoxMaxX && var1.z >= this.boundingBoxMinZ && var1.z <= this.boundingBoxMaxZ;
+    }
+
+    private boolean isVecWithinXYBounds(Vec3d var1) {
+        return var1 == null
+            ? false
+            : var1.x >= this.boundingBoxMinX && var1.x <= this.boundingBoxMaxX && var1.y >= this.boundingBoxMinY && var1.y <= this.boundingBoxMaxY;
+    }
+
+    public void method_468(World var1, int var2, int var3, int var4) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_479() {
+        return 0;
+    }
+
+    public boolean method_428(World var1, int var2, int var3, int var4, int var5) {
+        return this.canPlaceBlockAt(var1, var2, var3, var4);
+    }
+
+    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlock(var2, var3, var4);
+        return var5 == 0 || BLOCKS[var5].material.isReplaceable();
+    }
+
+    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        return false;
+    }
+
+    public void method_437(World var1, int var2, int var3, int var4, Entity var5) {
+    }
+
+    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    }
+
+    public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+    }
+
+    public void method_418(World var1, int var2, int var3, int var4, Entity var5, Vec3d var6) {
+    }
+
+    public void onRender(BlockView var1, int var2, int var3, int var4) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getColor() {
+        return 16777215;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_459(int var1) {
+        return 16777215;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getTint(BlockView var1, int var2, int var3, int var4) {
+        return 16777215;
+    }
+
+    public boolean method_426(BlockView var1, int var2, int var3, int var4, int var5) {
+        return false;
+    }
+
+    /**
+     * Returns whether the current block emits a redstone signal.
+     * Used by comparators, Redstone Blocks, etc.
+     * @return Whether the current block emits a redstone signal
+     */
+    public boolean emitsRedstonePower() {
+        return false;
+    }
+
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+    }
+
+    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+        return false;
+    }
+
+    /**
+     * Sets the bounds for the BlockItem
+     */
+    public void setBlockItemBounds() {
+    }
+
+    public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
+        var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
+        var2.addExhaustion(0.025F);
+        if (this.requiresSilkTouch() && EnchantmentHelper.method_3534(var2.inventory)) {
+            ItemStack var8 = this.method_448(var6);
+            if (var8 != null) {
+                this.method_422(var1, var3, var4, var5, var8);
+            }
+        } else {
+            int var7 = EnchantmentHelper.method_3535(var2.inventory);
+            this.canStayPlaced(var1, var3, var4, var5, var6, var7);
+        }
+    }
+
+    protected boolean requiresSilkTouch() {
+        return this.renderAsNormalBlock() && !this.blockEntity;
+    }
+
+    protected ItemStack method_448(int var1) {
+        int var2 = 0;
+        if (this.id >= 0 && this.id < Item.ITEMS.length && Item.ITEMS[this.id].isUnbreakable()) {
+            var2 = var1;
+        }
+
+        return new ItemStack(this.id, 1, var2);
+    }
+
+    /**
+     * Returns the number bonus drops for a block when broken.
+     * @return Bonus drops for a block
+     * 
+     * @param id id
+     * @param rand random object
+     */
+    public int getBonusDrops(int var1, Random var2) {
+        return this.getDropCount(var2);
+    }
+
+    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
+        return true;
+    }
+
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
+    }
+
+    /**
+     * Sets the block's localization key. Used in registering blocks.
+     * @return The Current block
+     * 
+     * @param key the Translation key
+     */
+    public Block setTranslationKey(String var1) {
+        this.translationKey = "tile." + var1;
+        return this;
+    }
+
+    /**
+     * Translates and returns the translation key
+     * @return Translated name
+     */
+    public String getTranslatedName() {
+        return CommonI18n.translate(this.getTranslationKey() + ".name");
+    }
+
+    /**
+     * Returns the block's translation key
+     * @return Translation Key
+     */
+    public String getTranslationKey() {
+        return this.translationKey;
+    }
+
+    public void method_435(World var1, int var2, int var3, int var4, int var5, int var6) {
+    }
+
+    /**
+     * Returns whether the current block should be tracked for stats
+     * @return Whether the current block should be tracked for stats
+     */
+    public boolean hasStats() {
+        return this.stats;
+    }
+
+    /**
+     * Disables tracking by stats for the current block. Used in registering blocks.
+     * @return The current block
+     */
+    protected Block disableStats() {
+        this.stats = false;
+        return this;
+    }
+
+    /**
+     * Returns the block's piston interaction type, as provided by it's material.
+     * @return Current block's piston interaction type
+     */
+    public int getPistonInteractionType() {
+        return this.material.getPistonInteractionType();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_465(BlockView var1, int var2, int var3, int var4) {
+        return var1.isBlockSolid(var2, var3, var4) ? 0.2F : 1.0F;
+    }
+
+    public void method_417(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    }
+
+    /**
+     * Sets the block's ItemGroup. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param group the itemgroup that the block must be added to
+     */
+    public Block setItemGroup(ItemGroup var1) {
+        this.itemGroup = var1;
+        return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_407(World var1, int var2, int var3, int var4) {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_463(World var1, int var2, int var3, int var4) {
+        return this.method_431(var1.getBlockData(var2, var3, var4));
+    }
+
+    /**
+     * Appends ItemStacks to an itemgroup.
+     * Only called on the client.
+     */
+    @Environment(EnvType.CLIENT)
+    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+        var3.add(new ItemStack(var1, 1, 0));
+    }
+
+    /**
+     * Returns the block's ItemGroup.
+     * Only called on the client.
+     * @return The Block's item group
+     */
+    @Environment(EnvType.CLIENT)
+    public ItemGroup getItemGroup() {
+        return this.itemGroup;
+    }
+
+    public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+    }
+
+    public void method_464(World var1, int var2, int var3, int var4, int var5) {
+    }
+
+    public void method_457(World var1, int var2, int var3, int var4) {
+    }
+
+    public void method_423(World var1, long var2, long var4) {
+    }
+
+    static {
+        STONE_PRESSURE_PLATE = new PressurePlateBlock(70, STONE_BLOCK.field_439, class_171.MOBS, Material.STONE)
+            .setStrength(0.5F)
+            .setBlockSoundGroup(STONE_SOUND_GROUP)
+            .setTranslationKey("pressurePlate")
+            .method_472();
+        WOODEN_PRESSURE_PLATE = new PressurePlateBlock(72, PLANKS.field_439, class_171.EVERYTHING, Material.WOOD)
+            .setStrength(0.5F)
+            .setBlockSoundGroup(WOOD_SOUND_GROUP)
+            .setTranslationKey("pressurePlate")
+            .method_472();
+        STONE_BUTTON = new AbstractButtonBlock(77, STONE_BLOCK.field_439)
+            .setStrength(0.5F)
+            .setBlockSoundGroup(STONE_SOUND_GROUP)
+            .setTranslationKey("button")
+            .method_472();
+        Item.ITEMS[WOOL.id] = new WoolItem(WOOL.id - 256).setName("cloth");
+        Item.ITEMS[LOG.id] = new class_1098(LOG.id - 256, LOG).setName("log");
+        Item.ITEMS[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS).setName("wood");
+        Item.ITEMS[MONSTER_EGG.id] = new class_1094(MONSTER_EGG.id - 256).setName("monsterStoneEgg");
+        Item.ITEMS[STONE_BRICK.id] = new class_1092(STONE_BRICK.id - 256, STONE_BRICK).setName("stonebricksmooth");
+        Item.ITEMS[SANDSTONE.id] = new class_1085(SANDSTONE.id - 256, SANDSTONE).setName("sandStone");
+        Item.ITEMS[STONE_SLAB.id] = new StoneSlabItem(STONE_SLAB.id - 256, STONE_SLAB, DOUBLE_STONE_SLAB, false).setName("stoneSlab");
+        Item.ITEMS[DOUBLE_STONE_SLAB.id] = new StoneSlabItem(DOUBLE_STONE_SLAB.id - 256, STONE_SLAB, DOUBLE_STONE_SLAB, true).setName("stoneSlab");
+        Item.ITEMS[WOODEN_SLAB.id] = new StoneSlabItem(WOODEN_SLAB.id - 256, WOODEN_SLAB, DOUBLE_WOODEN_SLAB, false).setName("woodSlab");
+        Item.ITEMS[DOUBLE_WOODEN_SLAB.id] = new StoneSlabItem(DOUBLE_WOODEN_SLAB.id - 256, WOODEN_SLAB, DOUBLE_WOODEN_SLAB, true).setName("woodSlab");
+        Item.ITEMS[SAPLING.id] = new class_1086(SAPLING.id - 256).setName("sapling");
+        Item.ITEMS[LEAVES.id] = new LeavesItem(LEAVES.id - 256).setName("leaves");
+        Item.ITEMS[VINE.id] = new GrassBlockItem(VINE.id - 256, false);
+        Item.ITEMS[TALLGRASS.id] = new GrassBlockItem(TALLGRASS.id - 256, true).setNamed(new String[]{"shrub", "grass", "fern"});
+        Item.ITEMS[LILY_PAD.id] = new LilyPadItem(LILY_PAD.id - 256);
+        Item.ITEMS[field_359.id] = new StickyPistonBlockItem(field_359.id - 256);
+        Item.ITEMS[field_355.id] = new StickyPistonBlockItem(field_355.id - 256);
+
+        for (int var0 = 0; var0 < 256; var0++) {
+            if (BLOCKS[var0] != null) {
+                if (Item.ITEMS[var0] == null) {
+                    Item.ITEMS[var0] = new BlockItem(var0 - 256);
+                    BLOCKS[var0].method_477();
+                }
+
+                boolean var1 = false;
+                if (var0 > 0 && BLOCKS[var0].getBlockType() == 10) {
+                    var1 = true;
+                }
+
+                if (var0 > 0 && BLOCKS[var0] instanceof SlabBlock) {
+                    var1 = true;
+                }
+
+                if (var0 == FARMLAND.id) {
+                    var1 = true;
+                }
+
+                if (field_495[var0]) {
+                    var1 = true;
+                }
+
+                if (field_494[var0] == 0) {
+                    var1 = true;
+                }
+
+                field_498[var0] = var1;
+            }
+        }
+
+        field_495[0] = true;
+        Stats.method_2275();
+    }
+}
+

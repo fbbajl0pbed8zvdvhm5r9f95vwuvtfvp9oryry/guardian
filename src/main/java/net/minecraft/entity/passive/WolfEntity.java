@@ -1,0 +1,407 @@
+package net.minecraft.entity.passive;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
+import net.minecraft.entity.ai.goal.BreedGoal;
+import net.minecraft.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.entity.ai.goal.FollowTargetIfTamedGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.TrackOwnerAttackerGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.WolfBegGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.item.FoodItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public class WolfEntity extends TameableEntity {
+    private float field_3727;
+    private float field_3728;
+    private boolean field_3729;
+    private boolean field_3730;
+    private float field_3731;
+    private float field_3732;
+
+    public WolfEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/wolf.png";
+        this.setBounds(0.6F, 0.8F);
+        this.field_3352 = 0.3F;
+        this.getNavigation().method_2780(true);
+        this.goals.add(1, new SwimGoal(this));
+        this.goals.add(2, this.sitGoal);
+        this.goals.add(3, new PounceAtTargetGoal(this, 0.4F));
+        this.goals.add(4, new MeleeAttackGoal(this, this.field_3352, true));
+        this.goals.add(5, new FollowOwnerGoal(this, this.field_3352, 10.0F, 2.0F));
+        this.goals.add(6, new BreedGoal(this, this.field_3352));
+        this.goals.add(7, new WanderAroundGoal(this, this.field_3352));
+        this.goals.add(8, new WolfBegGoal(this, 8.0F));
+        this.goals.add(9, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goals.add(9, new LookAroundGoal(this));
+        this.attackGoals.add(1, new TrackOwnerAttackerGoal(this));
+        this.attackGoals.add(2, new AttackWithOwnerGoal(this));
+        this.attackGoals.add(3, new RevengeGoal(this, true));
+        this.attackGoals.add(4, new FollowTargetIfTamedGoal(this, SheepEntity.class, 16.0F, 200, false));
+    }
+
+    @Override
+    public boolean method_2608() {
+        return true;
+    }
+
+    @Override
+    public void method_2629(MobEntity var1) {
+        super.method_2629(var1);
+        if (var1 instanceof PlayerEntity) {
+            this.updateAnger(true);
+        }
+    }
+
+    @Override
+    protected void mobTick() {
+        this.dataTracker.setProperty(18, this.method_2600());
+    }
+
+    @Override
+    public int method_2599() {
+        return this.isTamed() ? 20 : 8;
+    }
+
+    @Override
+    protected void initDataTracker() {
+        super.initDataTracker();
+        this.dataTracker.track(18, new Integer(this.method_2600()));
+        this.dataTracker.track(19, new Byte((byte)0));
+    }
+
+    @Override
+    protected boolean canClimb() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        if (this.isTamed()) {
+            return "/mob/wolf_tame.png";
+        } else {
+            return this.isAngry() ? "/mob/wolf_angry.png" : super.getTexture();
+        }
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        var1.putBoolean("Angry", this.isAngry());
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        this.updateAnger(var1.getBoolean("Angry"));
+    }
+
+    @Override
+    protected boolean canImmediatelyDespawn() {
+        return this.isAngry();
+    }
+
+    @Override
+    protected String getAmbientSound() {
+        if (this.isAngry()) {
+            return "mob.wolf.growl";
+        } else if (this.random.nextInt(3) == 0) {
+            return this.isTamed() && this.dataTracker.getInt(18) < 10 ? "mob.wolf.whine" : "mob.wolf.panting";
+        } else {
+            return "mob.wolf.bark";
+        }
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.wolf.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.wolf.death";
+    }
+
+    @Override
+    protected float method_2602() {
+        return 0.4F;
+    }
+
+    @Override
+    protected int dropOnDeathItemId() {
+        return -1;
+    }
+
+    @Override
+    public void method_2651() {
+        super.method_2651();
+        if (!this.world.isClient && this.field_3729 && !this.field_3730 && !this.shouldContinue() && this.onGround) {
+            this.field_3730 = true;
+            this.field_3731 = 0.0F;
+            this.field_3732 = 0.0F;
+            this.world.sendEntityStatus(this, (byte)8);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.field_3728 = this.field_3727;
+        if (this.method_2875()) {
+            this.field_3727 = this.field_3727 + (1.0F - this.field_3727) * 0.4F;
+        } else {
+            this.field_3727 = this.field_3727 + (0.0F - this.field_3727) * 0.4F;
+        }
+
+        if (this.method_2875()) {
+            this.field_3353 = 10;
+        }
+
+        if (this.tickFire()) {
+            this.field_3729 = true;
+            this.field_3730 = false;
+            this.field_3731 = 0.0F;
+            this.field_3732 = 0.0F;
+        } else if ((this.field_3729 || this.field_3730) && this.field_3730) {
+            if (this.field_3731 == 0.0F) {
+                this.world.playSound(this, "mob.wolf.shake", this.method_2602(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            }
+
+            this.field_3732 = this.field_3731;
+            this.field_3731 += 0.05F;
+            if (this.field_3732 >= 2.0F) {
+                this.field_3729 = false;
+                this.field_3730 = false;
+                this.field_3732 = 0.0F;
+                this.field_3731 = 0.0F;
+            }
+
+            if (this.field_3731 > 0.4F) {
+                float var1 = (float)this.boundingBox.minY;
+                int var2 = (int)(MathHelper.sin((this.field_3731 - 0.4F) * (float) Math.PI) * 7.0F);
+
+                for (int var3 = 0; var3 < var2; var3++) {
+                    float var4 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
+                    float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
+                    this.world.spawnParticle("splash", this.x + var4, var1 + 0.8F, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean method_2881() {
+        return this.field_3729;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_2879(float var1) {
+        return 0.75F + (this.field_3732 + (this.field_3731 - this.field_3732) * var1) / 2.0F * 0.25F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_2876(float var1, float var2) {
+        float var3 = (this.field_3732 + (this.field_3731 - this.field_3732) * var1 + var2) / 1.8F;
+        if (var3 < 0.0F) {
+            var3 = 0.0F;
+        } else if (var3 > 1.0F) {
+            var3 = 1.0F;
+        }
+
+        return MathHelper.sin(var3 * (float) Math.PI) * MathHelper.sin(var3 * (float) Math.PI * 11.0F) * 0.15F * (float) Math.PI;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_2880(float var1) {
+        return (this.field_3728 + (this.field_3727 - this.field_3728) * var1) * 0.15F * (float) Math.PI;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height * 0.8F;
+    }
+
+    @Override
+    public int getLookPitchSpeed() {
+        return this.isSitting() ? 20 : super.getLookPitchSpeed();
+    }
+
+    @Override
+    public boolean damage(DamageSource var1, int var2) {
+        Entity var3 = var1.getAttacker();
+        this.sitGoal.setEnabledWithOwner(false);
+        if (var3 != null && !(var3 instanceof PlayerEntity) && !(var3 instanceof AbstractArrowEntity)) {
+            var2 = (var2 + 1) / 2;
+        }
+
+        return super.damage(var1, var2);
+    }
+
+    @Override
+    public boolean method_2671(Entity var1) {
+        int var2 = this.isTamed() ? 4 : 2;
+        return var1.damage(DamageSource.mob(this), var2);
+    }
+
+    @Override
+    public boolean method_2537(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        if (this.isTamed()) {
+            if (var2 != null && Item.ITEMS[var2.id] instanceof FoodItem) {
+                FoodItem var3 = (FoodItem)Item.ITEMS[var2.id];
+                if (var3.isMeat() && this.dataTracker.getInt(18) < 20) {
+                    if (!var1.abilities.creativeMode) {
+                        var2.count--;
+                    }
+
+                    this.method_2667(var3.method_3337());
+                    if (var2.count <= 0) {
+                        var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                    }
+
+                    return true;
+                }
+            }
+
+            if (var1.username.equalsIgnoreCase(this.method_2719()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+                this.sitGoal.setEnabledWithOwner(!this.isSitting());
+                this.field_3350 = false;
+                this.method_2684(null);
+            }
+        } else if (var2 != null && var2.id == Item.BONE.id && !this.isAngry()) {
+            if (!var1.abilities.creativeMode) {
+                var2.count--;
+            }
+
+            if (var2.count <= 0) {
+                var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+            }
+
+            if (!this.world.isClient) {
+                if (this.random.nextInt(3) == 0) {
+                    this.setTamed(true);
+                    this.method_2684(null);
+                    this.method_2629(null);
+                    this.sitGoal.setEnabledWithOwner(true);
+                    this.method_2668(20);
+                    this.method_2713(var1.username);
+                    this.showEmoteParticle(true);
+                    this.world.sendEntityStatus(this, (byte)7);
+                } else {
+                    this.showEmoteParticle(false);
+                    this.world.sendEntityStatus(this, (byte)6);
+                }
+            }
+
+            return true;
+        }
+
+        return super.method_2537(var1);
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack var1) {
+        if (var1 == null) {
+            return false;
+        } else {
+            return !(Item.ITEMS[var1.id] instanceof FoodItem) ? false : ((FoodItem)Item.ITEMS[var1.id]).isMeat();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void handleStatus(byte var1) {
+        if (var1 == 8) {
+            this.field_3730 = true;
+            this.field_3731 = 0.0F;
+            this.field_3732 = 0.0F;
+        } else {
+            super.handleStatus(var1);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float method_2882() {
+        if (this.isAngry()) {
+            return 1.5393804F;
+        } else {
+            return this.isTamed() ? (0.55F - (20 - this.dataTracker.getInt(18)) * 0.02F) * (float) Math.PI : (float) (Math.PI / 5);
+        }
+    }
+
+    @Override
+    public int getLimitPerChunk() {
+        return 8;
+    }
+
+    public boolean isAngry() {
+        return (this.dataTracker.getByte(16) & 2) != 0;
+    }
+
+    public void updateAnger(boolean var1) {
+        byte var2 = this.dataTracker.getByte(16);
+        if (var1) {
+            this.dataTracker.setProperty(16, (byte)(var2 | 2));
+        } else {
+            this.dataTracker.setProperty(16, (byte)(var2 & -3));
+        }
+    }
+
+    @Override
+    public AnimalEntity method_2851(AnimalEntity var1) {
+        WolfEntity var2 = new WolfEntity(this.world);
+        var2.method_2713(this.method_2719());
+        var2.setTamed(true);
+        return var2;
+    }
+
+    public void setBegging(boolean var1) {
+        byte var2 = this.dataTracker.getByte(19);
+        if (var1) {
+            this.dataTracker.setProperty(19, (byte)1);
+        } else {
+            this.dataTracker.setProperty(19, (byte)0);
+        }
+    }
+
+    @Override
+    public boolean canBreedWith(AnimalEntity var1) {
+        if (var1 == this) {
+            return false;
+        } else if (!this.isTamed()) {
+            return false;
+        } else if (!(var1 instanceof WolfEntity)) {
+            return false;
+        } else {
+            WolfEntity var2 = (WolfEntity)var1;
+            if (!var2.isTamed()) {
+                return false;
+            } else {
+                return var2.isSitting() ? false : this.isInLove() && var2.isInLove();
+            }
+        }
+    }
+
+    public boolean method_2875() {
+        return this.dataTracker.getByte(19) == 1;
+    }
+}
+

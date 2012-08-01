@@ -1,0 +1,59 @@
+package net.minecraft.client.util;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.util.math.TexturePosition;
+import net.minecraft.util.math.Vec3d;
+
+@Environment(EnvType.CLIENT)
+public class TexturedQuad {
+    public TexturePosition[] positions;
+    public int size = 0;
+    private boolean field_1507 = false;
+
+    public TexturedQuad(TexturePosition[] var1) {
+        this.positions = var1;
+        this.size = var1.length;
+    }
+
+    public TexturedQuad(TexturePosition[] var1, int var2, int var3, int var4, int var5, float var6, float var7) {
+        this(var1);
+        float var8 = 0.0F / var6;
+        float var9 = 0.0F / var7;
+        var1[0] = var1[0].withUv(var4 / var6 - var8, var3 / var7 + var9);
+        var1[1] = var1[1].withUv(var2 / var6 + var8, var3 / var7 + var9);
+        var1[2] = var1[2].withUv(var2 / var6 + var8, var5 / var7 - var9);
+        var1[3] = var1[3].withUv(var4 / var6 - var8, var5 / var7 - var9);
+    }
+
+    public void mirror() {
+        TexturePosition[] var1 = new TexturePosition[this.positions.length];
+
+        for (int var2 = 0; var2 < this.positions.length; var2++) {
+            var1[var2] = this.positions[this.positions.length - var2 - 1];
+        }
+
+        this.positions = var1;
+    }
+
+    public void method_1179(Tessellator var1, float var2) {
+        Vec3d var3 = this.positions[1].position.copyOther(this.positions[0].position);
+        Vec3d var4 = this.positions[1].position.copyOther(this.positions[2].position);
+        Vec3d var5 = var4.multiply(var3).normalize();
+        var1.begin();
+        if (this.field_1507) {
+            var1.normal(-((float)var5.x), -((float)var5.y), -((float)var5.z));
+        } else {
+            var1.normal((float)var5.x, (float)var5.y, (float)var5.z);
+        }
+
+        for (int var6 = 0; var6 < 4; var6++) {
+            TexturePosition var7 = this.positions[var6];
+            var1.vertex((float)var7.position.x * var2, (float)var7.position.y * var2, (float)var7.position.z * var2, var7.u, var7.v);
+        }
+
+        var1.end();
+    }
+}
+

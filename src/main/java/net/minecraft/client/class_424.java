@@ -1,0 +1,39 @@
+package net.minecraft.client;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+class class_424 extends ButtonWidget {
+    private final boolean field_1409;
+
+    public class_424(int var1, int var2, int var3, boolean var4) {
+        super(var1, var2, var3, 12, 19, "");
+        this.field_1409 = var4;
+    }
+
+    @Override
+    public void method_891(Minecraft var1, int var2, int var3) {
+        if (this.visible) {
+            GL11.glBindTexture(3553, var1.textureManager.getTextureFromPath("/gui/trading.png"));
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+            int var5 = 0;
+            int var6 = 176;
+            if (!this.active) {
+                var6 += this.width * 2;
+            } else if (var4) {
+                var6 += this.width;
+            }
+
+            if (!this.field_1409) {
+                var5 += this.height;
+            }
+
+            this.drawTexture(this.x, this.y, var6, var5, this.width, this.height);
+        }
+    }
+}
+

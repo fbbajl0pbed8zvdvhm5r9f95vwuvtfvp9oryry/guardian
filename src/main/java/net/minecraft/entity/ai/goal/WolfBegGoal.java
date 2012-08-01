@@ -1,0 +1,65 @@
+package net.minecraft.entity.ai.goal;
+
+import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+public class WolfBegGoal extends Goal {
+    private WolfEntity wolf;
+    private PlayerEntity begFrom;
+    private World world;
+    private float begDistance;
+    private int timer;
+
+    public WolfBegGoal(WolfEntity var1, float var2) {
+        this.wolf = var1;
+        this.world = var1.world;
+        this.begDistance = var2;
+        this.setCategoryBits(2);
+    }
+
+    @Override
+    public boolean canStart() {
+        this.begFrom = this.world.getClosestPlayer(this.wolf, this.begDistance);
+        return this.begFrom == null ? false : this.isAttractive(this.begFrom);
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        if (!this.begFrom.isAlive()) {
+            return false;
+        } else {
+            return this.wolf.squaredDistanceTo(this.begFrom) > this.begDistance * this.begDistance ? false : this.timer > 0 && this.isAttractive(this.begFrom);
+        }
+    }
+
+    @Override
+    public void start() {
+        this.wolf.setBegging(true);
+        this.timer = 40 + this.wolf.method_2618().nextInt(40);
+    }
+
+    @Override
+    public void stop() {
+        this.wolf.setBegging(false);
+        this.begFrom = null;
+    }
+
+    @Override
+    public void tick() {
+        this.wolf.getLookControl().lookAt(this.begFrom.x, this.begFrom.y + this.begFrom.getEyeHeight(), this.begFrom.z, 10.0F, this.wolf.getLookPitchSpeed());
+        this.timer--;
+    }
+
+    private boolean isAttractive(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        if (var2 == null) {
+            return false;
+        } else {
+            return !this.wolf.isTamed() && var2.id == Item.BONE.id ? true : this.wolf.isBreedingItem(var2);
+        }
+    }
+}
+

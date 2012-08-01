@@ -1,0 +1,384 @@
+package net.minecraft.item;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.Rarity;
+import net.minecraft.util.UseAction;
+import net.minecraft.world.World;
+
+public final class ItemStack {
+    public int count = 0;
+    public int pickupTick;
+    public int id;
+    public NbtCompound nbt;
+    private int damage;
+
+    public ItemStack(Block var1) {
+        this(var1, 1);
+    }
+
+    public ItemStack(Block var1, int var2) {
+        this(var1.id, var2, 0);
+    }
+
+    public ItemStack(Block var1, int var2, int var3) {
+        this(var1.id, var2, var3);
+    }
+
+    public ItemStack(Item var1) {
+        this(var1.id, 1, 0);
+    }
+
+    public ItemStack(Item var1, int var2) {
+        this(var1.id, var2, 0);
+    }
+
+    public ItemStack(Item var1, int var2, int var3) {
+        this(var1.id, var2, var3);
+    }
+
+    public ItemStack(int var1, int var2, int var3) {
+        this.id = var1;
+        this.count = var2;
+        this.damage = var3;
+    }
+
+    public static ItemStack fromNbt(NbtCompound var0) {
+        ItemStack var1 = new ItemStack();
+        var1.writeNbt(var0);
+        return var1.getItem() != null ? var1 : null;
+    }
+
+    private ItemStack() {
+    }
+
+    public ItemStack split(int var1) {
+        ItemStack var2 = new ItemStack(this.id, var1, this.damage);
+        if (this.nbt != null) {
+            var2.nbt = (NbtCompound)this.nbt.copy();
+        }
+
+        this.count -= var1;
+        return var2;
+    }
+
+    public Item getItem() {
+        return Item.ITEMS[this.id];
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_3429() {
+        return this.getItem().method_3378(this);
+    }
+
+    public boolean method_3413(PlayerEntity var1, World var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9) {
+        boolean var10 = this.getItem().method_3355(this, var1, var2, var3, var4, var5, var6, var7, var8, var9);
+        if (var10) {
+            var1.incrementStat(Stats.USED[this.id], 1);
+        }
+
+        return var10;
+    }
+
+    public float getMiningSpeedMultiplier(Block var1) {
+        return this.getItem().getMiningSpeedMultiplier(this, var1);
+    }
+
+    public ItemStack onStartUse(World var1, PlayerEntity var2) {
+        return this.getItem().onStartUse(this, var1, var2);
+    }
+
+    public ItemStack onFinishUse(World var1, PlayerEntity var2) {
+        return this.getItem().onFinishUse(this, var1, var2);
+    }
+
+    public NbtCompound toNbt(NbtCompound var1) {
+        var1.putShort("id", (short)this.id);
+        var1.putByte("Count", (byte)this.count);
+        var1.putShort("Damage", (short)this.damage);
+        if (this.nbt != null) {
+            var1.put("tag", (NbtElement)this.nbt);
+        }
+
+        return var1;
+    }
+
+    public void writeNbt(NbtCompound var1) {
+        this.id = var1.getShort("id");
+        this.count = var1.getByte("Count");
+        this.damage = var1.getShort("Damage");
+        if (var1.contains("tag")) {
+            this.nbt = var1.getCompound("tag");
+        }
+    }
+
+    public int getMaxCount() {
+        return this.getItem().getMaxCount();
+    }
+
+    public boolean isStackable() {
+        return this.getMaxCount() > 1 && (!this.isDamageable() || !this.isDamaged());
+    }
+
+    public boolean isDamageable() {
+        return Item.ITEMS[this.id].getMaxDamage() > 0;
+    }
+
+    public boolean isUnbreakable() {
+        return Item.ITEMS[this.id].isUnbreakable();
+    }
+
+    public boolean isDamaged() {
+        return this.isDamageable() && this.damage > 0;
+    }
+
+    public int getDamage() {
+        return this.damage;
+    }
+
+    public int getData() {
+        return this.damage;
+    }
+
+    public void setDamage(int var1) {
+        this.damage = var1;
+    }
+
+    public int getMaxDamage() {
+        return Item.ITEMS[this.id].getMaxDamage();
+    }
+
+    public void method_3406(int var1, MobEntity var2) {
+        if (this.isDamageable()) {
+            if (var1 > 0 && var2 instanceof PlayerEntity) {
+                int var3 = EnchantmentHelper.method_3532(((PlayerEntity)var2).inventory);
+                if (var3 > 0 && var2.world.random.nextInt(var3 + 1) > 0) {
+                    return;
+                }
+            }
+
+            if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
+                this.damage += var1;
+            }
+
+            if (this.damage > this.getMaxDamage()) {
+                var2.method_2586(this);
+                if (var2 instanceof PlayerEntity) {
+                    ((PlayerEntity)var2).incrementStat(Stats.BROKEN[this.id], 1);
+                }
+
+                this.count--;
+                if (this.count < 0) {
+                    this.count = 0;
+                }
+
+                this.damage = 0;
+            }
+        }
+    }
+
+    public void method_3412(MobEntity var1, PlayerEntity var2) {
+        boolean var3 = Item.ITEMS[this.id].method_3354(this, var1, var2);
+        if (var3) {
+            var2.incrementStat(Stats.USED[this.id], 1);
+        }
+    }
+
+    public void method_3417(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+        boolean var7 = Item.ITEMS[this.id].method_3356(this, var1, var2, var3, var4, var5, var6);
+        if (var7) {
+            var6.incrementStat(Stats.USED[this.id], 1);
+        }
+    }
+
+    public int method_3410(Entity var1) {
+        return Item.ITEMS[this.id].method_3347(var1);
+    }
+
+    public boolean isEffectiveOn(Block var1) {
+        return Item.ITEMS[this.id].isEffectiveOn(var1);
+    }
+
+    public boolean method_3411(MobEntity var1) {
+        return Item.ITEMS[this.id].method_3353(this, var1);
+    }
+
+    public ItemStack copy() {
+        ItemStack var1 = new ItemStack(this.id, this.count, this.damage);
+        if (this.nbt != null) {
+            var1.nbt = (NbtCompound)this.nbt.copy();
+        }
+
+        return var1;
+    }
+
+    public static boolean equalsIgnoreDamage(ItemStack var0, ItemStack var1) {
+        if (var0 == null && var1 == null) {
+            return true;
+        } else if (var0 == null || var1 == null) {
+            return false;
+        } else {
+            return var0.nbt == null && var1.nbt != null ? false : var0.nbt == null || var0.nbt.equals(var1.nbt);
+        }
+    }
+
+    public static boolean equalsAll(ItemStack var0, ItemStack var1) {
+        if (var0 == null && var1 == null) {
+            return true;
+        } else {
+            return var0 != null && var1 != null ? var0.equalsAll(var1) : false;
+        }
+    }
+
+    private boolean equalsAll(ItemStack var1) {
+        if (this.count != var1.count) {
+            return false;
+        } else if (this.id != var1.id) {
+            return false;
+        } else if (this.damage != var1.damage) {
+            return false;
+        } else {
+            return this.nbt == null && var1.nbt != null ? false : this.nbt == null || this.nbt.equals(var1.nbt);
+        }
+    }
+
+    public boolean equalsIgnoreNbt(ItemStack var1) {
+        return this.id == var1.id && this.damage == var1.damage;
+    }
+
+    public String getTranslationKey() {
+        return Item.ITEMS[this.id].getTranslationKey(this);
+    }
+
+    public static ItemStack copyOf(ItemStack var0) {
+        return var0 == null ? null : var0.copy();
+    }
+
+    @Override
+    public String toString() {
+        return this.count + "x" + Item.ITEMS[this.id].getTranslationKey() + "@" + this.damage;
+    }
+
+    public void inventoryTick(World var1, Entity var2, int var3, boolean var4) {
+        if (this.pickupTick > 0) {
+            this.pickupTick--;
+        }
+
+        Item.ITEMS[this.id].inventoryTick(this, var1, var2, var3, var4);
+    }
+
+    public void onCraft(World var1, PlayerEntity var2, int var3) {
+        var2.incrementStat(Stats.CRAFTING_STATS[this.id], var3);
+        Item.ITEMS[this.id].onCraft(this, var1, var2);
+    }
+
+    public boolean method_3431(ItemStack var1) {
+        return this.id == var1.id && this.count == var1.count && this.damage == var1.damage;
+    }
+
+    public int getMaxUseTime() {
+        return this.getItem().getMaxUseTime(this);
+    }
+
+    public UseAction getUseAction() {
+        return this.getItem().getUseAction(this);
+    }
+
+    public void onUseStopped(World var1, PlayerEntity var2, int var3) {
+        this.getItem().onUseStopped(this, var1, var2, var3);
+    }
+
+    public boolean hasNbt() {
+        return this.nbt != null;
+    }
+
+    public NbtCompound getNbt() {
+        return this.nbt;
+    }
+
+    public NbtList getEnchantments() {
+        return this.nbt == null ? null : (NbtList)this.nbt.get("ench");
+    }
+
+    public void setNbt(NbtCompound var1) {
+        this.nbt = var1;
+    }
+
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List method_3448() {
+        ArrayList var1 = new ArrayList();
+        Item var2 = Item.ITEMS[this.id];
+        var1.add(var2.getDisplayName(this));
+        var2.method_3352(this, var1);
+        if (this.hasNbt()) {
+            NbtList var3 = this.getEnchantments();
+            if (var3 != null) {
+                for (int var4 = 0; var4 < var3.size(); var4++) {
+                    short var5 = ((NbtCompound)var3.getItem(var4)).getShort("id");
+                    short var6 = ((NbtCompound)var3.getItem(var4)).getShort("lvl");
+                    if (Enchantment.ALL_ENCHANTMENTS[var5] != null) {
+                        var1.add(Enchantment.ALL_ENCHANTMENTS[var5].getTranslatedName(var6));
+                    }
+                }
+            }
+        }
+
+        return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasEnchantmentGlint() {
+        return this.getItem().hasEnchantmentGlint(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Rarity getRarity() {
+        return this.getItem().getRarity(this);
+    }
+
+    public void addEnchantment(Enchantment var1, int var2) {
+        if (this.nbt == null) {
+            this.setNbt(new NbtCompound());
+        }
+
+        if (!this.nbt.contains("ench")) {
+            this.nbt.put("ench", new NbtList("ench"));
+        }
+
+        NbtList var3 = (NbtList)this.nbt.get("ench");
+        NbtCompound var4 = new NbtCompound();
+        var4.putShort("id", (short)var1.id);
+        var4.putShort("lvl", (byte)var2);
+        var3.addItem(var4);
+    }
+
+    public boolean hasEnchantments() {
+        return this.nbt != null && this.nbt.contains("ench");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void putSubNbt(String var1, NbtElement var2) {
+        if (this.nbt == null) {
+            this.setNbt(new NbtCompound());
+        }
+
+        this.nbt.put(var1, var2);
+    }
+}
+

@@ -1,0 +1,231 @@
+package net.minecraft.client.render.entity;
+
+import com.mojang.blaze3d.platform.GLX;
+import java.util.HashMap;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.client.TextureManager;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.render.entity.model.AbstractZombieModel;
+import net.minecraft.client.render.entity.model.BiPedModel;
+import net.minecraft.client.render.entity.model.ChickenEntityModel;
+import net.minecraft.client.render.entity.model.CowEntityModel;
+import net.minecraft.client.render.entity.model.OcelotEntityModel;
+import net.minecraft.client.render.entity.model.PigEntityModel;
+import net.minecraft.client.render.entity.model.SheepEntityModel;
+import net.minecraft.client.render.entity.model.SheepWoolEntityModel;
+import net.minecraft.client.render.entity.model.SkeletonEntityModel;
+import net.minecraft.client.render.entity.model.SlimeEntityModel;
+import net.minecraft.client.render.entity.model.SquidEntityModel;
+import net.minecraft.client.render.entity.model.WolfEntityModel;
+import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.entity.EndCrystalEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LightningBoltEntity;
+import net.minecraft.entity.TntEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.decoration.painting.PaintingEntity;
+import net.minecraft.entity.mob.BlazeEntity;
+import net.minecraft.entity.mob.CaveSpiderEntity;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.EndermanEntity;
+import net.minecraft.entity.mob.GhastEntity;
+import net.minecraft.entity.mob.GiantEntity;
+import net.minecraft.entity.mob.MagmaCubeEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.SilverfishEntity;
+import net.minecraft.entity.mob.SkeletonEntity;
+import net.minecraft.entity.mob.SlimeEntity;
+import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.passive.ChickenEntity;
+import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.passive.MooshroomEntity;
+import net.minecraft.entity.passive.OcelotEntity;
+import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.passive.SheepEntity;
+import net.minecraft.entity.passive.SnowGolemEntity;
+import net.minecraft.entity.passive.SquidEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.passive.WolfEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.entity.projectile.FishingBobberEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.thrown.EggEntity;
+import net.minecraft.entity.thrown.EnderPearlEntity;
+import net.minecraft.entity.thrown.ExperienceBottleEntity;
+import net.minecraft.entity.thrown.EyeOfEnderEntity;
+import net.minecraft.entity.thrown.PotionEntity;
+import net.minecraft.entity.thrown.SnowballEntity;
+import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.item.Item;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class EntityRenderDispatcher {
+    private Map renderers = new HashMap();
+    public static EntityRenderDispatcher INSTANCE = new EntityRenderDispatcher();
+    private TextRenderer textRenderer;
+    public static double CAMERA_X;
+    public static double CAMERA_Y;
+    public static double CAMERA_Z;
+    public TextureManager textureManager;
+    public HeldItemRenderer heldItemRenderer;
+    public World world;
+    public MobEntity cameraEntity;
+    public float yaw;
+    public float pitch;
+    public GameOptions options;
+    public double cameraX;
+    public double cameraY;
+    public double cameraZ;
+
+    private EntityRenderDispatcher() {
+        this.renderers.put(SpiderEntity.class, new SpiderEntityRenderer());
+        this.renderers.put(CaveSpiderEntity.class, new SpiderEntityRenderer());
+        this.renderers.put(PigEntity.class, new PigEntityRenderer(new PigEntityModel(), new PigEntityModel(0.5F), 0.7F));
+        this.renderers.put(SheepEntity.class, new SheepEntityRenderer(new SheepEntityModel(), new SheepWoolEntityModel(), 0.7F));
+        this.renderers.put(CowEntity.class, new CowEntityRenderer(new CowEntityModel(), 0.7F));
+        this.renderers.put(MooshroomEntity.class, new MooshroomEntityRenderer(new CowEntityModel(), 0.7F));
+        this.renderers.put(WolfEntity.class, new WolfEntityRenderer(new WolfEntityModel(), 0.5F));
+        this.renderers.put(ChickenEntity.class, new ChickenEntityRenderer(new ChickenEntityModel(), 0.3F));
+        this.renderers.put(OcelotEntity.class, new CatEntityRenderer(new OcelotEntityModel(), 0.4F));
+        this.renderers.put(SilverfishEntity.class, new SilverfishEntityRenderer());
+        this.renderers.put(CreeperEntity.class, new CreeperEntityRenderer());
+        this.renderers.put(EndermanEntity.class, new EndermanEntityRenderer());
+        this.renderers.put(SnowGolemEntity.class, new SnowGolemEntityRenderer());
+        this.renderers.put(SkeletonEntity.class, new BipedEntityRenderer(new SkeletonEntityModel(), 0.5F));
+        this.renderers.put(BlazeEntity.class, new BlazeEntityRenderer());
+        this.renderers.put(ZombieEntity.class, new BipedEntityRenderer(new AbstractZombieModel(), 0.5F));
+        this.renderers.put(SlimeEntity.class, new SlimeEntityRenderer(new SlimeEntityModel(16), new SlimeEntityModel(0), 0.25F));
+        this.renderers.put(MagmaCubeEntity.class, new MagmaCubeEntityRenderer());
+        this.renderers.put(PlayerEntity.class, new PlayerEntityRenderer());
+        this.renderers.put(GiantEntity.class, new GiantEntityRenderer(new AbstractZombieModel(), 0.5F, 6.0F));
+        this.renderers.put(GhastEntity.class, new GhastEntityRenderer());
+        this.renderers.put(SquidEntity.class, new SquidEntityRenderer(new SquidEntityModel(), 0.7F));
+        this.renderers.put(VillagerEntity.class, new VillagerEntityRenderer());
+        this.renderers.put(IronGolemEntity.class, new IronGolemEntityRenderer());
+        this.renderers.put(MobEntity.class, new MobEntityRenderer(new BiPedModel(), 0.5F));
+        this.renderers.put(EnderDragonEntity.class, new EnderDragonEntityRenderer());
+        this.renderers.put(EndCrystalEntity.class, new EnderCrystalEntityRenderer());
+        this.renderers.put(Entity.class, new AreaEffectCloudEntityRenderer());
+        this.renderers.put(PaintingEntity.class, new PaintingEntityRenderer());
+        this.renderers.put(AbstractArrowEntity.class, new BaseArrowEntityRenderer());
+        this.renderers.put(SnowballEntity.class, new FlyingItemEntityRenderer(Item.SNOWBALL.method_3343(0)));
+        this.renderers.put(EnderPearlEntity.class, new FlyingItemEntityRenderer(Item.ENDER_PEARL.method_3343(0)));
+        this.renderers.put(EyeOfEnderEntity.class, new FlyingItemEntityRenderer(Item.EYE_OF_ENDER.method_3343(0)));
+        this.renderers.put(EggEntity.class, new FlyingItemEntityRenderer(Item.EGG.method_3343(0)));
+        this.renderers.put(PotionEntity.class, new FlyingItemEntityRenderer(154));
+        this.renderers.put(ExperienceBottleEntity.class, new FlyingItemEntityRenderer(Item.XP_BOTTLE.method_3343(0)));
+        this.renderers.put(ExplosiveProjectileEntity.class, new FireballEntityRenderer(2.0F));
+        this.renderers.put(SmallFireballEntity.class, new FireballEntityRenderer(0.5F));
+        this.renderers.put(ItemEntity.class, new ItemRenderer());
+        this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbEntityRenderer());
+        this.renderers.put(TntEntity.class, new TntEntityRenderer());
+        this.renderers.put(FallingBlockEntity.class, new FallingBlockEntityRenderer());
+        this.renderers.put(AbstractMinecartEntity.class, new MinecartEntityRenderer());
+        this.renderers.put(BoatEntity.class, new BoatEntityRenderer());
+        this.renderers.put(FishingBobberEntity.class, new FishingBobberEntityRenderer());
+        this.renderers.put(LightningBoltEntity.class, new LightningEntityRenderer());
+
+        for (EntityRenderer var2 : this.renderers.values()) {
+            var2.setRenderDispatcher(this);
+        }
+    }
+
+    public EntityRenderer getRenderer(Class var1) {
+        EntityRenderer var2 = (EntityRenderer)this.renderers.get(var1);
+        if (var2 == null && var1 != Entity.class) {
+            var2 = this.getRenderer(var1.getSuperclass());
+            this.renderers.put(var1, var2);
+        }
+
+        return var2;
+    }
+
+    public EntityRenderer getRenderer(Entity var1) {
+        return this.getRenderer(var1.getClass());
+    }
+
+    public void initialize(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, GameOptions var5, float var6) {
+        this.world = var1;
+        this.textureManager = var2;
+        this.options = var5;
+        this.cameraEntity = var4;
+        this.textRenderer = var3;
+        if (var4.method_2641()) {
+            int var7 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+            if (var7 == Block.BED.id) {
+                int var8 = var1.getBlockData(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+                int var9 = var8 & 3;
+                this.yaw = var9 * 90 + 180;
+                this.pitch = 0.0F;
+            }
+        } else {
+            this.yaw = var4.prevYaw + (var4.yaw - var4.prevYaw) * var6;
+            this.pitch = var4.prevPitch + (var4.pitch - var4.prevPitch) * var6;
+        }
+
+        if (var5.perspective == 2) {
+            this.yaw += 180.0F;
+        }
+
+        this.cameraX = var4.prevTickX + (var4.x - var4.prevTickX) * var6;
+        this.cameraY = var4.prevTickY + (var4.y - var4.prevTickY) * var6;
+        this.cameraZ = var4.prevTickZ + (var4.z - var4.prevTickZ) * var6;
+    }
+
+    public void render(Entity var1, float var2) {
+        double var3 = var1.prevTickX + (var1.x - var1.prevTickX) * var2;
+        double var5 = var1.prevTickY + (var1.y - var1.prevTickY) * var2;
+        double var7 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var2;
+        float var9 = var1.prevYaw + (var1.yaw - var1.prevYaw) * var2;
+        int var10 = var1.getLightmapCoordinates(var2);
+        if (var1.isOnFire()) {
+            var10 = 15728880;
+        }
+
+        int var11 = var10 % 65536;
+        int var12 = var10 / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var11 / 1.0F, var12 / 1.0F);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.render(var1, var3 - CAMERA_X, var5 - CAMERA_Y, var7 - CAMERA_Z, var9, var2);
+    }
+
+    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        EntityRenderer var10 = this.getRenderer(var1);
+        if (var10 != null) {
+            var10.render(var1, var2, var4, var6, var8, var9);
+            var10.postRender(var1, var2, var4, var6, var8, var9);
+        }
+    }
+
+    public void setWorld(World var1) {
+        this.world = var1;
+    }
+
+    public double squaredDistanceToCamera(double var1, double var3, double var5) {
+        double var7 = var1 - this.cameraX;
+        double var9 = var3 - this.cameraY;
+        double var11 = var5 - this.cameraZ;
+        return var7 * var7 + var9 * var9 + var11 * var11;
+    }
+
+    public TextRenderer getTextRenderer() {
+        return this.textRenderer;
+    }
+}
+

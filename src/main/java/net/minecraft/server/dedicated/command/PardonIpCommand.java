@@ -1,0 +1,47 @@
+package net.minecraft.server.dedicated.command;
+
+import java.util.List;
+import java.util.regex.Matcher;
+import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.command.SyntaxException;
+import net.minecraft.server.MinecraftServer;
+
+public class PardonIpCommand extends AbstractCommand {
+    @Override
+    public String getCommandName() {
+        return "pardon-ip";
+    }
+
+    @Override
+    public boolean isAccessible(CommandSource var1) {
+        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
+    }
+
+    @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return var1.translate("commands.unbanip.usage");
+    }
+
+    @Override
+    public void execute(CommandSource var1, String[] var2) {
+        if (var2.length == 1 && var2[0].length() > 1) {
+            Matcher var3 = BanIpCommand.field_2725.matcher(var2[0]);
+            if (var3.matches()) {
+                MinecraftServer.getServer().getPlayerManager().getIpBanList().remove(var2[0]);
+                method_2890(var1, "commands.unbanip.success", var2[0]);
+            } else {
+                throw new SyntaxException("commands.unbanip.invalid");
+            }
+        } else {
+            throw new IncorrectUsageException("commands.unbanip.usage");
+        }
+    }
+
+    @Override
+    public List method_3276(CommandSource var1, String[] var2) {
+        return var2.length == 1 ? method_2893(var2, MinecraftServer.getServer().getPlayerManager().getIpBanList().getEntries().keySet()) : null;
+    }
+}
+

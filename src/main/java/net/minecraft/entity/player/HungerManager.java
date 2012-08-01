@@ -1,0 +1,110 @@
+package net.minecraft.entity.player;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.FoodItem;
+import net.minecraft.nbt.NbtCompound;
+
+public class HungerManager {
+    private int foodLevel;
+    private float foodSaturationLevel;
+    private float exhaustion;
+    private int foodStarvationTimer = 0;
+    private int prevFoodLevel;
+
+    public HungerManager() {
+        this.foodLevel = 20;
+        this.prevFoodLevel = 20;
+        this.foodSaturationLevel = 5.0F;
+    }
+
+    public void add(int var1, float var2) {
+        this.foodLevel = Math.min(var1 + this.foodLevel, 20);
+        this.foodSaturationLevel = Math.min(this.foodSaturationLevel + var1 * var2 * 2.0F, this.foodLevel);
+    }
+
+    public void method_3244(FoodItem var1) {
+        this.add(var1.method_3337(), var1.method_3338());
+    }
+
+    public void update(PlayerEntity var1) {
+        int var2 = var1.world.difficulty;
+        this.prevFoodLevel = this.foodLevel;
+        if (this.exhaustion > 4.0F) {
+            this.exhaustion -= 4.0F;
+            if (this.foodSaturationLevel > 0.0F) {
+                this.foodSaturationLevel = Math.max(this.foodSaturationLevel - 1.0F, 0.0F);
+            } else if (var2 > 0) {
+                this.foodLevel = Math.max(this.foodLevel - 1, 0);
+            }
+        }
+
+        if (this.foodLevel >= 18 && var1.canFoodHeal()) {
+            this.foodStarvationTimer++;
+            if (this.foodStarvationTimer >= 80) {
+                var1.method_2667(1);
+                this.foodStarvationTimer = 0;
+            }
+        } else if (this.foodLevel <= 0) {
+            this.foodStarvationTimer++;
+            if (this.foodStarvationTimer >= 80) {
+                if (var1.method_2600() > 10 || var2 >= 3 || var1.method_2600() > 1 && var2 >= 2) {
+                    var1.damage(DamageSource.STARVE, 1);
+                }
+
+                this.foodStarvationTimer = 0;
+            }
+        } else {
+            this.foodStarvationTimer = 0;
+        }
+    }
+
+    public void deserialize(NbtCompound var1) {
+        if (var1.contains("foodLevel")) {
+            this.foodLevel = var1.getInt("foodLevel");
+            this.foodStarvationTimer = var1.getInt("foodTickTimer");
+            this.foodSaturationLevel = var1.getFloat("foodSaturationLevel");
+            this.exhaustion = var1.getFloat("foodExhaustionLevel");
+        }
+    }
+
+    public void serialize(NbtCompound var1) {
+        var1.putInt("foodLevel", this.foodLevel);
+        var1.putInt("foodTickTimer", this.foodStarvationTimer);
+        var1.putFloat("foodSaturationLevel", this.foodSaturationLevel);
+        var1.putFloat("foodExhaustionLevel", this.exhaustion);
+    }
+
+    public int getFoodLevel() {
+        return this.foodLevel;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getPrevFoodLevel() {
+        return this.prevFoodLevel;
+    }
+
+    public boolean isNotFull() {
+        return this.foodLevel < 20;
+    }
+
+    public void addExhaustion(float var1) {
+        this.exhaustion = Math.min(this.exhaustion + var1, 40.0F);
+    }
+
+    public float getSaturationLevel() {
+        return this.foodSaturationLevel;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setFoodLevel(int var1) {
+        this.foodLevel = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setSaturationLevelClient(float var1) {
+        this.foodSaturationLevel = var1;
+    }
+}
+

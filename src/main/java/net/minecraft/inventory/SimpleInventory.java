@@ -1,0 +1,104 @@
+package net.minecraft.inventory;
+
+import java.util.List;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+
+public class SimpleInventory implements Inventory {
+    private String name;
+    private int size;
+    private ItemStack[] inventory;
+    private List listeners;
+
+    public SimpleInventory(String var1, int var2) {
+        this.name = var1;
+        this.size = var2;
+        this.inventory = new ItemStack[var2];
+    }
+
+    @Override
+    public ItemStack getInvStack(int var1) {
+        return this.inventory[var1];
+    }
+
+    @Override
+    public ItemStack takeInvStack(int var1, int var2) {
+        if (this.inventory[var1] != null) {
+            if (this.inventory[var1].count <= var2) {
+                ItemStack var4 = this.inventory[var1];
+                this.inventory[var1] = null;
+                this.markDirty();
+                return var4;
+            }
+
+            ItemStack var3 = this.inventory[var1].split(var2);
+            if (this.inventory[var1].count == 0) {
+                this.inventory[var1] = null;
+            }
+
+            this.markDirty();
+            return var3;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public ItemStack removeInvStack(int var1) {
+        if (this.inventory[var1] != null) {
+            ItemStack var2 = this.inventory[var1];
+            this.inventory[var1] = null;
+            return var2;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public void setInvStack(int var1, ItemStack var2) {
+        this.inventory[var1] = var2;
+        if (var2 != null && var2.count > this.getInvMaxStackAmount()) {
+            var2.count = this.getInvMaxStackAmount();
+        }
+
+        this.markDirty();
+    }
+
+    @Override
+    public int getInvSize() {
+        return this.size;
+    }
+
+    @Override
+    public String getInvName() {
+        return this.name;
+    }
+
+    @Override
+    public int getInvMaxStackAmount() {
+        return 64;
+    }
+
+    @Override
+    public void markDirty() {
+        if (this.listeners != null) {
+            for (SimpleInventoryListener var2 : this.listeners) {
+                var2.onChanged(this);
+            }
+        }
+    }
+
+    @Override
+    public boolean canPlayerUseInv(PlayerEntity var1) {
+        return true;
+    }
+
+    @Override
+    public void method_2390() {
+    }
+
+    @Override
+    public void method_2387() {
+    }
+}
+

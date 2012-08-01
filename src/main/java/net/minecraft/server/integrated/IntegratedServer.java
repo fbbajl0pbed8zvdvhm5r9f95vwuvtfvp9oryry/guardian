@@ -1,0 +1,211 @@
+package net.minecraft.server.integrated;
+
+import java.io.File;
+import java.io.IOException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.IntegratedServerLAN;
+import net.minecraft.network.NetworkEncryptionUtils;
+import net.minecraft.server.LanServerPinger;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.world.ServerWorldManager;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.provider.server.IntegratedServerTypeProvider;
+import net.minecraft.util.crash.provider.server.IsIntegratedServerModdedProvider;
+import net.minecraft.world.DemoServerWorld;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.MultiServerWorld;
+import net.minecraft.world.SaveHandler;
+import net.minecraft.world.level.LevelGeneratorType;
+import net.minecraft.world.level.LevelInfo;
+
+@Environment(EnvType.CLIENT)
+public class IntegratedServer extends MinecraftServer {
+    private final Minecraft mc;
+    private final LevelInfo levelInfo;
+    private IntegratedServerLAN field_2206;
+    private boolean paused = false;
+    private boolean published;
+    private LanServerPinger pinger;
+
+    public IntegratedServer(Minecraft var1, String var2, String var3, LevelInfo var4) {
+        super(new File(Minecraft.getGameFolder(), "saves"));
+        this.setUserName(var1.session.username);
+        this.setLevelName(var2);
+        this.setServerName(var3);
+        this.setDemo(var1.isDemo());
+        this.setForceWorldUpgrade(var4.hasBonusChest());
+        this.setWorldHeight(256);
+        this.setPlayerManager(new IntegratedPlayerManager(this));
+        this.mc = var1;
+        this.levelInfo = var4;
+
+        try {
+            this.field_2206 = new IntegratedServerLAN(this);
+        } catch (IOException var6) {
+            throw new Error();
+        }
+    }
+
+    @Override
+    protected void method_2995(String var1, String var2, long var3, LevelGeneratorType var5) {
+        this.upgradeWorld(var1);
+        this.worlds = new ServerWorld[3];
+        this.field_3858 = new long[this.worlds.length][100];
+        SaveHandler var6 = this.getSaveStorage().createSaveHandler(var1, true);
+
+        for (int var7 = 0; var7 < this.worlds.length; var7++) {
+            byte var8 = 0;
+            if (var7 == 1) {
+                var8 = -1;
+            }
+
+            if (var7 == 2) {
+                var8 = 1;
+            }
+
+            if (var7 == 0) {
+                if (this.isDemo()) {
+                    this.worlds[var7] = new DemoServerWorld(this, var6, var2, var8, this.profiler);
+                } else {
+                    this.worlds[var7] = new ServerWorld(this, var6, var2, var8, this.levelInfo, this.profiler);
+                }
+            } else {
+                this.worlds[var7] = new MultiServerWorld(this, var6, var2, var8, this.levelInfo, this.worlds[0], this.profiler);
+            }
+
+            this.worlds[var7].addListener(new ServerWorldManager(this, this.worlds[var7]));
+            this.getPlayerManager().setMainWorld(this.worlds);
+        }
+
+        this.method_3016(this.method_3029());
+        this.prepareWorlds();
+    }
+
+    @Override
+    protected boolean setupServer() {
+        field_3848.info("Starting integrated minecraft server version 1.3.1");
+        this.setOnlineMode(false);
+        this.setSpawnAnimals(true);
+        this.setSpawnNpcs(true);
+        this.setPvpEnabled(true);
+        this.setFlightEnabled(true);
+        field_3848.info("Generating keypair");
+        this.setKeyPair(NetworkEncryptionUtils.generateServerKeyPair());
+        this.method_2995(this.getLevelName(), this.getServerName(), this.levelInfo.getSeed(), this.levelInfo.getGeneratorType());
+        this.setMotd(this.getUserName() + " - " + this.worlds[0].getLevelProperties().getLevelName());
+        return true;
+    }
+
+    @Override
+    protected void setupWorld() {
+        boolean var1 = this.paused;
+        this.paused = this.field_2206.method_1644();
+        if (!var1 && this.paused) {
+            field_3848.info("Saving and pausing game...");
+            this.getPlayerManager().saveAllPlayerData();
+            this.saveWorlds(false);
+        }
+
+        if (!this.paused) {
+            super.setupWorld();
+        }
+    }
+
+    @Override
+    public boolean shouldGenerateStructures() {
+        return false;
+    }
+
+    @Override
+    public GameMode method_3026() {
+        return this.levelInfo.method_3758();
+    }
+
+    @Override
+    public int method_3029() {
+        return this.mc.options.difficultyLevel;
+    }
+
+    @Override
+    public boolean isHardcore() {
+        return this.levelInfo.isHardcore();
+    }
+
+    @Override
+    protected File getRunDirectory() {
+        return this.mc.runDirectory;
+    }
+
+    @Override
+    public boolean isDedicated() {
+        return false;
+    }
+
+    public IntegratedServerLAN getLAN() {
+        return this.field_2206;
+    }
+
+    @Override
+    protected void setCrashReport(CrashReport var1) {
+        this.mc.crash(var1);
+    }
+
+    @Override
+    protected CrashReport populateCrashReport(CrashReport var1) {
+        var1.addSection("Type", new IntegratedServerTypeProvider(this));
+        var1.addSection("Is Modded", new IsIntegratedServerModdedProvider(this));
+        return super.populateCrashReport(var1);
+    }
+
+    @Override
+    public boolean isSnooperEnabled() {
+        return Minecraft.getMinecraft().isSnooperEnabled();
+    }
+
+    @Override
+    public String openToLAN(GameMode var1, boolean var2) {
+        try {
+            String var3 = this.field_2206.getListenAddressAndStart();
+            System.out.println("Started on " + var3);
+            this.published = true;
+            this.pinger = new LanServerPinger(this.getServerMotd(), var3);
+            this.pinger.start();
+            this.getPlayerManager().setGameMode(var1);
+            this.getPlayerManager().setCheatsAllowed(var2);
+            return var3;
+        } catch (IOException var4) {
+            return null;
+        }
+    }
+
+    @Override
+    public void stopServer() {
+        super.stopServer();
+        if (this.pinger != null) {
+            this.pinger.interrupt();
+            this.pinger = null;
+        }
+    }
+
+    @Override
+    public void stopRunning() {
+        super.stopRunning();
+        if (this.pinger != null) {
+            this.pinger.interrupt();
+            this.pinger = null;
+        }
+    }
+
+    public boolean isPublished() {
+        return this.published;
+    }
+
+    @Override
+    public void method_2999(GameMode var1) {
+        this.getPlayerManager().setGameMode(var1);
+    }
+}
+

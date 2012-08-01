@@ -1,0 +1,193 @@
+package net.minecraft.server;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.collection.LongObjectStorage;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.dimension.Dimension;
+
+public class PlayerWorldManager {
+    private final ServerWorld world;
+    private final List players = new ArrayList();
+    private final LongObjectStorage playerInstancesById = new LongObjectStorage();
+    private final List field_2792 = new ArrayList();
+    private final int viewDistance;
+    private final int[][] field_2794 = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+
+    public PlayerWorldManager(ServerWorld var1, int var2) {
+        if (var2 > 15) {
+            throw new IllegalArgumentException("Too big view radius!");
+        }
+
+        if (var2 < 3) {
+            throw new IllegalArgumentException("Too small view radius!");
+        }
+
+        this.viewDistance = var2;
+        this.world = var1;
+    }
+
+    public ServerWorld getWorld() {
+        return this.world;
+    }
+
+    public void method_2111() {
+        for (class_793 var2 : this.field_2792) {
+            var2.method_2117();
+        }
+
+        this.field_2792.clear();
+        if (this.players.isEmpty()) {
+            Dimension var3 = this.world.dimension;
+            if (!var3.containsWorldSpawn()) {
+                this.world.chunkCache.unloadAll();
+            }
+        }
+    }
+
+    private class_793 method_2107(int var1, int var2, boolean var3) {
+        long var4 = var1 + 2147483647L | var2 + 2147483647L << 32;
+        class_793 var6 = (class_793)this.playerInstancesById.get(var4);
+        if (var6 == null && var3) {
+            var6 = new class_793(this, var1, var2);
+            this.playerInstancesById.set(var4, var6);
+        }
+
+        return var6;
+    }
+
+    public void method_2105(int var1, int var2, int var3) {
+        int var4 = var1 >> 4;
+        int var5 = var3 >> 4;
+        class_793 var6 = this.method_2107(var4, var5, false);
+        if (var6 != null) {
+            var6.method_2118(var1 & 15, var2, var3 & 15);
+        }
+    }
+
+    public void method_2109(ServerPlayerEntity var1) {
+        int var2 = (int)var1.x >> 4;
+        int var3 = (int)var1.z >> 4;
+        var1.serverPosX = var1.x;
+        var1.serverPosZ = var1.z;
+
+        for (int var4 = var2 - this.viewDistance; var4 <= var2 + this.viewDistance; var4++) {
+            for (int var5 = var3 - this.viewDistance; var5 <= var3 + this.viewDistance; var5++) {
+                this.method_2107(var4, var5, true).method_2122(var1);
+            }
+        }
+
+        this.players.add(var1);
+        this.method_2113(var1);
+    }
+
+    public void method_2113(ServerPlayerEntity var1) {
+        ArrayList var2 = new ArrayList(var1.loadedChunks);
+        int var3 = 0;
+        int var4 = this.viewDistance;
+        int var5 = (int)var1.x >> 4;
+        int var6 = (int)var1.z >> 4;
+        int var7 = 0;
+        int var8 = 0;
+        ChunkPos var9 = class_793.method_2121(this.method_2107(var5, var6, true));
+        var1.loadedChunks.clear();
+        if (var2.contains(var9)) {
+            var1.loadedChunks.add(var9);
+        }
+
+        for (int var10 = 1; var10 <= var4 * 2; var10++) {
+            for (int var11 = 0; var11 < 2; var11++) {
+                int[] var12 = this.field_2794[var3++ % 4];
+
+                for (int var13 = 0; var13 < var10; var13++) {
+                    var7 += var12[0];
+                    var8 += var12[1];
+                    var9 = class_793.method_2121(this.method_2107(var5 + var7, var6 + var8, true));
+                    if (var2.contains(var9)) {
+                        var1.loadedChunks.add(var9);
+                    }
+                }
+            }
+        }
+
+        var3 %= 4;
+
+        for (int var17 = 0; var17 < var4 * 2; var17++) {
+            var7 += this.field_2794[var3][0];
+            var8 += this.field_2794[var3][1];
+            var9 = class_793.method_2121(this.method_2107(var5 + var7, var6 + var8, true));
+            if (var2.contains(var9)) {
+                var1.loadedChunks.add(var9);
+            }
+        }
+    }
+
+    public void method_2115(ServerPlayerEntity var1) {
+        int var2 = (int)var1.serverPosX >> 4;
+        int var3 = (int)var1.serverPosZ >> 4;
+
+        for (int var4 = var2 - this.viewDistance; var4 <= var2 + this.viewDistance; var4++) {
+            for (int var5 = var3 - this.viewDistance; var5 <= var3 + this.viewDistance; var5++) {
+                class_793 var6 = this.method_2107(var4, var5, false);
+                if (var6 != null) {
+                    var6.method_2124(var1);
+                }
+            }
+        }
+
+        this.players.remove(var1);
+    }
+
+    private boolean method_2106(int var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1 - var3;
+        int var7 = var2 - var4;
+        return var6 < -var5 || var6 > var5 ? false : var7 >= -var5 && var7 <= var5;
+    }
+
+    public void method_2116(ServerPlayerEntity var1) {
+        int var2 = (int)var1.x >> 4;
+        int var3 = (int)var1.z >> 4;
+        double var4 = var1.serverPosX - var1.x;
+        double var6 = var1.serverPosZ - var1.z;
+        double var8 = var4 * var4 + var6 * var6;
+        if (!(var8 < 64.0)) {
+            int var10 = (int)var1.serverPosX >> 4;
+            int var11 = (int)var1.serverPosZ >> 4;
+            int var12 = this.viewDistance;
+            int var13 = var2 - var10;
+            int var14 = var3 - var11;
+            if (var13 != 0 || var14 != 0) {
+                for (int var15 = var2 - var12; var15 <= var2 + var12; var15++) {
+                    for (int var16 = var3 - var12; var16 <= var3 + var12; var16++) {
+                        if (!this.method_2106(var15, var16, var10, var11, var12)) {
+                            this.method_2107(var15, var16, true).method_2122(var1);
+                        }
+
+                        if (!this.method_2106(var15 - var13, var16 - var14, var2, var3, var12)) {
+                            class_793 var17 = this.method_2107(var15 - var13, var16 - var14, false);
+                            if (var17 != null) {
+                                var17.method_2124(var1);
+                            }
+                        }
+                    }
+                }
+
+                this.method_2113(var1);
+                var1.serverPosX = var1.x;
+                var1.serverPosZ = var1.z;
+            }
+        }
+    }
+
+    public boolean method_2110(ServerPlayerEntity var1, int var2, int var3) {
+        class_793 var4 = this.method_2107(var2, var3, false);
+        return var4 == null ? false : class_793.method_2123(var4).contains(var1);
+    }
+
+    public static int method_2104(int var0) {
+        return var0 * 16 - 16;
+    }
+}
+

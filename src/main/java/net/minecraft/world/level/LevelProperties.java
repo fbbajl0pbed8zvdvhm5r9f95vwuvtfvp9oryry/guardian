@@ -1,0 +1,309 @@
+package net.minecraft.world.level;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.GameMode;
+
+public class LevelProperties {
+    private long seed;
+    private LevelGeneratorType levelGeneratorType = LevelGeneratorType.DEFAULT;
+    private int spawnX;
+    private int spawnY;
+    private int spawnZ;
+    private long timeOfDay;
+    private long lastPlayed;
+    private long sizeOnDisk;
+    private NbtCompound playerNbt;
+    private int dimension;
+    private String levelName;
+    private int version;
+    private boolean raining;
+    private int rainTime;
+    private boolean thundering;
+    private int thunderTime;
+    private GameMode gameMode;
+    private boolean structures;
+    private boolean hardcore;
+    private boolean allowCommands;
+    private boolean initialized;
+
+    protected LevelProperties() {
+    }
+
+    public LevelProperties(NbtCompound var1) {
+        this.seed = var1.getLong("RandomSeed");
+        if (var1.contains("generatorName")) {
+            String var2 = var1.getString("generatorName");
+            this.levelGeneratorType = LevelGeneratorType.getTypeFromName(var2);
+            if (this.levelGeneratorType == null) {
+                this.levelGeneratorType = LevelGeneratorType.DEFAULT;
+            } else if (this.levelGeneratorType.isVersioned()) {
+                int var3 = 0;
+                if (var1.contains("generatorVersion")) {
+                    var3 = var1.getInt("generatorVersion");
+                }
+
+                this.levelGeneratorType = this.levelGeneratorType.getTypeForVersion(var3);
+            }
+        }
+
+        this.gameMode = GameMode.setGameModeWithId(var1.getInt("GameType"));
+        if (var1.contains("MapFeatures")) {
+            this.structures = var1.getBoolean("MapFeatures");
+        } else {
+            this.structures = true;
+        }
+
+        this.spawnX = var1.getInt("SpawnX");
+        this.spawnY = var1.getInt("SpawnY");
+        this.spawnZ = var1.getInt("SpawnZ");
+        this.timeOfDay = var1.getLong("Time");
+        this.lastPlayed = var1.getLong("LastPlayed");
+        this.sizeOnDisk = var1.getLong("SizeOnDisk");
+        this.levelName = var1.getString("LevelName");
+        this.version = var1.getInt("version");
+        this.rainTime = var1.getInt("rainTime");
+        this.raining = var1.getBoolean("raining");
+        this.thunderTime = var1.getInt("thunderTime");
+        this.thundering = var1.getBoolean("thundering");
+        this.hardcore = var1.getBoolean("hardcore");
+        if (var1.contains("initialized")) {
+            this.initialized = var1.getBoolean("initialized");
+        } else {
+            this.initialized = true;
+        }
+
+        if (var1.contains("allowCommands")) {
+            this.allowCommands = var1.getBoolean("allowCommands");
+        } else {
+            this.allowCommands = this.gameMode == GameMode.CREATIVE;
+        }
+
+        if (var1.contains("Player")) {
+            this.playerNbt = var1.getCompound("Player");
+            this.dimension = this.playerNbt.getInt("Dimension");
+        }
+    }
+
+    public LevelProperties(LevelInfo var1, String var2) {
+        this.seed = var1.getSeed();
+        this.gameMode = var1.method_3758();
+        this.structures = var1.hasStructures();
+        this.levelName = var2;
+        this.hardcore = var1.isHardcore();
+        this.levelGeneratorType = var1.getGeneratorType();
+        this.allowCommands = var1.allowCommands();
+        this.initialized = false;
+    }
+
+    public LevelProperties(LevelProperties var1) {
+        this.seed = var1.seed;
+        this.levelGeneratorType = var1.levelGeneratorType;
+        this.gameMode = var1.gameMode;
+        this.structures = var1.structures;
+        this.spawnX = var1.spawnX;
+        this.spawnY = var1.spawnY;
+        this.spawnZ = var1.spawnZ;
+        this.timeOfDay = var1.timeOfDay;
+        this.lastPlayed = var1.lastPlayed;
+        this.sizeOnDisk = var1.sizeOnDisk;
+        this.playerNbt = var1.playerNbt;
+        this.dimension = var1.dimension;
+        this.levelName = var1.levelName;
+        this.version = var1.version;
+        this.rainTime = var1.rainTime;
+        this.raining = var1.raining;
+        this.thunderTime = var1.thunderTime;
+        this.thundering = var1.thundering;
+        this.hardcore = var1.hardcore;
+        this.allowCommands = var1.allowCommands;
+        this.initialized = var1.initialized;
+    }
+
+    public NbtCompound toNbt() {
+        NbtCompound var1 = new NbtCompound();
+        this.putNbt(var1, this.playerNbt);
+        return var1;
+    }
+
+    public NbtCompound toNbt(NbtCompound var1) {
+        NbtCompound var2 = new NbtCompound();
+        this.putNbt(var2, var1);
+        return var2;
+    }
+
+    private void putNbt(NbtCompound var1, NbtCompound var2) {
+        var1.putLong("RandomSeed", this.seed);
+        var1.putString("generatorName", this.levelGeneratorType.getName());
+        var1.putInt("generatorVersion", this.levelGeneratorType.getVersion());
+        var1.putInt("GameType", this.gameMode.getGameModeId());
+        var1.putBoolean("MapFeatures", this.structures);
+        var1.putInt("SpawnX", this.spawnX);
+        var1.putInt("SpawnY", this.spawnY);
+        var1.putInt("SpawnZ", this.spawnZ);
+        var1.putLong("Time", this.timeOfDay);
+        var1.putLong("SizeOnDisk", this.sizeOnDisk);
+        var1.putLong("LastPlayed", System.currentTimeMillis());
+        var1.putString("LevelName", this.levelName);
+        var1.putInt("version", this.version);
+        var1.putInt("rainTime", this.rainTime);
+        var1.putBoolean("raining", this.raining);
+        var1.putInt("thunderTime", this.thunderTime);
+        var1.putBoolean("thundering", this.thundering);
+        var1.putBoolean("hardcore", this.hardcore);
+        var1.putBoolean("allowCommands", this.allowCommands);
+        var1.putBoolean("initialized", this.initialized);
+        if (var2 != null) {
+            var1.put("Player", var2);
+        }
+    }
+
+    public long getSeed() {
+        return this.seed;
+    }
+
+    public int getSpawnX() {
+        return this.spawnX;
+    }
+
+    public int getSpawnY() {
+        return this.spawnY;
+    }
+
+    public int getSpawnZ() {
+        return this.spawnZ;
+    }
+
+    public long getTimeOfDay() {
+        return this.timeOfDay;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long getSizeOnDisk() {
+        return this.sizeOnDisk;
+    }
+
+    public NbtCompound getNbt() {
+        return this.playerNbt;
+    }
+
+    public int method_225() {
+        return this.dimension;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setSpawnX(int var1) {
+        this.spawnX = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setSpawnY(int var1) {
+        this.spawnY = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setSpawnZ(int var1) {
+        this.spawnZ = var1;
+    }
+
+    public void setDayTime(long var1) {
+        this.timeOfDay = var1;
+    }
+
+    public void setSpawnPos(int var1, int var2, int var3) {
+        this.spawnX = var1;
+        this.spawnY = var2;
+        this.spawnZ = var3;
+    }
+
+    public String getLevelName() {
+        return this.levelName;
+    }
+
+    public void setLevelName(String var1) {
+        this.levelName = var1;
+    }
+
+    public int getVersion() {
+        return this.version;
+    }
+
+    public void setVersion(int var1) {
+        this.version = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long getLastPlayed() {
+        return this.lastPlayed;
+    }
+
+    public boolean isThundering() {
+        return this.thundering;
+    }
+
+    public void setThundering(boolean var1) {
+        this.thundering = var1;
+    }
+
+    public int getThunderTime() {
+        return this.thunderTime;
+    }
+
+    public void setThunderTime(int var1) {
+        this.thunderTime = var1;
+    }
+
+    public boolean isRaining() {
+        return this.raining;
+    }
+
+    public void setRaining(boolean var1) {
+        this.raining = var1;
+    }
+
+    public int getRainTime() {
+        return this.rainTime;
+    }
+
+    public void setRainTime(int var1) {
+        this.rainTime = var1;
+    }
+
+    public GameMode getGamemode() {
+        return this.gameMode;
+    }
+
+    public boolean hasStructures() {
+        return this.structures;
+    }
+
+    public void getGameMode(GameMode var1) {
+        this.gameMode = var1;
+    }
+
+    public boolean isHardcore() {
+        return this.hardcore;
+    }
+
+    public LevelGeneratorType getGeneratorType() {
+        return this.levelGeneratorType;
+    }
+
+    public void setLevelGeneratorType(LevelGeneratorType var1) {
+        this.levelGeneratorType = var1;
+    }
+
+    public boolean areCheatsEnabled() {
+        return this.allowCommands;
+    }
+
+    public boolean isInitialized() {
+        return this.initialized;
+    }
+
+    public void setInitialized(boolean var1) {
+        this.initialized = var1;
+    }
+}
+

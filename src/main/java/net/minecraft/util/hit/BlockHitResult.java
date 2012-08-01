@@ -1,0 +1,30 @@
+package net.minecraft.util.hit;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Vec3d;
+
+public class BlockHitResult {
+    public HitResultType hitResult;
+    public int x;
+    public int y;
+    public int z;
+    public int side;
+    public Vec3d pos;
+    public Entity entity;
+
+    public BlockHitResult(int var1, int var2, int var3, int var4, Vec3d var5) {
+        this.hitResult = HitResultType.TILE;
+        this.x = var1;
+        this.y = var2;
+        this.z = var3;
+        this.side = var4;
+        this.pos = Vec3d.getVec3dPool().getOrCreate(var5.x, var5.y, var5.z);
+    }
+
+    public BlockHitResult(Entity var1) {
+        this.hitResult = HitResultType.ENTITY;
+        this.entity = var1;
+        this.pos = Vec3d.getVec3dPool().getOrCreate(var1.x, var1.y, var1.z);
+    }
+}
+

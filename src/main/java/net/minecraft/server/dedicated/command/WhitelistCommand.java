@@ -1,0 +1,107 @@
+package net.minecraft.server.dedicated.command;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.server.MinecraftServer;
+
+public class WhitelistCommand extends AbstractCommand {
+    @Override
+    public String getCommandName() {
+        return "whitelist";
+    }
+
+    @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return var1.translate("commands.whitelist.usage");
+    }
+
+    @Override
+    public void execute(CommandSource var1, String[] var2) {
+        if (var2.length >= 1) {
+            if (var2[0].equals("on")) {
+                MinecraftServer.getServer().getPlayerManager().setWhitelistEnabled(true);
+                method_2890(var1, "commands.whitelist.enabled");
+                return;
+            }
+
+            if (var2[0].equals("off")) {
+                MinecraftServer.getServer().getPlayerManager().setWhitelistEnabled(false);
+                method_2890(var1, "commands.whitelist.disabled");
+                return;
+            }
+
+            if (var2[0].equals("list")) {
+                var1.method_3331(
+                    var1.translate(
+                        "commands.whitelist.list",
+                        MinecraftServer.getServer().getPlayerManager().getWhitelist().size(),
+                        MinecraftServer.getServer().getPlayerManager().getSavedPlayerIds().length
+                    )
+                );
+                var1.method_3331(concat(MinecraftServer.getServer().getPlayerManager().getWhitelist().toArray(new String[0])));
+                return;
+            }
+
+            if (var2[0].equals("add")) {
+                if (var2.length < 2) {
+                    throw new IncorrectUsageException("commands.whitelist.add.usage");
+                }
+
+                MinecraftServer.getServer().getPlayerManager().addWhitelisted(var2[1]);
+                method_2890(var1, "commands.whitelist.add.success", var2[1]);
+                return;
+            }
+
+            if (var2[0].equals("remove")) {
+                if (var2.length < 2) {
+                    throw new IncorrectUsageException("commands.whitelist.remove.usage");
+                }
+
+                MinecraftServer.getServer().getPlayerManager().removeWhitelisted(var2[1]);
+                method_2890(var1, "commands.whitelist.remove.success", var2[1]);
+                return;
+            }
+
+            if (var2[0].equals("reload")) {
+                MinecraftServer.getServer().getPlayerManager().reloadWhitelist();
+                method_2890(var1, "commands.whitelist.reloaded");
+                return;
+            }
+        }
+
+        throw new IncorrectUsageException("commands.whitelist.usage");
+    }
+
+    @Override
+    public List method_3276(CommandSource var1, String[] var2) {
+        if (var2.length == 1) {
+            return method_2894(var2, "on", "off", "list", "add", "remove", "reload");
+        }
+
+        if (var2.length == 2) {
+            if (var2[0].equals("add")) {
+                String[] var3 = MinecraftServer.getServer().getPlayerManager().getSavedPlayerIds();
+                ArrayList var4 = new ArrayList();
+                String var5 = var2[var2.length - 1];
+
+                for (String var9 : var3) {
+                    if (method_2883(var5, var9) && !MinecraftServer.getServer().getPlayerManager().getWhitelist().contains(var9)) {
+                        var4.add(var9);
+                    }
+                }
+
+                return var4;
+            }
+
+            if (var2[0].equals("remove")) {
+                return method_2893(var2, MinecraftServer.getServer().getPlayerManager().getWhitelist());
+            }
+        }
+
+        return null;
+    }
+}
+

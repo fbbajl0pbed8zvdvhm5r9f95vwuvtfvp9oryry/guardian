@@ -1,0 +1,301 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+public class DoorBlock extends Block {
+    protected DoorBlock(int var1, Material var2) {
+        super(var1, var2);
+        this.field_439 = 97;
+        if (var2 == Material.IRON) {
+            this.field_439++;
+        }
+
+        float var3 = 0.5F;
+        float var4 = 1.0F;
+        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_439(BlockView var1, int var2, int var3, int var4, int var5) {
+        if (var5 != 0 && var5 != 1) {
+            int var6 = this.method_304(var1, var2, var3, var4);
+            int var7 = this.field_439;
+            if ((var6 & 8) != 0) {
+                var7 -= 16;
+            }
+
+            int var8 = var6 & 3;
+            boolean var9 = (var6 & 4) != 0;
+            if (var9) {
+                if (var8 == 0 && var5 == 2) {
+                    var7 = -var7;
+                } else if (var8 == 1 && var5 == 5) {
+                    var7 = -var7;
+                } else if (var8 == 2 && var5 == 3) {
+                    var7 = -var7;
+                } else if (var8 == 3 && var5 == 4) {
+                    var7 = -var7;
+                }
+            } else {
+                if (var8 == 0 && var5 == 5) {
+                    var7 = -var7;
+                } else if (var8 == 1 && var5 == 3) {
+                    var7 = -var7;
+                } else if (var8 == 2 && var5 == 4) {
+                    var7 = -var7;
+                } else if (var8 == 3 && var5 == 2) {
+                    var7 = -var7;
+                }
+
+                if ((var6 & 16) != 0) {
+                    var7 = -var7;
+                }
+            }
+
+            return var7;
+        } else {
+            return this.field_439;
+        }
+    }
+
+    @Override
+    public boolean hasTransparency() {
+        return false;
+    }
+
+    @Override
+    public boolean method_446(BlockView var1, int var2, int var3, int var4) {
+        int var5 = this.method_304(var1, var2, var3, var4);
+        return (var5 & 4) != 0;
+    }
+
+    @Override
+    public boolean renderAsNormalBlock() {
+        return false;
+    }
+
+    @Override
+    public int getBlockType() {
+        return 7;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
+        this.onRender(var1, var2, var3, var4);
+        return super.getRenderBoundingBox(var1, var2, var3, var4);
+    }
+
+    @Override
+    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+        this.onRender(var1, var2, var3, var4);
+        return super.getBoundingBox(var1, var2, var3, var4);
+    }
+
+    @Override
+    public void onRender(BlockView var1, int var2, int var3, int var4) {
+        this.setBoundingBoxWithData(this.method_304(var1, var2, var3, var4));
+    }
+
+    public int method_305(BlockView var1, int var2, int var3, int var4) {
+        return this.method_304(var1, var2, var3, var4) & 3;
+    }
+
+    public boolean method_303(BlockView var1, int var2, int var3, int var4) {
+        return (this.method_304(var1, var2, var3, var4) & 4) != 0;
+    }
+
+    private void setBoundingBoxWithData(int var1) {
+        float var2 = 0.1875F;
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F);
+        int var3 = var1 & 3;
+        boolean var4 = (var1 & 4) != 0;
+        boolean var5 = (var1 & 16) != 0;
+        if (var3 == 0) {
+            if (var4) {
+                if (!var5) {
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var2);
+                } else {
+                    this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
+                }
+            } else {
+                this.setBoundingBox(0.0F, 0.0F, 0.0F, var2, 1.0F, 1.0F);
+            }
+        } else if (var3 == 1) {
+            if (var4) {
+                if (!var5) {
+                    this.setBoundingBox(1.0F - var2, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                } else {
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, var2, 1.0F, 1.0F);
+                }
+            } else {
+                this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var2);
+            }
+        } else if (var3 == 2) {
+            if (var4) {
+                if (!var5) {
+                    this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
+                } else {
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var2);
+                }
+            } else {
+                this.setBoundingBox(1.0F - var2, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            }
+        } else if (var3 == 3) {
+            if (var4) {
+                if (!var5) {
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, var2, 1.0F, 1.0F);
+                } else {
+                    this.setBoundingBox(1.0F - var2, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                }
+            } else {
+                this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
+            }
+        }
+    }
+
+    @Override
+    public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        this.onActivated(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
+    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        if (this.material == Material.IRON) {
+            return true;
+        }
+
+        int var10 = this.method_304(var1, var2, var3, var4);
+        int var11 = var10 & 7;
+        var11 ^= 4;
+        if ((var10 & 8) == 0) {
+            var1.method_3672(var2, var3, var4, var11);
+            var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+        } else {
+            var1.method_3672(var2, var3 - 1, var4, var11);
+            var1.onRenderRegionUpdate(var2, var3 - 1, var4, var2, var3, var4);
+        }
+
+        var1.dispatchEvent(var5, 1003, var2, var3, var4, 0);
+        return true;
+    }
+
+    public void method_302(World var1, int var2, int var3, int var4, boolean var5) {
+        int var6 = this.method_304(var1, var2, var3, var4);
+        boolean var7 = (var6 & 4) != 0;
+        if (var7 != var5) {
+            int var8 = var6 & 7;
+            var8 ^= 4;
+            if ((var6 & 8) == 0) {
+                var1.method_3672(var2, var3, var4, var8);
+                var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+            } else {
+                var1.method_3672(var2, var3 - 1, var4, var8);
+                var1.onRenderRegionUpdate(var2, var3 - 1, var4, var2, var3, var4);
+            }
+
+            var1.dispatchEvent(null, 1003, var2, var3, var4, 0);
+        }
+    }
+
+    @Override
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockData(var2, var3, var4);
+        if ((var6 & 8) == 0) {
+            boolean var7 = false;
+            if (var1.getBlock(var2, var3 + 1, var4) != this.id) {
+                var1.method_3690(var2, var3, var4, 0);
+                var7 = true;
+            }
+
+            if (!var1.isTopSolid(var2, var3 - 1, var4)) {
+                var1.method_3690(var2, var3, var4, 0);
+                var7 = true;
+                if (var1.getBlock(var2, var3 + 1, var4) == this.id) {
+                    var1.method_3690(var2, var3 + 1, var4, 0);
+                }
+            }
+
+            if (var7) {
+                if (!var1.isClient) {
+                    this.canStayPlaced(var1, var2, var3, var4, var6, 0);
+                }
+            } else {
+                boolean var8 = var1.isAnyFacePowered(var2, var3, var4) || var1.isAnyFacePowered(var2, var3 + 1, var4);
+                if ((var8 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower() || var5 == 0) && var5 != this.id) {
+                    this.method_302(var1, var2, var3, var4, var8);
+                }
+            }
+        } else {
+            if (var1.getBlock(var2, var3 - 1, var4) != this.id) {
+                var1.method_3690(var2, var3, var4, 0);
+            }
+
+            if (var5 > 0 && var5 != this.id) {
+                this.onNeighborUpdate(var1, var2, var3 - 1, var4, var5);
+            }
+        }
+    }
+
+    @Override
+    public int method_398(int var1, Random var2, int var3) {
+        if ((var1 & 8) != 0) {
+            return 0;
+        } else {
+            return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+        }
+    }
+
+    @Override
+    public BlockHitResult method_414(World var1, int var2, int var3, int var4, Vec3d var5, Vec3d var6) {
+        this.onRender(var1, var2, var3, var4);
+        return super.method_414(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Override
+    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
+        return var3 >= 255
+            ? false
+            : var1.isTopSolid(var2, var3 - 1, var4) && super.canPlaceBlockAt(var1, var2, var3, var4) && super.canPlaceBlockAt(var1, var2, var3 + 1, var4);
+    }
+
+    @Override
+    public int getPistonInteractionType() {
+        return 1;
+    }
+
+    public int method_304(BlockView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        boolean var6 = (var5 & 8) != 0;
+        int var7;
+        int var8;
+        if (var6) {
+            var7 = var1.getBlockData(var2, var3 - 1, var4);
+            var8 = var5;
+        } else {
+            var7 = var5;
+            var8 = var1.getBlockData(var2, var3 + 1, var4);
+        }
+
+        boolean var9 = (var8 & 1) != 0;
+        return var7 & 7 | (var6 ? 8 : 0) | (var9 ? 16 : 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_407(World var1, int var2, int var3, int var4) {
+        return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+    }
+}
+

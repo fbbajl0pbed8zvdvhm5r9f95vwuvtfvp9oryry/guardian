@@ -1,0 +1,286 @@
+package net.minecraft.entity.passive;
+
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityCategoryProvider;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public abstract class AnimalEntity extends PassiveEntity implements EntityCategoryProvider {
+    private int loveTicks;
+    private int field_3697 = 0;
+
+    public AnimalEntity(World var1) {
+        super(var1);
+    }
+
+    @Override
+    protected void mobTick() {
+        if (this.age() != 0) {
+            this.loveTicks = 0;
+        }
+
+        super.mobTick();
+    }
+
+    @Override
+    public void method_2651() {
+        super.method_2651();
+        if (this.age() != 0) {
+            this.loveTicks = 0;
+        }
+
+        if (this.loveTicks > 0) {
+            this.loveTicks--;
+            String var1 = "heart";
+            if (this.loveTicks % 10 == 0) {
+                double var2 = this.random.nextGaussian() * 0.02;
+                double var4 = this.random.nextGaussian() * 0.02;
+                double var6 = this.random.nextGaussian() * 0.02;
+                this.world
+                    .spawnParticle(
+                        var1,
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.y + 0.5 + this.random.nextFloat() * this.height,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        var2,
+                        var4,
+                        var6
+                    );
+            }
+        } else {
+            this.field_3697 = 0;
+        }
+    }
+
+    @Override
+    protected void method_2685(Entity var1, float var2) {
+        if (var1 instanceof PlayerEntity) {
+            if (var2 < 3.0F) {
+                double var3 = var1.x - this.x;
+                double var5 = var1.z - this.z;
+                this.yaw = (float)(Math.atan2(var5, var3) * 180.0 / (float) Math.PI) - 90.0F;
+                this.field_3416 = true;
+            }
+
+            PlayerEntity var7 = (PlayerEntity)var1;
+            if (var7.getMainHandStack() == null || !this.isBreedingItem(var7.getMainHandStack())) {
+                this.field_3415 = null;
+            }
+        } else if (var1 instanceof AnimalEntity) {
+            AnimalEntity var8 = (AnimalEntity)var1;
+            if (this.age() > 0 && var8.age() < 0) {
+                if (var2 < 2.5) {
+                    this.field_3416 = true;
+                }
+            } else if (this.loveTicks > 0 && var8.loveTicks > 0) {
+                if (var8.field_3415 == null) {
+                    var8.field_3415 = this;
+                }
+
+                if (var8.field_3415 == this && var2 < 3.5) {
+                    var8.loveTicks++;
+                    this.loveTicks++;
+                    this.field_3697++;
+                    if (this.field_3697 % 4 == 0) {
+                        this.world
+                            .spawnParticle(
+                                "heart",
+                                this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                                this.y + 0.5 + this.random.nextFloat() * this.height,
+                                this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                                0.0,
+                                0.0,
+                                0.0
+                            );
+                    }
+
+                    if (this.field_3697 == 60) {
+                        this.method_2854((AnimalEntity)var1);
+                    }
+                } else {
+                    this.field_3697 = 0;
+                }
+            } else {
+                this.field_3697 = 0;
+                this.field_3415 = null;
+            }
+        }
+    }
+
+    private void method_2854(AnimalEntity var1) {
+        AnimalEntity var2 = this.method_2851(var1);
+        if (var2 != null) {
+            this.setAge(6000);
+            var1.setAge(6000);
+            this.loveTicks = 0;
+            this.field_3697 = 0;
+            this.field_3415 = null;
+            var1.field_3415 = null;
+            var1.field_3697 = 0;
+            var1.loveTicks = 0;
+            var2.setAge(-24000);
+            var2.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+
+            for (int var3 = 0; var3 < 7; var3++) {
+                double var4 = this.random.nextGaussian() * 0.02;
+                double var6 = this.random.nextGaussian() * 0.02;
+                double var8 = this.random.nextGaussian() * 0.02;
+                this.world
+                    .spawnParticle(
+                        "heart",
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.y + 0.5 + this.random.nextFloat() * this.height,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        var4,
+                        var6,
+                        var8
+                    );
+            }
+
+            this.world.spawnEntity(var2);
+        }
+    }
+
+    public abstract AnimalEntity method_2851(AnimalEntity animalEntity);
+
+    @Override
+    public boolean damage(DamageSource var1, int var2) {
+        this.field_3417 = 60;
+        this.field_3415 = null;
+        this.loveTicks = 0;
+        return super.damage(var1, var2);
+    }
+
+    @Override
+    public float method_2683(int var1, int var2, int var3) {
+        return this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS_BLOCK.id ? 10.0F : this.world.getBrightness(var1, var2, var3) - 0.5F;
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        var1.putInt("InLove", this.loveTicks);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        this.loveTicks = var1.getInt("InLove");
+    }
+
+    @Override
+    protected Entity method_2689() {
+        if (this.field_3417 > 0) {
+            return null;
+        }
+
+        float var1 = 8.0F;
+        if (this.loveTicks > 0) {
+            for (AnimalEntity var4 : this.world.getEntitiesInBox(this.getClass(), this.boundingBox.expand(var1, var1, var1))) {
+                if (var4 != this && var4.loveTicks > 0) {
+                    return var4;
+                }
+            }
+        } else if (this.age() == 0) {
+            for (PlayerEntity var9 : this.world.getEntitiesInBox(PlayerEntity.class, this.boundingBox.expand(var1, var1, var1))) {
+                if (var9.getMainHandStack() != null && this.isBreedingItem(var9.getMainHandStack())) {
+                    return var9;
+                }
+            }
+        } else if (this.age() > 0) {
+            for (AnimalEntity var10 : this.world.getEntitiesInBox(this.getClass(), this.boundingBox.expand(var1, var1, var1))) {
+                if (var10 != this && var10.age() < 0) {
+                    return var10;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public boolean canSpawn() {
+        int var1 = MathHelper.floor(this.x);
+        int var2 = MathHelper.floor(this.boundingBox.minY);
+        int var3 = MathHelper.floor(this.z);
+        return this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS_BLOCK.id && this.world.method_3718(var1, var2, var3) > 8 && super.canSpawn();
+    }
+
+    @Override
+    public int getMinAmbientSoundDelay() {
+        return 120;
+    }
+
+    @Override
+    protected boolean canImmediatelyDespawn() {
+        return false;
+    }
+
+    @Override
+    protected int method_2585(PlayerEntity var1) {
+        return 1 + this.world.random.nextInt(3);
+    }
+
+    public boolean isBreedingItem(ItemStack var1) {
+        return var1.id == Item.WHEAT.id;
+    }
+
+    @Override
+    public boolean method_2537(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        if (var2 != null && this.isBreedingItem(var2) && this.age() == 0) {
+            if (!var1.abilities.creativeMode) {
+                var2.count--;
+                if (var2.count <= 0) {
+                    var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                }
+            }
+
+            this.loveTicks = 600;
+            this.field_3415 = null;
+
+            for (int var3 = 0; var3 < 7; var3++) {
+                double var4 = this.random.nextGaussian() * 0.02;
+                double var6 = this.random.nextGaussian() * 0.02;
+                double var8 = this.random.nextGaussian() * 0.02;
+                this.world
+                    .spawnParticle(
+                        "heart",
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.y + 0.5 + this.random.nextFloat() * this.height,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        var4,
+                        var6,
+                        var8
+                    );
+            }
+
+            return true;
+        } else {
+            return super.method_2537(var1);
+        }
+    }
+
+    public boolean isInLove() {
+        return this.loveTicks > 0;
+    }
+
+    public void resetLoveTicks() {
+        this.loveTicks = 0;
+    }
+
+    public boolean canBreedWith(AnimalEntity var1) {
+        if (var1 == this) {
+            return false;
+        } else {
+            return var1.getClass() != this.getClass() ? false : this.isInLove() && var1.isInLove();
+        }
+    }
+}
+
