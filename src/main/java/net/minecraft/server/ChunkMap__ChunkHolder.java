@@ -1,0 +1,133 @@
+package net.minecraft.server;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.network.packet.BlockUpdatePacket;
+import net.minecraft.network.packet.BlocksUpdatePacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.WorldChunkPacket;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.util.math.ChunkPos;
+
+class ChunkMap__ChunkHolder {
+    private final List players;
+    private final ChunkPos pos;
+    private short[] dirtyBlocks;
+    private int blocksChanged;
+    private int dirtySections;
+
+    public ChunkMap__ChunkHolder(ChunkMap var1, int var2, int var3) {
+        this.f_46746473 = var1;
+        this.players = new ArrayList();
+        this.dirtyBlocks = new short[64];
+        this.blocksChanged = 0;
+        this.pos = new ChunkPos(var2, var3);
+        var1.getWorld().chunkCache.loadChunk(var2, var3);
+    }
+
+    public void addPlayer(ServerPlayerEntity var1) {
+        if (this.players.contains(var1)) {
+            throw new IllegalStateException("Failed to add player. " + var1 + " already is in chunk " + this.pos.x + ", " + this.pos.z);
+        }
+
+        this.players.add(var1);
+        var1.pendingChunks.add(this.pos);
+    }
+
+    public void removePlayer(ServerPlayerEntity var1) {
+        if (this.players.contains(var1)) {
+            var1.networkHandler.sendPacket(new WorldChunkPacket(ChunkMap.m_13109868(this.f_46746473).getChunkAt(this.pos.x, this.pos.z), true, 0));
+            this.players.remove(var1);
+            var1.pendingChunks.remove(this.pos);
+            if (this.players.isEmpty()) {
+                long var2 = this.pos.x + 2147483647L | this.pos.z + 2147483647L << 32;
+                ChunkMap.m_37805459(this.f_46746473).remove(var2);
+                if (this.blocksChanged > 0) {
+                    ChunkMap.m_79544610(this.f_46746473).remove(this);
+                }
+
+                this.f_46746473.getWorld().chunkCache.unloadChunk(this.pos.x, this.pos.z);
+            }
+        }
+    }
+
+    public void onBlockChanged(int var1, int var2, int var3) {
+        if (this.blocksChanged == 0) {
+            ChunkMap.m_79544610(this.f_46746473).add(this);
+        }
+
+        this.dirtySections |= 1 << (var2 >> 4);
+        if (this.blocksChanged < 64) {
+            short var4 = (short)(var1 << 12 | var3 << 8 | var2);
+
+            for (int var5 = 0; var5 < this.blocksChanged; var5++) {
+                if (this.dirtyBlocks[var5] == var4) {
+                    return;
+                }
+            }
+
+            this.dirtyBlocks[this.blocksChanged++] = var4;
+        }
+    }
+
+    public void sendPacket(Packet var1) {
+        for (ServerPlayerEntity var3 : this.players) {
+            if (!var3.pendingChunks.contains(this.pos)) {
+                var3.networkHandler.sendPacket(var1);
+            }
+        }
+    }
+
+    public void sendChanges() {
+        if (this.blocksChanged != 0) {
+            if (this.blocksChanged == 1) {
+                int var1 = this.pos.x * 16 + (this.dirtyBlocks[0] >> 12 & 15);
+                int var2 = this.dirtyBlocks[0] & 255;
+                int var3 = this.pos.z * 16 + (this.dirtyBlocks[0] >> 8 & 15);
+                this.sendPacket(new BlockUpdatePacket(var1, var2, var3, ChunkMap.m_13109868(this.f_46746473)));
+                if (ChunkMap.m_13109868(this.f_46746473).hasBlockEntity(var1, var2, var3)) {
+                    this.sendBlockEntityUpdate(ChunkMap.m_13109868(this.f_46746473).getBlockEntity(var1, var2, var3));
+                }
+            } else if (this.blocksChanged == 64) {
+                int var8 = this.pos.x * 16;
+                int var10 = this.pos.z * 16;
+                this.sendPacket(new WorldChunkPacket(ChunkMap.m_13109868(this.f_46746473).getChunkAt(this.pos.x, this.pos.z), false, this.dirtySections));
+
+                for (int var12 = 0; var12 < 16; var12++) {
+                    if ((this.dirtySections & 1 << var12) != 0) {
+                        int var4 = var12 << 4;
+
+                        for (BlockEntity var7 : ChunkMap.m_13109868(this.f_46746473).getBlockEntities(var8, var4, var10, var8 + 16, var4 + 16, var10 + 16)) {
+                            this.sendBlockEntityUpdate(var7);
+                        }
+                    }
+                }
+            } else {
+                this.sendPacket(new BlocksUpdatePacket(this.pos.x, this.pos.z, this.dirtyBlocks, this.blocksChanged, ChunkMap.m_13109868(this.f_46746473)));
+
+                for (int var9 = 0; var9 < this.blocksChanged; var9++) {
+                    int var11 = this.pos.x * 16 + (this.dirtyBlocks[var9] >> 12 & 15);
+                    int var13 = this.dirtyBlocks[var9] & 255;
+                    int var14 = this.pos.z * 16 + (this.dirtyBlocks[var9] >> 8 & 15);
+                    if (ChunkMap.m_13109868(this.f_46746473).hasBlockEntity(var11, var13, var14)) {
+                        this.sendBlockEntityUpdate(ChunkMap.m_13109868(this.f_46746473).getBlockEntity(var11, var13, var14));
+                    }
+                }
+            }
+
+            this.blocksChanged = 0;
+            this.dirtySections = 0;
+        }
+    }
+
+    private void sendBlockEntityUpdate(BlockEntity var1) {
+        if (var1 != null) {
+            Packet var2 = var1.createUpdatePacket();
+            if (var2 != null) {
+                this.sendPacket(var2);
+            }
+        }
+    }
+}
+

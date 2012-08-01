@@ -1,0 +1,207 @@
+package net.minecraft.server.integrated;
+
+import java.io.File;
+import java.io.IOException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.DemoServerWorld;
+import net.minecraft.server.world.ReadOnlyServerWorld;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.world.ServerWorldEventListener;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.storage.WorldStorage;
+
+@Environment(EnvType.CLIENT)
+public class IntegratedServer extends MinecraftServer {
+    private final Minecraft minecraft;
+    private final WorldSettings settings;
+    private IntegratedConnectionListener connection;
+    private boolean paused = false;
+    private boolean published;
+    private LanServerPinger pinger;
+
+    public IntegratedServer(Minecraft var1, String var2, String var3, WorldSettings var4) {
+        super(new File(Minecraft.getWorkingDirectory(), "saves"));
+        this.setUsername(var1.session.username);
+        this.setWorldSaveName(var2);
+        this.setWorldName(var3);
+        this.setDemo(var1.isDemo());
+        this.enableBonusChest(var4.generateBonusChest());
+        this.setWorldHeight(256);
+        this.setPlayerManager(new IntegratedPlayerManager(this));
+        this.minecraft = var1;
+        this.settings = var4;
+
+        try {
+            this.connection = new IntegratedConnectionListener(this);
+        } catch (IOException var6) {
+            throw new Error();
+        }
+    }
+
+    @Override
+    protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5) {
+        this.convertWorld(var1);
+        this.worlds = new ServerWorld[3];
+        this.worldTickTimes = new long[this.worlds.length][100];
+        WorldStorage var6 = this.getWorldStorageSource().get(var1, true);
+
+        for (int var7 = 0; var7 < this.worlds.length; var7++) {
+            byte var8 = 0;
+            if (var7 == 1) {
+                var8 = -1;
+            }
+
+            if (var7 == 2) {
+                var8 = 1;
+            }
+
+            if (var7 == 0) {
+                if (this.isDemo()) {
+                    this.worlds[var7] = new DemoServerWorld(this, var6, var2, var8, this.profiler);
+                } else {
+                    this.worlds[var7] = new ServerWorld(this, var6, var2, var8, this.settings, this.profiler);
+                }
+            } else {
+                this.worlds[var7] = new ReadOnlyServerWorld(this, var6, var2, var8, this.settings, this.worlds[0], this.profiler);
+            }
+
+            this.worlds[var7].addEventListener(new ServerWorldEventListener(this, this.worlds[var7]));
+            this.getPlayerManager().setWorld(this.worlds);
+        }
+
+        this.setDifficulty(this.getDefaultDifficulty());
+        this.prepareWorlds();
+    }
+
+    @Override
+    protected boolean init() {
+        LOGGER.info("Starting integrated minecraft server version 1.3.1");
+        this.setOnlineMode(false);
+        this.setSpawnAnimals(true);
+        this.setSpawnNpcs(true);
+        this.setPvpEnabled(true);
+        this.setFlightEnabled(true);
+        LOGGER.info("Generating keypair");
+        this.setKeyPair(EncryptionUtils.generateKeyPair());
+        this.loadWorld(this.getWorldSaveName(), this.getWorldName(), this.settings.getSeed(), this.settings.getGeneratorType());
+        this.setMotd(this.getUsername() + " - " + this.worlds[0].getData().getName());
+        return true;
+    }
+
+    @Override
+    protected void tick() {
+        boolean var1 = this.paused;
+        this.paused = this.connection.isPaused();
+        if (!var1 && this.paused) {
+            LOGGER.info("Saving and pausing game...");
+            this.getPlayerManager().saveAll();
+            this.saveWorlds(false);
+        }
+
+        if (!this.paused) {
+            super.tick();
+        }
+    }
+
+    @Override
+    public boolean shouldGenerateStructures() {
+        return false;
+    }
+
+    @Override
+    public WorldSettings__GameMode getDefaultGameMode() {
+        return this.settings.getGameMode();
+    }
+
+    @Override
+    public int getDefaultDifficulty() {
+        return this.minecraft.options.difficulty;
+    }
+
+    @Override
+    public boolean isHardcore() {
+        return this.settings.isHardcore();
+    }
+
+    @Override
+    protected File getRunDir() {
+        return this.minecraft.gameDir;
+    }
+
+    @Override
+    public boolean isDedicated() {
+        return false;
+    }
+
+    public IntegratedConnectionListener getConnection() {
+        return this.connection;
+    }
+
+    @Override
+    protected void onServerCrashed(CrashReport var1) {
+        this.minecraft.integratedServerCrashed(var1);
+    }
+
+    @Override
+    protected CrashReport populateCrashReport(CrashReport var1) {
+        var1.add("Type", new IntegratedServer__13414529(this));
+        var1.add("Is Modded", new IntegratedServer__32794097(this));
+        return super.populateCrashReport(var1);
+    }
+
+    @Override
+    public boolean isSnooperEnabled() {
+        return Minecraft.getInstance().isSnooperEnabled();
+    }
+
+    @Override
+    public String publish(WorldSettings__GameMode var1, boolean var2) {
+        try {
+            String var3 = this.connection.getPort();
+            System.out.println("Started on " + var3);
+            this.published = true;
+            this.pinger = new LanServerPinger(this.getServerMotd(), var3);
+            this.pinger.start();
+            this.getPlayerManager().setDefaultGameMode(var1);
+            this.getPlayerManager().setAllowCommands(var2);
+            return var3;
+        } catch (IOException var4) {
+            return null;
+        }
+    }
+
+    @Override
+    public void shutdown() {
+        super.shutdown();
+        if (this.pinger != null) {
+            this.pinger.interrupt();
+            this.pinger = null;
+        }
+    }
+
+    @Override
+    public void stop() {
+        super.stop();
+        if (this.pinger != null) {
+            this.pinger.interrupt();
+            this.pinger = null;
+        }
+    }
+
+    public boolean isPublished() {
+        return this.published;
+    }
+
+    @Override
+    public void setDefaultGameMode(WorldSettings__GameMode var1) {
+        this.getPlayerManager().setDefaultGameMode(var1);
+    }
+}
+

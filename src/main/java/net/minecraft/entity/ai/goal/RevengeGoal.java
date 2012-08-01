@@ -1,0 +1,48 @@
+package net.minecraft.entity.ai.goal;
+
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.math.Box;
+
+public class RevengeGoal extends TrackTargetGoal {
+    boolean callOthersForRevenge;
+    MobEntity attacker;
+
+    public RevengeGoal(MobEntity var1, boolean var2) {
+        super(var1, 16.0F, false);
+        this.callOthersForRevenge = var2;
+        this.setControls(1);
+    }
+
+    @Override
+    public boolean canStart() {
+        return this.canTarget(this.mob.getAttacker(), true);
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        return this.mob.getAttacker() != null && this.mob.getAttacker() != this.attacker;
+    }
+
+    @Override
+    public void start() {
+        this.mob.setAttackTarget(this.mob.getAttacker());
+        this.attacker = this.mob.getAttacker();
+        if (this.callOthersForRevenge) {
+            for (MobEntity var3 : this.mob
+                .world
+                .getEntitiesOfType(
+                    this.mob.getClass(),
+                    Box.getPool()
+                        .create(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)
+                        .grown(this.range, 4.0, this.range)
+                )) {
+                if (this.mob != var3 && var3.getAttackTarget() == null) {
+                    var3.setAttackTarget(this.mob.getAttacker());
+                }
+            }
+        }
+
+        super.start();
+    }
+}
+

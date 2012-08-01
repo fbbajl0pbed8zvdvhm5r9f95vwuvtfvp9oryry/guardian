@@ -1,0 +1,85 @@
+package net.minecraft.item;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.world.World;
+
+public class SwordItem extends Item {
+    private int attackDamage;
+    private final Item__Tier tier;
+
+    public SwordItem(int var1, Item__Tier var2) {
+        super(var1);
+        this.tier = var2;
+        this.maxStackSize = 1;
+        this.setMaxDamage(var2.getDurability());
+        this.setCreativeModeTab(CreativeModeTab.COMBAT);
+        this.attackDamage = 4 + var2.getAttackDamage();
+    }
+
+    @Override
+    public float getMiningSpeed(ItemStack var1, Block var2) {
+        return var2.id == Block.WEB.id ? 15.0F : 1.5F;
+    }
+
+    @Override
+    public boolean attack(ItemStack var1, MobEntity var2, MobEntity var3) {
+        var1.takeDamageAndBreak(1, var3);
+        return true;
+    }
+
+    @Override
+    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+        if (Block.BY_ID[var3].getMiningTime(var2, var4, var5, var6) != 0.0) {
+            var1.takeDamageAndBreak(2, var7);
+        }
+
+        return true;
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return this.attackDamage;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isHandheld() {
+        return true;
+    }
+
+    @Override
+    public UseAction getUseAction(ItemStack var1) {
+        return UseAction.BLOCK;
+    }
+
+    @Override
+    public int getUseDuration(ItemStack var1) {
+        return 72000;
+    }
+
+    @Override
+    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
+        var3.setItemInUse(var1, this.getUseDuration(var1));
+        return var1;
+    }
+
+    @Override
+    public boolean canMineBlock(Block var1) {
+        return var1.id == Block.WEB.id;
+    }
+
+    @Override
+    public int getEnchantability() {
+        return this.tier.getEnchantability();
+    }
+
+    public String getTierName() {
+        return this.tier.toString();
+    }
+}
+

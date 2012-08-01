@@ -1,0 +1,46 @@
+package net.minecraft.client.render.model.block.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class EnderCrystalModel extends Model {
+    private ModelPart cube;
+    private ModelPart glass = new ModelPart(this, "glass");
+    private ModelPart base;
+
+    public EnderCrystalModel(float var1) {
+        this.glass.setTextureCoords(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
+        this.cube = new ModelPart(this, "cube");
+        this.cube.setTextureCoords(32, 0).addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
+        this.base = new ModelPart(this, "base");
+        this.base.setTextureCoords(0, 16).addBox(-6.0F, 0.0F, -6.0F, 12, 4, 12);
+    }
+
+    @Override
+    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        GL11.glPushMatrix();
+        GL11.glScalef(2.0F, 2.0F, 2.0F);
+        GL11.glTranslatef(0.0F, -0.5F, 0.0F);
+        this.base.render(var7);
+        GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
+        GL11.glTranslatef(0.0F, 0.8F + var4, 0.0F);
+        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        this.glass.render(var7);
+        float var8 = 0.875F;
+        GL11.glScalef(var8, var8, var8);
+        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
+        this.glass.render(var7);
+        GL11.glScalef(var8, var8, var8);
+        GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);
+        GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
+        this.cube.render(var7);
+        GL11.glPopMatrix();
+    }
+}
+

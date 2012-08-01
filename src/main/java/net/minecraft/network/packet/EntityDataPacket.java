@@ -1,0 +1,55 @@
+package net.minecraft.network.packet;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.network.PacketHandler;
+
+public class EntityDataPacket extends Packet {
+    public int id;
+    private List dataEntries;
+
+    public EntityDataPacket() {
+    }
+
+    public EntityDataPacket(int var1, SyncedData var2) {
+        this.id = var1;
+        this.dataEntries = var2.collectDirty();
+    }
+
+    @Override
+    public void read(DataInputStream var1) {
+        this.id = var1.readInt();
+        this.dataEntries = SyncedData.readEntries(var1);
+    }
+
+    @Override
+    public void write(DataOutputStream var1) {
+        var1.writeInt(this.id);
+        SyncedData.writeEntries(this.dataEntries, var1);
+    }
+
+    @Override
+    public void handle(PacketHandler var1) {
+        var1.handleEntityData(this);
+    }
+
+    @Override
+    public int getSize() {
+        return 5;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List getDataEntries() {
+        return this.dataEntries;
+    }
+
+    @Override
+    public boolean canBeHandledOffMainThread() {
+        return true;
+    }
+}
+

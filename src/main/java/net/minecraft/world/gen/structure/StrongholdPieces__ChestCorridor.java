@@ -1,0 +1,80 @@
+package net.minecraft.world.gen.structure;
+
+import java.util.List;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.world.World;
+
+public class StrongholdPieces__ChestCorridor extends StrongholdPieces__StrongholdPiece {
+    private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
+        new LootEntry(Item.ENDER_PEARL.id, 0, 1, 1, 10),
+        new LootEntry(Item.DIAMOND.id, 0, 1, 3, 3),
+        new LootEntry(Item.IRON_INGOT.id, 0, 1, 5, 10),
+        new LootEntry(Item.GOLD_INGOT.id, 0, 1, 3, 5),
+        new LootEntry(Item.REDSTONE.id, 0, 4, 9, 5),
+        new LootEntry(Item.BREAD.id, 0, 1, 3, 15),
+        new LootEntry(Item.APPLE.id, 0, 1, 3, 15),
+        new LootEntry(Item.IRON_PICKAXE.id, 0, 1, 1, 5),
+        new LootEntry(Item.IRON_SWORD.id, 0, 1, 1, 5),
+        new LootEntry(Item.IRON_CHESTPLATE.id, 0, 1, 1, 5),
+        new LootEntry(Item.IRON_HELMET.id, 0, 1, 1, 5),
+        new LootEntry(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
+        new LootEntry(Item.IRON_BOOTS.id, 0, 1, 1, 5),
+        new LootEntry(Item.GOLDEN_APPLE.id, 0, 1, 1, 1)
+    };
+    private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
+    private boolean hasChest;
+
+    public StrongholdPieces__ChestCorridor(int var1, Random var2, StructureBox var3, int var4) {
+        super(var1);
+        this.facing = var4;
+        this.entranceType = this.pickEntranceType(var2);
+        this.bounds = var3;
+    }
+
+    @Override
+    public void addChildren(StructurePiece var1, List var2, Random var3) {
+        this.generatePieceForward((StrongholdPieces__Start)var1, var2, var3, 1, 1);
+    }
+
+    public static StrongholdPieces__ChestCorridor of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+        StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -1, 0, 5, 5, 7, var5);
+        return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
+            ? new StrongholdPieces__ChestCorridor(var6, var1, var7, var5)
+            : null;
+    }
+
+    @Override
+    public boolean postProcess(World var1, Random var2, StructureBox var3) {
+        if (this.bordersOnLiquids(var1, var3)) {
+            return false;
+        }
+
+        this.fill(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.m_89238063());
+        this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
+        this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 6);
+        this.fillWithOutline(var1, var3, 3, 1, 2, 3, 1, 4, Block.STONE_BRICKS.id, Block.STONE_BRICKS.id, false);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 1, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 1, 5, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 2, 2, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 2, 4, var3);
+
+        for (int var4 = 2; var4 <= 4; var4++) {
+            this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 2, 1, var4, var3);
+        }
+
+        if (!this.hasChest) {
+            int var7 = this.transformY(2);
+            int var5 = this.transformX(3, 3);
+            int var6 = this.transformZ(3, 3);
+            if (var3.contains(var5, var7, var6)) {
+                this.hasChest = true;
+                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LOOT_ENTRIES, 2 + var2.nextInt(2));
+            }
+        }
+
+        return true;
+    }
+}
+

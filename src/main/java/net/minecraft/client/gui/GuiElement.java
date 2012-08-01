@@ -1,0 +1,114 @@
+package net.minecraft.client.gui;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.vertex.Tesselator;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class GuiElement {
+    protected float drawOffset = 0.0F;
+
+    protected void drawHorizontalLine(int var1, int var2, int var3, int var4) {
+        if (var2 < var1) {
+            int var5 = var1;
+            var1 = var2;
+            var2 = var5;
+        }
+
+        fill(var1, var3, var2 + 1, var3 + 1, var4);
+    }
+
+    protected void drawVerticalLine(int var1, int var2, int var3, int var4) {
+        if (var3 < var2) {
+            int var5 = var2;
+            var2 = var3;
+            var3 = var5;
+        }
+
+        fill(var1, var2 + 1, var1 + 1, var3, var4);
+    }
+
+    public static void fill(int var0, int var1, int var2, int var3, int var4) {
+        if (var0 < var2) {
+            int var5 = var0;
+            var0 = var2;
+            var2 = var5;
+        }
+
+        if (var1 < var3) {
+            int var10 = var1;
+            var1 = var3;
+            var3 = var10;
+        }
+
+        float var11 = (var4 >> 24 & 0xFF) / 255.0F;
+        float var6 = (var4 >> 16 & 0xFF) / 255.0F;
+        float var7 = (var4 >> 8 & 0xFF) / 255.0F;
+        float var8 = (var4 & 0xFF) / 255.0F;
+        Tesselator var9 = Tesselator.INSTANCE;
+        GL11.glEnable(3042);
+        GL11.glDisable(3553);
+        GL11.glBlendFunc(770, 771);
+        GL11.glColor4f(var6, var7, var8, var11);
+        var9.begin();
+        var9.vertex(var0, var3, 0.0);
+        var9.vertex(var2, var3, 0.0);
+        var9.vertex(var2, var1, 0.0);
+        var9.vertex(var0, var1, 0.0);
+        var9.end();
+        GL11.glEnable(3553);
+        GL11.glDisable(3042);
+    }
+
+    protected void fillGradient(int var1, int var2, int var3, int var4, int var5, int var6) {
+        float var7 = (var5 >> 24 & 0xFF) / 255.0F;
+        float var8 = (var5 >> 16 & 0xFF) / 255.0F;
+        float var9 = (var5 >> 8 & 0xFF) / 255.0F;
+        float var10 = (var5 & 0xFF) / 255.0F;
+        float var11 = (var6 >> 24 & 0xFF) / 255.0F;
+        float var12 = (var6 >> 16 & 0xFF) / 255.0F;
+        float var13 = (var6 >> 8 & 0xFF) / 255.0F;
+        float var14 = (var6 & 0xFF) / 255.0F;
+        GL11.glDisable(3553);
+        GL11.glEnable(3042);
+        GL11.glDisable(3008);
+        GL11.glBlendFunc(770, 771);
+        GL11.glShadeModel(7425);
+        Tesselator var15 = Tesselator.INSTANCE;
+        var15.begin();
+        var15.color(var8, var9, var10, var7);
+        var15.vertex(var3, var2, this.drawOffset);
+        var15.vertex(var1, var2, this.drawOffset);
+        var15.color(var12, var13, var14, var11);
+        var15.vertex(var1, var4, this.drawOffset);
+        var15.vertex(var3, var4, this.drawOffset);
+        var15.end();
+        GL11.glShadeModel(7424);
+        GL11.glDisable(3042);
+        GL11.glEnable(3008);
+        GL11.glEnable(3553);
+    }
+
+    public void drawCenteredString(TextRenderer var1, String var2, int var3, int var4, int var5) {
+        var1.drawWithShadow(var2, var3 - var1.getWidth(var2) / 2, var4, var5);
+    }
+
+    public void drawString(TextRenderer var1, String var2, int var3, int var4, int var5) {
+        var1.drawWithShadow(var2, var3, var4, var5);
+    }
+
+    public void drawTexture(int var1, int var2, int var3, int var4, int var5, int var6) {
+        float var7 = 0.00390625F;
+        float var8 = 0.00390625F;
+        Tesselator var9 = Tesselator.INSTANCE;
+        var9.begin();
+        var9.vertex(var1 + 0, var2 + var6, this.drawOffset, (var3 + 0) * var7, (var4 + var6) * var8);
+        var9.vertex(var1 + var5, var2 + var6, this.drawOffset, (var3 + var5) * var7, (var4 + var6) * var8);
+        var9.vertex(var1 + var5, var2 + 0, this.drawOffset, (var3 + var5) * var7, (var4 + 0) * var8);
+        var9.vertex(var1 + 0, var2 + 0, this.drawOffset, (var3 + 0) * var7, (var4 + 0) * var8);
+        var9.end();
+    }
+}
+

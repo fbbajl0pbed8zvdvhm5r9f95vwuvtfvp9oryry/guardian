@@ -1,0 +1,115 @@
+package net.minecraft.inventory.menu;
+
+import net.minecraft.block.Block;
+import net.minecraft.crafting.CraftingManager;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.ResultInventory;
+import net.minecraft.inventory.slot.CraftingResultSlot;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+public class CraftingTableMenu extends InventoryMenu {
+    public CraftingInventory inventory = new CraftingInventory(this, 3, 3);
+    public Inventory resultInventory = new ResultInventory();
+    private World world;
+    private int x;
+    private int y;
+    private int z;
+
+    public CraftingTableMenu(PlayerInventory var1, World var2, int var3, int var4, int var5) {
+        this.world = var2;
+        this.x = var3;
+        this.y = var4;
+        this.z = var5;
+        this.addSlot(new CraftingResultSlot(var1.player, this.inventory, this.resultInventory, 0, 124, 35));
+
+        for (int var6 = 0; var6 < 3; var6++) {
+            for (int var7 = 0; var7 < 3; var7++) {
+                this.addSlot(new InventorySlot(this.inventory, var7 + var6 * 3, 30 + var7 * 18, 17 + var6 * 18));
+            }
+        }
+
+        for (int var8 = 0; var8 < 3; var8++) {
+            for (int var10 = 0; var10 < 9; var10++) {
+                this.addSlot(new InventorySlot(var1, var10 + var8 * 9 + 9, 8 + var10 * 18, 84 + var8 * 18));
+            }
+        }
+
+        for (int var9 = 0; var9 < 9; var9++) {
+            this.addSlot(new InventorySlot(var1, var9, 8 + var9 * 18, 142));
+        }
+
+        this.onContentsChanged(this.inventory);
+    }
+
+    @Override
+    public void onContentsChanged(Inventory var1) {
+        this.resultInventory.setItem(0, CraftingManager.getInstance().getResult(this.inventory));
+    }
+
+    @Override
+    public void close(PlayerEntity var1) {
+        super.close(var1);
+        if (!this.world.isMultiplayer) {
+            for (int var2 = 0; var2 < 9; var2++) {
+                ItemStack var3 = this.inventory.removeItemQuietly(var2);
+                if (var3 != null) {
+                    var1.dropItem(var3);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity var1) {
+        return this.world.getBlock(this.x, this.y, this.z) != Block.CRAFTING_TABLE.id
+            ? false
+            : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+    }
+
+    @Override
+    public ItemStack quickMoveItem(int var1) {
+        ItemStack var2 = null;
+        InventorySlot var3 = (InventorySlot)this.slots.get(var1);
+        if (var3 != null && var3.hasItem()) {
+            ItemStack var4 = var3.getItem();
+            var2 = var4.copy();
+            if (var1 == 0) {
+                if (!this.moveItem(var4, 10, 46, true)) {
+                    return null;
+                }
+
+                var3.onQuickMoved(var4, var2);
+            } else if (var1 >= 10 && var1 < 37) {
+                if (!this.moveItem(var4, 37, 46, false)) {
+                    return null;
+                }
+            } else if (var1 >= 37 && var1 < 46) {
+                if (!this.moveItem(var4, 10, 37, false)) {
+                    return null;
+                }
+            } else if (!this.moveItem(var4, 10, 46, false)) {
+                return null;
+            }
+
+            if (var4.size == 0) {
+                var3.setItem(null);
+            } else {
+                var3.markDirty();
+            }
+
+            if (var4.size == var2.size) {
+                return null;
+            }
+
+            var3.onItemRemoved(var4);
+        }
+
+        return var2;
+    }
+}
+

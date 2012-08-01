@@ -1,0 +1,142 @@
+package net.minecraft.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.FallingBlock;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public class FallingBlockEntity extends Entity {
+    public int block;
+    public int metadata;
+    public int fallingTicks = 0;
+    public boolean dropping = true;
+
+    public FallingBlockEntity(World var1) {
+        super(var1);
+    }
+
+    public FallingBlockEntity(World var1, double var2, double var4, double var6, int var8) {
+        this(var1, var2, var4, var6, var8, 0);
+    }
+
+    public FallingBlockEntity(World var1, double var2, double var4, double var6, int var8, int var9) {
+        super(var1);
+        this.block = var8;
+        this.metadata = var9;
+        this.blocksBuilding = true;
+        this.setSize(0.98F, 0.98F);
+        this.eyeHeight = this.height / 2.0F;
+        this.setPosition(var2, var4, var6);
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
+        this.lastX = var2;
+        this.lastY = var4;
+        this.lastZ = var6;
+    }
+
+    @Override
+    protected boolean makesSteps() {
+        return false;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return !this.removed;
+    }
+
+    @Override
+    public void tick() {
+        if (this.block == 0) {
+            this.remove();
+        } else {
+            this.lastX = this.x;
+            this.lastY = this.y;
+            this.lastZ = this.z;
+            this.fallingTicks++;
+            this.velocityY -= 0.04F;
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.velocityX *= 0.98F;
+            this.velocityY *= 0.98F;
+            this.velocityZ *= 0.98F;
+            if (!this.world.isMultiplayer) {
+                int var1 = MathHelper.floor(this.x);
+                int var2 = MathHelper.floor(this.y);
+                int var3 = MathHelper.floor(this.z);
+                if (this.fallingTicks == 1) {
+                    if (this.fallingTicks == 1 && this.world.getBlock(var1, var2, var3) == this.block) {
+                        this.world.setBlock(var1, var2, var3, 0);
+                    } else {
+                        this.remove();
+                    }
+                }
+
+                if (this.onGround) {
+                    this.velocityX *= 0.7F;
+                    this.velocityZ *= 0.7F;
+                    this.velocityY *= -0.5;
+                    if (this.world.getBlock(var1, var2, var3) != Block.MOVING_BLOCK.id) {
+                        this.remove();
+                        if ((
+                                !this.world.canPlace(this.block, var1, var2, var3, true, 1, null)
+                                    || FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
+                                    || !this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata)
+                            )
+                            && !this.world.isMultiplayer
+                            && this.dropping) {
+                            this.dropItem(new ItemStack(this.block, 1, this.metadata), 0.0F);
+                        }
+                    }
+                } else if (this.fallingTicks > 100 && !this.world.isMultiplayer && (var2 < 1 || var2 > 256) || this.fallingTicks > 600) {
+                    if (this.dropping) {
+                        this.dropItem(this.block, 1);
+                    }
+
+                    this.remove();
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound var1) {
+        var1.putByte("Tile", (byte)this.block);
+        var1.putByte("Data", (byte)this.metadata);
+        var1.putByte("Time", (byte)this.fallingTicks);
+        var1.putBoolean("DropItem", this.dropping);
+    }
+
+    @Override
+    protected void readCustomNbt(NbtCompound var1) {
+        this.block = var1.getByte("Tile") & 255;
+        this.metadata = var1.getByte("Data") & 255;
+        this.fallingTicks = var1.getByte("Time") & 255;
+        if (var1.contains("DropItem")) {
+            this.dropping = var1.getBoolean("DropItem");
+        }
+
+        if (this.block == 0) {
+            this.block = Block.SAND.id;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getShadowHeightOffset() {
+        return 0.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public World getWorld() {
+        return this.world;
+    }
+}
+

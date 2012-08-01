@@ -1,0 +1,35 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.minecraft.block.material.Material;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
+import net.minecraft.world.LightType;
+import net.minecraft.world.World;
+
+public class SnowBlock extends Block {
+    protected SnowBlock(int var1, int var2) {
+        super(var1, var2, Material.SNOW);
+        this.setTicksRandomly(true);
+        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public int getDropItem(int var1, Random var2, int var3) {
+        return Item.SNOWBALL.id;
+    }
+
+    @Override
+    public int getBaseDropCount(Random var1) {
+        return 4;
+    }
+
+    @Override
+    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+        if (var1.getLight(LightType.BLOCK, var2, var3, var4) > 11) {
+            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
+            var1.setBlock(var2, var3, var4, 0);
+        }
+    }
+}
+

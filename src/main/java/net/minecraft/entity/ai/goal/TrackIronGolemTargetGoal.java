@@ -1,0 +1,34 @@
+package net.minecraft.entity.ai.goal;
+
+import net.minecraft.entity.mob.IronGolemEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.world.village.Village;
+
+public class TrackIronGolemTargetGoal extends TrackTargetGoal {
+    IronGolemEntity golem;
+    MobEntity target;
+
+    public TrackIronGolemTargetGoal(IronGolemEntity var1) {
+        super(var1, 16.0F, false, true);
+        this.golem = var1;
+        this.setControls(1);
+    }
+
+    @Override
+    public boolean canStart() {
+        Village var1 = this.golem.getVillage();
+        if (var1 == null) {
+            return false;
+        }
+
+        this.target = var1.getNearestAttacker(this.golem);
+        return this.canTarget(this.target, false);
+    }
+
+    @Override
+    public void start() {
+        this.golem.setAttackTarget(this.target);
+        super.start();
+    }
+}
+

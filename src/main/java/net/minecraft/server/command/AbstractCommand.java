@@ -1,0 +1,146 @@
+package net.minecraft.server.command;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.server.command.exception.InvalidNumberException;
+import net.minecraft.server.command.exception.PlayerNotFoundException;
+import net.minecraft.server.command.handler.CommandListener;
+import net.minecraft.server.command.source.CommandSource;
+
+public abstract class AbstractCommand implements Command {
+    private static CommandListener listener = null;
+
+    @Override
+    public String getUsage(CommandSource var1) {
+        return "/" + this.getName();
+    }
+
+    @Override
+    public List getAliases() {
+        return null;
+    }
+
+    @Override
+    public boolean canUse(CommandSource var1) {
+        return var1.canUseCommand(this.getName());
+    }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2) {
+        return null;
+    }
+
+    public static int parseInt(CommandSource var0, String var1) {
+        try {
+            return Integer.parseInt(var1);
+        } catch (NumberFormatException var3) {
+            throw new InvalidNumberException("commands.generic.num.invalid", var1);
+        }
+    }
+
+    public static int parseInt(CommandSource var0, String var1, int var2) {
+        return parseInt(var0, var1, var2, Integer.MAX_VALUE);
+    }
+
+    public static int parseInt(CommandSource var0, String var1, int var2, int var3) {
+        int var4 = parseInt(var0, var1);
+        if (var4 < var2) {
+            throw new InvalidNumberException("commands.generic.num.tooSmall", var4, var2);
+        } else if (var4 > var3) {
+            throw new InvalidNumberException("commands.generic.num.tooBig", var4, var3);
+        } else {
+            return var4;
+        }
+    }
+
+    public static PlayerEntity asPlayer(CommandSource var0) {
+        if (var0 instanceof PlayerEntity) {
+            return (PlayerEntity)var0;
+        } else {
+            throw new PlayerNotFoundException("You must specify which player you wish to perform this action on.");
+        }
+    }
+
+    public static String parseText(String[] var0, int var1) {
+        StringBuilder var2 = new StringBuilder();
+
+        for (int var3 = var1; var3 < var0.length; var3++) {
+            if (var3 > var1) {
+                var2.append(" ");
+            }
+
+            var2.append(var0[var3]);
+        }
+
+        return var2.toString();
+    }
+
+    public static String listArgs(Object[] var0) {
+        StringBuilder var1 = new StringBuilder();
+
+        for (int var2 = 0; var2 < var0.length; var2++) {
+            String var3 = var0[var2].toString();
+            if (var2 > 0) {
+                if (var2 == var0.length - 1) {
+                    var1.append(" and ");
+                } else {
+                    var1.append(", ");
+                }
+            }
+
+            var1.append(var3);
+        }
+
+        return var1.toString();
+    }
+
+    public static boolean doesStringStartWith(String var0, String var1) {
+        return var1.regionMatches(true, 0, var0, 0, var0.length());
+    }
+
+    public static List suggestMatching(String[] var0, String... var1) {
+        String var2 = var0[var0.length - 1];
+        ArrayList var3 = new ArrayList();
+
+        for (String var7 : var1) {
+            if (doesStringStartWith(var2, var7)) {
+                var3.add(var7);
+            }
+        }
+
+        return var3;
+    }
+
+    public static List suggestMatching(String[] var0, Iterable var1) {
+        String var2 = var0[var0.length - 1];
+        ArrayList var3 = new ArrayList();
+
+        for (String var5 : var1) {
+            if (doesStringStartWith(var2, var5)) {
+                var3.add(var5);
+            }
+        }
+
+        return var3;
+    }
+
+    public static void sendSuccess(CommandSource var0, String var1, Object... var2) {
+        sendSuccess(var0, 0, var1, var2);
+    }
+
+    public static void sendSuccess(CommandSource var0, int var1, String var2, Object... var3) {
+        if (listener != null) {
+            listener.sendSuccess(var0, var1, var2, var3);
+        }
+    }
+
+    public static void setListener(CommandListener var0) {
+        listener = var0;
+    }
+
+    public int compareTo(Command var1) {
+        return this.getName().compareTo(var1.getName());
+    }
+}
+

@@ -1,0 +1,48 @@
+package net.minecraft.client.gui.screen.multiplayer;
+
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.options.ServerListEntry;
+
+@Environment(EnvType.CLIENT)
+class MultiplayerScreen__ServerListWidget__15868918 extends Thread {
+    MultiplayerScreen__ServerListWidget__15868918(MultiplayerScreen__ServerListWidget var1, ServerListEntry var2) {
+        this.f_11895985 = var1;
+        this.f_06237537 = var2;
+    }
+
+    @Override
+    public void run() {
+        try {
+            this.f_06237537.motd = "§8Polling..";
+            long var1 = System.nanoTime();
+            MultiplayerScreen.m_90182106(this.f_11895985.f_34870526, this.f_06237537);
+            long var3 = System.nanoTime();
+            this.f_06237537.ping = (var3 - var1) / 1000000L;
+        } catch (UnknownHostException var28) {
+            this.f_06237537.ping = -1L;
+            this.f_06237537.motd = "§4Can't resolve hostname";
+        } catch (SocketTimeoutException var29) {
+            this.f_06237537.ping = -1L;
+            this.f_06237537.motd = "§4Can't reach server";
+        } catch (ConnectException var30) {
+            this.f_06237537.ping = -1L;
+            this.f_06237537.motd = "§4Can't reach server";
+        } catch (IOException var31) {
+            this.f_06237537.ping = -1L;
+            this.f_06237537.motd = "§4Communication error";
+        } catch (Exception var32) {
+            this.f_06237537.ping = -1L;
+            this.f_06237537.motd = "ERROR: " + var32.getClass();
+        } finally {
+            synchronized (MultiplayerScreen.m_32788995()) {
+                MultiplayerScreen.m_57227133();
+            }
+        }
+    }
+}
+

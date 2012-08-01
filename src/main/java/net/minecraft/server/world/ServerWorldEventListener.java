@@ -1,0 +1,78 @@
+package net.minecraft.server.world;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.network.packet.BlockMiningProgressPacket;
+import net.minecraft.network.packet.SoundEventPacket;
+import net.minecraft.network.packet.WorldEventPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.world.WorldEventListener;
+
+public class ServerWorldEventListener implements WorldEventListener {
+    private MinecraftServer server;
+    private ServerWorld world;
+
+    public ServerWorldEventListener(MinecraftServer var1, ServerWorld var2) {
+        this.server = var1;
+        this.world = var2;
+    }
+
+    @Override
+    public void addParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    }
+
+    @Override
+    public void notifyEntityAdded(Entity var1) {
+        this.world.getEntityMap().onEntityAdded(var1);
+    }
+
+    @Override
+    public void notifyEntityRemoved(Entity var1) {
+        this.world.getEntityMap().onEntityRemoved(var1);
+    }
+
+    @Override
+    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9) {
+        this.server
+            .getPlayerManager()
+            .sendPacket(var2, var4, var6, var8 > 1.0F ? 16.0F * var8 : 16.0, this.world.dimension.id, new SoundEventPacket(var1, var2, var4, var6, var8, var9));
+    }
+
+    @Override
+    public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
+    }
+
+    @Override
+    public void notifyBlockChanged(int var1, int var2, int var3) {
+        this.world.getChunkMap().onBlockChanged(var1, var2, var3);
+    }
+
+    @Override
+    public void notifyLightChanged(int var1, int var2, int var3) {
+    }
+
+    @Override
+    public void playRecordMusic(String var1, int var2, int var3, int var4) {
+    }
+
+    @Override
+    public void doEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
+        this.server.getPlayerManager().sendPacket(var1, var3, var4, var5, 64.0, this.world.dimension.id, new WorldEventPacket(var2, var3, var4, var5, var6));
+    }
+
+    @Override
+    public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {
+        for (ServerPlayerEntity var7 : this.server.getPlayerManager().players) {
+            if (var7 != null && var7.world == this.world && var7.networkId != var1) {
+                double var8 = var2 - var7.x;
+                double var10 = var3 - var7.y;
+                double var12 = var4 - var7.z;
+                if (var8 * var8 + var10 * var10 + var12 * var12 < 1024.0) {
+                    var7.networkHandler.sendPacket(new BlockMiningProgressPacket(var1, var2, var3, var4, var5));
+                }
+            }
+        }
+    }
+}
+

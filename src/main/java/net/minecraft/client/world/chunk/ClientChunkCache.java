@@ -1,0 +1,97 @@
+package net.minecraft.client.world.chunk;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.util.Long2ObjectHashMap;
+import net.minecraft.util.ProgressListener;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.EmptyChunk;
+import net.minecraft.world.chunk.WorldChunk;
+
+@Environment(EnvType.CLIENT)
+public class ClientChunkCache implements ChunkSource {
+    private WorldChunk empty;
+    private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
+    private List chunks = new ArrayList();
+    private World world;
+
+    public ClientChunkCache(World var1) {
+        this.empty = new EmptyChunk(var1, 0, 0);
+        this.world = var1;
+    }
+
+    @Override
+    public boolean hasChunk(int var1, int var2) {
+        return true;
+    }
+
+    public void unloadChunk(int var1, int var2) {
+        WorldChunk var3 = this.getChunk(var1, var2);
+        if (!var3.isEmpty()) {
+            var3.unload();
+        }
+
+        this.chunksByPos.remove(ChunkPos.toLong(var1, var2));
+        this.chunks.remove(var3);
+    }
+
+    @Override
+    public WorldChunk loadChunk(int var1, int var2) {
+        WorldChunk var3 = new WorldChunk(this.world, var1, var2);
+        this.chunksByPos.put(ChunkPos.toLong(var1, var2), var3);
+        var3.loaded = true;
+        return var3;
+    }
+
+    @Override
+    public WorldChunk getChunk(int var1, int var2) {
+        WorldChunk var3 = (WorldChunk)this.chunksByPos.get(ChunkPos.toLong(var1, var2));
+        return var3 == null ? this.empty : var3;
+    }
+
+    @Override
+    public boolean save(boolean var1, ProgressListener var2) {
+        return true;
+    }
+
+    @Override
+    public boolean tick() {
+        return false;
+    }
+
+    @Override
+    public boolean shouldSave() {
+        return false;
+    }
+
+    @Override
+    public void populateChunk(ChunkSource var1, int var2, int var3) {
+    }
+
+    @Override
+    public String getDebugInfo() {
+        return "MultiplayerChunkCache: " + this.chunksByPos.size();
+    }
+
+    @Override
+    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+        return null;
+    }
+
+    @Override
+    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
+        return null;
+    }
+
+    @Override
+    public int size() {
+        return this.chunks.size();
+    }
+}
+

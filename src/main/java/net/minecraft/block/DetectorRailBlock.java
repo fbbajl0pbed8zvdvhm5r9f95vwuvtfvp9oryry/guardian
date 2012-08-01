@@ -1,0 +1,87 @@
+package net.minecraft.block;
+
+import java.util.List;
+import java.util.Random;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class DetectorRailBlock extends RailBlock {
+    public DetectorRailBlock(int var1, int var2) {
+        super(var1, var2, true);
+        this.setTicksRandomly(true);
+    }
+
+    @Override
+    public int getTickRate() {
+        return 20;
+    }
+
+    @Override
+    public boolean isSignalSource() {
+        return true;
+    }
+
+    @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        if (!var1.isMultiplayer) {
+            int var6 = var1.getBlockMetadata(var2, var3, var4);
+            if ((var6 & 8) == 0) {
+                this.updateOutputState(var1, var2, var3, var4, var6);
+            }
+        }
+    }
+
+    @Override
+    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+        if (!var1.isMultiplayer) {
+            int var6 = var1.getBlockMetadata(var2, var3, var4);
+            if ((var6 & 8) != 0) {
+                this.updateOutputState(var1, var2, var3, var4, var6);
+            }
+        }
+    }
+
+    @Override
+    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockMetadata(var2, var3, var4) & 8) != 0;
+    }
+
+    @Override
+    public boolean hasDirectSignal(World var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockMetadata(var2, var3, var4) & 8) == 0 ? false : var5 == 1;
+    }
+
+    private void updateOutputState(World var1, int var2, int var3, int var4, int var5) {
+        boolean var6 = (var5 & 8) != 0;
+        boolean var7 = false;
+        float var8 = 0.125F;
+        List var9 = var1.getEntitiesOfType(
+            MinecartEntity.class, Box.getPool().create(var2 + var8, var3, var4 + var8, var2 + 1 - var8, var3 + 1 - var8, var4 + 1 - var8)
+        );
+        if (!var9.isEmpty()) {
+            var7 = true;
+        }
+
+        if (var7 && !var6) {
+            var1.setBlockMetadata(var2, var3, var4, var5 | 8);
+            var1.updateNeighbors(var2, var3, var4, this.id);
+            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+        }
+
+        if (!var7 && var6) {
+            var1.setBlockMetadata(var2, var3, var4, var5 & 7);
+            var1.updateNeighbors(var2, var3, var4, this.id);
+            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+        }
+
+        if (var7) {
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+        }
+    }
+}
+

@@ -1,0 +1,132 @@
+package net.minecraft.block;
+
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.World;
+
+public class CauldronBlock extends Block {
+    public CauldronBlock(int var1) {
+        super(var1, Material.IRON);
+        this.sprite = 154;
+    }
+
+    @Override
+    public int getSprite(int var1, int var2) {
+        if (var1 == 1) {
+            return 138;
+        } else {
+            return var1 == 0 ? 155 : 154;
+        }
+    }
+
+    @Override
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.3125F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        float var8 = 0.125F;
+        this.setShape(0.0F, 0.0F, 0.0F, var8, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var8);
+        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        this.setShape(1.0F - var8, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        this.setShape(0.0F, 0.0F, 1.0F - var8, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        this.resetShape();
+    }
+
+    @Override
+    public void resetShape() {
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 24;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
+    }
+
+    @Override
+    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        if (var1.isMultiplayer) {
+            return true;
+        }
+
+        ItemStack var10 = var5.inventory.getSelectedItem();
+        if (var10 == null) {
+            return true;
+        }
+
+        int var11 = var1.getBlockMetadata(var2, var3, var4);
+        if (var10.id == Item.WATER_BUCKET.id) {
+            if (var11 < 3) {
+                if (!var5.abilities.creativeMode) {
+                    var5.inventory.setItem(var5.inventory.selectedSlot, new ItemStack(Item.BUCKET));
+                }
+
+                var1.setBlockMetadata(var2, var3, var4, 3);
+            }
+
+            return true;
+        } else {
+            if (var10.id == Item.GLASS_BOTTLE.id && var11 > 0) {
+                ItemStack var12 = new ItemStack(Item.POTION, 1, 0);
+                if (!var5.inventory.addItem(var12)) {
+                    var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var12));
+                } else if (var5 instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)var5).setMenu(var5.playerMenu);
+                }
+
+                var10.size--;
+                if (var10.size <= 0) {
+                    var5.inventory.setItem(var5.inventory.selectedSlot, null);
+                }
+
+                var1.setBlockMetadata(var2, var3, var4, var11 - 1);
+            }
+
+            return true;
+        }
+    }
+
+    @Override
+    public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
+        if (var1.random.nextInt(20) == 1) {
+            int var5 = var1.getBlockMetadata(var2, var3, var4);
+            if (var5 < 3) {
+                var1.setBlockMetadata(var2, var3, var4, var5 + 1);
+            }
+        }
+    }
+
+    @Override
+    public int getDropItem(int var1, Random var2, int var3) {
+        return Item.CAULDRON.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.CAULDRON.id;
+    }
+}
+

@@ -1,0 +1,80 @@
+package net.minecraft.world.gen.structure;
+
+import java.util.List;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.world.World;
+
+public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__StrongholdPiece {
+    private final boolean isSource;
+    private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
+
+    public StrongholdPieces__SpiralStaircase(int var1, Random var2, int var3, int var4) {
+        super(var1);
+        this.isSource = true;
+        this.facing = var2.nextInt(4);
+        this.entranceType = StrongholdPieces__StrongholdPiece__EntranceType.OPENING;
+        switch (this.facing) {
+            case 0:
+            case 2:
+                this.bounds = new StructureBox(var3, 64, var4, var3 + 5 - 1, 74, var4 + 5 - 1);
+                break;
+            default:
+                this.bounds = new StructureBox(var3, 64, var4, var3 + 5 - 1, 74, var4 + 5 - 1);
+        }
+    }
+
+    public StrongholdPieces__SpiralStaircase(int var1, Random var2, StructureBox var3, int var4) {
+        super(var1);
+        this.isSource = false;
+        this.facing = var4;
+        this.entranceType = this.pickEntranceType(var2);
+        this.bounds = var3;
+    }
+
+    @Override
+    public void addChildren(StructurePiece var1, List var2, Random var3) {
+        if (this.isSource) {
+            StrongholdPieces.setType(StrongholdPieces__FiveWayCrossing.class);
+        }
+
+        this.generatePieceForward((StrongholdPieces__Start)var1, var2, var3, 1, 1);
+    }
+
+    public static StrongholdPieces__SpiralStaircase of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+        StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -7, 0, 5, 11, 5, var5);
+        return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
+            ? new StrongholdPieces__SpiralStaircase(var6, var1, var7, var5)
+            : null;
+    }
+
+    @Override
+    public boolean postProcess(World var1, Random var2, StructureBox var3) {
+        if (this.bordersOnLiquids(var1, var3)) {
+            return false;
+        }
+
+        this.fill(var1, var3, 0, 0, 0, 4, 10, 4, true, var2, StrongholdPieces.m_89238063());
+        this.generateEntrance(var1, var2, var3, this.entranceType, 1, 7, 0);
+        this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 4);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 2, 6, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 5, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 0, 1, 6, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 5, 2, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 4, 3, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 0, 1, 5, 3, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 2, 4, 3, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 3, 3, 3, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 0, 3, 4, 3, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 3, 3, 2, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 3, 2, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 0, 3, 3, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 2, 2, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 1, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 0, 1, 2, 1, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 1, 2, var3);
+        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 0, 1, 1, 3, var3);
+        return true;
+    }
+}
+

@@ -1,0 +1,90 @@
+package net.minecraft.server.command.handler;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.DebugCommand;
+import net.minecraft.server.command.DefaultGameModeCommand;
+import net.minecraft.server.command.ExperienceCommand;
+import net.minecraft.server.command.GameModeCommand;
+import net.minecraft.server.command.GiveCommand;
+import net.minecraft.server.command.HelpCommand;
+import net.minecraft.server.command.KillCommand;
+import net.minecraft.server.command.MeCommand;
+import net.minecraft.server.command.SayCommand;
+import net.minecraft.server.command.SeedCommand;
+import net.minecraft.server.command.TimeCommand;
+import net.minecraft.server.command.ToggleDownfallCommand;
+import net.minecraft.server.command.TpCommand;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.dedicated.command.BanCommand;
+import net.minecraft.server.dedicated.command.BanIpCommand;
+import net.minecraft.server.dedicated.command.BanListCommand;
+import net.minecraft.server.dedicated.command.DeOpCommand;
+import net.minecraft.server.dedicated.command.KickCommand;
+import net.minecraft.server.dedicated.command.ListCommand;
+import net.minecraft.server.dedicated.command.OpCommand;
+import net.minecraft.server.dedicated.command.PardonCommand;
+import net.minecraft.server.dedicated.command.PardonIpCommand;
+import net.minecraft.server.dedicated.command.SaveAllCommand;
+import net.minecraft.server.dedicated.command.SaveOffCommand;
+import net.minecraft.server.dedicated.command.SaveOnCommand;
+import net.minecraft.server.dedicated.command.StopCommand;
+import net.minecraft.server.dedicated.command.WhitelistCommand;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.integrated.command.PublishCommand;
+
+public class CommandManager extends CommandRegistry implements CommandListener {
+    public CommandManager() {
+        this.register(new TimeCommand());
+        this.register(new GameModeCommand());
+        this.register(new DefaultGameModeCommand());
+        this.register(new KillCommand());
+        this.register(new ToggleDownfallCommand());
+        this.register(new ExperienceCommand());
+        this.register(new TpCommand());
+        this.register(new GiveCommand());
+        this.register(new MeCommand());
+        this.register(new SeedCommand());
+        this.register(new HelpCommand());
+        this.register(new DebugCommand());
+        if (MinecraftServer.getInstance().isDedicated()) {
+            this.register(new OpCommand());
+            this.register(new DeOpCommand());
+            this.register(new StopCommand());
+            this.register(new SaveAllCommand());
+            this.register(new SaveOffCommand());
+            this.register(new SaveOnCommand());
+            this.register(new BanIpCommand());
+            this.register(new PardonIpCommand());
+            this.register(new BanCommand());
+            this.register(new BanListCommand());
+            this.register(new PardonCommand());
+            this.register(new KickCommand());
+            this.register(new ListCommand());
+            this.register(new SayCommand());
+            this.register(new WhitelistCommand());
+        } else {
+            this.register(new PublishCommand());
+        }
+
+        AbstractCommand.setListener(this);
+    }
+
+    @Override
+    public void sendSuccess(CommandSource var1, int var2, String var3, Object... var4) {
+        for (ServerPlayerEntity var6 : MinecraftServer.getInstance().getPlayerManager().players) {
+            if (var6 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var6.name)) {
+                var6.sendMessage("§7§o[" + var1.getCommandSourceName() + ": " + var6.sendMessage(var3, var4) + "]");
+            }
+        }
+
+        if (var1 != MinecraftServer.getInstance()) {
+            MinecraftServer.LOGGER.info("[" + var1.getCommandSourceName() + ": " + MinecraftServer.getInstance().sendMessage(var3, var4) + "]");
+        }
+
+        if ((var2 & 1) != 1) {
+            var1.sendMessage(var1.sendMessage(var3, var4));
+        }
+    }
+}
+

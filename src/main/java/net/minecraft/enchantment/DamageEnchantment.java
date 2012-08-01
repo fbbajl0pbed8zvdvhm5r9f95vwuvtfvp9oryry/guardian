@@ -1,0 +1,57 @@
+package net.minecraft.enchantment;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.MobType;
+import net.minecraft.entity.mob.MobEntity;
+
+public class DamageEnchantment extends Enchantment {
+    private static final String[] TARGET_NAMES = new String[]{"all", "undead", "arthropods"};
+    private static final int[] MIN_XP = new int[]{1, 5, 5};
+    private static final int[] XP_MODIFIER = new int[]{11, 8, 8};
+    private static final int[] MAX_XP = new int[]{20, 20, 20};
+    public final int target;
+
+    public DamageEnchantment(int var1, int var2, int var3) {
+        super(var1, var2, EnchantmentCategory.WEAPON);
+        this.target = var3;
+    }
+
+    @Override
+    public int getMinXpRequirement(int var1) {
+        return MIN_XP[this.target] + (var1 - 1) * XP_MODIFIER[this.target];
+    }
+
+    @Override
+    public int getMaxXpRequirement(int var1) {
+        return this.getMinXpRequirement(var1) + MAX_XP[this.target];
+    }
+
+    @Override
+    public int getMaxLevel() {
+        return 5;
+    }
+
+    @Override
+    public int getExtraDamage(int var1, MobEntity var2) {
+        if (this.target == 0) {
+            return var1 * 3;
+        } else if (this.target == 1 && var2.getMobType() == MobType.UNDEAD) {
+            return var1 * 4;
+        } else {
+            return this.target == 2 && var2.getMobType() == MobType.ARTHROPOD ? var1 * 4 : 0;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTranslationKey() {
+        return "enchantment.damage." + TARGET_NAMES[this.target];
+    }
+
+    @Override
+    public boolean isCompatible(Enchantment var1) {
+        return !(var1 instanceof DamageEnchantment);
+    }
+}
+

@@ -1,0 +1,73 @@
+package net.minecraft.item;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.world.World;
+
+public class ToolItem extends Item {
+    private Block[] effectiveBlocks;
+    protected float miningSpeed = 4.0F;
+    private int attackDamage;
+    protected Item__Tier tier;
+
+    protected ToolItem(int var1, int var2, Item__Tier var3, Block[] var4) {
+        super(var1);
+        this.tier = var3;
+        this.effectiveBlocks = var4;
+        this.maxStackSize = 1;
+        this.setMaxDamage(var3.getDurability());
+        this.miningSpeed = var3.getMiningSpeed();
+        this.attackDamage = var2 + var3.getAttackDamage();
+        this.setCreativeModeTab(CreativeModeTab.TOOLS);
+    }
+
+    @Override
+    public float getMiningSpeed(ItemStack var1, Block var2) {
+        for (Block var6 : this.effectiveBlocks) {
+            if (var6 == var2) {
+                return this.miningSpeed;
+            }
+        }
+
+        return 1.0F;
+    }
+
+    @Override
+    public boolean attack(ItemStack var1, MobEntity var2, MobEntity var3) {
+        var1.takeDamageAndBreak(2, var3);
+        return true;
+    }
+
+    @Override
+    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+        if (Block.BY_ID[var3].getMiningTime(var2, var4, var5, var6) != 0.0) {
+            var1.takeDamageAndBreak(1, var7);
+        }
+
+        return true;
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return this.attackDamage;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isHandheld() {
+        return true;
+    }
+
+    @Override
+    public int getEnchantability() {
+        return this.tier.getEnchantability();
+    }
+
+    public String getTierName() {
+        return this.tier.toString();
+    }
+}
+

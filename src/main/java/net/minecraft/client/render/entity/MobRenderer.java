@@ -1,0 +1,291 @@
+package net.minecraft.client.render.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.math.MathHelper;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class MobRenderer extends EntityRenderer {
+    protected Model model;
+    protected Model decorationModel;
+
+    public MobRenderer(Model var1, float var2) {
+        this.model = var1;
+        this.shadowSize = var2;
+    }
+
+    public void setDecorationModel(Model var1) {
+        this.decorationModel = var1;
+    }
+
+    private float getRotatedAngle(float var1, float var2, float var3) {
+        float var4 = var2 - var1;
+
+        while (var4 < -180.0F) {
+            var4 += 360.0F;
+        }
+
+        while (var4 >= 180.0F) {
+            var4 -= 360.0F;
+        }
+
+        return var1 + var3 * var4;
+    }
+
+    public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
+        GL11.glPushMatrix();
+        GL11.glDisable(2884);
+        this.model.attackAnimationProgress = this.getAttackAnimationProgress(var1, var9);
+        if (this.decorationModel != null) {
+            this.decorationModel.attackAnimationProgress = this.model.attackAnimationProgress;
+        }
+
+        this.model.riding = var1.isRiding();
+        if (this.decorationModel != null) {
+            this.decorationModel.riding = this.model.riding;
+        }
+
+        this.model.isBaby = var1.isBaby();
+        if (this.decorationModel != null) {
+            this.decorationModel.isBaby = this.model.isBaby;
+        }
+
+        try {
+            float var10 = this.getRotatedAngle(var1.lastBodyYaw, var1.bodyYaw, var9);
+            float var11 = this.getRotatedAngle(var1.lastHeadYaw, var1.headYaw, var9);
+            float var12 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
+            this.applyTranslation(var1, var2, var4, var6);
+            float var13 = this.getBob(var1, var9);
+            this.applyRotation(var1, var13, var10, var9);
+            float var14 = 0.0625F;
+            GL11.glEnable(32826);
+            GL11.glScalef(-1.0F, -1.0F, 1.0F);
+            this.applyScale(var1, var9);
+            GL11.glTranslatef(0.0F, -24.0F * var14 - 0.0078125F, 0.0F);
+            float var15 = var1.lastWalkAnimationSpeed + (var1.walkAnimationSpeed - var1.lastWalkAnimationSpeed) * var9;
+            float var16 = var1.walkAnimationProgress - var1.walkAnimationSpeed * (1.0F - var9);
+            if (var1.isBaby()) {
+                var16 *= 3.0F;
+            }
+
+            if (var15 > 1.0F) {
+                var15 = 1.0F;
+            }
+
+            GL11.glEnable(3008);
+            this.model.prepare(var1, var16, var15, var9);
+            this.renderModel(var1, var16, var15, var13, var11 - var10, var12, var14);
+
+            for (int var17 = 0; var17 < 4; var17++) {
+                int var18 = this.bindTexture(var1, var17, var9);
+                if (var18 > 0) {
+                    this.decorationModel.prepare(var1, var16, var15, var9);
+                    this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    if (var18 == 15) {
+                        float var19 = var1.ticks + var9;
+                        this.bindTexture("%blur%/misc/glint.png");
+                        GL11.glEnable(3042);
+                        float var20 = 0.5F;
+                        GL11.glColor4f(var20, var20, var20, 1.0F);
+                        GL11.glDepthFunc(514);
+                        GL11.glDepthMask(false);
+
+                        for (int var21 = 0; var21 < 2; var21++) {
+                            GL11.glDisable(2896);
+                            float var22 = 0.76F;
+                            GL11.glColor4f(0.5F * var22, 0.25F * var22, 0.8F * var22, 1.0F);
+                            GL11.glBlendFunc(768, 1);
+                            GL11.glMatrixMode(5890);
+                            GL11.glLoadIdentity();
+                            float var23 = var19 * (0.001F + var21 * 0.003F) * 20.0F;
+                            float var24 = 0.33333334F;
+                            GL11.glScalef(var24, var24, var24);
+                            GL11.glRotatef(30.0F - var21 * 60.0F, 0.0F, 0.0F, 1.0F);
+                            GL11.glTranslatef(0.0F, var23, 0.0F);
+                            GL11.glMatrixMode(5888);
+                            this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                        }
+
+                        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                        GL11.glMatrixMode(5890);
+                        GL11.glDepthMask(true);
+                        GL11.glLoadIdentity();
+                        GL11.glMatrixMode(5888);
+                        GL11.glEnable(2896);
+                        GL11.glDisable(3042);
+                        GL11.glDepthFunc(515);
+                    }
+
+                    GL11.glDisable(3042);
+                    GL11.glEnable(3008);
+                }
+            }
+
+            this.renderMore(var1, var9);
+            float var26 = var1.getBrightness(var9);
+            int var27 = this.getOverlayColor(var1, var26, var9);
+            GLX.activeTexture(GLX.GL_TEXTURE1);
+            GL11.glDisable(3553);
+            GLX.activeTexture(GLX.GL_TEXTURE0);
+            if ((var27 >> 24 & 0xFF) > 0 || var1.damagedTimer > 0 || var1.deathTicks > 0) {
+                GL11.glDisable(3553);
+                GL11.glDisable(3008);
+                GL11.glEnable(3042);
+                GL11.glBlendFunc(770, 771);
+                GL11.glDepthFunc(514);
+                if (var1.damagedTimer > 0 || var1.deathTicks > 0) {
+                    GL11.glColor4f(var26, 0.0F, 0.0F, 0.4F);
+                    this.model.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+
+                    for (int var28 = 0; var28 < 4; var28++) {
+                        if (this.bindDecorationTexture(var1, var28, var9) >= 0) {
+                            GL11.glColor4f(var26, 0.0F, 0.0F, 0.4F);
+                            this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                        }
+                    }
+                }
+
+                if ((var27 >> 24 & 0xFF) > 0) {
+                    float var29 = (var27 >> 16 & 0xFF) / 255.0F;
+                    float var30 = (var27 >> 8 & 0xFF) / 255.0F;
+                    float var31 = (var27 & 0xFF) / 255.0F;
+                    float var32 = (var27 >> 24 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var29, var30, var31, var32);
+                    this.model.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+
+                    for (int var33 = 0; var33 < 4; var33++) {
+                        if (this.bindDecorationTexture(var1, var33, var9) >= 0) {
+                            GL11.glColor4f(var29, var30, var31, var32);
+                            this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                        }
+                    }
+                }
+
+                GL11.glDepthFunc(515);
+                GL11.glDisable(3042);
+                GL11.glEnable(3008);
+                GL11.glEnable(3553);
+            }
+
+            GL11.glDisable(32826);
+        } catch (Exception var25) {
+            var25.printStackTrace();
+        }
+
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glEnable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
+        GL11.glEnable(2884);
+        GL11.glPopMatrix();
+        this.renderNameTag(var1, var2, var4, var6);
+    }
+
+    protected void renderModel(MobEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        this.bindHttpTexture(var1.skin, var1.getTexture());
+        this.model.render(var1, var2, var3, var4, var5, var6, var7);
+    }
+
+    protected void applyTranslation(MobEntity var1, double var2, double var4, double var6) {
+        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+    }
+
+    protected void applyRotation(MobEntity var1, float var2, float var3, float var4) {
+        GL11.glRotatef(180.0F - var3, 0.0F, 1.0F, 0.0F);
+        if (var1.deathTicks > 0) {
+            float var5 = (var1.deathTicks + var4 - 1.0F) / 20.0F * 1.6F;
+            var5 = MathHelper.sqrt(var5);
+            if (var5 > 1.0F) {
+                var5 = 1.0F;
+            }
+
+            GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
+        }
+    }
+
+    protected float getAttackAnimationProgress(MobEntity var1, float var2) {
+        return var1.getAttackAnimationProgress(var2);
+    }
+
+    protected float getBob(MobEntity var1, float var2) {
+        return var1.ticks + var2;
+    }
+
+    protected void renderMore(MobEntity var1, float var2) {
+    }
+
+    protected int bindDecorationTexture(MobEntity var1, int var2, float var3) {
+        return this.bindTexture(var1, var2, var3);
+    }
+
+    protected int bindTexture(MobEntity var1, int var2, float var3) {
+        return -1;
+    }
+
+    protected float getDeathYaw(MobEntity var1) {
+        return 90.0F;
+    }
+
+    protected int getOverlayColor(MobEntity var1, float var2, float var3) {
+        return 0;
+    }
+
+    protected void applyScale(MobEntity var1, float var2) {
+    }
+
+    protected void renderNameTag(MobEntity var1, double var2, double var4, double var6) {
+        if (Minecraft.isDebugProfilerEnabled()) {
+        }
+    }
+
+    protected void renderNameTag(MobEntity var1, String var2, double var3, double var5, double var7, int var9) {
+        double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
+        if (!(var10 > var9 * var9)) {
+            TextRenderer var12 = this.getTextRenderer();
+            float var13 = 1.6F;
+            float var14 = 0.016666668F * var13;
+            GL11.glPushMatrix();
+            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + 2.3F, (float)var7);
+            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GL11.glScalef(-var14, -var14, var14);
+            GL11.glDisable(2896);
+            GL11.glDepthMask(false);
+            GL11.glDisable(2929);
+            GL11.glEnable(3042);
+            GL11.glBlendFunc(770, 771);
+            Tesselator var15 = Tesselator.INSTANCE;
+            byte var16 = 0;
+            if (var2.equals("deadmau5")) {
+                var16 = -10;
+            }
+
+            GL11.glDisable(3553);
+            var15.begin();
+            int var17 = var12.getWidth(var2) / 2;
+            var15.color(0.0F, 0.0F, 0.0F, 0.25F);
+            var15.vertex(-var17 - 1, -1 + var16, 0.0);
+            var15.vertex(-var17 - 1, 8 + var16, 0.0);
+            var15.vertex(var17 + 1, 8 + var16, 0.0);
+            var15.vertex(var17 + 1, -1 + var16, 0.0);
+            var15.end();
+            GL11.glEnable(3553);
+            var12.draw(var2, -var12.getWidth(var2) / 2, var16, 553648127);
+            GL11.glEnable(2929);
+            GL11.glDepthMask(true);
+            var12.draw(var2, -var12.getWidth(var2) / 2, var16, -1);
+            GL11.glEnable(2896);
+            GL11.glDisable(3042);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glPopMatrix();
+        }
+    }
+}
+

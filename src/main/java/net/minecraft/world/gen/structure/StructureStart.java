@@ -1,0 +1,78 @@
+package net.minecraft.world.gen.structure;
+
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.Random;
+import net.minecraft.world.World;
+
+public abstract class StructureStart {
+    protected LinkedList pieces = new LinkedList();
+    protected StructureBox bounds;
+
+    protected StructureStart() {
+    }
+
+    public StructureBox getBounds() {
+        return this.bounds;
+    }
+
+    public LinkedList getPieces() {
+        return this.pieces;
+    }
+
+    public void postProcess(World var1, Random var2, StructureBox var3) {
+        Iterator var4 = this.pieces.iterator();
+
+        while (var4.hasNext()) {
+            StructurePiece var5 = (StructurePiece)var4.next();
+            if (var5.getBounds().intersects(var3) && !var5.postProcess(var1, var2, var3)) {
+                var4.remove();
+            }
+        }
+    }
+
+    protected void findBounds() {
+        this.bounds = StructureBox.infinite();
+
+        for (StructurePiece var2 : this.pieces) {
+            this.bounds.union(var2.getBounds());
+        }
+    }
+
+    protected void moveBelowSeaLevel(World var1, Random var2, int var3) {
+        int var4 = 63 - var3;
+        int var5 = this.bounds.getSpanY() + 1;
+        if (var5 < var4) {
+            var5 += var2.nextInt(var4 - var5);
+        }
+
+        int var6 = var5 - this.bounds.maxY;
+        this.bounds.move(0, var6, 0);
+
+        for (StructurePiece var8 : this.pieces) {
+            var8.getBounds().move(0, var6, 0);
+        }
+    }
+
+    protected void moveBetweenYCoords(World var1, Random var2, int var3, int var4) {
+        int var5 = var4 - var3 + 1 - this.bounds.getSpanY();
+        int var6 = 1;
+        if (var5 > 1) {
+            var6 = var3 + var2.nextInt(var5);
+        } else {
+            var6 = var3;
+        }
+
+        int var7 = var6 - this.bounds.minY;
+        this.bounds.move(0, var7, 0);
+
+        for (StructurePiece var9 : this.pieces) {
+            var9.getBounds().move(0, var7, 0);
+        }
+    }
+
+    public boolean isValid() {
+        return true;
+    }
+}
+

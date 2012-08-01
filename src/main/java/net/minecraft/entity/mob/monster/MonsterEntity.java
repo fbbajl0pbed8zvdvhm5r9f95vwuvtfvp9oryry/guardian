@@ -1,0 +1,113 @@
+package net.minecraft.entity.mob.monster;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.mob.effect.StatusEffect;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LightType;
+import net.minecraft.world.World;
+
+public abstract class MonsterEntity extends PathFinderMobEntity implements Monster {
+    protected int attackDamage = 2;
+
+    public MonsterEntity(World var1) {
+        super(var1);
+        this.xpDrop = 5;
+    }
+
+    @Override
+    public void mobTick() {
+        float var1 = this.getBrightness(1.0F);
+        if (var1 > 0.5F) {
+            this.farFromPlayerTicks += 2;
+        }
+
+        super.mobTick();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.world.isMultiplayer && this.world.difficulty == 0) {
+            this.remove();
+        }
+    }
+
+    @Override
+    protected Entity findTarget() {
+        PlayerEntity var1 = this.world.getNearestPlayerToAttack(this, 16.0);
+        return var1 != null && this.canSee(var1) ? var1 : null;
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, int var2) {
+        if (super.takeDamage(var1, var2)) {
+            Entity var3 = var1.getAttacker();
+            if (this.rider != var3 && this.vehicle != var3) {
+                if (var3 != this) {
+                    this.walkTarget = var3;
+                }
+
+                return true;
+            } else {
+                return true;
+            }
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean tryDamage(Entity var1) {
+        int var2 = this.attackDamage;
+        if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
+            var2 += 3 << this.getEffectInstance(StatusEffect.STRENGTH).getAmplifier();
+        }
+
+        if (this.hasStatusEffect(StatusEffect.WEAKNESS)) {
+            var2 -= 2 << this.getEffectInstance(StatusEffect.WEAKNESS).getAmplifier();
+        }
+
+        return var1.takeDamage(DamageSource.mob(this), var2);
+    }
+
+    @Override
+    protected void targetInSight(Entity var1, float var2) {
+        if (this.attackTimer <= 0 && var2 < 2.0F && var1.shape.maxY > this.shape.minY && var1.shape.minY < this.shape.maxY) {
+            this.attackTimer = 20;
+            this.tryDamage(var1);
+        }
+    }
+
+    @Override
+    public float getPathfindingFavor(int var1, int var2, int var3) {
+        return 0.5F - this.world.getBrightness(var1, var2, var3);
+    }
+
+    protected boolean canSpawnAtLightLevel() {
+        int var1 = MathHelper.floor(this.x);
+        int var2 = MathHelper.floor(this.shape.minY);
+        int var3 = MathHelper.floor(this.z);
+        if (this.world.getLight(LightType.SKY, var1, var2, var3) > this.random.nextInt(32)) {
+            return false;
+        }
+
+        int var4 = this.world.getRawBrightness(var1, var2, var3);
+        if (this.world.isThundering()) {
+            int var5 = this.world.ambientDarkness;
+            this.world.ambientDarkness = 10;
+            var4 = this.world.getRawBrightness(var1, var2, var3);
+            this.world.ambientDarkness = var5;
+        }
+
+        return var4 <= this.random.nextInt(8);
+    }
+
+    @Override
+    public boolean canSpawn() {
+        return this.canSpawnAtLightLevel() && super.canSpawn();
+    }
+}
+

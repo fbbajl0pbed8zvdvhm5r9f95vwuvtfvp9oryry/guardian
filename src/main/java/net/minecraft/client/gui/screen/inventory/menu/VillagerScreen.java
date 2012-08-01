@@ -1,0 +1,143 @@
+package net.minecraft.client.gui.screen.inventory.menu;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.inventory.menu.TraderMenu;
+import net.minecraft.item.ItemStack;
+import net.minecraft.locale.I18n;
+import net.minecraft.network.packet.CustomPayloadPacket;
+import net.minecraft.world.World;
+import net.minecraft.world.village.trade.TradeOffer;
+import net.minecraft.world.village.trade.TradeOffers;
+import net.minecraft.world.village.trade.Trader;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class VillagerScreen extends InventoryMenuScreen {
+    private Trader trader;
+    private VillagerScreen__PaginationButton buttonForward;
+    private VillagerScreen__PaginationButton buttonBack;
+    private int currentPage = 0;
+
+    public VillagerScreen(PlayerInventory var1, Trader var2, World var3) {
+        super(new TraderMenu(var1, var2, var3));
+        this.trader = var2;
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        int var1 = (this.width - this.backgroundWidth) / 2;
+        int var2 = (this.height - this.backgroundHeight) / 2;
+        this.buttons.add(this.buttonForward = new VillagerScreen__PaginationButton(1, var1 + 120 + 27, var2 + 24 - 1, true));
+        this.buttons.add(this.buttonBack = new VillagerScreen__PaginationButton(2, var1 + 36 - 19, var2 + 24 - 1, false));
+        this.buttonForward.active = false;
+        this.buttonBack.active = false;
+    }
+
+    @Override
+    protected void renderLabels() {
+        this.textRenderer.draw(I18n.translate("entity.Villager.name"), 56, 6, 4210752);
+        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        TradeOffers var1 = this.trader.getOffers(this.minecraft.player);
+        if (var1 != null) {
+            this.buttonForward.active = this.currentPage < var1.size() - 1;
+            this.buttonBack.active = this.currentPage > 0;
+        }
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        boolean var2 = false;
+        if (var1 == this.buttonForward) {
+            this.currentPage++;
+            var2 = true;
+        } else if (var1 == this.buttonBack) {
+            this.currentPage--;
+            var2 = true;
+        }
+
+        if (var2) {
+            ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
+            ByteArrayOutputStream var3 = new ByteArrayOutputStream();
+            DataOutputStream var4 = new DataOutputStream(var3);
+
+            try {
+                var4.writeInt(this.currentPage);
+                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket("MC|TrSel", var3.toByteArray()));
+            } catch (Exception var6) {
+                var6.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    protected void renderMenuBackground(float var1, int var2, int var3) {
+        int var4 = this.minecraft.textureManager.load("/gui/trading.png");
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.minecraft.textureManager.bind(var4);
+        int var5 = (this.width - this.backgroundWidth) / 2;
+        int var6 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        super.render(var1, var2, var3);
+        TradeOffers var4 = this.trader.getOffers(this.minecraft.player);
+        if (var4 != null && !var4.isEmpty()) {
+            int var5 = (this.width - this.backgroundWidth) / 2;
+            int var6 = (this.height - this.backgroundHeight) / 2;
+            GL11.glPushMatrix();
+            int var7 = this.currentPage;
+            TradeOffer var8 = (TradeOffer)var4.get(var7);
+            ItemStack var9 = var8.getPrimaryPayment();
+            ItemStack var10 = var8.getSecondaryPayment();
+            ItemStack var11 = var8.getResult();
+            Lighting.turnOnGui();
+            GL11.glDisable(2896);
+            GL11.glEnable(32826);
+            GL11.glEnable(2903);
+            GL11.glEnable(2896);
+            itemRenderer.zOffset = 100.0F;
+            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var9, var5 + 36, var6 + 24);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var9, var5 + 36, var6 + 24);
+            if (var10 != null) {
+                itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var10, var5 + 62, var6 + 24);
+                itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var10, var5 + 62, var6 + 24);
+            }
+
+            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var11, var5 + 120, var6 + 24);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var11, var5 + 120, var6 + 24);
+            itemRenderer.zOffset = 0.0F;
+            GL11.glDisable(2896);
+            if (this.isMouseInRegion(36, 24, 16, 16, var1, var2)) {
+                this.renderTooltip(var9, var1, var2);
+            } else if (var10 != null && this.isMouseInRegion(62, 24, 16, 16, var1, var2)) {
+                this.renderTooltip(var10, var1, var2);
+            } else if (this.isMouseInRegion(120, 24, 16, 16, var1, var2)) {
+                this.renderTooltip(var11, var1, var2);
+            }
+
+            GL11.glPopMatrix();
+            GL11.glEnable(2896);
+            GL11.glEnable(2929);
+            Lighting.turnOn();
+        }
+    }
+
+    public Trader getTrader() {
+        return this.trader;
+    }
+}
+

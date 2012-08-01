@@ -1,0 +1,158 @@
+package net.minecraft.client.gui.screen.multiplayer;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.LanServer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.options.ServerListEntry;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.locale.I18n;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+class MultiplayerScreen__ServerListWidget extends ListWidget {
+    public MultiplayerScreen__ServerListWidget(MultiplayerScreen var1) {
+        super(var1.minecraft, var1.width, var1.height, 32, var1.height - 64, 36);
+        this.f_34870526 = var1;
+    }
+
+    @Override
+    protected int size() {
+        return MultiplayerScreen.m_94895465(this.f_34870526).size() + MultiplayerScreen.m_46796723(this.f_34870526).size() + 1;
+    }
+
+    @Override
+    protected void entryClicked(int var1, boolean var2) {
+        if (var1 < MultiplayerScreen.m_94895465(this.f_34870526).size() + MultiplayerScreen.m_46796723(this.f_34870526).size()) {
+            int var3 = MultiplayerScreen.m_44795143(this.f_34870526);
+            MultiplayerScreen.m_12236577(this.f_34870526, var1);
+            boolean var4 = MultiplayerScreen.m_44795143(this.f_34870526) >= 0 && MultiplayerScreen.m_44795143(this.f_34870526) < this.size();
+            boolean var5 = MultiplayerScreen.m_44795143(this.f_34870526) < MultiplayerScreen.m_94895465(this.f_34870526).size();
+            MultiplayerScreen.m_14867424(this.f_34870526).active = var4;
+            MultiplayerScreen.m_49808171(this.f_34870526).active = var5;
+            MultiplayerScreen.m_58749863(this.f_34870526).active = var5;
+            if (var2 && var4) {
+                MultiplayerScreen.m_48509533(this.f_34870526, var1);
+            } else if (var5 && Screen.isShiftDown() && var3 >= 0 && var3 < MultiplayerScreen.m_94895465(this.f_34870526).size()) {
+                MultiplayerScreen.m_94895465(this.f_34870526).swap(var3, MultiplayerScreen.m_44795143(this.f_34870526));
+            }
+        }
+    }
+
+    @Override
+    protected boolean isEntrySelected(int var1) {
+        return var1 == MultiplayerScreen.m_44795143(this.f_34870526);
+    }
+
+    @Override
+    protected int getHeight() {
+        return this.size() * 36;
+    }
+
+    @Override
+    protected void renderBackground() {
+        this.f_34870526.renderBackground();
+    }
+
+    @Override
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+        if (var1 < MultiplayerScreen.m_94895465(this.f_34870526).size()) {
+            this.renderServerEntry(var1, var2, var3, var4, var5);
+        } else if (var1 < MultiplayerScreen.m_94895465(this.f_34870526).size() + MultiplayerScreen.m_46796723(this.f_34870526).size()) {
+            this.renderLanServerEntry(var1, var2, var3, var4, var5);
+        } else {
+            this.renderLanServerScanningEntry(var1, var2, var3, var4, var5);
+        }
+    }
+
+    private void renderLanServerEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+        LanServer var6 = (LanServer)MultiplayerScreen.m_46796723(this.f_34870526).get(var1 - MultiplayerScreen.m_94895465(this.f_34870526).size());
+        this.f_34870526.drawString(this.f_34870526.textRenderer, I18n.translate("lanServer.title"), var2 + 2, var3 + 1, 16777215);
+        this.f_34870526.drawString(this.f_34870526.textRenderer, var6.getMotd(), var2 + 2, var3 + 12, 8421504);
+        this.f_34870526.drawString(this.f_34870526.textRenderer, var6.getPort(), var2 + 2, var3 + 12 + 11, 3158064);
+    }
+
+    private void renderLanServerScanningEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+        this.f_34870526.drawCenteredString(this.f_34870526.textRenderer, I18n.translate("lanServer.scanning"), this.f_34870526.width / 2, var3 + 1, 16777215);
+        String var6;
+        switch (MultiplayerScreen.m_80772263(this.f_34870526) / 3 % 4) {
+            case 0:
+            default:
+                var6 = "O o o";
+                break;
+            case 1:
+            case 3:
+                var6 = "o O o";
+                break;
+            case 2:
+                var6 = "o o O";
+        }
+
+        this.f_34870526.drawCenteredString(this.f_34870526.textRenderer, var6, this.f_34870526.width / 2, var3 + 12, 8421504);
+    }
+
+    private void renderServerEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+        ServerListEntry var6 = MultiplayerScreen.m_94895465(this.f_34870526).get(var1);
+        synchronized (MultiplayerScreen.m_32788995()) {
+            if (MultiplayerScreen.m_77841090() < 5 && !var6.loaded) {
+                var6.loaded = true;
+                var6.ping = -2L;
+                var6.motd = "";
+                var6.status = "";
+                MultiplayerScreen.m_11076677();
+                new MultiplayerScreen__ServerListWidget__15868918(this, var6).start();
+            }
+        }
+
+        this.f_34870526.drawString(this.f_34870526.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
+        this.f_34870526.drawString(this.f_34870526.textRenderer, var6.motd, var2 + 2, var3 + 12, 8421504);
+        this.f_34870526
+            .drawString(this.f_34870526.textRenderer, var6.status, var2 + 215 - this.f_34870526.textRenderer.getWidth(var6.status), var3 + 12, 8421504);
+        this.f_34870526.drawString(this.f_34870526.textRenderer, var6.ip, var2 + 2, var3 + 12 + 11, 3158064);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.f_34870526.minecraft.textureManager.bind(this.f_34870526.minecraft.textureManager.load("/gui/icons.png"));
+        String var9 = "";
+        byte var7;
+        int var8;
+        if (var6.loaded && var6.ping != -2L) {
+            var7 = 0;
+            boolean var12 = false;
+            if (var6.ping < 0L) {
+                var8 = 5;
+            } else if (var6.ping < 150L) {
+                var8 = 0;
+            } else if (var6.ping < 300L) {
+                var8 = 1;
+            } else if (var6.ping < 600L) {
+                var8 = 2;
+            } else if (var6.ping < 1000L) {
+                var8 = 3;
+            } else {
+                var8 = 4;
+            }
+
+            if (var6.ping < 0L) {
+                var9 = "(no connection)";
+            } else {
+                var9 = var6.ping + "ms";
+            }
+        } else {
+            var7 = 1;
+            var8 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
+            if (var8 > 4) {
+                var8 = 8 - var8;
+            }
+
+            var9 = "Polling..";
+        }
+
+        this.f_34870526.drawTexture(var2 + 205, var3, 0 + var7 * 10, 176 + var8 * 8, 10, 8);
+        byte var10 = 4;
+        if (this.mouseX >= var2 + 205 - var10 && this.mouseY >= var3 - var10 && this.mouseX <= var2 + 205 + 10 + var10 && this.mouseY <= var3 + 8 + var10) {
+            MultiplayerScreen.m_95458958(this.f_34870526, var9);
+        }
+    }
+}
+

@@ -1,0 +1,251 @@
+package net.minecraft.block.entity;
+
+import net.minecraft.block.Block;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+
+public class ChestBlockEntity extends BlockEntity implements Inventory {
+    private ItemStack[] inventory = new ItemStack[36];
+    public boolean doubleChest = false;
+    public ChestBlockEntity northNeighbor;
+    public ChestBlockEntity eastNeighbor;
+    public ChestBlockEntity westNeighbor;
+    public ChestBlockEntity southNeighbor;
+    public float animationProgress;
+    public float lastAnimationProgress;
+    public int viewerCount;
+    private int ticks;
+
+    @Override
+    public int getSize() {
+        return 27;
+    }
+
+    @Override
+    public ItemStack getItem(int var1) {
+        return this.inventory[var1];
+    }
+
+    @Override
+    public ItemStack removeItem(int var1, int var2) {
+        if (this.inventory[var1] != null) {
+            if (this.inventory[var1].size <= var2) {
+                ItemStack var4 = this.inventory[var1];
+                this.inventory[var1] = null;
+                this.markDirty();
+                return var4;
+            }
+
+            ItemStack var3 = this.inventory[var1].split(var2);
+            if (this.inventory[var1].size == 0) {
+                this.inventory[var1] = null;
+            }
+
+            this.markDirty();
+            return var3;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public ItemStack removeItemQuietly(int var1) {
+        if (this.inventory[var1] != null) {
+            ItemStack var2 = this.inventory[var1];
+            this.inventory[var1] = null;
+            return var2;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public void setItem(int var1, ItemStack var2) {
+        this.inventory[var1] = var2;
+        if (var2 != null && var2.size > this.getMaxStackSize()) {
+            var2.size = this.getMaxStackSize();
+        }
+
+        this.markDirty();
+    }
+
+    @Override
+    public String getInventoryName() {
+        return "container.chest";
+    }
+
+    @Override
+    public void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        NbtList var2 = var1.getList("Items");
+        this.inventory = new ItemStack[this.getSize()];
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            int var5 = var4.getByte("Slot") & 255;
+            if (var5 >= 0 && var5 < this.inventory.length) {
+                this.inventory[var5] = ItemStack.fromNbt(var4);
+            }
+        }
+    }
+
+    @Override
+    public void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        NbtList var2 = new NbtList();
+
+        for (int var3 = 0; var3 < this.inventory.length; var3++) {
+            if (this.inventory[var3] != null) {
+                NbtCompound var4 = new NbtCompound();
+                var4.putByte("Slot", (byte)var3);
+                this.inventory[var3].writeNbt(var4);
+                var2.addElement(var4);
+            }
+        }
+
+        var1.put("Items", var2);
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 64;
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity var1) {
+        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+    }
+
+    @Override
+    public void clearBlockCache() {
+        super.clearBlockCache();
+        this.doubleChest = false;
+    }
+
+    public void updateShape() {
+        if (!this.doubleChest) {
+            this.doubleChest = true;
+            this.northNeighbor = null;
+            this.eastNeighbor = null;
+            this.westNeighbor = null;
+            this.southNeighbor = null;
+            if (this.world.getBlock(this.x - 1, this.y, this.z) == Block.CHEST.id) {
+                this.westNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x - 1, this.y, this.z);
+            }
+
+            if (this.world.getBlock(this.x + 1, this.y, this.z) == Block.CHEST.id) {
+                this.eastNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x + 1, this.y, this.z);
+            }
+
+            if (this.world.getBlock(this.x, this.y, this.z - 1) == Block.CHEST.id) {
+                this.northNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z - 1);
+            }
+
+            if (this.world.getBlock(this.x, this.y, this.z + 1) == Block.CHEST.id) {
+                this.southNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z + 1);
+            }
+
+            if (this.northNeighbor != null) {
+                this.northNeighbor.clearBlockCache();
+            }
+
+            if (this.southNeighbor != null) {
+                this.southNeighbor.clearBlockCache();
+            }
+
+            if (this.eastNeighbor != null) {
+                this.eastNeighbor.clearBlockCache();
+            }
+
+            if (this.westNeighbor != null) {
+                this.westNeighbor.clearBlockCache();
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.updateShape();
+        if (++this.ticks % 20 * 4 == 0) {
+        }
+
+        this.lastAnimationProgress = this.animationProgress;
+        float var1 = 0.1F;
+        if (this.viewerCount > 0 && this.animationProgress == 0.0F && this.northNeighbor == null && this.westNeighbor == null) {
+            double var2 = this.x + 0.5;
+            double var4 = this.z + 0.5;
+            if (this.southNeighbor != null) {
+                var4 += 0.5;
+            }
+
+            if (this.eastNeighbor != null) {
+                var2 += 0.5;
+            }
+
+            this.world.playSound(var2, this.y + 0.5, var4, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+        }
+
+        if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
+            float var8 = this.animationProgress;
+            if (this.viewerCount > 0) {
+                this.animationProgress += var1;
+            } else {
+                this.animationProgress -= var1;
+            }
+
+            if (this.animationProgress > 1.0F) {
+                this.animationProgress = 1.0F;
+            }
+
+            float var3 = 0.5F;
+            if (this.animationProgress < var3 && var8 >= var3 && this.northNeighbor == null && this.westNeighbor == null) {
+                double var9 = this.x + 0.5;
+                double var6 = this.z + 0.5;
+                if (this.southNeighbor != null) {
+                    var6 += 0.5;
+                }
+
+                if (this.eastNeighbor != null) {
+                    var9 += 0.5;
+                }
+
+                this.world.playSound(var9, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            }
+
+            if (this.animationProgress < 0.0F) {
+                this.animationProgress = 0.0F;
+            }
+        }
+    }
+
+    @Override
+    public void doEvent(int var1, int var2) {
+        if (var1 == 1) {
+            this.viewerCount = var2;
+        }
+    }
+
+    @Override
+    public void onOpen() {
+        this.viewerCount++;
+        this.world.addBlockEvent(this.x, this.y, this.z, Block.CHEST.id, 1, this.viewerCount);
+    }
+
+    @Override
+    public void onClose() {
+        this.viewerCount--;
+        this.world.addBlockEvent(this.x, this.y, this.z, Block.CHEST.id, 1, this.viewerCount);
+    }
+
+    @Override
+    public void markRemoved() {
+        this.clearBlockCache();
+        this.updateShape();
+        super.markRemoved();
+    }
+}
+

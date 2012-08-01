@@ -1,0 +1,71 @@
+package net.minecraft.server.command;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandNotFoundException;
+import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.exception.InvalidNumberException;
+import net.minecraft.server.command.source.CommandSource;
+
+public class HelpCommand extends AbstractCommand {
+    @Override
+    public String getName() {
+        return "help";
+    }
+
+    @Override
+    public String getUsage(CommandSource var1) {
+        return var1.sendMessage("commands.help.usage");
+    }
+
+    @Override
+    public List getAliases() {
+        return Arrays.asList("?");
+    }
+
+    @Override
+    public void run(CommandSource var1, String[] var2) {
+        List var3 = this.getAvailableCommands(var1);
+        byte var4 = 7;
+        int var5 = var3.size() / var4;
+        int var6 = 0;
+
+        try {
+            var6 = var2.length == 0 ? 0 : parseInt(var1, var2[0], 1, var5 + 1) - 1;
+        } catch (InvalidNumberException var10) {
+            Map var8 = this.getCommands();
+            Command var9 = (Command)var8.get(var2[0]);
+            if (var9 != null) {
+                throw new IncorrectUsageException(var9.getUsage(var1));
+            }
+
+            throw new CommandNotFoundException();
+        }
+
+        int var7 = Math.min((var6 + 1) * var4, var3.size());
+        var1.sendMessage("§2" + var1.sendMessage("commands.help.header", var6 + 1, var5 + 1));
+
+        for (int var12 = var6 * var4; var12 < var7; var12++) {
+            Command var13 = (Command)var3.get(var12);
+            var1.sendMessage(var13.getUsage(var1));
+        }
+
+        if (var6 == 0) {
+            var1.sendMessage("§a" + var1.sendMessage("commands.help.footer"));
+        }
+    }
+
+    protected List getAvailableCommands(CommandSource var1) {
+        List var2 = MinecraftServer.getInstance().getCommandHandler().getAvailableCommands(var1);
+        Collections.sort(var2);
+        return var2;
+    }
+
+    protected Map getCommands() {
+        return MinecraftServer.getInstance().getCommandHandler().getCommands();
+    }
+}
+

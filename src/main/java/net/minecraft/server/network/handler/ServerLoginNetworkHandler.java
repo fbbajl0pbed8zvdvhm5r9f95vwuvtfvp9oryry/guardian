@@ -1,0 +1,171 @@
+package net.minecraft.server.network.handler;
+
+import java.net.InetAddress;
+import java.net.Socket;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.util.Arrays;
+import java.util.Random;
+import java.util.logging.Logger;
+import javax.crypto.SecretKey;
+import net.minecraft.network.PacketHandler;
+import net.minecraft.network.RemoteConnection;
+import net.minecraft.network.packet.ClientReplyPacket;
+import net.minecraft.network.packet.ClientStatusPacket;
+import net.minecraft.network.packet.DisconnectPacket;
+import net.minecraft.network.packet.HandshakePacket;
+import net.minecraft.network.packet.KeyPacket;
+import net.minecraft.network.packet.LoginPacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.PingHostPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.dedicated.DedicatedConnectionListener;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.text.StringUtils;
+
+public class ServerLoginNetworkHandler extends PacketHandler {
+    private byte[] nonce;
+    public static Logger LOGGER = Logger.getLogger("Minecraft");
+    private static Random RANDOM = new Random();
+    public RemoteConnection connection;
+    public boolean disconnected = false;
+    private MinecraftServer server;
+    private int ticks = 0;
+    private String playerName = null;
+    private volatile boolean accepted = false;
+    private String key = "";
+    private SecretKey secretKey = null;
+
+    public ServerLoginNetworkHandler(MinecraftServer var1, Socket var2, String var3) {
+        this.server = var1;
+        this.connection = new RemoteConnection(var2, var3, this, var1.getKeyPair().getPrivate());
+        this.connection.lag = 0;
+    }
+
+    public void tick() {
+        if (this.accepted) {
+            this.acceptLogin();
+        }
+
+        if (this.ticks++ == 600) {
+            this.disconnect("Took too long to log in");
+        } else {
+            this.connection.tick();
+        }
+    }
+
+    public void disconnect(String var1) {
+        try {
+            LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
+            this.connection.send(new DisconnectPacket(var1));
+            this.connection.close();
+            this.disconnected = true;
+        } catch (Exception var3) {
+            var3.printStackTrace();
+        }
+    }
+
+    @Override
+    public void handleHandshake(HandshakePacket var1) {
+        this.playerName = var1.getUsername();
+        if (!this.playerName.equals(StringUtils.stripFormatting(this.playerName))) {
+            this.disconnect("Invalid username!");
+        } else {
+            PublicKey var2 = this.server.getKeyPair().getPublic();
+            if (var1.getVersion() != 39) {
+                if (var1.getVersion() > 39) {
+                    this.disconnect("Outdated server!");
+                } else {
+                    this.disconnect("Outdated client!");
+                }
+            } else {
+                this.key = this.server.isOnlineMode() ? Long.toString(RANDOM.nextLong(), 16) : "-";
+                this.nonce = new byte[4];
+                RANDOM.nextBytes(this.nonce);
+                this.connection.send(new KeyPacket(this.key, var2, this.nonce));
+            }
+        }
+    }
+
+    @Override
+    public void handleClientReply(ClientReplyPacket var1) {
+        PrivateKey var2 = this.server.getKeyPair().getPrivate();
+        this.secretKey = var1.getSecretKey(var2);
+        if (!Arrays.equals(this.nonce, var1.getNonce(var2))) {
+            this.disconnect("Invalid client reply");
+        }
+
+        this.connection.send(new ClientReplyPacket());
+    }
+
+    @Override
+    public void handleClientStatus(ClientStatusPacket var1) {
+        if (var1.status == 0) {
+            if (this.server.isOnlineMode()) {
+                new ServerLoginNetworkHandler__15575233(this).start();
+            } else {
+                this.accepted = true;
+            }
+        }
+    }
+
+    @Override
+    public void handleLogin(LoginPacket var1) {
+    }
+
+    public void acceptLogin() {
+        String var1 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.playerName);
+        if (var1 != null) {
+            this.disconnect(var1);
+        } else {
+            ServerPlayerEntity var2 = this.server.getPlayerManager().createForLogin(this.playerName);
+            if (var2 != null) {
+                this.server.getPlayerManager().onLogin(this.connection, var2);
+            }
+        }
+
+        this.disconnected = true;
+    }
+
+    @Override
+    public void onDisconnect(String var1, Object[] var2) {
+        LOGGER.info(this.getConnectionInfo() + " lost connection");
+        this.disconnected = true;
+    }
+
+    @Override
+    public void handlePingHost(PingHostPacket var1) {
+        try {
+            String var2 = this.server.getServerMotd() + "§" + this.server.getPlayerManager().getCount() + "§" + this.server.getPlayerManager().getMaxCount();
+            InetAddress var3 = null;
+            if (this.connection.getSocket() != null) {
+                var3 = this.connection.getSocket().getInetAddress();
+            }
+
+            this.connection.send(new DisconnectPacket(var2));
+            this.connection.close();
+            if (var3 != null && this.server.getConnection() instanceof DedicatedConnectionListener) {
+                ((DedicatedConnectionListener)this.server.getConnection()).close(var3);
+            }
+
+            this.disconnected = true;
+        } catch (Exception var4) {
+            var4.printStackTrace();
+        }
+    }
+
+    @Override
+    public void handleUnknownPacket(Packet var1) {
+        this.disconnect("Protocol error");
+    }
+
+    public String getConnectionInfo() {
+        return this.playerName != null ? this.playerName + " [" + this.connection.getAddress().toString() + "]" : this.connection.getAddress().toString();
+    }
+
+    @Override
+    public boolean isServer() {
+        return true;
+    }
+}
+

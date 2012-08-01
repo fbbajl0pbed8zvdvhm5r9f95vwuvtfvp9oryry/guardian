@@ -1,0 +1,142 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class CakeBlock extends Block {
+    protected CakeBlock(int var1, int var2) {
+        super(var1, var2, Material.CAKE);
+        this.setTicksRandomly(true);
+    }
+
+    @Override
+    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        float var6 = 0.0625F;
+        float var7 = (1 + var5 * 2) / 16.0F;
+        float var8 = 0.5F;
+        this.setShape(var7, 0.0F, var6, 1.0F - var6, var8, 1.0F - var6);
+    }
+
+    @Override
+    public void resetShape() {
+        float var1 = 0.0625F;
+        float var2 = 0.5F;
+        this.setShape(var1, 0.0F, var1, 1.0F - var1, var2, 1.0F - var1);
+    }
+
+    @Override
+    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        float var6 = 0.0625F;
+        float var7 = (1 + var5 * 2) / 16.0F;
+        float var8 = 0.5F;
+        return Box.getPool().create(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8 - var6, var4 + 1 - var6);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        float var6 = 0.0625F;
+        float var7 = (1 + var5 * 2) / 16.0F;
+        float var8 = 0.5F;
+        return Box.getPool().create(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
+    }
+
+    @Override
+    public int getSprite(int var1, int var2) {
+        if (var1 == 1) {
+            return this.sprite;
+        } else if (var1 == 0) {
+            return this.sprite + 3;
+        } else {
+            return var2 > 0 && var1 == 4 ? this.sprite + 2 : this.sprite + 1;
+        }
+    }
+
+    @Override
+    public int getSprite(int var1) {
+        if (var1 == 1) {
+            return this.sprite;
+        } else {
+            return var1 == 0 ? this.sprite + 3 : this.sprite + 1;
+        }
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
+    }
+
+    @Override
+    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        this.eat(var1, var2, var3, var4, var5);
+        return true;
+    }
+
+    @Override
+    public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        this.eat(var1, var2, var3, var4, var5);
+    }
+
+    private void eat(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        if (var5.canEat(false)) {
+            var5.getHungerManager().add(2, 0.1F);
+            int var6 = var1.getBlockMetadata(var2, var3, var4) + 1;
+            if (var6 >= 6) {
+                var1.setBlock(var2, var3, var4, 0);
+            } else {
+                var1.setBlockMetadata(var2, var3, var4, var6);
+                var1.notifyRegionChanged(var2, var3, var4);
+            }
+        }
+    }
+
+    @Override
+    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
+        return !super.canBePlaced(var1, var2, var3, var4) ? false : this.canSurvive(var1, var2, var3, var4);
+    }
+
+    @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        if (!this.canSurvive(var1, var2, var3, var4)) {
+            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
+            var1.setBlock(var2, var3, var4, 0);
+        }
+    }
+
+    @Override
+    public boolean canSurvive(World var1, int var2, int var3, int var4) {
+        return var1.getMaterial(var2, var3 - 1, var4).isSolid();
+    }
+
+    @Override
+    public int getBaseDropCount(Random var1) {
+        return 0;
+    }
+
+    @Override
+    public int getDropItem(int var1, Random var2, int var3) {
+        return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.CAKE.id;
+    }
+}
+

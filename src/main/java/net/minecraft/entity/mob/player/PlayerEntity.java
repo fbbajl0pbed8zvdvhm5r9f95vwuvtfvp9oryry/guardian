@@ -1,0 +1,1352 @@
+package net.minecraft.entity.mob.player;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.effect.StatusEffect;
+import net.minecraft.entity.mob.monster.CreeperEntity;
+import net.minecraft.entity.mob.monster.GhastEntity;
+import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.passive.animal.PigEntity;
+import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.inventory.EnderChestInventory;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.PlayerMenu;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.UseAction;
+import net.minecraft.locale.Language;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
+import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.village.trade.Trader;
+
+public abstract class PlayerEntity extends MobEntity implements CommandSource {
+    public PlayerInventory inventory = new PlayerInventory(this);
+    private EnderChestInventory enderchest = new EnderChestInventory();
+    public InventoryMenu playerMenu;
+    public InventoryMenu menu;
+    protected HungerManager hungerManager = new HungerManager();
+    protected int pressedJumpTwiceTimer = 0;
+    public byte userType = 0;
+    public int score = 0;
+    public float lastBob;
+    public float bob;
+    public boolean swingArm = false;
+    public int swingArmTicks = 0;
+    public String name;
+    public int dimension;
+    @Environment(EnvType.CLIENT)
+    public String cape;
+    public int xpCooldown = 0;
+    public double lastCapeX;
+    public double lastCapeY;
+    public double lastCapeZ;
+    public double capeX;
+    public double capeY;
+    public double capeZ;
+    protected boolean sleeping;
+    public Vec3i sleepingPos;
+    private int sleepingTime;
+    public float sleepingCameraOffsetX;
+    public float sleepingCameraOffsetZ;
+    @Environment(EnvType.CLIENT)
+    public float sleepingCameraOffsetY;
+    private Vec3i spawnPoint;
+    private Vec3i minecartTravelStartPos;
+    public int portalCooldown = 20;
+    protected boolean inPortal = false;
+    public float portalTime;
+    public PlayerAbilities abilities = new PlayerAbilities();
+    @Environment(EnvType.CLIENT)
+    public float lastPortalTime;
+    public int xpLevel;
+    public int xp;
+    public float xpProgress;
+    private ItemStack itemInUse;
+    private int itemUseTimer;
+    protected float speed = 0.1F;
+    protected float flyingSpeed = 0.02F;
+    public FishingBobberEntity fishingBobber = null;
+
+    public PlayerEntity(World var1) {
+        super(var1);
+        this.playerMenu = new PlayerMenu(this.inventory, !var1.isMultiplayer);
+        this.menu = this.playerMenu;
+        this.eyeHeight = 1.62F;
+        Vec3i var2 = var1.getSpawnPoint();
+        this.setPositionAndAngles(var2.x + 0.5, var2.y + 1, var2.z + 0.5, 0.0F, 0.0F);
+        this.modelName = "humanoid";
+        this.rotationOffset = 180.0F;
+        this.safeOnFireTime = 20;
+        this.texture = "/mob/char.png";
+    }
+
+    @Override
+    public int getMaxHealth() {
+        return 20;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(16, (byte)0);
+        this.syncedData.register(17, (byte)0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getItemInUse() {
+        return this.itemInUse;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getItemUseTimer() {
+        return this.itemUseTimer;
+    }
+
+    public boolean hasItemInUse() {
+        return this.itemInUse != null;
+    }
+
+    public void stopUsingItem() {
+        if (this.itemInUse != null) {
+            this.itemInUse.stopUsing(this.world, this, this.itemUseTimer);
+        }
+
+        this.clearItemInUse();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getRemainingItemUseDuration() {
+        return this.hasItemInUse() ? this.itemInUse.getUseDuration() - this.itemUseTimer : 0;
+    }
+
+    public void clearItemInUse() {
+        this.itemInUse = null;
+        this.itemUseTimer = 0;
+        if (!this.world.isMultiplayer) {
+            this.setUsingItem(false);
+        }
+    }
+
+    @Override
+    public boolean shouldShowNameTag() {
+        return this.hasItemInUse() && Item.BY_ID[this.itemInUse.id].getUseAction(this.itemInUse) == UseAction.BLOCK;
+    }
+
+    @Override
+    public void tick() {
+        if (this.itemInUse != null) {
+            ItemStack var1 = this.inventory.getSelectedItem();
+            if (var1 == this.itemInUse) {
+                if (this.itemUseTimer <= 25 && this.itemUseTimer % 4 == 0) {
+                    this.onConsumeItem(var1, 5);
+                }
+
+                if (--this.itemUseTimer == 0 && !this.world.isMultiplayer) {
+                    this.finishUsingItem();
+                }
+            } else {
+                this.clearItemInUse();
+            }
+        }
+
+        if (this.xpCooldown > 0) {
+            this.xpCooldown--;
+        }
+
+        if (this.isSleeping()) {
+            this.sleepingTime++;
+            if (this.sleepingTime > 100) {
+                this.sleepingTime = 100;
+            }
+
+            if (!this.world.isMultiplayer) {
+                if (!this.checkSleepingPosition()) {
+                    this.wakeUp(true, true, false);
+                } else if (this.world.isSunny()) {
+                    this.wakeUp(false, true, true);
+                }
+            }
+        } else if (this.sleepingTime > 0) {
+            this.sleepingTime++;
+            if (this.sleepingTime >= 110) {
+                this.sleepingTime = 0;
+            }
+        }
+
+        super.tick();
+        if (!this.world.isMultiplayer && this.menu != null && !this.menu.isValid(this)) {
+            this.closeMenu();
+            this.menu = this.playerMenu;
+        }
+
+        if (this.isOnFire() && this.abilities.invulnerable) {
+            this.extinguish();
+        }
+
+        this.lastCapeX = this.capeX;
+        this.lastCapeY = this.capeY;
+        this.lastCapeZ = this.capeZ;
+        double var9 = this.x - this.capeX;
+        double var3 = this.y - this.capeY;
+        double var5 = this.z - this.capeZ;
+        double var7 = 10.0;
+        if (var9 > var7) {
+            this.lastCapeX = this.capeX = this.x;
+        }
+
+        if (var5 > var7) {
+            this.lastCapeZ = this.capeZ = this.z;
+        }
+
+        if (var3 > var7) {
+            this.lastCapeY = this.capeY = this.y;
+        }
+
+        if (var9 < -var7) {
+            this.lastCapeX = this.capeX = this.x;
+        }
+
+        if (var5 < -var7) {
+            this.lastCapeZ = this.capeZ = this.z;
+        }
+
+        if (var3 < -var7) {
+            this.lastCapeY = this.capeY = this.y;
+        }
+
+        this.capeX += var9 * 0.25;
+        this.capeZ += var5 * 0.25;
+        this.capeY += var3 * 0.25;
+        this.incrementStat(Stats.MINUTES_PLAYED, 1);
+        if (this.vehicle == null) {
+            this.minecartTravelStartPos = null;
+        }
+
+        if (!this.world.isMultiplayer) {
+            this.hungerManager.tick(this);
+        }
+    }
+
+    protected void onConsumeItem(ItemStack var1, int var2) {
+        if (var1.getUseAction() == UseAction.DRINK) {
+            this.world.playSound(this, "random.drink", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+        }
+
+        if (var1.getUseAction() == UseAction.EAT) {
+            for (int var3 = 0; var3 < var2; var3++) {
+                Vec3d var4 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+                var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
+                var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+                Vec3d var5 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+                var5.rotateX(-this.pitch * (float) Math.PI / 180.0F);
+                var5.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+                var5 = var5.add(this.x, this.y + this.getEyeHeight(), this.z);
+                this.world.addParticle("iconcrack_" + var1.getItem().id, var5.x, var5.y, var5.z, var4.x, var4.y + 0.05, var4.z);
+            }
+
+            this.world.playSound(this, "random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+        }
+    }
+
+    protected void finishUsingItem() {
+        if (this.itemInUse != null) {
+            this.onConsumeItem(this.itemInUse, 16);
+            int var1 = this.itemInUse.size;
+            ItemStack var2 = this.itemInUse.finishUsing(this.world, this);
+            if (var2 != this.itemInUse || var2 != null && var2.size != var1) {
+                this.inventory.items[this.inventory.selectedSlot] = var2;
+                if (var2.size == 0) {
+                    this.inventory.items[this.inventory.selectedSlot] = null;
+                }
+            }
+
+            this.clearItemInUse();
+        }
+    }
+
+    @Override
+    protected boolean isDead() {
+        return this.getHealth() <= 0 || this.isSleeping();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte var1) {
+        if (var1 == 9) {
+            this.finishUsingItem();
+        } else {
+            super.doEvent(var1);
+        }
+    }
+
+    protected void closeMenu() {
+        this.menu = this.playerMenu;
+    }
+
+    @Override
+    public void rideTick() {
+        double var1 = this.x;
+        double var3 = this.y;
+        double var5 = this.z;
+        super.rideTick();
+        this.lastBob = this.bob;
+        this.bob = 0.0F;
+        this.tickRidingRelatedStats(this.x - var1, this.y - var3, this.z - var5);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void resetPos() {
+        this.eyeHeight = 1.62F;
+        this.setSize(0.6F, 1.8F);
+        super.resetPos();
+        this.setHealth(this.getMaxHealth());
+        this.deathTicks = 0;
+    }
+
+    private int getSwingArmSpeed() {
+        if (this.hasStatusEffect(StatusEffect.HASTE)) {
+            return 6 - (1 + this.getEffectInstance(StatusEffect.HASTE).getAmplifier()) * 1;
+        } else {
+            return this.hasStatusEffect(StatusEffect.MINING_FATIGUE) ? 6 + (1 + this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier()) * 2 : 6;
+        }
+    }
+
+    @Override
+    protected void aiTick() {
+        int var1 = this.getSwingArmSpeed();
+        if (this.swingArm) {
+            this.swingArmTicks++;
+            if (this.swingArmTicks >= var1) {
+                this.swingArmTicks = 0;
+                this.swingArm = false;
+            }
+        } else {
+            this.swingArmTicks = 0;
+        }
+
+        this.attackAnimationProgress = (float)this.swingArmTicks / var1;
+    }
+
+    @Override
+    public void mobTick() {
+        if (this.pressedJumpTwiceTimer > 0) {
+            this.pressedJumpTwiceTimer--;
+        }
+
+        if (this.world.difficulty == 0 && this.getHealth() < this.getMaxHealth() && this.ticks % 20 * 12 == 0) {
+            this.heal(1);
+        }
+
+        this.inventory.tick();
+        this.lastBob = this.bob;
+        super.mobTick();
+        this.landSpeed = this.abilities.getWalkSpeed();
+        this.flyingSpeed = this.flyingSpeed;
+        if (this.isSprinting()) {
+            this.landSpeed = (float)(this.landSpeed + this.abilities.getWalkSpeed() * 0.3);
+            this.flyingSpeed = (float)(this.flyingSpeed + this.flyingSpeed * 0.3);
+        }
+
+        float var1 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float var2 = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
+        if (var1 > 0.1F) {
+            var1 = 0.1F;
+        }
+
+        if (!this.onGround || this.getHealth() <= 0) {
+            var1 = 0.0F;
+        }
+
+        if (this.onGround || this.getHealth() <= 0) {
+            var2 = 0.0F;
+        }
+
+        this.bob = this.bob + (var1 - this.bob) * 0.4F;
+        this.tilt = this.tilt + (var2 - this.tilt) * 0.8F;
+        if (this.getHealth() > 0) {
+            List var3 = this.world.getEntities(this, this.shape.grown(1.0, 0.0, 1.0));
+            if (var3 != null) {
+                for (Entity var5 : var3) {
+                    if (!var5.removed) {
+                        this.onEntityCollision(var5);
+                    }
+                }
+            }
+        }
+    }
+
+    private void onEntityCollision(Entity var1) {
+        var1.onPlayerCollision(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getScore() {
+        return this.score;
+    }
+
+    @Override
+    public void die(DamageSource var1) {
+        super.die(var1);
+        this.setSize(0.2F, 0.2F);
+        this.setPosition(this.x, this.y, this.z);
+        this.velocityY = 0.1F;
+        if (this.name.equals("Notch")) {
+            this.dropItem(new ItemStack(Item.APPLE, 1), true);
+        }
+
+        this.inventory.dropAll();
+        if (var1 != null) {
+            this.velocityX = -MathHelper.cos((this.damagedSwingDir + this.yaw) * (float) Math.PI / 180.0F) * 0.1F;
+            this.velocityZ = -MathHelper.sin((this.damagedSwingDir + this.yaw) * (float) Math.PI / 180.0F) * 0.1F;
+        } else {
+            this.velocityX = this.velocityZ = 0.0;
+        }
+
+        this.eyeHeight = 0.1F;
+        this.incrementStat(Stats.DEATHS, 1);
+    }
+
+    @Override
+    public void takeKillScore(Entity var1, int var2) {
+        this.score += var2;
+        if (var1 instanceof PlayerEntity) {
+            this.incrementStat(Stats.PLAYERS_KILLED, 1);
+        } else {
+            this.incrementStat(Stats.MOBS_KILLED, 1);
+        }
+    }
+
+    @Override
+    protected int updateBreathUnderwater(int var1) {
+        int var2 = EnchantmentHelper.getRespirationLevel(this.inventory);
+        return var2 > 0 && this.random.nextInt(var2 + 1) > 0 ? var1 : super.updateBreathUnderwater(var1);
+    }
+
+    public ItemEntity dropItem() {
+        return this.dropItem(this.inventory.removeItem(this.inventory.selectedSlot, 1), false);
+    }
+
+    public ItemEntity dropItem(ItemStack var1) {
+        return this.dropItem(var1, false);
+    }
+
+    public ItemEntity dropItem(ItemStack var1, boolean var2) {
+        if (var1 == null) {
+            return null;
+        }
+
+        ItemEntity var3 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
+        var3.pickUpDelay = 40;
+        float var4 = 0.1F;
+        if (var2) {
+            float var5 = this.random.nextFloat() * 0.5F;
+            float var6 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var3.velocityX = -MathHelper.sin(var6) * var5;
+            var3.velocityZ = MathHelper.cos(var6) * var5;
+            var3.velocityY = 0.2F;
+        } else {
+            var4 = 0.3F;
+            var3.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var4;
+            var3.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var4;
+            var3.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var4 + 0.1F;
+            var4 = 0.02F;
+            float var10 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var4 *= this.random.nextFloat();
+            var3.velocityX = var3.velocityX + Math.cos(var10) * var4;
+            var3.velocityY = var3.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+            var3.velocityZ = var3.velocityZ + Math.sin(var10) * var4;
+        }
+
+        this.spawnItem(var3);
+        this.incrementStat(Stats.DROPS, 1);
+        return var3;
+    }
+
+    protected void spawnItem(ItemEntity var1) {
+        this.world.addEntity(var1);
+    }
+
+    public float getMiningSpeed(Block var1) {
+        float var2 = this.inventory.getMiningSpeed(var1);
+        int var3 = EnchantmentHelper.getEfficiencyLevel(this.inventory);
+        if (var3 > 0 && this.inventory.canMineBlock(var1)) {
+            var2 += var3 * var3 + 1;
+        }
+
+        if (this.hasStatusEffect(StatusEffect.HASTE)) {
+            var2 *= 1.0F + (this.getEffectInstance(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
+        }
+
+        if (this.hasStatusEffect(StatusEffect.MINING_FATIGUE)) {
+            var2 *= 1.0F - (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
+        }
+
+        if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this.inventory)) {
+            var2 /= 5.0F;
+        }
+
+        if (!this.onGround) {
+            var2 /= 5.0F;
+        }
+
+        return var2;
+    }
+
+    public boolean canMineBlock(Block var1) {
+        return this.inventory.canMineBlock(var1);
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        NbtList var2 = var1.getList("Inventory");
+        this.inventory.readNbt(var2);
+        this.dimension = var1.getInt("Dimension");
+        this.sleeping = var1.getBoolean("Sleeping");
+        this.sleepingTime = var1.getShort("SleepTimer");
+        this.xpProgress = var1.getFloat("XpP");
+        this.xpLevel = var1.getInt("XpLevel");
+        this.xp = var1.getInt("XpTotal");
+        if (this.sleeping) {
+            this.sleepingPos = new Vec3i(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+            this.wakeUp(true, true, false);
+        }
+
+        if (var1.contains("SpawnX") && var1.contains("SpawnY") && var1.contains("SpawnZ")) {
+            this.spawnPoint = new Vec3i(var1.getInt("SpawnX"), var1.getInt("SpawnY"), var1.getInt("SpawnZ"));
+        }
+
+        this.hungerManager.readNbt(var1);
+        this.abilities.readNbt(var1);
+        if (var1.contains("EnderItems")) {
+            NbtList var3 = var1.getList("EnderItems");
+            this.enderchest.readNbt(var3);
+        }
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.put("Inventory", this.inventory.writeNbt(new NbtList()));
+        var1.putInt("Dimension", this.dimension);
+        var1.putBoolean("Sleeping", this.sleeping);
+        var1.putShort("SleepTimer", (short)this.sleepingTime);
+        var1.putFloat("XpP", this.xpProgress);
+        var1.putInt("XpLevel", this.xpLevel);
+        var1.putInt("XpTotal", this.xp);
+        if (this.spawnPoint != null) {
+            var1.putInt("SpawnX", this.spawnPoint.x);
+            var1.putInt("SpawnY", this.spawnPoint.y);
+            var1.putInt("SpawnZ", this.spawnPoint.z);
+        }
+
+        this.hungerManager.writeNbt(var1);
+        this.abilities.writeNbt(var1);
+        var1.put("EnderItems", this.enderchest.toNbt());
+    }
+
+    public void openChestMenu(Inventory var1) {
+    }
+
+    public void openEnchantingTableMenu(int var1, int var2, int var3) {
+    }
+
+    public void openCraftingTableMenu(int var1, int var2, int var3) {
+    }
+
+    public void pickUp(Entity var1, int var2) {
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.12F;
+    }
+
+    protected void setEyeHeight() {
+        this.eyeHeight = 1.62F;
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.abilities.invulnerable && !var1.isOutOfWorld()) {
+            return false;
+        }
+
+        this.farFromPlayerTicks = 0;
+        if (this.getHealth() <= 0) {
+            return false;
+        }
+
+        if (this.isSleeping() && !this.world.isMultiplayer) {
+            this.wakeUp(true, true, false);
+        }
+
+        Entity var3 = var1.getAttacker();
+        if (var1.isScaledWithDifficulty()) {
+            if (this.world.difficulty == 0) {
+                var2 = 0;
+            }
+
+            if (this.world.difficulty == 1) {
+                var2 = var2 / 2 + 1;
+            }
+
+            if (this.world.difficulty == 3) {
+                var2 = var2 * 3 / 2;
+            }
+        }
+
+        if (var2 == 0) {
+            return false;
+        }
+
+        Entity var4 = var1.getAttacker();
+        if (var4 instanceof ArrowEntity && ((ArrowEntity)var4).shooter != null) {
+            var4 = ((ArrowEntity)var4).shooter;
+        }
+
+        if (var4 instanceof MobEntity) {
+            this.wolvesAttack((MobEntity)var4, false);
+        }
+
+        this.incrementStat(Stats.DAMAGE_TAKEN, var2);
+        return super.takeDamage(var1, var2);
+    }
+
+    @Override
+    protected int damageAfterEffectsAndEnchantments(DamageSource var1, int var2) {
+        int var3 = super.damageAfterEffectsAndEnchantments(var1, var2);
+        if (var3 <= 0) {
+            return 0;
+        }
+
+        int var4 = EnchantmentHelper.modifyProtection(this.inventory, var1);
+        if (var4 > 20) {
+            var4 = 20;
+        }
+
+        if (var4 > 0 && var4 <= 20) {
+            int var5 = 25 - var4;
+            int var6 = var3 * var5 + this.residualDamage;
+            var3 = var6 / 25;
+            this.residualDamage = var6 % 25;
+        }
+
+        return var3;
+    }
+
+    protected boolean pvpEnabled() {
+        return false;
+    }
+
+    protected void wolvesAttack(MobEntity var1, boolean var2) {
+        if (!(var1 instanceof CreeperEntity) && !(var1 instanceof GhastEntity)) {
+            if (var1 instanceof WolfEntity) {
+                WolfEntity var3 = (WolfEntity)var1;
+                if (var3.isTamed() && this.name.equals(var3.getOwnerName())) {
+                    return;
+                }
+            }
+
+            if (!(var1 instanceof PlayerEntity) || this.pvpEnabled()) {
+                for (WolfEntity var5 : this.world
+                    .getEntitiesOfType(
+                        WolfEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).grown(16.0, 4.0, 16.0)
+                    )) {
+                    if (var5.isTamed() && var5.getWalkTarget() == null && this.name.equals(var5.getOwnerName()) && (!var2 || !var5.isSitting())) {
+                        var5.setSitting(false);
+                        var5.setWalkTarget(var1);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void damageArmor(int var1) {
+        this.inventory.damageArmor(var1);
+    }
+
+    @Override
+    public int getArmorProtection() {
+        return this.inventory.getArmorProtection();
+    }
+
+    @Override
+    protected void applyDamage(DamageSource var1, int var2) {
+        if (!var1.bypassesArmor() && this.shouldShowNameTag()) {
+            var2 = 1 + var2 >> 1;
+        }
+
+        var2 = this.damageAfterArmorResistance(var1, var2);
+        var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
+        this.addFatigue(var1.getExhaustion());
+        this.health -= var2;
+    }
+
+    public void openFurnaceMenu(FurnaceBlockEntity var1) {
+    }
+
+    public void openDispenserMenu(DispenserBlockEntity var1) {
+    }
+
+    public void openSignEditor(SignBlockEntity var1) {
+    }
+
+    public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
+    }
+
+    public void openTraderMenu(Trader var1) {
+    }
+
+    public void openEditBookScreen(ItemStack var1) {
+    }
+
+    public boolean interact(Entity var1) {
+        if (var1.interact(this)) {
+            return true;
+        }
+
+        ItemStack var2 = this.getItemInHand();
+        if (var2 != null && var1 instanceof MobEntity) {
+            if (this.abilities.creativeMode) {
+                var2 = var2.copy();
+            }
+
+            if (var2.interact((MobEntity)var1)) {
+                if (var2.size <= 0 && !this.abilities.creativeMode) {
+                    this.clearItemInHand();
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public ItemStack getItemInHand() {
+        return this.inventory.getSelectedItem();
+    }
+
+    public void clearItemInHand() {
+        this.inventory.setItem(this.inventory.selectedSlot, null);
+    }
+
+    @Override
+    public double getRideHeight() {
+        return this.eyeHeight - 0.5F;
+    }
+
+    public void swingArm() {
+        if (!this.swingArm || this.swingArmTicks >= this.getSwingArmSpeed() / 2 || this.swingArmTicks < 0) {
+            this.swingArmTicks = -1;
+            this.swingArm = true;
+        }
+    }
+
+    public void attack(Entity var1) {
+        if (var1.canBePunched()) {
+            int var2 = this.inventory.getAttackDamage(var1);
+            if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
+                var2 += 3 << this.getEffectInstance(StatusEffect.STRENGTH).getAmplifier();
+            }
+
+            if (this.hasStatusEffect(StatusEffect.WEAKNESS)) {
+                var2 -= 2 << this.getEffectInstance(StatusEffect.WEAKNESS).getAmplifier();
+            }
+
+            int var3 = 0;
+            int var4 = 0;
+            if (var1 instanceof MobEntity) {
+                var4 = EnchantmentHelper.modifyDamage(this.inventory, (MobEntity)var1);
+                var3 += EnchantmentHelper.getKnockbackLevel(this.inventory, (MobEntity)var1);
+            }
+
+            if (this.isSprinting()) {
+                var3++;
+            }
+
+            if (var2 > 0 || var4 > 0) {
+                boolean var5 = this.fallDistance > 0.0F
+                    && !this.onGround
+                    && !this.isClimbing()
+                    && !this.isInWater()
+                    && !this.hasStatusEffect(StatusEffect.BLINDNESS)
+                    && this.vehicle == null
+                    && var1 instanceof MobEntity;
+                if (var5) {
+                    var2 += this.random.nextInt(var2 / 2 + 2);
+                }
+
+                var2 += var4;
+                boolean var6 = var1.takeDamage(DamageSource.player(this), var2);
+                if (var6) {
+                    if (var3 > 0) {
+                        var1.addVelocity(
+                            -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F,
+                            0.1,
+                            MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F
+                        );
+                        this.velocityX *= 0.6;
+                        this.velocityZ *= 0.6;
+                        this.setSprinting(false);
+                    }
+
+                    if (var5) {
+                        this.addCritParticles(var1);
+                    }
+
+                    if (var4 > 0) {
+                        this.addEnchantedCritParticles(var1);
+                    }
+
+                    if (var2 >= 18) {
+                        this.incrementStat(Achievements.DEAL_OVERKILL_DAMAGE);
+                    }
+
+                    this.setLastAttackedMob(var1);
+                }
+
+                ItemStack var7 = this.getItemInHand();
+                if (var7 != null && var1 instanceof MobEntity) {
+                    var7.attack((MobEntity)var1, this);
+                    if (var7.size <= 0) {
+                        this.clearItemInHand();
+                    }
+                }
+
+                if (var1 instanceof MobEntity) {
+                    if (var1.isAlive()) {
+                        this.wolvesAttack((MobEntity)var1, true);
+                    }
+
+                    this.incrementStat(Stats.DAMAGE_DEALT, var2);
+                    int var8 = EnchantmentHelper.getFireAspectLevel(this.inventory, (MobEntity)var1);
+                    if (var8 > 0) {
+                        var1.setOnFireFor(var8 * 4);
+                    }
+                }
+
+                this.addFatigue(0.3F);
+            }
+        }
+    }
+
+    public void addCritParticles(Entity var1) {
+    }
+
+    public void addEnchantedCritParticles(Entity var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
+    @Override
+    public void remove() {
+        super.remove();
+        this.playerMenu.close(this);
+        if (this.menu != null) {
+            this.menu.close(this);
+        }
+    }
+
+    @Override
+    public boolean isInWall() {
+        return !this.sleeping && super.isInWall();
+    }
+
+    public boolean isClientPlayer() {
+        return false;
+    }
+
+    public PlayerEntity__SleepAllowedStatus trySleep(int var1, int var2, int var3) {
+        if (!this.world.isMultiplayer) {
+            if (this.isSleeping() || !this.isAlive()) {
+                return PlayerEntity__SleepAllowedStatus.OTHER_PROBLEM;
+            }
+
+            if (!this.world.dimension.isNatural()) {
+                return PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_HERE;
+            }
+
+            if (this.world.isSunny()) {
+                return PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW;
+            }
+
+            if (Math.abs(this.x - var1) > 3.0 || Math.abs(this.y - var2) > 2.0 || Math.abs(this.z - var3) > 3.0) {
+                return PlayerEntity__SleepAllowedStatus.TOO_FAR_AWAY;
+            }
+
+            double var4 = 8.0;
+            double var6 = 5.0;
+            List var8 = this.world
+                .getEntitiesOfType(MonsterEntity.class, Box.getPool().create(var1 - var4, var2 - var6, var3 - var4, var1 + var4, var2 + var6, var3 + var4));
+            if (!var8.isEmpty()) {
+                return PlayerEntity__SleepAllowedStatus.NOT_SAFE;
+            }
+        }
+
+        this.setSize(0.2F, 0.2F);
+        this.eyeHeight = 0.2F;
+        if (this.world.isChunkLoaded(var1, var2, var3)) {
+            int var9 = this.world.getBlockMetadata(var1, var2, var3);
+            int var5 = BedBlock.getFacing(var9);
+            float var10 = 0.5F;
+            float var7 = 0.5F;
+            switch (var5) {
+                case 0:
+                    var7 = 0.9F;
+                    break;
+                case 1:
+                    var10 = 0.1F;
+                    break;
+                case 2:
+                    var7 = 0.1F;
+                    break;
+                case 3:
+                    var10 = 0.9F;
+            }
+
+            this.setSleepingCameraOffset(var5);
+            this.setPosition(var1 + var10, var2 + 0.9375F, var3 + var7);
+        } else {
+            this.setPosition(var1 + 0.5F, var2 + 0.9375F, var3 + 0.5F);
+        }
+
+        this.sleeping = true;
+        this.sleepingTime = 0;
+        this.sleepingPos = new Vec3i(var1, var2, var3);
+        this.velocityX = this.velocityZ = this.velocityY = 0.0;
+        if (!this.world.isMultiplayer) {
+            this.world.updatePlayersSleepingStatus();
+        }
+
+        return PlayerEntity__SleepAllowedStatus.OK;
+    }
+
+    private void setSleepingCameraOffset(int var1) {
+        this.sleepingCameraOffsetX = 0.0F;
+        this.sleepingCameraOffsetZ = 0.0F;
+        switch (var1) {
+            case 0:
+                this.sleepingCameraOffsetZ = -1.8F;
+                break;
+            case 1:
+                this.sleepingCameraOffsetX = 1.8F;
+                break;
+            case 2:
+                this.sleepingCameraOffsetZ = 1.8F;
+                break;
+            case 3:
+                this.sleepingCameraOffsetX = -1.8F;
+        }
+    }
+
+    public void wakeUp(boolean var1, boolean var2, boolean var3) {
+        this.setSize(0.6F, 1.8F);
+        this.setEyeHeight();
+        Vec3i var4 = this.sleepingPos;
+        Vec3i var5 = this.sleepingPos;
+        if (var4 != null && this.world.getBlock(var4.x, var4.y, var4.z) == Block.BED.id) {
+            BedBlock.updateState(this.world, var4.x, var4.y, var4.z, false);
+            var5 = BedBlock.getSpawnPoint(this.world, var4.x, var4.y, var4.z, 0);
+            if (var5 == null) {
+                var5 = new Vec3i(var4.x, var4.y + 1, var4.z);
+            }
+
+            this.setPosition(var5.x + 0.5F, var5.y + this.eyeHeight + 0.1F, var5.z + 0.5F);
+        }
+
+        this.sleeping = false;
+        if (!this.world.isMultiplayer && var2) {
+            this.world.updatePlayersSleepingStatus();
+        }
+
+        if (var1) {
+            this.sleepingTime = 0;
+        } else {
+            this.sleepingTime = 100;
+        }
+
+        if (var3) {
+            this.setSpawnPoint(this.sleepingPos);
+        }
+    }
+
+    private boolean checkSleepingPosition() {
+        return this.world.getBlock(this.sleepingPos.x, this.sleepingPos.y, this.sleepingPos.z) == Block.BED.id;
+    }
+
+    public static Vec3i loadSpawnPoint(World var0, Vec3i var1) {
+        ChunkSource var2 = var0.getChunkSource();
+        var2.loadChunk(var1.x - 3 >> 4, var1.z - 3 >> 4);
+        var2.loadChunk(var1.x + 3 >> 4, var1.z - 3 >> 4);
+        var2.loadChunk(var1.x - 3 >> 4, var1.z + 3 >> 4);
+        var2.loadChunk(var1.x + 3 >> 4, var1.z + 3 >> 4);
+        return var0.getBlock(var1.x, var1.y, var1.z) != Block.BED.id ? null : BedBlock.getSpawnPoint(var0, var1.x, var1.y, var1.z, 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getSleepingCameraAngle() {
+        if (this.sleepingPos != null) {
+            int var1 = this.world.getBlockMetadata(this.sleepingPos.x, this.sleepingPos.y, this.sleepingPos.z);
+            int var2 = BedBlock.getFacing(var1);
+            switch (var2) {
+                case 0:
+                    return 90.0F;
+                case 1:
+                    return 0.0F;
+                case 2:
+                    return 270.0F;
+                case 3:
+                    return 180.0F;
+            }
+        }
+
+        return 0.0F;
+    }
+
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
+    }
+
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSleepingTime() {
+        return this.sleepingTime;
+    }
+
+    public void addMessage(String var1) {
+    }
+
+    public Vec3i getSpawnPoint() {
+        return this.spawnPoint;
+    }
+
+    public void setSpawnPoint(Vec3i var1) {
+        if (var1 != null) {
+            this.spawnPoint = new Vec3i(var1);
+        } else {
+            this.spawnPoint = null;
+        }
+    }
+
+    public void incrementStat(Stat var1) {
+        this.incrementStat(var1, 1);
+    }
+
+    public void incrementStat(Stat var1, int var2) {
+    }
+
+    @Override
+    protected void jump() {
+        super.jump();
+        this.incrementStat(Stats.JUMPS, 1);
+        if (this.isSprinting()) {
+            this.addFatigue(0.8F);
+        } else {
+            this.addFatigue(0.2F);
+        }
+    }
+
+    @Override
+    public void moveRelative(float var1, float var2) {
+        double var3 = this.x;
+        double var5 = this.y;
+        double var7 = this.z;
+        if (this.abilities.flying && this.vehicle == null) {
+            double var9 = this.velocityY;
+            float var11 = this.flyingSpeed;
+            this.flyingSpeed = this.abilities.getFlySpeed();
+            super.moveRelative(var1, var2);
+            this.velocityY = var9 * 0.6;
+            this.flyingSpeed = var11;
+        } else {
+            super.moveRelative(var1, var2);
+        }
+
+        this.tickNonRidingMovementRelatedStats(this.x - var3, this.y - var5, this.z - var7);
+    }
+
+    public void tickNonRidingMovementRelatedStats(double var1, double var3, double var5) {
+        if (this.vehicle == null) {
+            if (this.isSubmergedIn(Material.WATER)) {
+                int var7 = Math.round(MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5) * 100.0F);
+                if (var7 > 0) {
+                    this.incrementStat(Stats.CM_DIVEN, var7);
+                    this.addFatigue(0.015F * var7 * 0.01F);
+                }
+            } else if (this.isInWater()) {
+                int var8 = Math.round(MathHelper.sqrt(var1 * var1 + var5 * var5) * 100.0F);
+                if (var8 > 0) {
+                    this.incrementStat(Stats.CM_SWUM, var8);
+                    this.addFatigue(0.015F * var8 * 0.01F);
+                }
+            } else if (this.isClimbing()) {
+                if (var3 > 0.0) {
+                    this.incrementStat(Stats.CM_CLIMB, (int)Math.round(var3 * 100.0));
+                }
+            } else if (this.onGround) {
+                int var9 = Math.round(MathHelper.sqrt(var1 * var1 + var5 * var5) * 100.0F);
+                if (var9 > 0) {
+                    this.incrementStat(Stats.CM_WALKED, var9);
+                    if (this.isSprinting()) {
+                        this.addFatigue(0.099999994F * var9 * 0.01F);
+                    } else {
+                        this.addFatigue(0.01F * var9 * 0.01F);
+                    }
+                }
+            } else {
+                int var10 = Math.round(MathHelper.sqrt(var1 * var1 + var5 * var5) * 100.0F);
+                if (var10 > 25) {
+                    this.incrementStat(Stats.CM_FLOWN, var10);
+                }
+            }
+        }
+    }
+
+    private void tickRidingRelatedStats(double var1, double var3, double var5) {
+        if (this.vehicle != null) {
+            int var7 = Math.round(MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5) * 100.0F);
+            if (var7 > 0) {
+                if (this.vehicle instanceof MinecartEntity) {
+                    this.incrementStat(Stats.CM_MINECART, var7);
+                    if (this.minecartTravelStartPos == null) {
+                        this.minecartTravelStartPos = new Vec3i(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+                    } else if (this.minecartTravelStartPos.squaredDistanceTo(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
+                        >= 1000000.0) {
+                        this.incrementStat(Achievements.TRAVEL_KILOMETER_BY_MINECART, 1);
+                    }
+                } else if (this.vehicle instanceof BoatEntity) {
+                    this.incrementStat(Stats.CM_SAILED, var7);
+                } else if (this.vehicle instanceof PigEntity) {
+                    this.incrementStat(Stats.CM_PIG, var7);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
+        if (!this.abilities.canFly) {
+            if (var1 >= 2.0F) {
+                this.incrementStat(Stats.CM_FALLEN, (int)Math.round(var1 * 100.0));
+            }
+
+            super.takeFallDamage(var1);
+        }
+    }
+
+    @Override
+    public void onKill(MobEntity var1) {
+        if (var1 instanceof MonsterEntity) {
+            this.incrementStat(Achievements.KILL_ENEMY);
+        }
+    }
+
+    @Override
+    public void onPortalCollision() {
+        if (this.portalCooldown > 0) {
+            this.portalCooldown = 10;
+        } else {
+            this.inPortal = true;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getItemSprite(ItemStack var1, int var2) {
+        int var3 = super.getItemSprite(var1, var2);
+        if (var1.id == Item.FISHING_ROD.id && this.fishingBobber != null) {
+            var3 = var1.getSprite() + 16;
+        } else {
+            if (var1.getItem().isLayered()) {
+                return var1.getItem().getSprite(var1.getMetadata(), var2);
+            }
+
+            if (this.itemInUse != null && var1.id == Item.BOW.id) {
+                int var4 = var1.getUseDuration() - this.itemUseTimer;
+                if (var4 >= 18) {
+                    return 133;
+                }
+
+                if (var4 > 13) {
+                    return 117;
+                }
+
+                if (var4 > 0) {
+                    return 101;
+                }
+            }
+        }
+
+        return var3;
+    }
+
+    public void increaseXp(int var1) {
+        this.score += var1;
+        int var2 = Integer.MAX_VALUE - this.xp;
+        if (var1 > var2) {
+            var1 = var2;
+        }
+
+        this.xpProgress = this.xpProgress + (float)var1 / this.getNextLevelExperience();
+
+        for (this.xp += var1; this.xpProgress >= 1.0F; this.xpProgress = this.xpProgress / this.getNextLevelExperience()) {
+            this.xpProgress = (this.xpProgress - 1.0F) * this.getNextLevelExperience();
+            this.incrementXpLevel();
+        }
+    }
+
+    public void addXp(int var1) {
+        this.xpLevel -= var1;
+        if (this.xpLevel < 0) {
+            this.xpLevel = 0;
+        }
+    }
+
+    public int getNextLevelExperience() {
+        if (this.xpLevel >= 30) {
+            return 62 + (this.xpLevel - 30) * 7;
+        } else {
+            return this.xpLevel >= 15 ? 17 + (this.xpLevel - 15) * 3 : 17;
+        }
+    }
+
+    private void incrementXpLevel() {
+        this.xpLevel++;
+    }
+
+    public void addFatigue(float var1) {
+        if (!this.abilities.invulnerable) {
+            if (!this.world.isMultiplayer) {
+                this.hungerManager.addExhaustion(var1);
+            }
+        }
+    }
+
+    public HungerManager getHungerManager() {
+        return this.hungerManager;
+    }
+
+    public boolean canEat(boolean var1) {
+        return (var1 || this.hungerManager.needsFood()) && !this.abilities.invulnerable;
+    }
+
+    public boolean needsHealing() {
+        return this.getHealth() > 0 && this.getHealth() < this.getMaxHealth();
+    }
+
+    public void setItemInUse(ItemStack var1, int var2) {
+        if (var1 != this.itemInUse) {
+            this.itemInUse = var1;
+            this.itemUseTimer = var2;
+            if (!this.world.isMultiplayer) {
+                this.setUsingItem(true);
+            }
+        }
+    }
+
+    public boolean canUseItemOn(int var1, int var2, int var3) {
+        return this.abilities.canModifyWorld;
+    }
+
+    @Override
+    protected int getXpDrop(PlayerEntity var1) {
+        int var2 = this.xpLevel * 7;
+        return var2 > 100 ? 100 : var2;
+    }
+
+    @Override
+    protected boolean shouldDropXp() {
+        return true;
+    }
+
+    @Override
+    public String getName() {
+        return this.name;
+    }
+
+    public void changeDimension(int var1) {
+    }
+
+    public void copyFrom(PlayerEntity var1, boolean var2) {
+        if (var2) {
+            this.inventory.copy(var1.inventory);
+            this.health = var1.health;
+            this.hungerManager = var1.hungerManager;
+            this.xpLevel = var1.xpLevel;
+            this.xp = var1.xp;
+            this.xpProgress = var1.xpProgress;
+            this.score = var1.score;
+        }
+
+        this.enderchest = var1.enderchest;
+    }
+
+    @Override
+    protected boolean makesSteps() {
+        return !this.abilities.flying;
+    }
+
+    public void syncAbilities() {
+    }
+
+    public void setGameMode(WorldSettings__GameMode var1) {
+    }
+
+    @Override
+    public String getCommandSourceName() {
+        return this.name;
+    }
+
+    public Language getLanguage() {
+        return Language.getInstance();
+    }
+
+    @Override
+    public String sendMessage(String var1, Object... var2) {
+        return this.getLanguage().translate(var1, var2);
+    }
+
+    public EnderChestInventory getEnderChestInventory() {
+        return this.enderchest;
+    }
+}
+

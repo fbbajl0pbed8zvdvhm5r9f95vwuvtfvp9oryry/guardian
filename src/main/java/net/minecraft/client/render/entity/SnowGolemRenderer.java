@@ -1,0 +1,39 @@
+package net.minecraft.client.render.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.model.entity.SnowGolemModel;
+import net.minecraft.entity.mob.SnowGolemEntity;
+import net.minecraft.item.ItemStack;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class SnowGolemRenderer extends MobRenderer {
+    private SnowGolemModel model = (SnowGolemModel)this.model;
+
+    public SnowGolemRenderer() {
+        super(new SnowGolemModel(), 0.5F);
+        this.setDecorationModel(this.model);
+    }
+
+    protected void renderMore(SnowGolemEntity var1, float var2) {
+        super.renderMore(var1, var2);
+        ItemStack var3 = new ItemStack(Block.PUMPKIN, 1);
+        if (var3 != null && var3.getItem().id < 256) {
+            GL11.glPushMatrix();
+            this.model.head.transform(0.0625F);
+            if (BlockRenderer.isItem3d(Block.BY_ID[var3.id].getRenderType())) {
+                float var4 = 0.625F;
+                GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
+                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                GL11.glScalef(var4, -var4, var4);
+            }
+
+            this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
+            GL11.glPopMatrix();
+        }
+    }
+}
+

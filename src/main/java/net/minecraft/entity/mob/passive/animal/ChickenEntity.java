@@ -1,0 +1,125 @@
+package net.minecraft.entity.mob.passive.animal;
+
+import net.minecraft.entity.ai.goal.AnimalBreedGoal;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.FollowParentGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.TemptGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.world.World;
+
+public class ChickenEntity extends AnimalEntity {
+    public boolean sheared = false;
+    public float flapProgress = 0.0F;
+    public float flapSpeed = 0.0F;
+    public float lastFlapSpeed;
+    public float lastFlapProgress;
+    public float flapping = 1.0F;
+    public int layEggCooldown;
+
+    public ChickenEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/chicken.png";
+        this.setSize(0.3F, 0.7F);
+        this.layEggCooldown = this.random.nextInt(6000) + 6000;
+        float var2 = 0.25F;
+        this.goals.addGoal(0, new SwimGoal(this));
+        this.goals.addGoal(1, new EscapeDangerGoal(this, 0.38F));
+        this.goals.addGoal(2, new AnimalBreedGoal(this, var2));
+        this.goals.addGoal(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
+        this.goals.addGoal(4, new FollowParentGoal(this, 0.28F));
+        this.goals.addGoal(5, new WanderAroundGoal(this, var2));
+        this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goals.addGoal(7, new LookAroundGoal(this));
+    }
+
+    @Override
+    public boolean aiEnabled() {
+        return true;
+    }
+
+    @Override
+    public int getMaxHealth() {
+        return 4;
+    }
+
+    @Override
+    public void mobTick() {
+        super.mobTick();
+        this.lastFlapProgress = this.flapProgress;
+        this.lastFlapSpeed = this.flapSpeed;
+        this.flapSpeed = (float)(this.flapSpeed + (this.onGround ? -1 : 4) * 0.3);
+        if (this.flapSpeed < 0.0F) {
+            this.flapSpeed = 0.0F;
+        }
+
+        if (this.flapSpeed > 1.0F) {
+            this.flapSpeed = 1.0F;
+        }
+
+        if (!this.onGround && this.flapping < 1.0F) {
+            this.flapping = 1.0F;
+        }
+
+        this.flapping = (float)(this.flapping * 0.9);
+        if (!this.onGround && this.velocityY < 0.0) {
+            this.velocityY *= 0.6;
+        }
+
+        this.flapProgress = this.flapProgress + this.flapping * 2.0F;
+        if (!this.isBaby() && !this.world.isMultiplayer && --this.layEggCooldown <= 0) {
+            this.world.playSound(this, "mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.dropItem(Item.EGG.id, 1);
+            this.layEggCooldown = this.random.nextInt(6000) + 6000;
+        }
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
+    }
+
+    @Override
+    protected String getAmbientSound() {
+        return "mob.chicken";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.chickenhurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.chickenhurt";
+    }
+
+    @Override
+    protected int getDropItem() {
+        return Item.FEATHER.id;
+    }
+
+    @Override
+    protected void dropItems(boolean var1, int var2) {
+        int var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            this.dropItem(Item.FEATHER.id, 1);
+        }
+
+        if (this.isOnFire()) {
+            this.dropItem(Item.COOKED_CHICKEN.id, 1);
+        } else {
+            this.dropItem(Item.CHICKEN.id, 1);
+        }
+    }
+
+    @Override
+    public AnimalEntity makeChild(AnimalEntity var1) {
+        return new ChickenEntity(this.world);
+    }
+}
+

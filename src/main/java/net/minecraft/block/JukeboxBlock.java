@@ -1,0 +1,84 @@
+package net.minecraft.block;
+
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+
+public class JukeboxBlock extends BlockWithBlockEntity {
+    protected JukeboxBlock(int var1, int var2) {
+        super(var1, var2, Material.WOOD);
+        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public int getSprite(int var1) {
+        return this.sprite + (var1 == 1 ? 1 : 0);
+    }
+
+    @Override
+    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        if (var1.getBlockMetadata(var2, var3, var4) == 0) {
+            return false;
+        }
+
+        this.removeRecord(var1, var2, var3, var4);
+        return true;
+    }
+
+    public void setRecord(World var1, int var2, int var3, int var4, int var5) {
+        if (!var1.isMultiplayer) {
+            JukeboxBlock__JukeboxBlockEntity var6 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
+            if (var6 != null) {
+                var6.record = var5;
+                var6.markDirty();
+                var1.setBlockMetadata(var2, var3, var4, 1);
+            }
+        }
+    }
+
+    public void removeRecord(World var1, int var2, int var3, int var4) {
+        if (!var1.isMultiplayer) {
+            JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
+            if (var5 != null) {
+                int var6 = var5.record;
+                if (var6 != 0) {
+                    var1.doEvent(1005, var2, var3, var4, 0);
+                    var1.playRecordMusic(null, var2, var3, var4);
+                    var5.record = 0;
+                    var5.markDirty();
+                    var1.setBlockMetadata(var2, var3, var4, 0);
+                    float var7 = 0.7F;
+                    double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
+                    double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
+                    double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
+                    ItemEntity var14 = new ItemEntity(var1, var2 + var8, var3 + var10, var4 + var12, new ItemStack(var6, 1, 0));
+                    var14.pickUpDelay = 10;
+                    var1.addEntity(var14);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+        this.removeRecord(var1, var2, var3, var4);
+        super.onRemoved(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Override
+    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+        if (!var1.isMultiplayer) {
+            super.dropItems(var1, var2, var3, var4, var5, var6, 0);
+        }
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(World var1) {
+        return new JukeboxBlock__JukeboxBlockEntity();
+    }
+}
+
