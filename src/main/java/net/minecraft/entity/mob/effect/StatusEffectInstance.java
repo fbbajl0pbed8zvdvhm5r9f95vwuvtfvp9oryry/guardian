@@ -1,0 +1,100 @@
+package net.minecraft.entity.mob.effect;
+
+import net.minecraft.entity.mob.MobEntity;
+
+public class StatusEffectInstance {
+    private int effect;
+    private int duration;
+    private int amplifier;
+
+    public StatusEffectInstance(int var1, int var2, int var3) {
+        this.effect = var1;
+        this.duration = var2;
+        this.amplifier = var3;
+    }
+
+    public StatusEffectInstance(StatusEffectInstance var1) {
+        this.effect = var1.effect;
+        this.duration = var1.duration;
+        this.amplifier = var1.amplifier;
+    }
+
+    public void combine(StatusEffectInstance var1) {
+        if (this.effect != var1.effect) {
+            System.err.println("This method should only be called for matching effects!");
+        }
+
+        if (var1.amplifier > this.amplifier) {
+            this.amplifier = var1.amplifier;
+            this.duration = var1.duration;
+        } else if (var1.amplifier == this.amplifier && this.duration < var1.duration) {
+            this.duration = var1.duration;
+        }
+    }
+
+    public int getId() {
+        return this.effect;
+    }
+
+    public int getDuration() {
+        return this.duration;
+    }
+
+    public int getAmplifier() {
+        return this.amplifier;
+    }
+
+    public boolean tick(MobEntity var1) {
+        if (this.duration > 0) {
+            if (StatusEffect.BY_ID[this.effect].shouldApply(this.duration, this.amplifier)) {
+                this.apply(var1);
+            }
+
+            this.tickDuration();
+        }
+
+        return this.duration > 0;
+    }
+
+    private int tickDuration() {
+        return --this.duration;
+    }
+
+    public void apply(MobEntity var1) {
+        if (this.duration > 0) {
+            StatusEffect.BY_ID[this.effect].apply(var1, this.amplifier);
+        }
+    }
+
+    public String getName() {
+        return StatusEffect.BY_ID[this.effect].getTranslationKey();
+    }
+
+    @Override
+    public int hashCode() {
+        return this.effect;
+    }
+
+    @Override
+    public String toString() {
+        String var1 = "";
+        if (this.getAmplifier() > 0) {
+            var1 = this.getName() + " x " + (this.getAmplifier() + 1) + ", Duration: " + this.getDuration();
+        } else {
+            var1 = this.getName() + ", Duration: " + this.getDuration();
+        }
+
+        return StatusEffect.BY_ID[this.effect].isUsable() ? "(" + var1 + ")" : var1;
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (!(var1 instanceof StatusEffectInstance)) {
+            return false;
+        }
+
+        StatusEffectInstance var2 = (StatusEffectInstance)var1;
+        return this.effect == var2.effect && this.amplifier == var2.amplifier && this.duration == var2.duration;
+    }
+}
+

@@ -1,0 +1,1528 @@
+package net.minecraft.entity.mob;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.Block__Sounds;
+import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.MobType;
+import net.minecraft.entity.ai.control.BodyControl;
+import net.minecraft.entity.ai.control.JumpControl;
+import net.minecraft.entity.ai.control.LookControl;
+import net.minecraft.entity.ai.control.MovementControl;
+import net.minecraft.entity.ai.goal.GoalSelector;
+import net.minecraft.entity.ai.pathing.PathNavigation;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.effect.PotionHelper;
+import net.minecraft.entity.mob.effect.StatusEffect;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.monster.CreeperEntity;
+import net.minecraft.entity.mob.monster.GhastEntity;
+import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
+
+public abstract class MobEntity extends Entity {
+    public int invulnerableTicks = 20;
+    public float f_6462608;
+    public float f_8068498;
+    public float bodyYaw = 0.0F;
+    public float lastBodyYaw = 0.0F;
+    public float headYaw = 0.0F;
+    public float lastHeadYaw = 0.0F;
+    protected float lastWalkProgress;
+    protected float walkProgress;
+    protected float totalWalkDistance;
+    protected float lastTotalWalkDistance;
+    protected boolean f_4576707 = true;
+    protected String texture = "/mob/char.png";
+    protected boolean f_7337022 = true;
+    protected float rotationOffset = 0.0F;
+    protected String modelName = null;
+    protected float f_9609323 = 1.0F;
+    protected int score = 0;
+    protected float lastDamageTaken = 0.0F;
+    public float landSpeed = 0.1F;
+    public float flyingSpeed = 0.02F;
+    public float lastAttackAnimationProgress;
+    public float attackAnimationProgress;
+    protected int health;
+    public int prevHealth;
+    protected int residualDamage;
+    private int ambientSoundTimer;
+    public int damagedTimer;
+    public int damagedTime;
+    public float damagedSwingDir = 0.0F;
+    public int deathTicks = 0;
+    public int attackTimer = 0;
+    public float lastTilt;
+    public float tilt;
+    protected boolean dead = false;
+    protected int xpDrop;
+    public int f_4958531 = -1;
+    public float f_7746543 = (float)(Math.random() * 0.9F + 0.1F);
+    public float lastWalkAnimationSpeed;
+    public float walkAnimationSpeed;
+    public float walkAnimationProgress;
+    protected PlayerEntity attackingPlayer = null;
+    protected int playerHitTimer = 0;
+    private MobEntity attacker = null;
+    private int lastAttackedTime = 0;
+    private MobEntity lastAttackedMob = null;
+    public int stuckArrows = 0;
+    public int arrowDespawnTimer = 0;
+    protected HashMap statusEffects = new HashMap();
+    private boolean hasStatusEffect = true;
+    private int statusEffect;
+    private LookControl lookControl;
+    private MovementControl movementControl;
+    private JumpControl jumpControl;
+    private BodyControl bodyControl;
+    private PathNavigation navigation;
+    protected final GoalSelector goals;
+    protected final GoalSelector targetGoals;
+    private MobEntity attackTarget;
+    private MobVisibilityCache visibilityCache;
+    private float speed;
+    private Vec3i housePosition = new Vec3i(0, 0, 0);
+    private float maxHouseDistance = -1.0F;
+    protected int lerpSteps;
+    protected double lerpX;
+    protected double lerpY;
+    protected double lerpZ;
+    protected double lerpYaw;
+    protected double lerpPitch;
+    float f_1241371 = 0.0F;
+    protected int prevDamageTaken = 0;
+    protected int farFromPlayerTicks = 0;
+    protected float sidewaysSpeed;
+    protected float forwardSpeed;
+    protected float rotationSpeed;
+    protected boolean jumping = false;
+    protected float defaultPitch = 0.0F;
+    protected float walkSpeed = 0.7F;
+    private int jumpingCooldown = 0;
+    private Entity lookTarget;
+    protected int lookTimer = 0;
+
+    public MobEntity(World var1) {
+        super(var1);
+        this.health = this.getMaxHealth();
+        this.blocksBuilding = true;
+        this.goals = new GoalSelector(var1 != null && var1.profiler != null ? var1.profiler : null);
+        this.targetGoals = new GoalSelector(var1 != null && var1.profiler != null ? var1.profiler : null);
+        this.lookControl = new LookControl(this);
+        this.movementControl = new MovementControl(this);
+        this.jumpControl = new JumpControl(this);
+        this.bodyControl = new BodyControl(this);
+        this.navigation = new PathNavigation(this, var1, 16.0F);
+        this.visibilityCache = new MobVisibilityCache(this);
+        this.f_8068498 = (float)(Math.random() + 1.0) * 0.01F;
+        this.setPosition(this.x, this.y, this.z);
+        this.f_6462608 = (float)Math.random() * 12398.0F;
+        this.yaw = (float)(Math.random() * (float) Math.PI * 2.0);
+        this.headYaw = this.yaw;
+        this.stepHeight = 0.5F;
+    }
+
+    public LookControl getLookControl() {
+        return this.lookControl;
+    }
+
+    public MovementControl getMovementControl() {
+        return this.movementControl;
+    }
+
+    public JumpControl getJumpControl() {
+        return this.jumpControl;
+    }
+
+    public PathNavigation getPathNavigation() {
+        return this.navigation;
+    }
+
+    public MobVisibilityCache getVisibilityCache() {
+        return this.visibilityCache;
+    }
+
+    public Random getRandom() {
+        return this.random;
+    }
+
+    public MobEntity getAttacker() {
+        return this.attacker;
+    }
+
+    public MobEntity getLastAttackedMob() {
+        return this.lastAttackedMob;
+    }
+
+    public void setLastAttackedMob(Entity var1) {
+        if (var1 instanceof MobEntity) {
+            this.lastAttackedMob = (MobEntity)var1;
+        }
+    }
+
+    public int getDespawnTimer() {
+        return this.farFromPlayerTicks;
+    }
+
+    @Override
+    public float getHeadYaw() {
+        return this.headYaw;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setHeadYaw(float var1) {
+        this.headYaw = var1;
+    }
+
+    public float getSpeed() {
+        return this.speed;
+    }
+
+    public void setSpeed(float var1) {
+        this.speed = var1;
+        this.setForwardSpeed(var1);
+    }
+
+    public boolean tryDamage(Entity var1) {
+        this.setLastAttackedMob(var1);
+        return false;
+    }
+
+    public MobEntity getAttackTarget() {
+        return this.attackTarget;
+    }
+
+    public void setAttackTarget(MobEntity var1) {
+        this.attackTarget = var1;
+    }
+
+    public boolean canExplode(Class var1) {
+        return CreeperEntity.class != var1 && GhastEntity.class != var1;
+    }
+
+    public void eatGrass() {
+    }
+
+    public boolean canReachHouse() {
+        return this.canReachHouse(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+    }
+
+    public boolean canReachHouse(int var1, int var2, int var3) {
+        return this.maxHouseDistance == -1.0F ? true : this.housePosition.squaredDistanceTo(var1, var2, var3) < this.maxHouseDistance * this.maxHouseDistance;
+    }
+
+    public void setVillagerHousePos(int var1, int var2, int var3, int var4) {
+        this.housePosition.setPosition(var1, var2, var3);
+        this.maxHouseDistance = var4;
+    }
+
+    public Vec3i getHousePosition() {
+        return this.housePosition;
+    }
+
+    public float getMaxHouseDistance() {
+        return this.maxHouseDistance;
+    }
+
+    public void removeHouse() {
+        this.maxHouseDistance = -1.0F;
+    }
+
+    public boolean hasHouse() {
+        return this.maxHouseDistance != -1.0F;
+    }
+
+    public void setAttacker(MobEntity var1) {
+        this.attacker = var1;
+        this.lastAttackedTime = this.attacker != null ? 60 : 0;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        this.syncedData.register(8, this.statusEffect);
+    }
+
+    public boolean canSee(Entity var1) {
+        return this.world
+                .rayTrace(
+                    Vec3d.getPool().create(this.x, this.y + this.getEyeHeight(), this.z), Vec3d.getPool().create(var1.x, var1.y + var1.getEyeHeight(), var1.z)
+                )
+            == null;
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return !this.removed;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        return this.texture;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.removed;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height * 0.85F;
+    }
+
+    public int getAmbientSoundInterval() {
+        return 80;
+    }
+
+    public void makeSound() {
+        String var1 = this.getAmbientSound();
+        if (var1 != null) {
+            this.world.playSound(this, var1, this.getSoundVolume(), this.getSoundPitch());
+        }
+    }
+
+    @Override
+    public void baseTick() {
+        this.lastAttackAnimationProgress = this.attackAnimationProgress;
+        super.baseTick();
+        this.world.profiler.push("mobBaseTick");
+        if (this.isAlive() && this.random.nextInt(1000) < this.ambientSoundTimer++) {
+            this.ambientSoundTimer = -this.getAmbientSoundInterval();
+            this.makeSound();
+        }
+
+        if (this.isAlive() && this.isInWall()) {
+            this.takeDamage(DamageSource.IN_WALL, 1);
+        }
+
+        if (this.isImmuneToFire() || this.world.isMultiplayer) {
+            this.extinguish();
+        }
+
+        if (this.isAlive()
+            && this.isSubmergedIn(Material.WATER)
+            && !this.canBreatheUnderwater()
+            && !this.statusEffects.containsKey(StatusEffect.WATER_BREATHING.id)) {
+            this.setBreath(this.updateBreathUnderwater(this.getBreath()));
+            if (this.getBreath() == -20) {
+                this.setBreath(0);
+
+                for (int var1 = 0; var1 < 8; var1++) {
+                    float var2 = this.random.nextFloat() - this.random.nextFloat();
+                    float var3 = this.random.nextFloat() - this.random.nextFloat();
+                    float var4 = this.random.nextFloat() - this.random.nextFloat();
+                    this.world.addParticle("bubble", this.x + var2, this.y + var3, this.z + var4, this.velocityX, this.velocityY, this.velocityZ);
+                }
+
+                this.takeDamage(DamageSource.DROWN, 2);
+            }
+
+            this.extinguish();
+        } else {
+            this.setBreath(300);
+        }
+
+        this.lastTilt = this.tilt;
+        if (this.attackTimer > 0) {
+            this.attackTimer--;
+        }
+
+        if (this.damagedTimer > 0) {
+            this.damagedTimer--;
+        }
+
+        if (this.invulnerableTimer > 0) {
+            this.invulnerableTimer--;
+        }
+
+        if (this.health <= 0) {
+            this.tickPostDeath();
+        }
+
+        if (this.playerHitTimer > 0) {
+            this.playerHitTimer--;
+        } else {
+            this.attackingPlayer = null;
+        }
+
+        if (this.lastAttackedMob != null && !this.lastAttackedMob.isAlive()) {
+            this.lastAttackedMob = null;
+        }
+
+        if (this.attacker != null) {
+            if (!this.attacker.isAlive()) {
+                this.setAttacker(null);
+            } else if (this.lastAttackedTime > 0) {
+                this.lastAttackedTime--;
+            } else {
+                this.setAttacker(null);
+            }
+        }
+
+        this.tickStatusEffects();
+        this.lastTotalWalkDistance = this.totalWalkDistance;
+        this.lastBodyYaw = this.bodyYaw;
+        this.lastHeadYaw = this.headYaw;
+        this.lastYaw = this.yaw;
+        this.lastPitch = this.pitch;
+        this.world.profiler.pop();
+    }
+
+    protected void tickPostDeath() {
+        this.deathTicks++;
+        if (this.deathTicks == 20) {
+            if (!this.world.isMultiplayer && (this.playerHitTimer > 0 || this.shouldDropXp()) && !this.isBaby()) {
+                int var1 = this.getXpDrop(this.attackingPlayer);
+
+                while (var1 > 0) {
+                    int var2 = ExperienceOrbEntity.roundSize(var1);
+                    var1 -= var2;
+                    this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var2));
+                }
+            }
+
+            this.remove();
+
+            for (int var8 = 0; var8 < 20; var8++) {
+                double var9 = this.random.nextGaussian() * 0.02;
+                double var4 = this.random.nextGaussian() * 0.02;
+                double var6 = this.random.nextGaussian() * 0.02;
+                this.world
+                    .addParticle(
+                        "explode",
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.y + this.random.nextFloat() * this.height,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        var9,
+                        var4,
+                        var6
+                    );
+            }
+        }
+    }
+
+    protected int updateBreathUnderwater(int var1) {
+        return var1 - 1;
+    }
+
+    protected int getXpDrop(PlayerEntity var1) {
+        return this.xpDrop;
+    }
+
+    protected boolean shouldDropXp() {
+        return false;
+    }
+
+    public void animateSpawn() {
+        for (int var1 = 0; var1 < 20; var1++) {
+            double var2 = this.random.nextGaussian() * 0.02;
+            double var4 = this.random.nextGaussian() * 0.02;
+            double var6 = this.random.nextGaussian() * 0.02;
+            double var8 = 10.0;
+            this.world
+                .addParticle(
+                    "explode",
+                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width - var2 * var8,
+                    this.y + this.random.nextFloat() * this.height - var4 * var8,
+                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width - var6 * var8,
+                    var2,
+                    var4,
+                    var6
+                );
+        }
+    }
+
+    @Override
+    public void rideTick() {
+        super.rideTick();
+        this.lastWalkProgress = this.walkProgress;
+        this.walkProgress = 0.0F;
+        this.fallDistance = 0.0F;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.stuckArrows > 0) {
+            if (this.arrowDespawnTimer <= 0) {
+                this.arrowDespawnTimer = 60;
+            }
+
+            this.arrowDespawnTimer--;
+            if (this.arrowDespawnTimer <= 0) {
+                this.stuckArrows--;
+            }
+        }
+
+        this.mobTick();
+        double var1 = this.x - this.lastX;
+        double var3 = this.z - this.lastZ;
+        float var5 = (float)(var1 * var1 + var3 * var3);
+        float var6 = this.bodyYaw;
+        float var7 = 0.0F;
+        this.lastWalkProgress = this.walkProgress;
+        float var8 = 0.0F;
+        if (!(var5 <= 0.0025000002F)) {
+            var8 = 1.0F;
+            var7 = (float)Math.sqrt(var5) * 3.0F;
+            var6 = (float)Math.atan2(var3, var1) * 180.0F / (float) Math.PI - 90.0F;
+        }
+
+        if (this.attackAnimationProgress > 0.0F) {
+            var6 = this.yaw;
+        }
+
+        if (!this.onGround) {
+            var8 = 0.0F;
+        }
+
+        this.walkProgress = this.walkProgress + (var8 - this.walkProgress) * 0.3F;
+        this.world.profiler.push("headTurn");
+        if (this.aiEnabled()) {
+            this.bodyControl.tick();
+        } else {
+            float var9 = MathHelper.wrapDegrees(var6 - this.bodyYaw);
+            this.bodyYaw += var9 * 0.3F;
+            float var10 = MathHelper.wrapDegrees(this.yaw - this.bodyYaw);
+            boolean var11 = var10 < -90.0F || var10 >= 90.0F;
+            if (var10 < -75.0F) {
+                var10 = -75.0F;
+            }
+
+            if (var10 >= 75.0F) {
+                var10 = 75.0F;
+            }
+
+            this.bodyYaw = this.yaw - var10;
+            if (var10 * var10 > 2500.0F) {
+                this.bodyYaw += var10 * 0.2F;
+            }
+
+            if (var11) {
+                var7 *= -1.0F;
+            }
+        }
+
+        this.world.profiler.pop();
+        this.world.profiler.push("rangeChecks");
+
+        while (this.yaw - this.lastYaw < -180.0F) {
+            this.lastYaw -= 360.0F;
+        }
+
+        while (this.yaw - this.lastYaw >= 180.0F) {
+            this.lastYaw += 360.0F;
+        }
+
+        while (this.bodyYaw - this.lastBodyYaw < -180.0F) {
+            this.lastBodyYaw -= 360.0F;
+        }
+
+        while (this.bodyYaw - this.lastBodyYaw >= 180.0F) {
+            this.lastBodyYaw += 360.0F;
+        }
+
+        while (this.pitch - this.lastPitch < -180.0F) {
+            this.lastPitch -= 360.0F;
+        }
+
+        while (this.pitch - this.lastPitch >= 180.0F) {
+            this.lastPitch += 360.0F;
+        }
+
+        while (this.headYaw - this.lastHeadYaw < -180.0F) {
+            this.lastHeadYaw -= 360.0F;
+        }
+
+        while (this.headYaw - this.lastHeadYaw >= 180.0F) {
+            this.lastHeadYaw += 360.0F;
+        }
+
+        this.world.profiler.pop();
+        this.totalWalkDistance += var7;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+        this.eyeHeight = 0.0F;
+        this.lerpX = var1;
+        this.lerpY = var3;
+        this.lerpZ = var5;
+        this.lerpYaw = var7;
+        this.lerpPitch = var8;
+        this.lerpSteps = var9;
+    }
+
+    public void heal(int var1) {
+        if (this.health > 0) {
+            this.health += var1;
+            if (this.health > this.getMaxHealth()) {
+                this.health = this.getMaxHealth();
+            }
+
+            this.invulnerableTimer = this.invulnerableTicks / 2;
+        }
+    }
+
+    public abstract int getMaxHealth();
+
+    public int getHealth() {
+        return this.health;
+    }
+
+    public void setHealth(int var1) {
+        this.health = var1;
+        if (var1 > this.getMaxHealth()) {
+            var1 = this.getMaxHealth();
+        }
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.world.isMultiplayer) {
+            return false;
+        }
+
+        this.farFromPlayerTicks = 0;
+        if (this.health <= 0) {
+            return false;
+        }
+
+        if (var1.isFire() && this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
+            return false;
+        }
+
+        this.walkAnimationSpeed = 1.5F;
+        boolean var3 = true;
+        if (this.invulnerableTimer > this.invulnerableTicks / 2.0F) {
+            if (var2 <= this.prevDamageTaken) {
+                return false;
+            }
+
+            this.applyDamage(var1, var2 - this.prevDamageTaken);
+            this.prevDamageTaken = var2;
+            var3 = false;
+        } else {
+            this.prevDamageTaken = var2;
+            this.prevHealth = this.health;
+            this.invulnerableTimer = this.invulnerableTicks;
+            this.applyDamage(var1, var2);
+            this.damagedTimer = this.damagedTime = 10;
+        }
+
+        this.damagedSwingDir = 0.0F;
+        Entity var4 = var1.getAttacker();
+        if (var4 != null) {
+            if (var4 instanceof MobEntity) {
+                this.setAttacker((MobEntity)var4);
+            }
+
+            if (var4 instanceof PlayerEntity) {
+                this.playerHitTimer = 60;
+                this.attackingPlayer = (PlayerEntity)var4;
+            } else if (var4 instanceof WolfEntity) {
+                WolfEntity var5 = (WolfEntity)var4;
+                if (var5.isTamed()) {
+                    this.playerHitTimer = 60;
+                    this.attackingPlayer = null;
+                }
+            }
+        }
+
+        if (var3) {
+            this.world.doEntityEvent(this, (byte)2);
+            if (var1 != DamageSource.DROWN && var1 != DamageSource.EXPLOSION) {
+                this.markDamaged();
+            }
+
+            if (var4 != null) {
+                double var9 = var4.x - this.x;
+
+                double var7;
+                for (var7 = var4.z - this.z; var9 * var9 + var7 * var7 < 1.0E-4; var7 = (Math.random() - Math.random()) * 0.01) {
+                    var9 = (Math.random() - Math.random()) * 0.01;
+                }
+
+                this.damagedSwingDir = (float)(Math.atan2(var7, var9) * 180.0 / (float) Math.PI) - this.yaw;
+                this.applyKnockback(var4, var2, var9, var7);
+            } else {
+                this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
+            }
+        }
+
+        if (this.health <= 0) {
+            if (var3) {
+                this.world.playSound(this, this.getDeathSound(), this.getSoundVolume(), this.getSoundPitch());
+            }
+
+            this.die(var1);
+        } else if (var3) {
+            this.world.playSound(this, this.getHurtSound(), this.getSoundVolume(), this.getSoundPitch());
+        }
+
+        return true;
+    }
+
+    private float getSoundPitch() {
+        return this.isBaby()
+            ? (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.5F
+            : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateDamage() {
+        this.damagedTimer = this.damagedTime = 10;
+        this.damagedSwingDir = 0.0F;
+    }
+
+    public int getArmorProtection() {
+        return 0;
+    }
+
+    protected void damageArmor(int var1) {
+    }
+
+    protected int damageAfterArmorResistance(DamageSource var1, int var2) {
+        if (!var1.bypassesArmor()) {
+            int var3 = 25 - this.getArmorProtection();
+            int var4 = var2 * var3 + this.residualDamage;
+            this.damageArmor(var2);
+            var2 = var4 / 25;
+            this.residualDamage = var4 % 25;
+        }
+
+        return var2;
+    }
+
+    protected int damageAfterEffectsAndEnchantments(DamageSource var1, int var2) {
+        if (this.hasStatusEffect(StatusEffect.RESISTANCE)) {
+            int var3 = (this.getEffectInstance(StatusEffect.RESISTANCE).getAmplifier() + 1) * 5;
+            int var4 = 25 - var3;
+            int var5 = var2 * var4 + this.residualDamage;
+            var2 = var5 / 25;
+            this.residualDamage = var5 % 25;
+        }
+
+        return var2;
+    }
+
+    protected void applyDamage(DamageSource var1, int var2) {
+        var2 = this.damageAfterArmorResistance(var1, var2);
+        var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
+        this.health -= var2;
+    }
+
+    protected float getSoundVolume() {
+        return 1.0F;
+    }
+
+    protected String getAmbientSound() {
+        return null;
+    }
+
+    protected String getHurtSound() {
+        return "damage.hurtflesh";
+    }
+
+    protected String getDeathSound() {
+        return "damage.hurtflesh";
+    }
+
+    public void applyKnockback(Entity var1, int var2, double var3, double var5) {
+        this.velocityDirty = true;
+        float var7 = MathHelper.sqrt(var3 * var3 + var5 * var5);
+        float var8 = 0.4F;
+        this.velocityX /= 2.0;
+        this.velocityY /= 2.0;
+        this.velocityZ /= 2.0;
+        this.velocityX -= var3 / var7 * var8;
+        this.velocityY += var8;
+        this.velocityZ -= var5 / var7 * var8;
+        if (this.velocityY > 0.4F) {
+            this.velocityY = 0.4F;
+        }
+    }
+
+    public void die(DamageSource var1) {
+        Entity var2 = var1.getAttacker();
+        if (this.score >= 0 && var2 != null) {
+            var2.takeKillScore(this, this.score);
+        }
+
+        if (var2 != null) {
+            var2.onKill(this);
+        }
+
+        this.dead = true;
+        if (!this.world.isMultiplayer) {
+            int var3 = 0;
+            if (var2 instanceof PlayerEntity) {
+                var3 = EnchantmentHelper.getLootingLevel(((PlayerEntity)var2).inventory);
+            }
+
+            if (!this.isBaby()) {
+                this.dropItems(this.playerHitTimer > 0, var3);
+                if (this.playerHitTimer > 0) {
+                    int var4 = this.random.nextInt(200) - var3;
+                    if (var4 < 5) {
+                        this.dropRareItem(var4 <= 0 ? 1 : 0);
+                    }
+                }
+            }
+        }
+
+        this.world.doEntityEvent(this, (byte)3);
+    }
+
+    protected void dropRareItem(int var1) {
+    }
+
+    protected void dropItems(boolean var1, int var2) {
+        int var3 = this.getDropItem();
+        if (var3 > 0) {
+            int var4 = this.random.nextInt(3);
+            if (var2 > 0) {
+                var4 += this.random.nextInt(var2 + 1);
+            }
+
+            for (int var5 = 0; var5 < var4; var5++) {
+                this.dropItem(var3, 1);
+            }
+        }
+    }
+
+    protected int getDropItem() {
+        return 0;
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
+        super.takeFallDamage(var1);
+        int var2 = MathHelper.ceil(var1 - 3.0F);
+        if (var2 > 0) {
+            if (var2 > 4) {
+                this.world.playSound(this, "damage.fallbig", 1.0F, 1.0F);
+            } else {
+                this.world.playSound(this, "damage.fallsmall", 1.0F, 1.0F);
+            }
+
+            this.takeDamage(DamageSource.FALL, var2);
+            int var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y - 0.2F - this.eyeHeight), MathHelper.floor(this.z));
+            if (var3 > 0) {
+                Block__Sounds var4 = Block.BY_ID[var3].sounds;
+                this.world.playSound(this, var4.getStepping(), var4.getVolume() * 0.5F, var4.getPitch() * 0.75F);
+            }
+        }
+    }
+
+    public void moveRelative(float var1, float var2) {
+        if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
+            if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
+                float var9 = 0.91F;
+                if (this.onGround) {
+                    var9 = 0.54600006F;
+                    int var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
+                    if (var4 > 0) {
+                        var9 = Block.BY_ID[var4].slipperiness * 0.91F;
+                    }
+                }
+
+                float var12 = 0.16277136F / (var9 * var9 * var9);
+                float var13;
+                if (this.onGround) {
+                    if (this.aiEnabled()) {
+                        var13 = this.getSpeed();
+                    } else {
+                        var13 = this.landSpeed;
+                    }
+
+                    var13 *= var12;
+                } else {
+                    var13 = this.flyingSpeed;
+                }
+
+                this.updateVelocity(var1, var2, var13);
+                var9 = 0.91F;
+                if (this.onGround) {
+                    var9 = 0.54600006F;
+                    int var6 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
+                    if (var6 > 0) {
+                        var9 = Block.BY_ID[var6].slipperiness * 0.91F;
+                    }
+                }
+
+                if (this.isClimbing()) {
+                    float var15 = 0.15F;
+                    if (this.velocityX < -var15) {
+                        this.velocityX = -var15;
+                    }
+
+                    if (this.velocityX > var15) {
+                        this.velocityX = var15;
+                    }
+
+                    if (this.velocityZ < -var15) {
+                        this.velocityZ = -var15;
+                    }
+
+                    if (this.velocityZ > var15) {
+                        this.velocityZ = var15;
+                    }
+
+                    this.fallDistance = 0.0F;
+                    if (this.velocityY < -0.15) {
+                        this.velocityY = -0.15;
+                    }
+
+                    boolean var7 = this.isSneaking() && this instanceof PlayerEntity;
+                    if (var7 && this.velocityY < 0.0) {
+                        this.velocityY = 0.0;
+                    }
+                }
+
+                this.move(this.velocityX, this.velocityY, this.velocityZ);
+                if (this.collidingHorizontally && this.isClimbing()) {
+                    this.velocityY = 0.2;
+                }
+
+                this.velocityY -= 0.08;
+                this.velocityY *= 0.98F;
+                this.velocityX *= var9;
+                this.velocityZ *= var9;
+            } else {
+                double var8 = this.y;
+                this.updateVelocity(var1, var2, 0.02F);
+                this.move(this.velocityX, this.velocityY, this.velocityZ);
+                this.velocityX *= 0.5;
+                this.velocityY *= 0.5;
+                this.velocityZ *= 0.5;
+                this.velocityY -= 0.02;
+                if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + var8, this.velocityZ)) {
+                    this.velocityY = 0.3F;
+                }
+            }
+        } else {
+            double var3 = this.y;
+            this.updateVelocity(var1, var2, this.aiEnabled() ? 0.04F : 0.02F);
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            this.velocityX *= 0.8F;
+            this.velocityY *= 0.8F;
+            this.velocityZ *= 0.8F;
+            this.velocityY -= 0.02;
+            if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + var3, this.velocityZ)) {
+                this.velocityY = 0.3F;
+            }
+        }
+
+        this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
+        double var11 = this.x - this.lastX;
+        double var14 = this.z - this.lastZ;
+        float var16 = MathHelper.sqrt(var11 * var11 + var14 * var14) * 4.0F;
+        if (var16 > 1.0F) {
+            var16 = 1.0F;
+        }
+
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (var16 - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
+    }
+
+    public boolean isClimbing() {
+        int var1 = MathHelper.floor(this.x);
+        int var2 = MathHelper.floor(this.shape.minY);
+        int var3 = MathHelper.floor(this.z);
+        int var4 = this.world.getBlock(var1, var2, var3);
+        return var4 == Block.LADDER.id || var4 == Block.VINE.id;
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        var1.putShort("Health", (short)this.health);
+        var1.putShort("HurtTime", (short)this.damagedTimer);
+        var1.putShort("DeathTime", (short)this.deathTicks);
+        var1.putShort("AttackTime", (short)this.attackTimer);
+        if (!this.statusEffects.isEmpty()) {
+            NbtList var2 = new NbtList();
+
+            for (StatusEffectInstance var4 : this.statusEffects.values()) {
+                NbtCompound var5 = new NbtCompound();
+                var5.putByte("Id", (byte)var4.getId());
+                var5.putByte("Amplifier", (byte)var4.getAmplifier());
+                var5.putInt("Duration", var4.getDuration());
+                var2.addElement(var5);
+            }
+
+            var1.put("ActiveEffects", var2);
+        }
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        if (this.health < -32768) {
+            this.health = -32768;
+        }
+
+        this.health = var1.getShort("Health");
+        if (!var1.contains("Health")) {
+            this.health = this.getMaxHealth();
+        }
+
+        this.damagedTimer = var1.getShort("HurtTime");
+        this.deathTicks = var1.getShort("DeathTime");
+        this.attackTimer = var1.getShort("AttackTime");
+        if (var1.contains("ActiveEffects")) {
+            NbtList var2 = var1.getList("ActiveEffects");
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                NbtCompound var4 = (NbtCompound)var2.get(var3);
+                byte var5 = var4.getByte("Id");
+                byte var6 = var4.getByte("Amplifier");
+                int var7 = var4.getInt("Duration");
+                this.statusEffects.put(Integer.valueOf(var5), new StatusEffectInstance(var5, var7, var6));
+            }
+        }
+    }
+
+    @Override
+    public boolean isAlive() {
+        return !this.removed && this.health > 0;
+    }
+
+    public boolean canBreatheUnderwater() {
+        return false;
+    }
+
+    public void setForwardSpeed(float var1) {
+        this.forwardSpeed = var1;
+    }
+
+    public void setJumping(boolean var1) {
+        this.jumping = var1;
+    }
+
+    public void mobTick() {
+        if (this.jumpingCooldown > 0) {
+            this.jumpingCooldown--;
+        }
+
+        if (this.lerpSteps > 0) {
+            double var1 = this.x + (this.lerpX - this.x) / this.lerpSteps;
+            double var3 = this.y + (this.lerpY - this.y) / this.lerpSteps;
+            double var5 = this.z + (this.lerpZ - this.z) / this.lerpSteps;
+            double var7 = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
+            this.yaw = (float)(this.yaw + var7 / this.lerpSteps);
+            this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
+            this.lerpSteps--;
+            this.setPosition(var1, var3, var5);
+            this.setRotation(this.yaw, this.pitch);
+        }
+
+        if (Math.abs(this.velocityX) < 0.005) {
+            this.velocityX = 0.0;
+        }
+
+        if (Math.abs(this.velocityY) < 0.005) {
+            this.velocityY = 0.0;
+        }
+
+        if (Math.abs(this.velocityZ) < 0.005) {
+            this.velocityZ = 0.0;
+        }
+
+        this.world.profiler.push("ai");
+        if (this.isDead()) {
+            this.jumping = false;
+            this.sidewaysSpeed = 0.0F;
+            this.forwardSpeed = 0.0F;
+            this.rotationSpeed = 0.0F;
+        } else if (this.isLocallyControlled()) {
+            if (this.aiEnabled()) {
+                this.world.profiler.push("newAi");
+                this.serverTickAi();
+                this.world.profiler.pop();
+            } else {
+                this.world.profiler.push("oldAi");
+                this.aiTick();
+                this.world.profiler.pop();
+                this.headYaw = this.yaw;
+            }
+        }
+
+        this.world.profiler.pop();
+        this.world.profiler.push("jump");
+        if (this.jumping) {
+            if (this.isInWater() || this.isInLava()) {
+                this.velocityY += 0.04F;
+            } else if (this.onGround && this.jumpingCooldown == 0) {
+                this.jump();
+                this.jumpingCooldown = 10;
+            }
+        } else {
+            this.jumpingCooldown = 0;
+        }
+
+        this.world.profiler.pop();
+        this.world.profiler.push("travel");
+        this.sidewaysSpeed *= 0.98F;
+        this.forwardSpeed *= 0.98F;
+        this.rotationSpeed *= 0.9F;
+        float var9 = this.landSpeed;
+        this.landSpeed = this.landSpeed * this.getSpeedModifier();
+        this.moveRelative(this.sidewaysSpeed, this.forwardSpeed);
+        this.landSpeed = var9;
+        this.world.profiler.pop();
+        this.world.profiler.push("push");
+        if (!this.world.isMultiplayer) {
+            List var2 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
+            if (var2 != null && !var2.isEmpty()) {
+                for (Entity var4 : var2) {
+                    if (var4.isPushable()) {
+                        var4.push(this);
+                    }
+                }
+            }
+        }
+
+        this.world.profiler.pop();
+    }
+
+    protected boolean aiEnabled() {
+        return false;
+    }
+
+    protected boolean isLocallyControlled() {
+        return !this.world.isMultiplayer;
+    }
+
+    protected boolean isDead() {
+        return this.health <= 0;
+    }
+
+    public boolean shouldShowNameTag() {
+        return false;
+    }
+
+    protected void jump() {
+        this.velocityY = 0.42F;
+        if (this.hasStatusEffect(StatusEffect.JUMP_BOOST)) {
+            this.velocityY = this.velocityY + (this.getEffectInstance(StatusEffect.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+        }
+
+        if (this.isSprinting()) {
+            float var1 = this.yaw * (float) (Math.PI / 180.0);
+            this.velocityX = this.velocityX - MathHelper.sin(var1) * 0.2F;
+            this.velocityZ = this.velocityZ + MathHelper.cos(var1) * 0.2F;
+        }
+
+        this.velocityDirty = true;
+    }
+
+    protected boolean canDespawn() {
+        return true;
+    }
+
+    protected void checkDespawn() {
+        PlayerEntity var1 = this.world.getNearestPlayer(this, -1.0);
+        if (var1 != null) {
+            double var2 = var1.x - this.x;
+            double var4 = var1.y - this.y;
+            double var6 = var1.z - this.z;
+            double var8 = var2 * var2 + var4 * var4 + var6 * var6;
+            if (this.canDespawn() && var8 > 16384.0) {
+                this.remove();
+            }
+
+            if (this.farFromPlayerTicks > 600 && this.random.nextInt(800) == 0 && var8 > 1024.0 && this.canDespawn()) {
+                this.remove();
+            } else if (var8 < 1024.0) {
+                this.farFromPlayerTicks = 0;
+            }
+        }
+    }
+
+    protected void serverTickAi() {
+        this.farFromPlayerTicks++;
+        this.world.profiler.push("checkDespawn");
+        this.checkDespawn();
+        this.world.profiler.pop();
+        this.world.profiler.push("sensing");
+        this.visibilityCache.clear();
+        this.world.profiler.pop();
+        this.world.profiler.push("targetSelector");
+        this.targetGoals.tick();
+        this.world.profiler.pop();
+        this.world.profiler.push("goalSelector");
+        this.goals.tick();
+        this.world.profiler.pop();
+        this.world.profiler.push("navigation");
+        this.navigation.tick();
+        this.world.profiler.pop();
+        this.world.profiler.push("mob tick");
+        this.mobAiTick();
+        this.world.profiler.pop();
+        this.world.profiler.push("controls");
+        this.world.profiler.push("move");
+        this.movementControl.tick();
+        this.world.profiler.swap("look");
+        this.lookControl.tick();
+        this.world.profiler.swap("jump");
+        this.jumpControl.tick();
+        this.world.profiler.pop();
+        this.world.profiler.pop();
+    }
+
+    protected void mobAiTick() {
+    }
+
+    protected void aiTick() {
+        this.farFromPlayerTicks++;
+        this.checkDespawn();
+        this.sidewaysSpeed = 0.0F;
+        this.forwardSpeed = 0.0F;
+        float var1 = 8.0F;
+        if (this.random.nextFloat() < 0.02F) {
+            PlayerEntity var2 = this.world.getNearestPlayer(this, var1);
+            if (var2 != null) {
+                this.lookTarget = var2;
+                this.lookTimer = 10 + this.random.nextInt(20);
+            } else {
+                this.rotationSpeed = (this.random.nextFloat() - 0.5F) * 20.0F;
+            }
+        }
+
+        if (this.lookTarget != null) {
+            this.lookAt(this.lookTarget, 10.0F, this.verticleLookSpeed());
+            if (this.lookTimer-- <= 0 || this.lookTarget.removed || this.lookTarget.squaredDistanceTo(this) > var1 * var1) {
+                this.lookTarget = null;
+            }
+        } else {
+            if (this.random.nextFloat() < 0.05F) {
+                this.rotationSpeed = (this.random.nextFloat() - 0.5F) * 20.0F;
+            }
+
+            this.yaw = this.yaw + this.rotationSpeed;
+            this.pitch = this.defaultPitch;
+        }
+
+        boolean var4 = this.isInWater();
+        boolean var3 = this.isInLava();
+        if (var4 || var3) {
+            this.jumping = this.random.nextFloat() < 0.8F;
+        }
+    }
+
+    public int verticleLookSpeed() {
+        return 40;
+    }
+
+    public void lookAt(Entity var1, float var2, float var3) {
+        double var4 = var1.x - this.x;
+        double var8 = var1.z - this.z;
+        double var6;
+        if (var1 instanceof MobEntity) {
+            MobEntity var10 = (MobEntity)var1;
+            var6 = this.y + this.getEyeHeight() - (var10.y + var10.getEyeHeight());
+        } else {
+            var6 = (var1.shape.minY + var1.shape.maxY) / 2.0 - (this.y + this.getEyeHeight());
+        }
+
+        double var14 = MathHelper.sqrt(var4 * var4 + var8 * var8);
+        float var12 = (float)(Math.atan2(var8, var4) * 180.0 / (float) Math.PI) - 90.0F;
+        float var13 = (float)(-(Math.atan2(var6, var14) * 180.0 / (float) Math.PI));
+        this.pitch = -this.lerpRotation(this.pitch, var13, var3);
+        this.yaw = this.lerpRotation(this.yaw, var12, var2);
+    }
+
+    private float lerpRotation(float var1, float var2, float var3) {
+        float var4 = MathHelper.wrapDegrees(var2 - var1);
+        if (var4 > var3) {
+            var4 = var3;
+        }
+
+        if (var4 < -var3) {
+            var4 = -var3;
+        }
+
+        return var1 + var4;
+    }
+
+    public boolean canSpawn() {
+        return this.world.isUnobstructed(this.shape) && this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape);
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4);
+    }
+
+    @Override
+    public Vec3d getLookVector() {
+        return this.getLookVector(1.0F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAttackAnimationProgress(float var1) {
+        float var2 = this.attackAnimationProgress - this.lastAttackAnimationProgress;
+        if (var2 < 0.0F) {
+            var2++;
+        }
+
+        return this.lastAttackAnimationProgress + var2 * var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getPosition(float var1) {
+        if (var1 == 1.0F) {
+            return Vec3d.getPool().create(this.x, this.y, this.z);
+        }
+
+        double var2 = this.lastX + (this.x - this.lastX) * var1;
+        double var4 = this.lastY + (this.y - this.lastY) * var1;
+        double var6 = this.lastZ + (this.z - this.lastZ) * var1;
+        return Vec3d.getPool().create(var2, var4, var6);
+    }
+
+    public Vec3d getLookVector(float var1) {
+        if (var1 == 1.0F) {
+            float var8 = MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var9 = MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var10 = -MathHelper.cos(-this.pitch * (float) (Math.PI / 180.0));
+            float var11 = MathHelper.sin(-this.pitch * (float) (Math.PI / 180.0));
+            return Vec3d.getPool().create(var9 * var10, var11, var8 * var10);
+        } else {
+            float var2 = this.lastPitch + (this.pitch - this.lastPitch) * var1;
+            float var3 = this.lastYaw + (this.yaw - this.lastYaw) * var1;
+            float var4 = MathHelper.cos(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var5 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var6 = -MathHelper.cos(-var2 * (float) (Math.PI / 180.0));
+            float var7 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0));
+            return Vec3d.getPool().create(var5 * var6, var7, var4 * var6);
+        }
+    }
+
+    public int maxSpawnedPerChunk() {
+        return 4;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getShadowSizeModifier() {
+        return 1.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public HitResult rayTrace(double var1, float var3) {
+        Vec3d var4 = this.getPosition(var3);
+        Vec3d var5 = this.getLookVector(var3);
+        Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
+        return this.world.rayTrace(var4, var6);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getDisplayItemInHand() {
+        return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte var1) {
+        if (var1 == 2) {
+            this.walkAnimationSpeed = 1.5F;
+            this.invulnerableTimer = this.invulnerableTicks;
+            this.damagedTimer = this.damagedTime = 10;
+            this.damagedSwingDir = 0.0F;
+            this.world.playSound(this, this.getHurtSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.takeDamage(DamageSource.GENERIC, 0);
+        } else if (var1 == 3) {
+            this.world.playSound(this, this.getDeathSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.health = 0;
+            this.die(DamageSource.GENERIC);
+        } else {
+            super.doEvent(var1);
+        }
+    }
+
+    public boolean isSleeping() {
+        return false;
+    }
+
+    protected void tickStatusEffects() {
+        Iterator var1 = this.statusEffects.keySet().iterator();
+
+        while (var1.hasNext()) {
+            Integer var2 = (Integer)var1.next();
+            StatusEffectInstance var3 = (StatusEffectInstance)this.statusEffects.get(var2);
+            if (!var3.tick(this) && !this.world.isMultiplayer) {
+                var1.remove();
+                this.onStatusEffectRemoved(var3);
+            }
+        }
+
+        if (this.hasStatusEffect) {
+            if (!this.world.isMultiplayer) {
+                if (this.statusEffects.isEmpty()) {
+                    this.syncedData.update(8, 0);
+                } else {
+                    int var9 = PotionHelper.getColor(this.statusEffects.values());
+                    this.syncedData.update(8, var9);
+                }
+            }
+
+            this.hasStatusEffect = false;
+        }
+
+        if (this.random.nextBoolean()) {
+            int var10 = this.syncedData.getInt(8);
+            if (var10 > 0) {
+                double var11 = (var10 >> 16 & 0xFF) / 255.0;
+                double var5 = (var10 >> 8 & 0xFF) / 255.0;
+                double var7 = (var10 >> 0 & 0xFF) / 255.0;
+                this.world
+                    .addParticle(
+                        "mobSpell",
+                        this.x + (this.random.nextDouble() - 0.5) * this.width,
+                        this.y + this.random.nextDouble() * this.height - this.eyeHeight,
+                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        var11,
+                        var5,
+                        var7
+                    );
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getItemSprite(ItemStack var1, int var2) {
+        return var1.getSprite();
+    }
+
+    public void clearStatusEffects() {
+        Iterator var1 = this.statusEffects.keySet().iterator();
+
+        while (var1.hasNext()) {
+            Integer var2 = (Integer)var1.next();
+            StatusEffectInstance var3 = (StatusEffectInstance)this.statusEffects.get(var2);
+            if (!this.world.isMultiplayer) {
+                var1.remove();
+                this.onStatusEffectRemoved(var3);
+            }
+        }
+    }
+
+    public Collection getStatusEffects() {
+        return this.statusEffects.values();
+    }
+
+    public boolean hasStatusEffect(StatusEffect var1) {
+        return this.statusEffects.containsKey(var1.id);
+    }
+
+    public StatusEffectInstance getEffectInstance(StatusEffect var1) {
+        return (StatusEffectInstance)this.statusEffects.get(var1.id);
+    }
+
+    public void addStatusEffect(StatusEffectInstance var1) {
+        if (this.canHaveStatusEffect(var1)) {
+            if (this.statusEffects.containsKey(var1.getId())) {
+                ((StatusEffectInstance)this.statusEffects.get(var1.getId())).combine(var1);
+                this.onStatusEffectUpgraded((StatusEffectInstance)this.statusEffects.get(var1.getId()));
+            } else {
+                this.statusEffects.put(var1.getId(), var1);
+                this.onStatusEffectApplied(var1);
+            }
+        }
+    }
+
+    public boolean canHaveStatusEffect(StatusEffectInstance var1) {
+        if (this.getMobType() == MobType.UNDEAD) {
+            int var2 = var1.getId();
+            if (var2 == StatusEffect.REGENERATION.id || var2 == StatusEffect.POISON.id) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public boolean isAffectedBySmite() {
+        return this.getMobType() == MobType.UNDEAD;
+    }
+
+    protected void onStatusEffectApplied(StatusEffectInstance var1) {
+        this.hasStatusEffect = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void removeEffect(int var1) {
+        this.statusEffects.remove(var1);
+    }
+
+    protected void onStatusEffectUpgraded(StatusEffectInstance var1) {
+        this.hasStatusEffect = true;
+    }
+
+    protected void onStatusEffectRemoved(StatusEffectInstance var1) {
+        this.hasStatusEffect = true;
+    }
+
+    protected float getSpeedModifier() {
+        float var1 = 1.0F;
+        if (this.hasStatusEffect(StatusEffect.SPEED)) {
+            var1 *= 1.0F + 0.2F * (this.getEffectInstance(StatusEffect.SPEED).getAmplifier() + 1);
+        }
+
+        if (this.hasStatusEffect(StatusEffect.SLOWNESS)) {
+            var1 *= 1.0F - 0.15F * (this.getEffectInstance(StatusEffect.SLOWNESS).getAmplifier() + 1);
+        }
+
+        return var1;
+    }
+
+    public void teleport(double var1, double var3, double var5) {
+        this.setPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
+    }
+
+    public boolean isBaby() {
+        return false;
+    }
+
+    public MobType getMobType() {
+        return MobType.UNDEFINED;
+    }
+
+    public void onBrokenItem(ItemStack var1) {
+        this.world.playSound(this, "random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+
+        for (int var2 = 0; var2 < 5; var2++) {
+            Vec3d var3 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            var3.rotateX(-this.pitch * (float) Math.PI / 180.0F);
+            var3.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+            Vec3d var4 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+            var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
+            var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
+            var4 = var4.add(this.x, this.y + this.getEyeHeight(), this.z);
+            this.world.addParticle("iconcrack_" + var1.getItem().id, var4.x, var4.y, var4.z, var3.x, var3.y + 0.05, var3.z);
+        }
+    }
+}
+

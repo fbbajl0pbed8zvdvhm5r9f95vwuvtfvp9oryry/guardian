@@ -1,0 +1,154 @@
+package net.minecraft.entity.mob.monster;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
+import net.minecraft.entity.ai.goal.FleeEntityGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.World;
+
+public class CreeperEntity extends MonsterEntity {
+    int fuse;
+    int lastFuse;
+
+    public CreeperEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/creeper.png";
+        this.goals.addGoal(1, new SwimGoal(this));
+        this.goals.addGoal(2, new CreeperIgniteGoal(this));
+        this.goals.addGoal(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 0.25F, 0.3F));
+        this.goals.addGoal(4, new MeleeAttackGoal(this, 0.25F, false));
+        this.goals.addGoal(5, new WanderAroundGoal(this, 0.2F));
+        this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goals.addGoal(6, new LookAroundGoal(this));
+        this.targetGoals.addGoal(1, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        this.targetGoals.addGoal(2, new RevengeGoal(this, false));
+    }
+
+    @Override
+    public boolean aiEnabled() {
+        return true;
+    }
+
+    @Override
+    public int getMaxHealth() {
+        return 20;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(16, (byte)-1);
+        this.syncedData.register(17, (byte)0);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        if (this.syncedData.getByte(17) == 1) {
+            var1.putBoolean("powered", true);
+        }
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        this.syncedData.update(17, (byte)(var1.getBoolean("powered") ? 1 : 0));
+    }
+
+    @Override
+    public void tick() {
+        if (this.isAlive()) {
+            this.lastFuse = this.fuse;
+            int var1 = this.getFuseDirection();
+            if (var1 > 0 && this.fuse == 0) {
+                this.world.playSound(this, "random.fuse", 1.0F, 0.5F);
+            }
+
+            this.fuse += var1;
+            if (this.fuse < 0) {
+                this.fuse = 0;
+            }
+
+            if (this.fuse >= 30) {
+                this.fuse = 30;
+                if (!this.world.isMultiplayer) {
+                    if (this.isCharged()) {
+                        this.world.explode(this, this.x, this.y, this.z, 6.0F);
+                    } else {
+                        this.world.explode(this, this.x, this.y, this.z, 3.0F);
+                    }
+
+                    this.remove();
+                }
+            }
+        }
+
+        super.tick();
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.creeper";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.creeperdeath";
+    }
+
+    @Override
+    public void die(DamageSource var1) {
+        super.die(var1);
+        if (var1.getAttacker() instanceof SkeletonEntity) {
+            this.dropItem(Item.RECORD_13.id + this.random.nextInt(10), 1);
+        }
+    }
+
+    @Override
+    public boolean tryDamage(Entity var1) {
+        return true;
+    }
+
+    public boolean isCharged() {
+        return this.syncedData.getByte(17) == 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getFuse(float var1) {
+        return (this.lastFuse + (this.fuse - this.lastFuse) * var1) / 28.0F;
+    }
+
+    @Override
+    protected int getDropItem() {
+        return Item.GUNPOWDER.id;
+    }
+
+    public int getFuseDirection() {
+        return this.syncedData.getByte(16);
+    }
+
+    public void setFuseDirection(int var1) {
+        this.syncedData.update(16, (byte)var1);
+    }
+
+    @Override
+    public void struckByLightning(LightningBoltEntity var1) {
+        super.struckByLightning(var1);
+        this.syncedData.update(17, (byte)1);
+    }
+}
+

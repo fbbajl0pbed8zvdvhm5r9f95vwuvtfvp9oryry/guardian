@@ -1,0 +1,237 @@
+package net.minecraft.enchantment;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.util.WeightedPicker;
+
+public class EnchantmentHelper {
+    private static final Random RANDOM = new Random();
+    private static final EnchantmentHelper__ProtectionModifier PROTECTION_MODIFIER = new EnchantmentHelper__ProtectionModifier(null);
+    private static final EnchantmentHelper__DamageModifier DAMAGE_MODIFIER = new EnchantmentHelper__DamageModifier(null);
+
+    public static int getLevel(int var0, ItemStack var1) {
+        if (var1 == null) {
+            return 0;
+        }
+
+        NbtList var2 = var1.getEnchantments();
+        if (var2 == null) {
+            return 0;
+        }
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            short var4 = ((NbtCompound)var2.get(var3)).getShort("id");
+            short var5 = ((NbtCompound)var2.get(var3)).getShort("lvl");
+            if (var4 == var0) {
+                return var5;
+            }
+        }
+
+        return 0;
+    }
+
+    private static int getHighestEnchantmentLevel(int var0, ItemStack[] var1) {
+        int var2 = 0;
+
+        for (ItemStack var6 : var1) {
+            int var7 = getLevel(var0, var6);
+            if (var7 > var2) {
+                var2 = var7;
+            }
+        }
+
+        return var2;
+    }
+
+    private static void applyAttackModifier(EnchantmentHelper__AttackModifier var0, ItemStack var1) {
+        if (var1 != null) {
+            NbtList var2 = var1.getEnchantments();
+            if (var2 != null) {
+                for (int var3 = 0; var3 < var2.size(); var3++) {
+                    short var4 = ((NbtCompound)var2.get(var3)).getShort("id");
+                    short var5 = ((NbtCompound)var2.get(var3)).getShort("lvl");
+                    if (Enchantment.BY_ID[var4] != null) {
+                        var0.apply(Enchantment.BY_ID[var4], var5);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void applyAttackModifier(EnchantmentHelper__AttackModifier var0, ItemStack[] var1) {
+        for (ItemStack var5 : var1) {
+            applyAttackModifier(var0, var5);
+        }
+    }
+
+    public static int modifyProtection(PlayerInventory var0, DamageSource var1) {
+        PROTECTION_MODIFIER.protection = 0;
+        PROTECTION_MODIFIER.source = var1;
+        applyAttackModifier(PROTECTION_MODIFIER, var0.armor);
+        if (PROTECTION_MODIFIER.protection > 25) {
+            PROTECTION_MODIFIER.protection = 25;
+        }
+
+        return (PROTECTION_MODIFIER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_MODIFIER.protection >> 1) + 1);
+    }
+
+    public static int modifyDamage(PlayerInventory var0, MobEntity var1) {
+        DAMAGE_MODIFIER.damage = 0;
+        DAMAGE_MODIFIER.entity = var1;
+        applyAttackModifier(DAMAGE_MODIFIER, var0.getSelectedItem());
+        return DAMAGE_MODIFIER.damage > 0 ? 1 + RANDOM.nextInt(DAMAGE_MODIFIER.damage) : 0;
+    }
+
+    public static int getKnockbackLevel(PlayerInventory var0, MobEntity var1) {
+        return getLevel(Enchantment.KNOCKBACK.id, var0.getSelectedItem());
+    }
+
+    public static int getFireAspectLevel(PlayerInventory var0, MobEntity var1) {
+        return getLevel(Enchantment.FIRE_ASPECT.id, var0.getSelectedItem());
+    }
+
+    public static int getRespirationLevel(PlayerInventory var0) {
+        return getHighestEnchantmentLevel(Enchantment.RESPIRATION.id, var0.armor);
+    }
+
+    public static int getEfficiencyLevel(PlayerInventory var0) {
+        return getLevel(Enchantment.EFFICIENCY.id, var0.getSelectedItem());
+    }
+
+    public static int getUnbreakingLevel(PlayerInventory var0) {
+        return getLevel(Enchantment.UNBREAKING.id, var0.getSelectedItem());
+    }
+
+    public static boolean hasSilkTouch(PlayerInventory var0) {
+        return getLevel(Enchantment.SILK_TOUCH.id, var0.getSelectedItem()) > 0;
+    }
+
+    public static int getFortuneLevel(PlayerInventory var0) {
+        return getLevel(Enchantment.FORTUNE.id, var0.getSelectedItem());
+    }
+
+    public static int getLootingLevel(PlayerInventory var0) {
+        return getLevel(Enchantment.LOOTING.id, var0.getSelectedItem());
+    }
+
+    public static boolean getAquaAffinityLevel(PlayerInventory var0) {
+        return getHighestEnchantmentLevel(Enchantment.AQUA_AFFINITY.id, var0.armor) > 0;
+    }
+
+    public static int getRequiredXpLevel(Random var0, int var1, int var2, ItemStack var3) {
+        Item var4 = var3.getItem();
+        int var5 = var4.getEnchantability();
+        if (var5 <= 0) {
+            return 0;
+        }
+
+        if (var2 > 15) {
+            var2 = 15;
+        }
+
+        int var6 = var0.nextInt(8) + 1 + (var2 >> 1) + var0.nextInt(var2 + 1);
+        if (var1 == 0) {
+            return Math.max(var6 / 3, 1);
+        } else {
+            return var1 == 1 ? var6 * 2 / 3 + 1 : Math.max(var6, var2 * 2);
+        }
+    }
+
+    public static ItemStack addRandomEnchantment(Random var0, ItemStack var1, int var2) {
+        List var3 = getEnchantmentEntries(var0, var1, var2);
+        if (var3 != null) {
+            for (EnchantmentEntry var5 : var3) {
+                var1.addEnchantment(var5.enchantment, var5.level);
+            }
+        }
+
+        return var1;
+    }
+
+    public static List getEnchantmentEntries(Random var0, ItemStack var1, int var2) {
+        Item var3 = var1.getItem();
+        int var4 = var3.getEnchantability();
+        if (var4 <= 0) {
+            return null;
+        }
+
+        var4 /= 2;
+        var4 = 1 + var0.nextInt((var4 >> 1) + 1) + var0.nextInt((var4 >> 1) + 1);
+        int var5 = var4 + var2;
+        float var6 = (var0.nextFloat() + var0.nextFloat() - 1.0F) * 0.15F;
+        int var7 = (int)(var5 * (1.0F + var6) + 0.5F);
+        if (var7 < 1) {
+            var7 = 1;
+        }
+
+        ArrayList var8 = null;
+        Map var9 = getAvailableEnchantmentEntries(var7, var1);
+        if (var9 != null && !var9.isEmpty()) {
+            EnchantmentEntry var10 = (EnchantmentEntry)WeightedPicker.pick(var0, var9.values());
+            if (var10 != null) {
+                var8 = new ArrayList();
+                var8.add(var10);
+
+                for (int var11 = var7; var0.nextInt(50) <= var11; var11 >>= 1) {
+                    Iterator var12 = var9.keySet().iterator();
+
+                    while (var12.hasNext()) {
+                        Integer var13 = (Integer)var12.next();
+                        boolean var14 = true;
+
+                        for (EnchantmentEntry var16 : var8) {
+                            if (!var16.enchantment.isCompatible(Enchantment.BY_ID[var13])) {
+                                var14 = false;
+                                break;
+                            }
+                        }
+
+                        if (!var14) {
+                            var12.remove();
+                        }
+                    }
+
+                    if (!var9.isEmpty()) {
+                        EnchantmentEntry var19 = (EnchantmentEntry)WeightedPicker.pick(var0, var9.values());
+                        var8.add(var19);
+                    }
+                }
+            }
+        }
+
+        return var8;
+    }
+
+    public static Map getAvailableEnchantmentEntries(int var0, ItemStack var1) {
+        Item var2 = var1.getItem();
+        HashMap var3 = null;
+
+        for (Enchantment var7 : Enchantment.BY_ID) {
+            if (var7 != null && var7.category.canEnchant(var2)) {
+                for (int var8 = var7.getMinLevel(); var8 <= var7.getMaxLevel(); var8++) {
+                    if (var0 >= var7.getMinXpRequirement(var8) && var0 <= var7.getMaxXpRequirement(var8)) {
+                        if (var3 == null) {
+                            var3 = new HashMap();
+                        }
+
+                        var3.put(var7.id, new EnchantmentEntry(var7, var8));
+                    }
+                }
+            }
+        }
+
+        return var3;
+    }
+}
+

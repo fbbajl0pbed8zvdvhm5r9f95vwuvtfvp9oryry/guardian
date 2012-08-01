@@ -1,0 +1,150 @@
+package net.minecraft.client.entity.particle;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.Entity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+@Environment(EnvType.CLIENT)
+public class Particle extends Entity {
+    private int sprite;
+    protected float offsetU;
+    protected float offsetV;
+    protected int age = 0;
+    protected int lifetime = 0;
+    protected float size;
+    protected float gravity;
+    protected float red;
+    protected float green;
+    protected float blue;
+    public static double lerpCameraX;
+    public static double lerpCameraY;
+    public static double lerpCameraZ;
+
+    public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+        super(var1);
+        this.setSize(0.2F, 0.2F);
+        this.eyeHeight = this.height / 2.0F;
+        this.setPosition(var2, var4, var6);
+        this.red = this.green = this.blue = 1.0F;
+        this.velocityX = var8 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = var10 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = var12 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
+        float var14 = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
+        float var15 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        this.velocityX = this.velocityX / var15 * var14 * 0.4F;
+        this.velocityY = this.velocityY / var15 * var14 * 0.4F + 0.1F;
+        this.velocityZ = this.velocityZ / var15 * var14 * 0.4F;
+        this.offsetU = this.random.nextFloat() * 3.0F;
+        this.offsetV = this.random.nextFloat() * 3.0F;
+        this.size = (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
+        this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
+        this.age = 0;
+    }
+
+    public Particle multiplyVelocity(float var1) {
+        this.velocityX *= var1;
+        this.velocityY = (this.velocityY - 0.1F) * var1 + 0.1F;
+        this.velocityZ *= var1;
+        return this;
+    }
+
+    public Particle multiplySize(float var1) {
+        this.setSize(0.2F * var1, 0.2F * var1);
+        this.size *= var1;
+        return this;
+    }
+
+    public void setColor(float var1, float var2, float var3) {
+        this.red = var1;
+        this.green = var2;
+        this.blue = var3;
+    }
+
+    public float getRed() {
+        return this.red;
+    }
+
+    public float getGreen() {
+        return this.green;
+    }
+
+    public float getBlue() {
+        return this.blue;
+    }
+
+    @Override
+    protected boolean makesSteps() {
+        return false;
+    }
+
+    @Override
+    protected void registerSyncedData() {
+    }
+
+    @Override
+    public void tick() {
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
+        if (this.age++ >= this.lifetime) {
+            this.remove();
+        }
+
+        this.velocityY = this.velocityY - 0.04 * this.gravity;
+        this.move(this.velocityX, this.velocityY, this.velocityZ);
+        this.velocityX *= 0.98F;
+        this.velocityY *= 0.98F;
+        this.velocityZ *= 0.98F;
+        if (this.onGround) {
+            this.velocityX *= 0.7F;
+            this.velocityZ *= 0.7F;
+        }
+    }
+
+    public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        float var8 = this.sprite % 16 / 16.0F;
+        float var9 = var8 + 0.0624375F;
+        float var10 = this.sprite / 16 / 16.0F;
+        float var11 = var10 + 0.0624375F;
+        float var12 = 0.1F * this.size;
+        float var13 = (float)(this.lastX + (this.x - this.lastX) * var2 - lerpCameraX);
+        float var14 = (float)(this.lastY + (this.y - this.lastY) * var2 - lerpCameraY);
+        float var15 = (float)(this.lastZ + (this.z - this.lastZ) * var2 - lerpCameraZ);
+        float var16 = 1.0F;
+        var1.color(this.red * var16, this.green * var16, this.blue * var16);
+        var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var9, var11);
+        var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var9, var10);
+        var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var8, var10);
+        var1.vertex(var13 + var3 * var12 - var6 * var12, var14 - var4 * var12, var15 + var5 * var12 - var7 * var12, var8, var11);
+    }
+
+    public int getAtlasType() {
+        return 0;
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+    }
+
+    public void setSprite(int var1) {
+        this.sprite = var1;
+    }
+
+    public int getSprite() {
+        return this.sprite;
+    }
+
+    @Override
+    public boolean canBePunched() {
+        return false;
+    }
+}
+

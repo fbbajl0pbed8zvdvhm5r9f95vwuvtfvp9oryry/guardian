@@ -1,0 +1,404 @@
+package net.minecraft.server;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.EnderEyeEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.SpawnableEntity;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.entity.projectile.EnderPearlEntity;
+import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.AddEntityPacket;
+import net.minecraft.network.packet.AddExperienceOrbPacket;
+import net.minecraft.network.packet.AddItemPacket;
+import net.minecraft.network.packet.AddMobPacket;
+import net.minecraft.network.packet.AddPaintingPacket;
+import net.minecraft.network.packet.AddPlayerPacket;
+import net.minecraft.network.packet.EntityDataPacket;
+import net.minecraft.network.packet.EntityEquipmentPacket;
+import net.minecraft.network.packet.EntityHeadAnglesPacket;
+import net.minecraft.network.packet.EntityMovePacket__Angles;
+import net.minecraft.network.packet.EntityMovePacket__Position;
+import net.minecraft.network.packet.EntityMovePacket__PositionAndAngles;
+import net.minecraft.network.packet.EntityStatusEffectPacket;
+import net.minecraft.network.packet.EntityTeleportPacket;
+import net.minecraft.network.packet.EntityVelocityPacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.PlayerSleepPacket;
+import net.minecraft.network.packet.RideEntityPacket;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.util.math.MathHelper;
+
+public class TrackedEntity {
+    public Entity entity;
+    public int trackingRange;
+    public int updateInterval;
+    public int lastX;
+    public int lastY;
+    public int lastZ;
+    public int lastYaw;
+    public int lastPitch;
+    public int lastHeadYaw;
+    public double velocityX;
+    public double velocityY;
+    public double velocityZ;
+    public int ticks = 0;
+    private double x;
+    private double y;
+    private double z;
+    private boolean initialized = false;
+    private boolean syncVelocity;
+    private int ticksWithoutVehicle = 0;
+    private Entity vehicle;
+    public boolean moved = false;
+    public Set players = new HashSet();
+
+    public TrackedEntity(Entity var1, int var2, int var3, boolean var4) {
+        this.entity = var1;
+        this.trackingRange = var2;
+        this.updateInterval = var3;
+        this.syncVelocity = var4;
+        this.lastX = MathHelper.floor(var1.x * 32.0);
+        this.lastY = MathHelper.floor(var1.y * 32.0);
+        this.lastZ = MathHelper.floor(var1.z * 32.0);
+        this.lastYaw = MathHelper.floor(var1.yaw * 256.0F / 360.0F);
+        this.lastPitch = MathHelper.floor(var1.pitch * 256.0F / 360.0F);
+        this.lastHeadYaw = MathHelper.floor(var1.getHeadYaw() * 256.0F / 360.0F);
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        return var1 instanceof TrackedEntity ? ((TrackedEntity)var1).entity.networkId == this.entity.networkId : false;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.entity.networkId;
+    }
+
+    public void tick(List var1) {
+        this.moved = false;
+        if (!this.initialized || this.entity.squaredDistanceTo(this.x, this.y, this.z) > 16.0) {
+            this.x = this.entity.x;
+            this.y = this.entity.y;
+            this.z = this.entity.z;
+            this.initialized = true;
+            this.moved = true;
+            this.updatePlayers(var1);
+        }
+
+        if (this.vehicle != this.entity.vehicle) {
+            this.vehicle = this.entity.vehicle;
+            this.sendPacket(new RideEntityPacket(this.entity, this.entity.vehicle));
+        }
+
+        if (this.entity.vehicle == null) {
+            this.ticksWithoutVehicle++;
+            if (this.ticks++ % this.updateInterval == 0 || this.entity.velocityDirty) {
+                int var2 = this.entity.size.roundCoordinate(this.entity.x);
+                int var3 = MathHelper.floor(this.entity.y * 32.0);
+                int var4 = this.entity.size.roundCoordinate(this.entity.z);
+                int var5 = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
+                int var6 = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
+                int var7 = var2 - this.lastX;
+                int var8 = var3 - this.lastY;
+                int var9 = var4 - this.lastZ;
+                Packet var10 = null;
+                boolean var11 = Math.abs(var7) >= 4 || Math.abs(var8) >= 4 || Math.abs(var9) >= 4;
+                boolean var12 = Math.abs(var5 - this.lastYaw) >= 4 || Math.abs(var6 - this.lastPitch) >= 4;
+                if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.ticksWithoutVehicle > 400) {
+                    this.ticksWithoutVehicle = 0;
+                    var10 = new EntityTeleportPacket(this.entity.networkId, var2, var3, var4, (byte)var5, (byte)var6);
+                } else if (var11 && var12) {
+                    var10 = new EntityMovePacket__PositionAndAngles(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9, (byte)var5, (byte)var6);
+                } else if (var11) {
+                    var10 = new EntityMovePacket__Position(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9);
+                } else if (var12) {
+                    var10 = new EntityMovePacket__Angles(this.entity.networkId, (byte)var5, (byte)var6);
+                }
+
+                if (this.syncVelocity) {
+                    double var13 = this.entity.velocityX - this.velocityX;
+                    double var15 = this.entity.velocityY - this.velocityY;
+                    double var17 = this.entity.velocityZ - this.velocityZ;
+                    double var19 = 0.02;
+                    double var21 = var13 * var13 + var15 * var15 + var17 * var17;
+                    if (var21 > var19 * var19 || var21 > 0.0 && this.entity.velocityX == 0.0 && this.entity.velocityY == 0.0 && this.entity.velocityZ == 0.0) {
+                        this.velocityX = this.entity.velocityX;
+                        this.velocityY = this.entity.velocityY;
+                        this.velocityZ = this.entity.velocityZ;
+                        this.sendPacket(new EntityVelocityPacket(this.entity.networkId, this.velocityX, this.velocityY, this.velocityZ));
+                    }
+                }
+
+                if (var10 != null) {
+                    this.sendPacket(var10);
+                }
+
+                SyncedData var23 = this.entity.getSyncedData();
+                if (var23.isDirty()) {
+                    this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var23));
+                }
+
+                int var14 = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
+                if (Math.abs(var14 - this.lastHeadYaw) >= 4) {
+                    this.sendPacket(new EntityHeadAnglesPacket(this.entity.networkId, (byte)var14));
+                    this.lastHeadYaw = var14;
+                }
+
+                if (var11) {
+                    this.lastX = var2;
+                    this.lastY = var3;
+                    this.lastZ = var4;
+                }
+
+                if (var12) {
+                    this.lastYaw = var5;
+                    this.lastPitch = var6;
+                }
+            }
+
+            this.entity.velocityDirty = false;
+        }
+
+        if (this.entity.damaged) {
+            this.sendPacketToAll(new EntityVelocityPacket(this.entity));
+            this.entity.damaged = false;
+        }
+    }
+
+    public void sendPacket(Packet var1) {
+        for (ServerPlayerEntity var3 : this.players) {
+            var3.networkHandler.sendPacket(var1);
+        }
+    }
+
+    public void sendPacketToAll(Packet var1) {
+        this.sendPacket(var1);
+        if (this.entity instanceof ServerPlayerEntity) {
+            ((ServerPlayerEntity)this.entity).networkHandler.sendPacket(var1);
+        }
+    }
+
+    public void onRemoved() {
+        for (ServerPlayerEntity var2 : this.players) {
+            var2.removedEntities.add(this.entity.networkId);
+        }
+    }
+
+    public void removePlayer(ServerPlayerEntity var1) {
+        if (this.players.contains(var1)) {
+            this.players.remove(var1);
+        }
+    }
+
+    public void updatePlayer(ServerPlayerEntity var1) {
+        if (var1 != this.entity) {
+            double var2 = var1.x - this.lastX / 32;
+            double var4 = var1.z - this.lastZ / 32;
+            if (var2 >= -this.trackingRange && var2 <= this.trackingRange && var4 >= -this.trackingRange && var4 <= this.trackingRange) {
+                if (!this.players.contains(var1) && this.isInViewOfPlayer(var1)) {
+                    this.players.add(var1);
+                    Packet var6 = this.createAddEntityPacket();
+                    var1.networkHandler.sendPacket(var6);
+                    this.velocityX = this.entity.velocityX;
+                    this.velocityY = this.entity.velocityY;
+                    this.velocityZ = this.entity.velocityZ;
+                    if (this.syncVelocity && !(var6 instanceof AddMobPacket)) {
+                        var1.networkHandler
+                            .sendPacket(new EntityVelocityPacket(this.entity.networkId, this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ));
+                    }
+
+                    if (this.entity.vehicle != null) {
+                        var1.networkHandler.sendPacket(new RideEntityPacket(this.entity, this.entity.vehicle));
+                    }
+
+                    ItemStack[] var7 = this.entity.getEquipment();
+                    if (var7 != null) {
+                        for (int var8 = 0; var8 < var7.length; var8++) {
+                            var1.networkHandler.sendPacket(new EntityEquipmentPacket(this.entity.networkId, var8, var7[var8]));
+                        }
+                    }
+
+                    if (this.entity instanceof PlayerEntity) {
+                        PlayerEntity var11 = (PlayerEntity)this.entity;
+                        if (var11.isSleeping()) {
+                            var1.networkHandler
+                                .sendPacket(
+                                    new PlayerSleepPacket(
+                                        this.entity, 0, MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z)
+                                    )
+                                );
+                        }
+                    }
+
+                    if (this.entity instanceof MobEntity) {
+                        MobEntity var12 = (MobEntity)this.entity;
+
+                        for (StatusEffectInstance var10 : var12.getStatusEffects()) {
+                            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(this.entity.networkId, var10));
+                        }
+                    }
+                }
+            } else if (this.players.contains(var1)) {
+                this.players.remove(var1);
+                var1.removedEntities.add(this.entity.networkId);
+            }
+        }
+    }
+
+    private boolean isInViewOfPlayer(ServerPlayerEntity var1) {
+        return var1.getServerWorld().getChunkMap().isChunkWithinView(var1, this.entity.chunkX, this.entity.chunkZ);
+    }
+
+    public void updatePlayers(List var1) {
+        for (PlayerEntity var3 : var1) {
+            this.updatePlayer((ServerPlayerEntity)var3);
+        }
+    }
+
+    private Packet createAddEntityPacket() {
+        if (this.entity.removed) {
+            System.out.println("Fetching addPacket for removed entity");
+        }
+
+        if (this.entity instanceof ItemEntity) {
+            ItemEntity var8 = (ItemEntity)this.entity;
+            AddItemPacket var12 = new AddItemPacket(var8);
+            var8.x = var12.x / 32.0;
+            var8.y = var12.y / 32.0;
+            var8.z = var12.z / 32.0;
+            return var12;
+        }
+
+        if (this.entity instanceof ServerPlayerEntity) {
+            return new AddPlayerPacket((PlayerEntity)this.entity);
+        }
+
+        if (this.entity instanceof MinecartEntity) {
+            MinecartEntity var1 = (MinecartEntity)this.entity;
+            if (var1.type == 0) {
+                return new AddEntityPacket(this.entity, 10);
+            }
+
+            if (var1.type == 1) {
+                return new AddEntityPacket(this.entity, 11);
+            }
+
+            if (var1.type == 2) {
+                return new AddEntityPacket(this.entity, 12);
+            }
+        }
+
+        if (this.entity instanceof BoatEntity) {
+            return new AddEntityPacket(this.entity, 1);
+        }
+
+        if (this.entity instanceof SpawnableEntity || this.entity instanceof EnderDragonEntity) {
+            this.lastHeadYaw = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
+            return new AddMobPacket((MobEntity)this.entity);
+        }
+
+        if (this.entity instanceof FishingBobberEntity) {
+            PlayerEntity var7 = ((FishingBobberEntity)this.entity).thrower;
+            return new AddEntityPacket(this.entity, 90, var7 != null ? var7.networkId : this.entity.networkId);
+        }
+
+        if (this.entity instanceof ArrowEntity) {
+            Entity var6 = ((ArrowEntity)this.entity).shooter;
+            return new AddEntityPacket(this.entity, 60, var6 != null ? var6.networkId : this.entity.networkId);
+        }
+
+        if (this.entity instanceof SnowballEntity) {
+            return new AddEntityPacket(this.entity, 61);
+        }
+
+        if (this.entity instanceof PotionEntity) {
+            return new AddEntityPacket(this.entity, 73, ((PotionEntity)this.entity).getStatusEffect());
+        }
+
+        if (this.entity instanceof ExperienceBottleEntity) {
+            return new AddEntityPacket(this.entity, 75);
+        }
+
+        if (this.entity instanceof EnderPearlEntity) {
+            return new AddEntityPacket(this.entity, 65);
+        }
+
+        if (this.entity instanceof EnderEyeEntity) {
+            return new AddEntityPacket(this.entity, 72);
+        }
+
+        if (this.entity instanceof SmallFireballEntity) {
+            SmallFireballEntity var5 = (SmallFireballEntity)this.entity;
+            AddEntityPacket var10 = null;
+            if (var5.shooter != null) {
+                var10 = new AddEntityPacket(this.entity, 64, var5.shooter.networkId);
+            } else {
+                var10 = new AddEntityPacket(this.entity, 64, 0);
+            }
+
+            var10.velocityX = (int)(var5.accelerationX * 8000.0);
+            var10.velocityY = (int)(var5.accelerationY * 8000.0);
+            var10.velocityZ = (int)(var5.accelerationZ * 8000.0);
+            return var10;
+        } else if (this.entity instanceof FireballEntity) {
+            FireballEntity var4 = (FireballEntity)this.entity;
+            AddEntityPacket var2 = null;
+            if (var4.shooter != null) {
+                var2 = new AddEntityPacket(this.entity, 63, ((FireballEntity)this.entity).shooter.networkId);
+            } else {
+                var2 = new AddEntityPacket(this.entity, 63, 0);
+            }
+
+            var2.velocityX = (int)(var4.accelerationX * 8000.0);
+            var2.velocityY = (int)(var4.accelerationY * 8000.0);
+            var2.velocityZ = (int)(var4.accelerationZ * 8000.0);
+            return var2;
+        } else if (this.entity instanceof EggEntity) {
+            return new AddEntityPacket(this.entity, 62);
+        } else if (this.entity instanceof PrimedTntEntity) {
+            return new AddEntityPacket(this.entity, 50);
+        } else if (this.entity instanceof EnderCrystalEntity) {
+            return new AddEntityPacket(this.entity, 51);
+        } else if (this.entity instanceof FallingBlockEntity) {
+            FallingBlockEntity var3 = (FallingBlockEntity)this.entity;
+            return new AddEntityPacket(this.entity, 70, var3.block | var3.metadata << 16);
+        } else if (this.entity instanceof PaintingEntity) {
+            return new AddPaintingPacket((PaintingEntity)this.entity);
+        } else if (this.entity instanceof ExperienceOrbEntity) {
+            return new AddExperienceOrbPacket((ExperienceOrbEntity)this.entity);
+        } else {
+            throw new IllegalArgumentException("Don't know how to add " + this.entity.getClass() + "!");
+        }
+    }
+
+    public void onPlayerRespawn(ServerPlayerEntity var1) {
+        if (this.players.contains(var1)) {
+            this.players.remove(var1);
+            var1.removedEntities.add(this.entity.networkId);
+        }
+    }
+}
+

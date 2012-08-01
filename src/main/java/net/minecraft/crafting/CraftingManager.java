@@ -1,0 +1,243 @@
+package net.minecraft.crafting;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import net.minecraft.block.Block;
+import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.ShapedRecipe;
+import net.minecraft.crafting.recipe.ShapelessRecipe;
+import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+
+public class CraftingManager {
+    private static final CraftingManager INSTANCE = new CraftingManager();
+    private List recipes = new ArrayList();
+
+    public static final CraftingManager getInstance() {
+        return INSTANCE;
+    }
+
+    private CraftingManager() {
+        new ToolRecipes().register(this);
+        new WeaponRecipes().register(this);
+        new MineralRecipes().register(this);
+        new FoodRecipes().register(this);
+        new BlockRecipes().register(this);
+        new ArmorRecipes().register(this);
+        new DyeRecipes().register(this);
+        this.registerShaped(new ItemStack(Item.PAPER, 3), "###", '#', Item.REEDS);
+        this.registerShapeless(new ItemStack(Item.BOOK, 1), Item.PAPER, Item.PAPER, Item.PAPER, Item.LEATHER);
+        this.registerShapeless(new ItemStack(Item.BOOK_AND_QUILL, 1), Item.BOOK, new ItemStack(Item.DYE, 1, 0), Item.FEATHER);
+        this.registerShaped(new ItemStack(Block.FENCE, 2), "###", "###", '#', Item.STICK);
+        this.registerShaped(new ItemStack(Block.NETHER_BRICK_FENCE, 6), "###", "###", '#', Block.NETHER_BRICKS);
+        this.registerShaped(new ItemStack(Block.FENCE_GATE, 1), "#W#", "#W#", '#', Item.STICK, 'W', Block.PLANKS);
+        this.registerShaped(new ItemStack(Block.JUKEBOX, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.DIAMOND);
+        this.registerShaped(new ItemStack(Block.NOTEBLOCK, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.REDSTONE);
+        this.registerShaped(new ItemStack(Block.BOOKSHELF, 1), "###", "XXX", "###", '#', Block.PLANKS, 'X', Item.BOOK);
+        this.registerShaped(new ItemStack(Block.SNOW, 1), "##", "##", '#', Item.SNOWBALL);
+        this.registerShaped(new ItemStack(Block.CLAY, 1), "##", "##", '#', Item.CLAY);
+        this.registerShaped(new ItemStack(Block.BRICKS, 1), "##", "##", '#', Item.BRICK);
+        this.registerShaped(new ItemStack(Block.GLOWSTONE, 1), "##", "##", '#', Item.GLOWSTONE_DUST);
+        this.registerShaped(new ItemStack(Block.WOOL, 1), "##", "##", '#', Item.STRING);
+        this.registerShaped(new ItemStack(Block.TNT, 1), "X#X", "#X#", "X#X", 'X', Item.GUNPOWDER, '#', Block.SAND);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 3), "###", '#', Block.COBBLESTONE);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 0), "###", '#', Block.STONE);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 1), "###", '#', Block.SANDSTONE);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 4), "###", '#', Block.BRICKS);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 5), "###", '#', Block.STONE_BRICKS);
+        this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Block.PLANKS, 1, 0));
+        this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 2), "###", '#', new ItemStack(Block.PLANKS, 1, 2));
+        this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 1), "###", '#', new ItemStack(Block.PLANKS, 1, 1));
+        this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 3), "###", '#', new ItemStack(Block.PLANKS, 1, 3));
+        this.registerShaped(new ItemStack(Block.LADDER, 3), "# #", "###", "# #", '#', Item.STICK);
+        this.registerShaped(new ItemStack(Item.WOODEN_DOOR, 1), "##", "##", "##", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Block.TRAPDOOR, 2), "###", "###", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Item.IRON_DOOR, 1), "##", "##", "##", '#', Item.IRON_INGOT);
+        this.registerShaped(new ItemStack(Item.SIGN, 3), "###", "###", " X ", '#', Block.PLANKS, 'X', Item.STICK);
+        this.registerShaped(new ItemStack(Item.CAKE, 1), "AAA", "BEB", "CCC", 'A', Item.MILK_BUCKET, 'B', Item.SUGAR, 'C', Item.WHEAT, 'E', Item.EGG);
+        this.registerShaped(new ItemStack(Item.SUGAR, 1), "#", '#', Item.REEDS);
+        this.registerShaped(new ItemStack(Block.PLANKS, 4, 0), "#", '#', new ItemStack(Block.LOG, 1, 0));
+        this.registerShaped(new ItemStack(Block.PLANKS, 4, 1), "#", '#', new ItemStack(Block.LOG, 1, 1));
+        this.registerShaped(new ItemStack(Block.PLANKS, 4, 2), "#", '#', new ItemStack(Block.LOG, 1, 2));
+        this.registerShaped(new ItemStack(Block.PLANKS, 4, 3), "#", '#', new ItemStack(Block.LOG, 1, 3));
+        this.registerShaped(new ItemStack(Item.STICK, 4), "#", "#", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Block.TORCH, 4), "X", "#", 'X', Item.COAL, '#', Item.STICK);
+        this.registerShaped(new ItemStack(Block.TORCH, 4), "X", "#", 'X', new ItemStack(Item.COAL, 1, 1), '#', Item.STICK);
+        this.registerShaped(new ItemStack(Item.BOWL, 4), "# #", " # ", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Item.GLASS_BOTTLE, 3), "# #", " # ", '#', Block.GLASS);
+        this.registerShaped(new ItemStack(Block.RAIL, 16), "X X", "X#X", "X X", 'X', Item.IRON_INGOT, '#', Item.STICK);
+        this.registerShaped(new ItemStack(Block.POWERED_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.GOLD_INGOT, 'R', Item.REDSTONE, '#', Item.STICK);
+        this.registerShaped(
+            new ItemStack(Block.DETECTOR_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, '#', Block.STONE_PRESSURE_PLATE
+        );
+        this.registerShaped(new ItemStack(Item.MINECART, 1), "# #", "###", '#', Item.IRON_INGOT);
+        this.registerShaped(new ItemStack(Item.CAULDRON, 1), "# #", "# #", "###", '#', Item.IRON_INGOT);
+        this.registerShaped(new ItemStack(Item.BREWING_STAND, 1), " B ", "###", '#', Block.COBBLESTONE, 'B', Item.BLAZE_ROD);
+        this.registerShaped(new ItemStack(Block.LIT_PUMPKIN, 1), "A", "B", 'A', Block.PUMPKIN, 'B', Block.TORCH);
+        this.registerShaped(new ItemStack(Item.CHEST_MINECART, 1), "A", "B", 'A', Block.CHEST, 'B', Item.MINECART);
+        this.registerShaped(new ItemStack(Item.FURNACE_MINECART, 1), "A", "B", 'A', Block.FURNACE, 'B', Item.MINECART);
+        this.registerShaped(new ItemStack(Item.BOAT, 1), "# #", "###", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Item.BUCKET, 1), "# #", " # ", '#', Item.IRON_INGOT);
+        this.registerShaped(new ItemStack(Item.FLINT_AND_STEEL, 1), "A ", " B", 'A', Item.IRON_INGOT, 'B', Item.FLINT);
+        this.registerShaped(new ItemStack(Item.BREAD, 1), "###", '#', Item.WHEAT);
+        this.registerShaped(new ItemStack(Block.OAK_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 0));
+        this.registerShaped(new ItemStack(Block.BIRCH_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 2));
+        this.registerShaped(new ItemStack(Block.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 1));
+        this.registerShaped(new ItemStack(Block.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 3));
+        this.registerShaped(new ItemStack(Item.FISHING_ROD, 1), "  #", " #X", "# X", '#', Item.STICK, 'X', Item.STRING);
+        this.registerShaped(new ItemStack(Block.STONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.COBBLESTONE);
+        this.registerShaped(new ItemStack(Block.BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.BRICKS);
+        this.registerShaped(new ItemStack(Block.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICKS);
+        this.registerShaped(new ItemStack(Block.NETHER_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.NETHER_BRICKS);
+        this.registerShaped(new ItemStack(Block.SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.SANDSTONE);
+        this.registerShaped(new ItemStack(Item.PAINTING, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Block.WOOL);
+        this.registerShaped(new ItemStack(Item.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.APPLE);
+        this.registerShaped(new ItemStack(Item.GOLDEN_APPLE, 1, 1), "###", "#X#", "###", '#', Block.GOLD_BLOCK, 'X', Item.APPLE);
+        this.registerShaped(new ItemStack(Block.LEVER, 1), "X", "#", '#', Block.COBBLESTONE, 'X', Item.STICK);
+        this.registerShaped(new ItemStack(Block.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Block.PLANKS, 'S', Item.STICK, 'I', Item.IRON_INGOT);
+        this.registerShaped(new ItemStack(Block.REDSTONE_TORCH, 1), "X", "#", '#', Item.STICK, 'X', Item.REDSTONE);
+        this.registerShaped(new ItemStack(Item.REPEATER, 1), "#X#", "III", '#', Block.REDSTONE_TORCH, 'X', Item.REDSTONE, 'I', Block.STONE);
+        this.registerShaped(new ItemStack(Item.CLOCK, 1), " # ", "#X#", " # ", '#', Item.GOLD_INGOT, 'X', Item.REDSTONE);
+        this.registerShaped(new ItemStack(Item.COMPASS, 1), " # ", "#X#", " # ", '#', Item.IRON_INGOT, 'X', Item.REDSTONE);
+        this.registerShaped(new ItemStack(Item.MAP, 1), "###", "#X#", "###", '#', Item.PAPER, 'X', Item.COMPASS);
+        this.registerShaped(new ItemStack(Block.STONE_BUTTON, 1), "#", "#", '#', Block.STONE);
+        this.registerShaped(new ItemStack(Block.STONE_PRESSURE_PLATE, 1), "##", '#', Block.STONE);
+        this.registerShaped(new ItemStack(Block.WOODEN_PRESSURE_PLATE, 1), "##", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.BOW, 'R', Item.REDSTONE);
+        this.registerShaped(
+            new ItemStack(Block.PISTON, 1), "TTT", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, 'T', Block.PLANKS
+        );
+        this.registerShaped(new ItemStack(Block.STICKY_PISTON, 1), "S", "P", 'S', Item.SLIMEBALL, 'P', Block.PISTON);
+        this.registerShaped(new ItemStack(Item.BED, 1), "###", "XXX", '#', Block.WOOL, 'X', Block.PLANKS);
+        this.registerShaped(new ItemStack(Block.ENCHANTING_TABLE, 1), " B ", "D#D", "###", '#', Block.OBSIDIAN, 'B', Item.BOOK, 'D', Item.DIAMOND);
+        this.registerShapeless(new ItemStack(Item.EYE_OF_ENDER, 1), Item.ENDER_PEARL, Item.BLAZE_POWDER);
+        this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, Item.COAL);
+        this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
+        Collections.sort(this.recipes, new CraftingManager__8163995(this));
+        System.out.println(this.recipes.size() + " recipes");
+    }
+
+    void registerShaped(ItemStack var1, Object... var2) {
+        String var3 = "";
+        int var4 = 0;
+        int var5 = 0;
+        int var6 = 0;
+        if (var2[var4] instanceof String[]) {
+            String[] var13 = (String[])var2[var4++];
+
+            for (String var11 : var13) {
+                String var12 = var11;
+                var6++;
+                var5 = var12.length();
+                var3 = var3 + var12;
+            }
+        } else {
+            while (var2[var4] instanceof String) {
+                String var7 = (String)var2[var4++];
+                var6++;
+                var5 = var7.length();
+                var3 = var3 + var7;
+            }
+        }
+
+        HashMap var14 = new HashMap();
+
+        while (var4 < var2.length) {
+            Character var15 = (Character)var2[var4];
+            ItemStack var17 = null;
+            if (var2[var4 + 1] instanceof Item) {
+                var17 = new ItemStack((Item)var2[var4 + 1]);
+            } else if (var2[var4 + 1] instanceof Block) {
+                var17 = new ItemStack((Block)var2[var4 + 1], 1, -1);
+            } else if (var2[var4 + 1] instanceof ItemStack) {
+                var17 = (ItemStack)var2[var4 + 1];
+            }
+
+            var14.put(var15, var17);
+            var4 += 2;
+        }
+
+        ItemStack[] var16 = new ItemStack[var5 * var6];
+
+        for (int var18 = 0; var18 < var5 * var6; var18++) {
+            char var19 = var3.charAt(var18);
+            if (var14.containsKey(var19)) {
+                var16[var18] = ((ItemStack)var14.get(var19)).copy();
+            } else {
+                var16[var18] = null;
+            }
+        }
+
+        this.recipes.add(new ShapedRecipe(var5, var6, var16, var1));
+    }
+
+    void registerShapeless(ItemStack var1, Object... var2) {
+        ArrayList var3 = new ArrayList();
+
+        for (Object var7 : var2) {
+            if (var7 instanceof ItemStack) {
+                var3.add(((ItemStack)var7).copy());
+            } else if (var7 instanceof Item) {
+                var3.add(new ItemStack((Item)var7));
+            } else {
+                if (!(var7 instanceof Block)) {
+                    throw new RuntimeException("Invalid shapeless recipy!");
+                }
+
+                var3.add(new ItemStack((Block)var7));
+            }
+        }
+
+        this.recipes.add(new ShapelessRecipe(var1, var3));
+    }
+
+    public ItemStack getResult(CraftingInventory var1) {
+        int var2 = 0;
+        ItemStack var3 = null;
+        ItemStack var4 = null;
+
+        for (int var5 = 0; var5 < var1.getSize(); var5++) {
+            ItemStack var6 = var1.getItem(var5);
+            if (var6 != null) {
+                if (var2 == 0) {
+                    var3 = var6;
+                }
+
+                if (var2 == 1) {
+                    var4 = var6;
+                }
+
+                var2++;
+            }
+        }
+
+        if (var2 == 2 && var3.id == var4.id && var3.size == 1 && var4.size == 1 && Item.BY_ID[var3.id].isDamageable()) {
+            Item var11 = Item.BY_ID[var3.id];
+            int var13 = var11.getMaxDamage() - var3.getDamage();
+            int var7 = var11.getMaxDamage() - var4.getDamage();
+            int var8 = var13 + var7 + var11.getMaxDamage() * 10 / 100;
+            int var9 = var11.getMaxDamage() - var8;
+            if (var9 < 0) {
+                var9 = 0;
+            }
+
+            return new ItemStack(var3.id, 1, var9);
+        } else {
+            for (Recipe var12 : this.recipes) {
+                if (var12.matches(var1)) {
+                    return var12.getResult(var1);
+                }
+            }
+
+            return null;
+        }
+    }
+
+    public List getRecipes() {
+        return this.recipes;
+    }
+}
+

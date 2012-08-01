@@ -1,0 +1,232 @@
+package net.minecraft.server.world.chunk;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Long2ObjectHashMap;
+import net.minecraft.util.ProgressListener;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.EmptyChunk;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.storage.ChunkStorage;
+import net.minecraft.world.storage.exception.SessionLockException;
+
+public class ServerChunkCache implements ChunkSource {
+    private Set chunksToUnload = new HashSet();
+    private WorldChunk empty;
+    private ChunkSource generator;
+    private ChunkStorage storage;
+    public boolean forceLoad = true;
+    private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
+    private List chunks = new ArrayList();
+    private ServerWorld world;
+
+    public ServerChunkCache(ServerWorld var1, ChunkStorage var2, ChunkSource var3) {
+        this.empty = new EmptyChunk(var1, 0, 0);
+        this.world = var1;
+        this.storage = var2;
+        this.generator = var3;
+    }
+
+    @Override
+    public boolean hasChunk(int var1, int var2) {
+        return this.chunksByPos.contains(ChunkPos.toLong(var1, var2));
+    }
+
+    public void unloadChunk(int var1, int var2) {
+        if (this.world.dimension.hasSpawnPoint()) {
+            Vec3i var3 = this.world.getSpawnPoint();
+            int var4 = var1 * 16 + 8 - var3.x;
+            int var5 = var2 * 16 + 8 - var3.z;
+            short var6 = 128;
+            if (var4 < -var6 || var4 > var6 || var5 < -var6 || var5 > var6) {
+                this.chunksToUnload.add(ChunkPos.toLong(var1, var2));
+            }
+        } else {
+            this.chunksToUnload.add(ChunkPos.toLong(var1, var2));
+        }
+    }
+
+    public void unloadAllChunks() {
+        for (WorldChunk var2 : this.chunks) {
+            this.unloadChunk(var2.chunkX, var2.chunkZ);
+        }
+    }
+
+    @Override
+    public WorldChunk loadChunk(int var1, int var2) {
+        long var3 = ChunkPos.toLong(var1, var2);
+        this.chunksToUnload.remove(var3);
+        WorldChunk var5 = (WorldChunk)this.chunksByPos.get(var3);
+        if (var5 == null) {
+            var5 = this.loadChunkFromStorage(var1, var2);
+            if (var5 == null) {
+                if (this.generator == null) {
+                    var5 = this.empty;
+                } else {
+                    var5 = this.generator.getChunk(var1, var2);
+                }
+            }
+
+            this.chunksByPos.put(var3, var5);
+            this.chunks.add(var5);
+            if (var5 != null) {
+                var5.load();
+            }
+
+            var5.populate(this, this, var1, var2);
+        }
+
+        return var5;
+    }
+
+    @Override
+    public WorldChunk getChunk(int var1, int var2) {
+        WorldChunk var3 = (WorldChunk)this.chunksByPos.get(ChunkPos.toLong(var1, var2));
+        if (var3 == null) {
+            return !this.world.searchingSpawnPoint && !this.forceLoad ? this.empty : this.loadChunk(var1, var2);
+        } else {
+            return var3;
+        }
+    }
+
+    private WorldChunk loadChunkFromStorage(int var1, int var2) {
+        if (this.storage == null) {
+            return null;
+        }
+
+        try {
+            WorldChunk var3 = this.storage.loadChunk(this.world, var1, var2);
+            if (var3 != null) {
+                var3.lastSaveTime = this.world.getTime();
+            }
+
+            return var3;
+        } catch (Exception var4) {
+            var4.printStackTrace();
+            return null;
+        }
+    }
+
+    private void saveEntities(WorldChunk var1) {
+        if (this.storage != null) {
+            try {
+                this.storage.saveEntities(this.world, var1);
+            } catch (Exception var3) {
+                var3.printStackTrace();
+            }
+        }
+    }
+
+    private void saveChunk(WorldChunk var1) {
+        if (this.storage != null) {
+            try {
+                var1.lastSaveTime = this.world.getTime();
+                this.storage.saveChunk(this.world, var1);
+            } catch (IOException var3) {
+                var3.printStackTrace();
+            } catch (SessionLockException var4) {
+                var4.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public void populateChunk(ChunkSource var1, int var2, int var3) {
+        WorldChunk var4 = this.getChunk(var2, var3);
+        if (!var4.terrainPopulated) {
+            var4.terrainPopulated = true;
+            if (this.generator != null) {
+                this.generator.populateChunk(var1, var2, var3);
+                var4.markDirty();
+            }
+        }
+    }
+
+    @Override
+    public boolean save(boolean var1, ProgressListener var2) {
+        int var3 = 0;
+
+        for (WorldChunk var5 : this.chunks) {
+            if (var1) {
+                this.saveEntities(var5);
+            }
+
+            if (var5.shouldSave(var1)) {
+                this.saveChunk(var5);
+                var5.dirty = false;
+                if (++var3 == 24 && !var1) {
+                    return false;
+                }
+            }
+        }
+
+        if (var1) {
+            if (this.storage == null) {
+                return true;
+            }
+
+            this.storage.flush();
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean tick() {
+        if (!this.world.savingDisabled) {
+            for (int var1 = 0; var1 < 100; var1++) {
+                if (!this.chunksToUnload.isEmpty()) {
+                    Long var2 = (Long)this.chunksToUnload.iterator().next();
+                    WorldChunk var3 = (WorldChunk)this.chunksByPos.get(var2);
+                    var3.unload();
+                    this.saveChunk(var3);
+                    this.saveEntities(var3);
+                    this.chunksToUnload.remove(var2);
+                    this.chunksByPos.remove(var2);
+                    this.chunks.remove(var3);
+                }
+            }
+
+            if (this.storage != null) {
+                this.storage.tick();
+            }
+        }
+
+        return this.generator.tick();
+    }
+
+    @Override
+    public boolean shouldSave() {
+        return !this.world.savingDisabled;
+    }
+
+    @Override
+    public String getDebugInfo() {
+        return "ServerChunkCache: " + this.chunksByPos.size() + " Drop: " + this.chunksToUnload.size();
+    }
+
+    @Override
+    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+        return this.generator.getSpawnEntries(var1, var2, var3, var4);
+    }
+
+    @Override
+    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
+        return this.generator.findNearestStructure(var1, var2, var3, var4, var5);
+    }
+
+    @Override
+    public int size() {
+        return this.chunksByPos.size();
+    }
+}
+

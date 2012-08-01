@@ -1,0 +1,61 @@
+package net.minecraft.nbt;
+
+import java.io.DataInput;
+import java.io.DataOutput;
+
+public class NbtString extends NbtElement {
+    public String value;
+
+    public NbtString(String var1) {
+        super(var1);
+    }
+
+    public NbtString(String var1, String var2) {
+        super(var1);
+        this.value = var2;
+        if (var2 == null) {
+            throw new IllegalArgumentException("Empty string not allowed");
+        }
+    }
+
+    @Override
+    void write(DataOutput var1) {
+        var1.writeUTF(this.value);
+    }
+
+    @Override
+    void read(DataInput var1) {
+        this.value = var1.readUTF();
+    }
+
+    @Override
+    public byte getType() {
+        return 8;
+    }
+
+    @Override
+    public String toString() {
+        return "" + this.value;
+    }
+
+    @Override
+    public NbtElement copy() {
+        return new NbtString(this.getName(), this.value);
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (!super.equals(var1)) {
+            return false;
+        }
+
+        NbtString var2 = (NbtString)var1;
+        return this.value == null && var2.value == null || this.value != null && this.value.equals(var2.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode() ^ this.value.hashCode();
+    }
+}
+

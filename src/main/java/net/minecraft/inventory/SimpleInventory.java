@@ -1,0 +1,104 @@
+package net.minecraft.inventory;
+
+import java.util.List;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+
+public class SimpleInventory implements Inventory {
+    private String name;
+    private int size;
+    private ItemStack[] items;
+    private List listeners;
+
+    public SimpleInventory(String var1, int var2) {
+        this.name = var1;
+        this.size = var2;
+        this.items = new ItemStack[var2];
+    }
+
+    @Override
+    public ItemStack getItem(int var1) {
+        return this.items[var1];
+    }
+
+    @Override
+    public ItemStack removeItem(int var1, int var2) {
+        if (this.items[var1] != null) {
+            if (this.items[var1].size <= var2) {
+                ItemStack var4 = this.items[var1];
+                this.items[var1] = null;
+                this.markDirty();
+                return var4;
+            }
+
+            ItemStack var3 = this.items[var1].split(var2);
+            if (this.items[var1].size == 0) {
+                this.items[var1] = null;
+            }
+
+            this.markDirty();
+            return var3;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public ItemStack removeItemQuietly(int var1) {
+        if (this.items[var1] != null) {
+            ItemStack var2 = this.items[var1];
+            this.items[var1] = null;
+            return var2;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public void setItem(int var1, ItemStack var2) {
+        this.items[var1] = var2;
+        if (var2 != null && var2.size > this.getMaxStackSize()) {
+            var2.size = this.getMaxStackSize();
+        }
+
+        this.markDirty();
+    }
+
+    @Override
+    public int getSize() {
+        return this.size;
+    }
+
+    @Override
+    public String getInventoryName() {
+        return this.name;
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 64;
+    }
+
+    @Override
+    public void markDirty() {
+        if (this.listeners != null) {
+            for (InventoryListener var2 : this.listeners) {
+                var2.onInventoryChanged(this);
+            }
+        }
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity var1) {
+        return true;
+    }
+
+    @Override
+    public void onOpen() {
+    }
+
+    @Override
+    public void onClose() {
+    }
+}
+

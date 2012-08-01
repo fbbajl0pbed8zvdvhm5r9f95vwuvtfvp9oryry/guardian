@@ -1,0 +1,224 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
+import net.minecraft.item.Item;
+import net.minecraft.util.math.Facings;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class BedBlock extends HorizontalFacingBlock {
+    public static final int[][] BED_OFFSETS = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+
+    public BedBlock(int var1) {
+        super(var1, 134, Material.WOOL);
+        this.setDefaultShape();
+    }
+
+    @Override
+    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        if (var1.isMultiplayer) {
+            return true;
+        }
+
+        int var10 = var1.getBlockMetadata(var2, var3, var4);
+        if (!isHeadOfBed(var10)) {
+            int var11 = getFacing(var10);
+            var2 += BED_OFFSETS[var11][0];
+            var4 += BED_OFFSETS[var11][1];
+            if (var1.getBlock(var2, var3, var4) != this.id) {
+                return true;
+            }
+
+            var10 = var1.getBlockMetadata(var2, var3, var4);
+        }
+
+        if (!var1.dimension.hasSpawnPoint()) {
+            double var22 = var2 + 0.5;
+            double var24 = var3 + 0.5;
+            double var15 = var4 + 0.5;
+            var1.setBlock(var2, var3, var4, 0);
+            int var17 = getFacing(var10);
+            var2 += BED_OFFSETS[var17][0];
+            var4 += BED_OFFSETS[var17][1];
+            if (var1.getBlock(var2, var3, var4) == this.id) {
+                var1.setBlock(var2, var3, var4, 0);
+                var22 = (var22 + var2 + 0.5) / 2.0;
+                var24 = (var24 + var3 + 0.5) / 2.0;
+                var15 = (var15 + var4 + 0.5) / 2.0;
+            }
+
+            var1.explode(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true);
+            return true;
+        } else {
+            if (isOccupied(var10)) {
+                PlayerEntity var20 = null;
+
+                for (PlayerEntity var13 : var1.players) {
+                    if (var13.isSleeping()) {
+                        Vec3i var14 = var13.sleepingPos;
+                        if (var14.x == var2 && var14.y == var3 && var14.z == var4) {
+                            var20 = var13;
+                        }
+                    }
+                }
+
+                if (var20 != null) {
+                    var5.addMessage("tile.bed.occupied");
+                    return true;
+                }
+
+                updateState(var1, var2, var3, var4, false);
+            }
+
+            PlayerEntity__SleepAllowedStatus var21 = var5.trySleep(var2, var3, var4);
+            if (var21 == PlayerEntity__SleepAllowedStatus.OK) {
+                updateState(var1, var2, var3, var4, true);
+                return true;
+            }
+
+            if (var21 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
+                var5.addMessage("tile.bed.noSleep");
+            } else if (var21 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
+                var5.addMessage("tile.bed.notSafe");
+            }
+
+            return true;
+        }
+    }
+
+    @Override
+    public int getSprite(int var1, int var2) {
+        if (var1 == 0) {
+            return Block.PLANKS.sprite;
+        }
+
+        int var3 = getFacing(var2);
+        int var4 = Facings.BED_FACINGS[var3][var1];
+        if (isHeadOfBed(var2)) {
+            if (var4 == 2) {
+                return this.sprite + 2 + 16;
+            } else {
+                return var4 != 5 && var4 != 4 ? this.sprite + 1 : this.sprite + 1 + 16;
+            }
+        } else if (var4 == 3) {
+            return this.sprite - 1 + 16;
+        } else {
+            return var4 != 5 && var4 != 4 ? this.sprite : this.sprite + 16;
+        }
+    }
+
+    @Override
+    public int getRenderType() {
+        return 14;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
+    }
+
+    @Override
+    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+        this.setDefaultShape();
+    }
+
+    @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        int var7 = getFacing(var6);
+        if (isHeadOfBed(var6)) {
+            if (var1.getBlock(var2 - BED_OFFSETS[var7][0], var3, var4 - BED_OFFSETS[var7][1]) != this.id) {
+                var1.setBlock(var2, var3, var4, 0);
+            }
+        } else if (var1.getBlock(var2 + BED_OFFSETS[var7][0], var3, var4 + BED_OFFSETS[var7][1]) != this.id) {
+            var1.setBlock(var2, var3, var4, 0);
+            if (!var1.isMultiplayer) {
+                this.dropItems(var1, var2, var3, var4, var6, 0);
+            }
+        }
+    }
+
+    @Override
+    public int getDropItem(int var1, Random var2, int var3) {
+        return isHeadOfBed(var1) ? 0 : Item.BED.id;
+    }
+
+    private void setDefaultShape() {
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5625F, 1.0F);
+    }
+
+    public static boolean isHeadOfBed(int var0) {
+        return (var0 & 8) != 0;
+    }
+
+    public static boolean isOccupied(int var0) {
+        return (var0 & 4) != 0;
+    }
+
+    public static void updateState(World var0, int var1, int var2, int var3, boolean var4) {
+        int var5 = var0.getBlockMetadata(var1, var2, var3);
+        if (var4) {
+            var5 |= 4;
+        } else {
+            var5 &= -5;
+        }
+
+        var0.setBlockMetadata(var1, var2, var3, var5);
+    }
+
+    public static Vec3i getSpawnPoint(World var0, int var1, int var2, int var3, int var4) {
+        int var5 = var0.getBlockMetadata(var1, var2, var3);
+        int var6 = HorizontalFacingBlock.getFacing(var5);
+
+        for (int var7 = 0; var7 <= 1; var7++) {
+            int var8 = var1 - BED_OFFSETS[var6][0] * var7 - 1;
+            int var9 = var3 - BED_OFFSETS[var6][1] * var7 - 1;
+            int var10 = var8 + 2;
+            int var11 = var9 + 2;
+
+            for (int var12 = var8; var12 <= var10; var12++) {
+                for (int var13 = var9; var13 <= var11; var13++) {
+                    if (var0.hasSolidTop(var12, var2 - 1, var13) && var0.isAir(var12, var2, var13) && var0.isAir(var12, var2 + 1, var13)) {
+                        if (var4 <= 0) {
+                            return new Vec3i(var12, var2, var13);
+                        }
+
+                        var4--;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+        if (!isHeadOfBed(var5)) {
+            super.dropItems(var1, var2, var3, var4, var5, var6, 0);
+        }
+    }
+
+    @Override
+    public int getPistonMoveBehavior() {
+        return 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.BED.id;
+    }
+}
+

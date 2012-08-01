@@ -1,0 +1,313 @@
+package net.minecraft.network;
+
+import java.io.BufferedOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.net.Socket;
+import java.net.SocketAddress;
+import java.net.SocketException;
+import java.security.PrivateKey;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.crypto.SecretKey;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.network.packet.ClientReplyPacket;
+import net.minecraft.network.packet.Packet;
+
+public class RemoteConnection implements Connection {
+    public static AtomicInteger READ_THREAD_COUNTER = new AtomicInteger();
+    public static AtomicInteger WRITE_THREAD_COUNTER = new AtomicInteger();
+    private Object lock = new Object();
+    private Socket socket;
+    private final SocketAddress address;
+    private volatile DataInputStream input;
+    private volatile DataOutputStream output;
+    private volatile boolean open = true;
+    private volatile boolean disconnected = false;
+    private List readQueue = Collections.synchronizedList(new ArrayList());
+    private List sendQueue = Collections.synchronizedList(new ArrayList());
+    private List delayedSendQueue = Collections.synchronizedList(new ArrayList());
+    private PacketHandler listener;
+    private boolean closed = false;
+    private Thread writer;
+    private Thread reader;
+    private String disconnectReason = "";
+    private Object[] disconnectReasonArgs;
+    private int timeout = 0;
+    private int sendQueueSize = 0;
+    public static int[] TOTAL_READ_SIZE = new int[256];
+    public static int[] TOTAL_SEND_SIZE = new int[256];
+    public int lag = 0;
+    boolean inputDecrypted = false;
+    boolean outputEncrypted = false;
+    private SecretKey secretKey = null;
+    private PrivateKey privateKey = null;
+    private int delay = 50;
+
+    @Environment(EnvType.CLIENT)
+    public RemoteConnection(Socket var1, String var2, PacketHandler var3) {
+        this(var1, var2, var3, null);
+    }
+
+    public RemoteConnection(Socket var1, String var2, PacketHandler var3, PrivateKey var4) {
+        this.privateKey = var4;
+        this.socket = var1;
+        this.address = var1.getRemoteSocketAddress();
+        this.listener = var3;
+
+        try {
+            var1.setSoTimeout(30000);
+            var1.setTrafficClass(24);
+        } catch (SocketException var6) {
+            System.err.println(var6.getMessage());
+        }
+
+        this.input = new DataInputStream(var1.getInputStream());
+        this.output = new DataOutputStream(new BufferedOutputStream(var1.getOutputStream(), 5120));
+        this.reader = new RemoteConnection__5510478(this, var2 + " read thread");
+        this.writer = new RemoteConnection__4553622(this, var2 + " write thread");
+        this.reader.start();
+        this.writer.start();
+    }
+
+    @Override
+    public void setListener(PacketHandler var1) {
+        this.listener = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void stop() {
+        this.interrupt();
+        this.writer = null;
+        this.reader = null;
+    }
+
+    @Override
+    public void send(Packet var1) {
+        if (!this.closed) {
+            synchronized (this.lock) {
+                this.sendQueueSize = this.sendQueueSize + var1.getSize() + 1;
+                if (var1.shouldDelay) {
+                    this.delayedSendQueue.add(var1);
+                } else {
+                    this.sendQueue.add(var1);
+                }
+            }
+        }
+    }
+
+    private boolean write() {
+        boolean var1 = false;
+
+        try {
+            if (this.lag == 0 || System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
+                Packet var2 = this.pollSendQueue(false);
+                if (var2 != null) {
+                    Packet.serialize(var2, this.output);
+                    if (var2 instanceof ClientReplyPacket && !this.outputEncrypted) {
+                        if (!this.listener.isServer()) {
+                            this.secretKey = ((ClientReplyPacket)var2).getSecretKey();
+                        }
+
+                        this.encryptOutput();
+                    }
+
+                    TOTAL_SEND_SIZE[var2.getId()] += var2.getSize() + 1;
+                    var1 = true;
+                }
+            }
+
+            if (this.delay-- <= 0 && (this.lag == 0 || System.currentTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag)) {
+                Packet var4 = this.pollSendQueue(true);
+                if (var4 != null) {
+                    Packet.serialize(var4, this.output);
+                    TOTAL_SEND_SIZE[var4.getId()] += var4.getSize() + 1;
+                    this.delay = 0;
+                    var1 = true;
+                }
+            }
+
+            return var1;
+        } catch (Exception var3) {
+            if (!this.disconnected) {
+                this.handleException(var3);
+            }
+
+            return false;
+        }
+    }
+
+    private Packet pollSendQueue(boolean var1) {
+        Packet var2 = null;
+        List var3 = var1 ? this.delayedSendQueue : this.sendQueue;
+        synchronized (this.lock) {
+            while (!var3.isEmpty() && var2 == null) {
+                var2 = (Packet)var3.remove(0);
+                this.sendQueueSize = this.sendQueueSize - (var2.getSize() + 1);
+                if (this.shouldDiscard(var2, var1)) {
+                    var2 = null;
+                }
+            }
+
+            return var2;
+        }
+    }
+
+    private boolean shouldDiscard(Packet var1, boolean var2) {
+        if (!var1.checkForDuplicates()) {
+            return false;
+        }
+
+        for (Packet var5 : var2 ? this.delayedSendQueue : this.sendQueue) {
+            if (var5.getId() == var1.getId()) {
+                return var1.is(var5);
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public void interrupt() {
+        if (this.reader != null) {
+            this.reader.interrupt();
+        }
+
+        if (this.writer != null) {
+            this.writer.interrupt();
+        }
+    }
+
+    private boolean read() {
+        boolean var1 = false;
+
+        try {
+            Packet var2 = Packet.deserialize(this.input, this.listener.isServer());
+            if (var2 != null) {
+                if (var2 instanceof ClientReplyPacket && !this.inputDecrypted) {
+                    if (this.listener.isServer()) {
+                        this.secretKey = ((ClientReplyPacket)var2).getSecretKey(this.privateKey);
+                    }
+
+                    this.decryptInput();
+                }
+
+                TOTAL_READ_SIZE[var2.getId()] += var2.getSize() + 1;
+                if (!this.closed) {
+                    if (var2.canBeHandledOffMainThread() && this.listener.canRunOffMainThread()) {
+                        this.timeout = 0;
+                        var2.handle(this.listener);
+                    } else {
+                        this.readQueue.add(var2);
+                    }
+                }
+
+                var1 = true;
+            } else {
+                this.disconnect("disconnect.endOfStream");
+            }
+
+            return var1;
+        } catch (Exception var3) {
+            if (!this.disconnected) {
+                this.handleException(var3);
+            }
+
+            return false;
+        }
+    }
+
+    private void handleException(Exception var1) {
+        var1.printStackTrace();
+        this.disconnect("disconnect.genericReason", "Internal exception: " + var1.toString());
+    }
+
+    @Override
+    public void disconnect(String var1, Object... var2) {
+        if (this.open) {
+            this.disconnected = true;
+            this.disconnectReason = var1;
+            this.disconnectReasonArgs = var2;
+            this.open = false;
+            new RemoteConnection__6529692(this).start();
+
+            try {
+                this.input.close();
+                this.input = null;
+                this.output.close();
+                this.output = null;
+                this.socket.close();
+                this.socket = null;
+            } catch (Throwable var4) {
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        if (this.sendQueueSize > 2097152) {
+            this.disconnect("disconnect.overflow");
+        }
+
+        if (this.readQueue.isEmpty()) {
+            if (this.timeout++ == 1200) {
+                this.disconnect("disconnect.timeout");
+            }
+        } else {
+            this.timeout = 0;
+        }
+
+        int var1 = 1000;
+
+        while (!this.readQueue.isEmpty() && var1-- >= 0) {
+            Packet var2 = (Packet)this.readQueue.remove(0);
+            var2.handle(this.listener);
+        }
+
+        this.interrupt();
+        if (this.disconnected && this.readQueue.isEmpty()) {
+            this.listener.onDisconnect(this.disconnectReason, this.disconnectReasonArgs);
+        }
+    }
+
+    @Override
+    public SocketAddress getAddress() {
+        return this.address;
+    }
+
+    @Override
+    public void close() {
+        if (!this.closed) {
+            this.interrupt();
+            this.closed = true;
+            this.reader.interrupt();
+            new RemoteConnection__9755172(this).start();
+        }
+    }
+
+    private void decryptInput() {
+        this.inputDecrypted = true;
+        this.input = new DataInputStream(EncryptionUtils.decrypt(this.secretKey, this.socket.getInputStream()));
+    }
+
+    private void encryptOutput() {
+        this.output.flush();
+        this.outputEncrypted = true;
+        this.output = new DataOutputStream(new BufferedOutputStream(EncryptionUtils.encrypt(this.secretKey, this.socket.getOutputStream()), 5120));
+    }
+
+    @Override
+    public int getBlockDataSendQueueSize() {
+        return this.delayedSendQueue.size();
+    }
+
+    public Socket getSocket() {
+        return this.socket;
+    }
+}
+

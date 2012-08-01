@@ -1,0 +1,109 @@
+package net.minecraft.network.packet;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import net.minecraft.entity.Entity;
+import net.minecraft.network.PacketHandler;
+import net.minecraft.util.math.MathHelper;
+
+public class AddEntityPacket extends Packet {
+    public int id;
+    public int x;
+    public int y;
+    public int z;
+    public int velocityX;
+    public int velocityY;
+    public int velocityZ;
+    public int type;
+    public int data;
+
+    public AddEntityPacket() {
+    }
+
+    public AddEntityPacket(Entity var1, int var2) {
+        this(var1, var2, 0);
+    }
+
+    public AddEntityPacket(Entity var1, int var2, int var3) {
+        this.id = var1.networkId;
+        this.x = MathHelper.floor(var1.x * 32.0);
+        this.y = MathHelper.floor(var1.y * 32.0);
+        this.z = MathHelper.floor(var1.z * 32.0);
+        this.type = var2;
+        this.data = var3;
+        if (var3 > 0) {
+            double var4 = var1.velocityX;
+            double var6 = var1.velocityY;
+            double var8 = var1.velocityZ;
+            double var10 = 3.9;
+            if (var4 < -var10) {
+                var4 = -var10;
+            }
+
+            if (var6 < -var10) {
+                var6 = -var10;
+            }
+
+            if (var8 < -var10) {
+                var8 = -var10;
+            }
+
+            if (var4 > var10) {
+                var4 = var10;
+            }
+
+            if (var6 > var10) {
+                var6 = var10;
+            }
+
+            if (var8 > var10) {
+                var8 = var10;
+            }
+
+            this.velocityX = (int)(var4 * 8000.0);
+            this.velocityY = (int)(var6 * 8000.0);
+            this.velocityZ = (int)(var8 * 8000.0);
+        }
+    }
+
+    @Override
+    public void read(DataInputStream var1) {
+        this.id = var1.readInt();
+        this.type = var1.readByte();
+        this.x = var1.readInt();
+        this.y = var1.readInt();
+        this.z = var1.readInt();
+        this.data = var1.readInt();
+        if (this.data > 0) {
+            this.velocityX = var1.readShort();
+            this.velocityY = var1.readShort();
+            this.velocityZ = var1.readShort();
+        }
+    }
+
+    @Override
+    public void write(DataOutputStream var1) {
+        var1.writeInt(this.id);
+        var1.writeByte(this.type);
+        var1.writeInt(this.x);
+        var1.writeInt(this.y);
+        var1.writeInt(this.z);
+        var1.writeInt(this.data);
+        if (this.data > 0) {
+            var1.writeShort(this.velocityX);
+            var1.writeShort(this.velocityY);
+            var1.writeShort(this.velocityZ);
+        }
+    }
+
+    @Override
+    public void handle(PacketHandler var1) {
+        var1.handleAddEntity(this);
+    }
+
+    @Override
+    public int getSize() {
+        return 21 + this.data > 0 ? 6 : 0;
+    }
+}
+

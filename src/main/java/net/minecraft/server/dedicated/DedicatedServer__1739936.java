@@ -1,0 +1,20 @@
+package net.minecraft.server.dedicated;
+
+class DedicatedServer__1739936 extends Thread {
+    DedicatedServer__1739936(DedicatedServer var1) {
+        this.f_4250466 = var1;
+        this.setDaemon(true);
+        this.start();
+    }
+
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                Thread.sleep(2147483647L);
+            } catch (InterruptedException var2) {
+            }
+        }
+    }
+}
+

@@ -1,0 +1,99 @@
+package net.minecraft.client.render.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.entity.MinecartModel;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class MinecartRenderer extends EntityRenderer {
+    protected Model model;
+
+    public MinecartRenderer() {
+        this.shadowSize = 0.5F;
+        this.model = new MinecartModel();
+    }
+
+    public void render(MinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
+        GL11.glPushMatrix();
+        long var10 = var1.networkId * 493286711L;
+        var10 = var10 * var10 * 4392167121L + var10 * 98761L;
+        float var12 = (((float)(var10 >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        float var13 = (((float)(var10 >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        float var14 = (((float)(var10 >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        GL11.glTranslatef(var12, var13, var14);
+        double var15 = var1.prevX + (var1.x - var1.prevX) * var9;
+        double var17 = var1.prevY + (var1.y - var1.prevY) * var9;
+        double var19 = var1.prevZ + (var1.z - var1.prevZ) * var9;
+        double var21 = 0.3F;
+        Vec3d var23 = var1.snapPositionToRail(var15, var17, var19);
+        float var24 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
+        if (var23 != null) {
+            Vec3d var25 = var1.snapPositionToRailWithOffset(var15, var17, var19, var21);
+            Vec3d var26 = var1.snapPositionToRailWithOffset(var15, var17, var19, -var21);
+            if (var25 == null) {
+                var25 = var23;
+            }
+
+            if (var26 == null) {
+                var26 = var23;
+            }
+
+            var2 += var23.x - var15;
+            var4 += (var25.y + var26.y) / 2.0 - var17;
+            var6 += var23.z - var19;
+            Vec3d var27 = var26.add(-var25.x, -var25.y, -var25.z);
+            if (var27.length() != 0.0) {
+                var27 = var27.normalize();
+                var8 = (float)(Math.atan2(var27.z, var27.x) * 180.0 / Math.PI);
+                var24 = (float)(Math.atan(var27.y) * 73.0);
+            }
+        }
+
+        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+        GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
+        GL11.glRotatef(-var24, 0.0F, 0.0F, 1.0F);
+        float var29 = var1.getDamagedTimer() - var9;
+        float var30 = var1.getDamage() - var9;
+        if (var30 < 0.0F) {
+            var30 = 0.0F;
+        }
+
+        if (var29 > 0.0F) {
+            GL11.glRotatef(MathHelper.sin(var29) * var29 * var30 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
+        }
+
+        if (var1.type != 0) {
+            this.bindTexture("/terrain.png");
+            float var32 = 0.75F;
+            GL11.glScalef(var32, var32, var32);
+            if (var1.type == 1) {
+                GL11.glTranslatef(0.0F, 0.5F, 0.0F);
+                new BlockRenderer().renderAsItem(Block.CHEST, 0, var1.getBrightness(var9));
+                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                GL11.glTranslatef(0.5F, 0.0F, -0.5F);
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            } else if (var1.type == 2) {
+                GL11.glTranslatef(0.0F, 0.3125F, 0.0F);
+                new BlockRenderer().renderAsItem(Block.FURNACE, 0, var1.getBrightness(var9));
+                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+                GL11.glTranslatef(0.0F, -0.3125F, 0.0F);
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            }
+
+            GL11.glScalef(1.0F / var32, 1.0F / var32, 1.0F / var32);
+        }
+
+        this.bindTexture("/item/cart.png");
+        GL11.glScalef(-1.0F, -1.0F, 1.0F);
+        this.model.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
+        GL11.glPopMatrix();
+    }
+}
+

@@ -1,0 +1,118 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.World;
+
+public class CactusBlock extends Block {
+    protected CactusBlock(int var1, int var2) {
+        super(var1, var2, Material.CACTUS);
+        this.setTicksRandomly(true);
+        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+        if (var1.isAir(var2, var3 + 1, var4)) {
+            int var6 = 1;
+
+            while (var1.getBlock(var2, var3 - var6, var4) == this.id) {
+                var6++;
+            }
+
+            if (var6 < 3) {
+                int var7 = var1.getBlockMetadata(var2, var3, var4);
+                if (var7 == 15) {
+                    var1.setBlock(var2, var3 + 1, var4, this.id);
+                    var1.setBlockMetadata(var2, var3, var4, 0);
+                } else {
+                    var1.setBlockMetadata(var2, var3, var4, var7 + 1);
+                }
+            }
+        }
+    }
+
+    @Override
+    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+        float var5 = 0.0625F;
+        return Box.getPool().create(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1 - var5, var4 + 1 - var5);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
+        float var5 = 0.0625F;
+        return Box.getPool().create(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
+    }
+
+    @Override
+    public int getSprite(int var1) {
+        if (var1 == 1) {
+            return this.sprite - 1;
+        } else {
+            return var1 == 0 ? this.sprite + 1 : this.sprite;
+        }
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
+    }
+
+    @Override
+    public int getRenderType() {
+        return 13;
+    }
+
+    @Override
+    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
+        return !super.canBePlaced(var1, var2, var3, var4) ? false : this.canSurvive(var1, var2, var3, var4);
+    }
+
+    @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        if (!this.canSurvive(var1, var2, var3, var4)) {
+            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
+            var1.setBlock(var2, var3, var4, 0);
+        }
+    }
+
+    @Override
+    public boolean canSurvive(World var1, int var2, int var3, int var4) {
+        if (var1.getMaterial(var2 - 1, var3, var4).isSolid()) {
+            return false;
+        }
+
+        if (var1.getMaterial(var2 + 1, var3, var4).isSolid()) {
+            return false;
+        }
+
+        if (var1.getMaterial(var2, var3, var4 - 1).isSolid()) {
+            return false;
+        }
+
+        if (var1.getMaterial(var2, var3, var4 + 1).isSolid()) {
+            return false;
+        }
+
+        int var5 = var1.getBlock(var2, var3 - 1, var4);
+        return var5 == Block.CACTUS.id || var5 == Block.SAND.id;
+    }
+
+    @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        var5.takeDamage(DamageSource.CACTUS, 1);
+    }
+}
+

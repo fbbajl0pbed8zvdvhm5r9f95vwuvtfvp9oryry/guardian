@@ -1,0 +1,66 @@
+package net.minecraft.entity.ai.goal;
+
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.world.World;
+
+public class AttackGoal extends Goal {
+    World world;
+    MobEntity mob;
+    MobEntity target;
+    int cooldown = 0;
+
+    public AttackGoal(MobEntity var1) {
+        this.mob = var1;
+        this.world = var1.world;
+        this.setControls(3);
+    }
+
+    @Override
+    public boolean canStart() {
+        MobEntity var1 = this.mob.getAttackTarget();
+        if (var1 == null) {
+            return false;
+        }
+
+        this.target = var1;
+        return true;
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        if (!this.target.isAlive()) {
+            return false;
+        } else {
+            return this.mob.squaredDistanceTo(this.target) > 225.0 ? false : !this.mob.getPathNavigation().isDone() || this.canStart();
+        }
+    }
+
+    @Override
+    public void stop() {
+        this.target = null;
+        this.mob.getPathNavigation().stop();
+    }
+
+    @Override
+    public void tick() {
+        this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
+        double var1 = this.mob.width * 2.0F * (this.mob.width * 2.0F);
+        double var3 = this.mob.squaredDistanceTo(this.target.x, this.target.shape.minY, this.target.z);
+        float var5 = 0.23F;
+        if (var3 > var1 && var3 < 16.0) {
+            var5 = 0.4F;
+        } else if (var3 < 225.0) {
+            var5 = 0.18F;
+        }
+
+        this.mob.getPathNavigation().moveTo(this.target, var5);
+        this.cooldown = Math.max(this.cooldown - 1, 0);
+        if (!(var3 > var1)) {
+            if (this.cooldown <= 0) {
+                this.cooldown = 20;
+                this.mob.tryDamage(this.target);
+            }
+        }
+    }
+}
+

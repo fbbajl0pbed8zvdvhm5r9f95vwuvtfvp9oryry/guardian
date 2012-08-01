@@ -1,0 +1,24 @@
+package argo.jdom;
+
+import java.util.LinkedList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public final class JsonObjectNodeBuilder implements JsonNodeBuilder {
+    private final List fieldBuilders = new LinkedList();
+
+    JsonObjectNodeBuilder() {
+    }
+
+    public JsonObjectNodeBuilder withField(JsonFieldBuilder var1) {
+        this.fieldBuilders.add(var1);
+        return this;
+    }
+
+    public JsonRootNode build() {
+        return JsonNodeFactories.object(new JsonObjectNodeBuilder__9955391(this));
+    }
+}
+

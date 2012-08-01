@@ -1,0 +1,212 @@
+package net.minecraft.world.gen.structure;
+
+import java.util.List;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.world.World;
+
+public class MineshaftPieces__Corridor extends StructurePiece {
+    private final boolean hasRails;
+    private final boolean hasCobwebs;
+    private boolean hasSpiderSpawner;
+    private int sections;
+
+    public MineshaftPieces__Corridor(int var1, Random var2, StructureBox var3, int var4) {
+        super(var1);
+        this.facing = var4;
+        this.bounds = var3;
+        this.hasRails = var2.nextInt(3) == 0;
+        this.hasCobwebs = !this.hasRails && var2.nextInt(23) == 0;
+        if (this.facing != 2 && this.facing != 0) {
+            this.sections = var3.getSpanX() / 5;
+        } else {
+            this.sections = var3.getSpanZ() / 5;
+        }
+    }
+
+    public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, int var5) {
+        StructureBox var6 = new StructureBox(var2, var3, var4, var2, var3 + 2, var4);
+
+        int var7;
+        for (var7 = var1.nextInt(3) + 2; var7 > 0; var7--) {
+            int var8 = var7 * 5;
+            switch (var5) {
+                case 0:
+                    var6.maxX = var2 + 2;
+                    var6.maxZ = var4 + (var8 - 1);
+                    break;
+                case 1:
+                    var6.minX = var2 - (var8 - 1);
+                    var6.maxZ = var4 + 2;
+                    break;
+                case 2:
+                    var6.maxX = var2 + 2;
+                    var6.minZ = var4 - (var8 - 1);
+                    break;
+                case 3:
+                    var6.maxX = var2 + (var8 - 1);
+                    var6.maxZ = var4 + 2;
+            }
+
+            if (StructurePiece.getIntersectingPiece(var0, var6) == null) {
+                break;
+            }
+        }
+
+        return var7 > 0 ? var6 : null;
+    }
+
+    @Override
+    public void addChildren(StructurePiece var1, List var2, Random var3) {
+        int var4 = this.getGenerationDepth();
+        int var5 = var3.nextInt(4);
+        switch (this.facing) {
+            case 0:
+                if (var5 <= 1) {
+                    MineshaftPieces.m_0262500(
+                        var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, this.facing, var4
+                    );
+                } else if (var5 == 2) {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ - 3, 1, var4);
+                } else {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ - 3, 3, var4);
+                }
+                break;
+            case 1:
+                if (var5 <= 1) {
+                    MineshaftPieces.m_0262500(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, this.facing, var4
+                    );
+                } else if (var5 == 2) {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, 2, var4);
+                } else {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, 0, var4);
+                }
+                break;
+            case 2:
+                if (var5 <= 1) {
+                    MineshaftPieces.m_0262500(
+                        var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, this.facing, var4
+                    );
+                } else if (var5 == 2) {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, 1, var4);
+                } else {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, 3, var4);
+                }
+                break;
+            case 3:
+                if (var5 <= 1) {
+                    MineshaftPieces.m_0262500(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, this.facing, var4
+                    );
+                } else if (var5 == 2) {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX - 3, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, 2, var4);
+                } else {
+                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX - 3, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, 0, var4);
+                }
+        }
+
+        if (var4 < 8) {
+            if (this.facing != 2 && this.facing != 0) {
+                for (int var8 = this.bounds.minX + 3; var8 + 3 <= this.bounds.maxX; var8 += 5) {
+                    int var9 = var3.nextInt(5);
+                    if (var9 == 0) {
+                        MineshaftPieces.m_0262500(var1, var2, var3, var8, this.bounds.minY, this.bounds.minZ - 1, 2, var4 + 1);
+                    } else if (var9 == 1) {
+                        MineshaftPieces.m_0262500(var1, var2, var3, var8, this.bounds.minY, this.bounds.maxZ + 1, 0, var4 + 1);
+                    }
+                }
+            } else {
+                for (int var6 = this.bounds.minZ + 3; var6 + 3 <= this.bounds.maxZ; var6 += 5) {
+                    int var7 = var3.nextInt(5);
+                    if (var7 == 0) {
+                        MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY, var6, 1, var4 + 1);
+                    } else if (var7 == 1) {
+                        MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY, var6, 3, var4 + 1);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean postProcess(World var1, Random var2, StructureBox var3) {
+        if (this.bordersOnLiquids(var1, var3)) {
+            return false;
+        }
+
+        int var8 = this.sections * 5 - 1;
+        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 1, var8, 0, 0, false);
+        this.fillRandomlyWithOutline(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, 0, 0, false);
+        if (this.hasCobwebs) {
+            this.fillRandomlyWithOutline(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Block.WEB.id, 0, false);
+        }
+
+        for (int var9 = 0; var9 < this.sections; var9++) {
+            int var10 = 2 + var9 * 5;
+            this.fillWithOutline(var1, var3, 0, 0, var10, 0, 1, var10, Block.FENCE.id, 0, false);
+            this.fillWithOutline(var1, var3, 2, 0, var10, 2, 1, var10, Block.FENCE.id, 0, false);
+            if (var2.nextInt(4) == 0) {
+                this.fillWithOutline(var1, var3, 0, 2, var10, 0, 2, var10, Block.PLANKS.id, 0, false);
+                this.fillWithOutline(var1, var3, 2, 2, var10, 2, 2, var10, Block.PLANKS.id, 0, false);
+            } else {
+                this.fillWithOutline(var1, var3, 0, 2, var10, 2, 2, var10, Block.PLANKS.id, 0, false);
+            }
+
+            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 - 1, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 2, 2, var10 - 1, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 + 1, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.1F, 2, 2, var10 + 1, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 - 2, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 - 2, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 0, 2, var10 + 2, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 2, 2, var10 + 2, Block.WEB.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Block.TORCH.id, 0);
+            this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Block.TORCH.id, 0);
+            if (var2.nextInt(100) == 0) {
+                this.placeChestWithLoot(var1, var3, var2, 2, 0, var10 - 1, MineshaftPieces.m_9173182(), 3 + var2.nextInt(4));
+            }
+
+            if (var2.nextInt(100) == 0) {
+                this.placeChestWithLoot(var1, var3, var2, 0, 0, var10 + 1, MineshaftPieces.m_9173182(), 3 + var2.nextInt(4));
+            }
+
+            if (this.hasCobwebs && !this.hasSpiderSpawner) {
+                int var11 = this.transformY(0);
+                int var12 = var10 - 1 + var2.nextInt(3);
+                int var13 = this.transformX(1, var12);
+                var12 = this.transformZ(1, var12);
+                if (var3.contains(var13, var11, var12)) {
+                    this.hasSpiderSpawner = true;
+                    var1.setBlock(var13, var11, var12, Block.MOB_SPAWNER.id);
+                    MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(var13, var11, var12);
+                    if (var14 != null) {
+                        var14.setType("CaveSpider");
+                    }
+                }
+            }
+        }
+
+        for (int var15 = 0; var15 <= 2; var15++) {
+            for (int var17 = 0; var17 <= var8; var17++) {
+                int var19 = this.getBlock(var1, var15, -1, var17, var3);
+                if (var19 == 0) {
+                    this.setBlockWithMetadata(var1, Block.PLANKS.id, 0, var15, -1, var17, var3);
+                }
+            }
+        }
+
+        if (this.hasRails) {
+            for (int var16 = 0; var16 <= var8; var16++) {
+                int var18 = this.getBlock(var1, 1, -1, var16, var3);
+                if (var18 > 0 && Block.IS_SOLID_RENDER[var18]) {
+                    this.setBlockWithThreshold(var1, var3, var2, 0.7F, 1, 0, var16, Block.RAIL.id, this.postProcessBlockMetadata(Block.RAIL.id, 0));
+                }
+            }
+        }
+
+        return true;
+    }
+}
+

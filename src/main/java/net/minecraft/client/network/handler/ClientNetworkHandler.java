@@ -1,0 +1,1145 @@
+package net.minecraft.client.network.handler;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigInteger;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import javax.crypto.SecretKey;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.client.ClientPlayerInteractionManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
+import net.minecraft.client.entity.mob.player.RemoteClientPlayerEntity;
+import net.minecraft.client.entity.particle.EmitterParticle;
+import net.minecraft.client.entity.particle.EntityPickupParticle;
+import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.CreditsScreen;
+import net.minecraft.client.gui.screen.DemoScreen;
+import net.minecraft.client.gui.screen.DisconnectedScreen;
+import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
+import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.network.PlayerInfo;
+import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.world.villager.trade.ClientTrader;
+import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.EnderEyeEntity;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.entity.projectile.EnderPearlEntity;
+import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.MapItem;
+import net.minecraft.locale.Language;
+import net.minecraft.network.Connection;
+import net.minecraft.network.LocalConnection;
+import net.minecraft.network.PacketHandler;
+import net.minecraft.network.RemoteConnection;
+import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.network.packet.AddEntityPacket;
+import net.minecraft.network.packet.AddExperienceOrbPacket;
+import net.minecraft.network.packet.AddGlobalEntityPacket;
+import net.minecraft.network.packet.AddItemPacket;
+import net.minecraft.network.packet.AddMobPacket;
+import net.minecraft.network.packet.AddPaintingPacket;
+import net.minecraft.network.packet.AddPlayerPacket;
+import net.minecraft.network.packet.BlockEntityUpdatePacket;
+import net.minecraft.network.packet.BlockEventPacket;
+import net.minecraft.network.packet.BlockMiningProgressPacket;
+import net.minecraft.network.packet.BlockUpdatePacket;
+import net.minecraft.network.packet.BlocksUpdatePacket;
+import net.minecraft.network.packet.ChatMessagePacket;
+import net.minecraft.network.packet.ClientReplyPacket;
+import net.minecraft.network.packet.ClientSettingsPacket;
+import net.minecraft.network.packet.ClientStatusPacket;
+import net.minecraft.network.packet.CloseInventoryMenuPacket;
+import net.minecraft.network.packet.CommandSuggestionsPacket;
+import net.minecraft.network.packet.CustomPayloadPacket;
+import net.minecraft.network.packet.DisconnectPacket;
+import net.minecraft.network.packet.EntityAnimationPacket;
+import net.minecraft.network.packet.EntityDataPacket;
+import net.minecraft.network.packet.EntityEquipmentPacket;
+import net.minecraft.network.packet.EntityEventPacket;
+import net.minecraft.network.packet.EntityHeadAnglesPacket;
+import net.minecraft.network.packet.EntityMovePacket;
+import net.minecraft.network.packet.EntityPickupPacket;
+import net.minecraft.network.packet.EntityRemoveStatusEffectPacket;
+import net.minecraft.network.packet.EntityStatusEffectPacket;
+import net.minecraft.network.packet.EntityTeleportPacket;
+import net.minecraft.network.packet.EntityVelocityPacket;
+import net.minecraft.network.packet.ExplosionPacket;
+import net.minecraft.network.packet.GameEventPacket;
+import net.minecraft.network.packet.InventoryMenuConfirmPacket;
+import net.minecraft.network.packet.InventoryMenuContentPacket;
+import net.minecraft.network.packet.InventoryMenuDataPacket;
+import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
+import net.minecraft.network.packet.KeepAlivePacket;
+import net.minecraft.network.packet.KeyPacket;
+import net.minecraft.network.packet.LoginPacket;
+import net.minecraft.network.packet.MapDataPacket;
+import net.minecraft.network.packet.OpenInventoryMenuPacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.PlayerAbilitiesPacket;
+import net.minecraft.network.packet.PlayerHealthPacket;
+import net.minecraft.network.packet.PlayerInfoPacket;
+import net.minecraft.network.packet.PlayerMovePacket;
+import net.minecraft.network.packet.PlayerRespawnPacket;
+import net.minecraft.network.packet.PlayerSleepPacket;
+import net.minecraft.network.packet.PlayerXpPacket;
+import net.minecraft.network.packet.RemoveEntitiesPacket;
+import net.minecraft.network.packet.RideEntityPacket;
+import net.minecraft.network.packet.SignUpdatePacket;
+import net.minecraft.network.packet.SoundEventPacket;
+import net.minecraft.network.packet.SpawnPointPacket;
+import net.minecraft.network.packet.StatPacket;
+import net.minecraft.network.packet.WorldChunkPacket;
+import net.minecraft.network.packet.WorldChunksPacket;
+import net.minecraft.network.packet.WorldEventPacket;
+import net.minecraft.network.packet.WorldTimePacket;
+import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.OverworldDimension;
+import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.storage.SavedDataStorage;
+import net.minecraft.world.village.trade.TradeOffers;
+import net.minecraft.world.village.trade.Trader;
+import org.lwjgl.input.Keyboard;
+
+@Environment(EnvType.CLIENT)
+public class ClientNetworkHandler extends PacketHandler {
+    private boolean disconnected = false;
+    private Connection connection;
+    public String message;
+    private Minecraft minecraft;
+    private ClientWorld world;
+    private boolean started = false;
+    public SavedDataStorage savedDataStorage = new SavedDataStorage(null);
+    private Map onlinePlayersByName = new HashMap();
+    public List onlinePlayers = new ArrayList();
+    public int maxPlayerCount = 20;
+    Random random = new Random();
+
+    public ClientNetworkHandler(Minecraft var1, String var2, int var3) {
+        this.minecraft = var1;
+        Socket var4 = new Socket(InetAddress.getByName(var2), var3);
+        this.connection = new RemoteConnection(var4, "Client", this);
+    }
+
+    public ClientNetworkHandler(Minecraft var1, IntegratedServer var2) {
+        this.minecraft = var1;
+        this.connection = new LocalConnection(this);
+        var2.getConnection().setConnection((LocalConnection)this.connection, var1.session.username);
+    }
+
+    public void closeWorld() {
+        if (this.connection != null) {
+            this.connection.interrupt();
+        }
+
+        this.connection = null;
+        this.world = null;
+    }
+
+    public void tick() {
+        if (!this.disconnected && this.connection != null) {
+            this.connection.tick();
+        }
+
+        if (this.connection != null) {
+            this.connection.interrupt();
+        }
+    }
+
+    @Override
+    public void handleKey(KeyPacket var1) {
+        String var2 = var1.getServerKey().trim();
+        PublicKey var3 = var1.getPublicKey();
+        SecretKey var4 = EncryptionUtils.generateSecretKey();
+        if (!"-".equals(var2)) {
+            String var5 = new BigInteger(EncryptionUtils.digest(var2, var3, var4)).toString(16);
+            String var6 = this.checkSession(this.minecraft.session.username, this.minecraft.session.id, var5);
+            if (!"ok".equalsIgnoreCase(var6)) {
+                this.connection.disconnect("disconnect.loginFailedInfo", var6);
+                return;
+            }
+        }
+
+        this.sendPacket(new ClientReplyPacket(var4, var3, var1.getNonce()));
+    }
+
+    private String checkSession(String var1, String var2, String var3) {
+        try {
+            URL var4 = new URL(
+                "http://session.minecraft.net/game/joinserver.jsp?user="
+                    + encodeUTF8(var1)
+                    + "&sessionId="
+                    + encodeUTF8(var2)
+                    + "&serverId="
+                    + encodeUTF8(var3)
+            );
+            BufferedReader var5 = new BufferedReader(new InputStreamReader(var4.openStream()));
+            String var6 = var5.readLine();
+            var5.close();
+            return var6;
+        } catch (IOException var7) {
+            return var7.toString();
+        }
+    }
+
+    private static String encodeUTF8(String var0) {
+        return URLEncoder.encode(var0, "UTF-8");
+    }
+
+    @Override
+    public void handleClientReply(ClientReplyPacket var1) {
+        this.sendPacket(new ClientStatusPacket(0));
+    }
+
+    @Override
+    public void handleLogin(LoginPacket var1) {
+        this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
+        this.minecraft.stats.increment(Stats.MULTIPLAYER_GAMES_JOINED, 1);
+        this.world = new ClientWorld(
+            this, new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType), var1.dimension, var1.difficulty, this.minecraft.profiler
+        );
+        this.world.isMultiplayer = true;
+        this.minecraft.setWorld(this.world);
+        this.minecraft.player.dimension = var1.dimension;
+        this.minecraft.openScreen(new DownloadingTerrainScreen(this));
+        this.minecraft.player.networkId = var1.gameVersion;
+        this.maxPlayerCount = var1.maxPlayerCount;
+        this.minecraft.interactionManager.setGameMode(var1.gameMode);
+        this.sendPacket(
+            new ClientSettingsPacket(
+                this.minecraft.options.language,
+                this.minecraft.options.viewDistance,
+                this.minecraft.options.chatVisibility,
+                this.minecraft.options.chatColors,
+                this.minecraft.options.difficulty
+            )
+        );
+    }
+
+    @Override
+    public void handleAddItem(AddItemPacket var1) {
+        double var2 = var1.x / 32.0;
+        double var4 = var1.y / 32.0;
+        double var6 = var1.z / 32.0;
+        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, new ItemStack(var1.item, var1.stackSize, var1.metadata));
+        var8.velocityX = var1.velocityX / 128.0;
+        var8.velocityY = var1.velocityY / 128.0;
+        var8.velocityZ = var1.velocityZ / 128.0;
+        var8.lastKnownX = var1.x;
+        var8.lastKnownY = var1.y;
+        var8.lastKnownZ = var1.z;
+        this.world.forceEntity(var1.id, var8);
+    }
+
+    @Override
+    public void handleAddEntity(AddEntityPacket var1) {
+        double var2 = var1.x / 32.0;
+        double var4 = var1.y / 32.0;
+        double var6 = var1.z / 32.0;
+        Entity var8 = null;
+        if (var1.type == 10) {
+            var8 = new MinecartEntity(this.world, var2, var4, var6, 0);
+        } else if (var1.type == 11) {
+            var8 = new MinecartEntity(this.world, var2, var4, var6, 1);
+        } else if (var1.type == 12) {
+            var8 = new MinecartEntity(this.world, var2, var4, var6, 2);
+        } else if (var1.type == 90) {
+            Entity var9 = this.getEntity(var1.data);
+            if (var9 instanceof PlayerEntity) {
+                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var9);
+            }
+
+            var1.data = 0;
+        } else if (var1.type == 60) {
+            var8 = new ArrowEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 61) {
+            var8 = new SnowballEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 65) {
+            var8 = new EnderPearlEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 72) {
+            var8 = new EnderEyeEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 63) {
+            var8 = new FireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+            var1.data = 0;
+        } else if (var1.type == 64) {
+            var8 = new SmallFireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+            var1.data = 0;
+        } else if (var1.type == 62) {
+            var8 = new EggEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 73) {
+            var8 = new PotionEntity(this.world, var2, var4, var6, var1.data);
+            var1.data = 0;
+        } else if (var1.type == 75) {
+            var8 = new ExperienceBottleEntity(this.world, var2, var4, var6);
+            var1.data = 0;
+        } else if (var1.type == 1) {
+            var8 = new BoatEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 50) {
+            var8 = new PrimedTntEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 51) {
+            var8 = new EnderCrystalEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 70) {
+            var8 = new FallingBlockEntity(this.world, var2, var4, var6, var1.data & 65535, var1.data >> 16);
+            var1.data = 0;
+        }
+
+        if (var8 != null) {
+            var8.lastKnownX = var1.x;
+            var8.lastKnownY = var1.y;
+            var8.lastKnownZ = var1.z;
+            var8.yaw = 0.0F;
+            var8.pitch = 0.0F;
+            Entity[] var15 = var8.getParts();
+            if (var15 != null) {
+                int var10 = var1.id - var8.networkId;
+
+                for (Entity var14 : var15) {
+                    var14.networkId += var10;
+                }
+            }
+
+            var8.networkId = var1.id;
+            this.world.forceEntity(var1.id, var8);
+            if (var1.data > 0) {
+                if (var1.type == 60) {
+                    Entity var16 = this.getEntity(var1.data);
+                    if (var16 instanceof MobEntity) {
+                        ArrowEntity var17 = (ArrowEntity)var8;
+                        var17.shooter = var16;
+                    }
+                }
+
+                var8.lerpVelocity(var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+            }
+        }
+    }
+
+    @Override
+    public void handleAddExperienceOrb(AddExperienceOrbPacket var1) {
+        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.x, var1.y, var1.z, var1.xp);
+        var2.lastKnownX = var1.x;
+        var2.lastKnownY = var1.y;
+        var2.lastKnownZ = var1.z;
+        var2.yaw = 0.0F;
+        var2.pitch = 0.0F;
+        var2.networkId = var1.id;
+        this.world.forceEntity(var1.id, var2);
+    }
+
+    @Override
+    public void handleAddGlobalEntity(AddGlobalEntityPacket var1) {
+        double var2 = var1.x / 32.0;
+        double var4 = var1.y / 32.0;
+        double var6 = var1.z / 32.0;
+        LightningBoltEntity var8 = null;
+        if (var1.type == 1) {
+            var8 = new LightningBoltEntity(this.world, var2, var4, var6);
+        }
+
+        if (var8 != null) {
+            var8.lastKnownX = var1.x;
+            var8.lastKnownY = var1.y;
+            var8.lastKnownZ = var1.z;
+            var8.yaw = 0.0F;
+            var8.pitch = 0.0F;
+            var8.networkId = var1.id;
+            this.world.addGlobalEntity(var8);
+        }
+    }
+
+    @Override
+    public void handleAddPainting(AddPaintingPacket var1) {
+        PaintingEntity var2 = new PaintingEntity(this.world, var1.x, var1.y, var1.z, var1.facing, var1.motive);
+        this.world.forceEntity(var1.id, var2);
+    }
+
+    @Override
+    public void handleEntityVelocity(EntityVelocityPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            var2.lerpVelocity(var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+        }
+    }
+
+    @Override
+    public void handleEntityData(EntityDataPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null && var1.getDataEntries() != null) {
+            var2.getSyncedData().update(var1.getDataEntries());
+        }
+    }
+
+    @Override
+    public void handleAddPlayer(AddPlayerPacket var1) {
+        double var2 = var1.x / 32.0;
+        double var4 = var1.y / 32.0;
+        double var6 = var1.z / 32.0;
+        float var8 = var1.yaw * 360 / 256.0F;
+        float var9 = var1.pitch * 360 / 256.0F;
+        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, var1.name);
+        var10.lastX = var10.prevX = var10.lastKnownX = var1.x;
+        var10.lastY = var10.prevY = var10.lastKnownY = var1.y;
+        var10.lastZ = var10.prevZ = var10.lastKnownZ = var1.z;
+        int var11 = var1.itemInHand;
+        if (var11 == 0) {
+            var10.inventory.items[var10.inventory.selectedSlot] = null;
+        } else {
+            var10.inventory.items[var10.inventory.selectedSlot] = new ItemStack(var11, 1, 0);
+        }
+
+        var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
+        this.world.forceEntity(var1.id, var10);
+        List var12 = var1.getDataEntries();
+        if (var12 != null) {
+            var10.getSyncedData().update(var12);
+        }
+    }
+
+    @Override
+    public void handleEntityTeleport(EntityTeleportPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            var2.lastKnownX = var1.x;
+            var2.lastKnownY = var1.y;
+            var2.lastKnownZ = var1.z;
+            double var3 = var2.lastKnownX / 32.0;
+            double var5 = var2.lastKnownY / 32.0 + 0.015625;
+            double var7 = var2.lastKnownZ / 32.0;
+            float var9 = var1.yaw * 360 / 256.0F;
+            float var10 = var1.pitch * 360 / 256.0F;
+            var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
+        }
+    }
+
+    @Override
+    public void handleEntityMove(EntityMovePacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            var2.lastKnownX = var2.lastKnownX + var1.dx;
+            var2.lastKnownY = var2.lastKnownY + var1.dy;
+            var2.lastKnownZ = var2.lastKnownZ + var1.dz;
+            double var3 = var2.lastKnownX / 32.0;
+            double var5 = var2.lastKnownY / 32.0;
+            double var7 = var2.lastKnownZ / 32.0;
+            float var9 = var1.hasAngles ? var1.yaw * 360 / 256.0F : var2.yaw;
+            float var10 = var1.hasAngles ? var1.pitch * 360 / 256.0F : var2.pitch;
+            var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
+        }
+    }
+
+    @Override
+    public void handleEntityHeadAngles(EntityHeadAnglesPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            float var3 = var1.headYaw * 360 / 256.0F;
+            var2.setHeadYaw(var3);
+        }
+    }
+
+    @Override
+    public void handleRemoveEntities(RemoveEntitiesPacket var1) {
+        for (int var2 = 0; var2 < var1.ids.length; var2++) {
+            this.world.removeEntity(var1.ids[var2]);
+        }
+    }
+
+    @Override
+    public void handlePlayerMove(PlayerMovePacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        double var3 = var2.x;
+        double var5 = var2.y;
+        double var7 = var2.z;
+        float var9 = var2.yaw;
+        float var10 = var2.pitch;
+        if (var1.hasPos) {
+            var3 = var1.x;
+            var5 = var1.minY;
+            var7 = var1.z;
+        }
+
+        if (var1.hasAngles) {
+            var9 = var1.yaw;
+            var10 = var1.pitch;
+        }
+
+        var2.eyeHeightSneakOffset = 0.0F;
+        var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
+        var2.updatePositionAndAngles(var3, var5, var7, var9, var10);
+        var1.x = var2.x;
+        var1.minY = var2.shape.minY;
+        var1.z = var2.z;
+        var1.y = var2.y;
+        this.connection.send(var1);
+        if (!this.started) {
+            this.minecraft.player.lastX = this.minecraft.player.x;
+            this.minecraft.player.lastY = this.minecraft.player.y;
+            this.minecraft.player.lastZ = this.minecraft.player.z;
+            this.started = true;
+            this.minecraft.openScreen(null);
+        }
+    }
+
+    @Override
+    public void handleBlocksUpdate(BlocksUpdatePacket var1) {
+        int var2 = var1.chunkX * 16;
+        int var3 = var1.chunkZ * 16;
+        if (var1.updates != null) {
+            DataInputStream var4 = new DataInputStream(new ByteArrayInputStream(var1.updates));
+
+            try {
+                for (int var5 = 0; var5 < var1.blockChangeCount; var5++) {
+                    short var6 = var4.readShort();
+                    short var7 = var4.readShort();
+                    int var8 = var7 >> 4 & 4095;
+                    int var9 = var7 & 15;
+                    int var10 = var6 >> 12 & 15;
+                    int var11 = var6 >> 8 & 15;
+                    int var12 = var6 & 255;
+                    this.world.setBlockWithMetadataFromPacket(var10 + var2, var12, var11 + var3, var8, var9);
+                }
+            } catch (IOException var13) {
+            }
+        }
+    }
+
+    @Override
+    public void handleWorldChunk(WorldChunkPacket var1) {
+        if (var1.full) {
+            if (var1.sectionsWithData == 0) {
+                this.world.updateChunk(var1.chunkX, var1.chunkZ, false);
+                return;
+            }
+
+            this.world.updateChunk(var1.chunkX, var1.chunkZ, true);
+        }
+
+        this.world.clearBlockResets(var1.chunkX << 4, 0, var1.chunkZ << 4, (var1.chunkX << 4) + 15, 256, (var1.chunkZ << 4) + 15);
+        WorldChunk var2 = this.world.getChunkAt(var1.chunkX, var1.chunkZ);
+        if (var1.full && var2 == null) {
+            this.world.updateChunk(var1.chunkX, var1.chunkZ, true);
+            var2 = this.world.getChunkAt(var1.chunkX, var1.chunkZ);
+        }
+
+        if (var2 != null) {
+            var2.update(var1.getChunkData(), var1.sectionsWithData, var1.sectionsWithBlockIdsUpper, var1.full);
+            this.world.notifyRegionChanged(var1.chunkX << 4, 0, var1.chunkZ << 4, (var1.chunkX << 4) + 15, 256, (var1.chunkZ << 4) + 15);
+            if (!var1.full || !(this.world.dimension instanceof OverworldDimension)) {
+                var2.resetBorderLightChecks();
+            }
+        }
+    }
+
+    @Override
+    public void handleBlockUpdate(BlockUpdatePacket var1) {
+        this.world.setBlockWithMetadataFromPacket(var1.x, var1.y, var1.z, var1.block, var1.metadata);
+    }
+
+    @Override
+    public void handleDisconnect(DisconnectPacket var1) {
+        this.connection.disconnect("disconnect.kicked");
+        this.disconnected = true;
+        this.minecraft.setWorld(null);
+        this.minecraft.openScreen(new DisconnectedScreen("disconnect.disconnected", "disconnect.genericReason", var1.reason));
+    }
+
+    @Override
+    public void onDisconnect(String var1, Object[] var2) {
+        if (!this.disconnected) {
+            this.disconnected = true;
+            this.minecraft.setWorld(null);
+            this.minecraft.openScreen(new DisconnectedScreen("disconnect.lost", var1, var2));
+        }
+    }
+
+    public void sendPacketAndDisconnect(Packet var1) {
+        if (!this.disconnected) {
+            this.connection.send(var1);
+            this.connection.close();
+        }
+    }
+
+    public void sendPacket(Packet var1) {
+        if (!this.disconnected) {
+            this.connection.send(var1);
+        }
+    }
+
+    @Override
+    public void handleEntityPickup(EntityPickupPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        MobEntity var3 = (MobEntity)this.getEntity(var1.collectorId);
+        if (var3 == null) {
+            var3 = this.minecraft.player;
+        }
+
+        if (var2 != null) {
+            if (var2 instanceof ExperienceOrbEntity) {
+                this.world.playSound(var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            } else {
+                this.world.playSound(var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            }
+
+            this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
+            this.world.removeEntity(var1.id);
+        }
+    }
+
+    @Override
+    public void handleChatMessage(ChatMessagePacket var1) {
+        this.minecraft.gui.getChat().addMessage(var1.message);
+    }
+
+    @Override
+    public void handleEntityAnimation(EntityAnimationPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            if (var1.action == 1) {
+                PlayerEntity var3 = (PlayerEntity)var2;
+                var3.swingArm();
+            } else if (var1.action == 2) {
+                var2.animateDamage();
+            } else if (var1.action == 3) {
+                PlayerEntity var4 = (PlayerEntity)var2;
+                var4.wakeUp(false, false, false);
+            } else if (var1.action != 4) {
+                if (var1.action == 6) {
+                    this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var2));
+                } else if (var1.action == 7) {
+                    EmitterParticle var5 = new EmitterParticle(this.minecraft.world, var2, "magicCrit");
+                    this.minecraft.particleManager.add(var5);
+                } else if (var1.action == 5 && var2 instanceof RemoteClientPlayerEntity) {
+                }
+            }
+        }
+    }
+
+    @Override
+    public void handlePlayerSleep(PlayerSleepPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            if (var1.action == 0) {
+                PlayerEntity var3 = (PlayerEntity)var2;
+                var3.trySleep(var1.x, var1.y, var1.z);
+            }
+        }
+    }
+
+    public void disconnect() {
+        this.disconnected = true;
+        this.connection.interrupt();
+        this.connection.disconnect("disconnect.closed");
+    }
+
+    @Override
+    public void handleAddMob(AddMobPacket var1) {
+        double var2 = var1.x / 32.0;
+        double var4 = var1.y / 32.0;
+        double var6 = var1.z / 32.0;
+        float var8 = var1.yaw * 360 / 256.0F;
+        float var9 = var1.pitch * 360 / 256.0F;
+        MobEntity var10 = (MobEntity)Entities.create(var1.type, this.minecraft.world);
+        var10.lastKnownX = var1.x;
+        var10.lastKnownY = var1.y;
+        var10.lastKnownZ = var1.z;
+        var10.headYaw = var1.headYaw * 360 / 256.0F;
+        Entity[] var11 = var10.getParts();
+        if (var11 != null) {
+            int var12 = var1.id - var10.networkId;
+
+            for (Entity var16 : var11) {
+                var16.networkId += var12;
+            }
+        }
+
+        var10.networkId = var1.id;
+        var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
+        var10.velocityX = var1.velocityX / 8000.0F;
+        var10.velocityY = var1.velocityY / 8000.0F;
+        var10.velocityZ = var1.velocityZ / 8000.0F;
+        this.world.forceEntity(var1.id, var10);
+        List var17 = var1.getDataEntries();
+        if (var17 != null) {
+            var10.getSyncedData().update(var17);
+        }
+    }
+
+    @Override
+    public void handleWorldTime(WorldTimePacket var1) {
+        this.minecraft.world.setTime(var1.time);
+    }
+
+    @Override
+    public void handleSpawnPoint(SpawnPointPacket var1) {
+        this.minecraft.player.setSpawnPoint(new Vec3i(var1.x, var1.y, var1.z));
+        this.minecraft.world.getData().setSpawnPoint(var1.x, var1.y, var1.z);
+    }
+
+    @Override
+    public void handleRideEntity(RideEntityPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        Entity var3 = this.getEntity(var1.mountId);
+        if (var1.id == this.minecraft.player.networkId) {
+            var2 = this.minecraft.player;
+            if (var3 instanceof BoatEntity) {
+                ((BoatEntity)var3).setEmpty(false);
+            }
+        } else if (var3 instanceof BoatEntity) {
+            ((BoatEntity)var3).setEmpty(true);
+        }
+
+        if (var2 != null) {
+            var2.startRiding(var3);
+        }
+    }
+
+    @Override
+    public void handleEntityEvent(EntityEventPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            var2.doEvent(var1.event);
+        }
+    }
+
+    private Entity getEntity(int var1) {
+        return var1 == this.minecraft.player.networkId ? this.minecraft.player : this.world.getEntity(var1);
+    }
+
+    @Override
+    public void handlePlayerHealth(PlayerHealthPacket var1) {
+        this.minecraft.player.damageTo(var1.health);
+        this.minecraft.player.getHungerManager().setFoodLevel(var1.hunger);
+        this.minecraft.player.getHungerManager().setSaturationLevel(var1.saturation);
+    }
+
+    @Override
+    public void handlePlayerXp(PlayerXpPacket var1) {
+        this.minecraft.player.setXp(var1.levelProgress, var1.xp, var1.level);
+    }
+
+    @Override
+    public void handlePlayerRespawn(PlayerRespawnPacket var1) {
+        if (var1.dimension != this.minecraft.player.dimension) {
+            this.started = false;
+            this.world = new ClientWorld(
+                this,
+                new WorldSettings(0L, var1.gameMode, false, this.minecraft.world.getData().isHardcore(), var1.generatorType),
+                var1.dimension,
+                var1.difficulty,
+                this.minecraft.profiler
+            );
+            this.world.isMultiplayer = true;
+            this.minecraft.setWorld(this.world);
+            this.minecraft.player.dimension = var1.dimension;
+            this.minecraft.openScreen(new DownloadingTerrainScreen(this));
+        }
+
+        this.minecraft.respawnPlayer(var1.dimension);
+        this.minecraft.interactionManager.setGameMode(var1.gameMode);
+    }
+
+    @Override
+    public void handleExplosion(ExplosionPacket var1) {
+        Explosion var2 = new Explosion(this.minecraft.world, null, var1.x, var1.y, var1.z, var1.power);
+        var2.damagedBlocks = var1.damagedBlocks;
+        var2.damageBlocks(true);
+        this.minecraft.player.velocityX = this.minecraft.player.velocityX + var1.getPlayerVelocityX();
+        this.minecraft.player.velocityY = this.minecraft.player.velocityY + var1.getPlayerVelocityY();
+        this.minecraft.player.velocityZ = this.minecraft.player.velocityZ + var1.getPlayerVelocityZ();
+    }
+
+    @Override
+    public void handleOpenInventoryMenu(OpenInventoryMenuPacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        switch (var1.type) {
+            case 0:
+                var2.openChestMenu(new SimpleInventory(var1.displayName, var1.size));
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 1:
+                var2.openCraftingTableMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 2:
+                var2.openFurnaceMenu(new FurnaceBlockEntity());
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 3:
+                var2.openDispenserMenu(new DispenserBlockEntity());
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 4:
+                var2.openEnchantingTableMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 5:
+                var2.openBrewingStandMenu(new BrewingStandBlockEntity());
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 6:
+                var2.openTraderMenu(new ClientTrader(var2));
+                var2.menu.networkId = var1.menuId;
+        }
+    }
+
+    @Override
+    public void handleInventoryMenuSlotContent(InventoryMenuSlotContentPacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        if (var1.menuId == -1) {
+            var2.inventory.setCursorItem(var1.item);
+        } else {
+            boolean var3 = false;
+            if (this.minecraft.screen instanceof CreativeInventoryScreen) {
+                CreativeInventoryScreen var4 = (CreativeInventoryScreen)this.minecraft.screen;
+                var3 = var4.getSelectedTab() != CreativeModeTab.INVENTORY.getId();
+            }
+
+            if (var1.menuId == 0 && var1.slot >= 36 && var1.slot < 45) {
+                ItemStack var5 = var2.playerMenu.getSlot(var1.slot).getItem();
+                if (var1.item != null && (var5 == null || var5.size < var1.item.size)) {
+                    var1.item.popAnimationTime = 5;
+                }
+
+                var2.playerMenu.setItem(var1.slot, var1.item);
+            } else if (var1.menuId == var2.menu.networkId && (var1.menuId != 0 || !var3)) {
+                var2.menu.setItem(var1.slot, var1.item);
+            }
+        }
+    }
+
+    @Override
+    public void handleInventoryMenuConfirm(InventoryMenuConfirmPacket var1) {
+        InventoryMenu var2 = null;
+        LocalClientPlayerEntity var3 = this.minecraft.player;
+        if (var1.menuId == 0) {
+            var2 = var3.playerMenu;
+        } else if (var1.menuId == var3.menu.networkId) {
+            var2 = var3.menu;
+        }
+
+        if (var2 != null && !var1.accepted) {
+            this.sendPacket(new InventoryMenuConfirmPacket(var1.menuId, var1.interactionId, true));
+        }
+    }
+
+    @Override
+    public void handleInventoryMenuContent(InventoryMenuContentPacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        if (var1.menuId == 0) {
+            var2.playerMenu.setItems(var1.items);
+        } else if (var1.menuId == var2.menu.networkId) {
+            var2.menu.setItems(var1.items);
+        }
+    }
+
+    @Override
+    public void handleSignBlockEntityUpdate(SignUpdatePacket var1) {
+        if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
+            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
+            if (var2 instanceof SignBlockEntity) {
+                SignBlockEntity var3 = (SignBlockEntity)var2;
+                if (var3.isEditable()) {
+                    for (int var4 = 0; var4 < 4; var4++) {
+                        var3.lines[var4] = var1.lines[var4];
+                    }
+
+                    var3.markDirty();
+                }
+            }
+        }
+    }
+
+    @Override
+    public void handleBlockEntityUpdate(BlockEntityUpdatePacket var1) {
+        if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
+            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
+            if (var2 != null && var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
+                ((MobSpawnerBlockEntity)var2).readNbt(var1.nbt);
+            }
+        }
+    }
+
+    @Override
+    public void handleInventoryMenuData(InventoryMenuDataPacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        this.handleUnknownPacket(var1);
+        if (var2.menu != null && var2.menu.networkId == var1.menuId) {
+            var2.menu.setData(var1.dataId, var1.value);
+        }
+    }
+
+    @Override
+    public void handleEntityEquipment(EntityEquipmentPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 != null) {
+            var2.setEquipment(var1.slot, var1.getItem());
+        }
+    }
+
+    @Override
+    public void handleCloseInventoryMenu(CloseInventoryMenuPacket var1) {
+        this.minecraft.player.closeMenu();
+    }
+
+    @Override
+    public void handleBlockEvent(BlockEventPacket var1) {
+        this.minecraft.world.addBlockEvent(var1.x, var1.y, var1.z, var1.block, var1.type, var1.data);
+    }
+
+    @Override
+    public void handleBlockMiningProgress(BlockMiningProgressPacket var1) {
+        this.minecraft.world.updateBlockMiningProgress(var1.getPlayerId(), var1.getX(), var1.getY(), var1.getZ(), var1.getProgress());
+    }
+
+    @Override
+    public void handleWorldChunks(WorldChunksPacket var1) {
+        for (int var2 = 0; var2 < var1.getChunkCount(); var2++) {
+            int var3 = var1.getChunkX(var2);
+            int var4 = var1.getChunkZ(var2);
+            this.world.updateChunk(var3, var4, true);
+            this.world.clearBlockResets(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
+            WorldChunk var5 = this.world.getChunkAt(var3, var4);
+            if (var5 == null) {
+                this.world.updateChunk(var3, var4, true);
+                var5 = this.world.getChunkAt(var3, var4);
+            }
+
+            if (var5 != null) {
+                var5.update(var1.getData(var2), var1.sections[var2], var1.sectionsWithBlockIdsUpper[var2], true);
+                this.world.notifyRegionChanged(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
+                if (!(this.world.dimension instanceof OverworldDimension)) {
+                    var5.resetBorderLightChecks();
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean canRunOffMainThread() {
+        return this.minecraft != null && this.minecraft.world != null && this.minecraft.player != null && this.world != null;
+    }
+
+    @Override
+    public void handleGameEvent(GameEventPacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        int var3 = var1.event;
+        int var4 = var1.data;
+        if (var3 >= 0 && var3 < GameEventPacket.EVENT_MESSAGES.length && GameEventPacket.EVENT_MESSAGES[var3] != null) {
+            var2.addMessage(GameEventPacket.EVENT_MESSAGES[var3]);
+        }
+
+        if (var3 == 1) {
+            this.world.getData().setRaining(true);
+            this.world.setRain(0.0F);
+        } else if (var3 == 2) {
+            this.world.getData().setRaining(false);
+            this.world.setRain(1.0F);
+        } else if (var3 == 3) {
+            this.minecraft.interactionManager.setGameMode(WorldSettings__GameMode.byId(var4));
+        } else if (var3 == 4) {
+            this.minecraft.openScreen(new CreditsScreen());
+        } else if (var3 == 5) {
+            GameOptions var5 = this.minecraft.options;
+            if (var4 == 0) {
+                this.minecraft.openScreen(new DemoScreen());
+            } else if (var4 == 101) {
+                this.minecraft
+                    .gui
+                    .getChat()
+                    .addTranslatableMessage(
+                        "demo.help.movement",
+                        Keyboard.getKeyName(var5.forwardKey.keyCode),
+                        Keyboard.getKeyName(var5.leftKey.keyCode),
+                        Keyboard.getKeyName(var5.backKey.keyCode),
+                        Keyboard.getKeyName(var5.rightKey.keyCode)
+                    );
+            } else if (var4 == 102) {
+                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.jump", Keyboard.getKeyName(var5.jumpKey.keyCode));
+            } else if (var4 == 103) {
+                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.inventory", Keyboard.getKeyName(var5.inventoryKey.keyCode));
+            }
+        }
+    }
+
+    @Override
+    public void handleMapData(MapDataPacket var1) {
+        if (var1.type == Item.MAP.id) {
+            MapItem.getMapData(var1.id, this.minecraft.world).update(var1.data);
+        } else {
+            System.out.println("Unknown itemid: " + var1.id);
+        }
+    }
+
+    @Override
+    public void handleWorldEvent(WorldEventPacket var1) {
+        this.minecraft.world.doEvent(var1.event, var1.x, var1.y, var1.z, var1.data);
+    }
+
+    @Override
+    public void handleStat(StatPacket var1) {
+        this.minecraft.player.incrementRemoteStat(Stats.byKey(var1.statId), var1.value);
+    }
+
+    @Override
+    public void handleEntityStatusEffect(EntityStatusEffectPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 instanceof MobEntity) {
+            ((MobEntity)var2).addStatusEffect(new StatusEffectInstance(var1.effect, var1.duration, var1.amplifier));
+        }
+    }
+
+    @Override
+    public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectPacket var1) {
+        Entity var2 = this.getEntity(var1.id);
+        if (var2 instanceof MobEntity) {
+            ((MobEntity)var2).removeEffect(var1.effect);
+        }
+    }
+
+    @Override
+    public boolean isServer() {
+        return false;
+    }
+
+    @Override
+    public void handlePlayerInfo(PlayerInfoPacket var1) {
+        PlayerInfo var2 = (PlayerInfo)this.onlinePlayersByName.get(var1.playerName);
+        if (var2 == null && var1.online) {
+            var2 = new PlayerInfo(var1.playerName);
+            this.onlinePlayersByName.put(var1.playerName, var2);
+            this.onlinePlayers.add(var2);
+        }
+
+        if (var2 != null && !var1.online) {
+            this.onlinePlayersByName.remove(var1.playerName);
+            this.onlinePlayers.remove(var2);
+        }
+
+        if (var1.online && var2 != null) {
+            var2.ping = var1.ping;
+        }
+    }
+
+    @Override
+    public void handleKeepAlive(KeepAlivePacket var1) {
+        this.sendPacket(new KeepAlivePacket(var1.timeMillis));
+    }
+
+    @Override
+    public void handlePlayerAbilities(PlayerAbilitiesPacket var1) {
+        LocalClientPlayerEntity var2 = this.minecraft.player;
+        var2.abilities.flying = var1.isFlying();
+        var2.abilities.creativeMode = var1.isCreativeMode();
+        var2.abilities.invulnerable = var1.isInvulnerable();
+        var2.abilities.canFly = var1.allowsFlying();
+        var2.abilities.setFlySpeed(var1.getFlySpeed());
+    }
+
+    @Override
+    public void handleCommandSuggestions(CommandSuggestionsPacket var1) {
+        String[] var2 = var1.getCommand().split("\u0000");
+        if (this.minecraft.screen instanceof ChatScreen) {
+            ChatScreen var3 = (ChatScreen)this.minecraft.screen;
+            var3.setMessageHistory(var2);
+        }
+    }
+
+    @Override
+    public void handleSoundEvent(SoundEventPacket var1) {
+        this.minecraft.world.doPlaySound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch());
+    }
+
+    @Override
+    public void handleCustomPayload(CustomPayloadPacket var1) {
+        if ("MC|TPack".equals(var1.channel)) {
+            String[] var2 = new String(var1.data).split("\u0000");
+            String var3 = var2[0];
+            if (var2[1].equals("16")) {
+                if (this.minecraft.texturePacks.acceptTextures()) {
+                    this.minecraft.texturePacks.selectServerPack(var3);
+                } else if (this.minecraft.texturePacks.mustAcceptTextures()) {
+                    this.minecraft
+                        .openScreen(
+                            new ConfirmScreen(
+                                new ClientNetworkHandler__6309557(this, var3),
+                                Language.getInstance().translate("multiplayer.texturePrompt.line1"),
+                                Language.getInstance().translate("multiplayer.texturePrompt.line2"),
+                                0
+                            )
+                        );
+                }
+            }
+        } else if ("MC|TrList".equals(var1.channel)) {
+            DataInputStream var8 = new DataInputStream(new ByteArrayInputStream(var1.data));
+
+            try {
+                int var9 = var8.readInt();
+                Screen var4 = this.minecraft.screen;
+                if (var4 != null && var4 instanceof VillagerScreen && var9 == this.minecraft.player.menu.networkId) {
+                    Trader var5 = ((VillagerScreen)var4).getTrader();
+                    TradeOffers var6 = TradeOffers.deserialize(var8);
+                    var5.setOffers(var6);
+                }
+            } catch (IOException var7) {
+                var7.printStackTrace();
+            }
+        }
+    }
+
+    public Connection getConnection() {
+        return this.connection;
+    }
+}
+

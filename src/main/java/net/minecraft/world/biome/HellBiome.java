@@ -1,0 +1,18 @@
+package net.minecraft.world.biome;
+
+import net.minecraft.entity.mob.monster.GhastEntity;
+import net.minecraft.entity.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
+
+public class HellBiome extends Biome {
+    public HellBiome(int var1) {
+        super(var1);
+        this.monsterEntries.clear();
+        this.passiveEntries.clear();
+        this.waterEntries.clear();
+        this.monsterEntries.add(new Biome__SpawnEntry(GhastEntity.class, 50, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(ZombiePigmanEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(MagmaCubeEntity.class, 1, 4, 4));
+    }
+}
+

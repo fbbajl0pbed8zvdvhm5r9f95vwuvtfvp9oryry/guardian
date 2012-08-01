@@ -1,0 +1,174 @@
+package net.minecraft.world.dimension;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.FlatChunkGenerator;
+import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
+
+public abstract class Dimension {
+    public World world;
+    public WorldGeneratorType generatorType;
+    public BiomeSource biomeSource;
+    public boolean yeetsWater = false;
+    public boolean noSky = false;
+    public float[] brightnessTable = new float[16];
+    public int id = 0;
+    private float[] sunriseColor = new float[4];
+
+    public final void init(World var1) {
+        this.world = var1;
+        this.generatorType = var1.getData().getGeneratorType();
+        this.initBiomeSource();
+        this.initBrightnessTable();
+    }
+
+    protected void initBrightnessTable() {
+        float var1 = 0.0F;
+
+        for (int var2 = 0; var2 <= 15; var2++) {
+            float var3 = 1.0F - var2 / 15.0F;
+            this.brightnessTable[var2] = (1.0F - var3) / (var3 * 3.0F + 1.0F) * (1.0F - var1) + var1;
+        }
+    }
+
+    protected void initBiomeSource() {
+        if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT) {
+            this.biomeSource = new FixedBiomeSource(Biome.PLAINS, 0.5F, 0.5F);
+        } else {
+            this.biomeSource = new BiomeSource(this.world);
+        }
+    }
+
+    public ChunkSource createChunkGenerator() {
+        return this.generatorType == WorldGeneratorType.FLAT
+            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures())
+            : new OverworldChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures());
+    }
+
+    public boolean isValidSpawnPoint(int var1, int var2) {
+        int var3 = this.world.getSurfaceBlock(var1, var2);
+        return var3 == Block.GRASS.id;
+    }
+
+    public float getTimeOfDay(long var1, float var3) {
+        int var4 = (int)(var1 % 24000L);
+        float var5 = (var4 + var3) / 24000.0F - 0.25F;
+        if (var5 < 0.0F) {
+            var5++;
+        }
+
+        if (var5 > 1.0F) {
+            var5--;
+        }
+
+        float var6 = var5;
+        var5 = 1.0F - (float)((Math.cos(var5 * Math.PI) + 1.0) / 2.0);
+        return var6 + (var5 - var6) / 3.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMoonPhase(long var1, float var3) {
+        return (int)(var1 / 24000L) % 8;
+    }
+
+    public boolean isNatural() {
+        return true;
+    }
+
+    public boolean hasSpawnPoint() {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float[] getSunriseColor(float var1, float var2) {
+        float var3 = 0.4F;
+        float var4 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) - 0.0F;
+        float var5 = -0.0F;
+        if (var4 >= var5 - var3 && var4 <= var5 + var3) {
+            float var6 = (var4 - var5) / var3 * 0.5F + 0.5F;
+            float var7 = 1.0F - (1.0F - MathHelper.sin(var6 * (float) Math.PI)) * 0.99F;
+            var7 *= var7;
+            this.sunriseColor[0] = var6 * 0.3F + 0.7F;
+            this.sunriseColor[1] = var6 * var6 * 0.7F + 0.2F;
+            this.sunriseColor[2] = var6 * var6 * 0.0F + 0.2F;
+            this.sunriseColor[3] = var7;
+            return this.sunriseColor;
+        } else {
+            return null;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getFogColor(float var1, float var2) {
+        float var3 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        if (var3 < 0.0F) {
+            var3 = 0.0F;
+        }
+
+        if (var3 > 1.0F) {
+            var3 = 1.0F;
+        }
+
+        float var4 = 0.7529412F;
+        float var5 = 0.84705883F;
+        float var6 = 1.0F;
+        var4 *= var3 * 0.94F + 0.06F;
+        var5 *= var3 * 0.94F + 0.06F;
+        var6 *= var3 * 0.91F + 0.09F;
+        return Vec3d.getPool().create(var4, var5, var6);
+    }
+
+    public static Dimension fromId(int var0) {
+        if (var0 == -1) {
+            return new NetherDimension();
+        } else if (var0 == 0) {
+            return new OverworldDimension();
+        } else {
+            return var0 == 1 ? new TheEndDimension() : null;
+        }
+    }
+
+    public Vec3i getForcedSpawnPoint() {
+        return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getCloudHeight() {
+        return 128.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasGround() {
+        return true;
+    }
+
+    public int getMinSpawnY() {
+        return this.generatorType == WorldGeneratorType.FLAT ? 4 : 64;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasFog() {
+        return this.generatorType != WorldGeneratorType.FLAT && !this.noSky;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getFogSize() {
+        return this.generatorType == WorldGeneratorType.FLAT ? 1.0 : 0.03125;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFogThick(int var1, int var2) {
+        return false;
+    }
+}
+

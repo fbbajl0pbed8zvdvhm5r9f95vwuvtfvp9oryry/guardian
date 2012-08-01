@@ -1,0 +1,22 @@
+package net.minecraft.inventory.menu;
+
+import net.minecraft.inventory.SimpleInventory;
+
+class EnchantingTableMenu__0160606 extends SimpleInventory {
+    EnchantingTableMenu__0160606(EnchantingTableMenu var1, String var2, int var3) {
+        super(var2, var3);
+        this.f_9732692 = var1;
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 1;
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
+        this.f_9732692.onContentsChanged(this);
+    }
+}
+

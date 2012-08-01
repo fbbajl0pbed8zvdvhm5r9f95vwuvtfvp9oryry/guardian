@@ -1,0 +1,93 @@
+package net.minecraft.block.entity;
+
+import java.util.Random;
+import net.minecraft.entity.mob.player.PlayerEntity;
+
+public class EnchantingTableBlockEntity extends BlockEntity {
+    public int ticks;
+    public float pageAngle;
+    public float lastPageAngle;
+    public float flip;
+    public float lastFlip;
+    public float pageTurningSpeed;
+    public float lastPageTurningSpeed;
+    public float pageRotation;
+    public float lastPageRotation;
+    public float rotation;
+    private static Random RANDOM = new Random();
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.lastPageTurningSpeed = this.pageTurningSpeed;
+        this.lastPageRotation = this.pageRotation;
+        PlayerEntity var1 = this.world.getNearestPlayer(this.x + 0.5F, this.y + 0.5F, this.z + 0.5F, 3.0);
+        if (var1 != null) {
+            double var2 = var1.x - (this.x + 0.5F);
+            double var4 = var1.z - (this.z + 0.5F);
+            this.rotation = (float)Math.atan2(var4, var2);
+            this.pageTurningSpeed += 0.1F;
+            if (this.pageTurningSpeed < 0.5F || RANDOM.nextInt(40) == 0) {
+                float var6 = this.flip;
+
+                do {
+                    this.flip = this.flip + (RANDOM.nextInt(4) - RANDOM.nextInt(4));
+                } while (var6 == this.flip);
+            }
+        } else {
+            this.rotation += 0.02F;
+            this.pageTurningSpeed -= 0.1F;
+        }
+
+        while (this.pageRotation >= (float) Math.PI) {
+            this.pageRotation -= (float) (Math.PI * 2);
+        }
+
+        while (this.pageRotation < (float) -Math.PI) {
+            this.pageRotation += (float) (Math.PI * 2);
+        }
+
+        while (this.rotation >= (float) Math.PI) {
+            this.rotation -= (float) (Math.PI * 2);
+        }
+
+        while (this.rotation < (float) -Math.PI) {
+            this.rotation += (float) (Math.PI * 2);
+        }
+
+        float var7 = this.rotation - this.pageRotation;
+
+        while (var7 >= (float) Math.PI) {
+            var7 -= (float) (Math.PI * 2);
+        }
+
+        while (var7 < (float) -Math.PI) {
+            var7 += (float) (Math.PI * 2);
+        }
+
+        this.pageRotation += var7 * 0.4F;
+        if (this.pageTurningSpeed < 0.0F) {
+            this.pageTurningSpeed = 0.0F;
+        }
+
+        if (this.pageTurningSpeed > 1.0F) {
+            this.pageTurningSpeed = 1.0F;
+        }
+
+        this.ticks++;
+        this.lastPageAngle = this.pageAngle;
+        float var3 = (this.flip - this.pageAngle) * 0.4F;
+        float var8 = 0.2F;
+        if (var3 < -var8) {
+            var3 = -var8;
+        }
+
+        if (var3 > var8) {
+            var3 = var8;
+        }
+
+        this.lastFlip = this.lastFlip + (var3 - this.lastFlip) * 0.9F;
+        this.pageAngle = this.pageAngle + this.lastFlip;
+    }
+}
+

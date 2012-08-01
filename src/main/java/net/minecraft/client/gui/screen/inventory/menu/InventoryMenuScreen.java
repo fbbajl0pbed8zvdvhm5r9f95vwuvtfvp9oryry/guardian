@@ -1,0 +1,304 @@
+package net.minecraft.client.gui.screen.inventory.menu;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ItemStack;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public abstract class InventoryMenuScreen extends Screen {
+    protected static ItemRenderer itemRenderer = new ItemRenderer();
+    protected int backgroundWidth = 176;
+    protected int backgroundHeight = 166;
+    public InventoryMenu menu;
+    protected int x;
+    protected int y;
+
+    public InventoryMenuScreen(InventoryMenu var1) {
+        this.menu = var1;
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        this.minecraft.player.menu = this.menu;
+        this.x = (this.width - this.backgroundWidth) / 2;
+        this.y = (this.height - this.backgroundHeight) / 2;
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        this.renderBackground();
+        int var4 = this.x;
+        int var5 = this.y;
+        this.renderMenuBackground(var3, var1, var2);
+        GL11.glDisable(32826);
+        Lighting.turnOff();
+        GL11.glDisable(2896);
+        GL11.glDisable(2929);
+        super.render(var1, var2, var3);
+        Lighting.turnOnGui();
+        GL11.glPushMatrix();
+        GL11.glTranslatef(var4, var5, 0.0F);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glEnable(32826);
+        InventorySlot var6 = null;
+        short var7 = 240;
+        short var8 = 240;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var7 / 1.0F, var8 / 1.0F);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+
+        for (int var11 = 0; var11 < this.menu.slots.size(); var11++) {
+            InventorySlot var13 = (InventorySlot)this.menu.slots.get(var11);
+            this.renderSlot(var13);
+            if (this.isMouseOverSlot(var13, var1, var2)) {
+                var6 = var13;
+                GL11.glDisable(2896);
+                GL11.glDisable(2929);
+                int var9 = var13.x;
+                int var10 = var13.y;
+                this.fillGradient(var9, var10, var9 + 16, var10 + 16, -2130706433, -2130706433);
+                GL11.glEnable(2896);
+                GL11.glEnable(2929);
+            }
+        }
+
+        this.renderLabels();
+        PlayerInventory var12 = this.minecraft.player.inventory;
+        if (var12.getCursorItem() != null) {
+            GL11.glTranslatef(0.0F, 0.0F, 32.0F);
+            this.drawOffset = 200.0F;
+            itemRenderer.zOffset = 200.0F;
+            itemRenderer.renderGuiItemWithEnchantmentGlint(
+                this.textRenderer, this.minecraft.textureManager, var12.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8
+            );
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var12.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8);
+            this.drawOffset = 0.0F;
+            itemRenderer.zOffset = 0.0F;
+        }
+
+        if (var12.getCursorItem() == null && var6 != null && var6.hasItem()) {
+            ItemStack var14 = var6.getItem();
+            this.renderTooltip(var14, var1 - var4, var2 - var5);
+        }
+
+        GL11.glPopMatrix();
+        GL11.glEnable(2896);
+        GL11.glEnable(2929);
+        Lighting.turnOn();
+    }
+
+    protected void renderTooltip(ItemStack var1, int var2, int var3) {
+        GL11.glDisable(32826);
+        Lighting.turnOff();
+        GL11.glDisable(2896);
+        GL11.glDisable(2929);
+        List var4 = var1.getTooltip();
+        if (!var4.isEmpty()) {
+            int var5 = 0;
+
+            for (String var7 : var4) {
+                int var8 = this.textRenderer.getWidth(var7);
+                if (var8 > var5) {
+                    var5 = var8;
+                }
+            }
+
+            int var15 = var2 + 12;
+            int var16 = var3 - 12;
+            int var17 = var5;
+            int var9 = 8;
+            if (var4.size() > 1) {
+                var9 += 2 + (var4.size() - 1) * 10;
+            }
+
+            this.drawOffset = 300.0F;
+            itemRenderer.zOffset = 300.0F;
+            int var10 = -267386864;
+            this.fillGradient(var15 - 3, var16 - 4, var15 + var17 + 3, var16 - 3, var10, var10);
+            this.fillGradient(var15 - 3, var16 + var9 + 3, var15 + var17 + 3, var16 + var9 + 4, var10, var10);
+            this.fillGradient(var15 - 3, var16 - 3, var15 + var17 + 3, var16 + var9 + 3, var10, var10);
+            this.fillGradient(var15 - 4, var16 - 3, var15 - 3, var16 + var9 + 3, var10, var10);
+            this.fillGradient(var15 + var17 + 3, var16 - 3, var15 + var17 + 4, var16 + var9 + 3, var10, var10);
+            int var11 = 1347420415;
+            int var12 = (var11 & 16711422) >> 1 | var11 & 0xFF000000;
+            this.fillGradient(var15 - 3, var16 - 3 + 1, var15 - 3 + 1, var16 + var9 + 3 - 1, var11, var12);
+            this.fillGradient(var15 + var17 + 2, var16 - 3 + 1, var15 + var17 + 3, var16 + var9 + 3 - 1, var11, var12);
+            this.fillGradient(var15 - 3, var16 - 3, var15 + var17 + 3, var16 - 3 + 1, var11, var11);
+            this.fillGradient(var15 - 3, var16 + var9 + 2, var15 + var17 + 3, var16 + var9 + 3, var12, var12);
+
+            for (int var13 = 0; var13 < var4.size(); var13++) {
+                String var14 = (String)var4.get(var13);
+                if (var13 == 0) {
+                    var14 = "§" + Integer.toHexString(var1.getRarity().formatting) + var14;
+                } else {
+                    var14 = "§7" + var14;
+                }
+
+                this.textRenderer.drawWithShadow(var14, var15, var16, -1);
+                if (var13 == 0) {
+                    var16 += 2;
+                }
+
+                var16 += 10;
+            }
+
+            this.drawOffset = 0.0F;
+            itemRenderer.zOffset = 0.0F;
+        }
+    }
+
+    protected void renderTooltip(String var1, int var2, int var3) {
+        GL11.glDisable(32826);
+        Lighting.turnOff();
+        GL11.glDisable(2896);
+        GL11.glDisable(2929);
+        int var4 = this.textRenderer.getWidth(var1);
+        int var5 = var2 + 12;
+        int var6 = var3 - 12;
+        int var7 = var4;
+        byte var8 = 8;
+        this.drawOffset = 300.0F;
+        itemRenderer.zOffset = 300.0F;
+        int var9 = -267386864;
+        this.fillGradient(var5 - 3, var6 - 4, var5 + var7 + 3, var6 - 3, var9, var9);
+        this.fillGradient(var5 - 3, var6 + var8 + 3, var5 + var7 + 3, var6 + var8 + 4, var9, var9);
+        this.fillGradient(var5 - 3, var6 - 3, var5 + var7 + 3, var6 + var8 + 3, var9, var9);
+        this.fillGradient(var5 - 4, var6 - 3, var5 - 3, var6 + var8 + 3, var9, var9);
+        this.fillGradient(var5 + var7 + 3, var6 - 3, var5 + var7 + 4, var6 + var8 + 3, var9, var9);
+        int var10 = 1347420415;
+        int var11 = (var10 & 16711422) >> 1 | var10 & 0xFF000000;
+        this.fillGradient(var5 - 3, var6 - 3 + 1, var5 - 3 + 1, var6 + var8 + 3 - 1, var10, var11);
+        this.fillGradient(var5 + var7 + 2, var6 - 3 + 1, var5 + var7 + 3, var6 + var8 + 3 - 1, var10, var11);
+        this.fillGradient(var5 - 3, var6 - 3, var5 + var7 + 3, var6 - 3 + 1, var10, var10);
+        this.fillGradient(var5 - 3, var6 + var8 + 2, var5 + var7 + 3, var6 + var8 + 3, var11, var11);
+        this.textRenderer.drawWithShadow(var1, var5, var6, -1);
+        this.drawOffset = 0.0F;
+        itemRenderer.zOffset = 0.0F;
+    }
+
+    protected void renderLabels() {
+    }
+
+    protected abstract void renderMenuBackground(float f, int i, int j);
+
+    private void renderSlot(InventorySlot var1) {
+        int var2 = var1.x;
+        int var3 = var1.y;
+        ItemStack var4 = var1.getItem();
+        boolean var5 = false;
+        this.drawOffset = 100.0F;
+        itemRenderer.zOffset = 100.0F;
+        if (var4 == null) {
+            int var6 = var1.getTexture();
+            if (var6 >= 0) {
+                GL11.glDisable(2896);
+                this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/gui/items.png"));
+                this.drawTexture(var2, var3, var6 % 16 * 16, var6 / 16 * 16, 16, 16);
+                GL11.glEnable(2896);
+                var5 = true;
+            }
+        }
+
+        if (!var5) {
+            GL11.glEnable(2929);
+            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var4, var2, var3);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var4, var2, var3);
+        }
+
+        itemRenderer.zOffset = 0.0F;
+        this.drawOffset = 0.0F;
+    }
+
+    private InventorySlot getSlot(int var1, int var2) {
+        for (int var3 = 0; var3 < this.menu.slots.size(); var3++) {
+            InventorySlot var4 = (InventorySlot)this.menu.slots.get(var3);
+            if (this.isMouseOverSlot(var4, var1, var2)) {
+                return var4;
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
+        if (var3 == 0 || var3 == 1) {
+            InventorySlot var4 = this.getSlot(var1, var2);
+            int var5 = this.x;
+            int var6 = this.y;
+            boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
+            int var8 = -1;
+            if (var4 != null) {
+                var8 = var4.index;
+            }
+
+            if (var7) {
+                var8 = -999;
+            }
+
+            if (var8 != -1) {
+                boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                this.clickSlot(var4, var8, var3, var9);
+            }
+        }
+    }
+
+    private boolean isMouseOverSlot(InventorySlot var1, int var2, int var3) {
+        return this.isMouseInRegion(var1.x, var1.y, 16, 16, var2, var3);
+    }
+
+    protected boolean isMouseInRegion(int var1, int var2, int var3, int var4, int var5, int var6) {
+        int var7 = this.x;
+        int var8 = this.y;
+        var5 -= var7;
+        var6 -= var8;
+        return var5 >= var1 - 1 && var5 < var1 + var3 + 1 && var6 >= var2 - 1 && var6 < var2 + var4 + 1;
+    }
+
+    protected void clickSlot(InventorySlot var1, int var2, int var3, boolean var4) {
+        if (var1 != null) {
+            var2 = var1.index;
+        }
+
+        this.minecraft.interactionManager.clickSlot(this.menu.networkId, var2, var3, var4, this.minecraft.player);
+    }
+
+    @Override
+    protected void keyPressed(char var1, int var2) {
+        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.keyCode) {
+            this.minecraft.player.closeMenu();
+        }
+    }
+
+    @Override
+    public void removed() {
+        if (this.minecraft.player != null) {
+            this.menu.close(this.minecraft.player);
+        }
+    }
+
+    @Override
+    public boolean shouldPauseGame() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.minecraft.player.isAlive() || this.minecraft.player.removed) {
+            this.minecraft.player.closeMenu();
+        }
+    }
+}
+

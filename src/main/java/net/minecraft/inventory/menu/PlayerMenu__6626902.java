@@ -1,0 +1,38 @@
+package net.minecraft.inventory.menu;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ItemStack;
+
+class PlayerMenu__6626902 extends InventorySlot {
+    PlayerMenu__6626902(PlayerMenu var1, Inventory var2, int var3, int var4, int var5, int var6) {
+        super(var2, var3, var4, var5);
+        this.parent = var1;
+        this.parentCurrentInt = var6;
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 1;
+    }
+
+    @Override
+    public boolean isItemAllowed(ItemStack var1) {
+        if (var1.getItem() instanceof ArmorItem) {
+            return ((ArmorItem)var1.getItem()).slot == this.parentCurrentInt;
+        } else {
+            return var1.getItem().id == Block.PUMPKIN.id ? this.parentCurrentInt == 0 : false;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getTexture() {
+        return 15 + this.parentCurrentInt * 16;
+    }
+}
+

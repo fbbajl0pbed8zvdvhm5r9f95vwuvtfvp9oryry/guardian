@@ -1,0 +1,37 @@
+package net.minecraft.server.integrated;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+
+@Environment(EnvType.CLIENT)
+public class IntegratedPlayerManager extends PlayerManager {
+    private NbtCompound playerData = null;
+
+    public IntegratedPlayerManager(IntegratedServer var1) {
+        super(var1);
+        this.viewDistance = 10;
+    }
+
+    @Override
+    protected void save(ServerPlayerEntity var1) {
+        if (var1.getSourceName().equals(this.getServer().getUsername())) {
+            this.playerData = new NbtCompound();
+            var1.writeNbtWithoutId(this.playerData);
+        }
+
+        super.save(var1);
+    }
+
+    public IntegratedServer getServer() {
+        return (IntegratedServer)super.getServer();
+    }
+
+    @Override
+    public NbtCompound getSingleplayerData() {
+        return this.playerData;
+    }
+}
+

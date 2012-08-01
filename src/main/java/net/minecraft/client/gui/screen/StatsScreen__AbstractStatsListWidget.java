@@ -1,0 +1,206 @@
+package net.minecraft.client.gui.screen;
+
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.item.Item;
+import net.minecraft.locale.Language;
+import net.minecraft.stat.ItemStat;
+import org.lwjgl.input.Mouse;
+
+@Environment(EnvType.CLIENT)
+abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
+    protected int clickedIconId;
+    protected List entries;
+    protected Comparator statComparator;
+    protected int selectedTab;
+    protected int statSortOrder;
+
+    protected StatsScreen__AbstractStatsListWidget(StatsScreen var1) {
+        super(StatsScreen.m_8501057(var1), var1.width, var1.height, 32, var1.height - 64, 20);
+        this.f_3644695 = var1;
+        this.clickedIconId = -1;
+        this.selectedTab = -1;
+        this.statSortOrder = 0;
+        this.setRenderSelectionHighlight(false);
+        this.setHeader(true, 20);
+    }
+
+    @Override
+    protected void entryClicked(int var1, boolean var2) {
+    }
+
+    @Override
+    protected boolean isEntrySelected(int var1) {
+        return false;
+    }
+
+    @Override
+    protected void renderBackground() {
+        this.f_3644695.renderBackground();
+    }
+
+    @Override
+    protected void renderHeader(int var1, int var2, Tesselator var3) {
+        if (!Mouse.isButtonDown(0)) {
+            this.clickedIconId = -1;
+        }
+
+        if (this.clickedIconId == 0) {
+            StatsScreen.m_6827389(this.f_3644695, var1 + 115 - 18, var2 + 1, 0, 0);
+        } else {
+            StatsScreen.m_6827389(this.f_3644695, var1 + 115 - 18, var2 + 1, 0, 18);
+        }
+
+        if (this.clickedIconId == 1) {
+            StatsScreen.m_6827389(this.f_3644695, var1 + 165 - 18, var2 + 1, 0, 0);
+        } else {
+            StatsScreen.m_6827389(this.f_3644695, var1 + 165 - 18, var2 + 1, 0, 18);
+        }
+
+        if (this.clickedIconId == 2) {
+            StatsScreen.m_6827389(this.f_3644695, var1 + 215 - 18, var2 + 1, 0, 0);
+        } else {
+            StatsScreen.m_6827389(this.f_3644695, var1 + 215 - 18, var2 + 1, 0, 18);
+        }
+
+        if (this.selectedTab != -1) {
+            short var4 = 79;
+            byte var5 = 18;
+            if (this.selectedTab == 1) {
+                var4 = 129;
+            } else if (this.selectedTab == 2) {
+                var4 = 179;
+            }
+
+            if (this.statSortOrder == 1) {
+                var5 = 36;
+            }
+
+            StatsScreen.m_6827389(this.f_3644695, var1 + var4, var2 + 1, var5, 0);
+        }
+    }
+
+    @Override
+    protected void headerClicked(int var1, int var2) {
+        this.clickedIconId = -1;
+        if (var1 >= 79 && var1 < 115) {
+            this.clickedIconId = 0;
+        } else if (var1 >= 129 && var1 < 165) {
+            this.clickedIconId = 1;
+        } else if (var1 >= 179 && var1 < 215) {
+            this.clickedIconId = 2;
+        }
+
+        if (this.clickedIconId >= 0) {
+            this.click(this.clickedIconId);
+            StatsScreen.m_7854051(this.f_3644695).soundEngine.play("random.click", 1.0F, 1.0F);
+        }
+    }
+
+    @Override
+    protected final int size() {
+        return this.entries.size();
+    }
+
+    protected final ItemStat getEntry(int var1) {
+        return (ItemStat)this.entries.get(var1);
+    }
+
+    protected abstract String getColumnHeader(int i);
+
+    protected void renderStat(ItemStat var1, int var2, int var3, boolean var4) {
+        if (var1 != null) {
+            String var5 = var1.format(StatsScreen.m_1540510(this.f_3644695).get(var1));
+            this.f_3644695
+                .drawString(
+                    StatsScreen.m_0294245(this.f_3644695),
+                    var5,
+                    var2 - StatsScreen.m_9843219(this.f_3644695).getWidth(var5),
+                    var3 + 5,
+                    var4 ? 16777215 : 9474192
+                );
+        } else {
+            String var6 = "-";
+            this.f_3644695
+                .drawString(
+                    StatsScreen.m_2323875(this.f_3644695),
+                    var6,
+                    var2 - StatsScreen.m_9160291(this.f_3644695).getWidth(var6),
+                    var3 + 5,
+                    var4 ? 16777215 : 9474192
+                );
+        }
+    }
+
+    @Override
+    protected void renderDecorations(int var1, int var2) {
+        if (var2 >= this.minY && var2 <= this.maxY) {
+            int var3 = this.getEntryAt(var1, var2);
+            int var4 = this.f_3644695.width / 2 - 92 - 16;
+            if (var3 >= 0) {
+                if (var1 < var4 + 40 || var1 > var4 + 40 + 20) {
+                    return;
+                }
+
+                ItemStat var11 = this.getEntry(var3);
+                this.renderStat(var11, var1, var2);
+            } else {
+                String var5 = "";
+                if (var1 >= var4 + 115 - 18 && var1 <= var4 + 115) {
+                    var5 = this.getColumnHeader(0);
+                } else if (var1 >= var4 + 165 - 18 && var1 <= var4 + 165) {
+                    var5 = this.getColumnHeader(1);
+                } else {
+                    if (var1 < var4 + 215 - 18 || var1 > var4 + 215) {
+                        return;
+                    }
+
+                    var5 = this.getColumnHeader(2);
+                }
+
+                var5 = ("" + Language.getInstance().translate(var5)).trim();
+                if (var5.length() > 0) {
+                    int var6 = var1 + 12;
+                    int var7 = var2 - 12;
+                    int var8 = StatsScreen.m_1520705(this.f_3644695).getWidth(var5);
+                    StatsScreen.m_1162423(this.f_3644695, var6 - 3, var7 - 3, var6 + var8 + 3, var7 + 8 + 3, -1073741824, -1073741824);
+                    StatsScreen.m_1378601(this.f_3644695).drawWithShadow(var5, var6, var7, -1);
+                }
+            }
+        }
+    }
+
+    protected void renderStat(ItemStat var1, int var2, int var3) {
+        if (var1 != null) {
+            Item var4 = Item.BY_ID[var1.getItem()];
+            String var5 = ("" + Language.getInstance().translateName(var4.getTranslationKey())).trim();
+            if (var5.length() > 0) {
+                int var6 = var2 + 12;
+                int var7 = var3 - 12;
+                int var8 = StatsScreen.m_4205049(this.f_3644695).getWidth(var5);
+                StatsScreen.m_1889108(this.f_3644695, var6 - 3, var7 - 3, var6 + var8 + 3, var7 + 8 + 3, -1073741824, -1073741824);
+                StatsScreen.m_2060556(this.f_3644695).drawWithShadow(var5, var6, var7, -1);
+            }
+        }
+    }
+
+    protected void click(int var1) {
+        if (var1 != this.selectedTab) {
+            this.selectedTab = var1;
+            this.statSortOrder = -1;
+        } else if (this.statSortOrder == -1) {
+            this.statSortOrder = 1;
+        } else {
+            this.selectedTab = -1;
+            this.statSortOrder = 0;
+        }
+
+        Collections.sort(this.entries, this.statComparator);
+    }
+}
+

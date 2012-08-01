@@ -1,0 +1,514 @@
+package net.minecraft.client.gui.screen.inventory.menu;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.StatsScreen;
+import net.minecraft.client.gui.screen.menu.AchievementsScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.locale.Language;
+import net.minecraft.stat.achievement.Achievements;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class CreativeInventoryScreen extends PlayerInventoryScreen {
+    private static SimpleInventory INVENTORY = new SimpleInventory("tmp", 45);
+    private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
+    private float scrollPosition = 0.0F;
+    private boolean hasScrollBar = false;
+    private boolean isMouseButtonDown;
+    private TextFieldWidget searchField;
+    private List slots;
+    private InventorySlot slot = null;
+    private boolean scrolling = false;
+
+    public CreativeInventoryScreen(PlayerEntity var1) {
+        super(new CreativeInventoryScreen__CreativePlayerMenu(var1));
+        var1.menu = this.menu;
+        this.passEvents = true;
+        var1.incrementStat(Achievements.OPEN_INVENTORY, 1);
+        this.backgroundHeight = 136;
+        this.backgroundWidth = 195;
+    }
+
+    @Override
+    public void tick() {
+        if (!this.minecraft.interactionManager.hasCreativeInventory()) {
+            this.minecraft.openScreen(new SurvivalInventoryScreen(this.minecraft.player));
+        }
+    }
+
+    @Override
+    protected void clickSlot(InventorySlot var1, int var2, int var3, boolean var4) {
+        this.scrolling = true;
+        if (var1 != null) {
+            if (var1 == this.slot && var4) {
+                for (int var11 = 0; var11 < this.minecraft.player.playerMenu.getItems().size(); var11++) {
+                    this.minecraft.interactionManager.addItemToCreativeMenu(null, var11);
+                }
+            } else if (selectedTab == CreativeModeTab.INVENTORY.getId()) {
+                if (var1 == this.slot) {
+                    this.minecraft.player.inventory.setCursorItem(null);
+                } else {
+                    int var5 = CreativeInventoryScreen__CreativeInventorySlot.m_6342443((CreativeInventoryScreen__CreativeInventorySlot)var1).index;
+                    if (var4) {
+                        this.minecraft.interactionManager.addItemToCreativeMenu(null, var5);
+                    } else {
+                        this.minecraft.player.playerMenu.onClickSlot(var5, var3, var4, this.minecraft.player);
+                        ItemStack var6 = this.minecraft.player.playerMenu.getSlot(var5).getItem();
+                        this.minecraft.interactionManager.addItemToCreativeMenu(var6, var5);
+                    }
+                }
+            } else if (var1.inventory == INVENTORY) {
+                PlayerInventory var9 = this.minecraft.player.inventory;
+                ItemStack var13 = var9.getCursorItem();
+                ItemStack var7 = var1.getItem();
+                if (var13 != null && var7 != null && var13.matchesItem(var7)) {
+                    if (var3 == 0) {
+                        if (var4) {
+                            var13.size = var13.getMaxSize();
+                        } else if (var13.size < var13.getMaxSize()) {
+                            var13.size++;
+                        }
+                    } else if (var13.size <= 1) {
+                        var9.setCursorItem(null);
+                    } else {
+                        var13.size--;
+                    }
+                } else if (var7 != null && var13 == null) {
+                    boolean var8 = false;
+                    if (!var8) {
+                        var9.setCursorItem(ItemStack.copyOf(var7));
+                        var13 = var9.getCursorItem();
+                        if (var4) {
+                            var13.size = var13.getMaxSize();
+                        }
+                    }
+                } else {
+                    var9.setCursorItem(null);
+                }
+            } else {
+                this.menu.onClickSlot(var1.index, var3, var4, this.minecraft.player);
+                ItemStack var10 = this.menu.getSlot(var1.index).getItem();
+                this.minecraft.interactionManager.addItemToCreativeMenu(var10, var1.index - this.menu.slots.size() + 9 + 36);
+            }
+        } else {
+            PlayerInventory var12 = this.minecraft.player.inventory;
+            if (var12.getCursorItem() != null) {
+                if (var3 == 0) {
+                    this.minecraft.player.dropItem(var12.getCursorItem());
+                    this.minecraft.interactionManager.dropItemFromCreativeMenu(var12.getCursorItem());
+                    var12.setCursorItem(null);
+                }
+
+                if (var3 == 1) {
+                    ItemStack var15 = var12.getCursorItem().split(1);
+                    this.minecraft.player.dropItem(var15);
+                    this.minecraft.interactionManager.dropItemFromCreativeMenu(var15);
+                    if (var12.getCursorItem().size == 0) {
+                        var12.setCursorItem(null);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public void init() {
+        if (this.minecraft.interactionManager.hasCreativeInventory()) {
+            super.init();
+            this.buttons.clear();
+            Keyboard.enableRepeatEvents(true);
+            this.searchField = new TextFieldWidget(this.textRenderer, this.x + 82, this.y + 6, 89, this.textRenderer.fontHeight);
+            this.searchField.setMaxLength(15);
+            this.searchField.setHasBorder(false);
+            this.searchField.setVisible(false);
+            this.searchField.setEditableColor(16777215);
+            int var1 = selectedTab;
+            selectedTab = -1;
+            this.setSelectedTab(CreativeModeTab.ALL[var1]);
+        } else {
+            this.minecraft.openScreen(new SurvivalInventoryScreen(this.minecraft.player));
+        }
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    protected void keyPressed(char var1, int var2) {
+        if (selectedTab != CreativeModeTab.SEARCH.getId()) {
+            if (Keyboard.isKeyDown(this.minecraft.options.chatKey.keyCode)) {
+                this.setSelectedTab(CreativeModeTab.SEARCH);
+            } else {
+                super.keyPressed(var1, var2);
+            }
+        } else {
+            if (this.scrolling) {
+                this.scrolling = false;
+                this.searchField.setText("");
+            }
+
+            if (this.searchField.keyPressed(var1, var2)) {
+                this.search();
+            } else {
+                super.keyPressed(var1, var2);
+            }
+        }
+    }
+
+    private void search() {
+        CreativeInventoryScreen__CreativePlayerMenu var1 = (CreativeInventoryScreen__CreativePlayerMenu)this.menu;
+        var1.items.clear();
+
+        for (Item var5 : Item.BY_ID) {
+            if (var5 != null && var5.getCreativeModeTab() != null) {
+                var5.addToCreativeMenu(var5.id, null, var1.items);
+            }
+        }
+
+        Iterator var8 = var1.items.iterator();
+        String var9 = this.searchField.getText().toLowerCase();
+
+        while (var8.hasNext()) {
+            ItemStack var10 = (ItemStack)var8.next();
+            boolean var11 = false;
+
+            for (String var7 : var10.getTooltip()) {
+                if (var7.toLowerCase().contains(var9)) {
+                    var11 = true;
+                    break;
+                }
+            }
+
+            if (!var11) {
+                var8.remove();
+            }
+        }
+
+        this.scrollPosition = 0.0F;
+        var1.scrollItems(0.0F);
+    }
+
+    @Override
+    protected void renderLabels() {
+        CreativeModeTab var1 = CreativeModeTab.ALL[selectedTab];
+        if (var1.hasTooltips()) {
+            this.textRenderer.draw(var1.getDisplayName(), 8, 6, 4210752);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int var1, int var2, int var3) {
+        if (var3 == 0) {
+            int var4 = var1 - this.x;
+            int var5 = var2 - this.y;
+
+            for (CreativeModeTab var9 : CreativeModeTab.ALL) {
+                if (this.isInRow(var9, var4, var5)) {
+                    this.setSelectedTab(var9);
+                    return;
+                }
+            }
+        }
+
+        super.mouseClicked(var1, var2, var3);
+    }
+
+    private boolean hasScrollbar() {
+        return selectedTab != CreativeModeTab.INVENTORY.getId()
+            && CreativeModeTab.ALL[selectedTab].hasScrollbar()
+            && ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).isMaxTabsReached();
+    }
+
+    private void setSelectedTab(CreativeModeTab var1) {
+        int var2 = selectedTab;
+        selectedTab = var1.getId();
+        CreativeInventoryScreen__CreativePlayerMenu var3 = (CreativeInventoryScreen__CreativePlayerMenu)this.menu;
+        var3.items.clear();
+        var1.addItems(var3.items);
+        if (var1 == CreativeModeTab.INVENTORY) {
+            InventoryMenu var4 = this.minecraft.player.playerMenu;
+            if (this.slots == null) {
+                this.slots = var3.slots;
+            }
+
+            var3.slots = new ArrayList();
+
+            for (int var5 = 0; var5 < var4.slots.size(); var5++) {
+                CreativeInventoryScreen__CreativeInventorySlot var6 = new CreativeInventoryScreen__CreativeInventorySlot(
+                    this, (InventorySlot)var4.slots.get(var5), var5
+                );
+                var3.slots.add(var6);
+                if (var5 >= 5 && var5 < 9) {
+                    int var10 = var5 - 5;
+                    int var11 = var10 / 2;
+                    int var12 = var10 % 2;
+                    var6.x = 9 + var11 * 54;
+                    var6.y = 6 + var12 * 27;
+                } else if (var5 >= 0 && var5 < 5) {
+                    var6.y = -2000;
+                    var6.x = -2000;
+                } else if (var5 < var4.slots.size()) {
+                    int var7 = var5 - 9;
+                    int var8 = var7 % 9;
+                    int var9 = var7 / 9;
+                    var6.x = 9 + var8 * 18;
+                    if (var5 >= 36) {
+                        var6.y = 112;
+                    } else {
+                        var6.y = 54 + var9 * 18;
+                    }
+                }
+            }
+
+            this.slot = new InventorySlot(INVENTORY, 0, 173, 112);
+            var3.slots.add(this.slot);
+        } else if (var2 == CreativeModeTab.INVENTORY.getId()) {
+            var3.slots = this.slots;
+            this.slots = null;
+        }
+
+        if (this.searchField != null) {
+            if (var1 == CreativeModeTab.SEARCH) {
+                this.searchField.setVisible(true);
+                this.searchField.setFocusUnlocked(false);
+                this.searchField.setFocused(true);
+                this.searchField.setText("");
+                this.search();
+            } else {
+                this.searchField.setVisible(false);
+                this.searchField.setFocusUnlocked(true);
+                this.searchField.setFocused(false);
+            }
+        }
+
+        this.scrollPosition = 0.0F;
+        var3.scrollItems(0.0F);
+    }
+
+    @Override
+    public void handleMouse() {
+        super.handleMouse();
+        int var1 = Mouse.getEventDWheel();
+        if (var1 != 0 && this.hasScrollbar()) {
+            int var2 = ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).items.size() / 9 - 5 + 1;
+            if (var1 > 0) {
+                var1 = 1;
+            }
+
+            if (var1 < 0) {
+                var1 = -1;
+            }
+
+            this.scrollPosition = (float)(this.scrollPosition - (double)var1 / var2);
+            if (this.scrollPosition < 0.0F) {
+                this.scrollPosition = 0.0F;
+            }
+
+            if (this.scrollPosition > 1.0F) {
+                this.scrollPosition = 1.0F;
+            }
+
+            ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+        }
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        boolean var4 = Mouse.isButtonDown(0);
+        int var5 = this.x;
+        int var6 = this.y;
+        int var7 = var5 + 175;
+        int var8 = var6 + 18;
+        int var9 = var7 + 14;
+        int var10 = var8 + 112;
+        if (!this.isMouseButtonDown && var4 && var1 >= var7 && var2 >= var8 && var1 < var9 && var2 < var10) {
+            this.hasScrollBar = this.hasScrollbar();
+        }
+
+        if (!var4) {
+            this.hasScrollBar = false;
+        }
+
+        this.isMouseButtonDown = var4;
+        if (this.hasScrollBar) {
+            this.scrollPosition = (var2 - var8 - 7.5F) / (var10 - var8 - 15.0F);
+            if (this.scrollPosition < 0.0F) {
+                this.scrollPosition = 0.0F;
+            }
+
+            if (this.scrollPosition > 1.0F) {
+                this.scrollPosition = 1.0F;
+            }
+
+            ((CreativeInventoryScreen__CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
+        }
+
+        super.render(var1, var2, var3);
+
+        for (CreativeModeTab var14 : CreativeModeTab.ALL) {
+            if (this.renderTabTooltipIfHovered(var14, var1, var2)) {
+                break;
+            }
+        }
+
+        if (this.slot != null && selectedTab == CreativeModeTab.INVENTORY.getId() && this.isMouseInRegion(this.slot.x, this.slot.y, 16, 16, var1, var2)) {
+            this.renderTooltip(Language.getInstance().translate("inventory.binSlot"), var1, var2);
+        }
+
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glDisable(2896);
+    }
+
+    @Override
+    protected void renderMenuBackground(float var1, int var2, int var3) {
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Lighting.turnOnGui();
+        int var4 = this.minecraft.textureManager.load("/gui/allitems.png");
+        CreativeModeTab var5 = CreativeModeTab.ALL[selectedTab];
+        int var6 = this.minecraft.textureManager.load("/gui/creative_inv/" + var5.getTexture());
+
+        for (CreativeModeTab var10 : CreativeModeTab.ALL) {
+            this.minecraft.textureManager.bind(var4);
+            if (var10.getId() != selectedTab) {
+                this.renderTabIcon(var10);
+            }
+        }
+
+        this.minecraft.textureManager.bind(var6);
+        this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.searchField.render();
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        int var11 = this.x + 175;
+        int var12 = this.y + 18;
+        int var13 = var12 + 112;
+        this.minecraft.textureManager.bind(var4);
+        if (var5.hasScrollbar()) {
+            this.drawTexture(var11, var12 + (int)((var13 - var12 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+        }
+
+        this.renderTabIcon(var5);
+        if (var5 == CreativeModeTab.INVENTORY) {
+            SurvivalInventoryScreen.renderEntity(this.minecraft, this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3);
+        }
+    }
+
+    protected boolean isInRow(CreativeModeTab var1, int var2, int var3) {
+        int var4 = var1.getColumn();
+        int var5 = 28 * var4;
+        int var6 = 0;
+        if (var4 == 5) {
+            var5 = this.backgroundWidth - 28 + 2;
+        } else if (var4 > 0) {
+            var5 += var4;
+        }
+
+        if (var1.isTopRow()) {
+            var6 -= 32;
+        } else {
+            var6 += this.backgroundHeight;
+        }
+
+        return var2 >= var5 && var2 <= var5 + 28 && var3 >= var6 && var3 <= var6 + 32;
+    }
+
+    protected boolean renderTabTooltipIfHovered(CreativeModeTab var1, int var2, int var3) {
+        int var4 = var1.getColumn();
+        int var5 = 28 * var4;
+        int var6 = 0;
+        if (var4 == 5) {
+            var5 = this.backgroundWidth - 28 + 2;
+        } else if (var4 > 0) {
+            var5 += var4;
+        }
+
+        if (var1.isTopRow()) {
+            var6 -= 32;
+        } else {
+            var6 += this.backgroundHeight;
+        }
+
+        if (this.isMouseInRegion(var5 + 3, var6 + 3, 23, 27, var2, var3)) {
+            this.renderTooltip(var1.getDisplayName(), var2, var3);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    protected void renderTabIcon(CreativeModeTab var1) {
+        boolean var2 = var1.getId() == selectedTab;
+        boolean var3 = var1.isTopRow();
+        int var4 = var1.getColumn();
+        int var5 = var4 * 28;
+        byte var6 = 0;
+        int var7 = this.x + 28 * var4;
+        int var8 = this.y;
+        byte var9 = 32;
+        if (var2) {
+            var6 += 32;
+        }
+
+        if (var4 == 5) {
+            var7 = this.x + this.backgroundWidth - 28;
+        } else if (var4 > 0) {
+            var7 += var4;
+        }
+
+        if (var3) {
+            var8 -= 28;
+        } else {
+            var6 += 64;
+            var8 += this.backgroundHeight - 4;
+        }
+
+        GL11.glDisable(2896);
+        this.drawTexture(var7, var8, var5, var6, 28, var9);
+        this.drawOffset = 100.0F;
+        itemRenderer.zOffset = 100.0F;
+        var7 += 6;
+        var8 += 8 + (var3 ? 1 : -1);
+        GL11.glEnable(2896);
+        GL11.glEnable(32826);
+        ItemStack var10 = new ItemStack(var1.getIcon());
+        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var10, var7, var8);
+        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var10, var7, var8);
+        GL11.glDisable(2896);
+        itemRenderer.zOffset = 0.0F;
+        this.drawOffset = 0.0F;
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.id == 0) {
+            this.minecraft.openScreen(new AchievementsScreen(this.minecraft.stats));
+        }
+
+        if (var1.id == 1) {
+            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.stats));
+        }
+    }
+
+    public int getSelectedTab() {
+        return selectedTab;
+    }
+}
+

@@ -1,0 +1,76 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class MyceliumBlock extends Block {
+    protected MyceliumBlock(int var1) {
+        super(var1, Material.GRASS);
+        this.sprite = 77;
+        this.setTicksRandomly(true);
+        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public int getSprite(int var1, int var2) {
+        if (var1 == 1) {
+            return 78;
+        } else {
+            return var1 == 0 ? 2 : 77;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
+        if (var5 == 1) {
+            return 78;
+        }
+
+        if (var5 == 0) {
+            return 2;
+        }
+
+        Material var6 = var1.getMaterial(var2, var3 + 1, var4);
+        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? 77 : 68;
+    }
+
+    @Override
+    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+        if (!var1.isMultiplayer) {
+            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && Block.OPACITIES[var1.getBlock(var2, var3 + 1, var4)] > 2) {
+                var1.setBlock(var2, var3, var4, Block.DIRT.id);
+            } else if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9) {
+                for (int var6 = 0; var6 < 4; var6++) {
+                    int var7 = var2 + var5.nextInt(3) - 1;
+                    int var8 = var3 + var5.nextInt(5) - 3;
+                    int var9 = var4 + var5.nextInt(3) - 1;
+                    int var10 = var1.getBlock(var7, var8 + 1, var9);
+                    if (var1.getBlock(var7, var8, var9) == Block.DIRT.id && var1.getRawBrightness(var7, var8 + 1, var9) >= 4 && Block.OPACITIES[var10] <= 2) {
+                        var1.setBlock(var7, var8, var9, this.id);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    public int getDropItem(int var1, Random var2, int var3) {
+        return Block.DIRT.getDropItem(0, var2, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+        super.randomDisplayTick(var1, var2, var3, var4, var5);
+        if (var5.nextInt(10) == 0) {
+            var1.addParticle("townaura", var2 + var5.nextFloat(), var3 + 1.1F, var4 + var5.nextFloat(), 0.0, 0.0, 0.0);
+        }
+    }
+}
+

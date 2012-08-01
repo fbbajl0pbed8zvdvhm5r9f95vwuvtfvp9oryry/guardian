@@ -1,0 +1,183 @@
+package net.minecraft.block;
+
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Directions;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class PistonHeadBlock extends Block {
+    private int forcedSprite = -1;
+
+    public PistonHeadBlock(int var1, int var2) {
+        super(var1, var2, Material.PISTON);
+        this.setSounds(STONE_SOUNDS);
+        this.setStrength(0.5F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setForcedSprite(int var1) {
+        this.forcedSprite = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void clearForcedSprite() {
+        this.forcedSprite = -1;
+    }
+
+    @Override
+    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+        super.onRemoved(var1, var2, var3, var4, var5, var6);
+        int var7 = Directions.OPPOSITE[getFacing(var6)];
+        var2 += Directions.X_OFFSET[var7];
+        var3 += Directions.Y_OFFSET[var7];
+        var4 += Directions.Z_OFFSET[var7];
+        int var8 = var1.getBlock(var2, var3, var4);
+        if (var8 == Block.PISTON.id || var8 == Block.STICKY_PISTON.id) {
+            var6 = var1.getBlockMetadata(var2, var3, var4);
+            if (PistonBaseBlock.isExtended(var6)) {
+                Block.BY_ID[var8].dropItems(var1, var2, var3, var4, var6, 0);
+                var1.setBlock(var2, var3, var4, 0);
+            }
+        }
+    }
+
+    @Override
+    public int getSprite(int var1, int var2) {
+        int var3 = getFacing(var2);
+        if (var1 == var3) {
+            if (this.forcedSprite >= 0) {
+                return this.forcedSprite;
+            } else {
+                return (var2 & 8) != 0 ? this.sprite - 1 : this.sprite;
+            }
+        } else {
+            return var3 < 6 && var1 == Directions.OPPOSITE[var3] ? 107 : 108;
+        }
+    }
+
+    @Override
+    public int getRenderType() {
+        return 17;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
+    }
+
+    @Override
+    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
+        return false;
+    }
+
+    @Override
+    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
+        return false;
+    }
+
+    @Override
+    public int getBaseDropCount(Random var1) {
+        return 0;
+    }
+
+    @Override
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        int var8 = var1.getBlockMetadata(var2, var3, var4);
+        switch (getFacing(var8)) {
+            case 0:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                this.setShape(0.375F, 0.25F, 0.375F, 0.625F, 1.0F, 0.625F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                break;
+            case 1:
+                this.setShape(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                this.setShape(0.375F, 0.0F, 0.375F, 0.625F, 0.75F, 0.625F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                break;
+            case 2:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                this.setShape(0.25F, 0.375F, 0.25F, 0.75F, 0.625F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                break;
+            case 3:
+                this.setShape(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                this.setShape(0.25F, 0.375F, 0.0F, 0.75F, 0.625F, 0.75F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                break;
+            case 4:
+                this.setShape(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                this.setShape(0.375F, 0.25F, 0.25F, 0.625F, 0.75F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                break;
+            case 5:
+                this.setShape(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+                this.setShape(0.0F, 0.375F, 0.25F, 0.75F, 0.625F, 0.75F);
+                super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        }
+
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @Override
+    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        switch (getFacing(var5)) {
+            case 0:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
+                break;
+            case 1:
+                this.setShape(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
+                break;
+            case 2:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
+                break;
+            case 3:
+                this.setShape(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
+                break;
+            case 4:
+                this.setShape(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
+                break;
+            case 5:
+                this.setShape(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = getFacing(var1.getBlockMetadata(var2, var3, var4));
+        int var7 = var1.getBlock(var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6]);
+        if (var7 != Block.PISTON.id && var7 != Block.STICKY_PISTON.id) {
+            var1.setBlock(var2, var3, var4, 0);
+        } else {
+            Block.BY_ID[var7].neighborChanged(var1, var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6], var5);
+        }
+    }
+
+    public static int getFacing(int var0) {
+        return var0 & 7;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return 0;
+    }
+}
+

@@ -1,0 +1,41 @@
+package net.minecraft.inventory.menu;
+
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.stat.achievement.Achievements;
+
+class BrewingStandMenu__PotionSlot extends InventorySlot {
+    private PlayerEntity player;
+
+    public BrewingStandMenu__PotionSlot(PlayerEntity var1, Inventory var2, int var3, int var4, int var5) {
+        super(var2, var3, var4, var5);
+        this.player = var1;
+    }
+
+    @Override
+    public boolean isItemAllowed(ItemStack var1) {
+        return matches(var1);
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 1;
+    }
+
+    @Override
+    public void onItemRemoved(ItemStack var1) {
+        if (var1.id == Item.POTION.id && var1.getMetadata() > 0) {
+            this.player.incrementStat(Achievements.BREW_POTION, 1);
+        }
+
+        super.onItemRemoved(var1);
+    }
+
+    public static boolean matches(ItemStack var0) {
+        return var0 != null && (var0.id == Item.POTION.id || var0.id == Item.GLASS_BOTTLE.id);
+    }
+}
+

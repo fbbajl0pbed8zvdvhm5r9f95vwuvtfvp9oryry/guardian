@@ -1,0 +1,24 @@
+package net.minecraft.client;
+
+import java.awt.BorderLayout;
+import java.awt.Canvas;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.util.crash.CrashReport;
+
+@Environment(EnvType.CLIENT)
+public class MinecraftApplet__6812394 extends Minecraft {
+    public MinecraftApplet__6812394(MinecraftApplet var1, Canvas var2, MinecraftApplet var3, int var4, int var5, boolean var6) {
+        super(var2, var3, var4, var5, var6);
+        this.f_7551881 = var1;
+    }
+
+    @Override
+    public void handleCrash(CrashReport var1) {
+        this.f_7551881.removeAll();
+        this.f_7551881.setLayout(new BorderLayout());
+        this.f_7551881.add(new CrashReportPanel(var1), "Center");
+        this.f_7551881.validate();
+    }
+}
+

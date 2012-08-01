@@ -1,0 +1,39 @@
+package net.minecraft.client.render.model;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+
+@Environment(EnvType.CLIENT)
+public abstract class Model {
+    public float attackAnimationProgress;
+    public boolean riding = false;
+    public List parts = new ArrayList();
+    public boolean isBaby = true;
+    private Map texturePositions = new HashMap();
+    public int textureWidth = 64;
+    public int textureHeight = 32;
+
+    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    }
+
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
+    }
+
+    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    }
+
+    protected void setTexturePos(String var1, int var2, int var3) {
+        this.texturePositions.put(var1, new TexturePos(var2, var3));
+    }
+
+    public TexturePos getTexturePos(String var1) {
+        return (TexturePos)this.texturePositions.get(var1);
+    }
+}
+

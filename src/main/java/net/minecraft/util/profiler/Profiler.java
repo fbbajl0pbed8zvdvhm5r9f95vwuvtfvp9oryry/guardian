@@ -1,0 +1,116 @@
+package net.minecraft.util.profiler;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Profiler {
+    private final List locations = new ArrayList();
+    private final List times = new ArrayList();
+    public boolean profiling = false;
+    private String currentLocation = "";
+    private final Map timesByLocation = new HashMap();
+
+    public void reset() {
+        this.timesByLocation.clear();
+        this.currentLocation = "";
+        this.locations.clear();
+    }
+
+    public void push(String var1) {
+        if (this.profiling) {
+            if (this.currentLocation.length() > 0) {
+                this.currentLocation = this.currentLocation + ".";
+            }
+
+            this.currentLocation = this.currentLocation + var1;
+            this.locations.add(this.currentLocation);
+            this.times.add(System.nanoTime());
+        }
+    }
+
+    public void pop() {
+        if (this.profiling) {
+            long var1 = System.nanoTime();
+            long var3 = (Long)this.times.remove(this.times.size() - 1);
+            this.locations.remove(this.locations.size() - 1);
+            long var5 = var1 - var3;
+            if (this.timesByLocation.containsKey(this.currentLocation)) {
+                this.timesByLocation.put(this.currentLocation, (Long)this.timesByLocation.get(this.currentLocation) + var5);
+            } else {
+                this.timesByLocation.put(this.currentLocation, var5);
+            }
+
+            if (var5 > 100000000L) {
+                System.out.println("Something's taking too long! '" + this.currentLocation + "' took aprox " + var5 / 1000000.0 + " ms");
+            }
+
+            this.currentLocation = !this.locations.isEmpty() ? (String)this.locations.get(this.locations.size() - 1) : "";
+        }
+    }
+
+    public List getResults(String var1) {
+        if (!this.profiling) {
+            return null;
+        }
+
+        String var2 = var1;
+        long var3 = this.timesByLocation.containsKey("root") ? (Long)this.timesByLocation.get("root") : 0L;
+        long var5 = this.timesByLocation.containsKey(var1) ? (Long)this.timesByLocation.get(var1) : -1L;
+        ArrayList var7 = new ArrayList();
+        if (var1.length() > 0) {
+            var1 = var1 + ".";
+        }
+
+        long var8 = 0L;
+
+        for (String var11 : this.timesByLocation.keySet()) {
+            if (var11.length() > var1.length() && var11.startsWith(var1) && var11.indexOf(".", var1.length() + 1) < 0) {
+                var8 += this.timesByLocation.get(var11);
+            }
+        }
+
+        float var20 = (float)var8;
+        if (var8 < var5) {
+            var8 = var5;
+        }
+
+        if (var3 < var8) {
+            var3 = var8;
+        }
+
+        for (String var12 : this.timesByLocation.keySet()) {
+            if (var12.length() > var1.length() && var12.startsWith(var1) && var12.indexOf(".", var1.length() + 1) < 0) {
+                long var13 = (Long)this.timesByLocation.get(var12);
+                double var15 = var13 * 100.0 / var8;
+                double var17 = var13 * 100.0 / var3;
+                String var19 = var12.substring(var1.length());
+                var7.add(new Profiler__Result(var19, var15, var17));
+            }
+        }
+
+        for (String var23 : this.timesByLocation.keySet()) {
+            this.timesByLocation.put(var23, (Long)this.timesByLocation.get(var23) * 999L / 1000L);
+        }
+
+        if ((float)var8 > var20) {
+            var7.add(new Profiler__Result("unspecified", ((float)var8 - var20) * 100.0 / var8, ((float)var8 - var20) * 100.0 / var3));
+        }
+
+        Collections.sort(var7);
+        var7.add(0, new Profiler__Result(var2, 100.0, var8 * 100.0 / var3));
+        return var7;
+    }
+
+    public void swap(String var1) {
+        this.pop();
+        this.push(var1);
+    }
+
+    public String getCurrentLocation() {
+        return this.locations.size() == 0 ? "[UNKNOWN]" : (String)this.locations.get(this.locations.size() - 1);
+    }
+}
+
