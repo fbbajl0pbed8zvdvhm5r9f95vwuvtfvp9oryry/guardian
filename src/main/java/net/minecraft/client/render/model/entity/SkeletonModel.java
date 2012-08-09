@@ -7,7 +7,11 @@ import net.minecraft.client.render.model.ModelPart;
 @Environment(EnvType.CLIENT)
 public class SkeletonModel extends ZombieModel {
     public SkeletonModel() {
-        float var1 = 0.0F;
+        this(0.0F);
+    }
+
+    public SkeletonModel(float var1) {
+        super(var1, 0.0F, 64, 32);
         this.rightArm = new ModelPart(this, 40, 16);
         this.rightArm.addBox(-1.0F, -2.0F, -1.0F, 2, 12, 2, var1);
         this.rightArm.setPos(-5.0F, 2.0F, 0.0F);

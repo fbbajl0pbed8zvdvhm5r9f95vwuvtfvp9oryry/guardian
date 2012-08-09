@@ -28,7 +28,7 @@ public class StatusEffect {
     public static final StatusEffect WATER_BREATHING = new StatusEffect(13, false, 3035801).setKey("potion.waterBreathing").setIcon(0, 2);
     public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754).setKey("potion.invisibility").setIcon(0, 1).setUsable();
     public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setKey("potion.blindness").setIcon(5, 1).setDurationMultiplier(0.25);
-    public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setKey("potion.nightVision").setIcon(4, 1).setUsable();
+    public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setKey("potion.nightVision").setIcon(4, 1);
     public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setKey("potion.hunger").setIcon(1, 1);
     public static final StatusEffect WEAKNESS = new StatusEffect(18, true, 4738376).setKey("potion.weakness").setIcon(5, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);

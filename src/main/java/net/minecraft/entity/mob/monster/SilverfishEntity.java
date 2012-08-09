@@ -19,7 +19,6 @@ public class SilverfishEntity extends MonsterEntity {
         this.texture = "/mob/silverfish.png";
         this.setSize(0.3F, 0.7F);
         this.walkSpeed = 0.6F;
-        this.attackDamage = 1;
     }
 
     @Override
@@ -66,7 +65,7 @@ public class SilverfishEntity extends MonsterEntity {
     protected void targetInSight(Entity var1, float var2) {
         if (this.attackTimer <= 0 && var2 < 1.2F && var1.shape.maxY > this.shape.minY && var1.shape.minY < this.shape.maxY) {
             this.attackTimer = 20;
-            var1.takeDamage(DamageSource.mob(this), this.attackDamage);
+            var1.takeDamage(DamageSource.mob(this), this.getAttackDamage(var1));
         }
     }
 
@@ -168,6 +167,11 @@ public class SilverfishEntity extends MonsterEntity {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return 1;
     }
 
     @Override

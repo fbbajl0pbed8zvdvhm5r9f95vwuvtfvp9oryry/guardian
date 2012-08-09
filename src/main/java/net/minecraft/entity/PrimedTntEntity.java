@@ -70,7 +70,7 @@ public class PrimedTntEntity extends Entity {
 
     private void explode() {
         float var1 = 4.0F;
-        this.world.explode(null, this.x, this.y, this.z, var1);
+        this.world.explode(null, this.x, this.y, this.z, var1, true);
     }
 
     @Override

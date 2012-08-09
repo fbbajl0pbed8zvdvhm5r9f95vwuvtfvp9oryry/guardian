@@ -7,11 +7,14 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.util.logging.Logger;
 import net.minecraft.SharedConstants;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -153,7 +156,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     }
 
                     if (var1.hasPos && var1.minY == -999.0 && var1.y == -999.0) {
-                        if (var1.x > 1.0 || var1.z > 1.0) {
+                        if (Math.abs(var1.x) > 1.0 || Math.abs(var1.z) > 1.0) {
                             System.err.println(this.player.name + " was caught trying to crash the server with an invalid position.");
                             this.disconnect("Nope!");
                             return;
@@ -550,10 +553,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     }
 
     private void runCommand(String var1) {
-        if (this.server.getPlayerManager().isOp(this.player.name) || "/seed".equals(var1)) {
-            LOGGER.info(this.player.name + " issued server command: " + var1);
-            this.server.getCommandHandler().run(this.player, var1);
-        }
+        this.server.getCommandHandler().run(this.player, var1);
     }
 
     @Override
@@ -809,35 +809,74 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 if (var3 != null && var3.id == Item.BOOK_AND_QUILL.id && var3.id == var4.id) {
                     var4.setNbt(var3.getNbt());
                 }
-            } catch (Exception var7) {
-                var7.printStackTrace();
+            } catch (Exception var12) {
+                var12.printStackTrace();
             }
         } else if ("MC|BSign".equals(var1.channel)) {
             try {
-                DataInputStream var8 = new DataInputStream(new ByteArrayInputStream(var1.data));
-                ItemStack var10 = Packet.readItem(var8);
-                if (!WrittenBookItem.isValid(var10.getNbt())) {
+                DataInputStream var13 = new DataInputStream(new ByteArrayInputStream(var1.data));
+                ItemStack var17 = Packet.readItem(var13);
+                if (!WrittenBookItem.isValid(var17.getNbt())) {
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack var12 = this.player.inventory.getSelectedItem();
-                if (var10 != null && var10.id == Item.WRITTEN_BOOK.id && var12.id == Item.BOOK_AND_QUILL.id) {
-                    var12.setNbt(var10.getNbt());
-                    var12.id = Item.WRITTEN_BOOK.id;
+                ItemStack var21 = this.player.inventory.getSelectedItem();
+                if (var17 != null && var17.id == Item.WRITTEN_BOOK.id && var21.id == Item.BOOK_AND_QUILL.id) {
+                    var21.setNbt(var17.getNbt());
+                    var21.id = Item.WRITTEN_BOOK.id;
                 }
-            } catch (Exception var6) {
-                var6.printStackTrace();
+            } catch (Exception var11) {
+                var11.printStackTrace();
             }
         } else if ("MC|TrSel".equals(var1.channel)) {
             try {
-                DataInputStream var9 = new DataInputStream(new ByteArrayInputStream(var1.data));
-                int var11 = var9.readInt();
-                InventoryMenu var13 = this.player.menu;
-                if (var13 instanceof TraderMenu) {
-                    ((TraderMenu)var13).setRecipeIndex(var11);
+                DataInputStream var14 = new DataInputStream(new ByteArrayInputStream(var1.data));
+                int var18 = var14.readInt();
+                InventoryMenu var22 = this.player.menu;
+                if (var22 instanceof TraderMenu) {
+                    ((TraderMenu)var22).setRecipeIndex(var18);
                 }
-            } catch (Exception var5) {
-                var5.printStackTrace();
+            } catch (Exception var10) {
+                var10.printStackTrace();
+            }
+        } else if ("MC|AdvCdm".equals(var1.channel)) {
+            if (!this.server.areCommandBlocksEnabled()) {
+                this.player.sendMessage(this.player.sendMessage("advMode.notEnabled"));
+            } else if (this.player.canUseCommand(2, "") && this.player.abilities.creativeMode) {
+                try {
+                    DataInputStream var15 = new DataInputStream(new ByteArrayInputStream(var1.data));
+                    int var19 = var15.readInt();
+                    int var23 = var15.readInt();
+                    int var5 = var15.readInt();
+                    String var6 = Packet.readString(var15, 256);
+                    BlockEntity var7 = this.player.world.getBlockEntity(var19, var23, var5);
+                    if (var7 != null && var7 instanceof CommandBlockBlockEntity) {
+                        ((CommandBlockBlockEntity)var7).setCommand(var6);
+                        this.player.world.notifyBlockChanged(var19, var23, var5);
+                        this.player.sendMessage("Command set: " + var6);
+                    }
+                } catch (Exception var9) {
+                    var9.printStackTrace();
+                }
+            } else {
+                this.player.sendMessage(this.player.sendMessage("advMode.notAllowed"));
+            }
+        } else if ("MC|Beacon".equals(var1.channel) && this.player.menu instanceof BeaconMenu) {
+            try {
+                DataInputStream var16 = new DataInputStream(new ByteArrayInputStream(var1.data));
+                int var20 = var16.readInt();
+                int var24 = var16.readInt();
+                BeaconMenu var25 = (BeaconMenu)this.player.menu;
+                InventorySlot var26 = var25.getSlot(0);
+                if (var26.hasItem()) {
+                    var26.removeItem(1);
+                    BeaconBlockEntity var27 = var25.getBeacon();
+                    var27.setPrimaryEffect(var20);
+                    var27.setSecondaryEffect(var24);
+                    var27.markDirty();
+                }
+            } catch (Exception var8) {
+                var8.printStackTrace();
             }
         }
     }

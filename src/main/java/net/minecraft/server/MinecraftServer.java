@@ -229,7 +229,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
             for (ServerWorld var5 : this.worlds) {
                 if (var5 != null) {
                     if (!var1) {
-                        LOGGER.info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension);
+                        LOGGER.info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension.getName());
                     }
 
                     try {
@@ -419,7 +419,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
                 this.profiler.push(var4.getData().getName());
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
-                    this.playerManager.sendPacket(new WorldTimePacket(var4.getTime()), var4.dimension.id);
+                    this.playerManager.sendPacket(new WorldTimePacket(var4.getTime(), var4.getTimeOfDay()), var4.dimension.id);
                     this.profiler.pop();
                 }
 
@@ -581,7 +581,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "1.3.1";
+        return "12w32a";
     }
 
     public int getPlayerCount() {
@@ -688,7 +688,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     @Override
-    public boolean canUseCommand(String var1) {
+    public boolean canUseCommand(int var1, String var2) {
         return true;
     }
 
@@ -902,6 +902,8 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
         this.flightEnabled = var1;
     }
 
+    public abstract boolean areCommandBlocksEnabled();
+
     public String getServerMotd() {
         return this.motd;
     }
@@ -938,13 +940,13 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
 
     public abstract ConnectionListener getConnection();
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -955,6 +957,16 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
 
     public void enableProfiling() {
         this.profiling = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(0, 0, 0);
     }
 }
 

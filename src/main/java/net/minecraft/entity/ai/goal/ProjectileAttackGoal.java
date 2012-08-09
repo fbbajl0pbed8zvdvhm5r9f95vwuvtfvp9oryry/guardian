@@ -1,5 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
@@ -76,15 +78,29 @@ public class ProjectileAttackGoal extends Goal {
     private void shootProjectile() {
         if (this.projectileType == 1) {
             ArrowEntity var1 = new ArrowEntity(this.world, this.mob, this.target, 1.6F, 12.0F);
+            int var2 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.mob.getDisplayItemInHand());
+            int var3 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.mob.getDisplayItemInHand());
+            if (var2 > 0) {
+                var1.setDamage(var1.getDamage() + var2 * 0.5 + 0.5);
+            }
+
+            if (var3 > 0) {
+                var1.setPunchLevel(var3);
+            }
+
+            if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, this.mob.getDisplayItemInHand()) > 0) {
+                var1.setOnFireFor(100);
+            }
+
             this.world.playSound(this.mob, "random.bow", 1.0F, 1.0F / (this.mob.getRandom().nextFloat() * 0.4F + 0.8F));
             this.world.addEntity(var1);
         } else if (this.projectileType == 2) {
             SnowballEntity var9 = new SnowballEntity(this.world, this.mob);
-            double var2 = this.target.x - this.mob.x;
+            double var10 = this.target.x - this.mob.x;
             double var4 = this.target.y + this.target.getEyeHeight() - 1.1F - var9.y;
             double var6 = this.target.z - this.mob.z;
-            float var8 = MathHelper.sqrt(var2 * var2 + var6 * var6) * 0.2F;
-            var9.thrown(var2, var4 + var8, var6, 1.6F, 12.0F);
+            float var8 = MathHelper.sqrt(var10 * var10 + var6 * var6) * 0.2F;
+            var9.thrown(var10, var4 + var8, var6, 1.6F, 12.0F);
             this.world.playSound(this.mob, "random.bow", 1.0F, 1.0F / (this.mob.getRandom().nextFloat() * 0.4F + 0.8F));
             this.world.addEntity(var9);
         }

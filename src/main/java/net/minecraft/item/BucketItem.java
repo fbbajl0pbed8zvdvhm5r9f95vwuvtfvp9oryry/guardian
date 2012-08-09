@@ -39,7 +39,7 @@ public class BucketItem extends Item {
             }
 
             if (this.liquid == 0) {
-                if (!var3.canUseItemOn(var13, var14, var15)) {
+                if (!var3.canUseItemOn(var13, var14, var15, var12.face, var1)) {
                     return var1;
                 }
 
@@ -105,7 +105,7 @@ public class BucketItem extends Item {
                     var13++;
                 }
 
-                if (!var3.canUseItemOn(var13, var14, var15)) {
+                if (!var3.canUseItemOn(var13, var14, var15, var12.face, var1)) {
                     return var1;
                 }
 

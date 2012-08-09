@@ -18,7 +18,6 @@ public class BlazeEntity extends MonsterEntity {
         super(var1);
         this.texture = "/mob/fire.png";
         this.immuneToFire = true;
-        this.attackDamage = 6;
         this.xpDrop = 10;
     }
 
@@ -185,6 +184,11 @@ public class BlazeEntity extends MonsterEntity {
     @Override
     protected boolean canSpawnAtLightLevel() {
         return true;
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return 6;
     }
 }
 

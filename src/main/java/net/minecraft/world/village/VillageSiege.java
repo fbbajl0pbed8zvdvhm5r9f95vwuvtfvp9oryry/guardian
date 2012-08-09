@@ -129,6 +129,8 @@ public class VillageSiege {
         ZombieEntity var2;
         try {
             var2 = new ZombieEntity(this.world);
+            var2.setEntityVariety();
+            var2.setType(false);
         } catch (Exception var4) {
             var4.printStackTrace();
             return false;

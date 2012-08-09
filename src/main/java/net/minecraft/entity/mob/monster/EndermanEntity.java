@@ -23,7 +23,6 @@ public class EndermanEntity extends MonsterEntity {
         super(var1);
         this.texture = "/mob/enderman.png";
         this.walkSpeed = 0.2F;
-        this.attackDamage = 7;
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
     }
@@ -94,7 +93,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         this.walkSpeed = this.walkTarget != null ? 6.5F : 0.3F;
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isMultiplayer && this.world.getGameRules().getBoolean("mobGriefing")) {
             if (this.getCarriedBlock() == 0) {
                 if (this.random.nextInt(20) == 0) {
                     int var1 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
@@ -323,6 +322,11 @@ public class EndermanEntity extends MonsterEntity {
 
     public void setAngry(boolean var1) {
         this.syncedData.update(18, (byte)(var1 ? 1 : 0));
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return 7;
     }
 
     static {

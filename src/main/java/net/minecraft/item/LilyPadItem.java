@@ -29,7 +29,7 @@ public class LilyPadItem extends PlantBlockItem {
                 return var1;
             }
 
-            if (!var3.canUseItemOn(var5, var6, var7)) {
+            if (!var3.canUseItemOn(var5, var6, var7, var4.face, var1)) {
                 return var1;
             }
 

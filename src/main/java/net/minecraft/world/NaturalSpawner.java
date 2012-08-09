@@ -10,8 +10,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.monster.SkeletonEntity;
 import net.minecraft.entity.mob.monster.SpiderEntity;
 import net.minecraft.entity.mob.monster.ZombieEntity;
-import net.minecraft.entity.mob.passive.animal.SheepEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
@@ -155,21 +153,7 @@ public final class NaturalSpawner {
     }
 
     private static void postSpawnEntity(MobEntity var0, World var1, float var2, float var3, float var4) {
-        if (var0 instanceof SpiderEntity && var1.random.nextInt(100) == 0) {
-            SkeletonEntity var7 = new SkeletonEntity(var1);
-            var7.setPositionAndAngles(var2, var3, var4, var0.yaw, 0.0F);
-            var1.addEntity(var7);
-            var7.startRiding(var0);
-        } else if (var0 instanceof SheepEntity) {
-            ((SheepEntity)var0).setColor(SheepEntity.pickColor(var1.random));
-        } else if (var0 instanceof OcelotEntity && var1.random.nextInt(7) == 0) {
-            for (int var5 = 0; var5 < 2; var5++) {
-                OcelotEntity var6 = new OcelotEntity(var1);
-                var6.setPositionAndAngles(var2, var3, var4, var0.yaw, 0.0F);
-                var6.setBreedingAge(-24000);
-                var1.addEntity(var6);
-            }
-        }
+        var0.setEntityVariety();
     }
 
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {

@@ -395,6 +395,10 @@ public class PlayerInventory implements Inventory {
         return var2 != null ? var2.canMineBlock(var1) : false;
     }
 
+    public ItemStack getArmor(int var1) {
+        return this.armor[var1];
+    }
+
     public int getArmorProtection() {
         int var1 = 0;
 
@@ -406,11 +410,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int var1) {
-        return this.armor[var1];
     }
 
     public void damageArmor(int var1) {

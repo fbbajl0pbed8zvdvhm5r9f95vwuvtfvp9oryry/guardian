@@ -74,86 +74,88 @@ public class FireBlock extends Block {
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        boolean var6 = var1.getBlock(var2, var3 - 1, var4) == Block.NETHERRACK.id;
-        if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2, var3 - 1, var4) == Block.BEDROCK.id) {
-            var6 = true;
-        }
-
-        if (!this.canBePlaced(var1, var2, var3, var4)) {
-            var1.setBlock(var2, var3, var4, 0);
-        }
-
-        if (var6
-            || !var1.isRaining()
-            || !var1.isRaining(var2, var3, var4)
-                && !var1.isRaining(var2 - 1, var3, var4)
-                && !var1.isRaining(var2 + 1, var3, var4)
-                && !var1.isRaining(var2, var3, var4 - 1)
-                && !var1.isRaining(var2, var3, var4 + 1)) {
-            int var7 = var1.getBlockMetadata(var2, var3, var4);
-            if (var7 < 15) {
-                var1.setBlockMetadataQuietly(var2, var3, var4, var7 + var5.nextInt(3) / 2);
+        if (var1.getGameRules().getBoolean("doFireTick")) {
+            boolean var6 = var1.getBlock(var2, var3 - 1, var4) == Block.NETHERRACK.id;
+            if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2, var3 - 1, var4) == Block.BEDROCK.id) {
+                var6 = true;
             }
 
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate() + var5.nextInt(10));
-            if (!var6 && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
-                if (!var1.hasSolidTop(var2, var3 - 1, var4) || var7 > 3) {
-                    var1.setBlock(var2, var3, var4, 0);
-                }
-            } else if (!var6 && !this.isFlammable(var1, var2, var3 - 1, var4) && var7 == 15 && var5.nextInt(4) == 0) {
+            if (!this.canBePlaced(var1, var2, var3, var4)) {
                 var1.setBlock(var2, var3, var4, 0);
-            } else {
-                boolean var8 = var1.isHumid(var2, var3, var4);
-                byte var9 = 0;
-                if (var8) {
-                    var9 = -50;
+            }
+
+            if (var6
+                || !var1.isRaining()
+                || !var1.isRaining(var2, var3, var4)
+                    && !var1.isRaining(var2 - 1, var3, var4)
+                    && !var1.isRaining(var2 + 1, var3, var4)
+                    && !var1.isRaining(var2, var3, var4 - 1)
+                    && !var1.isRaining(var2, var3, var4 + 1)) {
+                int var7 = var1.getBlockMetadata(var2, var3, var4);
+                if (var7 < 15) {
+                    var1.setBlockMetadataQuietly(var2, var3, var4, var7 + var5.nextInt(3) / 2);
                 }
 
-                this.burnNeighbor(var1, var2 + 1, var3, var4, 300 + var9, var5, var7);
-                this.burnNeighbor(var1, var2 - 1, var3, var4, 300 + var9, var5, var7);
-                this.burnNeighbor(var1, var2, var3 - 1, var4, 250 + var9, var5, var7);
-                this.burnNeighbor(var1, var2, var3 + 1, var4, 250 + var9, var5, var7);
-                this.burnNeighbor(var1, var2, var3, var4 - 1, 300 + var9, var5, var7);
-                this.burnNeighbor(var1, var2, var3, var4 + 1, 300 + var9, var5, var7);
+                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate() + var5.nextInt(10));
+                if (!var6 && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
+                    if (!var1.hasSolidTop(var2, var3 - 1, var4) || var7 > 3) {
+                        var1.setBlock(var2, var3, var4, 0);
+                    }
+                } else if (!var6 && !this.isFlammable(var1, var2, var3 - 1, var4) && var7 == 15 && var5.nextInt(4) == 0) {
+                    var1.setBlock(var2, var3, var4, 0);
+                } else {
+                    boolean var8 = var1.isHumid(var2, var3, var4);
+                    byte var9 = 0;
+                    if (var8) {
+                        var9 = -50;
+                    }
 
-                for (int var10 = var2 - 1; var10 <= var2 + 1; var10++) {
-                    for (int var11 = var4 - 1; var11 <= var4 + 1; var11++) {
-                        for (int var12 = var3 - 1; var12 <= var3 + 4; var12++) {
-                            if (var10 != var2 || var12 != var3 || var11 != var4) {
-                                int var13 = 100;
-                                if (var12 > var3 + 1) {
-                                    var13 += (var12 - (var3 + 1)) * 100;
-                                }
+                    this.burnNeighbor(var1, var2 + 1, var3, var4, 300 + var9, var5, var7);
+                    this.burnNeighbor(var1, var2 - 1, var3, var4, 300 + var9, var5, var7);
+                    this.burnNeighbor(var1, var2, var3 - 1, var4, 250 + var9, var5, var7);
+                    this.burnNeighbor(var1, var2, var3 + 1, var4, 250 + var9, var5, var7);
+                    this.burnNeighbor(var1, var2, var3, var4 - 1, 300 + var9, var5, var7);
+                    this.burnNeighbor(var1, var2, var3, var4 + 1, 300 + var9, var5, var7);
 
-                                int var14 = this.getSpreadChance(var1, var10, var12, var11);
-                                if (var14 > 0) {
-                                    int var15 = (var14 + 40) / (var7 + 30);
-                                    if (var8) {
-                                        var15 /= 2;
+                    for (int var10 = var2 - 1; var10 <= var2 + 1; var10++) {
+                        for (int var11 = var4 - 1; var11 <= var4 + 1; var11++) {
+                            for (int var12 = var3 - 1; var12 <= var3 + 4; var12++) {
+                                if (var10 != var2 || var12 != var3 || var11 != var4) {
+                                    int var13 = 100;
+                                    if (var12 > var3 + 1) {
+                                        var13 += (var12 - (var3 + 1)) * 100;
                                     }
 
-                                    if (var15 > 0
-                                        && var5.nextInt(var13) <= var15
-                                        && (!var1.isRaining() || !var1.isRaining(var10, var12, var11))
-                                        && !var1.isRaining(var10 - 1, var12, var4)
-                                        && !var1.isRaining(var10 + 1, var12, var11)
-                                        && !var1.isRaining(var10, var12, var11 - 1)
-                                        && !var1.isRaining(var10, var12, var11 + 1)) {
-                                        int var16 = var7 + var5.nextInt(5) / 4;
-                                        if (var16 > 15) {
-                                            var16 = 15;
+                                    int var14 = this.getSpreadChance(var1, var10, var12, var11);
+                                    if (var14 > 0) {
+                                        int var15 = (var14 + 40) / (var7 + 30);
+                                        if (var8) {
+                                            var15 /= 2;
                                         }
 
-                                        var1.setBlockWithMetadata(var10, var12, var11, this.id, var16);
+                                        if (var15 > 0
+                                            && var5.nextInt(var13) <= var15
+                                            && (!var1.isRaining() || !var1.isRaining(var10, var12, var11))
+                                            && !var1.isRaining(var10 - 1, var12, var4)
+                                            && !var1.isRaining(var10 + 1, var12, var11)
+                                            && !var1.isRaining(var10, var12, var11 - 1)
+                                            && !var1.isRaining(var10, var12, var11 + 1)) {
+                                            int var16 = var7 + var5.nextInt(5) / 4;
+                                            if (var16 > 15) {
+                                                var16 = 15;
+                                            }
+
+                                            var1.setBlockWithMetadata(var10, var12, var11, this.id, var16);
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
+            } else {
+                var1.setBlock(var2, var3, var4, 0);
             }
-        } else {
-            var1.setBlock(var2, var3, var4, 0);
         }
     }
 

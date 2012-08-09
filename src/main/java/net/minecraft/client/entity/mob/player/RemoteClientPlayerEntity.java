@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -153,8 +154,13 @@ public class RemoteClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public boolean canUseCommand(String var1) {
+    public boolean canUseCommand(int var1, String var2) {
         return false;
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
     }
 }
 

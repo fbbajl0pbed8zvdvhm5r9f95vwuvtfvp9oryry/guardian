@@ -11,6 +11,11 @@ public class StopCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 4;
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         sendSuccess(var1, "commands.stop.start");
         MinecraftServer.getInstance().stop();

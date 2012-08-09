@@ -63,5 +63,10 @@ public class NetherDimension extends Dimension {
     public boolean isFogThick(int var1, int var2) {
         return true;
     }
+
+    @Override
+    public String getName() {
+        return "Nether";
+    }
 }
 

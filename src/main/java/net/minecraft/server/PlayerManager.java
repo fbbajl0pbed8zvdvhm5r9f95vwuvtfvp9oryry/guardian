@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
@@ -91,7 +92,7 @@ public abstract class PlayerManager {
         this.add(var2);
         var6.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.server.getConnection().addConnection(var6);
-        var6.sendPacket(new WorldTimePacket(var4.getTime()));
+        var6.sendPacket(new WorldTimePacket(var4.getTime(), var4.getTimeOfDay()));
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackResolution());
         }
@@ -426,6 +427,40 @@ public abstract class PlayerManager {
         return null;
     }
 
+    public ServerPlayerEntity getNearest(Vec3i var1) {
+        if (this.players.isEmpty()) {
+            return null;
+        }
+
+        if (var1 == null) {
+            return (ServerPlayerEntity)this.players.get(0);
+        }
+
+        ServerPlayerEntity var2 = (ServerPlayerEntity)this.players.get(0);
+        double var3 = var1.squaredDistanceTo(var2.getCommandSourceBlockPos());
+
+        for (int var5 = 1; var5 < this.players.size(); var5++) {
+            ServerPlayerEntity var6 = (ServerPlayerEntity)this.players.get(var5);
+            double var7 = var1.squaredDistanceTo(var6.getCommandSourceBlockPos());
+            if (var7 < var3) {
+                var3 = var7;
+                var2 = var6;
+            }
+        }
+
+        return var2;
+    }
+
+    public ServerPlayerEntity pick() {
+        if (this.players.isEmpty()) {
+            return null;
+        }
+
+        Random var1 = new Random();
+        int var2 = this.players.size();
+        return (ServerPlayerEntity)this.players.get(var1.nextInt(var2));
+    }
+
     public void sendPacket(double var1, double var3, double var5, double var7, int var9, Packet var10) {
         this.sendPacket(null, var1, var3, var5, var7, var9, var10);
     }
@@ -469,7 +504,7 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
-        var1.networkHandler.sendPacket(new WorldTimePacket(var2.getTime()));
+        var1.networkHandler.sendPacket(new WorldTimePacket(var2.getTime(), var2.getTimeOfDay()));
         if (var2.isRaining()) {
             var1.networkHandler.sendPacket(new GameEventPacket(1, 0));
         }

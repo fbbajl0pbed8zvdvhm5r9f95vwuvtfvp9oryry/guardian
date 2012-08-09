@@ -23,6 +23,11 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             if (var2[0].equals("start")) {

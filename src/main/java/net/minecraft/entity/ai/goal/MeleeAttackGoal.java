@@ -84,6 +84,10 @@ public class MeleeAttackGoal extends Goal {
         if (!(this.entity.squaredDistanceTo(this.target.x, this.target.shape.minY, this.target.z) > var1)) {
             if (this.attackCooldown <= 0) {
                 this.attackCooldown = 20;
+                if (this.entity.getDisplayItemInHand() != null) {
+                    this.entity.swingArm();
+                }
+
                 this.entity.tryDamage(this.target);
             }
         }

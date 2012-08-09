@@ -15,5 +15,7 @@ public interface Command extends Comparable {
     boolean canUse(CommandSource commandSource);
 
     List getSuggestions(CommandSource commandSource, String[] strings);
+
+    boolean hasTargetSelectorAt(int i);
 }
 

@@ -18,7 +18,7 @@ public class FurnaceScreen extends InventoryMenuScreen {
     }
 
     @Override
-    protected void renderLabels() {
+    protected void renderLabels(int var1, int var2) {
         this.textRenderer.draw(I18n.translate("container.furnace"), 60, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }

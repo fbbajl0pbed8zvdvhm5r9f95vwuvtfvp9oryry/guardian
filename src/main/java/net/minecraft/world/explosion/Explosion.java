@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 
 public class Explosion {
     public boolean createFire = false;
+    public boolean destructive = true;
     private int range = 16;
     private Random random = new Random();
     private World world;
@@ -123,39 +124,41 @@ public class Explosion {
         this.world
             .playSound(this.x, this.y, this.z, "random.explode", 4.0F, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F);
         this.world.addParticle("hugeexplosion", this.x, this.y, this.z, 0.0, 0.0, 0.0);
-
-        for (BlockPos var3 : this.damagedBlocks) {
-            int var4 = var3.x;
-            int var5 = var3.y;
-            int var6 = var3.z;
-            int var7 = this.world.getBlock(var4, var5, var6);
-            if (var1) {
-                double var8 = var4 + this.world.random.nextFloat();
-                double var10 = var5 + this.world.random.nextFloat();
-                double var12 = var6 + this.world.random.nextFloat();
-                double var14 = var8 - this.x;
-                double var16 = var10 - this.y;
-                double var18 = var12 - this.z;
-                double var20 = MathHelper.sqrt(var14 * var14 + var16 * var16 + var18 * var18);
-                var14 /= var20;
-                var16 /= var20;
-                var18 /= var20;
-                double var22 = 0.5 / (var20 / this.power + 0.1);
-                var22 *= this.world.random.nextFloat() * this.world.random.nextFloat() + 0.3F;
-                var14 *= var22;
-                var16 *= var22;
-                var18 *= var22;
-                this.world.addParticle("explode", (var8 + this.x * 1.0) / 2.0, (var10 + this.y * 1.0) / 2.0, (var12 + this.z * 1.0) / 2.0, var14, var16, var18);
-                this.world.addParticle("smoke", var8, var10, var12, var14, var16, var18);
-            }
-
-            if (var7 > 0) {
-                Block.BY_ID[var7].dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 0.3F, 0);
-                if (this.world.setBlockWithMetadataQuietly(var4, var5, var6, 0, 0, this.world.isMultiplayer)) {
-                    this.world.updateNeighbors(var4, var5, var6, 0);
+        if (this.destructive) {
+            for (BlockPos var3 : this.damagedBlocks) {
+                int var4 = var3.x;
+                int var5 = var3.y;
+                int var6 = var3.z;
+                int var7 = this.world.getBlock(var4, var5, var6);
+                if (var1) {
+                    double var8 = var4 + this.world.random.nextFloat();
+                    double var10 = var5 + this.world.random.nextFloat();
+                    double var12 = var6 + this.world.random.nextFloat();
+                    double var14 = var8 - this.x;
+                    double var16 = var10 - this.y;
+                    double var18 = var12 - this.z;
+                    double var20 = MathHelper.sqrt(var14 * var14 + var16 * var16 + var18 * var18);
+                    var14 /= var20;
+                    var16 /= var20;
+                    var18 /= var20;
+                    double var22 = 0.5 / (var20 / this.power + 0.1);
+                    var22 *= this.world.random.nextFloat() * this.world.random.nextFloat() + 0.3F;
+                    var14 *= var22;
+                    var16 *= var22;
+                    var18 *= var22;
+                    this.world
+                        .addParticle("explode", (var8 + this.x * 1.0) / 2.0, (var10 + this.y * 1.0) / 2.0, (var12 + this.z * 1.0) / 2.0, var14, var16, var18);
+                    this.world.addParticle("smoke", var8, var10, var12, var14, var16, var18);
                 }
 
-                Block.BY_ID[var7].onExploded(this.world, var4, var5, var6);
+                if (var7 > 0) {
+                    Block.BY_ID[var7].dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 0.3F, 0);
+                    if (this.world.setBlockWithMetadataQuietly(var4, var5, var6, 0, 0, this.world.isMultiplayer)) {
+                        this.world.updateNeighbors(var4, var5, var6, 0);
+                    }
+
+                    Block.BY_ID[var7].onExploded(this.world, var4, var5, var6);
+                }
             }
         }
 

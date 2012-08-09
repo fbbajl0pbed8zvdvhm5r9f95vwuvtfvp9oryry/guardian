@@ -72,7 +72,7 @@ public abstract class InventoryMenuScreen extends Screen {
             }
         }
 
-        this.renderLabels();
+        this.renderLabels(var1, var2);
         PlayerInventory var12 = this.minecraft.player.inventory;
         if (var12.getCursorItem() != null) {
             GL11.glTranslatef(0.0F, 0.0F, 32.0F);
@@ -186,7 +186,7 @@ public abstract class InventoryMenuScreen extends Screen {
         itemRenderer.zOffset = 0.0F;
     }
 
-    protected void renderLabels() {
+    protected void renderLabels(int var1, int var2) {
     }
 
     protected abstract void renderMenuBackground(float f, int i, int j);

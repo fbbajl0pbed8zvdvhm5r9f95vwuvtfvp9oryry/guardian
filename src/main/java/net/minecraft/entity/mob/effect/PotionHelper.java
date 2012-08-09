@@ -422,6 +422,7 @@ public class PotionHelper {
         DURATION_RECIPES.put(StatusEffect.INSTANT_DAMAGE.getId(), "!0 & !1 & 2 & 3");
         DURATION_RECIPES.put(StatusEffect.SLOWNESS.getId(), "!0 & 1 & !2 & 3 & 3+6");
         DURATION_RECIPES.put(StatusEffect.STRENGTH.getId(), "0 & !1 & !2 & 3 & 3+6");
+        DURATION_RECIPES.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
         AMPLIFIER_RECIPES.put(StatusEffect.SPEED.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.HASTE.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.STRENGTH.getId(), "5");

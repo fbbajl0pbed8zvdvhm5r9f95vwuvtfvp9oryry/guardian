@@ -30,7 +30,7 @@ public class DoorItem extends Item {
             var11 = Block.IRON_DOOR;
         }
 
-        if (!var2.canUseItemOn(var4, var5, var6) || !var2.canUseItemOn(var4, var5 + 1, var6)) {
+        if (!var2.canUseItemOn(var4, var5, var6, var7, var1) || !var2.canUseItemOn(var4, var5 + 1, var6, var7, var1)) {
             return false;
         }
 

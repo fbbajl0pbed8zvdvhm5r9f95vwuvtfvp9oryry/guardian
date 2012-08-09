@@ -1558,6 +1558,14 @@ public class WorldRenderer implements WorldEventListener {
                 var21 = new ItemParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
+            } else if (var1.equals("angryVillager")) {
+                var21 = new EmotionParticle(this.world, var2, var4 + 0.5, var6, var8, var10, var12);
+                var21.setSprite(81);
+                var21.setColor(1.0F, 1.0F, 1.0F);
+            } else if (var1.equals("happyVillager")) {
+                var21 = new DepthSuspendParticle(this.world, var2, var4, var6, var8, var10, var12);
+                var21.setSprite(82);
+                var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
                 int var24 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
                 var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var24]);

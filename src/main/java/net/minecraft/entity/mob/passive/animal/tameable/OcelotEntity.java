@@ -275,5 +275,17 @@ public class OcelotEntity extends TameableEntity {
     public String getName() {
         return this.isTamed() ? "entity.Cat.name" : super.getName();
     }
+
+    @Override
+    public void setEntityVariety() {
+        if (this.world.random.nextInt(7) == 0) {
+            for (int var1 = 0; var1 < 2; var1++) {
+                OcelotEntity var2 = new OcelotEntity(this.world);
+                var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                var2.setBreedingAge(-24000);
+                this.world.addEntity(var2);
+            }
+        }
+    }
 }
 

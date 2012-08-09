@@ -44,6 +44,7 @@ public class ClientWorld extends World {
     public void tick() {
         super.tick();
         this.setTime(this.getTime() + 1L);
+        this.setTimeOfDay(this.getTimeOfDay() + 1L);
         this.profiler.push("reEntryProcessing");
 
         for (int var1 = 0; var1 < 10 && !this.pendingEntities.isEmpty(); var1++) {

@@ -14,7 +14,9 @@ public class AxeItem extends ToolItem {
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        return var2 != null && var2.material == Material.WOOD ? this.miningSpeed : super.getMiningSpeed(var1, var2);
+        return var2 == null || var2.material != Material.WOOD && var2.material != Material.PLANT && var2.material != Material.REPLACEABLE_PLANT
+            ? super.getMiningSpeed(var1, var2)
+            : this.miningSpeed;
     }
 }
 

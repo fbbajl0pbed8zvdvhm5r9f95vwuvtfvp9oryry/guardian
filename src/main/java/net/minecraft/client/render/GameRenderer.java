@@ -507,38 +507,49 @@ public class GameRenderer {
         this.lightMapDirty = true;
     }
 
-    private void updateLightMap() {
-        ClientWorld var1 = this.minecraft.world;
-        if (var1 != null) {
-            for (int var2 = 0; var2 < 256; var2++) {
-                float var3 = var1.calculateAmbientLight(1.0F) * 0.95F + 0.05F;
-                float var4 = var1.dimension.brightnessTable[var2 / 16] * var3;
-                float var5 = var1.dimension.brightnessTable[var2 % 16] * (this.lightMapFlicker * 0.1F + 1.5F);
-                if (var1.lightningCooldown > 0) {
-                    var4 = var1.dimension.brightnessTable[var2 / 16];
+    private void updateLightMap(float var1) {
+        ClientWorld var2 = this.minecraft.world;
+        if (var2 != null) {
+            for (int var3 = 0; var3 < 256; var3++) {
+                float var4 = var2.calculateAmbientLight(1.0F) * 0.95F + 0.05F;
+                float var5 = var2.dimension.brightnessTable[var3 / 16] * var4;
+                float var6 = var2.dimension.brightnessTable[var3 % 16] * (this.lightMapFlicker * 0.1F + 1.5F);
+                if (var2.lightningCooldown > 0) {
+                    var5 = var2.dimension.brightnessTable[var3 / 16];
                 }
 
-                float var6 = var4 * (var1.calculateAmbientLight(1.0F) * 0.65F + 0.35F);
-                float var7 = var4 * (var1.calculateAmbientLight(1.0F) * 0.65F + 0.35F);
-                float var8 = var4;
+                float var7 = var5 * (var2.calculateAmbientLight(1.0F) * 0.65F + 0.35F);
+                float var8 = var5 * (var2.calculateAmbientLight(1.0F) * 0.65F + 0.35F);
                 float var9 = var5;
-                float var10 = var5 * ((var5 * 0.6F + 0.4F) * 0.6F + 0.4F);
-                float var11 = var5 * (var5 * var5 * 0.6F + 0.4F);
-                float var12 = var6 + var9;
+                float var10 = var6;
+                float var11 = var6 * ((var6 * 0.6F + 0.4F) * 0.6F + 0.4F);
+                float var12 = var6 * (var6 * var6 * 0.6F + 0.4F);
                 float var13 = var7 + var10;
                 float var14 = var8 + var11;
-                var12 = var12 * 0.96F + 0.03F;
+                float var15 = var9 + var12;
                 var13 = var13 * 0.96F + 0.03F;
                 var14 = var14 * 0.96F + 0.03F;
-                if (var1.dimension.id == 1) {
-                    var12 = 0.22F + var9 * 0.75F;
-                    var13 = 0.28F + var10 * 0.75F;
-                    var14 = 0.25F + var11 * 0.75F;
+                var15 = var15 * 0.96F + 0.03F;
+                if (var2.dimension.id == 1) {
+                    var13 = 0.22F + var10 * 0.75F;
+                    var14 = 0.28F + var11 * 0.75F;
+                    var15 = 0.25F + var12 * 0.75F;
                 }
 
-                float var15 = this.minecraft.options.gamma;
-                if (var12 > 1.0F) {
-                    var12 = 1.0F;
+                if (this.minecraft.player.hasStatusEffect(StatusEffect.NIGHTVISION)) {
+                    float var16 = this.getNightVisionScale(this.minecraft.player, var1);
+                    float var17 = 1.0F / var13;
+                    if (var17 > 1.0F / var14) {
+                        var17 = 1.0F / var14;
+                    }
+
+                    if (var17 > 1.0F / var15) {
+                        var17 = 1.0F / var15;
+                    }
+
+                    var13 = var13 * (1.0F - var16) + var13 * var17 * var16;
+                    var14 = var14 * (1.0F - var16) + var14 * var17 * var16;
+                    var15 = var15 * (1.0F - var16) + var15 * var17 * var16;
                 }
 
                 if (var13 > 1.0F) {
@@ -549,22 +560,23 @@ public class GameRenderer {
                     var14 = 1.0F;
                 }
 
-                float var16 = 1.0F - var12;
-                float var17 = 1.0F - var13;
+                if (var15 > 1.0F) {
+                    var15 = 1.0F;
+                }
+
+                float var33 = this.minecraft.options.gamma;
+                float var34 = 1.0F - var13;
                 float var18 = 1.0F - var14;
-                var16 = 1.0F - var16 * var16 * var16 * var16;
-                var17 = 1.0F - var17 * var17 * var17 * var17;
+                float var19 = 1.0F - var15;
+                var34 = 1.0F - var34 * var34 * var34 * var34;
                 var18 = 1.0F - var18 * var18 * var18 * var18;
-                var12 = var12 * (1.0F - var15) + var16 * var15;
-                var13 = var13 * (1.0F - var15) + var17 * var15;
-                var14 = var14 * (1.0F - var15) + var18 * var15;
-                var12 = var12 * 0.96F + 0.03F;
+                var19 = 1.0F - var19 * var19 * var19 * var19;
+                var13 = var13 * (1.0F - var33) + var34 * var33;
+                var14 = var14 * (1.0F - var33) + var18 * var33;
+                var15 = var15 * (1.0F - var33) + var19 * var33;
                 var13 = var13 * 0.96F + 0.03F;
                 var14 = var14 * 0.96F + 0.03F;
-                if (var12 > 1.0F) {
-                    var12 = 1.0F;
-                }
-
+                var15 = var15 * 0.96F + 0.03F;
                 if (var13 > 1.0F) {
                     var13 = 1.0F;
                 }
@@ -573,8 +585,8 @@ public class GameRenderer {
                     var14 = 1.0F;
                 }
 
-                if (var12 < 0.0F) {
-                    var12 = 0.0F;
+                if (var15 > 1.0F) {
+                    var15 = 1.0F;
                 }
 
                 if (var13 < 0.0F) {
@@ -585,21 +597,30 @@ public class GameRenderer {
                     var14 = 0.0F;
                 }
 
-                short var19 = 255;
-                int var20 = (int)(var12 * 255.0F);
+                if (var15 < 0.0F) {
+                    var15 = 0.0F;
+                }
+
+                short var20 = 255;
                 int var21 = (int)(var13 * 255.0F);
                 int var22 = (int)(var14 * 255.0F);
-                this.lightMapPixels[var2] = var19 << 24 | var20 << 16 | var21 << 8 | var22;
+                int var23 = (int)(var15 * 255.0F);
+                this.lightMapPixels[var3] = var20 << 24 | var21 << 16 | var22 << 8 | var23;
             }
 
             this.minecraft.textureManager.bind(this.lightMapPixels, 16, 16, this.lightMapTexture);
         }
     }
 
+    private float getNightVisionScale(PlayerEntity var1, float var2) {
+        int var3 = var1.getEffectInstance(StatusEffect.NIGHTVISION).getDuration();
+        return var3 > 200 ? 1.0F : 0.7F + MathHelper.sin((var3 - var2) * (float) Math.PI * 0.2F) * 0.3F;
+    }
+
     public void render(float var1) {
         this.minecraft.profiler.push("lightTex");
         if (this.lightMapDirty) {
-            this.updateLightMap();
+            this.updateLightMap(var1);
         }
 
         this.minecraft.profiler.pop();
@@ -681,7 +702,7 @@ public class GameRenderer {
     public void renderWorld(float var1, long var2) {
         this.minecraft.profiler.push("lightTex");
         if (this.lightMapDirty) {
-            this.updateLightMap();
+            this.updateLightMap(var1);
         }
 
         GL11.glEnable(2884);
@@ -745,6 +766,10 @@ public class GameRenderer {
                         break;
                     }
                 }
+            }
+
+            if (var4.y < 128.0) {
+                this.renderClouds(var5, var1);
             }
 
             this.setupFog(0, var1);
@@ -839,15 +864,8 @@ public class GameRenderer {
             this.minecraft.profiler.swap("weather");
             this.renderSnowAndRain(var1);
             GL11.glDisable(2912);
-            if (this.minecraft.options.renderClouds()) {
-                this.minecraft.profiler.swap("clouds");
-                GL11.glPushMatrix();
-                this.setupFog(0, var1);
-                GL11.glEnable(2912);
-                var5.renderClouds(var1);
-                GL11.glDisable(2912);
-                this.setupFog(1, var1);
-                GL11.glPopMatrix();
+            if (var4.y >= 128.0) {
+                this.renderClouds(var5, var1);
             }
 
             this.minecraft.profiler.swap("hand");
@@ -864,6 +882,19 @@ public class GameRenderer {
 
         GL11.glColorMask(true, true, true, false);
         this.minecraft.profiler.pop();
+    }
+
+    private void renderClouds(WorldRenderer var1, float var2) {
+        if (this.minecraft.options.renderClouds()) {
+            this.minecraft.profiler.swap("clouds");
+            GL11.glPushMatrix();
+            this.setupFog(0, var2);
+            GL11.glEnable(2912);
+            var1.renderClouds(var2);
+            GL11.glDisable(2912);
+            this.setupFog(1, var2);
+            GL11.glPopMatrix();
+        }
     }
 
     private void tickRain() {
@@ -1180,12 +1211,28 @@ public class GameRenderer {
             this.fogBlue = (float)(this.fogBlue * var14);
         }
 
+        if (var3.hasStatusEffect(StatusEffect.NIGHTVISION)) {
+            float var29 = this.getNightVisionScale(this.minecraft.player, var1);
+            float var17 = 1.0F / this.fogRed;
+            if (var17 > 1.0F / this.fogGreen) {
+                var17 = 1.0F / this.fogGreen;
+            }
+
+            if (var17 > 1.0F / this.fogBlue) {
+                var17 = 1.0F / this.fogBlue;
+            }
+
+            this.fogRed = this.fogRed * (1.0F - var29) + this.fogRed * var17 * var29;
+            this.fogGreen = this.fogGreen * (1.0F - var29) + this.fogGreen * var17 * var29;
+            this.fogBlue = this.fogBlue * (1.0F - var29) + this.fogBlue * var17 * var29;
+        }
+
         if (this.minecraft.options.anaglyph) {
-            float var29 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
-            float var17 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
+            float var30 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
+            float var31 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
             float var18 = (this.fogRed * 30.0F + this.fogBlue * 70.0F) / 100.0F;
-            this.fogRed = var29;
-            this.fogGreen = var17;
+            this.fogRed = var30;
+            this.fogGreen = var31;
             this.fogBlue = var18;
         }
 

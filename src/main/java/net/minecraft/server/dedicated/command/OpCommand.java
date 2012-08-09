@@ -14,6 +14,11 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public String getUsage(CommandSource var1) {
         return var1.sendMessage("commands.op.usage");
     }

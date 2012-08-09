@@ -1,11 +1,9 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.world.WorldSettings;
@@ -18,6 +16,11 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 2;
+    }
+
+    @Override
     public String getUsage(CommandSource var1) {
         return var1.sendMessage("commands.gamemode.usage");
     }
@@ -26,7 +29,7 @@ public class GameModeCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length > 0) {
             WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
-            PlayerEntity var4 = var2.length >= 2 ? this.getPlayer(var2[1]) : asPlayer(var1);
+            ServerPlayerEntity var4 = var2.length >= 2 ? parsePlayer(var1, var2[1]) : asPlayer(var1);
             var4.setGameMode(var3);
             String var5 = I18n.translate("gameMode." + var3.getKey());
             if (var4 != var1) {
@@ -60,17 +63,13 @@ public class GameModeCommand extends AbstractCommand {
         }
     }
 
-    protected PlayerEntity getPlayer(String var1) {
-        ServerPlayerEntity var2 = MinecraftServer.getInstance().getPlayerManager().get(var1);
-        if (var2 == null) {
-            throw new PlayerNotFoundException();
-        } else {
-            return var2;
-        }
-    }
-
     protected String[] getPlayerNames() {
         return MinecraftServer.getInstance().getPlayerNames();
+    }
+
+    @Override
+    public boolean hasTargetSelectorAt(int var1) {
+        return var1 == 1;
     }
 }
 

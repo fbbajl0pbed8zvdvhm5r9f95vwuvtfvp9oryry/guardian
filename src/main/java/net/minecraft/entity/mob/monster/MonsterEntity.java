@@ -1,7 +1,9 @@
 package net.minecraft.entity.mob.monster;
 
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathFinderMobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -10,8 +12,6 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class MonsterEntity extends PathFinderMobEntity implements Monster {
-    protected int attackDamage = 2;
-
     public MonsterEntity(World var1) {
         super(var1);
         this.xpDrop = 5;
@@ -19,6 +19,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public void mobTick() {
+        this.updateArmSwing();
         float var1 = this.getBrightness(1.0F);
         if (var1 > 0.5F) {
             this.farFromPlayerTicks += 2;
@@ -61,7 +62,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public boolean tryDamage(Entity var1) {
-        int var2 = this.attackDamage;
+        int var2 = this.getAttackDamage(var1);
         if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
             var2 += 3 << this.getEffectInstance(StatusEffect.STRENGTH).getAmplifier();
         }
@@ -70,7 +71,29 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
             var2 -= 2 << this.getEffectInstance(StatusEffect.WEAKNESS).getAmplifier();
         }
 
-        return var1.takeDamage(DamageSource.mob(this), var2);
+        int var3 = 0;
+        if (var1 instanceof MobEntity) {
+            var2 += EnchantmentHelper.modifyDamage(this, (MobEntity)var1);
+            var3 += EnchantmentHelper.getKnockbackLevel(this, (MobEntity)var1);
+        }
+
+        boolean var4 = var1.takeDamage(DamageSource.mob(this), var2);
+        if (var4) {
+            if (var3 > 0) {
+                var1.addVelocity(
+                    -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F, 0.1, MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F
+                );
+                this.velocityX *= 0.6;
+                this.velocityZ *= 0.6;
+            }
+
+            int var5 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
+            if (var5 > 0) {
+                var1.setOnFireFor(var5 * 4);
+            }
+        }
+
+        return var4;
     }
 
     @Override
@@ -108,6 +131,10 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     @Override
     public boolean canSpawn() {
         return this.canSpawnAtLightLevel() && super.canSpawn();
+    }
+
+    public int getAttackDamage(Entity var1) {
+        return 2;
     }
 }
 

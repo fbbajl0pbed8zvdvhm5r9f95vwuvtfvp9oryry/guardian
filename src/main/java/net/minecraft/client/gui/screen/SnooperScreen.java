@@ -47,10 +47,18 @@ public class SnooperScreen extends Screen {
                 )
             );
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")));
+        boolean var6 = this.minecraft.getServer() != null && this.minecraft.getServer().getSnooper() != null;
 
-        for (Entry var6 : new TreeMap(this.minecraft.getSnooper().getAll()).entrySet()) {
-            this.snooperKeys.add(var6.getKey());
-            this.snooperValues.add(this.textRenderer.trim((String)var6.getValue(), this.width - 210));
+        for (Entry var5 : new TreeMap(this.minecraft.getSnooper().getAll()).entrySet()) {
+            this.snooperKeys.add((var6 ? "C " : "") + (String)var5.getKey());
+            this.snooperValues.add(this.textRenderer.trim((String)var5.getValue(), this.width - 220));
+        }
+
+        if (var6) {
+            for (Entry var9 : new TreeMap(this.minecraft.getServer().getSnooper().getAll()).entrySet()) {
+                this.snooperKeys.add("S " + (String)var9.getKey());
+                this.snooperValues.add(this.textRenderer.trim((String)var9.getValue(), this.width - 220));
+            }
         }
 
         this.snooperList = new SnooperScreen__SnooperListWidget(this);

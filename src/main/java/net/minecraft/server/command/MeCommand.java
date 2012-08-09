@@ -13,6 +13,11 @@ public class MeCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 0;
+    }
+
+    @Override
     public String getUsage(CommandSource var1) {
         return var1.sendMessage("commands.me.usage");
     }

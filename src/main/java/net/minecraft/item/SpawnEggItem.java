@@ -8,7 +8,6 @@ import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.Directions;
@@ -83,18 +82,16 @@ public class SpawnEggItem extends Item {
             return false;
         }
 
-        Entity var8 = Entities.create(var1, var0);
-        if (var8 != null) {
-            var8.setPositionAndAngles(var2, var4, var6, var0.random.nextFloat() * 360.0F, 0.0F);
-            if (var8 instanceof VillagerEntity) {
-                VillagerEntity var9 = (VillagerEntity)var8;
-                var9.setProfession(var9.getRandom().nextInt(5));
-                var0.addEntity(var9);
-                return true;
-            }
+        Entity var8 = null;
 
-            var0.addEntity(var8);
-            ((MobEntity)var8).makeSound();
+        for (int var9 = 0; var9 < 1; var9++) {
+            var8 = Entities.create(var1, var0);
+            if (var8 != null) {
+                var8.setPositionAndAngles(var2, var4, var6, var0.random.nextFloat() * 360.0F, 0.0F);
+                ((MobEntity)var8).setEntityVariety();
+                var0.addEntity(var8);
+                ((MobEntity)var8).makeSound();
+            }
         }
 
         return var8 != null;

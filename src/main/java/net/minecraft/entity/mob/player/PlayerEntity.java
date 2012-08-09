@@ -5,10 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
-import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -59,8 +60,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public int score = 0;
     public float lastBob;
     public float bob;
-    public boolean swingArm = false;
-    public int swingArmTicks = 0;
     public String name;
     public int dimension;
     @Environment(EnvType.CLIENT)
@@ -333,28 +332,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.deathTicks = 0;
     }
 
-    private int getSwingArmSpeed() {
-        if (this.hasStatusEffect(StatusEffect.HASTE)) {
-            return 6 - (1 + this.getEffectInstance(StatusEffect.HASTE).getAmplifier()) * 1;
-        } else {
-            return this.hasStatusEffect(StatusEffect.MINING_FATIGUE) ? 6 + (1 + this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier()) * 2 : 6;
-        }
-    }
-
     @Override
     protected void aiTick() {
-        int var1 = this.getSwingArmSpeed();
-        if (this.swingArm) {
-            this.swingArmTicks++;
-            if (this.swingArmTicks >= var1) {
-                this.swingArmTicks = 0;
-                this.swingArm = false;
-            }
-        } else {
-            this.swingArmTicks = 0;
-        }
-
-        this.attackAnimationProgress = (float)this.swingArmTicks / var1;
+        this.updateArmSwing();
     }
 
     @Override
@@ -409,11 +389,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         var1.onPlayerCollision(this);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getScore() {
-        return this.score;
-    }
-
     @Override
     public void die(DamageSource var1) {
         super.die(var1);
@@ -424,7 +399,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.dropItem(new ItemStack(Item.APPLE, 1), true);
         }
 
-        this.inventory.dropAll();
+        if (!this.world.getGameRules().getBoolean("keepInventory")) {
+            this.inventory.dropAll();
+        }
+
         if (var1 != null) {
             this.velocityX = -MathHelper.cos((this.damagedSwingDir + this.yaw) * (float) Math.PI / 180.0F) * 0.1F;
             this.velocityZ = -MathHelper.sin((this.damagedSwingDir + this.yaw) * (float) Math.PI / 180.0F) * 0.1F;
@@ -436,6 +414,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.incrementStat(Stats.DEATHS, 1);
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getScore() {
+        return this.score;
+    }
+
     @Override
     public void takeKillScore(Entity var1, int var2) {
         this.score += var2;
@@ -444,12 +427,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         } else {
             this.incrementStat(Stats.MOBS_KILLED, 1);
         }
-    }
-
-    @Override
-    protected int updateBreathUnderwater(int var1) {
-        int var2 = EnchantmentHelper.getRespirationLevel(this.inventory);
-        return var2 > 0 && this.random.nextInt(var2 + 1) > 0 ? var1 : super.updateBreathUnderwater(var1);
     }
 
     public ItemEntity dropItem() {
@@ -498,7 +475,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     public float getMiningSpeed(Block var1) {
         float var2 = this.inventory.getMiningSpeed(var1);
-        int var3 = EnchantmentHelper.getEfficiencyLevel(this.inventory);
+        int var3 = EnchantmentHelper.getEfficiencyLevel(this);
         if (var3 > 0 && this.inventory.canMineBlock(var1)) {
             var2 += var3 * var3 + 1;
         }
@@ -511,7 +488,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             var2 *= 1.0F - (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
         }
 
-        if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this.inventory)) {
+        if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
             var2 /= 5.0F;
         }
 
@@ -720,10 +697,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void openDispenserMenu(DispenserBlockEntity var1) {
     }
 
-    public void openSignEditor(SignBlockEntity var1) {
+    public void openSignEditor(BlockEntity var1) {
     }
 
     public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
+    }
+
+    public void openBeaconMenu(BeaconBlockEntity var1) {
     }
 
     public void openTraderMenu(Trader var1) {
@@ -768,13 +748,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.eyeHeight - 0.5F;
     }
 
-    public void swingArm() {
-        if (!this.swingArm || this.swingArmTicks >= this.getSwingArmSpeed() / 2 || this.swingArmTicks < 0) {
-            this.swingArmTicks = -1;
-            this.swingArm = true;
-        }
-    }
-
     public void attack(Entity var1) {
         if (var1.canBePunched()) {
             int var2 = this.inventory.getAttackDamage(var1);
@@ -789,8 +762,8 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             int var3 = 0;
             int var4 = 0;
             if (var1 instanceof MobEntity) {
-                var4 = EnchantmentHelper.modifyDamage(this.inventory, (MobEntity)var1);
-                var3 += EnchantmentHelper.getKnockbackLevel(this.inventory, (MobEntity)var1);
+                var4 = EnchantmentHelper.modifyDamage(this, (MobEntity)var1);
+                var3 += EnchantmentHelper.getKnockbackLevel(this, (MobEntity)var1);
             }
 
             if (this.isSprinting()) {
@@ -852,7 +825,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                     }
 
                     this.incrementStat(Stats.DAMAGE_DEALT, var2);
-                    int var8 = EnchantmentHelper.getFireAspectLevel(this.inventory, (MobEntity)var1);
+                    int var8 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
                     if (var8 > 0) {
                         var1.setOnFireFor(var8 * 4);
                     }
@@ -1015,7 +988,12 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         var2.loadChunk(var1.x + 3 >> 4, var1.z - 3 >> 4);
         var2.loadChunk(var1.x - 3 >> 4, var1.z + 3 >> 4);
         var2.loadChunk(var1.x + 3 >> 4, var1.z + 3 >> 4);
-        return var0.getBlock(var1.x, var1.y, var1.z) != Block.BED.id ? null : BedBlock.getSpawnPoint(var0, var1.x, var1.y, var1.z, 0);
+        System.out.println(var1.x + ", " + var1.y + ", " + var1.z);
+        if (var0.getBlock(var1.x, var1.y, var1.z) != Block.BED.id) {
+            return var0.isAir(var1.x, var1.y, var1.z) && var0.isAir(var1.x, var1.y + 1, var1.z) ? var1 : null;
+        } else {
+            return BedBlock.getSpawnPoint(var0, var1.x, var1.y, var1.z, 0);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1181,12 +1159,8 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     @Override
-    public void onPortalCollision() {
-        if (this.portalCooldown > 0) {
-            this.portalCooldown = 10;
-        } else {
-            this.inPortal = true;
-        }
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1217,6 +1191,23 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         return var3;
+    }
+
+    @Override
+    protected void addRandomEquipment() {
+    }
+
+    @Override
+    protected void enchantWeaponsAndArmor() {
+    }
+
+    @Override
+    public void onPortalCollision() {
+        if (this.portalCooldown > 0) {
+            this.portalCooldown = 10;
+        } else {
+            this.inPortal = true;
+        }
     }
 
     public void increaseXp(int var1) {
@@ -1283,8 +1274,29 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    public boolean canUseItemOn(int var1, int var2, int var3) {
-        return this.abilities.canModifyWorld;
+    public boolean canMineBlock(int var1, int var2, int var3) {
+        if (this.abilities.canModifyWorld) {
+            return true;
+        }
+
+        int var4 = this.world.getBlock(var1, var2, var3);
+        if (var4 > 0 && this.getItemInHand() != null) {
+            Block var5 = Block.BY_ID[var4];
+            ItemStack var6 = this.getItemInHand();
+            if (var6.canMineBlock(var5) || var6.getMiningSpeed(var5) > 1.0F) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public boolean canUseItemOn(int var1, int var2, int var3, int var4, ItemStack var5) {
+        if (this.abilities.canModifyWorld) {
+            return true;
+        } else {
+            return var5 != null ? var5.canUseOnBlockInAdventureMode() : false;
+        }
     }
 
     @Override
@@ -1315,6 +1327,8 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
             this.score = var1.score;
+        } else if (this.world.getGameRules().getBoolean("keepInventory")) {
+            this.inventory.copy(var1.inventory);
         }
 
         this.enderchest = var1.enderchest;

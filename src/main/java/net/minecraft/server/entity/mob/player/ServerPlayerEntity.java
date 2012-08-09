@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
@@ -21,6 +22,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.BrewingStandMenu;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
@@ -42,7 +44,6 @@ import net.minecraft.network.packet.ClientSettingsPacket;
 import net.minecraft.network.packet.CloseInventoryMenuPacket;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.EntityAnimationPacket;
-import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityEventPacket;
 import net.minecraft.network.packet.EntityPickupPacket;
 import net.minecraft.network.packet.EntityRemoveStatusEffectPacket;
@@ -69,6 +70,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -93,7 +95,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private int chunkViewDistance = 0;
     private int chatVisibility = 0;
     private boolean chatColors = true;
-    private ItemStack[] equipment = new ItemStack[]{null, null, null, null, null};
     private int menuId = 0;
     public boolean useItemCooldown;
     public int ping;
@@ -146,11 +147,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public ItemStack[] getEquipment() {
-        return this.equipment;
-    }
-
-    @Override
     protected void setEyeHeight() {
         this.eyeHeight = 0.0F;
     }
@@ -165,31 +161,22 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
         this.menu.updateListeners();
-
-        for (int var1 = 0; var1 < 5; var1++) {
-            ItemStack var2 = this.getEquipment(var1);
-            if (var2 != this.equipment[var1]) {
-                this.getServerWorld().getEntityMap().sendPacket(this, new EntityEquipmentPacket(this.networkId, var1, var2));
-                this.equipment[var1] = var2;
-            }
-        }
-
         if (!this.pendingChunks.isEmpty()) {
-            ArrayList var6 = new ArrayList();
-            Iterator var8 = this.pendingChunks.iterator();
+            ArrayList var1 = new ArrayList();
+            Iterator var2 = this.pendingChunks.iterator();
             ArrayList var3 = new ArrayList();
 
-            while (var8.hasNext() && var6.size() < 5) {
-                ChunkPos var4 = (ChunkPos)var8.next();
-                var8.remove();
+            while (var2.hasNext() && var1.size() < 5) {
+                ChunkPos var4 = (ChunkPos)var2.next();
+                var2.remove();
                 if (var4 != null && this.world.isChunkLoaded(var4.x << 4, 0, var4.z << 4)) {
-                    var6.add(this.world.getChunkAt(var4.x, var4.z));
+                    var1.add(this.world.getChunkAt(var4.x, var4.z));
                     var3.addAll(((ServerWorld)this.world).getBlockEntities(var4.x * 16, 0, var4.z * 16, var4.x * 16 + 16, 256, var4.z * 16 + 16));
                 }
             }
 
-            if (!var6.isEmpty()) {
-                this.networkHandler.sendPacket(new WorldChunksPacket(var6));
+            if (!var1.isEmpty()) {
+                this.networkHandler.sendPacket(new WorldChunksPacket(var1));
 
                 for (BlockEntity var5 : var3) {
                     this.updateBlockEntity(var5);
@@ -198,17 +185,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         if (!this.removedEntities.isEmpty()) {
-            int var7 = Math.min(this.removedEntities.size(), 127);
-            int[] var9 = new int[var7];
-            Iterator var10 = this.removedEntities.iterator();
-            int var12 = 0;
+            int var6 = Math.min(this.removedEntities.size(), 127);
+            int[] var7 = new int[var6];
+            Iterator var8 = this.removedEntities.iterator();
+            int var10 = 0;
 
-            while (var10.hasNext() && var12 < var7) {
-                var9[var12++] = (Integer)var10.next();
-                var10.remove();
+            while (var8.hasNext() && var10 < var6) {
+                var7[var10++] = (Integer)var8.next();
+                var8.remove();
             }
 
-            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var9));
+            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var7));
         }
     }
 
@@ -285,14 +272,32 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
+    @Override
     public ItemStack getEquipment(int var1) {
         return var1 == 0 ? this.inventory.getSelectedItem() : this.inventory.armor[var1 - 1];
     }
 
     @Override
+    public ItemStack getDisplayItemInHand() {
+        return this.inventory.getSelectedItem();
+    }
+
+    @Override
+    public void setEquipment(int var1, ItemStack var2) {
+        this.inventory.armor[var1] = var2;
+    }
+
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
+    }
+
+    @Override
     public void die(DamageSource var1) {
         this.server.getPlayerManager().sendPacket(new ChatMessagePacket(var1.getDeathMessage(this)));
-        this.inventory.dropAll();
+        if (!this.world.getGameRules().getBoolean("keepInventory")) {
+            this.inventory.dropAll();
+        }
     }
 
     @Override
@@ -372,15 +377,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         super.pickUp(var1, var2);
         this.menu.updateListeners();
-    }
-
-    @Override
-    public void swingArm() {
-        if (!this.swingArm) {
-            this.swingArmTicks = -1;
-            this.swingArm = true;
-            this.getServerWorld().getEntityMap().sendPacket(this, new EntityAnimationPacket(this, 1));
-        }
     }
 
     @Override
@@ -481,6 +477,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 5, var1.getInventoryName(), var1.getSize()));
         this.menu = new BrewingStandMenu(this.inventory, var1);
+        this.menu.networkId = this.menuId;
+        this.menu.addListener(this);
+    }
+
+    @Override
+    public void openBeaconMenu(BeaconBlockEntity var1) {
+        this.incrementSyncId();
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 7, var1.getInventoryName(), var1.getSize()));
+        this.menu = new BeaconMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
@@ -657,8 +662,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public boolean canUseCommand(String var1) {
-        return "seed".equals(var1) && !this.server.isDedicated() ? true : this.server.getPlayerManager().isOp(this.name);
+    public boolean canUseCommand(int var1, String var2) {
+        if ("seed".equals(var2) && !this.server.isDedicated()) {
+            return true;
+        } else {
+            return !"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) ? this.server.getPlayerManager().isOp(this.name) : true;
+        }
     }
 
     public String getIp() {
@@ -696,6 +705,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void sendResourcePack(String var1, int var2) {
         String var3 = var1 + "\u0000" + var2;
         this.networkHandler.sendPacket(new CustomPayloadPacket("MC|TPack", var3.getBytes()));
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(MathHelper.floor(this.x), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z));
     }
 }
 

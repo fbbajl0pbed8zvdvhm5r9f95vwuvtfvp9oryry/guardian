@@ -37,7 +37,7 @@ public class IceBlock extends TransparentBlock {
     public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         var2.incrementStat(Stats.BLOCKS_MINED[this.id], 1);
         var2.addFatigue(0.025F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2.inventory)) {
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
             ItemStack var9 = this.getSilkTouchDrop(var6);
             if (var9 != null) {
                 this.dropItem(var1, var3, var4, var5, var9);
@@ -48,7 +48,7 @@ public class IceBlock extends TransparentBlock {
                 return;
             }
 
-            int var7 = EnchantmentHelper.getFortuneLevel(var2.inventory);
+            int var7 = EnchantmentHelper.getFortuneLevel(var2);
             this.dropItems(var1, var3, var4, var5, var6, var7);
             Material var8 = var1.getMaterial(var3, var4 - 1, var5);
             if (var8.blocksMovement() || var8.isLiquid()) {

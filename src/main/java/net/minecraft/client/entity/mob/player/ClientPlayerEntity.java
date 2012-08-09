@@ -2,7 +2,10 @@ package net.minecraft.client.entity.mob.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -10,7 +13,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
+import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
+import net.minecraft.client.gui.screen.inventory.menu.BeaconScreen;
 import net.minecraft.client.gui.screen.inventory.menu.BrewingStandScreen;
 import net.minecraft.client.gui.screen.inventory.menu.ChestScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CraftingTableScreen;
@@ -33,6 +38,7 @@ import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.Trader;
 
@@ -260,8 +266,12 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void openSignEditor(SignBlockEntity var1) {
-        this.minecraft.openScreen(new SignEditScreen(var1));
+    public void openSignEditor(BlockEntity var1) {
+        if (var1 instanceof SignBlockEntity) {
+            this.minecraft.openScreen(new SignEditScreen((SignBlockEntity)var1));
+        } else if (var1 instanceof CommandBlockBlockEntity) {
+            this.minecraft.openScreen(new CommandBlockScreen((CommandBlockBlockEntity)var1));
+        }
     }
 
     @Override
@@ -297,6 +307,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
         this.minecraft.openScreen(new BrewingStandScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void openBeaconMenu(BeaconBlockEntity var1) {
+        this.minecraft.openScreen(new BeaconScreen(this.inventory, var1));
     }
 
     @Override
@@ -446,8 +461,13 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public boolean canUseCommand(String var1) {
-        return this.world.getData().allowCommands();
+    public boolean canUseCommand(int var1, String var2) {
+        return var1 <= 0;
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
     }
 }
 

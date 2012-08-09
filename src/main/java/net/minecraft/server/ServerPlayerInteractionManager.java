@@ -93,7 +93,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public void startMiningBlock(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.restrictsWorldModification()) {
+        if (!this.gameMode.restrictsWorldModification() || this.player.canMineBlock(var1, var2, var3)) {
             if (this.isCreative()) {
                 if (!this.world.extinguishFire(null, var1, var2, var3, var4)) {
                     this.tryMineBlock(var1, var2, var3);
@@ -167,7 +167,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean tryMineBlock(int var1, int var2, int var3) {
-        if (this.gameMode.restrictsWorldModification()) {
+        if (this.gameMode.restrictsWorldModification() && !this.player.canMineBlock(var1, var2, var3)) {
             return false;
         }
 

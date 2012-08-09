@@ -78,7 +78,7 @@ public class EnderCrystalEntity extends Entity {
             if (this.explosionCountdown <= 0) {
                 this.remove();
                 if (!this.world.isMultiplayer) {
-                    this.world.explode(null, this.x, this.y, this.z, 6.0F);
+                    this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
                 }
             }
         }

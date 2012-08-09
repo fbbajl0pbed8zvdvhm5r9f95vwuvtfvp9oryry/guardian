@@ -6,6 +6,18 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ZombieModel extends HumanoidModel {
+    public ZombieModel() {
+        this(0.0F, false);
+    }
+
+    protected ZombieModel(float var1, float var2, int var3, int var4) {
+        super(var1, var2, var3, var4);
+    }
+
+    public ZombieModel(float var1, boolean var2) {
+        super(var1, 0.0F, 64, var2 ? 32 : 64);
+    }
+
     @Override
     public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
         super.setupAnimation(var1, var2, var3, var4, var5, var6);

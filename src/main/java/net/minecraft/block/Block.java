@@ -415,6 +415,8 @@ public class Block {
     public static final Block SPRUCE_STAIRS = new StairsBlock(134, PLANKS, 1).setKey("stairsWoodSpruce").updateClients();
     public static final Block BIRCH_STAIRS = new StairsBlock(135, PLANKS, 2).setKey("stairsWoodBirch").updateClients();
     public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setKey("stairsWoodJungle").updateClients();
+    public static final Block COMMAND_BLOCK = new CommandBlock(137).setKey("commandBlock");
+    public static final Block BEACON = new BeaconBlock(138).setKey("beacon").setLight(1.0F);
     public int sprite;
     public final int id;
     protected float miningTime;
@@ -671,7 +673,7 @@ public class Block {
     }
 
     protected void dropItem(World var1, int var2, int var3, int var4, ItemStack var5) {
-        if (!var1.isMultiplayer) {
+        if (!var1.isMultiplayer && var1.getGameRules().getBoolean("doTileDrops")) {
             float var6 = 0.7F;
             double var7 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
             double var9 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
@@ -875,13 +877,13 @@ public class Block {
     public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         var2.incrementStat(Stats.BLOCKS_MINED[this.id], 1);
         var2.addFatigue(0.025F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2.inventory)) {
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
             ItemStack var8 = this.getSilkTouchDrop(var6);
             if (var8 != null) {
                 this.dropItem(var1, var3, var4, var5, var8);
             }
         } else {
-            int var7 = EnchantmentHelper.getFortuneLevel(var2.inventory);
+            int var7 = EnchantmentHelper.getFortuneLevel(var2);
             this.dropItems(var1, var3, var4, var5, var6, var7);
         }
     }
@@ -979,9 +981,6 @@ public class Block {
     }
 
     public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
-    }
-
-    public void onTimeChanged(World var1, long var2, long var4) {
     }
 
     static {

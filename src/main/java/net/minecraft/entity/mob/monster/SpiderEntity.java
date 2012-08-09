@@ -143,5 +143,15 @@ public class SpiderEntity extends MonsterEntity {
 
         this.syncedData.update(16, var2);
     }
+
+    @Override
+    public void setEntityVariety() {
+        if (this.world.random.nextInt(100) == 0) {
+            SkeletonEntity var1 = new SkeletonEntity(this.world);
+            var1.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            this.world.addEntity(var1);
+            var1.startRiding(this);
+        }
+    }
 }
 

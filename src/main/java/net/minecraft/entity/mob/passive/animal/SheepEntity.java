@@ -247,5 +247,10 @@ public class SheepEntity extends AnimalEntity {
             this.setBreedingAge(var1);
         }
     }
+
+    @Override
+    public void setEntityVariety() {
+        this.setColor(pickColor(this.world.random));
+    }
 }
 

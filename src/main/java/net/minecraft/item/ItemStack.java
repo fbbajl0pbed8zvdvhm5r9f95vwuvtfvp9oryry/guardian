@@ -161,7 +161,7 @@ public final class ItemStack {
     public void takeDamageAndBreak(int var1, MobEntity var2) {
         if (this.isDamageable()) {
             if (var1 > 0 && var2 instanceof PlayerEntity) {
-                int var3 = EnchantmentHelper.getUnbreakingLevel(((PlayerEntity)var2).inventory);
+                int var3 = EnchantmentHelper.getUnbreakingLevel(var2);
                 if (var3 > 0 && var2.world.random.nextInt(var3 + 1) > 0) {
                     return;
                 }
@@ -377,6 +377,10 @@ public final class ItemStack {
         }
 
         this.nbt.put(var1, var2);
+    }
+
+    public boolean canUseOnBlockInAdventureMode() {
+        return this.getItem().canUseOnBlockInAdventureMode();
     }
 }
 

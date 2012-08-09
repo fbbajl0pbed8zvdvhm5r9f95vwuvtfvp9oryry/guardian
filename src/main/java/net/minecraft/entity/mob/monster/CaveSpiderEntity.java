@@ -49,5 +49,9 @@ public class CaveSpiderEntity extends SpiderEntity {
             return false;
         }
     }
+
+    @Override
+    public void setEntityVariety() {
+    }
 }
 

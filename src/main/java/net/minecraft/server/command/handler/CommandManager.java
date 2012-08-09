@@ -4,17 +4,22 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
+import net.minecraft.server.command.DifficultyCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.GameModeCommand;
+import net.minecraft.server.command.GameRuleCommand;
 import net.minecraft.server.command.GiveCommand;
 import net.minecraft.server.command.HelpCommand;
 import net.minecraft.server.command.KillCommand;
 import net.minecraft.server.command.MeCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.SeedCommand;
+import net.minecraft.server.command.SpawnPointCommand;
+import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TimeCommand;
 import net.minecraft.server.command.ToggleDownfallCommand;
 import net.minecraft.server.command.TpCommand;
+import net.minecraft.server.command.WeatherCommand;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
@@ -37,9 +42,11 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     public CommandManager() {
         this.register(new TimeCommand());
         this.register(new GameModeCommand());
+        this.register(new DifficultyCommand());
         this.register(new DefaultGameModeCommand());
         this.register(new KillCommand());
         this.register(new ToggleDownfallCommand());
+        this.register(new WeatherCommand());
         this.register(new ExperienceCommand());
         this.register(new TpCommand());
         this.register(new GiveCommand());
@@ -47,6 +54,10 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new SeedCommand());
         this.register(new HelpCommand());
         this.register(new DebugCommand());
+        this.register(new TellCommand());
+        this.register(new SayCommand());
+        this.register(new SpawnPointCommand());
+        this.register(new GameRuleCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());
@@ -61,7 +72,6 @@ public class CommandManager extends CommandRegistry implements CommandListener {
             this.register(new PardonCommand());
             this.register(new KickCommand());
             this.register(new ListCommand());
-            this.register(new SayCommand());
             this.register(new WhitelistCommand());
         } else {
             this.register(new PublishCommand());

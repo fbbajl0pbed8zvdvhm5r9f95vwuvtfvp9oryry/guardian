@@ -10,6 +10,11 @@ public class ToggleDownfallCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 2;
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         this.toggleDownfall();
         sendSuccess(var1, "commands.downfall.success");

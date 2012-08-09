@@ -108,7 +108,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(SnowGolemEntity.class, new SnowGolemRenderer());
         this.renderers.put(SkeletonEntity.class, new UndeadMobRenderer(new SkeletonModel(), 0.5F));
         this.renderers.put(BlazeEntity.class, new BlazeRenderer());
-        this.renderers.put(ZombieEntity.class, new UndeadMobRenderer(new ZombieModel(), 0.5F));
+        this.renderers.put(ZombieEntity.class, new ZombieRenderer());
         this.renderers.put(SlimeEntity.class, new SlimeRenderer(new SlimeModel(16), new SlimeModel(0), 0.25F));
         this.renderers.put(MagmaCubeEntity.class, new MagmaCubeRenderer());
         this.renderers.put(PlayerEntity.class, new PlayerRenderer());

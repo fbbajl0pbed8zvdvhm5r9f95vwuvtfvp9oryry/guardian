@@ -69,7 +69,7 @@ public abstract class World implements WorldView {
     protected WorldData data;
     public boolean searchingSpawnPoint;
     public SavedDataStorage savedDataStorage;
-    public final SavedVillageData villages = new SavedVillageData(this);
+    public final SavedVillageData villages;
     protected final VillageSiege villageSiege = new VillageSiege(this);
     public final Profiler profiler;
     private ArrayList collisions = new ArrayList();
@@ -105,6 +105,15 @@ public abstract class World implements WorldView {
         this.data = new WorldData(var4, var2);
         this.dimension = var3;
         this.savedDataStorage = new SavedDataStorage(var1);
+        SavedVillageData var6 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
+        if (var6 == null) {
+            this.villages = new SavedVillageData(this);
+            this.savedDataStorage.set("villages", this.villages);
+        } else {
+            this.villages = var6;
+            this.villages.setWorld(this);
+        }
+
         var3.init(this);
         this.chunkSource = this.createChunkCache();
         this.initAmbientDarkness();
@@ -135,6 +144,15 @@ public abstract class World implements WorldView {
         if (!this.data.isInitialized()) {
             this.init(var3);
             this.data.setInitialized(true);
+        }
+
+        SavedVillageData var6 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
+        if (var6 == null) {
+            this.villages = new SavedVillageData(this);
+            this.savedDataStorage.set("villages", this.villages);
+        } else {
+            this.villages = var6;
+            this.villages.setWorld(this);
         }
 
         this.initAmbientDarkness();
@@ -989,7 +1007,7 @@ public abstract class World implements WorldView {
     }
 
     public float getTimeOfDay(float var1) {
-        return this.dimension.getTimeOfDay(this.data.getTime(), var1);
+        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1068,7 +1086,7 @@ public abstract class World implements WorldView {
 
     @Environment(EnvType.CLIENT)
     public int getMoonPhase(float var1) {
-        return this.dimension.getMoonPhase(this.data.getTime(), var1);
+        return this.dimension.getMoonPhase(this.data.getTimeOfDay(), var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1554,16 +1572,17 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8) {
-        return this.explode(var1, var2, var4, var6, var8, false);
+    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
+        return this.explode(var1, var2, var4, var6, var8, false, var9);
     }
 
-    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
-        Explosion var10 = new Explosion(this, var1, var2, var4, var6, var8);
-        var10.createFire = var9;
-        var10.damageEntities();
-        var10.damageBlocks(true);
-        return var10;
+    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9, boolean var10) {
+        Explosion var11 = new Explosion(this, var1, var2, var4, var6, var8);
+        var11.createFire = var9;
+        var11.destructive = var10;
+        var11.damageEntities();
+        var11.damageBlocks(true);
+        return var11;
     }
 
     public float getBlockDensity(Vec3d var1, Box var2) {
@@ -2471,24 +2490,29 @@ public abstract class World implements WorldView {
         this.storage.checkSessionLock();
     }
 
-    public void setTime(long var1) {
-        this.data.setTime(var1);
-    }
-
     public long getSeed() {
         return this.data.getSeed();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setTime(long var1) {
+        this.data.setTime(var1);
     }
 
     public long getTime() {
         return this.data.getTime();
     }
 
-    public Vec3i getSpawnPoint() {
-        return new Vec3i(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
+    public long getTimeOfDay() {
+        return this.data.getTimeOfDay();
     }
 
-    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
-        return true;
+    public void setTimeOfDay(long var1) {
+        this.data.setTimeOfDay(var1);
+    }
+
+    public Vec3i getSpawnPoint() {
+        return new Vec3i(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
     }
 
     @Environment(EnvType.CLIENT)
@@ -2513,6 +2537,10 @@ public abstract class World implements WorldView {
         }
     }
 
+    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
+        return true;
+    }
+
     public void doEntityEvent(Entity var1, byte var2) {
     }
 
@@ -2532,6 +2560,10 @@ public abstract class World implements WorldView {
 
     public WorldData getData() {
         return this.data;
+    }
+
+    public GameRules getGameRules() {
+        return this.data.getGameRules();
     }
 
     public void updatePlayersSleepingStatus() {

@@ -19,8 +19,10 @@ import java.util.Random;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
@@ -647,7 +649,7 @@ public class ClientNetworkHandler extends PacketHandler {
         Entity var2 = this.getEntity(var1.id);
         if (var2 != null) {
             if (var1.action == 1) {
-                PlayerEntity var3 = (PlayerEntity)var2;
+                MobEntity var3 = (MobEntity)var2;
                 var3.swingArm();
             } else if (var1.action == 2) {
                 var2.animateDamage();
@@ -719,6 +721,7 @@ public class ClientNetworkHandler extends PacketHandler {
     @Override
     public void handleWorldTime(WorldTimePacket var1) {
         this.minecraft.world.setTime(var1.time);
+        this.minecraft.world.setTimeOfDay(var1.timeOfDay);
     }
 
     @Override
@@ -831,6 +834,10 @@ public class ClientNetworkHandler extends PacketHandler {
             case 6:
                 var2.openTraderMenu(new ClientTrader(var2));
                 var2.menu.networkId = var1.menuId;
+                break;
+            case 7:
+                var2.openBeaconMenu(new BeaconBlockEntity());
+                var2.menu.networkId = var1.menuId;
         }
     }
 
@@ -905,8 +912,14 @@ public class ClientNetworkHandler extends PacketHandler {
     public void handleBlockEntityUpdate(BlockEntityUpdatePacket var1) {
         if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
             BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
-            if (var2 != null && var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
-                ((MobSpawnerBlockEntity)var2).readNbt(var1.nbt);
+            if (var2 != null) {
+                if (var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
+                    ((MobSpawnerBlockEntity)var2).readNbt(var1.nbt);
+                } else if (var1.type == 2 && var2 instanceof CommandBlockBlockEntity) {
+                    ((CommandBlockBlockEntity)var2).readNbt(var1.nbt);
+                } else if (var1.type == 3 && var2 instanceof BeaconBlockEntity) {
+                    ((BeaconBlockEntity)var2).readNbt(var1.nbt);
+                }
             }
         }
     }

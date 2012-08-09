@@ -1,7 +1,5 @@
 package net.minecraft.entity.mob.monster;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -20,7 +18,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
         super(var1);
         this.texture = "/mob/pigzombie.png";
         this.walkSpeed = 0.5F;
-        this.attackDamage = 5;
         this.immuneToFire = true;
     }
 
@@ -143,10 +140,14 @@ public class ZombiePigmanEntity extends ZombieEntity {
         return Item.ROTTEN_FLESH.id;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getDisplayItemInHand() {
         return GOLDEN_SWORD;
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return 5;
     }
 }
 

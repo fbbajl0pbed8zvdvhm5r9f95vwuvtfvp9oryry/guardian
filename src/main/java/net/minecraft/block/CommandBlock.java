@@ -1,0 +1,48 @@
+package net.minecraft.block;
+
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.world.World;
+
+public class CommandBlock extends BlockWithBlockEntity {
+    public CommandBlock(int var1) {
+        super(var1, 184, Material.IRON);
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(World var1) {
+        return new CommandBlockBlockEntity();
+    }
+
+    @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        if (!var1.isMultiplayer) {
+            boolean var6 = var1.hasNeighborSignal(var2, var3, var4);
+            int var7 = var1.getBlockMetadata(var2, var3, var4);
+            boolean var8 = (var7 & 1) != 0;
+            if (var6 && !var8) {
+                BlockEntity var9 = var1.getBlockEntity(var2, var3, var4);
+                if (var9 != null && var9 instanceof CommandBlockBlockEntity) {
+                    ((CommandBlockBlockEntity)var9).run(var1);
+                }
+
+                var1.setBlockMetadataQuietly(var2, var3, var4, var7 | 1);
+            } else if (!var6 && var8) {
+                var1.setBlockMetadataQuietly(var2, var3, var4, var7 & -2);
+            }
+        }
+    }
+
+    @Override
+    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        CommandBlockBlockEntity var10 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        if (var10 != null) {
+            var5.openSignEditor(var10);
+        }
+
+        return true;
+    }
+}
+

@@ -434,6 +434,10 @@ tile.oreEmerald.name=Emerald Ore
 tile.blockEmerald.name=Block of Emerald
 tile.tripWire.name=Tripwire
 tile.tripWireSource.name=Tripwire Hook
+tile.commandBlock.name=Command Block
+tile.beacon.name=Work in Progress
+tile.beacon.primary=Primary Power
+tile.beacon.secondary=Secondary Power
 
 item.shovelIron.name=Iron Shovel
 item.pickaxeIron.name=Iron Pickaxe
@@ -966,6 +970,21 @@ commands.debug.start=Started debug profiling
 commands.debug.stop=Stopped debug profiling after %.2f seconds (%d ticks)
 commands.debug.notStarted=Can't stop profiling when we haven't started yet!
 commands.debug.usage=/debug <start|stop>
+commands.message.usage=/tell <player> <private message ...>
+commands.message.sameTarget=You can't send a private message to yourself!
+commands.message.display.outgoing=You whisper to %s: %s
+commands.message.display.incoming=%s whispers to you: %s
+commands.difficulty.usage=/difficulty <new difficulty>
+commands.difficulty.success=Set game difficulty to %s
+commands.spawnpoint.usage=/spawnpoint OR /spawnpoint <player> OR /spawnpoint <player> <x> <y> <z>
+commands.spawnpoint.success=Set %s's spawn point to (%d, %d, %d)
+commands.gamerule.usage=/gamerule <rule name> <value> OR /gamerule <rule name>
+commands.gamerule.success=Game rule has been updated
+commands.gamerule.norule=No game rule called '%s' is available
+commands.weather.usage=/weather <clear/rain/thunder> [duration in seconds]
+commands.weather.clear=Changing to clear weather
+commands.weather.rain=Changing to rainy weather
+commands.weather.thunder=Changing to rain and thunder
 
 itemGroup.buildingBlocks=Building Blocks
 itemGroup.decorations=Decoration Blocks
@@ -981,3 +1000,12 @@ itemGroup.materials=Materials
 itemGroup.inventory=Survival Inventory
 
 inventory.binSlot=Destroy Item
+
+advMode.setCommand=Set Console Command for Block
+advMode.command=Console Command
+advMode.nearestPlayer=Use "@p" to target nearest player
+advMode.randomPlayer=Use "@r" to target random player
+advMode.allPlayers=Use "@a" to target all players
+
+advMode.notEnabled=Command blocks are not enabled on this server
+advMode.notAllowed=Must be an opped player in creative mode
