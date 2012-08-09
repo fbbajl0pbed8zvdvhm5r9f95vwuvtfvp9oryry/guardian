@@ -3,6 +3,7 @@ package net.minecraft.server.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -47,6 +48,11 @@ public class ReadOnlyWorldData extends WorldData {
     @Override
     public long getTime() {
         return this.properties.getTime();
+    }
+
+    @Override
+    public long getTimeOfDay() {
+        return this.properties.getTimeOfDay();
     }
 
     @Environment(EnvType.CLIENT)
@@ -126,6 +132,10 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
+    public void setTimeOfDay(long var1) {
+    }
+
+    @Override
     public void setSpawnPoint(int var1, int var2, int var3) {
     }
 
@@ -184,6 +194,11 @@ public class ReadOnlyWorldData extends WorldData {
 
     @Override
     public void setInitialized(boolean var1) {
+    }
+
+    @Override
+    public GameRules getGameRules() {
+        return this.properties.getGameRules();
     }
 }
 

@@ -46,7 +46,7 @@ public class MovementControl {
             if (!(var8 < 2.5000003E-7F)) {
                 float var10 = (float)(Math.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
                 this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, var10, 30.0F);
-                this.mob.setSpeed(this.speed);
+                this.mob.setSpeed(this.speed * this.mob.getSpeedModifier());
                 if (var6 > 0.0 && var2 * var2 + var4 * var4 < 1.0) {
                     this.mob.getJumpControl().setActive();
                 }

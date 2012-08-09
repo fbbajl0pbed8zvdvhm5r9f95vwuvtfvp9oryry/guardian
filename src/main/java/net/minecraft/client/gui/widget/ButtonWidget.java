@@ -17,6 +17,7 @@ public class ButtonWidget extends GuiElement {
     public int id;
     public boolean active = true;
     public boolean visible = true;
+    protected boolean hovered;
 
     public ButtonWidget(int var1, int var2, int var3, String var4) {
         this(var1, var2, var3, 200, 20, var4);
@@ -47,19 +48,19 @@ public class ButtonWidget extends GuiElement {
             TextRenderer var4 = var1.textRenderer;
             GL11.glBindTexture(3553, var1.textureManager.load("/gui/gui.png"));
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean var5 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
-            int var6 = this.getYImage(var5);
-            this.drawTexture(this.x, this.y, 0, 46 + var6 * 20, this.width / 2, this.height);
-            this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var6 * 20, this.width / 2, this.height);
+            this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+            int var5 = this.getYImage(this.hovered);
+            this.drawTexture(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
+            this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
             this.renderBackground(var1, var2, var3);
-            int var7 = 14737632;
+            int var6 = 14737632;
             if (!this.active) {
-                var7 = -6250336;
-            } else if (var5) {
-                var7 = 16777120;
+                var6 = -6250336;
+            } else if (this.hovered) {
+                var6 = 16777120;
             }
 
-            this.drawCenteredString(var4, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, var7);
+            this.drawCenteredString(var4, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, var6);
         }
     }
 
@@ -71,6 +72,13 @@ public class ButtonWidget extends GuiElement {
 
     public boolean mouseClicked(Minecraft var1, int var2, int var3) {
         return this.active && this.visible && var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+    }
+
+    public boolean isHovered() {
+        return this.hovered;
+    }
+
+    public void renderTooltip(int var1, int var2) {
     }
 }
 

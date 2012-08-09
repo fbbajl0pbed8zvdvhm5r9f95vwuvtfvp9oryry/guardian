@@ -2,14 +2,20 @@ package net.minecraft.server.command;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.handler.CommandListener;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener = null;
+    public static ServerPlayerEntity f_5210617;
+
+    public int getRequiredPermissionLevel() {
+        return 4;
+    }
 
     @Override
     public String getUsage(CommandSource var1) {
@@ -23,7 +29,7 @@ public abstract class AbstractCommand implements Command {
 
     @Override
     public boolean canUse(CommandSource var1) {
-        return var1.canUseCommand(this.getName());
+        return var1.canUseCommand(this.getRequiredPermissionLevel(), this.getName());
     }
 
     @Override
@@ -54,11 +60,30 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static PlayerEntity asPlayer(CommandSource var0) {
-        if (var0 instanceof PlayerEntity) {
-            return (PlayerEntity)var0;
+    public static ServerPlayerEntity asPlayer(CommandSource var0) {
+        if (var0 instanceof ServerPlayerEntity) {
+            return (ServerPlayerEntity)var0;
         } else {
             throw new PlayerNotFoundException("You must specify which player you wish to perform this action on.");
+        }
+    }
+
+    public static ServerPlayerEntity parsePlayer(CommandSource var0, String var1) {
+        ServerPlayerEntity var2 = null;
+        if ("@p".equals(var1)) {
+            var2 = MinecraftServer.getInstance().getPlayerManager().getNearest(var0.getCommandSourceBlockPos());
+        } else if ("@r".equals(var1)) {
+            var2 = MinecraftServer.getInstance().getPlayerManager().pick();
+        } else if ("@a".equals(var1)) {
+            var2 = f_5210617;
+        } else {
+            var2 = MinecraftServer.getInstance().getPlayerManager().get(var1);
+        }
+
+        if (var2 == null) {
+            throw new PlayerNotFoundException();
+        } else {
+            return var2;
         }
     }
 
@@ -123,6 +148,11 @@ public abstract class AbstractCommand implements Command {
         }
 
         return var3;
+    }
+
+    @Override
+    public boolean hasTargetSelectorAt(int var1) {
+        return false;
     }
 
     public static void sendSuccess(CommandSource var0, String var1, Object... var2) {

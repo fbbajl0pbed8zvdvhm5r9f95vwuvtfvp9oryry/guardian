@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
@@ -44,6 +45,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(EnderChestBlockEntity.class, new EnderChestRenderer());
         this.renderers.put(EnchantingTableBlockEntity.class, new EnchantingTableRenderer());
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalRenderer());
+        this.renderers.put(BeaconBlockEntity.class, new BeaconRenderer());
 
         for (BlockEntityRenderer var2 : this.renderers.values()) {
             var2.init(this);
@@ -84,7 +86,7 @@ public class BlockEntityRenderDispatcher {
     }
 
     public void render(BlockEntity var1, float var2) {
-        if (var1.squaredDistanceTo(this.cameraX, this.cameraY, this.cameraZ) < 4096.0) {
+        if (var1.squaredDistanceTo(this.cameraX, this.cameraY, this.cameraZ) < var1.getSquaredViewDistance()) {
             int var3 = this.world.getLightColor(var1.x, var1.y, var1.z, 0);
             int var4 = var3 % 65536;
             int var5 = var3 / 65536;

@@ -5,18 +5,35 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
+import net.minecraft.world.saveddata.SavedData;
 
-public class SavedVillageData {
+public class SavedVillageData extends SavedData {
     private World world;
     private final List pendingUpdates = new ArrayList();
     private final List pendingDoors = new ArrayList();
     private final List villages = new ArrayList();
     private int ticks = 0;
 
+    public SavedVillageData(String var1) {
+        super(var1);
+    }
+
     public SavedVillageData(World var1) {
+        super("villages");
         this.world = var1;
+        this.markDirty();
+    }
+
+    public void setWorld(World var1) {
+        this.world = var1;
+
+        for (Village var3 : this.villages) {
+            var3.setWorld(var1);
+        }
     }
 
     public void markForUpdate(int var1, int var2, int var3) {
@@ -37,6 +54,9 @@ public class SavedVillageData {
         this.removeEmptyVillages();
         this.runPendingUpdate();
         this.addPendingDoors();
+        if (this.ticks % 400 == 0) {
+            this.markDirty();
+        }
     }
 
     private void removeEmptyVillages() {
@@ -46,6 +66,7 @@ public class SavedVillageData {
             Village var2 = (Village)var1.next();
             if (var2.isEmpty()) {
                 var1.remove();
+                this.markDirty();
             }
         }
     }
@@ -96,6 +117,7 @@ public class SavedVillageData {
                 Village var8 = new Village(this.world);
                 var8.addDoor(var2);
                 this.villages.add(var8);
+                this.markDirty();
             }
         }
 
@@ -194,6 +216,33 @@ public class SavedVillageData {
     private boolean isWoodenDoor(int var1, int var2, int var3) {
         int var4 = this.world.getBlock(var1, var2, var3);
         return var4 == Block.WOODEN_DOOR.id;
+    }
+
+    @Override
+    public void readNbt(NbtCompound var1) {
+        this.ticks = var1.getInt("Tick");
+        NbtList var2 = var1.getList("Villages");
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            Village var5 = new Village();
+            var5.readNbt(var4);
+            this.villages.add(var5);
+        }
+    }
+
+    @Override
+    public void writeNbt(NbtCompound var1) {
+        var1.putInt("Tick", this.ticks);
+        NbtList var2 = new NbtList("Villages");
+
+        for (Village var4 : this.villages) {
+            NbtCompound var5 = new NbtCompound("Village");
+            var4.writeNbt(var5);
+            var2.addElement(var5);
+        }
+
+        var1.put("Villages", var2);
     }
 }
 

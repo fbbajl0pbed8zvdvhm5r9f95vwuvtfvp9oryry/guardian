@@ -208,10 +208,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    protected void renderLabels() {
-        CreativeModeTab var1 = CreativeModeTab.ALL[selectedTab];
-        if (var1.hasTooltips()) {
-            this.textRenderer.draw(var1.getDisplayName(), 8, 6, 4210752);
+    protected void renderLabels(int var1, int var2) {
+        CreativeModeTab var3 = CreativeModeTab.ALL[selectedTab];
+        if (var3.hasTooltips()) {
+            this.textRenderer.draw(var3.getDisplayName(), 8, 6, 4210752);
         }
     }
 

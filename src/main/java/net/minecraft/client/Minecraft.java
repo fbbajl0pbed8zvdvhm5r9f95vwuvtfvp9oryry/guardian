@@ -238,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.3.1");
+        Display.setTitle("Minecraft Minecraft 12w32a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -890,7 +890,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                 int var4 = this.crosshairTarget.y;
                 int var5 = this.crosshairTarget.z;
                 this.interactionManager.tickBlockMining(var3, var4, var5, this.crosshairTarget.face);
-                if (this.player.canUseItemOn(var3, var4, var5)) {
+                if (this.player.canMineBlock(var3, var4, var5)) {
                     this.particleManager.handleBlockMining(var3, var4, var5, this.crosshairTarget.face);
                     this.player.swingArm();
                 }
@@ -1644,6 +1644,9 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         var1.put("vsync_enabled", this.options.vsync);
         var1.put("display_frequency", Display.getDisplayMode().getFrequency());
         var1.put("display_type", this.fullscreen ? "fullscreen" : "windowed");
+        if (this.server != null && this.server.getSnooper() != null) {
+            var1.put("snooper_partner", this.server.getSnooper().getToken());
+        }
     }
 
     @Override

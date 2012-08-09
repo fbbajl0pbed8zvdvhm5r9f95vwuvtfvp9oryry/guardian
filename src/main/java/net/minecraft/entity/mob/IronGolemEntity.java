@@ -17,6 +17,7 @@ import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.monster.SlimeEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.MathHelper;
@@ -46,6 +47,7 @@ public class IronGolemEntity extends GolemEntity {
         this.targetGoals.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetGoals.addGoal(2, new RevengeGoal(this, false));
         this.targetGoals.addGoal(3, new ActiveTargetGoal(this, MonsterEntity.class, 16.0F, 0, false, true));
+        this.targetGoals.addGoal(4, new ActiveTargetGoal(this, SlimeEntity.class, 16.0F, 40, false, true));
     }
 
     @Override
@@ -68,7 +70,7 @@ public class IronGolemEntity extends GolemEntity {
                 this.removeHouse();
             } else {
                 Vec3i var1 = this.village.getCenter();
-                this.setVillagerHousePos(var1.x, var1.y, var1.z, this.village.getRadius());
+                this.setVillagerHousePos(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
             }
         }
 
@@ -83,6 +85,15 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     protected int updateBreathUnderwater(int var1) {
         return var1;
+    }
+
+    @Override
+    protected void pushAway(Entity var1) {
+        if ((var1 instanceof MonsterEntity || var1 instanceof SlimeEntity) && this.getRandom().nextInt(20) == 0) {
+            this.setAttackTarget((MobEntity)var1);
+        }
+
+        super.pushAway(var1);
     }
 
     @Override
@@ -211,6 +222,15 @@ public class IronGolemEntity extends GolemEntity {
         } else {
             this.syncedData.update(16, (byte)(var2 & -2));
         }
+    }
+
+    @Override
+    public void die(DamageSource var1) {
+        if (!this.isPlayerCreated() && this.attackingPlayer != null && this.village != null) {
+            this.village.updateReputation(this.attackingPlayer.getSourceName(), -5);
+        }
+
+        super.die(var1);
     }
 }
 

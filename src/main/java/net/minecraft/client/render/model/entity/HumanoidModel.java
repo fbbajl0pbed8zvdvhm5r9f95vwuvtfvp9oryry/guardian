@@ -6,6 +6,7 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidModel extends Model {
@@ -28,10 +29,12 @@ public class HumanoidModel extends Model {
     }
 
     public HumanoidModel(float var1) {
-        this(var1, 0.0F);
+        this(var1, 0.0F, 64, 32);
     }
 
-    public HumanoidModel(float var1, float var2) {
+    public HumanoidModel(float var1, float var2, int var3, int var4) {
+        this.textureWidth = var3;
+        this.textureHeight = var4;
         this.cape = new ModelPart(this, 0, 0);
         this.cape.addBox(-5.0F, 0.0F, -1.0F, 10, 16, 1, var1);
         this.deadmau5Ears = new ModelPart(this, 24, 0);
@@ -64,13 +67,32 @@ public class HumanoidModel extends Model {
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         this.setupAnimation(var2, var3, var4, var5, var6, var7);
-        this.head.render(var7);
-        this.body.render(var7);
-        this.rightArm.render(var7);
-        this.leftArm.render(var7);
-        this.rightLeg.render(var7);
-        this.leftLeg.render(var7);
-        this.hat.render(var7);
+        if (this.isBaby) {
+            float var8 = 2.0F;
+            GL11.glPushMatrix();
+            GL11.glScalef(1.5F / var8, 1.5F / var8, 1.5F / var8);
+            GL11.glTranslatef(0.0F, 16.0F * var7, 0.0F);
+            this.head.render(var7);
+            GL11.glPopMatrix();
+            GL11.glPushMatrix();
+            GL11.glScalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
+            GL11.glTranslatef(0.0F, 24.0F * var7, 0.0F);
+            this.body.render(var7);
+            this.rightArm.render(var7);
+            this.leftArm.render(var7);
+            this.rightLeg.render(var7);
+            this.leftLeg.render(var7);
+            this.hat.render(var7);
+            GL11.glPopMatrix();
+        } else {
+            this.head.render(var7);
+            this.body.render(var7);
+            this.rightArm.render(var7);
+            this.leftArm.render(var7);
+            this.rightLeg.render(var7);
+            this.leftLeg.render(var7);
+            this.hat.render(var7);
+        }
     }
 
     @Override

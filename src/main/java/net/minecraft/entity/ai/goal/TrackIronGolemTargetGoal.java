@@ -22,7 +22,16 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
         }
 
         this.target = var1.getNearestAttacker(this.golem);
-        return this.canTarget(this.target, false);
+        if (!this.canTarget(this.target, false)) {
+            if (this.mob.getRandom().nextInt(20) == 0) {
+                this.target = var1.getNearestPlayer(this.golem);
+                return this.canTarget(this.target, false);
+            } else {
+                return false;
+            }
+        } else {
+            return true;
+        }
     }
 
     @Override

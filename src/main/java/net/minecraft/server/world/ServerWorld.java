@@ -113,14 +113,17 @@ public class ServerWorld extends World {
             }
 
             if (!var1) {
-                long var2 = this.data.getTime() + 24000L;
-                this.data.setTime(var2 - var2 % 24000L);
+                long var2 = this.data.getTimeOfDay() + 24000L;
+                this.data.setTimeOfDay(var2 - var2 % 24000L);
                 this.wakeSleepingPlayers();
             }
         }
 
         this.profiler.push("mobSpawner");
-        NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters && this.data.getTime() % 400L == 0L);
+        if (this.getGameRules().getBoolean("doMobSpawning")) {
+            NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters && this.data.getTime() % 400L == 0L);
+        }
+
         this.profiler.swap("chunkSource");
         this.chunkSource.tick();
         int var4 = this.calculateAmbientDarkness(1.0F);
@@ -130,6 +133,7 @@ public class ServerWorld extends World {
 
         this.doBlockEvents();
         this.data.setTime(this.data.getTime() + 1L);
+        this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
         this.profiler.swap("tickPending");
         this.doScheduledTicks(false);
         this.profiler.swap("tickTiles");
@@ -579,21 +583,25 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
-        Explosion var10 = new Explosion(this, var1, var2, var4, var6, var8);
-        var10.createFire = var9;
-        var10.damageEntities();
-        var10.damageBlocks(false);
+    public Explosion explode(Entity var1, double var2, double var4, double var6, float var8, boolean var9, boolean var10) {
+        Explosion var11 = new Explosion(this, var1, var2, var4, var6, var8);
+        var11.createFire = var9;
+        var11.destructive = var10;
+        var11.damageEntities();
+        var11.damageBlocks(false);
+        if (!var10) {
+            var11.damagedBlocks.clear();
+        }
 
-        for (PlayerEntity var12 : this.players) {
-            if (var12.squaredDistanceTo(var2, var4, var6) < 4096.0) {
-                ((ServerPlayerEntity)var12)
+        for (PlayerEntity var13 : this.players) {
+            if (var13.squaredDistanceTo(var2, var4, var6) < 4096.0) {
+                ((ServerPlayerEntity)var13)
                     .networkHandler
-                    .sendPacket(new ExplosionPacket(var2, var4, var6, var8, var10.damagedBlocks, (Vec3d)var10.getDamagedPlayers().get(var12)));
+                    .sendPacket(new ExplosionPacket(var2, var4, var6, var8, var11.damagedBlocks, (Vec3d)var11.getDamagedPlayers().get(var13)));
             }
         }
 
-        return var10;
+        return var11;
     }
 
     @Override
@@ -666,22 +674,6 @@ public class ServerWorld extends World {
 
     public EntityMap getEntityMap() {
         return this.entityMap;
-    }
-
-    public void changeTime(long var1) {
-        long var3 = var1 - this.data.getTime();
-
-        for (ScheduledTick var6 : this.scheduledTicks) {
-            var6.time += var3;
-        }
-
-        for (Block var8 : Block.BY_ID) {
-            if (var8 != null) {
-                var8.onTimeChanged(this, var3, var1);
-            }
-        }
-
-        this.setTime(var1);
     }
 
     public ChunkMap getChunkMap() {

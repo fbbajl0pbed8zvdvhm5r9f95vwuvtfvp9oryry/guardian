@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.Command;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
 public class CommandRegistry implements CommandHandler {
     private final Map commandsByName = new HashMap();
@@ -28,6 +30,7 @@ public class CommandRegistry implements CommandHandler {
         String var4 = var3[0];
         var3 = getCommandArgs(var3);
         Command var5 = (Command)this.commandsByName.get(var4);
+        boolean var6 = this.getIndexOfTargetSelector(var5, var3);
 
         try {
             if (var5 == null) {
@@ -35,17 +38,24 @@ public class CommandRegistry implements CommandHandler {
             }
 
             if (var5.canUse(var1)) {
-                var5.run(var1, var3);
+                if (var6) {
+                    for (ServerPlayerEntity var9 : new ArrayList(MinecraftServer.getInstance().getPlayerManager().players)) {
+                        AbstractCommand.f_5210617 = var9;
+                        var5.run(var1, var3);
+                    }
+                } else {
+                    var5.run(var1, var3);
+                }
             } else {
                 var1.sendMessage("§cYou do not have permission to use this command.");
             }
-        } catch (IncorrectUsageException var7) {
-            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var7.getMessage(), var7.getArgs())));
-        } catch (CommandException var8) {
-            var1.sendMessage("§c" + var1.sendMessage(var8.getMessage(), var8.getArgs()));
-        } catch (Throwable var9) {
+        } catch (IncorrectUsageException var10) {
+            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var10.getMessage(), var10.getArgs())));
+        } catch (CommandException var11) {
+            var1.sendMessage("§c" + var1.sendMessage(var11.getMessage(), var11.getArgs()));
+        } catch (Throwable var12) {
             var1.sendMessage("§c" + var1.sendMessage("commands.generic.exception"));
-            var9.printStackTrace();
+            var12.printStackTrace();
         }
     }
 
@@ -117,6 +127,20 @@ public class CommandRegistry implements CommandHandler {
     @Override
     public Map getCommands() {
         return this.commandsByName;
+    }
+
+    private boolean getIndexOfTargetSelector(Command var1, String[] var2) {
+        if (var1 == null) {
+            return false;
+        }
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            if (var1.hasTargetSelectorAt(var3) && "@a".equals(var2[var3])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

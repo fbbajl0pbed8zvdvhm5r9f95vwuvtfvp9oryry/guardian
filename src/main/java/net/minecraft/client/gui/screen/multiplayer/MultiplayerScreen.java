@@ -193,24 +193,29 @@ public class MultiplayerScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         int var3 = this.selectedServer;
-        if (isShiftDown() && var2 == 200) {
-            if (var3 > 0 && var3 < this.servers.size()) {
-                this.servers.swap(var3, var3 - 1);
-                this.selectedServer--;
+        if (var2 == 59) {
+            this.minecraft.options.hideServerAddress = !this.minecraft.options.hideServerAddress;
+            this.minecraft.options.save();
+        } else {
+            if (isShiftDown() && var2 == 200) {
+                if (var3 > 0 && var3 < this.servers.size()) {
+                    this.servers.swap(var3, var3 - 1);
+                    this.selectedServer--;
+                    if (var3 < this.servers.size() - 1) {
+                        this.serverList.scroll(-this.serverList.entryHeight);
+                    }
+                }
+            } else if (isShiftDown() && var2 == 208) {
                 if (var3 < this.servers.size() - 1) {
-                    this.serverList.scroll(-this.serverList.entryHeight);
+                    this.servers.swap(var3, var3 + 1);
+                    this.selectedServer++;
+                    if (var3 > 0) {
+                        this.serverList.scroll(this.serverList.entryHeight);
+                    }
                 }
+            } else if (var1 == '\r') {
+                this.buttonClicked((ButtonWidget)this.buttons.get(2));
             }
-        } else if (isShiftDown() && var2 == 208) {
-            if (var3 < this.servers.size() - 1) {
-                this.servers.swap(var3, var3 + 1);
-                this.selectedServer++;
-                if (var3 > 0) {
-                    this.serverList.scroll(this.serverList.entryHeight);
-                }
-            }
-        } else if (var1 == '\r') {
-            this.buttonClicked((ButtonWidget)this.buttons.get(2));
         }
     }
 

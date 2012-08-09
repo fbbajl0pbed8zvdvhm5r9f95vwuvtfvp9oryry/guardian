@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob.monster;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 
 public class GiantEntity extends MonsterEntity {
@@ -7,7 +8,6 @@ public class GiantEntity extends MonsterEntity {
         super(var1);
         this.texture = "/mob/zombie.png";
         this.walkSpeed = 0.5F;
-        this.attackDamage = 50;
         this.eyeHeight *= 6.0F;
         this.setSize(this.width * 6.0F, this.height * 6.0F);
     }
@@ -20,6 +20,11 @@ public class GiantEntity extends MonsterEntity {
     @Override
     public float getPathfindingFavor(int var1, int var2, int var3) {
         return this.world.getBrightness(var1, var2, var3) - 0.5F;
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        return 50;
     }
 }
 

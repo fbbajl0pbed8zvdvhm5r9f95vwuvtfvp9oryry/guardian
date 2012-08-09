@@ -13,6 +13,11 @@ public class SayCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 1;
+    }
+
+    @Override
     public String getUsage(CommandSource var1) {
         return var1.sendMessage("commands.say.usage");
     }

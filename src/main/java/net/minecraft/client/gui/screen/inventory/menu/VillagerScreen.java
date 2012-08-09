@@ -41,7 +41,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     }
 
     @Override
-    protected void renderLabels() {
+    protected void renderLabels(int var1, int var2) {
         this.textRenderer.draw(I18n.translate("entity.Villager.name"), 56, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
@@ -98,9 +98,17 @@ public class VillagerScreen extends InventoryMenuScreen {
         if (var4 != null && !var4.isEmpty()) {
             int var5 = (this.width - this.backgroundWidth) / 2;
             int var6 = (this.height - this.backgroundHeight) / 2;
-            GL11.glPushMatrix();
             int var7 = this.currentPage;
             TradeOffer var8 = (TradeOffer)var4.get(var7);
+            if (var8.isDisabled()) {
+                GL11.glBindTexture(3553, this.minecraft.textureManager.load("/gui/trading.png"));
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glDisable(2896);
+                this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
+                this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
+            }
+
+            GL11.glPushMatrix();
             ItemStack var9 = var8.getPrimaryPayment();
             ItemStack var10 = var8.getSecondaryPayment();
             ItemStack var11 = var8.getResult();

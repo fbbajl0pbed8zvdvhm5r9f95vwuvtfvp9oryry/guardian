@@ -1,8 +1,5 @@
 package net.minecraft.entity.mob.monster;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AvoidSunlightGoal;
@@ -23,8 +20,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SkeletonEntity extends MonsterEntity {
-    private static final ItemStack BOW = new ItemStack(Item.BOW, 1);
-
     public SkeletonEntity(World var1) {
         super(var1);
         this.texture = "/mob/skeleton.png";
@@ -63,12 +58,6 @@ public class SkeletonEntity extends MonsterEntity {
     @Override
     protected String getDeathSound() {
         return "mob.skeletonhurt";
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public ItemStack getDisplayItemInHand() {
-        return BOW;
     }
 
     @Override
@@ -124,14 +113,15 @@ public class SkeletonEntity extends MonsterEntity {
     }
 
     @Override
-    protected void dropRareItem(int var1) {
-        if (var1 > 0) {
-            ItemStack var2 = new ItemStack(Item.BOW);
-            EnchantmentHelper.addRandomEnchantment(this.random, var2, 5);
-            this.dropItem(var2, 0.0F);
-        } else {
-            this.dropItem(Item.BOW.id, 1);
-        }
+    protected void addRandomEquipment() {
+        super.addRandomEquipment();
+        this.setEquipment(0, new ItemStack(Item.BOW));
+    }
+
+    @Override
+    public void setEntityVariety() {
+        this.addRandomEquipment();
+        this.enchantWeaponsAndArmor();
     }
 }
 

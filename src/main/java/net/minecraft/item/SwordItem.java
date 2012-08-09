@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -23,7 +24,14 @@ public class SwordItem extends Item {
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        return var2.id == Block.WEB.id ? 15.0F : 1.5F;
+        if (var2.id == Block.WEB.id) {
+            return 15.0F;
+        }
+
+        Material var3 = var2.material;
+        return var3 != Material.PLANT && var3 != Material.REPLACEABLE_PLANT && var3 != Material.CORAL && var3 != Material.LEAVES && var3 != Material.PUMPKIN
+            ? 1.0F
+            : 1.5F;
     }
 
     @Override

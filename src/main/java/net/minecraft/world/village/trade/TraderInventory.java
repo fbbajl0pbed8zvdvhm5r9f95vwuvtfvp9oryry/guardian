@@ -130,12 +130,12 @@ public class TraderInventory implements Inventory {
             TradeOffers var3 = this.trader.getOffers(this.player);
             if (var3 != null) {
                 TradeOffer var4 = var3.get(var1, var2, this.offerIndex);
-                if (var4 != null) {
+                if (var4 != null && !var4.isDisabled()) {
                     this.offer = var4;
                     this.setItem(2, var4.getResult().copy());
                 } else if (var2 != null) {
                     var4 = var3.get(var2, var1, this.offerIndex);
-                    if (var4 != null) {
+                    if (var4 != null && !var4.isDisabled()) {
                         this.offer = var4;
                         this.setItem(2, var4.getResult().copy());
                     } else {

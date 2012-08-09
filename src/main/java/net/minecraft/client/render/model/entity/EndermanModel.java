@@ -10,7 +10,7 @@ public class EndermanModel extends HumanoidModel {
     public boolean angry = false;
 
     public EndermanModel() {
-        super(0.0F, -14.0F);
+        super(0.0F, -14.0F, 64, 32);
         float var1 = -14.0F;
         float var2 = 0.0F;
         this.hat = new ModelPart(this, 0, 16);

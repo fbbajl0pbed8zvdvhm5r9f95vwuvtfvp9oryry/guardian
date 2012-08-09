@@ -190,15 +190,5 @@ public class RedstoneTorchBlock extends TorchBlock {
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Block.REDSTONE_TORCH.id;
     }
-
-    @Override
-    public void onTimeChanged(World var1, long var2, long var4) {
-        List var6 = (List)RECENT_TOGGLES.get(var1);
-        if (var6 != null) {
-            for (RedstoneTorchBlock__ToggleEntry var8 : var6) {
-                var8.time += var2;
-            }
-        }
-    }
 }
 

@@ -20,7 +20,7 @@ public class WheatSeedsItem extends Item {
             return false;
         }
 
-        if (var2.canUseItemOn(var4, var5, var6) && var2.canUseItemOn(var4, var5 + 1, var6)) {
+        if (var2.canUseItemOn(var4, var5, var6, var7, var1) && var2.canUseItemOn(var4, var5 + 1, var6, var7, var1)) {
             int var11 = var3.getBlock(var4, var5, var6);
             if (var11 == this.soilBlock && var3.isAir(var4, var5 + 1, var6)) {
                 var3.setBlock(var4, var5 + 1, var6, this.plantBlock);

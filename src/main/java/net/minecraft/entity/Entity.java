@@ -1197,7 +1197,6 @@ public abstract class Entity {
     public void prepareCape() {
     }
 
-    @Environment(EnvType.CLIENT)
     public void setEquipment(int var1, ItemStack var2) {
     }
 
@@ -1205,13 +1204,13 @@ public abstract class Entity {
         return this.onFireTimer > 0 || this.getFlag(0);
     }
 
-    public boolean isSneaking() {
-        return this.getFlag(1);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isRiding() {
         return this.vehicle != null || this.getFlag(2);
+    }
+
+    public boolean isSneaking() {
+        return this.getFlag(1);
     }
 
     public void setSneaking(boolean var1) {
@@ -1226,13 +1225,13 @@ public abstract class Entity {
         this.setFlag(3, var1);
     }
 
-    public void setUsingItem(boolean var1) {
-        this.setFlag(4, var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isUsingItem() {
         return this.getFlag(4);
+    }
+
+    public void setUsingItem(boolean var1) {
+        this.setFlag(4, var1);
     }
 
     protected boolean getFlag(int var1) {
@@ -1370,12 +1369,12 @@ public abstract class Entity {
         return 0.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setHeadYaw(float var1) {
-    }
-
     public boolean canBePunched() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setHeadYaw(float var1) {
     }
 
     @Override
@@ -1390,6 +1389,10 @@ public abstract class Entity {
             this.y,
             this.z
         );
+    }
+
+    public void copyPositionAndRotationFrom(Entity var1) {
+        this.setPositionAndAngles(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
     }
 }
 

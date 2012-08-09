@@ -20,15 +20,18 @@ public class TradeOffers extends ArrayList {
 
     public TradeOffer get(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
-            TradeOffer var4 = (TradeOffer)this.get(var3);
-            if (var1.id == var4.getPrimaryPayment().id
-                && (var2 == null && !var4.hasSecondaryPayment() || var4.hasSecondaryPayment() && var2 != null && var4.getSecondaryPayment().id == var2.id)) {
-                return var1.size < var4.getPrimaryPayment().size || var4.hasSecondaryPayment() && var2.size < var4.getSecondaryPayment().size ? null : var4;
-            }
+            TradeOffer var6 = (TradeOffer)this.get(var3);
+            return var1.id != var6.getPrimaryPayment().id
+                    || (var2 != null || var6.hasSecondaryPayment())
+                        && (!var6.hasSecondaryPayment() || var2 == null || var6.getSecondaryPayment().id != var2.id)
+                    || var1.size < var6.getPrimaryPayment().size
+                    || var6.hasSecondaryPayment() && var2.size < var6.getSecondaryPayment().size
+                ? null
+                : var6;
         }
 
-        for (int var6 = 0; var6 < this.size(); var6++) {
-            TradeOffer var5 = (TradeOffer)this.get(var6);
+        for (int var4 = 0; var4 < this.size(); var4++) {
+            TradeOffer var5 = (TradeOffer)this.get(var4);
             if (var1.id == var5.getPrimaryPayment().id
                 && var1.size >= var5.getPrimaryPayment().size
                 && (
@@ -72,6 +75,8 @@ public class TradeOffers extends ArrayList {
             if (var4 != null) {
                 Packet.writeItem(var4, var1);
             }
+
+            var1.writeBoolean(var3.isDisabled());
         }
     }
 
@@ -88,7 +93,13 @@ public class TradeOffers extends ArrayList {
                 var6 = Packet.readItem(var0);
             }
 
-            var1.add(new TradeOffer(var4, var6, var5));
+            boolean var7 = var0.readBoolean();
+            TradeOffer var8 = new TradeOffer(var4, var6, var5);
+            if (var7) {
+                var8.clearUses();
+            }
+
+            var1.add(var8);
         }
 
         return var1;

@@ -1,0 +1,80 @@
+package net.minecraft.block.entity;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.BlockEntityUpdatePacket;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.handler.CommandHandler;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+
+public class CommandBlockBlockEntity extends BlockEntity implements CommandSource {
+    private String command = "";
+
+    public void setCommand(String var1) {
+        this.command = var1;
+        this.markDirty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getCommand() {
+        return this.command;
+    }
+
+    public void run(World var1) {
+        if (!var1.isMultiplayer) {
+            MinecraftServer var2 = MinecraftServer.getInstance();
+            if (var2 != null && var2.areCommandBlocksEnabled()) {
+                CommandHandler var3 = var2.getCommandHandler();
+                var3.run(this, this.command);
+            }
+        }
+    }
+
+    @Override
+    public String getSourceName() {
+        return "@";
+    }
+
+    @Override
+    public void sendMessage(String var1) {
+    }
+
+    @Override
+    public boolean canUseCommand(int var1, String var2) {
+        return var1 <= 2;
+    }
+
+    @Override
+    public String sendMessage(String var1, Object... var2) {
+        return var1;
+    }
+
+    @Override
+    public void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putString("Command", this.command);
+    }
+
+    @Override
+    public void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.command = var1.getString("Command");
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(this.x, this.y, this.z);
+    }
+
+    @Override
+    public Packet createUpdatePacket() {
+        NbtCompound var1 = new NbtCompound();
+        this.writeNbt(var1);
+        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 2, var1);
+    }
+}
+

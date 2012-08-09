@@ -12,6 +12,11 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 4;
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         String var3 = MinecraftServer.getInstance().publish(WorldSettings__GameMode.SURVIVAL, false);
         if (var3 != null) {

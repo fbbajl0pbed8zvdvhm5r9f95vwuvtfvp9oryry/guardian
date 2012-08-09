@@ -86,10 +86,11 @@ public class CreeperEntity extends MonsterEntity {
             if (this.fuse >= 30) {
                 this.fuse = 30;
                 if (!this.world.isMultiplayer) {
+                    boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");
                     if (this.isCharged()) {
-                        this.world.explode(this, this.x, this.y, this.z, 6.0F);
+                        this.world.explode(this, this.x, this.y, this.z, 6.0F, var2);
                     } else {
-                        this.world.explode(this, this.x, this.y, this.z, 3.0F);
+                        this.world.explode(this, this.x, this.y, this.z, 3.0F, var2);
                     }
 
                     this.remove();

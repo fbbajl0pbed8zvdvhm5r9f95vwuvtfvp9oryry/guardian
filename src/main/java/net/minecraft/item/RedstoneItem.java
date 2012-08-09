@@ -42,7 +42,7 @@ public class RedstoneItem extends Item {
             }
         }
 
-        if (!var2.canUseItemOn(var4, var5, var6)) {
+        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
             return false;
         }
 

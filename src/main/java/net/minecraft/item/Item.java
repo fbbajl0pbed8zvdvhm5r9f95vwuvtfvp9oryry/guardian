@@ -486,6 +486,10 @@ public class Item {
         return this.creativeModeTab;
     }
 
+    public boolean canUseOnBlockInAdventureMode() {
+        return true;
+    }
+
     static {
         WHEAT_SEEDS = new WheatSeedsItem(39, Block.WHEAT.id, Block.FARMLAND.id).setSprite(9, 0).setKey("seeds");
         GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false)

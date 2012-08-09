@@ -12,6 +12,7 @@ public class WorldData {
     private int spawnY;
     private int spawnZ;
     private long time;
+    private long timeOfDay;
     private long lastPlayed;
     private long sizeOnDisk;
     private NbtCompound playerData;
@@ -27,6 +28,7 @@ public class WorldData {
     private boolean hardcore;
     private boolean allowCommands;
     private boolean initialized;
+    private GameRules gameRules = new GameRules();
 
     protected WorldData() {
     }
@@ -59,6 +61,12 @@ public class WorldData {
         this.spawnY = var1.getInt("SpawnY");
         this.spawnZ = var1.getInt("SpawnZ");
         this.time = var1.getLong("Time");
+        if (var1.contains("DayTime")) {
+            this.timeOfDay = var1.getLong("DayTime");
+        } else {
+            this.timeOfDay = this.time;
+        }
+
         this.lastPlayed = var1.getLong("LastPlayed");
         this.sizeOnDisk = var1.getLong("SizeOnDisk");
         this.name = var1.getString("LevelName");
@@ -84,6 +92,10 @@ public class WorldData {
             this.playerData = var1.getCompound("Player");
             this.dimension = this.playerData.getInt("Dimension");
         }
+
+        if (var1.contains("GameRules")) {
+            this.gameRules.readNbt(var1.getCompound("GameRules"));
+        }
     }
 
     public WorldData(WorldSettings var1, String var2) {
@@ -106,6 +118,7 @@ public class WorldData {
         this.spawnY = var1.spawnY;
         this.spawnZ = var1.spawnZ;
         this.time = var1.time;
+        this.timeOfDay = var1.timeOfDay;
         this.lastPlayed = var1.lastPlayed;
         this.sizeOnDisk = var1.sizeOnDisk;
         this.playerData = var1.playerData;
@@ -119,6 +132,7 @@ public class WorldData {
         this.hardcore = var1.hardcore;
         this.allowCommands = var1.allowCommands;
         this.initialized = var1.initialized;
+        this.gameRules = var1.gameRules;
     }
 
     public NbtCompound toNbt() {
@@ -143,6 +157,7 @@ public class WorldData {
         var1.putInt("SpawnY", this.spawnY);
         var1.putInt("SpawnZ", this.spawnZ);
         var1.putLong("Time", this.time);
+        var1.putLong("DayTime", this.timeOfDay);
         var1.putLong("SizeOnDisk", this.sizeOnDisk);
         var1.putLong("LastPlayed", System.currentTimeMillis());
         var1.putString("LevelName", this.name);
@@ -154,6 +169,7 @@ public class WorldData {
         var1.putBoolean("hardcore", this.hardcore);
         var1.putBoolean("allowCommands", this.allowCommands);
         var1.putBoolean("initialized", this.initialized);
+        var1.putCompound("GameRules", this.gameRules.toNbt());
         if (var2 != null) {
             var1.putCompound("Player", var2);
         }
@@ -177,6 +193,10 @@ public class WorldData {
 
     public long getTime() {
         return this.time;
+    }
+
+    public long getTimeOfDay() {
+        return this.timeOfDay;
     }
 
     @Environment(EnvType.CLIENT)
@@ -211,6 +231,10 @@ public class WorldData {
         this.time = var1;
     }
 
+    public void setTimeOfDay(long var1) {
+        this.timeOfDay = var1;
+    }
+
     public void setSpawnPoint(int var1, int var2, int var3) {
         this.spawnX = var1;
         this.spawnY = var2;
@@ -233,13 +257,13 @@ public class WorldData {
         this.version = var1;
     }
 
+    public boolean isThundering() {
+        return this.thundering;
+    }
+
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
-    }
-
-    public boolean isThundering() {
-        return this.thundering;
     }
 
     public void setThundering(boolean var1) {
@@ -304,6 +328,10 @@ public class WorldData {
 
     public void setInitialized(boolean var1) {
         this.initialized = var1;
+    }
+
+    public GameRules getGameRules() {
+        return this.gameRules;
     }
 }
 

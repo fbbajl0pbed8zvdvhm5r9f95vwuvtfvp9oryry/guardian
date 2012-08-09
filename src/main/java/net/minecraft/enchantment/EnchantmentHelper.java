@@ -86,47 +86,47 @@ public class EnchantmentHelper {
         return (PROTECTION_MODIFIER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_MODIFIER.protection >> 1) + 1);
     }
 
-    public static int modifyDamage(PlayerInventory var0, MobEntity var1) {
+    public static int modifyDamage(MobEntity var0, MobEntity var1) {
         DAMAGE_MODIFIER.damage = 0;
         DAMAGE_MODIFIER.entity = var1;
-        applyAttackModifier(DAMAGE_MODIFIER, var0.getSelectedItem());
+        applyAttackModifier(DAMAGE_MODIFIER, var0.getDisplayItemInHand());
         return DAMAGE_MODIFIER.damage > 0 ? 1 + RANDOM.nextInt(DAMAGE_MODIFIER.damage) : 0;
     }
 
-    public static int getKnockbackLevel(PlayerInventory var0, MobEntity var1) {
-        return getLevel(Enchantment.KNOCKBACK.id, var0.getSelectedItem());
+    public static int getKnockbackLevel(MobEntity var0, MobEntity var1) {
+        return getLevel(Enchantment.KNOCKBACK.id, var0.getDisplayItemInHand());
     }
 
-    public static int getFireAspectLevel(PlayerInventory var0, MobEntity var1) {
-        return getLevel(Enchantment.FIRE_ASPECT.id, var0.getSelectedItem());
+    public static int getFireAspectLevel(MobEntity var0, MobEntity var1) {
+        return getLevel(Enchantment.FIRE_ASPECT.id, var0.getDisplayItemInHand());
     }
 
-    public static int getRespirationLevel(PlayerInventory var0) {
-        return getHighestEnchantmentLevel(Enchantment.RESPIRATION.id, var0.armor);
+    public static int getRespirationLevel(MobEntity var0) {
+        return getHighestEnchantmentLevel(Enchantment.RESPIRATION.id, var0.getEquipment());
     }
 
-    public static int getEfficiencyLevel(PlayerInventory var0) {
-        return getLevel(Enchantment.EFFICIENCY.id, var0.getSelectedItem());
+    public static int getEfficiencyLevel(MobEntity var0) {
+        return getHighestEnchantmentLevel(Enchantment.EFFICIENCY.id, var0.getEquipment());
     }
 
-    public static int getUnbreakingLevel(PlayerInventory var0) {
-        return getLevel(Enchantment.UNBREAKING.id, var0.getSelectedItem());
+    public static int getUnbreakingLevel(MobEntity var0) {
+        return getLevel(Enchantment.UNBREAKING.id, var0.getDisplayItemInHand());
     }
 
-    public static boolean hasSilkTouch(PlayerInventory var0) {
-        return getLevel(Enchantment.SILK_TOUCH.id, var0.getSelectedItem()) > 0;
+    public static boolean hasSilkTouch(MobEntity var0) {
+        return getHighestEnchantmentLevel(Enchantment.SILK_TOUCH.id, var0.getEquipment()) > 0;
     }
 
-    public static int getFortuneLevel(PlayerInventory var0) {
-        return getLevel(Enchantment.FORTUNE.id, var0.getSelectedItem());
+    public static int getFortuneLevel(MobEntity var0) {
+        return getLevel(Enchantment.FORTUNE.id, var0.getDisplayItemInHand());
     }
 
-    public static int getLootingLevel(PlayerInventory var0) {
-        return getLevel(Enchantment.LOOTING.id, var0.getSelectedItem());
+    public static int getLootingLevel(MobEntity var0) {
+        return getLevel(Enchantment.LOOTING.id, var0.getDisplayItemInHand());
     }
 
-    public static boolean getAquaAffinityLevel(PlayerInventory var0) {
-        return getHighestEnchantmentLevel(Enchantment.AQUA_AFFINITY.id, var0.armor) > 0;
+    public static boolean getAquaAffinityLevel(MobEntity var0) {
+        return getHighestEnchantmentLevel(Enchantment.AQUA_AFFINITY.id, var0.getEquipment()) > 0;
     }
 
     public static int getRequiredXpLevel(Random var0, int var1, int var2, ItemStack var3) {

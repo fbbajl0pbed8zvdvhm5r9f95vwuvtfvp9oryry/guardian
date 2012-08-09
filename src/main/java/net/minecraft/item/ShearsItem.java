@@ -24,7 +24,7 @@ public class ShearsItem extends Item {
 
     @Override
     public boolean canMineBlock(Block var1) {
-        return var1.id == Block.WEB.id;
+        return var1.id == Block.WEB.id || var1.id == Block.REDSTONE_WIRE.id || var1.id == Block.TRIPWIRE.id;
     }
 
     @Override

@@ -69,7 +69,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean finishMiningBlock(int var1, int var2, int var3, int var4) {
-        if (this.gameMode.restrictsWorldModification()) {
+        if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canMineBlock(var1, var2, var3)) {
             return false;
         }
 
@@ -100,7 +100,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public void startMiningBlock(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.restrictsWorldModification()) {
+        if (!this.gameMode.restrictsWorldModification() || this.minecraft.player.canMineBlock(var1, var2, var3)) {
             if (this.gameMode.isCreative()) {
                 this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
                 instaMineBlock(this.minecraft, this, var1, var2, var3, var4);

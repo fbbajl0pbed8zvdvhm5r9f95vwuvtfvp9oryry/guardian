@@ -47,7 +47,7 @@ public class DyeItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var2.canUseItemOn(var4, var5, var6)) {
+        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
             return false;
         }
 

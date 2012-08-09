@@ -83,6 +83,10 @@ public class VillagerMatingGoal extends Goal {
     }
 
     private boolean checkVillageValidity() {
+        if (!this.village.canMate()) {
+            return false;
+        }
+
         int var1 = (int)(this.village.getDoorCount() * 0.35);
         return this.village.getPopulationSize() < var1;
     }

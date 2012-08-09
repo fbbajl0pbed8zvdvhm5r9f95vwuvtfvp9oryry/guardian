@@ -11,7 +11,6 @@ import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -115,11 +114,8 @@ public abstract class EntityRenderer {
         if (var1 instanceof MobEntity) {
             MobEntity var13 = (MobEntity)var1;
             var12 *= var13.getShadowSizeModifier();
-            if (var13 instanceof AnimalEntity) {
-                AnimalEntity var14 = (AnimalEntity)var13;
-                if (var14.isBaby()) {
-                    var12 *= 0.5F;
-                }
+            if (var13.isBaby()) {
+                var12 *= 0.5F;
             }
         }
 

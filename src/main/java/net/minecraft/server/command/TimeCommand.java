@@ -13,6 +13,11 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
+    public int getRequiredPermissionLevel() {
+        return 2;
+    }
+
+    @Override
     public String getUsage(CommandSource var1) {
         return var1.sendMessage("commands.time.usage");
     }
@@ -57,14 +62,14 @@ public class TimeCommand extends AbstractCommand {
 
     protected void setTimeOfDay(CommandSource var1, int var2) {
         for (int var3 = 0; var3 < MinecraftServer.getInstance().worlds.length; var3++) {
-            MinecraftServer.getInstance().worlds[var3].changeTime(var2);
+            MinecraftServer.getInstance().worlds[var3].setTimeOfDay(var2);
         }
     }
 
     protected void addToTimeOfDay(CommandSource var1, int var2) {
         for (int var3 = 0; var3 < MinecraftServer.getInstance().worlds.length; var3++) {
             ServerWorld var4 = MinecraftServer.getInstance().worlds[var3];
-            var4.changeTime(var4.getTime() + var2);
+            var4.setTimeOfDay(var4.getTimeOfDay() + var2);
         }
     }
 }
