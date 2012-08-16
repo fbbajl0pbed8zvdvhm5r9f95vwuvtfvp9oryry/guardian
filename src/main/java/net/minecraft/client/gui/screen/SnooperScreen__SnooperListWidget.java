@@ -33,7 +33,7 @@ class SnooperScreen__SnooperListWidget extends ListWidget {
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
         this.screen.textRenderer.draw((String)SnooperScreen.m_8500871(this.screen).get(var1), 10, var3, 16777215);
-        this.screen.textRenderer.draw((String)SnooperScreen.m_2581814(this.screen).get(var1), 220, var3, 16777215);
+        this.screen.textRenderer.draw((String)SnooperScreen.m_2581814(this.screen).get(var1), 230, var3, 16777215);
     }
 
     @Override

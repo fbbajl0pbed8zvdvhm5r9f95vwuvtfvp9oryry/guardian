@@ -49,7 +49,7 @@ public class Snooper {
         this.put("os_version", System.getProperty("os.version"));
         this.put("os_architecture", System.getProperty("os.arch"));
         this.put("java_version", System.getProperty("java.version"));
-        this.put("version", "1.3.1");
+        this.put("version", "1.3.2");
         this.populator.initSnooper(this);
     }
 
@@ -101,6 +101,11 @@ public class Snooper {
 
     public void interrupt() {
         this.timer.cancel();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getToken() {
+        return this.token;
     }
 }
 

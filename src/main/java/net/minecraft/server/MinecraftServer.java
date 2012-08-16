@@ -229,7 +229,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
             for (ServerWorld var5 : this.worlds) {
                 if (var5 != null) {
                     if (!var1) {
-                        LOGGER.info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension);
+                        LOGGER.info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension.getName());
                     }
 
                     try {
@@ -431,10 +431,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
                 }
 
                 this.profiler.pop();
-                if (!var4.players.isEmpty()) {
-                    var4.tickEntities();
-                }
-
+                var4.tickEntities();
                 this.profiler.push("tracker");
                 var4.getEntityMap().tick();
                 this.profiler.pop();
@@ -581,7 +578,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "1.3.1";
+        return "1.3.2";
     }
 
     public int getPlayerCount() {
@@ -955,6 +952,11 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
 
     public void enableProfiling() {
         this.profiling = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 }
 

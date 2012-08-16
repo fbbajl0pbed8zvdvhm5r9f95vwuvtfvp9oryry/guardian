@@ -156,6 +156,8 @@ public abstract class Dimension {
         return this.generatorType == WorldGeneratorType.FLAT ? 4 : 64;
     }
 
+    public abstract String getName();
+
     @Environment(EnvType.CLIENT)
     public boolean hasFog() {
         return this.generatorType != WorldGeneratorType.FLAT && !this.noSky;

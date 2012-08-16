@@ -22,7 +22,9 @@ public class ZippedTexturePack extends AbstractTexturePack {
         super.unload(var1);
 
         try {
-            this.zip.close();
+            if (this.zip != null) {
+                this.zip.close();
+            }
         } catch (IOException var3) {
         }
 

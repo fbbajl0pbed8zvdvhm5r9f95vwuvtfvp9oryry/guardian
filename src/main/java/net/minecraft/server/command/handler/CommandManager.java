@@ -12,6 +12,7 @@ import net.minecraft.server.command.KillCommand;
 import net.minecraft.server.command.MeCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.SeedCommand;
+import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TimeCommand;
 import net.minecraft.server.command.ToggleDownfallCommand;
 import net.minecraft.server.command.TpCommand;
@@ -47,6 +48,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new SeedCommand());
         this.register(new HelpCommand());
         this.register(new DebugCommand());
+        this.register(new TellCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

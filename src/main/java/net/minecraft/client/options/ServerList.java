@@ -70,6 +70,7 @@ public class ServerList {
         ServerListEntry var3 = this.get(var1);
         this.entries.set(var1, this.get(var2));
         this.entries.set(var2, var3);
+        this.save();
     }
 
     public void set(int var1, ServerListEntry var2) {

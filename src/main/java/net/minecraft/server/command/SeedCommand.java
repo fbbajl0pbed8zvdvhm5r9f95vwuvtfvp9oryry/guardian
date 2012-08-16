@@ -1,9 +1,15 @@
 package net.minecraft.server.command;
 
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 
 public class SeedCommand extends AbstractCommand {
+    @Override
+    public boolean canUse(CommandSource var1) {
+        return MinecraftServer.getInstance().isSingleplayer() || super.canUse(var1);
+    }
+
     @Override
     public String getName() {
         return "seed";
