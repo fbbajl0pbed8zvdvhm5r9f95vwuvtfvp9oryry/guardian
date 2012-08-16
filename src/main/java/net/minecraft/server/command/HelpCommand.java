@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -53,7 +54,7 @@ public class HelpCommand extends AbstractCommand {
             var1.sendMessage(var13.getUsage(var1));
         }
 
-        if (var6 == 0) {
+        if (var6 == 0 && var1 instanceof PlayerEntity) {
             var1.sendMessage("§a" + var1.sendMessage("commands.help.footer"));
         }
     }

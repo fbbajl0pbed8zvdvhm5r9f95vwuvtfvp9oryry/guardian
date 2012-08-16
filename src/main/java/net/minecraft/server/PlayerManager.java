@@ -352,8 +352,8 @@ public abstract class PlayerManager {
     }
 
     public void sendPacket(Packet var1) {
-        for (ServerPlayerEntity var3 : this.players) {
-            var3.networkHandler.sendPacket(var1);
+        for (int var2 = 0; var2 < this.players.size(); var2++) {
+            ((ServerPlayerEntity)this.players.get(var2)).networkHandler.sendPacket(var1);
         }
     }
 

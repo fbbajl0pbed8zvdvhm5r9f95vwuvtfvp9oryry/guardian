@@ -46,7 +46,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         var1.setDaemon(true);
         var1.start();
         ServerLog.init();
-        LOGGER.info("Starting minecraft server version 1.3.1");
+        LOGGER.info("Starting minecraft server version 1.3.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -185,8 +185,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     protected CrashReport populateCrashReport(CrashReport var1) {
+        var1 = super.populateCrashReport(var1);
         var1.add("Type", new DedicatedServer__38655539(this));
-        return super.populateCrashReport(var1);
+        return var1;
     }
 
     @Override

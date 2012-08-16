@@ -658,7 +658,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean canUseCommand(String var1) {
-        return "seed".equals(var1) && !this.server.isDedicated() ? true : this.server.getPlayerManager().isOp(this.name);
+        if ("seed".equals(var1) && !this.server.isDedicated()) {
+            return true;
+        } else {
+            return !"tell".equals(var1) && !"help".equals(var1) && !"me".equals(var1) ? this.server.getPlayerManager().isOp(this.name) : true;
+        }
     }
 
     public String getIp() {

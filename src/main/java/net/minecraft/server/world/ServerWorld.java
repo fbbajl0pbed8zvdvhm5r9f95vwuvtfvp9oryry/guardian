@@ -64,6 +64,7 @@ public class ServerWorld extends World {
     public boolean bypassSpawnProtection = false;
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
+    private int idleTimeout = 0;
     private ServerWorld__BlockEventQueue[] blockEvents = new ServerWorld__BlockEventQueue[]{
         new ServerWorld__BlockEventQueue(null), new ServerWorld__BlockEventQueue(null)
     };
@@ -330,6 +331,19 @@ public class ServerWorld extends World {
             this.scheduledTicks.add(var6);
             this.scheduledTicksInOrder.add(var6);
         }
+    }
+
+    @Override
+    public void tickEntities() {
+        if (this.players.isEmpty()) {
+            if (this.idleTimeout++ >= 60) {
+                return;
+            }
+        } else {
+            this.idleTimeout = 0;
+        }
+
+        super.tickEntities();
     }
 
     @Override

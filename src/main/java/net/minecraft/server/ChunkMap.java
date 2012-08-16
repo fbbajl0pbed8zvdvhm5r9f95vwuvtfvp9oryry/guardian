@@ -183,7 +183,9 @@ public class ChunkMap {
 
     public boolean isChunkWithinView(ServerPlayerEntity var1, int var2, int var3) {
         ChunkMap__ChunkHolder var4 = this.getChunk(var2, var3, false);
-        return var4 == null ? false : ChunkMap__ChunkHolder.getPlayers(var4).contains(var1);
+        return var4 == null
+            ? false
+            : ChunkMap__ChunkHolder.getPlayers(var4).contains(var1) && !var1.pendingChunks.contains(ChunkMap__ChunkHolder.getChunkpOS(var4));
     }
 
     public static int getViewDistance(int var0) {

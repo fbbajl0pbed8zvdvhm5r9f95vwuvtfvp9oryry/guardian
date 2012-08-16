@@ -109,6 +109,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         this.server.profiler.swap("playerTick");
         if (!this.moved && !this.player.leavingTheEnd) {
             this.player.tickPlayer();
+            if (this.player.vehicle == null) {
+                this.player.setPositionAndAngles(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
+            }
         }
 
         this.server.profiler.pop();
@@ -153,7 +156,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     }
 
                     if (var1.hasPos && var1.minY == -999.0 && var1.y == -999.0) {
-                        if (var1.x > 1.0 || var1.z > 1.0) {
+                        if (Math.abs(var1.x) > 1.0 || Math.abs(var1.z) > 1.0) {
                             System.err.println(this.player.name + " was caught trying to crash the server with an invalid position.");
                             this.disconnect("Nope!");
                             return;
@@ -550,10 +553,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     }
 
     private void runCommand(String var1) {
-        if (this.server.getPlayerManager().isOp(this.player.name) || "/seed".equals(var1)) {
-            LOGGER.info(this.player.name + " issued server command: " + var1);
-            this.server.getCommandHandler().run(this.player, var1);
-        }
+        this.server.getCommandHandler().run(this.player, var1);
     }
 
     @Override

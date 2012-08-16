@@ -11,6 +11,7 @@ import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
+import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -82,7 +83,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 1.3.1");
+        LOGGER.info("Starting integrated minecraft server version 1.3.2");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -151,9 +152,16 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected CrashReport populateCrashReport(CrashReport var1) {
+        var1 = super.populateCrashReport(var1);
         var1.add("Type", new IntegratedServer__13414529(this));
         var1.add("Is Modded", new IntegratedServer__32794097(this));
-        return super.populateCrashReport(var1);
+        return var1;
+    }
+
+    @Override
+    public void populateSnooper(Snooper var1) {
+        super.populateSnooper(var1);
+        var1.put("snooper_partner", this.minecraft.getSnooper().getToken());
     }
 
     @Override

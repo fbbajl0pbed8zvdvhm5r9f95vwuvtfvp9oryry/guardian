@@ -15,6 +15,7 @@ import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -65,19 +66,20 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     this.minecraft.player.inventory.setCursorItem(null);
                 } else {
                     int var5 = CreativeInventoryScreen__CreativeInventorySlot.m_09131778((CreativeInventoryScreen__CreativeInventorySlot)var1).index;
-                    if (var4) {
-                        this.minecraft.interactionManager.addItemToCreativeMenu(null, var5);
-                    } else {
+                    ItemStack var6 = this.minecraft.player.playerMenu.getSlot(var5).getItem();
+                    if (!var4 || var6 != null && var6.getItem() instanceof ArmorItem) {
                         this.minecraft.player.playerMenu.onClickSlot(var5, var3, var4, this.minecraft.player);
-                        ItemStack var6 = this.minecraft.player.playerMenu.getSlot(var5).getItem();
-                        this.minecraft.interactionManager.addItemToCreativeMenu(var6, var5);
+                        ItemStack var7 = this.minecraft.player.playerMenu.getSlot(var5).getItem();
+                        this.minecraft.interactionManager.addItemToCreativeMenu(var7, var5);
+                    } else {
+                        this.minecraft.interactionManager.addItemToCreativeMenu(null, var5);
                     }
                 }
             } else if (var1.inventory == INVENTORY) {
                 PlayerInventory var9 = this.minecraft.player.inventory;
                 ItemStack var13 = var9.getCursorItem();
-                ItemStack var7 = var1.getItem();
-                if (var13 != null && var7 != null && var13.matchesItem(var7)) {
+                ItemStack var16 = var1.getItem();
+                if (var13 != null && var16 != null && var13.matchesItem(var16)) {
                     if (var3 == 0) {
                         if (var4) {
                             var13.size = var13.getMaxSize();
@@ -89,10 +91,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     } else {
                         var13.size--;
                     }
-                } else if (var7 != null && var13 == null) {
+                } else if (var16 != null && var13 == null) {
                     boolean var8 = false;
                     if (!var8) {
-                        var9.setCursorItem(ItemStack.copyOf(var7));
+                        var9.setCursorItem(ItemStack.copyOf(var16));
                         var13 = var9.getCursorItem();
                         if (var4) {
                             var13.size = var13.getMaxSize();

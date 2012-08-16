@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -114,7 +115,7 @@ public class LargeOakTreeFeature extends Feature {
                 } else {
                     var11[var9] = var10[var9] + var13;
                     int var14 = this.world.getBlock(var11[0], var11[1], var11[2]);
-                    if (var14 != 0 && var14 != 18) {
+                    if (var14 != 0 && var14 != Block.LEAVES.id) {
                         var13++;
                     } else {
                         this.setBlockWithMetadata(this.world, var11[0], var11[1], var11[2], var6, 0);
@@ -157,7 +158,7 @@ public class LargeOakTreeFeature extends Feature {
 
         for (int var5 = var2 + this.foliageClusterHeight; var4 < var5; var4++) {
             float var6 = this.getClusterShape(var4 - var2);
-            this.placeCluster(var1, var4, var3, var6, (byte)1, 18);
+            this.placeCluster(var1, var4, var3, var6, (byte)1, Block.LEAVES.id);
         }
     }
 
@@ -194,7 +195,19 @@ public class LargeOakTreeFeature extends Feature {
                 var14[var6] = MathHelper.floor(var1[var6] + var15 + 0.5);
                 var14[var7] = MathHelper.floor(var1[var7] + var15 * var10 + 0.5);
                 var14[var8] = MathHelper.floor(var1[var8] + var15 * var12 + 0.5);
-                this.setBlockWithMetadata(this.world, var14[0], var14[1], var14[2], var3, 0);
+                byte var17 = 0;
+                int var18 = Math.abs(var14[0] - var1[0]);
+                int var19 = Math.abs(var14[2] - var1[2]);
+                int var20 = Math.max(var18, var19);
+                if (var20 > 0) {
+                    if (var18 == var20) {
+                        var17 = 4;
+                    } else if (var19 == var20) {
+                        var17 = 8;
+                    }
+                }
+
+                this.setBlockWithMetadata(this.world, var14[0], var14[1], var14[2], var3, var17);
             }
         }
     }
@@ -221,17 +234,17 @@ public class LargeOakTreeFeature extends Feature {
         int var4 = this.origin[2];
         int[] var5 = new int[]{var1, var2, var4};
         int[] var6 = new int[]{var1, var3, var4};
-        this.placeBranch(var5, var6, 17);
+        this.placeBranch(var5, var6, Block.LOG.id);
         if (this.trunkWidth == 2) {
             var5[0]++;
             var6[0]++;
-            this.placeBranch(var5, var6, 17);
+            this.placeBranch(var5, var6, Block.LOG.id);
             var5[2]++;
             var6[2]++;
-            this.placeBranch(var5, var6, 17);
+            this.placeBranch(var5, var6, Block.LOG.id);
             var5[0] += -1;
             var6[0] += -1;
-            this.placeBranch(var5, var6, 17);
+            this.placeBranch(var5, var6, Block.LOG.id);
         }
     }
 
@@ -246,7 +259,7 @@ public class LargeOakTreeFeature extends Feature {
             var3[1] = var4[3];
             int var6 = var3[1] - this.origin[1];
             if (this.shouldPlaceBranch(var6)) {
-                this.placeBranch(var3, var5, 17);
+                this.placeBranch(var3, var5, (byte)Block.LOG.id);
             }
 
             var1++;
@@ -291,7 +304,7 @@ public class LargeOakTreeFeature extends Feature {
             var13[var6] = MathHelper.floor(var1[var6] + var14 * var9);
             var13[var7] = MathHelper.floor(var1[var7] + var14 * var11);
             int var16 = this.world.getBlock(var13[0], var13[1], var13[2]);
-            if (var16 != 0 && var16 != 18) {
+            if (var16 != 0 && var16 != Block.LEAVES.id) {
                 break;
             }
         }

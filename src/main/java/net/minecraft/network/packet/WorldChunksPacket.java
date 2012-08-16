@@ -148,11 +148,6 @@ public class WorldChunksPacket extends Packet {
         return this.chunkX.length;
     }
 
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public byte[] getData(int var1) {
         return this.data[var1];
