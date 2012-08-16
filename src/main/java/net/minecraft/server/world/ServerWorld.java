@@ -66,6 +66,7 @@ public class ServerWorld extends World {
     public boolean field_2821 = false;
     public boolean savingDisabled;
     private boolean ready;
+    private int idleTimeout = 0;
     private class_797[] field_2815 = new class_797[]{new class_797(null), new class_797(null)};
     private int field_2816 = 0;
     private static final WeightedRandomChestContent[] field_2817 = new WeightedRandomChestContent[]{
@@ -330,6 +331,19 @@ public class ServerWorld extends World {
             this.field_2811.add(var6);
             this.scheduledTicks.add(var6);
         }
+    }
+
+    @Override
+    public void tickEntities() {
+        if (this.playerEntities.isEmpty()) {
+            if (this.idleTimeout++ >= 60) {
+                return;
+            }
+        } else {
+            this.idleTimeout = 0;
+        }
+
+        super.tickEntities();
     }
 
     @Override

@@ -657,7 +657,11 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     @Override
     public boolean method_3333(String var1) {
-        return "seed".equals(var1) && !this.server.isDedicated() ? true : this.server.getPlayerManager().canCheat(this.username);
+        if ("seed".equals(var1) && !this.server.isDedicated()) {
+            return true;
+        } else {
+            return !"tell".equals(var1) && !"help".equals(var1) && !"me".equals(var1) ? this.server.getPlayerManager().canCheat(this.username) : true;
+        }
     }
 
     public String getIp() {

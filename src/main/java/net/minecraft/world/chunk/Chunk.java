@@ -248,7 +248,7 @@ public class Chunk {
         }
 
         if (var5 != var4) {
-            this.world.method_3704(var1, var3, var5, var4);
+            this.world.method_3704(var1 + this.chunkX * 16, var3 + this.chunkZ * 16, var5, var4);
             this.heightmap[var3 << 4 | var1] = var5;
             int var6 = this.chunkX * 16 + var1;
             int var7 = this.chunkZ * 16 + var3;

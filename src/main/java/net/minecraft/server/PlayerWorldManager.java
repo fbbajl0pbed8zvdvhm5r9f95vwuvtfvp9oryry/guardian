@@ -183,7 +183,7 @@ public class PlayerWorldManager {
 
     public boolean method_2110(ServerPlayerEntity var1, int var2, int var3) {
         class_793 var4 = this.method_2107(var2, var3, false);
-        return var4 == null ? false : class_793.method_2123(var4).contains(var1);
+        return var4 == null ? false : class_793.method_2123(var4).contains(var1) && !var1.loadedChunks.contains(class_793.method_2121(var4));
     }
 
     public static int method_2104(int var0) {

@@ -32,6 +32,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new SeedCommand());
         this.registerCommand(new HelpCommand());
         this.registerCommand(new DebugCommand());
+        this.registerCommand(new MessageCommand());
         if (MinecraftServer.getServer().isDedicated()) {
             this.registerCommand(new OpCommand());
             this.registerCommand(new DeOpCommand());

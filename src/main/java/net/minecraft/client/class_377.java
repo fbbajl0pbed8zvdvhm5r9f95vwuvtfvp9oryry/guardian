@@ -71,7 +71,11 @@ class class_377 extends ListWidget {
         ServerEntry var6 = (ServerEntry)MultiplayerScreen.method_1005(this.field_1200).get(var1 - MultiplayerScreen.method_999(this.field_1200).size());
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("lanServer.title"), var2 + 2, var3 + 1, 16777215);
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getName(), var2 + 2, var3 + 12, 8421504);
-        this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getAddress(), var2 + 2, var3 + 12 + 11, 3158064);
+        if (this.field_1200.mc.options.hideServerAddress) {
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, "(Hidden)", var2 + 2, var3 + 12 + 11, 3158064);
+        } else {
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getAddress(), var2 + 2, var3 + 12 + 11, 3158064);
+        }
     }
 
     private void method_1019(int var1, int var2, int var3, int var4, Tessellator var5) {
@@ -117,7 +121,12 @@ class class_377 extends ListWidget {
                 var3 + 12,
                 8421504
             );
-        this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.address, var2 + 2, var3 + 12 + 11, 3158064);
+        if (this.field_1200.mc.options.hideServerAddress) {
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, "(Hidden)", var2 + 2, var3 + 12 + 11, 3158064);
+        } else {
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.address, var2 + 2, var3 + 12 + 11, 3158064);
+        }
+
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.field_1200.mc.textureManager.bindTexture(this.field_1200.mc.textureManager.getTextureFromPath("/gui/icons.png"));
         String var9 = "";

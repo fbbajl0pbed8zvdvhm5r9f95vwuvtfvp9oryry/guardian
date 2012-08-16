@@ -34,7 +34,7 @@ class class_397 extends ListWidget {
     @Override
     protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5) {
         this.field_1293.textRenderer.method_964((String)SnooperScreen.method_1089(this.field_1293).get(var1), 10, var3, 16777215);
-        this.field_1293.textRenderer.method_964((String)SnooperScreen.method_1090(this.field_1293).get(var1), 220, var3, 16777215);
+        this.field_1293.textRenderer.method_964((String)SnooperScreen.method_1090(this.field_1293).get(var1), 230, var3, 16777215);
     }
 
     @Override

@@ -194,24 +194,29 @@ public class MultiplayerScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         int var3 = this.field_1187;
-        if (hasShiftDown() && var2 == 200) {
-            if (var3 > 0 && var3 < this.serverList.size()) {
-                this.serverList.swapEntries(var3, var3 - 1);
-                this.field_1187--;
+        if (var2 == 59) {
+            this.mc.options.hideServerAddress = !this.mc.options.hideServerAddress;
+            this.mc.options.save();
+        } else {
+            if (hasShiftDown() && var2 == 200) {
+                if (var3 > 0 && var3 < this.serverList.size()) {
+                    this.serverList.swapEntries(var3, var3 - 1);
+                    this.field_1187--;
+                    if (var3 < this.serverList.size() - 1) {
+                        this.field_1185.scroll(-this.field_1185.entryHeight);
+                    }
+                }
+            } else if (hasShiftDown() && var2 == 208) {
                 if (var3 < this.serverList.size() - 1) {
-                    this.field_1185.scroll(-this.field_1185.entryHeight);
+                    this.serverList.swapEntries(var3, var3 + 1);
+                    this.field_1187++;
+                    if (var3 > 0) {
+                        this.field_1185.scroll(this.field_1185.entryHeight);
+                    }
                 }
+            } else if (var1 == '\r') {
+                this.buttonClicked((ButtonWidget)this.buttons.get(2));
             }
-        } else if (hasShiftDown() && var2 == 208) {
-            if (var3 < this.serverList.size() - 1) {
-                this.serverList.swapEntries(var3, var3 + 1);
-                this.field_1187++;
-                if (var3 > 0) {
-                    this.field_1185.scroll(this.field_1185.entryHeight);
-                }
-            }
-        } else if (var1 == '\r') {
-            this.buttonClicked((ButtonWidget)this.buttons.get(2));
         }
     }
 

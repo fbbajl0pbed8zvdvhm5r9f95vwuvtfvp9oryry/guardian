@@ -95,6 +95,11 @@ public class TheEndDimension extends Dimension {
         return 50;
     }
 
+    @Override
+    public String getName() {
+        return "The End";
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isFogThick(int var1, int var2) {

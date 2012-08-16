@@ -16,6 +16,8 @@ public class ExperienceOrbEntity extends Entity {
     public int pickupDelay;
     private int health = 5;
     private int amount;
+    private PlayerEntity target;
+    private int lastTargetUpdateTick;
 
     public ExperienceOrbEntity(World var1, double var2, double var4, double var6, int var8) {
         super(var1);
@@ -87,34 +89,41 @@ public class ExperienceOrbEntity extends Entity {
 
         this.pushOutOfBlocks(this.x, (this.boundingBox.minY + this.boundingBox.maxY) / 2.0, this.z);
         double var1 = 8.0;
-        PlayerEntity var3 = this.world.getClosestPlayer(this, var1);
-        if (var3 != null) {
-            double var4 = (var3.x - this.x) / var1;
-            double var6 = (var3.y + var3.getEyeHeight() - this.y) / var1;
-            double var8 = (var3.z - this.z) / var1;
-            double var10 = Math.sqrt(var4 * var4 + var6 * var6 + var8 * var8);
-            double var12 = 1.0 - var10;
-            if (var12 > 0.0) {
-                var12 *= var12;
-                this.velocityX += var4 / var10 * var12 * 0.1;
-                this.velocityY += var6 / var10 * var12 * 0.1;
-                this.velocityZ += var8 / var10 * var12 * 0.1;
+        if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.id % 100) {
+            if (this.target == null || this.target.squaredDistanceTo(this) > var1 * var1) {
+                this.target = this.world.getClosestPlayer(this, var1);
+            }
+
+            this.lastTargetUpdateTick = this.renderTicks;
+        }
+
+        if (this.target != null) {
+            double var3 = (this.target.x - this.x) / var1;
+            double var5 = (this.target.y + this.target.getEyeHeight() - this.y) / var1;
+            double var7 = (this.target.z - this.z) / var1;
+            double var9 = Math.sqrt(var3 * var3 + var5 * var5 + var7 * var7);
+            double var11 = 1.0 - var9;
+            if (var11 > 0.0) {
+                var11 *= var11;
+                this.velocityX += var3 / var9 * var11 * 0.1;
+                this.velocityY += var5 / var9 * var11 * 0.1;
+                this.velocityZ += var7 / var9 * var11 * 0.1;
             }
         }
 
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        float var14 = 0.98F;
+        float var13 = 0.98F;
         if (this.onGround) {
-            var14 = 0.58800006F;
-            int var5 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z));
-            if (var5 > 0) {
-                var14 = Block.BLOCKS[var5].slipperiness * 0.98F;
+            var13 = 0.58800006F;
+            int var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z));
+            if (var4 > 0) {
+                var13 = Block.BLOCKS[var4].slipperiness * 0.98F;
             }
         }
 
-        this.velocityX *= var14;
+        this.velocityX *= var13;
         this.velocityY *= 0.98F;
-        this.velocityZ *= var14;
+        this.velocityZ *= var13;
         if (this.onGround) {
             this.velocityY *= -0.9F;
         }

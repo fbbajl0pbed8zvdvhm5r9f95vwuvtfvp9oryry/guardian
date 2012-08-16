@@ -156,6 +156,8 @@ public abstract class Dimension {
         return this.generatorType == LevelGeneratorType.FLAT ? 4 : 64;
     }
 
+    public abstract String getName();
+
     @Environment(EnvType.CLIENT)
     public boolean hasVoidFog() {
         return this.generatorType != LevelGeneratorType.FLAT && !this.hasNoSkylight;

@@ -234,7 +234,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
             for (ServerWorld var5 : this.worlds) {
                 if (var5 != null) {
                     if (!var1) {
-                        field_3848.info("Saving chunks for level '" + var5.getLevelProperties().getLevelName() + "'/" + var5.dimension);
+                        field_3848.info("Saving chunks for level '" + var5.getLevelProperties().getLevelName() + "'/" + var5.dimension.getName());
                     }
 
                     try {
@@ -436,10 +436,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
                 }
 
                 this.profiler.pop();
-                if (!var4.playerEntities.isEmpty()) {
-                    var4.tickEntities();
-                }
-
+                var4.tickEntities();
                 this.profiler.push("tracker");
                 var4.getEntityTracker().method_2095();
                 this.profiler.pop();
@@ -586,7 +583,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     public String getVersion() {
-        return "1.3.1";
+        return "1.3.2";
     }
 
     public int getCurrentPlayerCount() {
@@ -960,6 +957,11 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
 
     public void enableProfiler() {
         this.profiling = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 }
 

@@ -150,11 +150,6 @@ public class class_687 extends Packet {
         return this.field_2532.length;
     }
 
-    @Override
-    public boolean canApplyAsync() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public byte[] method_1817(int var1) {
         return this.field_2535[var1];

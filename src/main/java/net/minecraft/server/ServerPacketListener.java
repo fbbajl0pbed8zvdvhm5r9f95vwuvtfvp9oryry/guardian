@@ -107,6 +107,9 @@ public class ServerPacketListener extends PacketListener {
         this.server.profiler.swap("playerTick");
         if (!this.hasMoved && !this.player.killedEnderdragon) {
             this.player.tickPlayer();
+            if (this.player.vehicle == null) {
+                this.player.refreshPositionAndAngles(this.lastTickX, this.lastTickY, this.lastTickZ, this.player.yaw, this.player.pitch);
+            }
         }
 
         this.server.profiler.pop();
@@ -151,7 +154,7 @@ public class ServerPacketListener extends PacketListener {
                     }
 
                     if (var1.changePosition && var1.collisionY == -999.0 && var1.y == -999.0) {
-                        if (var1.x > 1.0 || var1.z > 1.0) {
+                        if (Math.abs(var1.x) > 1.0 || Math.abs(var1.z) > 1.0) {
                             System.err.println(this.player.username + " was caught trying to crash the server with an invalid position.");
                             this.disconnect("Nope!");
                             return;
@@ -550,10 +553,7 @@ public class ServerPacketListener extends PacketListener {
     }
 
     private void executeCommand(String var1) {
-        if (this.server.getPlayerManager().canCheat(this.player.username) || "/seed".equals(var1)) {
-            LOGGER.info(this.player.username + " issued server command: " + var1);
-            this.server.getCommandManager().executeCommand(this.player, var1);
-        }
+        this.server.getCommandManager().executeCommand(this.player, var1);
     }
 
     @Override

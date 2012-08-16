@@ -242,7 +242,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.3.1");
+        Display.setTitle("Minecraft Minecraft 1.3.2");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1647,6 +1647,9 @@ public abstract class Minecraft implements Runnable, Snoopable {
         var1.addSnooper("vsync_enabled", this.options.vsync);
         var1.addSnooper("display_frequency", Display.getDisplayMode().getFrequency());
         var1.addSnooper("display_type", this.windowFocused ? "fullscreen" : "windowed");
+        if (this.server != null && this.server.getSnooper() != null) {
+            var1.addSnooper("snooper_partner", this.server.getSnooper().getSnooperToken());
+        }
     }
 
     @Override

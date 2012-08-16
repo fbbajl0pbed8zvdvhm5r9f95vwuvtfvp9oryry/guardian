@@ -14,6 +14,7 @@ import net.minecraft.server.world.ServerWorldManager;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.server.IntegratedServerTypeProvider;
 import net.minecraft.util.crash.provider.server.IsIntegratedServerModdedProvider;
+import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.DemoServerWorld;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.MultiServerWorld;
@@ -86,7 +87,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        field_3848.info("Starting integrated minecraft server version 1.3.1");
+        field_3848.info("Starting integrated minecraft server version 1.3.2");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -155,9 +156,16 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected CrashReport populateCrashReport(CrashReport var1) {
+        var1 = super.populateCrashReport(var1);
         var1.addSection("Type", new IntegratedServerTypeProvider(this));
         var1.addSection("Is Modded", new IsIntegratedServerModdedProvider(this));
-        return super.populateCrashReport(var1);
+        return var1;
+    }
+
+    @Override
+    public void addSnooperInfo(Snooper var1) {
+        super.addSnooperInfo(var1);
+        var1.addSnooper("snooper_partner", this.mc.getSnooper().getSnooperToken());
     }
 
     @Override

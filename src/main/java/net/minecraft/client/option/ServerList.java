@@ -71,6 +71,7 @@ public class ServerList {
         ServerInfo var3 = this.get(var1);
         this.servers.set(var1, this.get(var2));
         this.servers.set(var2, var3);
+        this.saveFile();
     }
 
     public void method_1276(int var1, ServerInfo var2) {

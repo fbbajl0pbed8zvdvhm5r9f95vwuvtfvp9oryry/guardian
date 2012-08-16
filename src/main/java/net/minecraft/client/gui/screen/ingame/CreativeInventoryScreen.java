@@ -17,6 +17,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.Slot;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -67,19 +68,20 @@ public class CreativeInventoryScreen extends InventoryScreen {
                     this.mc.playerEntity.inventory.setCursorStack(null);
                 } else {
                     int var5 = CreativeSlot.method_1154((CreativeSlot)var1).id;
-                    if (var4) {
-                        this.mc.interactionManager.clickCreativeStack(null, var5);
-                    } else {
+                    ItemStack var6 = this.mc.playerEntity.playerScreenHandler.getSlot(var5).getStack();
+                    if (!var4 || var6 != null && var6.getItem() instanceof ArmorItem) {
                         this.mc.playerEntity.playerScreenHandler.method_3252(var5, var3, var4, this.mc.playerEntity);
-                        ItemStack var6 = this.mc.playerEntity.playerScreenHandler.getSlot(var5).getStack();
-                        this.mc.interactionManager.clickCreativeStack(var6, var5);
+                        ItemStack var7 = this.mc.playerEntity.playerScreenHandler.getSlot(var5).getStack();
+                        this.mc.interactionManager.clickCreativeStack(var7, var5);
+                    } else {
+                        this.mc.interactionManager.clickCreativeStack(null, var5);
                     }
                 }
             } else if (var1.inventory == inventory) {
                 PlayerInventory var9 = this.mc.playerEntity.inventory;
                 ItemStack var13 = var9.getCursorStack();
-                ItemStack var7 = var1.getStack();
-                if (var13 != null && var7 != null && var13.equalsIgnoreNbt(var7)) {
+                ItemStack var16 = var1.getStack();
+                if (var13 != null && var16 != null && var13.equalsIgnoreNbt(var16)) {
                     if (var3 == 0) {
                         if (var4) {
                             var13.count = var13.getMaxCount();
@@ -91,10 +93,10 @@ public class CreativeInventoryScreen extends InventoryScreen {
                     } else {
                         var13.count--;
                     }
-                } else if (var7 != null && var13 == null) {
+                } else if (var16 != null && var13 == null) {
                     boolean var8 = false;
                     if (!var8) {
-                        var9.setCursorStack(ItemStack.copyOf(var7));
+                        var9.setCursorStack(ItemStack.copyOf(var16));
                         var13 = var9.getCursorStack();
                         if (var4) {
                             var13.count = var13.getMaxCount();

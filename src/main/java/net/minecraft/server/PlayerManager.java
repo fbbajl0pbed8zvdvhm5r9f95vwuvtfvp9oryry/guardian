@@ -357,8 +357,8 @@ public abstract class PlayerManager {
     }
 
     public void sendToAll(Packet var1) {
-        for (ServerPlayerEntity var3 : this.players) {
-            var3.field_2823.sendPacket(var1);
+        for (int var2 = 0; var2 < this.players.size(); var2++) {
+            ((ServerPlayerEntity)this.players.get(var2)).field_2823.sendPacket(var1);
         }
     }
 

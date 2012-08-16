@@ -10,6 +10,7 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.InvalidNumberException;
 import net.minecraft.command.NotFoundException;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 
 public class HelpCommand extends AbstractCommand {
@@ -55,7 +56,7 @@ public class HelpCommand extends AbstractCommand {
             var1.method_3331(var13.getUsageTranslationKey(var1));
         }
 
-        if (var6 == 0) {
+        if (var6 == 0 && var1 instanceof PlayerEntity) {
             var1.method_3331("§a" + var1.translate("commands.help.footer"));
         }
     }

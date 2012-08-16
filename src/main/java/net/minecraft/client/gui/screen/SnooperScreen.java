@@ -48,10 +48,18 @@ public class SnooperScreen extends Screen {
                 )
             );
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, CommonI18n.translate("gui.done")));
+        boolean var6 = this.mc.getServer() != null && this.mc.getServer().getSnooper() != null;
 
-        for (Entry var6 : new TreeMap(this.mc.getSnooper().getAllInfo()).entrySet()) {
-            this.entryNames.add(var6.getKey());
-            this.entryValues.add(this.textRenderer.trimToWidth((String)var6.getValue(), this.width - 210));
+        for (Entry var5 : new TreeMap(this.mc.getSnooper().getAllInfo()).entrySet()) {
+            this.entryNames.add((var6 ? "C " : "") + (String)var5.getKey());
+            this.entryValues.add(this.textRenderer.trimToWidth((String)var5.getValue(), this.width - 220));
+        }
+
+        if (var6) {
+            for (Entry var9 : new TreeMap(this.mc.getServer().getSnooper().getAllInfo()).entrySet()) {
+                this.entryNames.add("S " + (String)var9.getKey());
+                this.entryValues.add(this.textRenderer.trimToWidth((String)var9.getValue(), this.width - 220));
+            }
         }
 
         this.field_1291 = new class_397(this);
