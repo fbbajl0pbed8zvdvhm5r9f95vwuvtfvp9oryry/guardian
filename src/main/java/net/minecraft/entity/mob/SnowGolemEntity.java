@@ -8,18 +8,20 @@ import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.monster.RangedAttackMob;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class SnowGolemEntity extends GolemEntity {
+public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public SnowGolemEntity(World var1) {
         super(var1);
         this.texture = "/mob/snowman.png";
         this.setSize(0.4F, 1.8F);
         this.getPathNavigation().setCanFloat(true);
-        this.goals.addGoal(1, new ProjectileAttackGoal(this, 0.25F, 2, 20));
+        this.goals.addGoal(1, new ProjectileAttackGoal(this, 0.25F, 20, 10.0F));
         this.goals.addGoal(2, new WanderAroundGoal(this, 0.2F));
         this.goals.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.addGoal(4, new LookAroundGoal(this));
@@ -73,6 +75,18 @@ public class SnowGolemEntity extends GolemEntity {
         for (int var4 = 0; var4 < var3; var4++) {
             this.dropItem(Item.SNOWBALL.id, 1);
         }
+    }
+
+    @Override
+    public void doRangedAttack(MobEntity var1) {
+        SnowballEntity var2 = new SnowballEntity(this.world, this);
+        double var3 = var1.x - this.x;
+        double var5 = var1.y + var1.getEyeHeight() - 1.1F - var2.y;
+        double var7 = var1.z - this.z;
+        float var9 = MathHelper.sqrt(var3 * var3 + var7 * var7) * 0.2F;
+        var2.thrown(var3, var5 + var9, var7, 1.6F, 12.0F);
+        this.world.playSound(this, "random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.world.addEntity(var2);
     }
 }
 

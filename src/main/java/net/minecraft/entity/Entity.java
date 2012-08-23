@@ -19,6 +19,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -95,11 +97,19 @@ public abstract class Entity {
     public int lastKnownZ;
     public boolean ignoreCameraFrustum;
     public boolean velocityDirty;
+    public int portalCooldown;
+    protected boolean inPortal;
+    private int portalTime;
+    public int dimension;
     public Entity__Size size = Entity__Size.SIZE_2;
 
     public Entity(World var1) {
         this.world = var1;
         this.setPosition(0.0, 0.0, 0.0);
+        if (var1 != null) {
+            this.dimension = var1.dimension.id;
+        }
+
         this.syncedData.register(0, (byte)0);
         this.syncedData.register(1, (short)300);
         this.registerSyncedData();
@@ -218,11 +228,46 @@ public abstract class Entity {
         this.lastZ = this.z;
         this.lastPitch = this.pitch;
         this.lastYaw = this.yaw;
+        if (!this.world.isMultiplayer && this.world instanceof ServerWorld) {
+            MinecraftServer var1 = ((ServerWorld)this.world).getServer();
+            int var2 = this.getMaxNetherPortalTime();
+            if (this.inPortal) {
+                if (var1.isNetherAllowed()) {
+                    if (this.vehicle == null && this.portalTime++ >= var2) {
+                        this.portalTime = var2;
+                        this.portalCooldown = this.getPortalCooldown();
+                        byte var3;
+                        if (this.world.dimension.id == -1) {
+                            var3 = 0;
+                        } else {
+                            var3 = -1;
+                        }
+
+                        this.changeDimension(var3);
+                    }
+
+                    this.inPortal = false;
+                }
+            } else {
+                if (this.portalTime > 0) {
+                    this.portalTime -= 4;
+                }
+
+                if (this.portalTime < 0) {
+                    this.portalTime = 0;
+                }
+            }
+
+            if (this.portalCooldown > 0) {
+                this.portalCooldown--;
+            }
+        }
+
         if (this.isSprinting() && !this.isInWater()) {
-            int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
-            int var3 = MathHelper.floor(this.z);
-            int var4 = this.world.getBlock(var1, var2, var3);
+            int var6 = MathHelper.floor(this.x);
+            int var8 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+            int var10 = MathHelper.floor(this.z);
+            int var4 = this.world.getBlock(var6, var8, var10);
             if (var4 > 0) {
                 this.world
                     .addParticle(
@@ -239,23 +284,23 @@ public abstract class Entity {
 
         if (this.checkWaterCollisions()) {
             if (!this.inWater && !this.firstTick) {
-                float var6 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
+                float var7 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
                     * 0.2F;
-                if (var6 > 1.0F) {
-                    var6 = 1.0F;
+                if (var7 > 1.0F) {
+                    var7 = 1.0F;
                 }
 
-                this.world.playSound(this, "random.splash", var6, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                float var7 = MathHelper.floor(this.shape.minY);
+                this.world.playSound(this, "random.splash", var7, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                float var9 = MathHelper.floor(this.shape.minY);
 
-                for (int var8 = 0; var8 < 1.0F + this.width * 20.0F; var8++) {
-                    float var10 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                for (int var11 = 0; var11 < 1.0F + this.width * 20.0F; var11++) {
+                    float var13 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
                     float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
                     this.world
                         .addParticle(
                             "bubble",
-                            this.x + var10,
-                            var7 + 1.0F,
+                            this.x + var13,
+                            var9 + 1.0F,
                             this.z + var5,
                             this.velocityX,
                             this.velocityY - this.random.nextFloat() * 0.2F,
@@ -263,10 +308,10 @@ public abstract class Entity {
                         );
                 }
 
-                for (int var9 = 0; var9 < 1.0F + this.width * 20.0F; var9++) {
-                    float var11 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    float var12 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    this.world.addParticle("splash", this.x + var11, var7 + 1.0F, this.z + var12, this.velocityX, this.velocityY, this.velocityZ);
+                for (int var12 = 0; var12 < 1.0F + this.width * 20.0F; var12++) {
+                    float var14 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    float var15 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    this.world.addParticle("splash", this.x + var14, var9 + 1.0F, this.z + var15, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
 
@@ -310,6 +355,10 @@ public abstract class Entity {
 
         this.firstTick = false;
         this.world.profiler.pop();
+    }
+
+    public int getMaxNetherPortalTime() {
+        return 0;
     }
 
     protected void takeLavaDamage() {
@@ -718,18 +767,6 @@ public abstract class Entity {
         }
     }
 
-    public float getBrightness(float var1) {
-        int var2 = MathHelper.floor(this.x);
-        int var3 = MathHelper.floor(this.z);
-        if (this.world.isChunkLoaded(var2, 0, var3)) {
-            double var4 = (this.shape.maxY - this.shape.minY) * 0.66;
-            int var6 = MathHelper.floor(this.y - this.eyeHeight + var4);
-            return this.world.getBrightness(var2, var6, var3);
-        } else {
-            return 0.0F;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightLevel(float var1) {
         int var2 = MathHelper.floor(this.x);
@@ -740,6 +777,18 @@ public abstract class Entity {
             return this.world.getLightColor(var2, var6, var3, 0);
         } else {
             return 0;
+        }
+    }
+
+    public float getBrightness(float var1) {
+        int var2 = MathHelper.floor(this.x);
+        int var3 = MathHelper.floor(this.z);
+        if (this.world.isChunkLoaded(var2, 0, var3)) {
+            double var4 = (this.shape.maxY - this.shape.minY) * 0.66;
+            int var6 = MathHelper.floor(this.y - this.eyeHeight + var4);
+            return this.world.getBrightness(var2, var6, var3);
+        } else {
+            return 0.0F;
         }
     }
 
@@ -860,17 +909,6 @@ public abstract class Entity {
     public void takeKillScore(Entity var1, int var2) {
     }
 
-    public boolean writeNbt(NbtCompound var1) {
-        String var2 = this.getTypeId();
-        if (!this.removed && var2 != null) {
-            var1.putString("id", var2);
-            this.writeNbtWithoutId(var1);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRender(Vec3d var1) {
         double var2 = this.x - var1.x;
@@ -892,6 +930,17 @@ public abstract class Entity {
         return null;
     }
 
+    public boolean writeNbt(NbtCompound var1) {
+        String var2 = this.getTypeId();
+        if (!this.removed && var2 != null) {
+            var1.putString("id", var2);
+            this.writeNbtWithoutId(var1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public void writeNbtWithoutId(NbtCompound var1) {
         var1.put("Pos", this.toNbtList(this.x, this.y + this.eyeHeightSneakOffset, this.z));
         var1.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
@@ -900,6 +949,7 @@ public abstract class Entity {
         var1.putShort("Fire", (short)this.onFireTimer);
         var1.putShort("Air", (short)this.getBreath());
         var1.putBoolean("OnGround", this.onGround);
+        var1.putInt("Dimension", this.dimension);
         this.writeCustomNbt(var1);
     }
 
@@ -931,6 +981,7 @@ public abstract class Entity {
         this.onFireTimer = var1.getShort("Fire");
         this.setBreath(var1.getShort("Air"));
         this.onGround = var1.getBoolean("OnGround");
+        this.dimension = var1.getInt("Dimension");
         this.setPosition(this.x, this.y, this.z);
         this.setRotation(this.yaw, this.pitch);
         this.readCustomNbt(var1);
@@ -964,13 +1015,13 @@ public abstract class Entity {
         return var2;
     }
 
-    public ItemEntity dropItem(int var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
+    }
+
+    public ItemEntity dropItem(int var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(int var1, int var2, float var3) {
@@ -1144,6 +1195,10 @@ public abstract class Entity {
         this.setPositionAndAngles(var3, var5, var7, this.yaw, this.pitch);
     }
 
+    public float getPickRadius() {
+        return 0.1F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
         this.setPosition(var1, var3, var5);
@@ -1163,15 +1218,20 @@ public abstract class Entity {
         }
     }
 
-    public float getPickRadius() {
-        return 0.1F;
-    }
-
     public Vec3d getLookVector() {
         return null;
     }
 
     public void onPortalCollision() {
+        if (this.portalCooldown > 0) {
+            this.portalCooldown = this.getPortalCooldown();
+        } else {
+            this.inPortal = true;
+        }
+    }
+
+    public int getPortalCooldown() {
+        return 40;
     }
 
     public ItemStack[] getEquipment() {
@@ -1223,6 +1283,14 @@ public abstract class Entity {
 
     public void setSprinting(boolean var1) {
         this.setFlag(3, var1);
+    }
+
+    public boolean isInvisible() {
+        return this.getFlag(5);
+    }
+
+    public void setInvisible(boolean var1) {
+        this.setFlag(5, var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1393,6 +1461,32 @@ public abstract class Entity {
 
     public void copyPositionAndRotationFrom(Entity var1) {
         this.setPositionAndAngles(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
+    }
+
+    public void copyNbtFrom(Entity var1, boolean var2) {
+        NbtCompound var3 = new NbtCompound();
+        var1.writeNbtWithoutId(var3);
+        this.portalCooldown = var1.portalCooldown;
+        this.readNbt(var3);
+    }
+
+    public void changeDimension(int var1) {
+        if (!this.world.isMultiplayer) {
+            MinecraftServer var2 = MinecraftServer.getInstance();
+            int var3 = this.dimension;
+            ServerWorld var4 = var2.getWorld(var3);
+            ServerWorld var5 = var2.getWorld(var1);
+            this.dimension = var1;
+            this.world.removeEntity(this);
+            this.removed = false;
+            var2.getPlayerManager().changeDimension(this, var3, var4, var5);
+            Entity var6 = Entities.createSilently(Entities.getKey(this), var5);
+            var6.copyNbtFrom(this, true);
+            var5.addEntity(var6);
+            this.removed = true;
+            var4.resetIdleTimeout();
+            var5.resetIdleTimeout();
+        }
     }
 }
 

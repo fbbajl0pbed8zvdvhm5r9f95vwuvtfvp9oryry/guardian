@@ -29,7 +29,9 @@ public class VideoOptionsScreen extends Screen {
         GameOptions__Option.GAMMA,
         GameOptions__Option.RENDER_CLOUDS,
         GameOptions__Option.PARTICLES,
-        GameOptions__Option.USE_SERVER_TEXTURES
+        GameOptions__Option.USE_SERVER_TEXTURES,
+        GameOptions__Option.USE_FULLSCREEN,
+        GameOptions__Option.ENABLE_VSYNC
     };
 
     public VideoOptionsScreen(Screen var1, GameOptions var2) {
@@ -50,7 +52,7 @@ public class VideoOptionsScreen extends Screen {
                         new OptionSliderWidget(
                             var6.getId(),
                             this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
+                            this.height / 7 + 24 * (var2 >> 1),
                             var6,
                             this.options.getAsString(var6),
                             this.options.getFloat(var6)
@@ -60,7 +62,7 @@ public class VideoOptionsScreen extends Screen {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var6.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), var6, this.options.getAsString(var6)
+                            var6.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 7 + 24 * (var2 >> 1), var6, this.options.getAsString(var6)
                         )
                     );
             }

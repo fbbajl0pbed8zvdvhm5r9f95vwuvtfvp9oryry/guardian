@@ -11,6 +11,7 @@ import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.UseAction;
@@ -44,6 +45,29 @@ public class PlayerRenderer extends MobRenderer {
                 var7.rightLeg.visible = var2 == 2 || var2 == 3;
                 var7.leftLeg.visible = var2 == 2 || var2 == 3;
                 this.setDecorationModel(var7);
+                if (var7 != null) {
+                    var7.attackAnimationProgress = this.model.attackAnimationProgress;
+                }
+
+                if (var7 != null) {
+                    var7.riding = this.model.riding;
+                }
+
+                if (var7 != null) {
+                    var7.isBaby = this.model.isBaby;
+                }
+
+                float var8 = 1.0F;
+                if (var6.getTier() == ArmorItem__Tier.CLOTH) {
+                    int var9 = var6.getColor(var4);
+                    float var10 = (var9 >> 16 & 0xFF) / 255.0F;
+                    float var11 = (var9 >> 8 & 0xFF) / 255.0F;
+                    float var12 = (var9 & 0xFF) / 255.0F;
+                    GL11.glColor3f(var8 * var10, var8 * var11, var8 * var12);
+                } else {
+                    GL11.glColor3f(var8, var8, var8);
+                }
+
                 if (var4.hasEnchantments()) {
                     return 15;
                 }
@@ -79,8 +103,14 @@ public class PlayerRenderer extends MobRenderer {
         this.armor1.itemInRightHand = this.armor2.itemInRightHand = this.player.itemInRightHand = 0;
     }
 
+    protected void renderModel(PlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        if (!var1.isInvisible()) {
+            super.renderModel(var1, var2, var3, var4, var5, var6, var7);
+        }
+    }
+
     protected void renderNameTag(PlayerEntity var1, double var2, double var4, double var6) {
-        if (Minecraft.isDisplayGui() && var1 != this.dispatcher.camera) {
+        if (Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisible()) {
             float var8 = 1.6F;
             float var9 = 0.016666668F * var8;
             double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
@@ -136,7 +166,7 @@ public class PlayerRenderer extends MobRenderer {
                 float var4 = 0.625F;
                 GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                 GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var4, -var4, var4);
+                GL11.glScalef(var4, -var4, -var4);
             }
 
             this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
@@ -256,7 +286,7 @@ public class PlayerRenderer extends MobRenderer {
 
             if (var21.getItem().isLayered()) {
                 for (int var29 = 0; var29 <= 1; var29++) {
-                    int var30 = var21.getItem().getDisplayColor(var21.getMetadata(), var29);
+                    int var30 = var21.getItem().getDisplayColor(var21, var29);
                     float var31 = (var30 >> 16 & 0xFF) / 255.0F;
                     float var9 = (var30 >> 8 & 0xFF) / 255.0F;
                     float var32 = (var30 & 0xFF) / 255.0F;

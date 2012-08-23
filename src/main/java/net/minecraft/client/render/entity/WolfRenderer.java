@@ -3,20 +3,31 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.entity.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WolfRenderer extends MobRenderer {
-    public WolfRenderer(Model var1, float var2) {
-        super(var1, var2);
-    }
-
-    public void render(WolfEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    public WolfRenderer(Model var1, Model var2, float var3) {
+        super(var1, var3);
+        this.setDecorationModel(var2);
     }
 
     protected float getBob(WolfEntity var1, float var2) {
         return var1.getTailBob();
+    }
+
+    protected int bindTexture(WolfEntity var1, int var2, float var3) {
+        if (var2 == 0 && var1.isTamed()) {
+            this.bindTexture("/mob/wolf_collar.png");
+            float var4 = 1.0F;
+            int var5 = var1.getCollarColor();
+            GL11.glColor3f(var4 * SheepEntity.DYE_COLORS[var5][0], var4 * SheepEntity.DYE_COLORS[var5][1], var4 * SheepEntity.DYE_COLORS[var5][2]);
+            return 1;
+        } else {
+            return -1;
+        }
     }
 }
 

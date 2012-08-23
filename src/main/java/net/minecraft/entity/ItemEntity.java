@@ -196,7 +196,7 @@ public class ItemEntity extends Entity {
                 }
 
                 this.world.playSound(this, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
-                var1.pickUp(this, var2);
+                var1.sendPickup(this, var2);
                 if (this.item.size <= 0) {
                     this.remove();
                 }

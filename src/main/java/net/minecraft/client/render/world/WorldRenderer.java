@@ -1647,6 +1647,9 @@ public class WorldRenderer implements WorldEventListener {
             case 1008:
                 this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;
+            case 1009:
+                this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
             case 1010:
                 this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.wood", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;
@@ -1702,7 +1705,7 @@ public class WorldRenderer implements WorldEventListener {
                     this.addParticle(var39, var33, var35, var37, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
                 }
 
-                int var43 = Item.POTION.getDisplayColor(var6, 0);
+                int var43 = Item.POTION.getPotionColor(var6);
                 float var16 = (var43 >> 16 & 0xFF) / 255.0F;
                 float var17 = (var43 >> 8 & 0xFF) / 255.0F;
                 float var18 = (var43 >> 0 & 0xFF) / 255.0F;

@@ -3,18 +3,18 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class FireballRenderer extends EntityRenderer {
+public class ProjectileRenderer extends EntityRenderer {
     private float speed;
 
-    public FireballRenderer(float var1) {
+    public ProjectileRenderer(float var1) {
         this.speed = var1;
     }
 
-    public void render(FireballEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(ProjectileEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glEnable(32826);

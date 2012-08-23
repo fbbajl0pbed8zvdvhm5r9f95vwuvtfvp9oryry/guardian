@@ -4,7 +4,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -70,13 +69,7 @@ public class SnowLayerBlock extends Block {
     @Override
     public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         int var7 = Item.SNOWBALL.id;
-        float var8 = 0.7F;
-        double var9 = var1.random.nextFloat() * var8 + (1.0F - var8) * 0.5;
-        double var11 = var1.random.nextFloat() * var8 + (1.0F - var8) * 0.5;
-        double var13 = var1.random.nextFloat() * var8 + (1.0F - var8) * 0.5;
-        ItemEntity var15 = new ItemEntity(var1, var3 + var9, var4 + var11, var5 + var13, new ItemStack(var7, 1, 0));
-        var15.pickUpDelay = 10;
-        var1.addEntity(var15);
+        this.dropItem(var1, var3, var4, var5, new ItemStack(var7, 1, 0));
         var1.setBlock(var3, var4, var5, 0);
         var2.incrementStat(Stats.BLOCKS_MINED[this.id], 1);
     }

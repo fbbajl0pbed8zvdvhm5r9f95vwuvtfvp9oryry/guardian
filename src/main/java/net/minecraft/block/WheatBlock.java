@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -16,6 +15,10 @@ public class WheatBlock extends PlantBlock {
         float var3 = 0.5F;
         this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.25F, 0.5F + var3);
         this.setCreativeModeTab(null);
+        this.setStrength(0.0F);
+        this.setSounds(GRASS_SOUNDS);
+        this.disableStats();
+        this.updateClients();
     }
 
     @Override
@@ -95,21 +98,25 @@ public class WheatBlock extends PlantBlock {
         return 6;
     }
 
+    protected int getSeedItem() {
+        return Item.WHEAT_SEEDS.id;
+    }
+
+    protected int getPlantItem() {
+        return Item.WHEAT.id;
+    }
+
     @Override
     public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         super.dropItems(var1, var2, var3, var4, var5, var6, 0);
         if (!var1.isMultiplayer) {
-            int var8 = 3 + var7;
+            if (var5 >= 7) {
+                int var8 = 3 + var7;
 
-            for (int var9 = 0; var9 < var8; var9++) {
-                if (var1.random.nextInt(15) <= var5) {
-                    float var10 = 0.7F;
-                    float var11 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    float var12 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    float var13 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    ItemEntity var14 = new ItemEntity(var1, var2 + var11, var3 + var12, var4 + var13, new ItemStack(Item.WHEAT_SEEDS));
-                    var14.pickUpDelay = 10;
-                    var1.addEntity(var14);
+                for (int var9 = 0; var9 < var8; var9++) {
+                    if (var1.random.nextInt(15) <= var5) {
+                        this.dropItem(var1, var2, var3, var4, new ItemStack(this.getSeedItem(), 1, 0));
+                    }
                 }
             }
         }
@@ -117,7 +124,7 @@ public class WheatBlock extends PlantBlock {
 
     @Override
     public int getDropItem(int var1, Random var2, int var3) {
-        return var1 == 7 ? Item.WHEAT.id : -1;
+        return var1 == 7 ? this.getPlantItem() : this.getSeedItem();
     }
 
     @Override
@@ -128,7 +135,7 @@ public class WheatBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.WHEAT_SEEDS.id;
+        return this.getSeedItem();
     }
 }
 

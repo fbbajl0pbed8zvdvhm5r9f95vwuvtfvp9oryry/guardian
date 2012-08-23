@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob.monster;
 
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -12,7 +13,6 @@ import net.minecraft.world.World;
 public class ZombiePigmanEntity extends ZombieEntity {
     private int angerValue = 0;
     private int angerSoundDelay = 0;
-    private static final ItemStack GOLDEN_SWORD = new ItemStack(Item.GOLDEN_SWORD, 1);
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
@@ -37,6 +37,12 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         super.tick();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        return "/mob/pigzombie.png";
     }
 
     @Override
@@ -118,21 +124,13 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
+    public boolean interact(PlayerEntity var1) {
+        return false;
+    }
+
+    @Override
     protected void dropRareItem(int var1) {
-        if (var1 > 0) {
-            ItemStack var2 = new ItemStack(Item.GOLDEN_SWORD);
-            EnchantmentHelper.addRandomEnchantment(this.random, var2, 5);
-            this.dropItem(var2, 0.0F);
-        } else {
-            int var3 = this.random.nextInt(3);
-            if (var3 == 0) {
-                this.dropItem(Item.GOLD_INGOT.id, 1);
-            } else if (var3 == 1) {
-                this.dropItem(Item.GOLDEN_SWORD.id, 1);
-            } else if (var3 == 2) {
-                this.dropItem(Item.GOLDEN_HELMET.id, 1);
-            }
-        }
+        this.dropItem(Item.GOLD_INGOT.id, 1);
     }
 
     @Override
@@ -141,13 +139,25 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public ItemStack getDisplayItemInHand() {
-        return GOLDEN_SWORD;
+    protected void addRandomEquipment() {
+        this.setEquipment(0, new ItemStack(Item.GOLDEN_SWORD));
+    }
+
+    @Override
+    public void setEntityVariety() {
+        super.setEntityVariety();
+        this.setType(false);
     }
 
     @Override
     public int getAttackDamage(Entity var1) {
-        return 5;
+        ItemStack var2 = this.getDisplayItemInHand();
+        int var3 = 5;
+        if (var2 != null) {
+            var3 += var2.getAttackDamage(this);
+        }
+
+        return var3;
     }
 }
 

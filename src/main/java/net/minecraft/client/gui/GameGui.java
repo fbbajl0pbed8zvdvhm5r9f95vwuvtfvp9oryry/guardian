@@ -18,7 +18,7 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.mob.monster.boss.Boss;
 import net.minecraft.entity.mob.player.HungerManager;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -142,6 +142,8 @@ public class GameGui extends GuiElement {
                     byte var79 = 16;
                     if (this.minecraft.player.hasStatusEffect(StatusEffect.POISON)) {
                         var79 += 36;
+                    } else if (this.minecraft.player.hasStatusEffect(StatusEffect.WITHER)) {
+                        var79 += 72;
                     }
 
                     byte var27 = 0;
@@ -307,7 +309,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 12w32a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 12w34a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -325,7 +327,13 @@ public class GameGui extends GuiElement {
                 var8, String.format("y: %.3f (feet pos, %.3f eyes pos)", this.minecraft.player.shape.minY, this.minecraft.player.y), 2, 72, 14737632
             );
             this.drawString(var8, String.format("z: %.5f", this.minecraft.player.z), 2, 80, 14737632);
-            this.drawString(var8, "f: " + (MathHelper.floor(this.minecraft.player.yaw * 4.0F / 360.0F + 0.5) & 3), 2, 88, 14737632);
+            this.drawString(
+                var8,
+                "f: " + (MathHelper.floor(this.minecraft.player.yaw * 4.0F / 360.0F + 0.5) & 3) + " / " + MathHelper.wrapDegrees(this.minecraft.player.yaw),
+                2,
+                88,
+                14737632
+            );
             int var66 = MathHelper.floor(this.minecraft.player.x);
             int var69 = MathHelper.floor(this.minecraft.player.y);
             int var72 = MathHelper.floor(this.minecraft.player.z);
@@ -462,7 +470,7 @@ public class GameGui extends GuiElement {
 
     private void renderBossBars() {
         if (EnderDragonRenderer.dragon != null) {
-            EnderDragonEntity var1 = EnderDragonRenderer.dragon;
+            Boss var1 = EnderDragonRenderer.dragon;
             EnderDragonRenderer.dragon = null;
             TextRenderer var2 = this.minecraft.textRenderer;
             Window var3 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);

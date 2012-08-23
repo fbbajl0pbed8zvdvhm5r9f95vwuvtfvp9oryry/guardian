@@ -64,13 +64,13 @@ public class DyeItem extends Item {
 
             if (var17 != Block.BROWN_MUSHROOM.id && var17 != Block.RED_MUSHROOM.id) {
                 if (var17 != Block.MELON_STEM.id && var17 != Block.PUMPKIN_STEM.id) {
-                    if (var17 == Block.WHEAT.id) {
+                    if (var17 > 0 && Block.BY_ID[var17] instanceof WheatBlock) {
                         if (var3.getBlockMetadata(var4, var5, var6) == 7) {
                             return false;
                         }
 
                         if (!var3.isMultiplayer) {
-                            ((WheatBlock)Block.WHEAT).growFully(var3, var4, var5, var6);
+                            ((WheatBlock)Block.BY_ID[var17]).growFully(var3, var4, var5, var6);
                             var1.size--;
                         }
 
@@ -90,7 +90,7 @@ public class DyeItem extends Item {
                         if (!var3.isMultiplayer) {
                             var1.size--;
 
-                            label135:
+                            label137:
                             for (int var18 = 0; var18 < 128; var18++) {
                                 int var13 = var4;
                                 int var14 = var5 + 1;
@@ -101,7 +101,7 @@ public class DyeItem extends Item {
                                     var14 += (random.nextInt(3) - 1) * random.nextInt(3) / 2;
                                     var15 += random.nextInt(3) - 1;
                                     if (var3.getBlock(var13, var14 - 1, var15) != Block.GRASS.id || var3.isSolidBlock(var13, var14, var15)) {
-                                        continue label135;
+                                        continue label137;
                                     }
                                 }
 

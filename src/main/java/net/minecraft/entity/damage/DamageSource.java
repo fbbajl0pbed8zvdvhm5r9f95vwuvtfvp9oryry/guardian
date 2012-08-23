@@ -4,7 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.locale.I18n;
 
 public class DamageSource {
@@ -21,6 +21,7 @@ public class DamageSource {
     public static DamageSource EXPLOSION_SCALED = new DamageSource("explosion").setScaledWithDifficulty();
     public static DamageSource EXPLOSION = new DamageSource("explosion");
     public static DamageSource MAGIC = new DamageSource("magic").setBypassesArmor();
+    public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     private boolean bypassesArmor = false;
     private boolean outOfWorld = false;
     private float exhaustion = 0.3F;
@@ -41,7 +42,7 @@ public class DamageSource {
         return new ProjectileDamageSource("arrow", var0, var1).setProjectile();
     }
 
-    public static DamageSource fireball(FireballEntity var0, Entity var1) {
+    public static DamageSource fireball(ProjectileEntity var0, Entity var1) {
         return var1 == null
             ? new ProjectileDamageSource("onFire", var0, var0).setFire().setProjectile()
             : new ProjectileDamageSource("fireball", var0, var1).setFire().setProjectile();

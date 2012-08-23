@@ -22,6 +22,10 @@ public class SwordItem extends Item {
         this.attackDamage = 4 + var2.getAttackDamage();
     }
 
+    public int getAttackDamage() {
+        return this.tier.getAttackDamage();
+    }
+
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
         if (var2.id == Block.WEB.id) {

@@ -1,18 +1,24 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ButtonBlock extends Block {
-    protected ButtonBlock(int var1, int var2) {
+    private final boolean wooden;
+
+    protected ButtonBlock(int var1, int var2, boolean var3) {
         super(var1, var2, Material.DECORATION);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+        this.wooden = var3;
     }
 
     @Override
@@ -22,7 +28,7 @@ public class ButtonBlock extends Block {
 
     @Override
     public int getTickRate() {
-        return 20;
+        return 25;
     }
 
     @Override
@@ -130,24 +136,28 @@ public class ButtonBlock extends Block {
     @Override
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
-        int var6 = var5 & 7;
-        boolean var7 = (var5 & 8) > 0;
-        float var8 = 0.375F;
-        float var9 = 0.625F;
-        float var10 = 0.1875F;
-        float var11 = 0.125F;
-        if (var7) {
-            var11 = 0.0625F;
+        this.updateShape(var5);
+    }
+
+    private void updateShape(int var1) {
+        int var2 = var1 & 7;
+        boolean var3 = (var1 & 8) > 0;
+        float var4 = 0.375F;
+        float var5 = 0.625F;
+        float var6 = 0.1875F;
+        float var7 = 0.125F;
+        if (var3) {
+            var7 = 0.0625F;
         }
 
-        if (var6 == 1) {
-            this.setShape(0.0F, var8, 0.5F - var10, var11, var9, 0.5F + var10);
-        } else if (var6 == 2) {
-            this.setShape(1.0F - var11, var8, 0.5F - var10, 1.0F, var9, 0.5F + var10);
-        } else if (var6 == 3) {
-            this.setShape(0.5F - var10, var8, 0.0F, 0.5F + var10, var9, var11);
-        } else if (var6 == 4) {
-            this.setShape(0.5F - var10, var8, 1.0F - var11, 0.5F + var10, var9, 1.0F);
+        if (var2 == 1) {
+            this.setShape(0.0F, var4, 0.5F - var6, var7, var5, 0.5F + var6);
+        } else if (var2 == 2) {
+            this.setShape(1.0F - var7, var4, 0.5F - var6, 1.0F, var5, 0.5F + var6);
+        } else if (var2 == 3) {
+            this.setShape(0.5F - var6, var4, 0.0F, 0.5F + var6, var5, var7);
+        } else if (var2 == 4) {
+            this.setShape(0.5F - var6, var4, 1.0F - var7, 0.5F + var6, var5, 1.0F);
         }
     }
 
@@ -168,19 +178,7 @@ public class ButtonBlock extends Block {
         var1.setBlockMetadata(var2, var3, var4, var11 + var12);
         var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
-        var1.updateNeighbors(var2, var3, var4, this.id);
-        if (var11 == 1) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-        } else if (var11 == 2) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-        } else if (var11 == 3) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-        } else if (var11 == 4) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-        } else {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-        }
-
+        this.updateNeighbors(var1, var2, var3, var4, var11);
         var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
         return true;
     }
@@ -188,19 +186,8 @@ public class ButtonBlock extends Block {
     @Override
     public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
         if ((var6 & 8) > 0) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
             int var7 = var6 & 7;
-            if (var7 == 1) {
-                var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            } else if (var7 == 2) {
-                var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            } else if (var7 == 3) {
-                var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            } else if (var7 == 4) {
-                var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            } else {
-                var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            }
+            this.updateNeighbors(var1, var2, var3, var4, var7);
         }
 
         super.onRemoved(var1, var2, var3, var4, var5, var6);
@@ -240,23 +227,15 @@ public class ButtonBlock extends Block {
         if (!var1.isMultiplayer) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             if ((var6 & 8) != 0) {
-                var1.setBlockMetadata(var2, var3, var4, var6 & 7);
-                var1.updateNeighbors(var2, var3, var4, this.id);
-                int var7 = var6 & 7;
-                if (var7 == 1) {
-                    var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-                } else if (var7 == 2) {
-                    var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-                } else if (var7 == 3) {
-                    var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-                } else if (var7 == 4) {
-                    var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+                if (this.wooden) {
+                    this.updatePressed(var1, var2, var3, var4);
                 } else {
-                    var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+                    var1.setBlockMetadata(var2, var3, var4, var6 & 7);
+                    int var7 = var6 & 7;
+                    this.updateNeighbors(var1, var2, var3, var4, var7);
+                    var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
+                    var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
                 }
-
-                var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
-                var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
             }
         }
     }
@@ -267,6 +246,60 @@ public class ButtonBlock extends Block {
         float var2 = 0.125F;
         float var3 = 0.125F;
         this.setShape(0.5F - var1, 0.5F - var2, 0.5F - var3, 0.5F + var1, 0.5F + var2, 0.5F + var3);
+    }
+
+    @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        if (!var1.isMultiplayer) {
+            if (this.wooden) {
+                if ((var1.getBlockMetadata(var2, var3, var4) & 8) == 0) {
+                    this.updatePressed(var1, var2, var3, var4);
+                }
+            }
+        }
+    }
+
+    private void updatePressed(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        int var6 = var5 & 7;
+        boolean var7 = (var5 & 8) != 0;
+        this.updateShape(var5);
+        List var9 = var1.getEntitiesOfType(
+            ArrowEntity.class, Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ)
+        );
+        boolean var8 = !var9.isEmpty();
+        if (var8 && !var7) {
+            var1.setBlockMetadata(var2, var3, var4, var6 | 8);
+            this.updateNeighbors(var1, var2, var3, var4, var6);
+            var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
+        }
+
+        if (!var8 && var7) {
+            var1.setBlockMetadata(var2, var3, var4, var6);
+            this.updateNeighbors(var1, var2, var3, var4, var6);
+            var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
+        }
+
+        if (var8) {
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+        }
+    }
+
+    private void updateNeighbors(World var1, int var2, int var3, int var4, int var5) {
+        var1.updateNeighbors(var2, var3, var4, this.id);
+        if (var5 == 1) {
+            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+        } else if (var5 == 2) {
+            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+        } else if (var5 == 3) {
+            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+        } else if (var5 == 4) {
+            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+        } else {
+            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+        }
     }
 }
 

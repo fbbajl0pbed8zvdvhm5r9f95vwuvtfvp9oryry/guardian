@@ -83,7 +83,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 12w32a");
+        LOGGER.info("Starting integrated minecraft server version 12w34a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -152,9 +152,10 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected CrashReport populateCrashReport(CrashReport var1) {
+        var1 = super.populateCrashReport(var1);
         var1.add("Type", new IntegratedServer__13414529(this));
         var1.add("Is Modded", new IntegratedServer__32794097(this));
-        return super.populateCrashReport(var1);
+        return var1;
     }
 
     @Override

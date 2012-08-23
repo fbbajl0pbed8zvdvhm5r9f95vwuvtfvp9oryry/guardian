@@ -29,7 +29,7 @@ public class ItemInHandRenderer {
     private float handHeight = 0.0F;
     private float lastHandHeight = 0.0F;
     private BlockRenderer blockRenderer = new BlockRenderer();
-    private MapRenderer mapRenderer;
+    public final MapRenderer mapRenderer;
     private int selectedSlot = -1;
 
     public ItemInHandRenderer(Minecraft var1) {
@@ -203,7 +203,7 @@ public class ItemInHandRenderer {
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var8 / 1.0F, var9 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (var17 != null) {
-            var20 = Item.BY_ID[var17.id].getDisplayColor(var17.getMetadata(), 0);
+            var20 = Item.BY_ID[var17.id].getDisplayColor(var17, 0);
             float var25 = (var20 >> 16 & 0xFF) / 255.0F;
             float var34 = (var20 >> 8 & 0xFF) / 255.0F;
             float var10 = (var20 & 0xFF) / 255.0F;
@@ -212,7 +212,7 @@ public class ItemInHandRenderer {
             GL11.glColor4f(var18, var18, var18, 1.0F);
         }
 
-        if (var17 != null && var17.id == Item.MAP.id) {
+        if (var17 != null && var17.id == Item.FILLED_MAP.id) {
             GL11.glPushMatrix();
             float var24 = 0.8F;
             float var31 = var3.getAttackAnimationProgress(var1);
@@ -274,8 +274,11 @@ public class ItemInHandRenderer {
             var69.vertex(128 + var71, 0 - var71, 0.0, 1.0, 0.0);
             var69.vertex(0 - var71, 0 - var71, 0.0, 0.0, 0.0);
             var69.end();
-            SavedMapData var16 = Item.MAP.getSavedMapData(var17, this.minecraft.world);
-            this.mapRenderer.render(this.minecraft.player, this.minecraft.textureManager, var16);
+            SavedMapData var16 = Item.FILLED_MAP.getSavedMapData(var17, this.minecraft.world);
+            if (var16 != null) {
+                this.mapRenderer.render(this.minecraft.player, this.minecraft.textureManager, var16);
+            }
+
             GL11.glPopMatrix();
         } else if (var17 != null) {
             GL11.glPushMatrix();
@@ -355,7 +358,7 @@ public class ItemInHandRenderer {
 
             if (var17.getItem().isLayered()) {
                 this.render(var3, var17, 0);
-                int var59 = Item.BY_ID[var17.id].getDisplayColor(var17.getMetadata(), 1);
+                int var59 = Item.BY_ID[var17.id].getDisplayColor(var17, 1);
                 float var63 = (var59 >> 16 & 0xFF) / 255.0F;
                 float var68 = (var59 >> 8 & 0xFF) / 255.0F;
                 float var70 = (var59 & 0xFF) / 255.0F;
@@ -366,7 +369,7 @@ public class ItemInHandRenderer {
             }
 
             GL11.glPopMatrix();
-        } else {
+        } else if (!var3.isInvisible()) {
             GL11.glPushMatrix();
             float var23 = 0.8F;
             float var29 = var3.getAttackAnimationProgress(var1);

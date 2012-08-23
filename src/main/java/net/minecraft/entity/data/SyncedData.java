@@ -42,6 +42,13 @@ public class SyncedData {
         this.lock.writeLock().unlock();
     }
 
+    public void add(int var1, int var2) {
+        SyncedData__Entry var3 = new SyncedData__Entry(var2, var1, null);
+        this.lock.writeLock().lock();
+        this.entries.put(var1, var3);
+        this.lock.writeLock().unlock();
+    }
+
     public byte getByte(int var1) {
         return (Byte)this.getEntry(var1).getValue();
     }
@@ -56,6 +63,10 @@ public class SyncedData {
 
     public String getString(int var1) {
         return (String)this.getEntry(var1).getValue();
+    }
+
+    public ItemStack getItem(int var1) {
+        return (ItemStack)this.getEntry(var1).getValue();
     }
 
     private SyncedData__Entry getEntry(int var1) {
@@ -81,6 +92,11 @@ public class SyncedData {
             var3.setDirty(true);
             this.dirty = true;
         }
+    }
+
+    public void markDirty(int var1) {
+        SyncedData__Entry.setModified(this.getEntry(var1), true);
+        this.dirty = true;
     }
 
     public boolean isDirty() {
@@ -131,7 +147,6 @@ public class SyncedData {
         var1.writeByte(127);
     }
 
-    @Environment(EnvType.CLIENT)
     public List getAll() {
         ArrayList var1 = null;
         this.lock.readLock().lock();

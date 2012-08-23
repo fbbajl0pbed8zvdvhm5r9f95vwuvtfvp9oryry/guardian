@@ -128,6 +128,7 @@ public class MobRenderer extends EntityRenderer {
                 }
             }
 
+            GL11.glDepthMask(true);
             this.renderMore(var1, var9);
             float var26 = var1.getBrightness(var9);
             int var27 = this.getOverlayColor(var1, var26, var9);
@@ -188,8 +189,10 @@ public class MobRenderer extends EntityRenderer {
     }
 
     protected void renderModel(MobEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.bindHttpTexture(var1.skin, var1.getTexture());
-        this.model.render(var1, var2, var3, var4, var5, var6, var7);
+        if (!var1.isInvisible()) {
+            this.bindHttpTexture(var1.skin, var1.getTexture());
+            this.model.render(var1, var2, var3, var4, var5, var6, var7);
+        }
     }
 
     protected void applyTranslation(MobEntity var1, double var2, double var4, double var6) {

@@ -3,14 +3,15 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.SandstoneBlock;
 
 public class VariantBlockItem extends BlockItem {
-    private Block spriteProvider;
+    private final Block spriteProvider;
+    private final String[] variants;
 
-    public VariantBlockItem(int var1, Block var2) {
+    public VariantBlockItem(int var1, Block var2, String[] var3) {
         super(var1);
         this.spriteProvider = var2;
+        this.variants = var3;
         this.setMaxDamage(0);
         this.setHasCustomData(true);
     }
@@ -29,11 +30,11 @@ public class VariantBlockItem extends BlockItem {
     @Override
     public String getTranslationKey(ItemStack var1) {
         int var2 = var1.getMetadata();
-        if (var2 < 0 || var2 >= SandstoneBlock.VARIANTS.length) {
+        if (var2 < 0 || var2 >= this.variants.length) {
             var2 = 0;
         }
 
-        return super.getTranslationKey() + "." + SandstoneBlock.VARIANTS[var2];
+        return super.getTranslationKey() + "." + this.variants[var2];
     }
 }
 

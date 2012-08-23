@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -129,7 +130,7 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void getEntitiesOfType(Class var1, Box var2, List var3) {
+    public void getEntitiesOfType(Class var1, Box var2, List var3, EntityFilter var4) {
     }
 
     @Override

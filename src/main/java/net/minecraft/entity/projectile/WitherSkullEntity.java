@@ -1,0 +1,86 @@
+package net.minecraft.entity.projectile;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.effect.StatusEffect;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
+
+public class WitherSkullEntity extends ProjectileEntity {
+    public WitherSkullEntity(World var1) {
+        super(var1);
+        this.setSize(0.3125F, 0.3125F);
+    }
+
+    public WitherSkullEntity(World var1, MobEntity var2, double var3, double var5, double var7) {
+        super(var1, var2, var3, var5, var7);
+        this.setSize(0.3125F, 0.3125F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public WitherSkullEntity(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+        super(var1, var2, var4, var6, var8, var10, var12);
+        this.setSize(0.3125F, 0.3125F);
+    }
+
+    @Override
+    public boolean isOnFire() {
+        return false;
+    }
+
+    @Override
+    protected void onHit(HitResult var1) {
+        if (!this.world.isMultiplayer) {
+            if (var1.entity != null) {
+                if (this.shooter != null) {
+                    var1.entity.takeDamage(DamageSource.mob(this.shooter), 5);
+                } else {
+                    var1.entity.takeDamage(DamageSource.MAGIC, 5);
+                }
+
+                if (var1.entity instanceof MobEntity) {
+                    byte var2 = 0;
+                    if (this.world.difficulty > 1) {
+                        if (this.world.difficulty == 2) {
+                            var2 = 20;
+                        } else if (this.world.difficulty == 3) {
+                            var2 = 60;
+                        }
+                    }
+
+                    if (var2 > 0) {
+                        ((MobEntity)var1.entity).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * var2));
+                    }
+                }
+            }
+
+            this.world.explode(null, this.x, this.y, this.z, 1.0F, false, true);
+            this.remove();
+        }
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return false;
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, int var2) {
+        return false;
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+    }
+}
+

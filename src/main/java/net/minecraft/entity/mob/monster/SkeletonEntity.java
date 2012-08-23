@@ -1,5 +1,7 @@
 package net.minecraft.entity.mob.monster;
 
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AvoidSunlightGoal;
@@ -11,6 +13,7 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.Item;
@@ -19,7 +22,7 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class SkeletonEntity extends MonsterEntity {
+public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     public SkeletonEntity(World var1) {
         super(var1);
         this.texture = "/mob/skeleton.png";
@@ -27,7 +30,7 @@ public class SkeletonEntity extends MonsterEntity {
         this.goals.addGoal(1, new SwimGoal(this));
         this.goals.addGoal(2, new AvoidSunlightGoal(this));
         this.goals.addGoal(3, new EscapeSunlightGoal(this, this.walkSpeed));
-        this.goals.addGoal(4, new ProjectileAttackGoal(this, this.walkSpeed, 1, 60));
+        this.goals.addGoal(4, new ProjectileAttackGoal(this, this.walkSpeed, 60, 10.0F));
         this.goals.addGoal(5, new WanderAroundGoal(this, this.walkSpeed));
         this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.addGoal(6, new LookAroundGoal(this));
@@ -70,9 +73,25 @@ public class SkeletonEntity extends MonsterEntity {
         if (this.world.isSunny() && !this.world.isMultiplayer) {
             float var1 = this.getBrightness(1.0F);
             if (var1 > 0.5F
-                && this.world.hasSkyAccess(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
-                && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F) {
-                this.setOnFireFor(8);
+                && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F
+                && this.world.hasSkyAccess(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))) {
+                boolean var2 = true;
+                ItemStack var3 = this.getEquipment(4);
+                if (var3 != null) {
+                    if (var3.isDamageable()) {
+                        var3.setDamage(var3.getDamage() + this.random.nextInt(2));
+                        if (var3.getDamage() >= var3.getMaxDamage()) {
+                            this.onBrokenItem(var3);
+                            this.setEquipment(4, null);
+                        }
+                    }
+
+                    var2 = false;
+                }
+
+                if (var2) {
+                    this.setOnFireFor(8);
+                }
             }
         }
 
@@ -120,8 +139,30 @@ public class SkeletonEntity extends MonsterEntity {
 
     @Override
     public void setEntityVariety() {
+        this.capPickUpLoot = this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty];
         this.addRandomEquipment();
         this.enchantWeaponsAndArmor();
+    }
+
+    @Override
+    public void doRangedAttack(MobEntity var1) {
+        ArrowEntity var2 = new ArrowEntity(this.world, this, var1, 1.6F, 12.0F);
+        int var3 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getDisplayItemInHand());
+        int var4 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getDisplayItemInHand());
+        if (var3 > 0) {
+            var2.setDamage(var2.getDamage() + var3 * 0.5 + 0.5);
+        }
+
+        if (var4 > 0) {
+            var2.setPunchLevel(var4);
+        }
+
+        if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, this.getDisplayItemInHand()) > 0) {
+            var2.setOnFireFor(100);
+        }
+
+        this.world.playSound(this, "random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.world.addEntity(var2);
     }
 }
 

@@ -55,6 +55,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     private SmoothUtil f_31246017 = new SmoothUtil();
     private SmoothUtil f_98635152 = new SmoothUtil();
     private SmoothUtil f_30126893 = new SmoothUtil();
+    public float portalTime;
+    public float lastPortalTime;
 
     public ClientPlayerEntity(Minecraft var1, World var2, Session var3, int var4) {
         super(var2);
@@ -336,7 +338,7 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void pickUp(Entity var1, int var2) {
+    public void sendPickup(Entity var1, int var2) {
         this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var1, this, -0.5F));
     }
 
@@ -468,6 +470,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
+    }
+
+    @Override
+    public ItemStack getDisplayItemInHand() {
+        return this.inventory.getSelectedItem();
     }
 }
 

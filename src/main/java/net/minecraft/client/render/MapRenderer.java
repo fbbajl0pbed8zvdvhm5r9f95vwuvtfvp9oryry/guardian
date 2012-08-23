@@ -80,30 +80,32 @@ public class MapRenderer {
         GL11.glEnable(3008);
         GL11.glDisable(3042);
         var2.bind(var2.load("/misc/mapicons.png"));
+        int var19 = 0;
 
-        for (SavedMapData__Decoration var20 : var3.decorations) {
+        for (SavedMapData__Decoration var21 : var3.decorations.values()) {
             GL11.glPushMatrix();
-            GL11.glTranslatef(var15 + var20.x / 2.0F + 64.0F, var16 + var20.z / 2.0F + 64.0F, -0.02F);
-            GL11.glRotatef(var20.rotation * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glTranslatef(var15 + var21.x / 2.0F + 64.0F, var16 + var21.z / 2.0F + 64.0F, -0.02F);
+            GL11.glRotatef(var21.rotation * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
             GL11.glScalef(4.0F, 4.0F, 3.0F);
             GL11.glTranslatef(-0.125F, 0.125F, 0.0F);
-            float var21 = (var20.type % 4 + 0) / 4.0F;
-            float var22 = (var20.type / 4 + 0) / 4.0F;
-            float var23 = (var20.type % 4 + 1) / 4.0F;
-            float var24 = (var20.type / 4 + 1) / 4.0F;
+            float var22 = (var21.type % 4 + 0) / 4.0F;
+            float var23 = (var21.type / 4 + 0) / 4.0F;
+            float var24 = (var21.type % 4 + 1) / 4.0F;
+            float var25 = (var21.type / 4 + 1) / 4.0F;
             var17.begin();
-            var17.vertex(-1.0, 1.0, 0.0, var21, var22);
-            var17.vertex(1.0, 1.0, 0.0, var23, var22);
-            var17.vertex(1.0, -1.0, 0.0, var23, var24);
-            var17.vertex(-1.0, -1.0, 0.0, var21, var24);
+            var17.vertex(-1.0, 1.0, var19 * 0.001F, var22, var23);
+            var17.vertex(1.0, 1.0, var19 * 0.001F, var24, var23);
+            var17.vertex(1.0, -1.0, var19 * 0.001F, var24, var25);
+            var17.vertex(-1.0, -1.0, var19 * 0.001F, var22, var25);
             var17.end();
             GL11.glPopMatrix();
+            var19++;
         }
 
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, 0.0F, -0.04F);
         GL11.glScalef(1.0F, 1.0F, 1.0F);
-        this.textRenderer.draw(var3.id, var15, var16, -16777216);
+        this.textRenderer.draw(var3.id + "/" + var3.scale, var15, var16, -16777216);
         GL11.glPopMatrix();
     }
 }

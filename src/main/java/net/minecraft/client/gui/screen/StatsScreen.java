@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.stat.PlayerStats;
@@ -87,7 +87,7 @@ public class StatsScreen extends Screen {
         this.renderSlot(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         Lighting.turnOnGui();
-        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.textureManager, var3, 0, Item.BY_ID[var3].getSprite(0), var1 + 2, var2 + 2);
+        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.textureManager, new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         Lighting.turnOff();
         GL11.glDisable(32826);
     }

@@ -76,7 +76,7 @@ public class ShapedRecipe implements Recipe {
 
     @Override
     public ItemStack getResult(CraftingInventory var1) {
-        return new ItemStack(this.result.id, this.result.size, this.result.getMetadata());
+        return this.getResult().copy();
     }
 
     @Override

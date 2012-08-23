@@ -72,8 +72,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 40) {
-                if (var1.getVersion() > 40) {
+            if (var1.getVersion() != 41) {
+                if (var1.getVersion() > 41) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");

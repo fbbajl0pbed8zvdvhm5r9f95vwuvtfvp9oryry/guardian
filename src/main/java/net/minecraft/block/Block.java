@@ -18,14 +18,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.LeavesItem;
 import net.minecraft.item.LilyPadItem;
-import net.minecraft.item.LogItem;
-import net.minecraft.item.MonsterEggItem;
 import net.minecraft.item.PistonBlockItem;
-import net.minecraft.item.PlanksItem;
 import net.minecraft.item.PlantBlockItem;
-import net.minecraft.item.SaplingItem;
 import net.minecraft.item.SlabItem;
-import net.minecraft.item.StoneBrickBlockItem;
 import net.minecraft.item.VariantBlockItem;
 import net.minecraft.item.WoolBlockItem;
 import net.minecraft.locale.I18n;
@@ -181,7 +176,7 @@ public class Block {
         .setSounds(METAL_SOUNDS)
         .setKey("blockDiamond");
     public static final Block CRAFTING_TABLE = new CraftingTableBlock(58).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("workbench");
-    public static final Block WHEAT = new WheatBlock(59, 88).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("crops").disableStats().updateClients();
+    public static final Block WHEAT = new WheatBlock(59, 88).setKey("crops");
     public static final Block FARMLAND = new FarmlandBlock(60).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland").updateClients();
     public static final Block FURNACE = new FurnaceBlock(61, false)
         .setStrength(3.5F)
@@ -417,6 +412,11 @@ public class Block {
     public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setKey("stairsWoodJungle").updateClients();
     public static final Block COMMAND_BLOCK = new CommandBlock(137).setKey("commandBlock");
     public static final Block BEACON = new BeaconBlock(138).setKey("beacon").setLight(1.0F);
+    public static final Block COBBLESTONE_WALL = new WallBlock(139, COBBLESTONE).setKey("cobbleWall");
+    public static final Block FLOWER_POT = new FlowerPotBlock(140).setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("flowerPot");
+    public static final Block CARROTS = new CarrotsBlock(141).setKey("carrots");
+    public static final Block POTATOES = new PotatoesBlock(142).setKey("potatoes");
+    public static final Block WOODEN_BUTTON;
     public int sprite;
     public final int id;
     protected float miningTime;
@@ -994,24 +994,26 @@ public class Block {
             .setSounds(WOOD_SOUNDS)
             .setKey("pressurePlate")
             .updateClients();
-        STONE_BUTTON = new ButtonBlock(77, STONE.sprite).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("button").updateClients();
+        STONE_BUTTON = new ButtonBlock(77, STONE.sprite, false).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("button").updateClients();
+        WOODEN_BUTTON = new ButtonBlock(143, PLANKS.sprite, true).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("button").updateClients();
         Item.BY_ID[WOOL.id] = new WoolBlockItem(WOOL.id - 256).setKey("cloth");
-        Item.BY_ID[LOG.id] = new LogItem(LOG.id - 256, LOG).setKey("log");
-        Item.BY_ID[PLANKS.id] = new PlanksItem(PLANKS.id - 256, PLANKS).setKey("wood");
-        Item.BY_ID[MONSTER_EGG.id] = new MonsterEggItem(MONSTER_EGG.id - 256).setKey("monsterStoneEgg");
-        Item.BY_ID[STONE_BRICKS.id] = new StoneBrickBlockItem(STONE_BRICKS.id - 256, STONE_BRICKS).setKey("stonebricksmooth");
-        Item.BY_ID[SANDSTONE.id] = new VariantBlockItem(SANDSTONE.id - 256, SANDSTONE).setKey("sandStone");
+        Item.BY_ID[LOG.id] = new VariantBlockItem(LOG.id - 256, LOG, LogBlock.VARIANTS).setKey("log");
+        Item.BY_ID[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS, PlanksBlock.VARIANTS).setKey("wood");
+        Item.BY_ID[MONSTER_EGG.id] = new VariantBlockItem(MONSTER_EGG.id - 256, MONSTER_EGG, InfestedBlock.VARIANTS).setKey("monsterStoneEgg");
+        Item.BY_ID[STONE_BRICKS.id] = new VariantBlockItem(STONE_BRICKS.id - 256, STONE_BRICKS, StonebrickBlock.VARIANTS).setKey("stonebricksmooth");
+        Item.BY_ID[SANDSTONE.id] = new VariantBlockItem(SANDSTONE.id - 256, SANDSTONE, SandstoneBlock.VARIANTS).setKey("sandStone");
         Item.BY_ID[STONE_SLAB.id] = new SlabItem(STONE_SLAB.id - 256, STONE_SLAB, DOUBLE_STONE_SLAB, false).setKey("stoneSlab");
         Item.BY_ID[DOUBLE_STONE_SLAB.id] = new SlabItem(DOUBLE_STONE_SLAB.id - 256, STONE_SLAB, DOUBLE_STONE_SLAB, true).setKey("stoneSlab");
         Item.BY_ID[WOODEN_SLAB.id] = new SlabItem(WOODEN_SLAB.id - 256, WOODEN_SLAB, DOUBLE_WOODEN_SLAB, false).setKey("woodSlab");
         Item.BY_ID[DOUBLE_WOODEN_SLAB.id] = new SlabItem(DOUBLE_WOODEN_SLAB.id - 256, WOODEN_SLAB, DOUBLE_WOODEN_SLAB, true).setKey("woodSlab");
-        Item.BY_ID[SAPLING.id] = new SaplingItem(SAPLING.id - 256).setKey("sapling");
+        Item.BY_ID[SAPLING.id] = new VariantBlockItem(SAPLING.id - 256, SAPLING, SaplingBlock.VARIANTS).setKey("sapling");
         Item.BY_ID[LEAVES.id] = new LeavesItem(LEAVES.id - 256).setKey("leaves");
         Item.BY_ID[VINE.id] = new PlantBlockItem(VINE.id - 256, false);
         Item.BY_ID[TALLGRASS.id] = new PlantBlockItem(TALLGRASS.id - 256, true).setNames(new String[]{"shrub", "grass", "fern"});
         Item.BY_ID[LILY_PAD.id] = new LilyPadItem(LILY_PAD.id - 256);
         Item.BY_ID[PISTON.id] = new PistonBlockItem(PISTON.id - 256);
         Item.BY_ID[STICKY_PISTON.id] = new PistonBlockItem(STICKY_PISTON.id - 256);
+        Item.BY_ID[COBBLESTONE_WALL.id] = new VariantBlockItem(COBBLESTONE_WALL.id - 256, COBBLESTONE_WALL, WallBlock.VARIANTS).setKey("cobbleWall");
 
         for (int var0 = 0; var0 < 256; var0++) {
             if (BY_ID[var0] != null) {
@@ -1047,6 +1049,11 @@ public class Block {
 
         IS_TRANSLUCENT[0] = true;
         Stats.initBlockStats();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasPickItemMetadata() {
+        return false;
     }
 }
 

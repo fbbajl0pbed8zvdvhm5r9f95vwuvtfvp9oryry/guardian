@@ -149,6 +149,7 @@ public class SpiderEntity extends MonsterEntity {
         if (this.world.random.nextInt(100) == 0) {
             SkeletonEntity var1 = new SkeletonEntity(this.world);
             var1.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            var1.setEntityVariety();
             this.world.addEntity(var1);
             var1.startRiding(this);
         }

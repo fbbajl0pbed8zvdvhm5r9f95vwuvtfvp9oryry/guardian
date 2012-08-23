@@ -64,6 +64,7 @@ public class ServerWorld extends World {
     public boolean bypassSpawnProtection = false;
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
+    private int idleTimeout = 0;
     private ServerWorld__BlockEventQueue[] blockEvents = new ServerWorld__BlockEventQueue[]{
         new ServerWorld__BlockEventQueue(null), new ServerWorld__BlockEventQueue(null)
     };
@@ -337,6 +338,23 @@ public class ServerWorld extends World {
     }
 
     @Override
+    public void tickEntities() {
+        if (this.players.isEmpty()) {
+            if (this.idleTimeout++ >= 1200) {
+                return;
+            }
+        } else {
+            this.resetIdleTimeout();
+        }
+
+        super.tickEntities();
+    }
+
+    public void resetIdleTimeout() {
+        this.idleTimeout = 0;
+    }
+
+    @Override
     public boolean doScheduledTicks(boolean var1) {
         int var2 = this.scheduledTicksInOrder.size();
         if (var2 != this.scheduledTicks.size()) {
@@ -562,6 +580,7 @@ public class ServerWorld extends World {
         }
     }
 
+    @Override
     public Entity getEntity(int var1) {
         return (Entity)this.entitiesById.get(var1);
     }

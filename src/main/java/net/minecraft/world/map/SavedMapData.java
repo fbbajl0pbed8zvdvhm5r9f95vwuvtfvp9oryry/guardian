@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -18,10 +19,9 @@ public class SavedMapData extends SavedData {
     public byte dimension;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public int ticks;
     public List holders = new ArrayList();
     private Map holdersByPlayer = new HashMap();
-    public List decorations = new ArrayList();
+    public Map decorations = new HashMap();
 
     public SavedMapData(String var1) {
         super(var1);
@@ -83,34 +83,69 @@ public class SavedMapData extends SavedData {
             this.holders.add(var3);
         }
 
-        this.decorations.clear();
+        if (!var1.inventory.contains(var2)) {
+            this.decorations.remove(var1.getCommandSourceName());
+        }
 
-        for (int var14 = 0; var14 < this.holders.size(); var14++) {
-            SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var14);
-            if (!var4.player.removed && var4.player.inventory.contains(var2)) {
-                float var5 = (float)(var4.player.x - this.centerX) / (1 << this.scale);
-                float var6 = (float)(var4.player.z - this.centerZ) / (1 << this.scale);
-                byte var7 = 64;
-                byte var8 = 64;
-                if (var5 >= -var7 && var6 >= -var8 && var5 <= var7 && var6 <= var8) {
-                    byte var9 = 0;
-                    byte var10 = (byte)(var5 * 2.0F + 0.5);
-                    byte var11 = (byte)(var6 * 2.0F + 0.5);
-                    byte var12 = (byte)(var4.player.yaw * 16.0 / 360.0);
-                    if (this.dimension < 0) {
-                        int var13 = this.ticks / 10;
-                        var12 = (byte)(var13 * var13 * 34187121 + var13 * 121 >> 15 & 15);
-                    }
-
-                    if (var4.player.dimension == this.dimension) {
-                        this.decorations.add(new SavedMapData__Decoration(this, var9, var10, var11, var12));
-                    }
+        for (int var5 = 0; var5 < this.holders.size(); var5++) {
+            SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var5);
+            if (!var4.player.removed && (var4.player.inventory.contains(var2) || var2.isInItemFrame())) {
+                if (!var2.isInItemFrame() && var4.player.dimension == this.dimension) {
+                    this.addDecoration(0, var1.world, var1.getCommandSourceName(), var4.player.x, var4.player.z, var4.player.yaw);
                 }
             } else {
                 this.holdersByPlayer.remove(var4.player);
                 this.holders.remove(var4);
             }
         }
+
+        if (var2.isInItemFrame()) {
+            this.addDecoration(
+                1, var1.world, "frame-" + var2.getItemFrame().networkId, var2.getItemFrame().blockX, var2.getItemFrame().blockZ, var2.getItemFrame().dir * 90
+            );
+        }
+    }
+
+    private void addDecoration(int var1, World var2, String var3, double var4, double var6, double var8) {
+        int var10 = 1 << this.scale;
+        float var11 = (float)(var4 - this.centerX) / var10;
+        float var12 = (float)(var6 - this.centerZ) / var10;
+        byte var13 = (byte)(var11 * 2.0F + 0.5);
+        byte var14 = (byte)(var12 * 2.0F + 0.5);
+        byte var16 = 63;
+        byte var15;
+        if (var11 >= -var16 && var12 >= -var16 && var11 <= var16 && var12 <= var16) {
+            var15 = (byte)(var8 * 16.0 / 360.0);
+            if (this.dimension < 0) {
+                int var17 = (int)(var2.getData().getTimeOfDay() / 10L);
+                var15 = (byte)(var17 * var17 * 34187121 + var17 * 121 >> 15 & 15);
+            }
+        } else {
+            if (!(Math.abs(var11) < 320.0F) || !(Math.abs(var12) < 320.0F)) {
+                this.decorations.remove(var3);
+                return;
+            }
+
+            var1 = 6;
+            var15 = 0;
+            if (var11 <= -var16) {
+                var13 = (byte)(var16 * 2 + 2.5);
+            }
+
+            if (var12 <= -var16) {
+                var14 = (byte)(var16 * 2 + 2.5);
+            }
+
+            if (var11 >= var16) {
+                var13 = (byte)(var16 * 2 + 1);
+            }
+
+            if (var12 >= var16) {
+                var14 = (byte)(var16 * 2 + 1);
+            }
+        }
+
+        this.decorations.put(var3, new SavedMapData__Decoration(this, (byte)var1, var13, var14, var15));
     }
 
     public byte[] getUpdateData(ItemStack var1, World var2, PlayerEntity var3) {
@@ -148,13 +183,17 @@ public class SavedMapData extends SavedData {
             this.decorations.clear();
 
             for (int var7 = 0; var7 < (var1.length - 1) / 3; var7++) {
-                byte var8 = (byte)(var1[var7 * 3 + 1] % 16);
+                byte var8 = (byte)(var1[var7 * 3 + 1] >> 4);
                 byte var9 = var1[var7 * 3 + 2];
                 byte var5 = var1[var7 * 3 + 3];
-                byte var6 = (byte)(var1[var7 * 3 + 1] / 16);
-                this.decorations.add(new SavedMapData__Decoration(this, var8, var9, var5, var6));
+                byte var6 = (byte)(var1[var7 * 3 + 1] & 15);
+                this.decorations.put("icon-" + var7, new SavedMapData__Decoration(this, var8, var9, var5, var6));
             }
         }
+    }
+
+    public SavedMapData__Holder addHolder(Entity var1) {
+        return (SavedMapData__Holder)this.holdersByPlayer.get(var1);
     }
 }
 

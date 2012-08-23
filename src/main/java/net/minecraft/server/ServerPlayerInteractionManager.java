@@ -203,11 +203,17 @@ public class ServerPlayerInteractionManager {
             var1.inventory.items[var1.inventory.selectedSlot] = var6;
             if (this.isCreative()) {
                 var6.size = var4;
-                var6.setDamage(var5);
+                if (var6.isDamageable()) {
+                    var6.setDamage(var5);
+                }
             }
 
             if (var6.size == 0) {
                 var1.inventory.items[var1.inventory.selectedSlot] = null;
+            }
+
+            if (!var1.hasItemInUse()) {
+                ((ServerPlayerEntity)var1).setMenu(var1.playerMenu);
             }
 
             return true;

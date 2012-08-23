@@ -4,14 +4,12 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.World;
 
 public class BeaconBlock extends BlockWithBlockEntity {
     public BeaconBlock(int var1) {
         super(var1, 41, Material.GLASS);
         this.setStrength(3.0F);
-        this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
     @Override

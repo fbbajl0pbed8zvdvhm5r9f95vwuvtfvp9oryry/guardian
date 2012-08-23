@@ -18,8 +18,8 @@ public class PlantBlockItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(int var1, int var2) {
-        return this.block.getColor(var1);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return this.block.getColor(var1.getMetadata());
     }
 
     @Environment(EnvType.CLIENT)

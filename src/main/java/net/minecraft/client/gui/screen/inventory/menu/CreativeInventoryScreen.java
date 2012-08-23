@@ -191,7 +191,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             ItemStack var10 = (ItemStack)var8.next();
             boolean var11 = false;
 
-            for (String var7 : var10.getTooltip()) {
+            for (String var7 : var10.getTooltip(this.minecraft.options.advancedItemTooltips)) {
                 if (var7.toLowerCase().contains(var9)) {
                     var11 = true;
                     break;

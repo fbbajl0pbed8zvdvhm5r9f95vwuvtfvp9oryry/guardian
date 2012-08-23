@@ -21,6 +21,7 @@ public class ItemRenderer extends EntityRenderer {
     private Random random = new Random();
     public boolean useCustomDisplayColor = true;
     public float zOffset = 0.0F;
+    public static boolean forceRotation = false;
 
     public ItemRenderer() {
         this.shadowSize = 0.15F;
@@ -51,6 +52,12 @@ public class ItemRenderer extends EntityRenderer {
         Block var14 = Block.BY_ID[var10.id];
         if (var14 != null && BlockRenderer.isItem3d(var14.getRenderType())) {
             GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
+            if (forceRotation) {
+                GL11.glScalef(1.25F, 1.25F, 1.25F);
+                GL11.glTranslatef(0.0F, 0.05F, 0.0F);
+                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+            }
+
             this.bindTexture("/terrain.png");
             float var23 = 0.25F;
             int var25 = var14.getRenderType();
@@ -74,14 +81,21 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glPopMatrix();
             }
         } else if (var10.getItem().isLayered()) {
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            if (forceRotation) {
+                GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                GL11.glDisable(2896);
+            } else {
+                GL11.glScalef(0.5F, 0.5F, 0.5F);
+            }
+
             this.bindTexture("/gui/items.png");
 
             for (int var15 = 0; var15 <= 1; var15++) {
                 int var16 = var10.getItem().getSprite(var10.getMetadata(), var15);
                 float var17 = 1.0F;
                 if (this.useCustomDisplayColor) {
-                    int var18 = Item.BY_ID[var10.id].getDisplayColor(var10.getMetadata(), var15);
+                    int var18 = Item.BY_ID[var10.id].getDisplayColor(var10, var15);
                     float var19 = (var18 >> 16 & 0xFF) / 255.0F;
                     float var20 = (var18 >> 8 & 0xFF) / 255.0F;
                     float var21 = (var18 & 0xFF) / 255.0F;
@@ -91,7 +105,14 @@ public class ItemRenderer extends EntityRenderer {
                 this.render(var16, var13);
             }
         } else {
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            if (forceRotation) {
+                GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                GL11.glDisable(2896);
+            } else {
+                GL11.glScalef(0.5F, 0.5F, 0.5F);
+            }
+
             int var22 = var10.getSprite();
             if (var14 != null) {
                 this.bindTexture("/terrain.png");
@@ -100,7 +121,7 @@ public class ItemRenderer extends EntityRenderer {
             }
 
             if (this.useCustomDisplayColor) {
-                int var24 = Item.BY_ID[var10.id].getDisplayColor(var10.getMetadata(), 0);
+                int var24 = Item.BY_ID[var10.id].getDisplayColor(var10, 0);
                 float var26 = (var24 >> 16 & 0xFF) / 255.0F;
                 float var28 = (var24 >> 8 & 0xFF) / 255.0F;
                 float var31 = (var24 & 0xFF) / 255.0F;
@@ -146,65 +167,68 @@ public class ItemRenderer extends EntityRenderer {
         }
     }
 
-    public void renderGuiItem(TextRenderer var1, TextureManager var2, int var3, int var4, int var5, int var6, int var7) {
-        if (var3 < 256 && BlockRenderer.isItem3d(Block.BY_ID[var3].getRenderType())) {
+    public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
+        int var6 = var3.id;
+        int var7 = var3.getMetadata();
+        int var8 = var3.getSprite();
+        if (var6 < 256 && BlockRenderer.isItem3d(Block.BY_ID[var6].getRenderType())) {
             var2.bind(var2.load("/terrain.png"));
-            Block var15 = Block.BY_ID[var3];
+            Block var16 = Block.BY_ID[var6];
             GL11.glPushMatrix();
-            GL11.glTranslatef(var6 - 2, var7 + 3, -3.0F + this.zOffset);
+            GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
             GL11.glScalef(10.0F, 10.0F, 10.0F);
             GL11.glTranslatef(1.0F, 0.5F, 1.0F);
             GL11.glScalef(1.0F, 1.0F, -1.0F);
             GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            int var17 = Item.BY_ID[var3].getDisplayColor(var4, 0);
-            float var19 = (var17 >> 16 & 0xFF) / 255.0F;
-            float var21 = (var17 >> 8 & 0xFF) / 255.0F;
-            float var22 = (var17 & 0xFF) / 255.0F;
+            int var18 = Item.BY_ID[var6].getDisplayColor(var3, 0);
+            float var20 = (var18 >> 16 & 0xFF) / 255.0F;
+            float var22 = (var18 >> 8 & 0xFF) / 255.0F;
+            float var23 = (var18 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var19, var21, var22, 1.0F);
+                GL11.glColor4f(var20, var22, var23, 1.0F);
             }
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             this.blockRenderer.updateColor = this.useCustomDisplayColor;
-            this.blockRenderer.renderAsItem(var15, var4, 1.0F);
+            this.blockRenderer.renderAsItem(var16, var7, 1.0F);
             this.blockRenderer.updateColor = true;
             GL11.glPopMatrix();
-        } else if (Item.BY_ID[var3].isLayered()) {
+        } else if (Item.BY_ID[var6].isLayered()) {
             GL11.glDisable(2896);
             var2.bind(var2.load("/gui/items.png"));
 
-            for (int var8 = 0; var8 <= 1; var8++) {
-                int var9 = Item.BY_ID[var3].getSprite(var4, var8);
-                int var10 = Item.BY_ID[var3].getDisplayColor(var4, var8);
-                float var11 = (var10 >> 16 & 0xFF) / 255.0F;
-                float var12 = (var10 >> 8 & 0xFF) / 255.0F;
-                float var13 = (var10 & 0xFF) / 255.0F;
+            for (int var9 = 0; var9 <= 1; var9++) {
+                int var10 = Item.BY_ID[var6].getSprite(var7, var9);
+                int var11 = Item.BY_ID[var6].getDisplayColor(var3, var9);
+                float var12 = (var11 >> 16 & 0xFF) / 255.0F;
+                float var13 = (var11 >> 8 & 0xFF) / 255.0F;
+                float var14 = (var11 & 0xFF) / 255.0F;
                 if (this.useCustomDisplayColor) {
-                    GL11.glColor4f(var11, var12, var13, 1.0F);
+                    GL11.glColor4f(var12, var13, var14, 1.0F);
                 }
 
-                this.drawTexture(var6, var7, var9 % 16 * 16, var9 / 16 * 16, 16, 16);
+                this.drawTexture(var4, var5, var10 % 16 * 16, var10 / 16 * 16, 16, 16);
             }
 
             GL11.glEnable(2896);
-        } else if (var5 >= 0) {
+        } else if (var8 >= 0) {
             GL11.glDisable(2896);
-            if (var3 < 256) {
+            if (var6 < 256) {
                 var2.bind(var2.load("/terrain.png"));
             } else {
                 var2.bind(var2.load("/gui/items.png"));
             }
 
-            int var14 = Item.BY_ID[var3].getDisplayColor(var4, 0);
-            float var16 = (var14 >> 16 & 0xFF) / 255.0F;
-            float var18 = (var14 >> 8 & 0xFF) / 255.0F;
-            float var20 = (var14 & 0xFF) / 255.0F;
+            int var15 = Item.BY_ID[var6].getDisplayColor(var3, 0);
+            float var17 = (var15 >> 16 & 0xFF) / 255.0F;
+            float var19 = (var15 >> 8 & 0xFF) / 255.0F;
+            float var21 = (var15 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var16, var18, var20, 1.0F);
+                GL11.glColor4f(var17, var19, var21, 1.0F);
             }
 
-            this.drawTexture(var6, var7, var5 % 16 * 16, var5 / 16 * 16, 16, 16);
+            this.drawTexture(var4, var5, var8 % 16 * 16, var8 / 16 * 16, 16, 16);
             GL11.glEnable(2896);
         }
 
@@ -213,7 +237,7 @@ public class ItemRenderer extends EntityRenderer {
 
     public void renderGuiItemWithEnchantmentGlint(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         if (var3 != null) {
-            this.renderGuiItem(var1, var2, var3.id, var3.getMetadata(), var3.getSprite(), var4, var5);
+            this.renderGuiItem(var1, var2, var3, var4, var5);
             if (var3 != null && var3.hasEnchantmentGlint()) {
                 GL11.glDepthFunc(516);
                 GL11.glDisable(2896);

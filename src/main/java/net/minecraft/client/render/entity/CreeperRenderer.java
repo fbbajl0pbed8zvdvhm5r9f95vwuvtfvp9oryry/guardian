@@ -59,6 +59,12 @@ public class CreeperRenderer extends MobRenderer {
 
     protected int bindTexture(CreeperEntity var1, int var2, float var3) {
         if (var1.isCharged()) {
+            if (var1.isInvisible()) {
+                GL11.glDepthMask(false);
+            } else {
+                GL11.glDepthMask(true);
+            }
+
             if (var2 == 1) {
                 float var4 = var1.ticks + var3;
                 this.bindTexture("/armor/power.png");

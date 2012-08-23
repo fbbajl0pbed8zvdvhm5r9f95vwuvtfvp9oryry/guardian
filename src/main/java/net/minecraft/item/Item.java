@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.PotionHelper;
 import net.minecraft.entity.mob.effect.StatusEffect;
@@ -92,7 +94,7 @@ public class Item {
     public static Item FLINT = new Item(62).setSprite(6, 0).setKey("flint").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item PORKCHOP = new FoodItem(63, 3, 0.3F, true).setSprite(7, 5).setKey("porkchopRaw");
     public static Item COOKED_PORKCHOP = new FoodItem(64, 8, 0.8F, true).setSprite(8, 5).setKey("porkchopCooked");
-    public static Item PAINTING = new PaintingItem(65).setSprite(10, 1).setKey("painting");
+    public static Item PAINTING = new DecorationItem(65, PaintingEntity.class).setSprite(10, 1).setKey("painting");
     public static Item GOLDEN_APPLE;
     public static Item SIGN = new SignItem(67).setSprite(10, 2).setKey("sign");
     public static Item WOODEN_DOOR = new DoorItem(68, Material.WOOD).setSprite(11, 2).setKey("doorWood");
@@ -137,7 +139,7 @@ public class Item {
     public static Item BED = new BedItem(99).setMaxStackSize(1).setSprite(13, 2).setKey("bed");
     public static Item REPEATER = new PlaceableItem(100, Block.REPEATER).setSprite(6, 5).setKey("diode").setCreativeModeTab(CreativeModeTab.REDSTONE);
     public static Item COOKIE = new FoodItem(101, 2, 0.1F, false).setSprite(12, 5).setKey("cookie");
-    public static MapItem MAP = (MapItem)new MapItem(102).setSprite(12, 3).setKey("map");
+    public static FilledMapItem FILLED_MAP = (FilledMapItem)new FilledMapItem(102).setSprite(12, 3).setKey("map");
     public static ShearsItem SHEARS = (ShearsItem)new ShearsItem(103).setSprite(13, 5).setKey("shears");
     public static Item MELON = new FoodItem(104, 2, 0.3F, false).setSprite(13, 6).setKey("melon");
     public static Item PUMPKIN_SEEDS;
@@ -191,6 +193,17 @@ public class Item {
     public static Item BOOK_AND_QUILL = new BookAndQuillItem(130).setSprite(11, 11).setKey("writingBook").setCreativeModeTab(CreativeModeTab.MISC);
     public static Item WRITTEN_BOOK = new WrittenBookItem(131).setSprite(12, 11).setKey("writtenBook");
     public static Item EMERALD = new Item(132).setSprite(10, 11).setKey("emerald").setCreativeModeTab(CreativeModeTab.MATERIALS);
+    public static Item ITEM_FRAME = new DecorationItem(133, ItemFrameEntity.class).setSprite(14, 12).setKey("frame");
+    public static Item FLOWER_POT = new PlaceableItem(134, Block.FLOWER_POT)
+        .setSprite(13, 11)
+        .setKey("flowerPot")
+        .setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    public static Item CARROT;
+    public static Item POTATO;
+    public static Item BAKED_POTATO = new FoodItem(137, 6, 0.6F, false).setSprite(6, 7).setKey("potatoBaked");
+    public static Item POISONOUS_POTATO;
+    public static EmptyMapItem EMPTY_MAP = (EmptyMapItem)new EmptyMapItem(139).setSprite(13, 12).setKey("emptyMap");
+    public static Item GOLDEN_CARROT = new FoodItem(140, 6, 1.2F, false).setSprite(6, 9).setKey("carrotGolden").setPotionIngredient(PotionHelper.GOLDEN_CARROT);
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setSprite(0, 15).setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setSprite(1, 15).setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setSprite(2, 15).setKey("record");
@@ -356,7 +369,7 @@ public class Item {
     }
 
     public boolean shouldSyncNbt() {
-        return false;
+        return true;
     }
 
     public Item getRecipeRemainder() {
@@ -379,7 +392,7 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDisplayColor(int var1, int var2) {
+    public int getDisplayColor(ItemStack var1, int var2) {
         return 16777215;
     }
 
@@ -509,6 +522,9 @@ public class Item {
             .setSprite(11, 8)
             .setKey("spiderEye")
             .setPotionIngredient(PotionHelper.SPIDER_EYE);
+        CARROT = new CropItem(135, 4, 0.6F, Block.CARROTS.id, Block.FARMLAND.id).setSprite(8, 7).setKey("carrots");
+        POTATO = new CropItem(136, 1, 0.3F, Block.POTATOES.id, Block.FARMLAND.id).setSprite(7, 7).setKey("potato");
+        POISONOUS_POTATO = new FoodItem(138, 2, 0.3F, false).setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F).setSprite(6, 8).setKey("potatoPoisonous");
         Stats.initItemStats();
     }
 }

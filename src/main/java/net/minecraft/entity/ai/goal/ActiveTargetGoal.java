@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 
@@ -10,6 +11,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
     MobEntity target;
     Class targetType;
     int chanceToStartGoal;
+    private final EntityFilter targetFilter;
     private ActiveTargetGoal__EntityDistanceComparator comparator;
 
     public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5) {
@@ -17,11 +19,16 @@ public class ActiveTargetGoal extends TrackTargetGoal {
     }
 
     public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6) {
+        this(var1, var2, var3, var4, var5, var6, null);
+    }
+
+    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6, EntityFilter var7) {
         super(var1, var3, var5, var6);
         this.targetType = var2;
         this.range = var3;
         this.chanceToStartGoal = var4;
         this.comparator = new ActiveTargetGoal__EntityDistanceComparator(this, var1);
+        this.targetFilter = var7;
         this.setControls(1);
     }
 
@@ -38,7 +45,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
                 return true;
             }
         } else {
-            List var5 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(this.range, 4.0, this.range));
+            List var5 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(this.range, 4.0, this.range), this.targetFilter);
             Collections.sort(var5, this.comparator);
 
             for (Entity var3 : var5) {

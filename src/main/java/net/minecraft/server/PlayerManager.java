@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -290,55 +291,63 @@ public abstract class PlayerManager {
             );
         var4.removeEntityNow(var1);
         var1.removed = false;
-        double var6 = var1.x;
-        double var8 = var1.z;
-        double var10 = 8.0;
-        if (var1.dimension == -1) {
-            var6 /= var10;
-            var8 /= var10;
-            var1.setPositionAndAngles(var6, var1.y, var8, var1.yaw, var1.pitch);
-            if (var1.isAlive()) {
-                var4.tickEntity(var1, false);
-            }
-        } else if (var1.dimension == 0) {
-            var6 *= var10;
-            var8 *= var10;
-            var1.setPositionAndAngles(var6, var1.y, var8, var1.yaw, var1.pitch);
-            if (var1.isAlive()) {
-                var4.tickEntity(var1, false);
-            }
-        } else {
-            Vec3i var12 = var5.getForcedSpawnPoint();
-            var6 = var12.x;
-            var1.y = var12.y;
-            var8 = var12.z;
-            var1.setPositionAndAngles(var6, var1.y, var8, 90.0F, 0.0F);
-            if (var1.isAlive()) {
-                var4.tickEntity(var1, false);
-            }
-        }
-
-        if (var3 != 1) {
-            var6 = MathHelper.clamp((int)var6, -29999872, 29999872);
-            var8 = MathHelper.clamp((int)var8, -29999872, 29999872);
-            if (var1.isAlive()) {
-                var5.addEntity(var1);
-                var1.setPositionAndAngles(var6, var1.y, var8, var1.yaw, var1.pitch);
-                var5.tickEntity(var1, false);
-                new PortalForcer().onDimensionChanged(var5, var1);
-            }
-        }
-
-        var1.setWorld(var5);
+        this.changeDimension(var1, var3, var4, var5);
         this.onChangedDimension(var1, var4);
         var1.networkHandler.teleport(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
         var1.interactionManager.setWorld(var5);
         this.sendWorldInfo(var1, var5);
         this.sendPlayerInfo(var1);
 
-        for (StatusEffectInstance var13 : var1.getStatusEffects()) {
-            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(var1.networkId, var13));
+        for (StatusEffectInstance var7 : var1.getStatusEffects()) {
+            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(var1.networkId, var7));
         }
+    }
+
+    public void changeDimension(Entity var1, int var2, ServerWorld var3, ServerWorld var4) {
+        double var5 = var1.x;
+        double var7 = var1.z;
+        double var9 = 8.0;
+        double var11 = var1.x;
+        double var13 = var1.y;
+        double var15 = var1.z;
+        float var17 = var1.yaw;
+        if (var1.dimension == -1) {
+            var5 /= var9;
+            var7 /= var9;
+            var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
+            if (var1.isAlive()) {
+                var3.tickEntity(var1, false);
+            }
+        } else if (var1.dimension == 0) {
+            var5 *= var9;
+            var7 *= var9;
+            var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
+            if (var1.isAlive()) {
+                var3.tickEntity(var1, false);
+            }
+        } else {
+            Vec3i var18 = var4.getForcedSpawnPoint();
+            var5 = var18.x;
+            var1.y = var18.y;
+            var7 = var18.z;
+            var1.setPositionAndAngles(var5, var1.y, var7, 90.0F, 0.0F);
+            if (var1.isAlive()) {
+                var3.tickEntity(var1, false);
+            }
+        }
+
+        if (var2 != 1) {
+            var5 = MathHelper.clamp((int)var5, -29999872, 29999872);
+            var7 = MathHelper.clamp((int)var7, -29999872, 29999872);
+            if (var1.isAlive()) {
+                var4.addEntity(var1);
+                var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
+                var4.tickEntity(var1, false);
+                new PortalForcer().onDimensionChanged(var4, var1, var11, var13, var15, var17);
+            }
+        }
+
+        var1.setWorld(var4);
     }
 
     public void tick() {
@@ -353,8 +362,8 @@ public abstract class PlayerManager {
     }
 
     public void sendPacket(Packet var1) {
-        for (ServerPlayerEntity var3 : this.players) {
-            var3.networkHandler.sendPacket(var1);
+        for (int var2 = 0; var2 < this.players.size(); var2++) {
+            ((ServerPlayerEntity)this.players.get(var2)).networkHandler.sendPacket(var1);
         }
     }
 

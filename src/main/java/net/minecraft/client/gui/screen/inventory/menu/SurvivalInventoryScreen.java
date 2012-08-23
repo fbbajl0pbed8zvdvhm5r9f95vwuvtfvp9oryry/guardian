@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.locale.I18n;
@@ -90,6 +91,9 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         GL11.glPopMatrix();
         Lighting.turnOff();
         GL11.glDisable(32826);
+        GLX.activeTexture(GLX.GL_TEXTURE1);
+        GL11.glDisable(3553);
+        GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
     @Override

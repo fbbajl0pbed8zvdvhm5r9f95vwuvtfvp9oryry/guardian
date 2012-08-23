@@ -2,8 +2,10 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -74,6 +76,17 @@ public class TntBlock extends Block {
             return true;
         } else {
             return super.use(var1, var2, var3, var4, var5, var6, var7, var8, var9);
+        }
+    }
+
+    @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        if (var5 instanceof ArrowEntity && !var1.isMultiplayer) {
+            ArrowEntity var6 = (ArrowEntity)var5;
+            if (var6.isOnFire()) {
+                this.onBroken(var1, var2, var3, var4, 1);
+                var1.setBlock(var2, var3, var4, 0);
+            }
         }
     }
 

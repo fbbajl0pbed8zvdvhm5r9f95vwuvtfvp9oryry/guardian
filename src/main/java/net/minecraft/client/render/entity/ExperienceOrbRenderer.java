@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -11,9 +10,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ExperienceOrbRenderer extends EntityRenderer {
-    private BlockRenderer blockRenderer = new BlockRenderer();
-    public boolean fullBright = true;
-
     public ExperienceOrbRenderer() {
         this.shadowSize = 0.15F;
         this.shadowDarkness = 0.75F;

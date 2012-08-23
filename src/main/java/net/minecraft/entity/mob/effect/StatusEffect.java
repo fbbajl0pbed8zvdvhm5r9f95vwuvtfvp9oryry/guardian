@@ -26,13 +26,13 @@ public class StatusEffect {
     public static final StatusEffect RESISTANCE = new StatusEffect(11, false, 10044730).setKey("potion.resistance").setIcon(6, 1);
     public static final StatusEffect FIRE_RESISTANCE = new StatusEffect(12, false, 14981690).setKey("potion.fireResistance").setIcon(7, 1);
     public static final StatusEffect WATER_BREATHING = new StatusEffect(13, false, 3035801).setKey("potion.waterBreathing").setIcon(0, 2);
-    public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754).setKey("potion.invisibility").setIcon(0, 1).setUsable();
+    public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754).setKey("potion.invisibility").setIcon(0, 1);
     public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setKey("potion.blindness").setIcon(5, 1).setDurationMultiplier(0.25);
     public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setKey("potion.nightVision").setIcon(4, 1);
     public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setKey("potion.hunger").setIcon(1, 1);
     public static final StatusEffect WEAKNESS = new StatusEffect(18, true, 4738376).setKey("potion.weakness").setIcon(5, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);
-    public static final StatusEffect WITHER = null;
+    public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setKey("potion.wither").setIcon(1, 2).setDurationMultiplier(0.25);
     public static final StatusEffect f_82050192 = null;
     public static final StatusEffect f_70312142 = null;
     public static final StatusEffect f_85731680 = null;
@@ -83,6 +83,8 @@ public class StatusEffect {
             if (var1.getHealth() > 1) {
                 var1.takeDamage(DamageSource.MAGIC, 1);
             }
+        } else if (this.id == WITHER.id) {
+            var1.takeDamage(DamageSource.WITHER, 1);
         } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
             ((PlayerEntity)var1).addFatigue(0.025F * (var2 + 1));
         } else if ((this.id != INSTANT_HEALTH.id || var1.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var1.isAffectedBySmite())) {
@@ -116,7 +118,10 @@ public class StatusEffect {
 
     public boolean shouldApply(int var1, int var2) {
         if (this.id == REGENERATION.id || this.id == POISON.id) {
-            int var3 = 25 >> var2;
+            int var4 = 25 >> var2;
+            return var4 > 0 ? var1 % var4 == 0 : true;
+        } else if (this.id == WITHER.id) {
+            int var3 = 40 >> var2;
             return var3 > 0 ? var1 % var3 == 0 : true;
         } else {
             return this.id == HUNGER.id;
@@ -160,11 +165,6 @@ public class StatusEffect {
 
     public double getDurationMultiplier() {
         return this.durationMultiplier;
-    }
-
-    public StatusEffect setUsable() {
-        this.usable = true;
-        return this;
     }
 
     public boolean isUsable() {

@@ -65,6 +65,7 @@ import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.client.world.color.WaterColors;
 import net.minecraft.entity.Entities;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -238,7 +239,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w32a");
+        Display.setTitle("Minecraft Minecraft 12w34a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1138,6 +1139,16 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                                 this.worldRenderer.reload();
                             }
 
+                            if (Keyboard.getEventKey() == 35 && Keyboard.isKeyDown(61)) {
+                                this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
+                                this.options.save();
+                            }
+
+                            if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
+                                this.options.pauseOnUnfocus = !this.options.pauseOnUnfocus;
+                                this.options.save();
+                            }
+
                             if (Keyboard.getEventKey() == 59) {
                                 this.options.hideGui = !this.options.hideGui;
                             }
@@ -1576,7 +1587,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                 }
 
                 var4 = Item.BY_ID[var2].hasCustomData();
-                int var9 = var2 >= 256 ? var8.id : var2;
+                int var9 = var2 < 256 && !Block.BY_ID[var8.id].hasPickItemMetadata() ? var2 : var8.id;
                 var3 = Block.BY_ID[var9].getPickItemMetadata(this.world, var5, var6, var7);
             } else {
                 if (this.crosshairTarget.type != HitResult__Type.ENTITY || this.crosshairTarget.entity == null || !var1) {
@@ -1585,11 +1596,20 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
 
                 if (this.crosshairTarget.entity instanceof PaintingEntity) {
                     var2 = Item.PAINTING.id;
+                } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
+                    ItemFrameEntity var10 = (ItemFrameEntity)this.crosshairTarget.entity;
+                    if (var10.getDisplayItem() == null) {
+                        var2 = Item.ITEM_FRAME.id;
+                    } else {
+                        var2 = var10.getDisplayItem().id;
+                        var3 = var10.getDisplayItem().getMetadata();
+                        var4 = true;
+                    }
                 } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
-                    MinecartEntity var10 = (MinecartEntity)this.crosshairTarget.entity;
-                    if (var10.type == 2) {
+                    MinecartEntity var11 = (MinecartEntity)this.crosshairTarget.entity;
+                    if (var11.type == 2) {
                         var2 = Item.FURNACE_MINECART.id;
-                    } else if (var10.type == 1) {
+                    } else if (var11.type == 1) {
                         var2 = Item.CHEST_MINECART.id;
                     } else {
                         var2 = Item.MINECART.id;
@@ -1608,8 +1628,8 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
 
             this.player.inventory.selectSlot(var2, var3, var4, var1);
             if (var1) {
-                int var11 = this.player.playerMenu.slots.size() - 9 + this.player.inventory.selectedSlot;
-                this.interactionManager.addItemToCreativeMenu(this.player.inventory.getItem(this.player.inventory.selectedSlot), var11);
+                int var12 = this.player.playerMenu.slots.size() - 9 + this.player.inventory.selectedSlot;
+                this.interactionManager.addItemToCreativeMenu(this.player.inventory.getItem(this.player.inventory.selectedSlot), var12);
             }
         }
     }
