@@ -1,5 +1,9 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.nbt.NbtCompound;
+
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
     public final int slot;
@@ -18,9 +22,85 @@ public class ArmorItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getDisplayColor(ItemStack var1, int var2) {
+        int var3 = this.getColor(var1);
+        if (var3 < 0) {
+            var3 = 16777215;
+        }
+
+        return var3;
+    }
+
     @Override
     public int getEnchantability() {
         return this.tier.getEnchantability();
+    }
+
+    public ArmorItem__Tier getTier() {
+        return this.tier;
+    }
+
+    public boolean hasColor(ItemStack var1) {
+        if (this.tier != ArmorItem__Tier.CLOTH) {
+            return false;
+        } else if (!var1.hasNbt()) {
+            return false;
+        } else if (!var1.getNbt().contains("display")) {
+            return false;
+        } else {
+            return !var1.getNbt().getCompound("display").contains("color") ? true : true;
+        }
+    }
+
+    public int getColor(ItemStack var1) {
+        if (this.tier != ArmorItem__Tier.CLOTH) {
+            return -1;
+        } else {
+            NbtCompound var2 = var1.getNbt();
+            if (var2 == null) {
+                return 10511680;
+            } else {
+                NbtCompound var3 = var2.getCompound("display");
+                if (var3 == null) {
+                    return 10511680;
+                } else {
+                    return var3.contains("color") ? var3.getInt("color") : 10511680;
+                }
+            }
+        }
+    }
+
+    public void removeColor(ItemStack var1) {
+        if (this.tier == ArmorItem__Tier.CLOTH) {
+            NbtCompound var2 = var1.getNbt();
+            if (var2 != null) {
+                NbtCompound var3 = var2.getCompound("display");
+                if (var3.contains("color")) {
+                    var3.remove("color");
+                }
+            }
+        }
+    }
+
+    public void setColor(ItemStack var1, int var2) {
+        if (this.tier != ArmorItem__Tier.CLOTH) {
+            throw new UnsupportedOperationException("Can't dye non-leather!");
+        }
+
+        NbtCompound var3 = var1.getNbt();
+        if (var3 == null) {
+            var3 = new NbtCompound();
+            var1.setNbt(var3);
+        }
+
+        NbtCompound var4 = var3.getCompound("display");
+        if (!var3.contains("display")) {
+            var3.putCompound("display", var4);
+        }
+
+        var4.putInt("color", var2);
     }
 }
 

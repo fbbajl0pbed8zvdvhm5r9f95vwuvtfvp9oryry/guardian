@@ -28,7 +28,7 @@ public class DemoScreen extends Screen {
                 try {
                     Class var2 = Class.forName("java.awt.Desktop");
                     Object var3 = var2.getMethod("getDesktop").invoke(null);
-                    var2.getMethod("browse", URI.class).invoke(var3, new URI("http://www.minecraft.net/"));
+                    var2.getMethod("browse", URI.class).invoke(var3, new URI("http://www.minecraft.net/store?source=demo"));
                 } catch (Throwable var4) {
                     var4.printStackTrace();
                 }

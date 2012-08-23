@@ -6,6 +6,11 @@ public class StatusEffectInstance {
     private int effect;
     private int duration;
     private int amplifier;
+    private boolean splash;
+
+    public StatusEffectInstance(int var1, int var2) {
+        this(var1, var2, 0);
+    }
 
     public StatusEffectInstance(int var1, int var2, int var3) {
         this.effect = var1;
@@ -42,6 +47,10 @@ public class StatusEffectInstance {
 
     public int getAmplifier() {
         return this.amplifier;
+    }
+
+    public void setSplash(boolean var1) {
+        this.splash = var1;
     }
 
     public boolean tick(MobEntity var1) {
@@ -84,6 +93,10 @@ public class StatusEffectInstance {
             var1 = this.getName() + ", Duration: " + this.getDuration();
         }
 
+        if (this.splash) {
+            var1 = var1 + ", Splash: true";
+        }
+
         return StatusEffect.BY_ID[this.effect].isUsable() ? "(" + var1 + ")" : var1;
     }
 
@@ -94,7 +107,7 @@ public class StatusEffectInstance {
         }
 
         StatusEffectInstance var2 = (StatusEffectInstance)var1;
-        return this.effect == var2.effect && this.amplifier == var2.amplifier && this.duration == var2.duration;
+        return this.effect == var2.effect && this.amplifier == var2.amplifier && this.duration == var2.duration && this.splash == var2.splash;
     }
 }
 

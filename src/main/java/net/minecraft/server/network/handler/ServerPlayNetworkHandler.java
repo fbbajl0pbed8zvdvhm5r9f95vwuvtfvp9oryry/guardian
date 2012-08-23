@@ -112,6 +112,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         this.server.profiler.swap("playerTick");
         if (!this.moved && !this.player.leavingTheEnd) {
             this.player.tickPlayer();
+            if (this.player.vehicle == null) {
+                this.player.setPositionAndAngles(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
+            }
         }
 
         this.server.profiler.pop();

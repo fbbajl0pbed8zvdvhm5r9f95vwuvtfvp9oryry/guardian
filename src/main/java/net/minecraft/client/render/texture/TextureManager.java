@@ -331,20 +331,26 @@ public class TextureManager {
         for (DynamicTexture var3 : this.dynamicTextures) {
             var3.anaglyph = this.options.anaglyph;
             var3.tick();
-            ((Buffer)this.imageBuffer).clear();
-            this.imageBuffer.put(var3.pixels);
-            ((Buffer)this.imageBuffer).position(0).limit(var3.pixels.length);
-            if (var3.sprite != var1) {
-                var3.bind(this);
-                var1 = var3.sprite;
-            }
+            var1 = this.bind(var3, var1);
+        }
+    }
 
-            for (int var4 = 0; var4 < var3.replicate; var4++) {
-                for (int var5 = 0; var5 < var3.replicate; var5++) {
-                    GL11.glTexSubImage2D(3553, 0, var3.sprite % 16 * 16 + var4 * 16, var3.sprite / 16 * 16 + var5 * 16, 16, 16, 6408, 5121, this.imageBuffer);
-                }
+    public int bind(DynamicTexture var1, int var2) {
+        ((Buffer)this.imageBuffer).clear();
+        this.imageBuffer.put(var1.pixels);
+        ((Buffer)this.imageBuffer).position(0).limit(var1.pixels.length);
+        if (var1.sprite != var2) {
+            var1.bind(this);
+            var2 = var1.sprite;
+        }
+
+        for (int var3 = 0; var3 < var1.replicate; var3++) {
+            for (int var4 = 0; var4 < var1.replicate; var4++) {
+                GL11.glTexSubImage2D(3553, 0, var1.sprite % 16 * 16 + var3 * 16, var1.sprite / 16 * 16 + var4 * 16, 16, 16, 6408, 5121, this.imageBuffer);
             }
         }
+
+        return var2;
     }
 
     public void reload() {

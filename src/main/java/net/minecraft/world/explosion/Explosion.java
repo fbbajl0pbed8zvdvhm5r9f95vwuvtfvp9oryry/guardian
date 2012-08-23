@@ -123,7 +123,12 @@ public class Explosion {
     public void damageBlocks(boolean var1) {
         this.world
             .playSound(this.x, this.y, this.z, "random.explode", 4.0F, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F);
-        this.world.addParticle("hugeexplosion", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+        if (!(this.power < 2.0F) && this.destructive) {
+            this.world.addParticle("hugeexplosion", this.x, this.y, this.z, 1.0, 0.0, 0.0);
+        } else {
+            this.world.addParticle("largeexplode", this.x, this.y, this.z, 1.0, 0.0, 0.0);
+        }
+
         if (this.destructive) {
             for (BlockPos var3 : this.damagedBlocks) {
                 int var4 = var3.x;

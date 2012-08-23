@@ -128,7 +128,8 @@ public class FireBlock extends Block {
 
                                     int var14 = this.getSpreadChance(var1, var10, var12, var11);
                                     if (var14 > 0) {
-                                        int var15 = (var14 + 40) / (var7 + 30);
+                                        int var15 = (var14 + 40) / (var7 + (40 - var1.difficulty * 10));
+                                        var15 += var1.difficulty * 5;
                                         if (var8) {
                                             var15 /= 2;
                                         }
@@ -140,7 +141,15 @@ public class FireBlock extends Block {
                                             && !var1.isRaining(var10 + 1, var12, var11)
                                             && !var1.isRaining(var10, var12, var11 - 1)
                                             && !var1.isRaining(var10, var12, var11 + 1)) {
-                                            int var16 = var7 + var5.nextInt(5) / 4;
+                                            int var16 = var7;
+                                            if (var1.difficulty <= 2) {
+                                                if (var5.nextFloat() < 0.2F) {
+                                                    var16 += var1.difficulty;
+                                                }
+                                            } else if (var1.difficulty >= 3) {
+                                                var7 = 15;
+                                            }
+
                                             if (var16 > 15) {
                                                 var16 = 15;
                                             }

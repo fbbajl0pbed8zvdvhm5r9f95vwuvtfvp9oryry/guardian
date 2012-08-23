@@ -9,11 +9,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MobSpawnerRenderer extends BlockEntityRenderer {
-    @Override
-    public void init(BlockEntityRenderDispatcher var1) {
-        super.init(var1);
-    }
-
     public void render(MobSpawnerBlockEntity var1, double var2, double var4, double var6, float var8) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2 + 0.5F, (float)var4, (float)var6 + 0.5F);

@@ -19,6 +19,7 @@ public class PotionHelper {
     public static final String REDSTONE = "-5+6-7";
     public static final String GLOWSTONE = "+5-6-7";
     public static final String GUNPOWDER = "+14&13-13";
+    public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
     private static final HashMap DURATION_RECIPES = new HashMap();
     private static final HashMap AMPLIFIER_RECIPES = new HashMap();
     private static final HashMap COLOR_CACHE = new HashMap();
@@ -316,7 +317,12 @@ public class PotionHelper {
                             var2 = new ArrayList();
                         }
 
-                        var2.add(new StatusEffectInstance(var6.getId(), var8, var9));
+                        StatusEffectInstance var11 = new StatusEffectInstance(var6.getId(), var8, var9);
+                        if ((var0 & 16384) != 0) {
+                            var11.setSplash(true);
+                        }
+
+                        var2.add(var11);
                     }
                 }
             }
@@ -423,6 +429,7 @@ public class PotionHelper {
         DURATION_RECIPES.put(StatusEffect.SLOWNESS.getId(), "!0 & 1 & !2 & 3 & 3+6");
         DURATION_RECIPES.put(StatusEffect.STRENGTH.getId(), "0 & !1 & !2 & 3 & 3+6");
         DURATION_RECIPES.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
+        DURATION_RECIPES.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
         AMPLIFIER_RECIPES.put(StatusEffect.SPEED.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.HASTE.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.STRENGTH.getId(), "5");

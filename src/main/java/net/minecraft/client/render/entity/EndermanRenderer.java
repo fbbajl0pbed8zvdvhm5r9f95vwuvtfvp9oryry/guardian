@@ -67,6 +67,12 @@ public class EndermanRenderer extends MobRenderer {
         GL11.glDisable(3008);
         GL11.glBlendFunc(1, 1);
         GL11.glDisable(2896);
+        if (var1.isInvisible()) {
+            GL11.glDepthMask(false);
+        } else {
+            GL11.glDepthMask(true);
+        }
+
         char var5 = '\uf0f0';
         int var6 = var5 % 65536;
         int var7 = var5 / 65536;

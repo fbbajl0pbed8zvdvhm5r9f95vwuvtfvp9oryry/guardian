@@ -163,8 +163,9 @@ public class ClientWorld extends World {
         this.entitiesByNetworkId.put(var1, var2);
     }
 
+    @Override
     public Entity getEntity(int var1) {
-        return (Entity)this.entitiesByNetworkId.get(var1);
+        return var1 == this.minecraft.player.networkId ? this.minecraft.player : (Entity)this.entitiesByNetworkId.get(var1);
     }
 
     public Entity removeEntity(int var1) {

@@ -624,58 +624,61 @@ public class GameRenderer {
         }
 
         this.minecraft.profiler.pop();
-        if (Display.isActive()) {
+        boolean var2 = Display.isActive();
+        if (!var2 && this.minecraft.options.pauseOnUnfocus) {
+            if (Minecraft.getTime() - this.lastActiveTime > 500L) {
+                this.minecraft.pauseGame();
+            }
+        } else {
             this.lastActiveTime = Minecraft.getTime();
-        } else if (Minecraft.getTime() - this.lastActiveTime > 500L) {
-            this.minecraft.pauseGame();
         }
 
         this.minecraft.profiler.push("mouse");
-        if (this.minecraft.focused) {
+        if (this.minecraft.focused && var2) {
             this.minecraft.mouse.tick();
-            float var2 = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
-            float var3 = var2 * var2 * var2 * 8.0F;
-            float var4 = this.minecraft.mouse.x * var3;
-            float var5 = this.minecraft.mouse.y * var3;
-            byte var6 = 1;
+            float var3 = this.minecraft.options.mouseSensitivity * 0.6F + 0.2F;
+            float var4 = var3 * var3 * var3 * 8.0F;
+            float var5 = this.minecraft.mouse.x * var4;
+            float var6 = this.minecraft.mouse.y * var4;
+            byte var7 = 1;
             if (this.minecraft.options.invertMouseY) {
-                var6 = -1;
+                var7 = -1;
             }
 
             if (this.minecraft.options.smoothCamera) {
-                this.totalMouseDX += var4;
-                this.totalMouseDY += var5;
-                float var7 = var1 - this.lastTickDelta;
+                this.totalMouseDX += var5;
+                this.totalMouseDY += var6;
+                float var8 = var1 - this.lastTickDelta;
                 this.lastTickDelta = var1;
-                var4 = this.smoothMouseDX * var7;
-                var5 = this.smoothMouseDY * var7;
-                this.minecraft.player.updateLocalPlayerCamera(var4, var5 * var6);
+                var5 = this.smoothMouseDX * var8;
+                var6 = this.smoothMouseDY * var8;
+                this.minecraft.player.updateLocalPlayerCamera(var5, var6 * var7);
             } else {
-                this.minecraft.player.updateLocalPlayerCamera(var4, var5 * var6);
+                this.minecraft.player.updateLocalPlayerCamera(var5, var6 * var7);
             }
         }
 
         this.minecraft.profiler.pop();
         if (!this.minecraft.skipGameRender) {
             anaglyphEnabled = this.minecraft.options.anaglyph;
-            Window var8 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
-            int var9 = var8.getWidth();
-            int var11 = var8.getHeight();
-            int var13 = Mouse.getX() * var9 / this.minecraft.width;
-            int var14 = var11 - Mouse.getY() * var11 / this.minecraft.height - 1;
-            int var15 = getTargetFrameRate(this.minecraft.options.fpsLimit);
+            Window var9 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+            int var10 = var9.getWidth();
+            int var12 = var9.getHeight();
+            int var14 = Mouse.getX() * var10 / this.minecraft.width;
+            int var15 = var12 - Mouse.getY() * var12 / this.minecraft.height - 1;
+            int var16 = getTargetFrameRate(this.minecraft.options.fpsLimit);
             if (this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
                 if (this.minecraft.options.fpsLimit == 0) {
                     this.renderWorld(var1, 0L);
                 } else {
-                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var15);
+                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var16);
                 }
 
                 this.lastWorldRenderTime = System.nanoTime();
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
-                    this.minecraft.gui.render(var1, this.minecraft.screen != null, var13, var14);
+                    this.minecraft.gui.render(var1, this.minecraft.screen != null, var14, var15);
                 }
 
                 this.minecraft.profiler.pop();
@@ -691,7 +694,7 @@ public class GameRenderer {
 
             if (this.minecraft.screen != null) {
                 GL11.glClear(256);
-                this.minecraft.screen.render(var13, var14, var1);
+                this.minecraft.screen.render(var14, var15, var1);
                 if (this.minecraft.screen != null && this.minecraft.screen.particlesGui != null) {
                     this.minecraft.screen.particlesGui.render(var1);
                 }

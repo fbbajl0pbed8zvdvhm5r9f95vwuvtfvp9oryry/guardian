@@ -8,7 +8,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -59,8 +58,8 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (var5.vehicle == null && var5.rider == null && var5 instanceof PlayerEntity && !var1.isMultiplayer) {
-            ((PlayerEntity)var5).changeDimension(1);
+        if (var5.vehicle == null && var5.rider == null && !var1.isMultiplayer) {
+            var5.changeDimension(1);
         }
     }
 

@@ -8,6 +8,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
@@ -88,20 +90,27 @@ public class CauldronBlock extends Block {
 
             return true;
         } else {
-            if (var10.id == Item.GLASS_BOTTLE.id && var11 > 0) {
-                ItemStack var12 = new ItemStack(Item.POTION, 1, 0);
-                if (!var5.inventory.addItem(var12)) {
-                    var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var12));
-                } else if (var5 instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)var5).setMenu(var5.playerMenu);
-                }
+            if (var10.id == Item.GLASS_BOTTLE.id) {
+                if (var11 > 0) {
+                    ItemStack var12 = new ItemStack(Item.POTION, 1, 0);
+                    if (!var5.inventory.addItem(var12)) {
+                        var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var12));
+                    } else if (var5 instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)var5).setMenu(var5.playerMenu);
+                    }
 
-                var10.size--;
-                if (var10.size <= 0) {
-                    var5.inventory.setItem(var5.inventory.selectedSlot, null);
-                }
+                    var10.size--;
+                    if (var10.size <= 0) {
+                        var5.inventory.setItem(var5.inventory.selectedSlot, null);
+                    }
 
+                    var1.setBlockMetadata(var2, var3, var4, var11 - 1);
+                }
+            } else if (var11 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
+                ArmorItem var13 = (ArmorItem)var10.getItem();
+                var13.removeColor(var10);
                 var1.setBlockMetadata(var2, var3, var4, var11 - 1);
+                return true;
             }
 
             return true;

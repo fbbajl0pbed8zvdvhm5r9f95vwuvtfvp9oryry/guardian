@@ -106,7 +106,7 @@ public class EnchantmentHelper {
     }
 
     public static int getEfficiencyLevel(MobEntity var0) {
-        return getHighestEnchantmentLevel(Enchantment.EFFICIENCY.id, var0.getEquipment());
+        return getLevel(Enchantment.EFFICIENCY.id, var0.getDisplayItemInHand());
     }
 
     public static int getUnbreakingLevel(MobEntity var0) {
@@ -114,7 +114,7 @@ public class EnchantmentHelper {
     }
 
     public static boolean hasSilkTouch(MobEntity var0) {
-        return getHighestEnchantmentLevel(Enchantment.SILK_TOUCH.id, var0.getEquipment()) > 0;
+        return getLevel(Enchantment.SILK_TOUCH.id, var0.getDisplayItemInHand()) > 0;
     }
 
     public static int getFortuneLevel(MobEntity var0) {

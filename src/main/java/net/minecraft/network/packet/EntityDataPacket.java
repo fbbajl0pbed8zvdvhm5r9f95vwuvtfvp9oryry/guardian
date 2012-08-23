@@ -15,9 +15,13 @@ public class EntityDataPacket extends Packet {
     public EntityDataPacket() {
     }
 
-    public EntityDataPacket(int var1, SyncedData var2) {
+    public EntityDataPacket(int var1, SyncedData var2, boolean var3) {
         this.id = var1;
-        this.dataEntries = var2.collectDirty();
+        if (var3) {
+            this.dataEntries = var2.getAll();
+        } else {
+            this.dataEntries = var2.collectDirty();
+        }
     }
 
     @Override
@@ -45,11 +49,6 @@ public class EntityDataPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public List getDataEntries() {
         return this.dataEntries;
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
     }
 }
 

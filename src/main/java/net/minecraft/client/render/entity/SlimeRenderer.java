@@ -16,6 +16,10 @@ public class SlimeRenderer extends MobRenderer {
     }
 
     protected int bindTexture(SlimeEntity var1, int var2, float var3) {
+        if (var1.isInvisible()) {
+            return 0;
+        }
+
         if (var2 == 0) {
             this.setDecorationModel(this.innerModel);
             GL11.glEnable(2977);

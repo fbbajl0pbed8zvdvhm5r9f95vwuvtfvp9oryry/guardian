@@ -61,7 +61,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public float lastBob;
     public float bob;
     public String name;
-    public int dimension;
     @Environment(EnvType.CLIENT)
     public String cape;
     public int xpCooldown = 0;
@@ -80,12 +79,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public float sleepingCameraOffsetY;
     private Vec3i spawnPoint;
     private Vec3i minecartTravelStartPos;
-    public int portalCooldown = 20;
-    protected boolean inPortal = false;
-    public float portalTime;
     public PlayerAbilities abilities = new PlayerAbilities();
-    @Environment(EnvType.CLIENT)
-    public float lastPortalTime;
     public int xpLevel;
     public int xp;
     public float xpProgress;
@@ -253,6 +247,16 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         if (!this.world.isMultiplayer) {
             this.hungerManager.tick(this);
         }
+    }
+
+    @Override
+    public int getMaxNetherPortalTime() {
+        return 80;
+    }
+
+    @Override
+    public int getPortalCooldown() {
+        return 10;
     }
 
     protected void onConsumeItem(ItemStack var1, int var2) {
@@ -508,7 +512,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.readCustomNbt(var1);
         NbtList var2 = var1.getList("Inventory");
         this.inventory.readNbt(var2);
-        this.dimension = var1.getInt("Dimension");
         this.sleeping = var1.getBoolean("Sleeping");
         this.sleepingTime = var1.getShort("SleepTimer");
         this.xpProgress = var1.getFloat("XpP");
@@ -535,7 +538,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.put("Inventory", this.inventory.writeNbt(new NbtList()));
-        var1.putInt("Dimension", this.dimension);
         var1.putBoolean("Sleeping", this.sleeping);
         var1.putShort("SleepTimer", (short)this.sleepingTime);
         var1.putFloat("XpP", this.xpProgress);
@@ -559,9 +561,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     public void openCraftingTableMenu(int var1, int var2, int var3) {
-    }
-
-    public void pickUp(Entity var1, int var2) {
     }
 
     @Override
@@ -677,6 +676,18 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public int getArmorProtection() {
         return this.inventory.getArmorProtection();
+    }
+
+    public float getArmorEquippedRatio() {
+        int var1 = 0;
+
+        for (ItemStack var5 : this.inventory.armor) {
+            if (var5 != null) {
+                var1++;
+            }
+        }
+
+        return (float)var1 / this.inventory.armor.length;
     }
 
     @Override
@@ -1201,15 +1212,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     protected void enchantWeaponsAndArmor() {
     }
 
-    @Override
-    public void onPortalCollision() {
-        if (this.portalCooldown > 0) {
-            this.portalCooldown = 10;
-        } else {
-            this.inPortal = true;
-        }
-    }
-
     public void increaseXp(int var1) {
         this.score += var1;
         int var2 = Integer.MAX_VALUE - this.xp;
@@ -1315,9 +1317,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.name;
     }
 
-    public void changeDimension(int var1) {
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1361,6 +1360,26 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     public EnderChestInventory getEnderChestInventory() {
         return this.enderchest;
+    }
+
+    @Override
+    public ItemStack getEquipment(int var1) {
+        return var1 == 0 ? this.inventory.getSelectedItem() : this.inventory.armor[var1 - 1];
+    }
+
+    @Override
+    public ItemStack getDisplayItemInHand() {
+        return this.inventory.getSelectedItem();
+    }
+
+    @Override
+    public void setEquipment(int var1, ItemStack var2) {
+        this.inventory.armor[var1] = var2;
+    }
+
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
     }
 }
 

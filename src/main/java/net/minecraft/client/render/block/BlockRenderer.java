@@ -12,16 +12,20 @@ import net.minecraft.block.DragonEggBlock;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
+import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.PaneBlock;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
+import net.minecraft.block.PlantBlock;
 import net.minecraft.block.RailBlock;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.RepeaterBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.TripwireBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
@@ -133,6 +137,10 @@ public class BlockRenderer {
     public BlockRenderer() {
     }
 
+    public void setForcedSprite(int var1) {
+        this.forcedSprite = var1;
+    }
+
     public void clearForcedSprite() {
         this.forcedSprite = -1;
     }
@@ -181,11 +189,13 @@ public class BlockRenderer {
         } else if (var5 == 9) {
             return this.tesselateRail((RailBlock)var1, var2, var3, var4);
         } else if (var5 == 10) {
-            return this.tesselateStairs(var1, var2, var3, var4);
+            return this.tesselateStairs((StairsBlock)var1, var2, var3, var4);
         } else if (var5 == 27) {
             return this.tesselateDragonEgg((DragonEggBlock)var1, var2, var3, var4);
         } else if (var5 == 11) {
             return this.tesselateFence((FenceBlock)var1, var2, var3, var4);
+        } else if (var5 == 32) {
+            return this.tesselateWall((WallBlock)var1, var2, var3, var4);
         } else if (var5 == 12) {
             return this.tesselateLever(var1, var2, var3, var4);
         } else if (var5 == 29) {
@@ -208,6 +218,8 @@ public class BlockRenderer {
             return this.tesselateFenceGate((FenceGateBlock)var1, var2, var3, var4);
         } else if (var5 == 24) {
             return this.tesselateCauldron((CauldronBlock)var1, var2, var3, var4);
+        } else if (var5 == 33) {
+            return this.tesselateFlowerPot((FlowerPotBlock)var1, var2, var3, var4);
         } else if (var5 == 25) {
             return this.tesselateBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
         } else if (var5 == 26) {
@@ -487,6 +499,94 @@ public class BlockRenderer {
             }
 
             this.tesselateTopFace(var1, var2, var3 - 1.0F + (6.0F + var14 * 3.0F) / 16.0F, var4, var15);
+        }
+
+        return true;
+    }
+
+    private boolean tesselateFlowerPot(FlowerPotBlock var1, int var2, int var3, int var4) {
+        this.tesselateBlock(var1, var2, var3, var4);
+        Tesselator var5 = Tesselator.INSTANCE;
+        var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
+        float var6 = 1.0F;
+        int var7 = var1.getColor(this.world, var2, var3, var4);
+        int var8 = var1.getSprite(0);
+        float var9 = (var7 >> 16 & 0xFF) / 255.0F;
+        float var10 = (var7 >> 8 & 0xFF) / 255.0F;
+        float var11 = (var7 & 0xFF) / 255.0F;
+        if (GameRenderer.anaglyphEnabled) {
+            float var12 = (var9 * 30.0F + var10 * 59.0F + var11 * 11.0F) / 100.0F;
+            float var13 = (var9 * 30.0F + var10 * 70.0F) / 100.0F;
+            float var14 = (var9 * 30.0F + var11 * 70.0F) / 100.0F;
+            var9 = var12;
+            var10 = var13;
+            var11 = var14;
+        }
+
+        var5.color(var6 * var9, var6 * var10, var6 * var11);
+        float var23 = 0.1865F;
+        this.tesselateEastFace(var1, var2 - 0.5F + var23, var3, var4, var8);
+        this.tesselateWestFace(var1, var2 + 0.5F - var23, var3, var4, var8);
+        this.tesselateSouthFace(var1, var2, var3, var4 - 0.5F + var23, var8);
+        this.tesselateNorthFace(var1, var2, var3, var4 + 0.5F - var23, var8);
+        this.tesselateTopFace(var1, var2, var3 - 0.5F + var23 + 0.1875F, var4, Block.DIRT.sprite);
+        int var24 = this.world.getBlockMetadata(var2, var3, var4);
+        if (var24 != 0) {
+            float var25 = 0.0F;
+            float var15 = 4.0F;
+            float var16 = 0.0F;
+            PlantBlock var17 = null;
+            switch (var24) {
+                case 1:
+                    var17 = Block.RED_FLOWER;
+                    break;
+                case 2:
+                    var17 = Block.YELLOW_FLOWER;
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                default:
+                    break;
+                case 7:
+                    var17 = Block.RED_MUSHROOM;
+                    break;
+                case 8:
+                    var17 = Block.BROWN_MUSHROOM;
+            }
+
+            var5.addOffset(var25 / 16.0F, var15 / 16.0F, var16 / 16.0F);
+            if (var17 != null) {
+                this.tesselateInWorld(var17, var2, var3, var4);
+            } else if (var24 == 9) {
+                float var18 = 0.125F;
+                Block.CACTUS.setShape(0.5F - var18, 0.0F, 0.5F - var18, 0.5F + var18, 0.25F, 0.5F + var18);
+                this.tesselateBlock(Block.CACTUS, var2, var3, var4);
+                Block.CACTUS.setShape(0.5F - var18, 0.25F, 0.5F - var18, 0.5F + var18, 0.5F, 0.5F + var18);
+                this.tesselateBlock(Block.CACTUS, var2, var3, var4);
+                Block.CACTUS.setShape(0.5F - var18, 0.5F, 0.5F - var18, 0.5F + var18, 0.75F, 0.5F + var18);
+                this.tesselateBlock(Block.CACTUS, var2, var3, var4);
+                Block.CACTUS.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            } else if (var24 == 3) {
+                this.tesselateCross(Block.SAPLING, 0, var2, var3, var4, 0.75F);
+            } else if (var24 == 5) {
+                this.tesselateCross(Block.SAPLING, 2, var2, var3, var4, 0.75F);
+            } else if (var24 == 4) {
+                this.tesselateCross(Block.SAPLING, 1, var2, var3, var4, 0.75F);
+            } else if (var24 == 6) {
+                this.tesselateCross(Block.SAPLING, 3, var2, var3, var4, 0.75F);
+            } else if (var24 == 11) {
+                var7 = Block.TALLGRASS.getColor(this.world, var2, var3, var4);
+                var9 = (var7 >> 16 & 0xFF) / 255.0F;
+                var10 = (var7 >> 8 & 0xFF) / 255.0F;
+                var11 = (var7 & 0xFF) / 255.0F;
+                var5.color(var6 * var9, var6 * var10, var6 * var11);
+                this.tesselateCross(Block.TALLGRASS, 2, var2, var3, var4, 0.75F);
+            } else if (var24 == 10) {
+                this.tesselateCross(Block.DEADBUSH, 2, var2, var3, var4, 0.75F);
+            }
+
+            var5.addOffset(-var25 / 16.0F, -var15 / 16.0F, -var16 / 16.0F);
         }
 
         return true;
@@ -2465,7 +2565,7 @@ public class BlockRenderer {
             var15 += ((float)(var17 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
         }
 
-        this.tesselateCross(var1, this.world.getBlockMetadata(var2, var3, var4), var19, var20, var15);
+        this.tesselateCross(var1, this.world.getBlockMetadata(var2, var3, var4), var19, var20, var15, 1.0F);
         return true;
     }
 
@@ -2555,39 +2655,40 @@ public class BlockRenderer {
         var12.vertex(var28, var4 + 1.0, var6 - var36, var17, var18);
     }
 
-    public void tesselateCross(Block var1, int var2, double var3, double var5, double var7) {
-        Tesselator var9 = Tesselator.INSTANCE;
-        int var10 = var1.getSprite(0, var2);
+    public void tesselateCross(Block var1, int var2, double var3, double var5, double var7, float var9) {
+        Tesselator var10 = Tesselator.INSTANCE;
+        int var11 = var1.getSprite(0, var2);
         if (this.forcedSprite >= 0) {
-            var10 = this.forcedSprite;
+            var11 = this.forcedSprite;
         }
 
-        int var11 = (var10 & 15) << 4;
-        int var12 = var10 & 240;
-        double var13 = var11 / 256.0F;
-        double var15 = (var11 + 15.99F) / 256.0F;
-        double var17 = var12 / 256.0F;
-        double var19 = (var12 + 15.99F) / 256.0F;
-        double var21 = var3 + 0.5 - 0.45;
-        double var23 = var3 + 0.5 + 0.45;
-        double var25 = var7 + 0.5 - 0.45;
-        double var27 = var7 + 0.5 + 0.45;
-        var9.vertex(var21, var5 + 1.0, var25, var13, var17);
-        var9.vertex(var21, var5 + 0.0, var25, var13, var19);
-        var9.vertex(var23, var5 + 0.0, var27, var15, var19);
-        var9.vertex(var23, var5 + 1.0, var27, var15, var17);
-        var9.vertex(var23, var5 + 1.0, var27, var13, var17);
-        var9.vertex(var23, var5 + 0.0, var27, var13, var19);
-        var9.vertex(var21, var5 + 0.0, var25, var15, var19);
-        var9.vertex(var21, var5 + 1.0, var25, var15, var17);
-        var9.vertex(var21, var5 + 1.0, var27, var13, var17);
-        var9.vertex(var21, var5 + 0.0, var27, var13, var19);
-        var9.vertex(var23, var5 + 0.0, var25, var15, var19);
-        var9.vertex(var23, var5 + 1.0, var25, var15, var17);
-        var9.vertex(var23, var5 + 1.0, var25, var13, var17);
-        var9.vertex(var23, var5 + 0.0, var25, var13, var19);
-        var9.vertex(var21, var5 + 0.0, var27, var15, var19);
-        var9.vertex(var21, var5 + 1.0, var27, var15, var17);
+        int var12 = (var11 & 15) << 4;
+        int var13 = var11 & 240;
+        double var14 = var12 / 256.0F;
+        double var16 = (var12 + 15.99F) / 256.0F;
+        double var18 = var13 / 256.0F;
+        double var20 = (var13 + 15.99F) / 256.0F;
+        double var22 = 0.45 * var9;
+        double var24 = var3 + 0.5 - var22;
+        double var26 = var3 + 0.5 + var22;
+        double var28 = var7 + 0.5 - var22;
+        double var30 = var7 + 0.5 + var22;
+        var10.vertex(var24, var5 + var9, var28, var14, var18);
+        var10.vertex(var24, var5 + 0.0, var28, var14, var20);
+        var10.vertex(var26, var5 + 0.0, var30, var16, var20);
+        var10.vertex(var26, var5 + var9, var30, var16, var18);
+        var10.vertex(var26, var5 + var9, var30, var14, var18);
+        var10.vertex(var26, var5 + 0.0, var30, var14, var20);
+        var10.vertex(var24, var5 + 0.0, var28, var16, var20);
+        var10.vertex(var24, var5 + var9, var28, var16, var18);
+        var10.vertex(var24, var5 + var9, var30, var14, var18);
+        var10.vertex(var24, var5 + 0.0, var30, var14, var20);
+        var10.vertex(var26, var5 + 0.0, var28, var16, var20);
+        var10.vertex(var26, var5 + var9, var28, var16, var18);
+        var10.vertex(var26, var5 + var9, var28, var14, var18);
+        var10.vertex(var26, var5 + 0.0, var28, var14, var20);
+        var10.vertex(var24, var5 + 0.0, var30, var16, var20);
+        var10.vertex(var24, var5 + var9, var30, var16, var18);
     }
 
     public void tesselateStem(Block var1, int var2, double var3, double var5, double var7, double var9) {
@@ -4315,6 +4416,50 @@ public class BlockRenderer {
         return var5;
     }
 
+    public boolean tesselateWall(WallBlock var1, int var2, int var3, int var4) {
+        boolean var5 = var1.shouldConnectTo(this.world, var2 - 1, var3, var4);
+        boolean var6 = var1.shouldConnectTo(this.world, var2 + 1, var3, var4);
+        boolean var7 = var1.shouldConnectTo(this.world, var2, var3, var4 - 1);
+        boolean var8 = var1.shouldConnectTo(this.world, var2, var3, var4 + 1);
+        boolean var9 = var7 && var8 && !var5 && !var6;
+        boolean var10 = !var7 && !var8 && var5 && var6;
+        boolean var11 = this.world.isAir(var2, var3 + 1, var4);
+        if ((var9 || var10) && var11) {
+            if (var9) {
+                var1.setShape(0.3125F, 0.0F, 0.0F, 0.6875F, 0.8125F, 1.0F);
+                this.tesselateBlock(var1, var2, var3, var4);
+            } else {
+                var1.setShape(0.0F, 0.0F, 0.3125F, 1.0F, 0.8125F, 0.6875F);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+        } else {
+            var1.setShape(0.25F, 0.0F, 0.25F, 0.75F, 1.0F, 0.75F);
+            this.tesselateBlock(var1, var2, var3, var4);
+            if (var5) {
+                var1.setShape(0.0F, 0.0F, 0.3125F, 0.25F, 0.8125F, 0.6875F);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+
+            if (var6) {
+                var1.setShape(0.75F, 0.0F, 0.3125F, 1.0F, 0.8125F, 0.6875F);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+
+            if (var7) {
+                var1.setShape(0.3125F, 0.0F, 0.0F, 0.6875F, 0.8125F, 0.25F);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+
+            if (var8) {
+                var1.setShape(0.3125F, 0.0F, 0.75F, 0.6875F, 0.8125F, 1.0F);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+        }
+
+        var1.updateShape(this.world, var2, var3, var4);
+        return true;
+    }
+
     public boolean tesselateDragonEgg(DragonEggBlock var1, int var2, int var3, int var4) {
         boolean var5 = false;
         byte var6 = 0;
@@ -4376,82 +4521,102 @@ public class BlockRenderer {
         int var6 = this.world.getBlockMetadata(var2, var3, var4);
         boolean var7 = FenceGateBlock.isOpen(var6);
         int var8 = HorizontalFacingBlock.getFacing(var6);
+        float var9 = 0.375F;
+        float var10 = 0.5625F;
+        float var11 = 0.75F;
+        float var12 = 0.9375F;
+        float var13 = 0.3125F;
+        float var14 = 1.0F;
+        if ((var8 == 2 || var8 == 0)
+                && this.world.getBlock(var2 - 1, var3, var4) == Block.COBBLESTONE_WALL.id
+                && this.world.getBlock(var2 + 1, var3, var4) == Block.COBBLESTONE_WALL.id
+            || (var8 == 3 || var8 == 1)
+                && this.world.getBlock(var2, var3, var4 - 1) == Block.COBBLESTONE_WALL.id
+                && this.world.getBlock(var2, var3, var4 + 1) == Block.COBBLESTONE_WALL.id) {
+            var9 -= 0.1875F;
+            var10 -= 0.1875F;
+            var11 -= 0.1875F;
+            var12 -= 0.1875F;
+            var13 -= 0.1875F;
+            var14 -= 0.1875F;
+        }
+
         if (var8 != 3 && var8 != 1) {
             float var22 = 0.0F;
             float var29 = 0.125F;
             float var37 = 0.4375F;
             float var44 = 0.5625F;
-            var1.setShape(var22, 0.3125F, var37, var29, 1.0F, var44);
+            var1.setShape(var22, var13, var37, var29, var14, var44);
             this.tesselateBlock(var1, var2, var3, var4);
             var22 = 0.875F;
             var29 = 1.0F;
-            var1.setShape(var22, 0.3125F, var37, var29, 1.0F, var44);
+            var1.setShape(var22, var13, var37, var29, var14, var44);
             this.tesselateBlock(var1, var2, var3, var4);
         } else {
             float var15 = 0.4375F;
             float var16 = 0.5625F;
             float var17 = 0.0F;
             float var18 = 0.125F;
-            var1.setShape(var15, 0.3125F, var17, var16, 1.0F, var18);
+            var1.setShape(var15, var13, var17, var16, var14, var18);
             this.tesselateBlock(var1, var2, var3, var4);
             var17 = 0.875F;
             var18 = 1.0F;
-            var1.setShape(var15, 0.3125F, var17, var16, 1.0F, var18);
+            var1.setShape(var15, var13, var17, var16, var14, var18);
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
         if (var7) {
             if (var8 == 3) {
-                var1.setShape(0.8125F, 0.375F, 0.0F, 0.9375F, 0.9375F, 0.125F);
+                var1.setShape(0.8125F, var9, 0.0F, 0.9375F, var12, 0.125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.8125F, 0.375F, 0.875F, 0.9375F, 0.9375F, 1.0F);
+                var1.setShape(0.8125F, var9, 0.875F, 0.9375F, var12, 1.0F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.5625F, 0.375F, 0.0F, 0.8125F, 0.5625F, 0.125F);
+                var1.setShape(0.5625F, var9, 0.0F, 0.8125F, var10, 0.125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.5625F, 0.375F, 0.875F, 0.8125F, 0.5625F, 1.0F);
+                var1.setShape(0.5625F, var9, 0.875F, 0.8125F, var10, 1.0F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.5625F, 0.75F, 0.0F, 0.8125F, 0.9375F, 0.125F);
+                var1.setShape(0.5625F, var11, 0.0F, 0.8125F, var12, 0.125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.5625F, 0.75F, 0.875F, 0.8125F, 0.9375F, 1.0F);
+                var1.setShape(0.5625F, var11, 0.875F, 0.8125F, var12, 1.0F);
                 this.tesselateBlock(var1, var2, var3, var4);
             } else if (var8 == 1) {
-                var1.setShape(0.0625F, 0.375F, 0.0F, 0.1875F, 0.9375F, 0.125F);
+                var1.setShape(0.0625F, var9, 0.0F, 0.1875F, var12, 0.125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.0625F, 0.375F, 0.875F, 0.1875F, 0.9375F, 1.0F);
+                var1.setShape(0.0625F, var9, 0.875F, 0.1875F, var12, 1.0F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.1875F, 0.375F, 0.0F, 0.4375F, 0.5625F, 0.125F);
+                var1.setShape(0.1875F, var9, 0.0F, 0.4375F, var10, 0.125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.1875F, 0.375F, 0.875F, 0.4375F, 0.5625F, 1.0F);
+                var1.setShape(0.1875F, var9, 0.875F, 0.4375F, var10, 1.0F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.1875F, 0.75F, 0.0F, 0.4375F, 0.9375F, 0.125F);
+                var1.setShape(0.1875F, var11, 0.0F, 0.4375F, var12, 0.125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.1875F, 0.75F, 0.875F, 0.4375F, 0.9375F, 1.0F);
+                var1.setShape(0.1875F, var11, 0.875F, 0.4375F, var12, 1.0F);
                 this.tesselateBlock(var1, var2, var3, var4);
             } else if (var8 == 0) {
-                var1.setShape(0.0F, 0.375F, 0.8125F, 0.125F, 0.9375F, 0.9375F);
+                var1.setShape(0.0F, var9, 0.8125F, 0.125F, var12, 0.9375F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.875F, 0.375F, 0.8125F, 1.0F, 0.9375F, 0.9375F);
+                var1.setShape(0.875F, var9, 0.8125F, 1.0F, var12, 0.9375F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.0F, 0.375F, 0.5625F, 0.125F, 0.5625F, 0.8125F);
+                var1.setShape(0.0F, var9, 0.5625F, 0.125F, var10, 0.8125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.875F, 0.375F, 0.5625F, 1.0F, 0.5625F, 0.8125F);
+                var1.setShape(0.875F, var9, 0.5625F, 1.0F, var10, 0.8125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.0F, 0.75F, 0.5625F, 0.125F, 0.9375F, 0.8125F);
+                var1.setShape(0.0F, var11, 0.5625F, 0.125F, var12, 0.8125F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.875F, 0.75F, 0.5625F, 1.0F, 0.9375F, 0.8125F);
+                var1.setShape(0.875F, var11, 0.5625F, 1.0F, var12, 0.8125F);
                 this.tesselateBlock(var1, var2, var3, var4);
             } else if (var8 == 2) {
-                var1.setShape(0.0F, 0.375F, 0.0625F, 0.125F, 0.9375F, 0.1875F);
+                var1.setShape(0.0F, var9, 0.0625F, 0.125F, var12, 0.1875F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.875F, 0.375F, 0.0625F, 1.0F, 0.9375F, 0.1875F);
+                var1.setShape(0.875F, var9, 0.0625F, 1.0F, var12, 0.1875F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.0F, 0.375F, 0.1875F, 0.125F, 0.5625F, 0.4375F);
+                var1.setShape(0.0F, var9, 0.1875F, 0.125F, var10, 0.4375F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.875F, 0.375F, 0.1875F, 1.0F, 0.5625F, 0.4375F);
+                var1.setShape(0.875F, var9, 0.1875F, 1.0F, var10, 0.4375F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.0F, 0.75F, 0.1875F, 0.125F, 0.9375F, 0.4375F);
+                var1.setShape(0.0F, var11, 0.1875F, 0.125F, var12, 0.4375F);
                 this.tesselateBlock(var1, var2, var3, var4);
-                var1.setShape(0.875F, 0.75F, 0.1875F, 1.0F, 0.9375F, 0.4375F);
+                var1.setShape(0.875F, var11, 0.1875F, 1.0F, var12, 0.4375F);
                 this.tesselateBlock(var1, var2, var3, var4);
             }
         } else if (var8 != 3 && var8 != 1) {
@@ -4459,46 +4624,46 @@ public class BlockRenderer {
             float var32 = 0.5F;
             float var42 = 0.4375F;
             float var49 = 0.5625F;
-            var1.setShape(var25, 0.375F, var42, var32, 0.9375F, var49);
+            var1.setShape(var25, var9, var42, var32, var12, var49);
             this.tesselateBlock(var1, var2, var3, var4);
             var25 = 0.5F;
             var32 = 0.625F;
-            var1.setShape(var25, 0.375F, var42, var32, 0.9375F, var49);
+            var1.setShape(var25, var9, var42, var32, var12, var49);
             this.tesselateBlock(var1, var2, var3, var4);
             var25 = 0.625F;
             var32 = 0.875F;
-            var1.setShape(var25, 0.375F, var42, var32, 0.5625F, var49);
+            var1.setShape(var25, var9, var42, var32, var10, var49);
             this.tesselateBlock(var1, var2, var3, var4);
-            var1.setShape(var25, 0.75F, var42, var32, 0.9375F, var49);
+            var1.setShape(var25, var11, var42, var32, var12, var49);
             this.tesselateBlock(var1, var2, var3, var4);
             var25 = 0.125F;
             var32 = 0.375F;
-            var1.setShape(var25, 0.375F, var42, var32, 0.5625F, var49);
+            var1.setShape(var25, var9, var42, var32, var10, var49);
             this.tesselateBlock(var1, var2, var3, var4);
-            var1.setShape(var25, 0.75F, var42, var32, 0.9375F, var49);
+            var1.setShape(var25, var11, var42, var32, var12, var49);
             this.tesselateBlock(var1, var2, var3, var4);
         } else {
             float var24 = 0.4375F;
             float var31 = 0.5625F;
             float var38 = 0.375F;
             float var45 = 0.5F;
-            var1.setShape(var24, 0.375F, var38, var31, 0.9375F, var45);
+            var1.setShape(var24, var9, var38, var31, var12, var45);
             this.tesselateBlock(var1, var2, var3, var4);
             var38 = 0.5F;
             var45 = 0.625F;
-            var1.setShape(var24, 0.375F, var38, var31, 0.9375F, var45);
+            var1.setShape(var24, var9, var38, var31, var12, var45);
             this.tesselateBlock(var1, var2, var3, var4);
             var38 = 0.625F;
             var45 = 0.875F;
-            var1.setShape(var24, 0.375F, var38, var31, 0.5625F, var45);
+            var1.setShape(var24, var9, var38, var31, var10, var45);
             this.tesselateBlock(var1, var2, var3, var4);
-            var1.setShape(var24, 0.75F, var38, var31, 0.9375F, var45);
+            var1.setShape(var24, var11, var38, var31, var12, var45);
             this.tesselateBlock(var1, var2, var3, var4);
             var38 = 0.125F;
             var45 = 0.375F;
-            var1.setShape(var24, 0.375F, var38, var31, 0.5625F, var45);
+            var1.setShape(var24, var9, var38, var31, var10, var45);
             this.tesselateBlock(var1, var2, var3, var4);
-            var1.setShape(var24, 0.75F, var38, var31, 0.9375F, var45);
+            var1.setShape(var24, var11, var38, var31, var12, var45);
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
@@ -4506,33 +4671,12 @@ public class BlockRenderer {
         return var5;
     }
 
-    public boolean tesselateStairs(Block var1, int var2, int var3, int var4) {
-        int var5 = this.world.getBlockMetadata(var2, var3, var4);
-        int var6 = var5 & 3;
-        float var7 = 0.0F;
-        float var8 = 0.5F;
-        float var9 = 0.5F;
-        float var10 = 1.0F;
-        if ((var5 & 4) != 0) {
-            var7 = 0.5F;
-            var8 = 1.0F;
-            var9 = 0.0F;
-            var10 = 0.5F;
-        }
-
-        var1.setShape(0.0F, var7, 0.0F, 1.0F, var8, 1.0F);
+    public boolean tesselateStairs(StairsBlock var1, int var2, int var3, int var4) {
+        var1.setBaseShapeForCollisions(this.world, var2, var3, var4);
         this.tesselateBlock(var1, var2, var3, var4);
-        if (var6 == 0) {
-            var1.setShape(0.5F, var9, 0.0F, 1.0F, var10, 1.0F);
-            this.tesselateBlock(var1, var2, var3, var4);
-        } else if (var6 == 1) {
-            var1.setShape(0.0F, var9, 0.0F, 0.5F, var10, 1.0F);
-            this.tesselateBlock(var1, var2, var3, var4);
-        } else if (var6 == 2) {
-            var1.setShape(0.0F, var9, 0.5F, 1.0F, var10, 1.0F);
-            this.tesselateBlock(var1, var2, var3, var4);
-        } else if (var6 == 3) {
-            var1.setShape(0.0F, var9, 0.0F, 1.0F, var10, 0.5F);
+        boolean var5 = var1.isInnerStair(this.world, var2, var3, var4);
+        this.tesselateBlock(var1, var2, var3, var4);
+        if (var5 && var1.setStepShapeForCollisions(this.world, var2, var3, var4)) {
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
@@ -5158,7 +5302,7 @@ public class BlockRenderer {
             if (var14 == 1) {
                 var4.begin();
                 var4.normal(0.0F, -1.0F, 0.0F);
-                this.tesselateCross(var1, var2, -0.5, -0.5, -0.5);
+                this.tesselateCross(var1, var2, -0.5, -0.5, -0.5, 1.0F);
                 var4.end();
             } else if (var14 == 19) {
                 var4.begin();
@@ -5265,49 +5409,49 @@ public class BlockRenderer {
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
                 var4.begin();
 
-                for (int var22 = 0; var22 < 8; var22++) {
-                    byte var28 = 0;
-                    byte var29 = 1;
-                    if (var22 == 0) {
-                        var28 = 2;
-                    }
-
-                    if (var22 == 1) {
-                        var28 = 3;
-                    }
-
-                    if (var22 == 2) {
-                        var28 = 4;
-                    }
-
-                    if (var22 == 3) {
-                        var28 = 5;
+                for (int var23 = 0; var23 < 8; var23++) {
+                    byte var29 = 0;
+                    byte var30 = 1;
+                    if (var23 == 0) {
                         var29 = 2;
                     }
 
-                    if (var22 == 4) {
-                        var28 = 6;
+                    if (var23 == 1) {
                         var29 = 3;
                     }
 
-                    if (var22 == 5) {
-                        var28 = 7;
+                    if (var23 == 2) {
+                        var29 = 4;
+                    }
+
+                    if (var23 == 3) {
                         var29 = 5;
+                        var30 = 2;
                     }
 
-                    if (var22 == 6) {
-                        var28 = 6;
-                        var29 = 2;
+                    if (var23 == 4) {
+                        var29 = 6;
+                        var30 = 3;
                     }
 
-                    if (var22 == 7) {
-                        var28 = 3;
+                    if (var23 == 5) {
+                        var29 = 7;
+                        var30 = 5;
                     }
 
-                    float var11 = var28 / 16.0F;
+                    if (var23 == 6) {
+                        var29 = 6;
+                        var30 = 2;
+                    }
+
+                    if (var23 == 7) {
+                        var29 = 3;
+                    }
+
+                    float var11 = var29 / 16.0F;
                     float var12 = 1.0F - var18 / 16.0F;
-                    float var13 = 1.0F - (var18 + var29) / 16.0F;
-                    var18 += var29;
+                    float var13 = 1.0F - (var18 + var30) / 16.0F;
+                    var18 += var30;
                     var1.setShape(0.5F - var11, var13, 0.5F - var11, 0.5F + var11, var12, 0.5F + var11);
                     var4.normal(0.0F, -1.0F, 0.0F);
                     this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var1.getSprite(0));
@@ -5328,22 +5472,22 @@ public class BlockRenderer {
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
             } else if (var14 == 11) {
                 for (int var19 = 0; var19 < 4; var19++) {
-                    float var23 = 0.125F;
+                    float var24 = 0.125F;
                     if (var19 == 0) {
-                        var1.setShape(0.5F - var23, 0.0F, 0.0F, 0.5F + var23, 1.0F, var23 * 2.0F);
+                        var1.setShape(0.5F - var24, 0.0F, 0.0F, 0.5F + var24, 1.0F, var24 * 2.0F);
                     }
 
                     if (var19 == 1) {
-                        var1.setShape(0.5F - var23, 0.0F, 1.0F - var23 * 2.0F, 0.5F + var23, 1.0F, 1.0F);
+                        var1.setShape(0.5F - var24, 0.0F, 1.0F - var24 * 2.0F, 0.5F + var24, 1.0F, 1.0F);
                     }
 
-                    var23 = 0.0625F;
+                    var24 = 0.0625F;
                     if (var19 == 2) {
-                        var1.setShape(0.5F - var23, 1.0F - var23 * 3.0F, -var23 * 2.0F, 0.5F + var23, 1.0F - var23, 1.0F + var23 * 2.0F);
+                        var1.setShape(0.5F - var24, 1.0F - var24 * 3.0F, -var24 * 2.0F, 0.5F + var24, 1.0F - var24, 1.0F + var24 * 2.0F);
                     }
 
                     if (var19 == 3) {
-                        var1.setShape(0.5F - var23, 0.5F - var23 * 3.0F, -var23 * 2.0F, 0.5F + var23, 0.5F - var23, 1.0F + var23 * 2.0F);
+                        var1.setShape(0.5F - var24, 0.5F - var24 * 3.0F, -var24 * 2.0F, 0.5F + var24, 0.5F - var24, 1.0F + var24 * 2.0F);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -5377,18 +5521,18 @@ public class BlockRenderer {
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
             } else if (var14 == 21) {
                 for (int var20 = 0; var20 < 3; var20++) {
-                    float var25 = 0.0625F;
+                    float var26 = 0.0625F;
                     if (var20 == 0) {
-                        var1.setShape(0.5F - var25, 0.3F, 0.0F, 0.5F + var25, 1.0F, var25 * 2.0F);
+                        var1.setShape(0.5F - var26, 0.3F, 0.0F, 0.5F + var26, 1.0F, var26 * 2.0F);
                     }
 
                     if (var20 == 1) {
-                        var1.setShape(0.5F - var25, 0.3F, 1.0F - var25 * 2.0F, 0.5F + var25, 1.0F, 1.0F);
+                        var1.setShape(0.5F - var26, 0.3F, 1.0F - var26 * 2.0F, 0.5F + var26, 1.0F, 1.0F);
                     }
 
-                    var25 = 0.0625F;
+                    var26 = 0.0625F;
                     if (var20 == 2) {
-                        var1.setShape(0.5F - var25, 0.5F, 0.0F, 0.5F + var25, 1.0F - var25, 1.0F);
+                        var1.setShape(0.5F - var26, 0.5F, 0.0F, 0.5F + var26, 1.0F - var26, 1.0F);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -5418,6 +5562,43 @@ public class BlockRenderer {
                     var4.end();
                     GL11.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
+            } else if (var14 == 32) {
+                for (int var21 = 0; var21 < 2; var21++) {
+                    if (var21 == 0) {
+                        var1.setShape(0.0F, 0.0F, 0.3125F, 1.0F, 0.8125F, 0.6875F);
+                    }
+
+                    if (var21 == 1) {
+                        var1.setShape(0.25F, 0.0F, 0.25F, 0.75F, 1.0F, 0.75F);
+                    }
+
+                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    var4.begin();
+                    var4.normal(0.0F, -1.0F, 0.0F);
+                    this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var1.getSprite(0, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 1.0F, 0.0F);
+                    this.tesselateTopFace(var1, 0.0, 0.0, 0.0, var1.getSprite(1, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, -1.0F);
+                    this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, var1.getSprite(2, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, 1.0F);
+                    this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, var1.getSprite(3, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(-1.0F, 0.0F, 0.0F);
+                    this.tesselateWestFace(var1, 0.0, 0.0, 0.0, var1.getSprite(4, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(1.0F, 0.0F, 0.0F);
+                    this.tesselateEastFace(var1, 0.0, 0.0, 0.0, var1.getSprite(5, var2));
+                    var4.end();
+                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                }
 
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
             }
@@ -5435,10 +5616,10 @@ public class BlockRenderer {
             var4.end();
             if (var5 && this.updateColor) {
                 int var15 = var1.getColor(var2);
-                float var21 = (var15 >> 16 & 0xFF) / 255.0F;
-                float var27 = (var15 >> 8 & 0xFF) / 255.0F;
+                float var22 = (var15 >> 16 & 0xFF) / 255.0F;
+                float var28 = (var15 >> 8 & 0xFF) / 255.0F;
                 float var10 = (var15 & 0xFF) / 255.0F;
-                GL11.glColor4f(var21 * var3, var27 * var3, var10 * var3, 1.0F);
+                GL11.glColor4f(var22 * var3, var28 * var3, var10 * var3, 1.0F);
             }
 
             var4.begin();
@@ -5486,8 +5667,10 @@ public class BlockRenderer {
             return true;
         } else if (var0 == 21) {
             return true;
+        } else if (var0 == 16) {
+            return true;
         } else {
-            return var0 == 16 ? true : var0 == 26;
+            return var0 == 26 ? true : var0 == 32;
         }
     }
 }

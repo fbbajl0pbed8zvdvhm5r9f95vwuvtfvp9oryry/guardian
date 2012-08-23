@@ -34,8 +34,8 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(int var1, int var2) {
-        Entities__SpawnEggData var3 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var1);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        Entities__SpawnEggData var3 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var1.getMetadata());
         if (var3 != null) {
             return var2 == 0 ? var3.baseColor : var3.spotsColor;
         } else {

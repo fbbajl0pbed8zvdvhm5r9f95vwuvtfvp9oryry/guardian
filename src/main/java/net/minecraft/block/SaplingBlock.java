@@ -19,8 +19,6 @@ public class SaplingBlock extends PlantBlock {
 
     protected SaplingBlock(int var1, int var2) {
         super(var1, var2);
-        float var3 = 0.4F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 2.0F, 0.5F + var3);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 

@@ -382,7 +382,7 @@ public class ArrowEntity extends Entity {
 
             if (var2) {
                 this.world.playSound(this, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
-                var1.pickUp(this, 1);
+                var1.sendPickup(this, 1);
                 this.remove();
             }
         }

@@ -13,8 +13,9 @@ import net.minecraft.util.math.Vec3i;
 public class CompassSprite extends DynamicTexture {
     private Minecraft minecraft;
     private int[] compass = new int[256];
-    private double angle;
-    private double angleDelta;
+    public double angle;
+    public double angleDelta;
+    public static CompassSprite INSTANCE;
 
     public CompassSprite(Minecraft var1) {
         super(Item.COMPASS.getSprite(0));
@@ -29,109 +30,127 @@ public class CompassSprite extends DynamicTexture {
         } catch (IOException var5) {
             var5.printStackTrace();
         }
+
+        INSTANCE = this;
     }
 
     @Override
     public void tick() {
-        for (int var1 = 0; var1 < 256; var1++) {
-            int var2 = this.compass[var1] >> 24 & 0xFF;
-            int var3 = this.compass[var1] >> 16 & 0xFF;
-            int var4 = this.compass[var1] >> 8 & 0xFF;
-            int var5 = this.compass[var1] >> 0 & 0xFF;
-            if (this.anaglyph) {
-                int var6 = (var3 * 30 + var4 * 59 + var5 * 11) / 100;
-                int var7 = (var3 * 30 + var4 * 70) / 100;
-                int var8 = (var3 * 30 + var5 * 70) / 100;
-                var3 = var6;
-                var4 = var7;
-                var5 = var8;
-            }
-
-            this.pixels[var1 * 4 + 0] = (byte)var3;
-            this.pixels[var1 * 4 + 1] = (byte)var4;
-            this.pixels[var1 * 4 + 2] = (byte)var5;
-            this.pixels[var1 * 4 + 3] = (byte)var2;
-        }
-
-        double var20 = 0.0;
         if (this.minecraft.world != null && this.minecraft.player != null) {
-            Vec3i var21 = this.minecraft.world.getSpawnPoint();
-            double var23 = var21.x - this.minecraft.player.x;
-            double var25 = var21.z - this.minecraft.player.z;
-            var20 = (this.minecraft.player.yaw - 90.0F) * Math.PI / 180.0 - Math.atan2(var25, var23);
-            if (!this.minecraft.world.dimension.isNatural()) {
-                var20 = Math.random() * (float) Math.PI * 2.0;
+            tick(this.minecraft.player.x, this.minecraft.player.z, this.minecraft.player.yaw, false, false);
+        } else {
+            tick(0.0, 0.0, 0.0, true, false);
+        }
+    }
+
+    public static void tick(double var0, double var2, double var4, boolean var6, boolean var7) {
+        int[] var8 = INSTANCE.compass;
+        byte[] var9 = INSTANCE.pixels;
+
+        for (int var10 = 0; var10 < 256; var10++) {
+            int var11 = var8[var10] >> 24 & 0xFF;
+            int var12 = var8[var10] >> 16 & 0xFF;
+            int var13 = var8[var10] >> 8 & 0xFF;
+            int var14 = var8[var10] >> 0 & 0xFF;
+            if (INSTANCE.anaglyph) {
+                int var15 = (var12 * 30 + var13 * 59 + var14 * 11) / 100;
+                int var16 = (var12 * 30 + var13 * 70) / 100;
+                int var17 = (var12 * 30 + var14 * 70) / 100;
+                var12 = var15;
+                var13 = var16;
+                var14 = var17;
+            }
+
+            var9[var10 * 4 + 0] = (byte)var12;
+            var9[var10 * 4 + 1] = (byte)var13;
+            var9[var10 * 4 + 2] = (byte)var14;
+            var9[var10 * 4 + 3] = (byte)var11;
+        }
+
+        double var27 = 0.0;
+        if (INSTANCE.minecraft.world != null && !var6) {
+            Vec3i var28 = INSTANCE.minecraft.world.getSpawnPoint();
+            double var31 = var28.x - var0;
+            double var33 = var28.z - var2;
+            var27 = (var4 - 90.0) * Math.PI / 180.0 - Math.atan2(var33, var31);
+            if (!INSTANCE.minecraft.world.dimension.isNatural()) {
+                var27 = Math.random() * (float) Math.PI * 2.0;
             }
         }
 
-        double var22 = var20 - this.angle;
+        if (var7) {
+            INSTANCE.angle = var27;
+        } else {
+            double var29 = var27 - INSTANCE.angle;
 
-        while (var22 < -Math.PI) {
-            var22 += Math.PI * 2;
-        }
-
-        while (var22 >= Math.PI) {
-            var22 -= Math.PI * 2;
-        }
-
-        if (var22 < -1.0) {
-            var22 = -1.0;
-        }
-
-        if (var22 > 1.0) {
-            var22 = 1.0;
-        }
-
-        this.angleDelta += var22 * 0.1;
-        this.angleDelta *= 0.8;
-        this.angle = this.angle + this.angleDelta;
-        double var24 = Math.sin(this.angle);
-        double var26 = Math.cos(this.angle);
-
-        for (int var9 = -4; var9 <= 4; var9++) {
-            int var10 = (int)(8.5 + var26 * var9 * 0.3);
-            int var11 = (int)(7.5 - var24 * var9 * 0.3 * 0.5);
-            int var12 = var11 * 16 + var10;
-            int var13 = 100;
-            int var14 = 100;
-            int var15 = 100;
-            short var16 = 255;
-            if (this.anaglyph) {
-                int var17 = (var13 * 30 + var14 * 59 + var15 * 11) / 100;
-                int var18 = (var13 * 30 + var14 * 70) / 100;
-                int var19 = (var13 * 30 + var15 * 70) / 100;
-                var13 = var17;
-                var14 = var18;
-                var15 = var19;
+            while (var29 < -Math.PI) {
+                var29 += Math.PI * 2;
             }
 
-            this.pixels[var12 * 4 + 0] = (byte)var13;
-            this.pixels[var12 * 4 + 1] = (byte)var14;
-            this.pixels[var12 * 4 + 2] = (byte)var15;
-            this.pixels[var12 * 4 + 3] = (byte)var16;
-        }
-
-        for (int var27 = -8; var27 <= 16; var27++) {
-            int var28 = (int)(8.5 + var24 * var27 * 0.3);
-            int var29 = (int)(7.5 + var26 * var27 * 0.3 * 0.5);
-            int var30 = var29 * 16 + var28;
-            int var31 = var27 >= 0 ? 255 : 100;
-            int var32 = var27 >= 0 ? 20 : 100;
-            int var33 = var27 >= 0 ? 20 : 100;
-            short var34 = 255;
-            if (this.anaglyph) {
-                int var35 = (var31 * 30 + var32 * 59 + var33 * 11) / 100;
-                int var36 = (var31 * 30 + var32 * 70) / 100;
-                int var37 = (var31 * 30 + var33 * 70) / 100;
-                var31 = var35;
-                var32 = var36;
-                var33 = var37;
+            while (var29 >= Math.PI) {
+                var29 -= Math.PI * 2;
             }
 
-            this.pixels[var30 * 4 + 0] = (byte)var31;
-            this.pixels[var30 * 4 + 1] = (byte)var32;
-            this.pixels[var30 * 4 + 2] = (byte)var33;
-            this.pixels[var30 * 4 + 3] = (byte)var34;
+            if (var29 < -1.0) {
+                var29 = -1.0;
+            }
+
+            if (var29 > 1.0) {
+                var29 = 1.0;
+            }
+
+            INSTANCE.angleDelta += var29 * 0.1;
+            INSTANCE.angleDelta *= 0.8;
+            INSTANCE.angle = INSTANCE.angle + INSTANCE.angleDelta;
+        }
+
+        double var30 = Math.sin(INSTANCE.angle);
+        double var32 = Math.cos(INSTANCE.angle);
+
+        for (int var34 = -4; var34 <= 4; var34++) {
+            int var36 = (int)(8.5 + var32 * var34 * 0.3);
+            int var18 = (int)(7.5 - var30 * var34 * 0.3 * 0.5);
+            int var19 = var18 * 16 + var36;
+            int var20 = 100;
+            int var21 = 100;
+            int var22 = 100;
+            short var23 = 255;
+            if (INSTANCE.anaglyph) {
+                int var24 = (var20 * 30 + var21 * 59 + var22 * 11) / 100;
+                int var25 = (var20 * 30 + var21 * 70) / 100;
+                int var26 = (var20 * 30 + var22 * 70) / 100;
+                var20 = var24;
+                var21 = var25;
+                var22 = var26;
+            }
+
+            var9[var19 * 4 + 0] = (byte)var20;
+            var9[var19 * 4 + 1] = (byte)var21;
+            var9[var19 * 4 + 2] = (byte)var22;
+            var9[var19 * 4 + 3] = (byte)var23;
+        }
+
+        for (int var35 = -8; var35 <= 16; var35++) {
+            int var37 = (int)(8.5 + var30 * var35 * 0.3);
+            int var38 = (int)(7.5 + var32 * var35 * 0.3 * 0.5);
+            int var39 = var38 * 16 + var37;
+            int var40 = var35 >= 0 ? 255 : 100;
+            int var41 = var35 >= 0 ? 20 : 100;
+            int var42 = var35 >= 0 ? 20 : 100;
+            short var43 = 255;
+            if (INSTANCE.anaglyph) {
+                int var44 = (var40 * 30 + var41 * 59 + var42 * 11) / 100;
+                int var45 = (var40 * 30 + var41 * 70) / 100;
+                int var46 = (var40 * 30 + var42 * 70) / 100;
+                var40 = var44;
+                var41 = var45;
+                var42 = var46;
+            }
+
+            var9[var39 * 4 + 0] = (byte)var40;
+            var9[var39 * 4 + 1] = (byte)var41;
+            var9[var39 * 4 + 2] = (byte)var42;
+            var9[var39 * 4 + 3] = (byte)var43;
         }
     }
 }

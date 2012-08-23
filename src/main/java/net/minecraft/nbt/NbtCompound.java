@@ -149,9 +149,17 @@ public class NbtCompound extends NbtElement {
         return this.getByte(var1) != 0;
     }
 
+    public void remove(String var1) {
+        this.elements.remove(var1);
+    }
+
     @Override
     public String toString() {
         return "" + this.elements.size() + " entries";
+    }
+
+    public boolean isEmpty() {
+        return this.elements.isEmpty();
     }
 
     @Override

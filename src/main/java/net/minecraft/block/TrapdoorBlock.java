@@ -71,7 +71,12 @@ public class TrapdoorBlock extends Block {
 
     public void updateShape(int var1) {
         float var2 = 0.1875F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var2, 1.0F);
+        if ((var1 & 8) != 0) {
+            this.setShape(0.0F, 1.0F - var2, 0.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var2, 1.0F);
+        }
+
         if (isOpen(var1)) {
             if ((var1 & 3) == 0) {
                 this.setShape(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
@@ -176,7 +181,12 @@ public class TrapdoorBlock extends Block {
             var9 = 3;
         }
 
-        var1.setBlockMetadata(var2, var3, var4, var9);
+        int var10 = Block.TRAPDOOR.id;
+        if (var5 != 1 && var5 != 0 && var7 > 0.5F) {
+            var9 |= 8;
+        }
+
+        var1.setBlockWithMetadata(var2, var3, var4, var10, var9);
     }
 
     @Override

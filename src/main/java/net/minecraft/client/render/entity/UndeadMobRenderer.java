@@ -104,7 +104,7 @@ public class UndeadMobRenderer extends MobRenderer {
                 float var5 = 0.625F;
                 GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                 GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var5, -var5, var5);
+                GL11.glScalef(var5, -var5, -var5);
             }
 
             this.dispatcher.itemInHandRenderer.render(var1, var4, 0);

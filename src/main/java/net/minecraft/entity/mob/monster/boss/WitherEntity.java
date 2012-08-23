@@ -1,0 +1,349 @@
+package net.minecraft.entity.mob.monster.boss;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.MobType;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.GolemEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.monster.RangedAttackMob;
+import net.minecraft.entity.mob.passive.VillagerEntity;
+import net.minecraft.entity.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
+public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob {
+    private float[] sideHeadPitches = new float[2];
+    private float[] sideHeadYaws = new float[2];
+    private float[] prevSideHeadPitches = new float[2];
+    private float[] prevSideHeadYaws = new float[2];
+    private int blockBreakingCooldown;
+    private int f_6528478;
+
+    public WitherEntity(World var1) {
+        super(var1);
+        this.setHealth(this.getMaxHealth());
+        this.texture = "/mob/wither.png";
+        this.setSize(0.9F, 4.0F);
+        this.immuneToFire = true;
+        this.walkSpeed = 0.23F;
+        this.getPathNavigation().setCanSwim(true);
+        this.goals.addGoal(2, new ProjectileAttackGoal(this, this.walkSpeed, 40, 20.0F));
+        this.goals.addGoal(5, new WanderAroundGoal(this, this.walkSpeed));
+        this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goals.addGoal(7, new LookAroundGoal(this));
+        this.targetGoals.addGoal(1, new RevengeGoal(this, false));
+        this.targetGoals.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 30.0F, 0, false));
+        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, GolemEntity.class, 30.0F, 0, false));
+        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, VillagerEntity.class, 30.0F, 0, false));
+        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, AnimalEntity.class, 30.0F, 0, false));
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(16, new Integer(100));
+        this.syncedData.register(17, new Integer(0));
+        this.syncedData.register(18, new Integer(0));
+        this.syncedData.register(19, new Integer(0));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getShadowHeightOffset() {
+        return this.height / 8.0F;
+    }
+
+    @Override
+    public void mobTick() {
+        super.mobTick();
+        if (!this.world.isMultiplayer) {
+            this.syncedData.update(16, this.health);
+        }
+
+        this.velocityY *= 0.6F;
+        if (this.getTrackedEntityId(0) > 0) {
+            Entity var1 = this.world.getEntity(this.getTrackedEntityId(0));
+            if (var1 != null && this.y < var1.y) {
+                if (this.velocityY < 0.0) {
+                    this.velocityY = 0.0;
+                }
+
+                this.velocityY = this.velocityY + (0.3F - this.velocityY) * 0.3F;
+                double var2 = var1.x - this.x;
+                double var4 = var1.z - this.z;
+                double var6 = MathHelper.sqrt(var2 * var2 + var4 * var4);
+                this.velocityX = this.velocityX + (var2 / var6 * 0.3F - this.velocityX) * 0.3F;
+                this.velocityZ = this.velocityZ + (var4 / var6 * 0.3F - this.velocityZ) * 0.3F;
+            }
+        }
+
+        for (int var20 = 0; var20 < 2; var20++) {
+            this.prevSideHeadYaws[var20] = this.sideHeadYaws[var20];
+            this.prevSideHeadPitches[var20] = this.sideHeadPitches[var20];
+        }
+
+        for (int var21 = 0; var21 < 2; var21++) {
+            int var23 = this.getTrackedEntityId(var21 + 1);
+            Entity var3 = null;
+            if (var23 > 0) {
+                var3 = this.world.getEntity(var23);
+            }
+
+            if (var3 != null) {
+                double var25 = this.getHeadX(var21 + 1);
+                double var27 = this.getHeadY(var21 + 1);
+                double var8 = this.getHeadZ(var21 + 1);
+                double var10 = var3.x - var25;
+                double var12 = var3.y + var3.getEyeHeight() - var27;
+                double var14 = var3.z - var8;
+                double var16 = MathHelper.sqrt(var10 * var10 + var14 * var14);
+                float var18 = (float)(Math.atan2(var14, var10) * 180.0 / (float) Math.PI) - 90.0F;
+                float var19 = (float)(-(Math.atan2(var12, var16) * 180.0 / (float) Math.PI));
+                this.sideHeadPitches[var21] = this.getNextAngle(this.sideHeadPitches[var21], var19, 40.0F);
+                this.sideHeadYaws[var21] = this.getNextAngle(this.sideHeadYaws[var21], var18, 10.0F);
+            } else {
+                this.sideHeadYaws[var21] = this.getNextAngle(this.sideHeadYaws[var21], this.bodyYaw, 10.0F);
+            }
+        }
+
+        for (int var22 = 0; var22 < 3; var22++) {
+            double var24 = this.getHeadX(var22);
+            double var26 = this.getHeadY(var22);
+            double var28 = this.getHeadZ(var22);
+            this.world
+                .addParticle(
+                    "smoke",
+                    var24 + this.random.nextGaussian() * 0.3F,
+                    var26 + this.random.nextGaussian() * 0.3F,
+                    var28 + this.random.nextGaussian() * 0.3F,
+                    0.0,
+                    0.0,
+                    0.0
+                );
+        }
+    }
+
+    @Override
+    protected void serverTickAi() {
+        super.serverTickAi();
+        this.f_6528478++;
+        if (this.f_6528478 % 20 == 0) {
+            for (int var1 = 1; var1 < 3; var1++) {
+                int var2 = this.getTrackedEntityId(var1);
+                if (var2 > 0) {
+                    Entity var15 = this.world.getEntity(var2);
+                    if (var15 == null || !var15.isAlive() || this.squaredDistanceTo(var15) > 900.0 || !this.canSee(var15)) {
+                        this.setTrackedEntityId(var1, 0);
+                    } else if (this.f_6528478 % 60 == 0) {
+                        this.shootSkullAt(var1 + 1, (MobEntity)var15);
+                    }
+                } else {
+                    List var3 = this.world.getEntitiesOfType(MobEntity.class, this.shape.grown(20.0, 8.0, 20.0));
+
+                    for (int var4 = 0; var4 < 10 && !var3.isEmpty(); var4++) {
+                        MobEntity var5 = (MobEntity)var3.get(this.random.nextInt(var3.size()));
+                        if (var5 != this && var5.isAlive() && this.canSee(var5)) {
+                            if (var5 instanceof PlayerEntity && !((PlayerEntity)var5).abilities.invulnerable) {
+                                this.setTrackedEntityId(var1, var5.networkId);
+                                break;
+                            }
+
+                            if (var5 instanceof AnimalEntity || var5 instanceof GolemEntity || var5 instanceof VillagerEntity) {
+                                this.setTrackedEntityId(var1, var5.networkId);
+                                break;
+                            }
+                        }
+
+                        var3.remove(var5);
+                    }
+                }
+            }
+        }
+
+        if (this.getAttackTarget() != null) {
+            this.setTrackedEntityId(0, this.getAttackTarget().networkId);
+        } else {
+            this.setTrackedEntityId(0, 0);
+        }
+
+        if (this.blockBreakingCooldown > 0) {
+            this.blockBreakingCooldown--;
+            if (this.blockBreakingCooldown == 0) {
+                int var13 = MathHelper.floor(this.y);
+                int var14 = MathHelper.floor(this.x);
+                int var16 = MathHelper.floor(this.z);
+                boolean var17 = false;
+
+                for (int var18 = -1; var18 <= 1; var18++) {
+                    for (int var6 = -1; var6 <= 1; var6++) {
+                        for (int var7 = 0; var7 <= 3; var7++) {
+                            int var8 = var14 + var18;
+                            int var9 = var13 + var7;
+                            int var10 = var16 + var6;
+                            int var11 = this.world.getBlock(var8, var9, var10);
+                            if (var11 > 0 && var11 != Block.BEDROCK.id) {
+                                int var12 = this.world.getBlockMetadata(var8, var9, var10);
+                                this.world.doEvent(2001, var8, var9, var10, var11 + (var12 << 12));
+                                Block.BY_ID[var11].dropItems(this.world, var8, var9, var10, var12, 0);
+                                this.world.setBlock(var8, var9, var10, 0);
+                                var17 = true;
+                            }
+                        }
+                    }
+                }
+
+                if (var17) {
+                    this.world.doEvent(null, 1012, (int)this.x, (int)this.y, (int)this.z, 0);
+                }
+            }
+        }
+    }
+
+    private double getHeadX(int var1) {
+        if (var1 <= 0) {
+            return this.x;
+        }
+
+        float var2 = (this.bodyYaw + 180 * (var1 - 1)) / 180.0F * (float) Math.PI;
+        float var3 = MathHelper.cos(var2);
+        return this.x + var3 * 1.5;
+    }
+
+    private double getHeadY(int var1) {
+        return var1 <= 0 ? this.y + 3.0 : this.y + 2.5;
+    }
+
+    private double getHeadZ(int var1) {
+        if (var1 <= 0) {
+            return this.z;
+        }
+
+        float var2 = (this.bodyYaw + 180 * (var1 - 1)) / 180.0F * (float) Math.PI;
+        float var3 = MathHelper.sin(var2);
+        return this.z + var3 * 1.5;
+    }
+
+    private float getNextAngle(float var1, float var2, float var3) {
+        float var4 = MathHelper.wrapDegrees(var2 - var1);
+        if (var4 > var3) {
+            var4 = var3;
+        }
+
+        if (var4 < -var3) {
+            var4 = -var3;
+        }
+
+        return var1 + var4;
+    }
+
+    private void shootSkullAt(int var1, MobEntity var2) {
+        this.world.doEvent(null, 1009, (int)this.x, (int)this.y, (int)this.z, 0);
+        double var3 = this.getHeadX(var1);
+        double var5 = this.getHeadY(var1);
+        double var7 = this.getHeadZ(var1);
+        double var9 = var2.x - var3;
+        double var11 = var2.y + var2.getEyeHeight() * 0.5 - var5;
+        double var13 = var2.z - var7;
+        WitherSkullEntity var15 = new WitherSkullEntity(this.world, this, var9, var11, var13);
+        var15.y = var5;
+        var15.x = var3;
+        var15.z = var7;
+        this.world.addEntity(var15);
+    }
+
+    @Override
+    public void doRangedAttack(MobEntity var1) {
+        this.shootSkullAt(0, var1);
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, int var2) {
+        Entity var3 = var1.getAttacker();
+        if (var3 != null && var3 instanceof PlayerEntity) {
+            this.blockBreakingCooldown = 20;
+        }
+
+        return super.takeDamage(var1, var2);
+    }
+
+    @Override
+    protected void checkDespawn() {
+        this.farFromPlayerTicks = 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getLightLevel(float var1) {
+        return 15728880;
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return !this.removed;
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getDisplayHealth() {
+        return this.syncedData.getInt(16);
+    }
+
+    @Override
+    public void addStatusEffect(StatusEffectInstance var1) {
+    }
+
+    @Override
+    protected boolean aiEnabled() {
+        return true;
+    }
+
+    @Override
+    public int getMaxHealth() {
+        return 300;
+    }
+
+    public int getTrackedEntityId(int var1) {
+        return this.syncedData.getInt(17 + var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getHeadYaw(int var1) {
+        return this.sideHeadYaws[var1];
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getHeadPitch(int var1) {
+        return this.sideHeadPitches[var1];
+    }
+
+    public void setTrackedEntityId(int var1, int var2) {
+        this.syncedData.update(17 + var1, var2);
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.UNDEAD;
+    }
+}
+

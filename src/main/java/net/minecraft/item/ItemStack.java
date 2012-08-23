@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -22,6 +23,7 @@ public final class ItemStack {
     public int id;
     public NbtCompound nbt;
     private int metadata;
+    private ItemFrameEntity itemFrame = null;
 
     public ItemStack(Block var1) {
         this(var1, 1);
@@ -319,25 +321,51 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getTooltip() {
-        ArrayList var1 = new ArrayList();
-        Item var2 = Item.BY_ID[this.id];
-        var1.add(var2.getName(this));
-        var2.addHoverText(this, var1);
+    public List getTooltip(boolean var1) {
+        ArrayList var2 = new ArrayList();
+        Item var3 = Item.BY_ID[this.id];
+        String var4 = var3.getName(this);
+        if (var1) {
+            String var5 = "";
+            if (var4.length() > 0) {
+                var4 = var4 + " (";
+                var5 = ")";
+            }
+
+            if (this.hasCustomData()) {
+                var4 = var4 + String.format("#%04d/%d%s", this.id, this.metadata, var5);
+            } else {
+                var4 = var4 + String.format("#%04d%s", this.id, var5);
+            }
+        }
+
+        var2.add(var4);
+        var3.addHoverText(this, var2);
         if (this.hasNbt()) {
-            NbtList var3 = this.getEnchantments();
-            if (var3 != null) {
-                for (int var4 = 0; var4 < var3.size(); var4++) {
-                    short var5 = ((NbtCompound)var3.get(var4)).getShort("id");
-                    short var6 = ((NbtCompound)var3.get(var4)).getShort("lvl");
-                    if (Enchantment.BY_ID[var5] != null) {
-                        var1.add(Enchantment.BY_ID[var5].getName(var6));
+            NbtList var9 = this.getEnchantments();
+            if (var9 != null) {
+                for (int var6 = 0; var6 < var9.size(); var6++) {
+                    short var7 = ((NbtCompound)var9.get(var6)).getShort("id");
+                    short var8 = ((NbtCompound)var9.get(var6)).getShort("lvl");
+                    if (Enchantment.BY_ID[var7] != null) {
+                        var2.add(Enchantment.BY_ID[var7].getName(var8));
+                    }
+                }
+            }
+
+            if (this.nbt.contains("display")) {
+                NbtCompound var10 = this.nbt.getCompound("display");
+                if (var10.contains("color")) {
+                    if (var1) {
+                        var2.add("Color: #" + Integer.toHexString(var10.getInt("color")).toUpperCase());
+                    } else {
+                        var2.add("§d§oDyed");
                     }
                 }
             }
         }
 
-        return var1;
+        return var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -381,6 +409,18 @@ public final class ItemStack {
 
     public boolean canUseOnBlockInAdventureMode() {
         return this.getItem().canUseOnBlockInAdventureMode();
+    }
+
+    public boolean isInItemFrame() {
+        return this.itemFrame != null;
+    }
+
+    public void setItemFrame(ItemFrameEntity var1) {
+        this.itemFrame = var1;
+    }
+
+    public ItemFrameEntity getItemFrame() {
+        return this.itemFrame;
     }
 }
 

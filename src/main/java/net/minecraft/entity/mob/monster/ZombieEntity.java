@@ -1,5 +1,7 @@
 package net.minecraft.entity.mob.monster;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
@@ -21,6 +23,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ZombieEntity extends MonsterEntity {
@@ -56,6 +59,12 @@ public class ZombieEntity extends MonsterEntity {
         this.getSyncedData().register(12, (byte)0);
         this.getSyncedData().register(13, (byte)0);
         this.getSyncedData().register(14, (byte)0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        return this.isVillager() ? "/mob/zombie_villager.png" : "/mob/zombie.png";
     }
 
     @Override
@@ -97,44 +106,41 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
+        if (this.world.isSunny() && !this.world.isMultiplayer && !this.isBaby()) {
+            float var1 = this.getBrightness(1.0F);
+            if (var1 > 0.5F
+                && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F
+                && this.world.hasSkyAccess(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))) {
+                boolean var2 = true;
+                ItemStack var3 = this.getEquipment(4);
+                if (var3 != null) {
+                    if (var3.isDamageable()) {
+                        var3.setDamage(var3.getDamage() + this.random.nextInt(2));
+                        if (var3.getDamage() >= var3.getMaxDamage()) {
+                            this.onBrokenItem(var3);
+                            this.setEquipment(4, null);
+                        }
+                    }
+
+                    var2 = false;
+                }
+
+                if (var2) {
+                    this.setOnFireFor(8);
+                }
+            }
+        }
+
         super.mobTick();
     }
 
     @Override
     public void tick() {
         if (!this.world.isMultiplayer && this.isConverting()) {
-            int var1 = 1;
-            if (this.random.nextFloat() < 0.01F) {
-                int var2 = 0;
-
-                for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
-                    for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
-                        for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
-                            int var6 = this.world.getBlock(var3, var4, var5);
-                            if (var6 == Block.IRON_BARS.id || var6 == Block.BED.id) {
-                                if (this.random.nextFloat() < 0.3F) {
-                                    var1++;
-                                }
-
-                                var2++;
-                            }
-                        }
-                    }
-                }
-            }
-
+            int var1 = this.getTicksUntilConversionDecrement();
             this.ticksUntilConversion -= var1;
             if (this.ticksUntilConversion <= 0) {
-                VillagerEntity var7 = new VillagerEntity(this.world);
-                var7.copyPositionAndRotationFrom(this);
-                var7.setEntityVariety();
-                if (this.isBaby()) {
-                    var7.setBreedingAge(-24000);
-                }
-
-                this.world.removeEntity(this);
-                this.world.addEntity(var7);
-                var7.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
+                this.convertToVillager();
             }
         }
 
@@ -179,7 +185,16 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     protected void dropRareItem(int var1) {
-        this.dropItem(Item.IRON_INGOT.id, 1);
+        switch (this.random.nextInt(3)) {
+            case 0:
+                this.dropItem(Item.IRON_INGOT.id, 1);
+                break;
+            case 1:
+                this.dropItem(Item.CARROT.id, 1);
+                break;
+            case 2:
+                this.dropItem(Item.POTATO.id, 1);
+        }
     }
 
     @Override
@@ -220,7 +235,7 @@ public class ZombieEntity extends MonsterEntity {
             this.setType(true);
         }
 
-        if (var1.getInt("ConversionTime") > -1) {
+        if (var1.contains("ConversionTime") && var1.getInt("ConversionTime") > -1) {
             this.setConversionTime(var1.getInt("ConversionTime"));
         }
     }
@@ -248,7 +263,8 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void setEntityVariety() {
-        if (this.world.random.nextFloat() < 0.1F) {
+        this.capPickUpLoot = this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty];
+        if (this.world.random.nextFloat() < 0.05F) {
             this.setType(true);
         }
 
@@ -260,6 +276,14 @@ public class ZombieEntity extends MonsterEntity {
     public boolean interact(PlayerEntity var1) {
         ItemStack var2 = var1.getItemInHand();
         if (var2 != null && var2.getItem() == Item.GOLDEN_APPLE && var2.getMetadata() == 0 && this.isVillager() && this.hasStatusEffect(StatusEffect.WEAKNESS)) {
+            if (!var1.abilities.creativeMode) {
+                var2.size--;
+            }
+
+            if (var2.size <= 0) {
+                var1.inventory.setItem(var1.inventory.selectedSlot, null);
+            }
+
             if (!this.world.isMultiplayer) {
                 this.setConversionTime(this.random.nextInt(2401) + 3600);
             }
@@ -270,7 +294,7 @@ public class ZombieEntity extends MonsterEntity {
         }
     }
 
-    private void setConversionTime(int var1) {
+    protected void setConversionTime(int var1) {
         this.ticksUntilConversion = var1;
         this.getSyncedData().update(14, (byte)1);
         this.removeStatusEffect(StatusEffect.WEAKNESS.id);
@@ -279,6 +303,43 @@ public class ZombieEntity extends MonsterEntity {
 
     public boolean isConverting() {
         return this.getSyncedData().getByte(14) == 1;
+    }
+
+    protected void convertToVillager() {
+        VillagerEntity var1 = new VillagerEntity(this.world);
+        var1.copyPositionAndRotationFrom(this);
+        var1.setEntityVariety();
+        if (this.isBaby()) {
+            var1.setBreedingAge(-24000);
+        }
+
+        this.world.removeEntity(this);
+        this.world.addEntity(var1);
+        var1.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
+    }
+
+    protected int getTicksUntilConversionDecrement() {
+        int var1 = 1;
+        if (this.random.nextFloat() < 0.01F) {
+            int var2 = 0;
+
+            for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
+                for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
+                    for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
+                        int var6 = this.world.getBlock(var3, var4, var5);
+                        if (var6 == Block.IRON_BARS.id || var6 == Block.BED.id) {
+                            if (this.random.nextFloat() < 0.3F) {
+                                var1++;
+                            }
+
+                            var2++;
+                        }
+                    }
+                }
+            }
+        }
+
+        return var1;
     }
 }
 

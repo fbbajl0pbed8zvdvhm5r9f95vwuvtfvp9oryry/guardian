@@ -2,6 +2,7 @@ package net.minecraft.entity.mob.passive.animal.tameable;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.WoolBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
@@ -87,6 +88,7 @@ public class WolfEntity extends TameableEntity {
         super.registerSyncedData();
         this.syncedData.register(18, new Integer(this.getHealth()));
         this.syncedData.register(19, new Byte((byte)0));
+        this.syncedData.register(20, new Byte((byte)WoolBlock.getBlockMetadataForItemMetadata(1)));
     }
 
     @Override
@@ -108,12 +110,16 @@ public class WolfEntity extends TameableEntity {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putBoolean("Angry", this.isAngry());
+        var1.putByte("CollarColor", (byte)this.getCollarColor());
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.setAngry(var1.getBoolean("Angry"));
+        if (var1.contains("CollarColor")) {
+            this.setCollarColor(var1.getByte("CollarColor"));
+        }
     }
 
     @Override
@@ -267,19 +273,31 @@ public class WolfEntity extends TameableEntity {
     public boolean interact(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (this.isTamed()) {
-            if (var2 != null && Item.BY_ID[var2.id] instanceof FoodItem) {
-                FoodItem var3 = (FoodItem)Item.BY_ID[var2.id];
-                if (var3.canBeCooked() && this.syncedData.getInt(18) < 20) {
-                    if (!var1.abilities.creativeMode) {
-                        var2.size--;
-                    }
+            if (var2 != null) {
+                if (Item.BY_ID[var2.id] instanceof FoodItem) {
+                    FoodItem var3 = (FoodItem)Item.BY_ID[var2.id];
+                    if (var3.canBeCooked() && this.syncedData.getInt(18) < 20) {
+                        if (!var1.abilities.creativeMode) {
+                            var2.size--;
+                        }
 
-                    this.heal(var3.getHungerPoints());
-                    if (var2.size <= 0) {
-                        var1.inventory.setItem(var1.inventory.selectedSlot, null);
-                    }
+                        this.heal(var3.getHungerPoints());
+                        if (var2.size <= 0) {
+                            var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                        }
 
-                    return true;
+                        return true;
+                    }
+                } else if (var2.id == Item.DYE.id) {
+                    int var4 = WoolBlock.getBlockMetadataForItemMetadata(var2.getMetadata());
+                    if (var4 != this.getCollarColor()) {
+                        this.setCollarColor(var4);
+                        if (!var1.abilities.creativeMode && var2.size-- <= 0) {
+                            var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                        }
+
+                        return true;
+                    }
                 }
             }
 
@@ -365,6 +383,14 @@ public class WolfEntity extends TameableEntity {
         } else {
             this.syncedData.update(16, (byte)(var2 & -3));
         }
+    }
+
+    public int getCollarColor() {
+        return this.syncedData.getByte(20) & 15;
+    }
+
+    public void setCollarColor(int var1) {
+        this.syncedData.update(20, (byte)(var1 & 15));
     }
 
     @Override

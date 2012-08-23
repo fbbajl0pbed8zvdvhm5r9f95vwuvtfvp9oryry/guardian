@@ -13,6 +13,7 @@ import net.minecraft.block.BlockWithBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
@@ -41,6 +42,7 @@ public class WorldChunk {
     public boolean lastSaveHadEntities = false;
     public long lastSaveTime = 0L;
     public boolean full = false;
+    public int lowestHeight = 0;
     private int nextBorderLightCheck = 4096;
     boolean doLighting = false;
 
@@ -125,6 +127,7 @@ public class WorldChunk {
 
     public void populateHeightMap() {
         int var1 = this.getHighestSectionOffset();
+        this.lowestHeight = Integer.MAX_VALUE;
 
         for (int var2 = 0; var2 < 16; var2++) {
             for (int var3 = 0; var3 < 16; var3++) {
@@ -133,6 +136,9 @@ public class WorldChunk {
                 for (int var4 = var1 + 16 - 1; var4 > 0; var4--) {
                     if (this.getOpacityAt(var2, var4 - 1, var3) != 0) {
                         this.heightMap[var3 << 4 | var2] = var4;
+                        if (var4 < this.lowestHeight) {
+                            this.lowestHeight = var4;
+                        }
                         break;
                     }
                 }
@@ -183,10 +189,10 @@ public class WorldChunk {
                         int var3 = this.getHeight(var1, var2);
                         int var4 = this.chunkX * 16 + var1;
                         int var5 = this.chunkZ * 16 + var2;
-                        int var6 = this.world.getHeight(var4 - 1, var5);
-                        int var7 = this.world.getHeight(var4 + 1, var5);
-                        int var8 = this.world.getHeight(var4, var5 - 1);
-                        int var9 = this.world.getHeight(var4, var5 + 1);
+                        int var6 = this.world.getLowestHeight(var4 - 1, var5);
+                        int var7 = this.world.getLowestHeight(var4 + 1, var5);
+                        int var8 = this.world.getLowestHeight(var4, var5 - 1);
+                        int var9 = this.world.getLowestHeight(var4, var5 + 1);
                         if (var7 < var6) {
                             var6 = var7;
                         }
@@ -245,7 +251,7 @@ public class WorldChunk {
         }
 
         if (var5 != var4) {
-            this.world.onHeightMapChanged(var1, var3, var5, var4);
+            this.world.onHeightMapChanged(var1 + this.chunkX * 16, var3 + this.chunkZ * 16, var5, var4);
             this.heightMap[var3 << 4 | var1] = var5;
             int var6 = this.chunkX * 16 + var1;
             int var7 = this.chunkZ * 16 + var3;
@@ -295,6 +301,10 @@ public class WorldChunk {
                 int var11 = var17;
                 var17 = var18;
                 var18 = var11;
+            }
+
+            if (var14 < this.lowestHeight) {
+                this.lowestHeight = var14;
             }
 
             if (!this.world.dimension.noSky) {
@@ -649,25 +659,25 @@ public class WorldChunk {
         }
     }
 
-    public void getEntitiesOfType(Class var1, Box var2, List var3) {
-        int var4 = MathHelper.floor((var2.minY - 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
-        if (var4 < 0) {
-            var4 = 0;
-        } else if (var4 >= this.entities.length) {
-            var4 = this.entities.length - 1;
-        }
-
-        if (var5 >= this.entities.length) {
-            var5 = this.entities.length - 1;
-        } else if (var5 < 0) {
+    public void getEntitiesOfType(Class var1, Box var2, List var3, EntityFilter var4) {
+        int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
+        int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
+        if (var5 < 0) {
             var5 = 0;
+        } else if (var5 >= this.entities.length) {
+            var5 = this.entities.length - 1;
         }
 
-        for (int var6 = var4; var6 <= var5; var6++) {
-            for (Entity var9 : this.entities[var6]) {
-                if (var1.isAssignableFrom(var9.getClass()) && var9.shape.intersects(var2)) {
-                    var3.add(var9);
+        if (var6 >= this.entities.length) {
+            var6 = this.entities.length - 1;
+        } else if (var6 < 0) {
+            var6 = 0;
+        }
+
+        for (int var7 = var5; var7 <= var6; var7++) {
+            for (Entity var10 : this.entities[var7]) {
+                if (var1.isAssignableFrom(var10.getClass()) && var10.shape.intersects(var2) && (var4 == null || var4.apply(var10))) {
+                    var3.add(var10);
                 }
             }
         }

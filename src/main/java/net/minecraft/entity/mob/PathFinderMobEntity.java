@@ -190,12 +190,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
 
     @Override
     public float getSpeedModifier() {
-        if (this.aiEnabled()) {
-            return 1.0F;
-        }
-
         float var1 = super.getSpeedModifier();
-        if (this.fastMovementCooldown > 0) {
+        if (this.fastMovementCooldown > 0 && !this.aiEnabled()) {
             var1 *= 2.0F;
         }
 

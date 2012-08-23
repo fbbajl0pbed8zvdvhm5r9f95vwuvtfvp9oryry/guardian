@@ -13,6 +13,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
@@ -22,12 +23,15 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
-import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.FilledMapItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.network.packet.AddExperienceOrbPacket;
@@ -49,6 +53,7 @@ import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.network.packet.RideEntityPacket;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.map.SavedMapData;
 
 public class TrackedEntity {
     public Entity entity;
@@ -113,23 +118,45 @@ public class TrackedEntity {
             this.sendPacket(new RideEntityPacket(this.entity, this.entity.vehicle));
         }
 
-        if (this.entity.vehicle == null) {
-            this.ticksWithoutVehicle++;
-            if (this.ticks++ % this.updateInterval == 0 || this.entity.velocityDirty) {
-                int var2 = this.entity.size.roundCoordinate(this.entity.x);
-                int var3 = MathHelper.floor(this.entity.y * 32.0);
-                int var4 = this.entity.size.roundCoordinate(this.entity.z);
+        if (this.entity instanceof ItemFrameEntity && this.ticks % 10 == 0) {
+            ItemFrameEntity var25 = (ItemFrameEntity)this.entity;
+            ItemStack var27 = var25.getDisplayItem();
+            if (var27 != null && var27.getItem() instanceof FilledMapItem) {
+                SavedMapData var29 = Item.FILLED_MAP.getSavedMapData(var27, this.entity.world);
+
+                for (PlayerEntity var32 : var1) {
+                    ServerPlayerEntity var33 = (ServerPlayerEntity)var32;
+                    var29.tickHolder(var33, var27);
+                    if (var33.networkHandler.getBlockDataSendQueueSize() <= 5) {
+                        Packet var34 = Item.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var33);
+                        if (var34 != null) {
+                            var33.networkHandler.sendPacket(var34);
+                        }
+                    }
+                }
+            }
+
+            SyncedData var30 = this.entity.getSyncedData();
+            if (var30.isDirty()) {
+                this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var30, false));
+            }
+        } else if (this.ticks++ % this.updateInterval == 0 || this.entity.velocityDirty) {
+            if (this.entity.vehicle == null) {
+                this.ticksWithoutVehicle++;
+                int var23 = this.entity.size.roundCoordinate(this.entity.x);
+                int var26 = MathHelper.floor(this.entity.y * 32.0);
+                int var28 = this.entity.size.roundCoordinate(this.entity.z);
                 int var5 = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
                 int var6 = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
-                int var7 = var2 - this.lastX;
-                int var8 = var3 - this.lastY;
-                int var9 = var4 - this.lastZ;
+                int var7 = var23 - this.lastX;
+                int var8 = var26 - this.lastY;
+                int var9 = var28 - this.lastZ;
                 Packet var10 = null;
                 boolean var11 = Math.abs(var7) >= 4 || Math.abs(var8) >= 4 || Math.abs(var9) >= 4;
                 boolean var12 = Math.abs(var5 - this.lastYaw) >= 4 || Math.abs(var6 - this.lastPitch) >= 4;
                 if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.ticksWithoutVehicle > 400) {
                     this.ticksWithoutVehicle = 0;
-                    var10 = new EntityTeleportPacket(this.entity.networkId, var2, var3, var4, (byte)var5, (byte)var6);
+                    var10 = new EntityTeleportPacket(this.entity.networkId, var23, var26, var28, (byte)var5, (byte)var6);
                 } else if (var11 && var12) {
                     var10 = new EntityMovePacket__PositionAndAngles(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9, (byte)var5, (byte)var6);
                 } else if (var11) {
@@ -156,27 +183,36 @@ public class TrackedEntity {
                     this.sendPacket(var10);
                 }
 
-                SyncedData var23 = this.entity.getSyncedData();
-                if (var23.isDirty()) {
-                    this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var23));
-                }
-
-                int var14 = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
-                if (Math.abs(var14 - this.lastHeadYaw) >= 4) {
-                    this.sendPacket(new EntityHeadAnglesPacket(this.entity.networkId, (byte)var14));
-                    this.lastHeadYaw = var14;
+                SyncedData var35 = this.entity.getSyncedData();
+                if (var35.isDirty()) {
+                    this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var35, false));
                 }
 
                 if (var11) {
-                    this.lastX = var2;
-                    this.lastY = var3;
-                    this.lastZ = var4;
+                    this.lastX = var23;
+                    this.lastY = var26;
+                    this.lastZ = var28;
                 }
 
                 if (var12) {
                     this.lastYaw = var5;
                     this.lastPitch = var6;
                 }
+            } else {
+                int var2 = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
+                int var3 = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
+                boolean var4 = Math.abs(var2 - this.lastYaw) >= 4 || Math.abs(var3 - this.lastPitch) >= 4;
+                if (var4) {
+                    this.sendPacket(new EntityMovePacket__Angles(this.entity.networkId, (byte)var2, (byte)var3));
+                    this.lastYaw = var2;
+                    this.lastPitch = var3;
+                }
+            }
+
+            int var24 = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
+            if (Math.abs(var24 - this.lastHeadYaw) >= 4) {
+                this.sendPacket(new EntityHeadAnglesPacket(this.entity.networkId, (byte)var24));
+                this.lastHeadYaw = var24;
             }
 
             this.entity.velocityDirty = false;
@@ -222,6 +258,10 @@ public class TrackedEntity {
                     this.players.add(var1);
                     Packet var6 = this.createAddEntityPacket();
                     var1.networkHandler.sendPacket(var6);
+                    if (this.entity instanceof ItemFrameEntity) {
+                        var1.networkHandler.sendPacket(new EntityDataPacket(this.entity.networkId, this.entity.getSyncedData(), true));
+                    }
+
                     this.velocityX = this.entity.velocityX;
                     this.velocityY = this.entity.velocityY;
                     this.velocityZ = this.entity.velocityZ;
@@ -284,11 +324,11 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof ItemEntity) {
-            ItemEntity var8 = (ItemEntity)this.entity;
-            AddItemPacket var12 = new AddItemPacket(var8);
-            var8.x = var12.x / 32.0;
-            var8.y = var12.y / 32.0;
-            var8.z = var12.z / 32.0;
+            ItemEntity var9 = (ItemEntity)this.entity;
+            AddItemPacket var12 = new AddItemPacket(var9);
+            var9.x = var12.x / 32.0;
+            var9.y = var12.y / 32.0;
+            var9.z = var12.z / 32.0;
             return var12;
         }
 
@@ -321,13 +361,13 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof FishingBobberEntity) {
-            PlayerEntity var7 = ((FishingBobberEntity)this.entity).thrower;
-            return new AddEntityPacket(this.entity, 90, var7 != null ? var7.networkId : this.entity.networkId);
+            PlayerEntity var8 = ((FishingBobberEntity)this.entity).thrower;
+            return new AddEntityPacket(this.entity, 90, var8 != null ? var8.networkId : this.entity.networkId);
         }
 
         if (this.entity instanceof ArrowEntity) {
-            Entity var6 = ((ArrowEntity)this.entity).shooter;
-            return new AddEntityPacket(this.entity, 60, var6 != null ? var6.networkId : this.entity.networkId);
+            Entity var7 = ((ArrowEntity)this.entity).shooter;
+            return new AddEntityPacket(this.entity, 60, var7 != null ? var7.networkId : this.entity.networkId);
         }
 
         if (this.entity instanceof SnowballEntity) {
@@ -350,32 +390,26 @@ public class TrackedEntity {
             return new AddEntityPacket(this.entity, 72);
         }
 
-        if (this.entity instanceof SmallFireballEntity) {
-            SmallFireballEntity var5 = (SmallFireballEntity)this.entity;
+        if (this.entity instanceof ProjectileEntity) {
+            ProjectileEntity var6 = (ProjectileEntity)this.entity;
             AddEntityPacket var10 = null;
-            if (var5.shooter != null) {
-                var10 = new AddEntityPacket(this.entity, 64, var5.shooter.networkId);
-            } else {
-                var10 = new AddEntityPacket(this.entity, 64, 0);
+            byte var3 = 63;
+            if (this.entity instanceof SmallFireballEntity) {
+                var3 = 64;
+            } else if (this.entity instanceof WitherSkullEntity) {
+                var3 = 66;
             }
 
-            var10.velocityX = (int)(var5.accelerationX * 8000.0);
-            var10.velocityY = (int)(var5.accelerationY * 8000.0);
-            var10.velocityZ = (int)(var5.accelerationZ * 8000.0);
+            if (var6.shooter != null) {
+                var10 = new AddEntityPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.networkId);
+            } else {
+                var10 = new AddEntityPacket(this.entity, var3, 0);
+            }
+
+            var10.velocityX = (int)(var6.accelerationX * 8000.0);
+            var10.velocityY = (int)(var6.accelerationY * 8000.0);
+            var10.velocityZ = (int)(var6.accelerationZ * 8000.0);
             return var10;
-        } else if (this.entity instanceof FireballEntity) {
-            FireballEntity var4 = (FireballEntity)this.entity;
-            AddEntityPacket var2 = null;
-            if (var4.shooter != null) {
-                var2 = new AddEntityPacket(this.entity, 63, ((FireballEntity)this.entity).shooter.networkId);
-            } else {
-                var2 = new AddEntityPacket(this.entity, 63, 0);
-            }
-
-            var2.velocityX = (int)(var4.accelerationX * 8000.0);
-            var2.velocityY = (int)(var4.accelerationY * 8000.0);
-            var2.velocityZ = (int)(var4.accelerationZ * 8000.0);
-            return var2;
         } else if (this.entity instanceof EggEntity) {
             return new AddEntityPacket(this.entity, 62);
         } else if (this.entity instanceof PrimedTntEntity) {
@@ -383,10 +417,17 @@ public class TrackedEntity {
         } else if (this.entity instanceof EnderCrystalEntity) {
             return new AddEntityPacket(this.entity, 51);
         } else if (this.entity instanceof FallingBlockEntity) {
-            FallingBlockEntity var3 = (FallingBlockEntity)this.entity;
-            return new AddEntityPacket(this.entity, 70, var3.block | var3.metadata << 16);
+            FallingBlockEntity var5 = (FallingBlockEntity)this.entity;
+            return new AddEntityPacket(this.entity, 70, var5.block | var5.metadata << 16);
         } else if (this.entity instanceof PaintingEntity) {
             return new AddPaintingPacket((PaintingEntity)this.entity);
+        } else if (this.entity instanceof ItemFrameEntity) {
+            ItemFrameEntity var4 = (ItemFrameEntity)this.entity;
+            AddEntityPacket var2 = new AddEntityPacket(this.entity, 71, var4.dir);
+            var2.x = MathHelper.floor(var4.blockX * 32);
+            var2.y = MathHelper.floor(var4.blockY * 32);
+            var2.z = MathHelper.floor(var4.blockZ * 32);
+            return var2;
         } else if (this.entity instanceof ExperienceOrbEntity) {
             return new AddExperienceOrbPacket((ExperienceOrbEntity)this.entity);
         } else {

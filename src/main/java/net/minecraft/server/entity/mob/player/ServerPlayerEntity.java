@@ -13,8 +13,6 @@ import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
@@ -45,7 +43,6 @@ import net.minecraft.network.packet.CloseInventoryMenuPacket;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.EntityAnimationPacket;
 import net.minecraft.network.packet.EntityEventPacket;
-import net.minecraft.network.packet.EntityPickupPacket;
 import net.minecraft.network.packet.EntityRemoveStatusEffectPacket;
 import net.minecraft.network.packet.EntityStatusEffectPacket;
 import net.minecraft.network.packet.GameEventPacket;
@@ -62,7 +59,6 @@ import net.minecraft.network.packet.RemoveEntitiesPacket;
 import net.minecraft.network.packet.RideEntityPacket;
 import net.minecraft.network.packet.StatPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
-import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
@@ -111,8 +107,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         int var8 = var5.y;
         if (!var2.dimension.noSky && var2.getData().getDefaultGamemode() != WorldSettings__GameMode.ADVENTURE) {
             var6 += this.random.nextInt(20) - 10;
-            var8 = var2.getSurfaceHeight(var6, var7);
             var7 += this.random.nextInt(20) - 10;
+            var8 = var2.getSurfaceHeight(var6, var7);
         }
 
         this.setPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
@@ -204,56 +200,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
             ItemStack var2 = this.inventory.getItem(var1);
-            if (var2 != null && Item.BY_ID[var2.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 2) {
+            if (var2 != null && Item.BY_ID[var2.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
                 Packet var3 = ((NetworkSyncedItem)Item.BY_ID[var2.id]).getUpdatePacket(var2, this.world, this);
                 if (var3 != null) {
                     this.networkHandler.sendPacket(var3);
                 }
             }
-        }
-
-        if (this.inPortal) {
-            if (this.server.isNetherAllowed()) {
-                if (this.menu != this.playerMenu) {
-                    this.closeMenu();
-                }
-
-                if (this.vehicle != null) {
-                    this.startRiding(this.vehicle);
-                } else {
-                    this.portalTime += 0.0125F;
-                    if (this.portalTime >= 1.0F) {
-                        this.portalTime = 1.0F;
-                        this.portalCooldown = 10;
-                        byte var4 = 0;
-                        if (this.dimension == -1) {
-                            var4 = 0;
-                        } else {
-                            var4 = -1;
-                        }
-
-                        this.server.getPlayerManager().changeDimension(this, var4);
-                        this.lastSentXp = -1;
-                        this.lastHealth = -1;
-                        this.lastHungerLevel = -1;
-                        this.incrementStat(Achievements.ENTER_THE_NETHER);
-                    }
-                }
-
-                this.inPortal = false;
-            }
-        } else {
-            if (this.portalTime > 0.0F) {
-                this.portalTime -= 0.05F;
-            }
-
-            if (this.portalTime < 0.0F) {
-                this.portalTime = 0.0F;
-            }
-        }
-
-        if (this.portalCooldown > 0) {
-            this.portalCooldown--;
         }
 
         if (this.getHealth() != this.lastHealth
@@ -270,26 +222,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.lastSentXp = this.xp;
             this.networkHandler.sendPacket(new PlayerXpPacket(this.xpProgress, this.xp, this.xpLevel));
         }
-    }
-
-    @Override
-    public ItemStack getEquipment(int var1) {
-        return var1 == 0 ? this.inventory.getSelectedItem() : this.inventory.armor[var1 - 1];
-    }
-
-    @Override
-    public ItemStack getDisplayItemInHand() {
-        return this.inventory.getSelectedItem();
-    }
-
-    @Override
-    public void setEquipment(int var1, ItemStack var2) {
-        this.inventory.armor[var1] = var2;
-    }
-
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
     }
 
     @Override
@@ -336,13 +268,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.leavingTheEnd = true;
             this.networkHandler.sendPacket(new GameEventPacket(4, 0));
         } else {
-            this.incrementStat(Achievements.ENTER_THE_END);
-            Vec3i var2 = this.server.getWorld(var1).getForcedSpawnPoint();
-            if (var2 != null) {
-                this.networkHandler.teleport(var2.x, var2.y, var2.z, 0.0F, 0.0F);
+            if (this.dimension == 1 && var1 == 0) {
+                this.incrementStat(Achievements.ENTER_THE_END);
+                Vec3i var2 = this.server.getWorld(var1).getForcedSpawnPoint();
+                if (var2 != null) {
+                    this.networkHandler.teleport(var2.x, var2.y, var2.z, 0.0F, 0.0F);
+                }
+
+                var1 = 1;
+            } else {
+                this.incrementStat(Achievements.ENTER_THE_NETHER);
             }
 
-            this.server.getPlayerManager().changeDimension(this, 1);
+            this.server.getPlayerManager().changeDimension(this, var1);
             this.lastSentXp = -1;
             this.lastHealth = -1;
             this.lastHungerLevel = -1;
@@ -359,23 +297,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void pickUp(Entity var1, int var2) {
-        if (!var1.removed) {
-            EntityMap var3 = this.getServerWorld().getEntityMap();
-            if (var1 instanceof ItemEntity) {
-                var3.sendPacket(var1, new EntityPickupPacket(var1.networkId, this.networkId));
-            }
-
-            if (var1 instanceof ArrowEntity) {
-                var3.sendPacket(var1, new EntityPickupPacket(var1.networkId, this.networkId));
-            }
-
-            if (var1 instanceof ExperienceOrbEntity) {
-                var3.sendPacket(var1, new EntityPickupPacket(var1.networkId, this.networkId));
-            }
-        }
-
-        super.pickUp(var1, var2);
+    public void sendPickup(Entity var1, int var2) {
+        super.sendPickup(var1, var2);
         this.menu.updateListeners();
     }
 

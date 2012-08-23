@@ -21,7 +21,7 @@ class IntegratedServer__8054285 implements Callable {
             if (!var1.equals("vanilla")) {
                 return "Definitely; '" + var1 + "'";
             } else {
-                return Minecraft.class.getClassLoader().getResource("META-INF/MOJANG_C.DSA") == null ? "Very likely" : "Probably not";
+                return Minecraft.class.getSigners() == null ? "Very likely" : "Probably not";
             }
         }
     }

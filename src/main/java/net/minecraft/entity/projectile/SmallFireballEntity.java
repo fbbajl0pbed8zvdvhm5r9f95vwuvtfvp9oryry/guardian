@@ -6,7 +6,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
-public class SmallFireballEntity extends FireballEntity {
+public class SmallFireballEntity extends ProjectileEntity {
     public SmallFireballEntity(World var1) {
         super(var1);
         this.setSize(0.3125F, 0.3125F);

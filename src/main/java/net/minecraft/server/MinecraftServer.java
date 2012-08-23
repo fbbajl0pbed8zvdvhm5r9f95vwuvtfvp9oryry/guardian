@@ -431,10 +431,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
                 }
 
                 this.profiler.pop();
-                if (!var4.players.isEmpty()) {
-                    var4.tickEntities();
-                }
-
+                var4.tickEntities();
                 this.profiler.push("tracker");
                 var4.getEntityMap().tick();
                 this.profiler.pop();
@@ -581,7 +578,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "12w32a";
+        return "12w34a";
     }
 
     public int getPlayerCount() {

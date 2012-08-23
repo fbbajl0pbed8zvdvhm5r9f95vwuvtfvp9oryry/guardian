@@ -3,6 +3,8 @@ package net.minecraft.entity.mob.monster.boss;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.EndPortalBlock;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -16,7 +18,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class EnderDragonEntity extends BossEntity {
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
+public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
     public double targetX;
     public double targetY;
     public double targetZ;
@@ -49,8 +52,7 @@ public class EnderDragonEntity extends BossEntity {
             this.rightWing = new EnderDragonPart(this, "wing", 4.0F, 4.0F),
             this.leftWing = new EnderDragonPart(this, "wing", 4.0F, 4.0F)
         };
-        this.maxHealth = 200;
-        this.setHealth(this.maxHealth);
+        this.setHealth(this.getMaxHealth());
         this.texture = "/mob/enderdragon/ender.png";
         this.setSize(16.0F, 8.0F);
         this.noClip = true;
@@ -60,9 +62,14 @@ public class EnderDragonEntity extends BossEntity {
     }
 
     @Override
+    public int getMaxHealth() {
+        return 200;
+    }
+
+    @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Integer(this.maxHealth));
+        this.syncedData.register(16, new Integer(this.getMaxHealth()));
     }
 
     public double[] getSegmentProperties(int var1, float var2) {
@@ -298,7 +305,7 @@ public class EnderDragonEntity extends BossEntity {
                 }
 
                 this.connectedCrystal = null;
-            } else if (this.ticks % 10 == 0 && this.health < this.maxHealth) {
+            } else if (this.ticks % 10 == 0 && this.health < this.getMaxHealth()) {
                 this.health++;
             }
         }
@@ -420,10 +427,19 @@ public class EnderDragonEntity extends BossEntity {
         this.targetZ = this.z - var6 * 5.0F + (this.random.nextFloat() - 0.5F) * 2.0F;
         this.target = null;
         if (var2.getAttacker() instanceof PlayerEntity || var2 == DamageSource.EXPLOSION_SCALED) {
-            this.doTakeDamage(var2, var3);
+            this.damageDragon(var2, var3);
         }
 
         return true;
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, int var2) {
+        return false;
+    }
+
+    protected boolean damageDragon(DamageSource var1, int var2) {
+        return super.takeDamage(var1, var2);
     }
 
     @Override
@@ -517,8 +533,14 @@ public class EnderDragonEntity extends BossEntity {
     }
 
     @Environment(EnvType.CLIENT)
+    @Override
     public int getDisplayHealth() {
         return this.syncedData.getInt(16);
+    }
+
+    @Override
+    public World getWorld() {
+        return this.world;
     }
 }
 

@@ -17,6 +17,8 @@ import net.minecraft.world.WorldView;
 
 public class StairsBlock extends Block {
     private static final int[][] ROTATIONS = new int[][]{{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
+    private static final int[] f_8358471 = new int[]{1, -1, 0, 0};
+    private static final int[] f_9258645 = new int[]{0, 0, 1, -1};
     private final Block baseBlock;
     private final int type;
     private boolean isCorner = false;
@@ -64,34 +66,194 @@ public class StairsBlock extends Block {
         return 10;
     }
 
-    @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
-        int var8 = var1.getBlockMetadata(var2, var3, var4);
-        int var9 = var8 & 3;
-        float var10 = 0.0F;
-        float var11 = 0.5F;
-        float var12 = 0.5F;
-        float var13 = 1.0F;
-        if ((var8 & 4) != 0) {
-            var10 = 0.5F;
-            var11 = 1.0F;
-            var12 = 0.0F;
-            var13 = 0.5F;
+    public void setBaseShapeForCollisions(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        if ((var5 & 4) != 0) {
+            this.setShape(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+        }
+    }
+
+    public static boolean isStair(int var0) {
+        return var0 > 0 && Block.BY_ID[var0] instanceof StairsBlock;
+    }
+
+    private boolean isStairSameHalfSameFacing(WorldView var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlock(var2, var3, var4);
+        return isStair(var6) && var1.getBlockMetadata(var2, var3, var4) == var5;
+    }
+
+    public boolean isInnerStair(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        int var6 = var5 & 3;
+        float var7 = 0.5F;
+        float var8 = 1.0F;
+        if ((var5 & 4) != 0) {
+            var7 = 0.0F;
+            var8 = 0.5F;
         }
 
-        this.setShape(0.0F, var10, 0.0F, 1.0F, var11, 1.0F);
+        float var9 = 0.0F;
+        float var10 = 1.0F;
+        float var11 = 0.0F;
+        float var12 = 0.5F;
+        boolean var13 = true;
+        if (var6 == 0) {
+            var9 = 0.5F;
+            var12 = 1.0F;
+            int var14 = var1.getBlock(var2 + 1, var3, var4);
+            int var15 = var1.getBlockMetadata(var2 + 1, var3, var4);
+            if (isStair(var14) && (var5 & 4) == (var15 & 4)) {
+                int var16 = var15 & 3;
+                if (var16 == 3 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 + 1, var5)) {
+                    var12 = 0.5F;
+                    var13 = false;
+                } else if (var16 == 2 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 - 1, var5)) {
+                    var11 = 0.5F;
+                    var13 = false;
+                }
+            }
+        } else if (var6 == 1) {
+            var10 = 0.5F;
+            var12 = 1.0F;
+            int var17 = var1.getBlock(var2 - 1, var3, var4);
+            int var20 = var1.getBlockMetadata(var2 - 1, var3, var4);
+            if (isStair(var17) && (var5 & 4) == (var20 & 4)) {
+                int var23 = var20 & 3;
+                if (var23 == 3 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 + 1, var5)) {
+                    var12 = 0.5F;
+                    var13 = false;
+                } else if (var23 == 2 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 - 1, var5)) {
+                    var11 = 0.5F;
+                    var13 = false;
+                }
+            }
+        } else if (var6 == 2) {
+            var11 = 0.5F;
+            var12 = 1.0F;
+            int var18 = var1.getBlock(var2, var3, var4 + 1);
+            int var21 = var1.getBlockMetadata(var2, var3, var4 + 1);
+            if (isStair(var18) && (var5 & 4) == (var21 & 4)) {
+                int var24 = var21 & 3;
+                if (var24 == 1 && !this.isStairSameHalfSameFacing(var1, var2 + 1, var3, var4, var5)) {
+                    var10 = 0.5F;
+                    var13 = false;
+                } else if (var24 == 0 && !this.isStairSameHalfSameFacing(var1, var2 - 1, var3, var4, var5)) {
+                    var9 = 0.5F;
+                    var13 = false;
+                }
+            }
+        } else if (var6 == 3) {
+            int var19 = var1.getBlock(var2, var3, var4 - 1);
+            int var22 = var1.getBlockMetadata(var2, var3, var4 - 1);
+            if (isStair(var19) && (var5 & 4) == (var22 & 4)) {
+                int var25 = var22 & 3;
+                if (var25 == 1 && !this.isStairSameHalfSameFacing(var1, var2 + 1, var3, var4, var5)) {
+                    var10 = 0.5F;
+                    var13 = false;
+                } else if (var25 == 0 && !this.isStairSameHalfSameFacing(var1, var2 - 1, var3, var4, var5)) {
+                    var9 = 0.5F;
+                    var13 = false;
+                }
+            }
+        }
+
+        this.setShape(var9, var7, var11, var10, var8, var12);
+        return var13;
+    }
+
+    public boolean setStepShapeForCollisions(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        int var6 = var5 & 3;
+        float var7 = 0.5F;
+        float var8 = 1.0F;
+        if ((var5 & 4) != 0) {
+            var7 = 0.0F;
+            var8 = 0.5F;
+        }
+
+        float var9 = 0.0F;
+        float var10 = 0.5F;
+        float var11 = 0.5F;
+        float var12 = 1.0F;
+        boolean var13 = false;
+        if (var6 == 0) {
+            int var14 = var1.getBlock(var2 - 1, var3, var4);
+            int var15 = var1.getBlockMetadata(var2 - 1, var3, var4);
+            if (isStair(var14) && (var5 & 4) == (var15 & 4)) {
+                int var16 = var15 & 3;
+                if (var16 == 3 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 - 1, var5)) {
+                    var11 = 0.0F;
+                    var12 = 0.5F;
+                    var13 = true;
+                } else if (var16 == 2 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 + 1, var5)) {
+                    var11 = 0.5F;
+                    var12 = 1.0F;
+                    var13 = true;
+                }
+            }
+        } else if (var6 == 1) {
+            int var17 = var1.getBlock(var2 + 1, var3, var4);
+            int var20 = var1.getBlockMetadata(var2 + 1, var3, var4);
+            if (isStair(var17) && (var5 & 4) == (var20 & 4)) {
+                var9 = 0.5F;
+                var10 = 1.0F;
+                int var23 = var20 & 3;
+                if (var23 == 3 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 - 1, var5)) {
+                    var11 = 0.0F;
+                    var12 = 0.5F;
+                    var13 = true;
+                } else if (var23 == 2 && !this.isStairSameHalfSameFacing(var1, var2, var3, var4 + 1, var5)) {
+                    var11 = 0.5F;
+                    var12 = 1.0F;
+                    var13 = true;
+                }
+            }
+        } else if (var6 == 2) {
+            int var18 = var1.getBlock(var2, var3, var4 - 1);
+            int var21 = var1.getBlockMetadata(var2, var3, var4 - 1);
+            if (isStair(var18) && (var5 & 4) == (var21 & 4)) {
+                var11 = 0.0F;
+                var12 = 0.5F;
+                int var24 = var21 & 3;
+                if (var24 == 1 && !this.isStairSameHalfSameFacing(var1, var2 - 1, var3, var4, var5)) {
+                    var13 = true;
+                } else if (var24 == 0 && !this.isStairSameHalfSameFacing(var1, var2 + 1, var3, var4, var5)) {
+                    var9 = 0.5F;
+                    var10 = 1.0F;
+                    var13 = true;
+                }
+            }
+        } else if (var6 == 3) {
+            int var19 = var1.getBlock(var2, var3, var4 + 1);
+            int var22 = var1.getBlockMetadata(var2, var3, var4 + 1);
+            if (isStair(var19) && (var5 & 4) == (var22 & 4)) {
+                int var25 = var22 & 3;
+                if (var25 == 1 && !this.isStairSameHalfSameFacing(var1, var2 - 1, var3, var4, var5)) {
+                    var13 = true;
+                } else if (var25 == 0 && !this.isStairSameHalfSameFacing(var1, var2 + 1, var3, var4, var5)) {
+                    var9 = 0.5F;
+                    var10 = 1.0F;
+                    var13 = true;
+                }
+            }
+        }
+
+        if (var13) {
+            this.setShape(var9, var7, var11, var10, var8, var12);
+        }
+
+        return var13;
+    }
+
+    @Override
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        this.setBaseShapeForCollisions(var1, var2, var3, var4);
         super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        if (var9 == 0) {
-            this.setShape(0.5F, var12, 0.0F, 1.0F, var13, 1.0F);
-            super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        } else if (var9 == 1) {
-            this.setShape(0.0F, var12, 0.0F, 0.5F, var13, 1.0F);
-            super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        } else if (var9 == 2) {
-            this.setShape(0.0F, var12, 0.5F, 1.0F, var13, 1.0F);
-            super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        } else if (var9 == 3) {
-            this.setShape(0.0F, var12, 0.0F, 1.0F, var13, 0.5F);
+        boolean var8 = this.isInnerStair(var1, var2, var3, var4);
+        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        if (var8 && this.setStepShapeForCollisions(var1, var2, var3, var4)) {
             super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
         }
 

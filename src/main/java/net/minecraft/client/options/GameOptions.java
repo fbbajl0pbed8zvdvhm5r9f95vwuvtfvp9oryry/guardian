@@ -53,6 +53,8 @@ public class GameOptions {
     public boolean fullscreen = false;
     public boolean vsync = false;
     public boolean hideServerAddress = false;
+    public boolean advancedItemTooltips = false;
+    public boolean pauseOnUnfocus = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -490,6 +492,14 @@ public class GameOptions {
                         this.hideServerAddress = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("advancedItemTooltips")) {
+                        this.advancedItemTooltips = var3[1].equals("true");
+                    }
+
+                    if (var3[0].equals("pauseOnLostFocus")) {
+                        this.pauseOnUnfocus = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.name)) {
                             var7.keyCode = Integer.parseInt(var3[1]);
@@ -549,6 +559,8 @@ public class GameOptions {
             var1.println("fullscreen:" + this.fullscreen);
             var1.println("enableVsync:" + this.vsync);
             var1.println("hideServerAddress:" + this.hideServerAddress);
+            var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
+            var1.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.name + ":" + var5.keyCode);

@@ -5,11 +5,11 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 
 public class EnderDragonPart extends Entity {
-    public final BossEntity dragon;
+    public final EnderDragon dragon;
     public final String name;
 
-    public EnderDragonPart(BossEntity var1, String var2, float var3, float var4) {
-        super(var1.world);
+    public EnderDragonPart(EnderDragon var1, String var2, float var3, float var4) {
+        super(var1.getWorld());
         this.setSize(var3, var4);
         this.dragon = var1;
         this.name = var2;

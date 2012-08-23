@@ -117,9 +117,14 @@ public class PotionItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
+    public int getPotionColor(int var1) {
+        return PotionHelper.getColor(var1, false);
+    }
+
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(int var1, int var2) {
-        return var2 > 0 ? 16777215 : PotionHelper.getColor(var1, false);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return var2 > 0 ? 16777215 : this.getPotionColor(var1.getMetadata());
     }
 
     @Environment(EnvType.CLIENT)
