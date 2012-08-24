@@ -53,7 +53,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     public void update(World var1, Entity var2, SavedMapData var3) {
-        if (var1.dimension.id == var3.dimension) {
+        if (var1.dimension.id == var3.dimension && var2 instanceof PlayerEntity) {
             short var4 = 128;
             short var5 = 128;
             int var6 = 1 << var3.scale;
@@ -66,7 +66,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                 var11 /= 2;
             }
 
-            SavedMapData__Holder var12 = var3.addHolder(var2);
+            SavedMapData__Holder var12 = var3.addHolder((PlayerEntity)var2);
             var12.step++;
 
             for (int var13 = var9 - var11 + 1; var13 < var9 + var11; var13++) {
@@ -240,9 +240,8 @@ public class FilledMapItem extends NetworkSyncedItem {
                 var5.scale = 4;
             }
 
-            int var6 = 128 * (1 << var5.scale);
-            var5.centerX = Math.round(var4.centerX / var6) * var6;
-            var5.centerZ = Math.round(var4.centerZ / var6) * var6;
+            var5.centerX = var4.centerX;
+            var5.centerZ = var4.centerZ;
             var5.dimension = var4.dimension;
             var5.markDirty();
             var2.setSavedData("map_" + var1.getMetadata(), var5);

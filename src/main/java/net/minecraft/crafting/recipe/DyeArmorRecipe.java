@@ -20,7 +20,7 @@ public class DyeArmorRecipe implements Recipe {
             if (var5 != null) {
                 if (var5.getItem() instanceof ArmorItem) {
                     ArmorItem var6 = (ArmorItem)var5.getItem();
-                    if (var6.getTier() != ArmorItem__Tier.CLOTH) {
+                    if (var6.getTier() != ArmorItem__Tier.CLOTH || var2 != null) {
                         return false;
                     }
 
@@ -50,7 +50,7 @@ public class DyeArmorRecipe implements Recipe {
             if (var7 != null) {
                 if (var7.getItem() instanceof ArmorItem) {
                     var5 = (ArmorItem)var7.getItem();
-                    if (var5.getTier() != ArmorItem__Tier.CLOTH) {
+                    if (var5.getTier() != ArmorItem__Tier.CLOTH || var2 != null) {
                         return null;
                     }
 

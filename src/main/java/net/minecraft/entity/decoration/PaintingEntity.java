@@ -15,7 +15,6 @@ public class PaintingEntity extends DecorationEntity {
         super(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public PaintingEntity(World var1, int var2, int var3, int var4, int var5) {
         super(var1, var2, var3, var4, var5);
         ArrayList var6 = new ArrayList();

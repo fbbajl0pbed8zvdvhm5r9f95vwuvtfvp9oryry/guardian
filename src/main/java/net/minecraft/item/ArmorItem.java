@@ -47,10 +47,8 @@ public class ArmorItem extends Item {
             return false;
         } else if (!var1.hasNbt()) {
             return false;
-        } else if (!var1.getNbt().contains("display")) {
-            return false;
         } else {
-            return !var1.getNbt().getCompound("display").contains("color") ? true : true;
+            return !var1.getNbt().contains("display") ? false : var1.getNbt().getCompound("display").contains("color");
         }
     }
 

@@ -464,13 +464,13 @@ public class PlayerInventory implements Inventory {
 
     public boolean contains(ItemStack var1) {
         for (ItemStack var5 : this.armor) {
-            if (var5 != null && var5.is(var1)) {
+            if (var5 != null && var5.matchesItem(var1)) {
                 return true;
             }
         }
 
         for (ItemStack var9 : this.items) {
-            if (var9 != null && var9.is(var1)) {
+            if (var9 != null && var9.matchesItem(var1)) {
                 return true;
             }
         }

@@ -2,11 +2,11 @@ package net.minecraft.world.map;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -21,7 +21,7 @@ public class SavedMapData extends SavedData {
     public byte[] colors = new byte[16384];
     public List holders = new ArrayList();
     private Map holdersByPlayer = new HashMap();
-    public Map decorations = new HashMap();
+    public Map decorations = new LinkedHashMap();
 
     public SavedMapData(String var1) {
         super(var1);
@@ -91,7 +91,7 @@ public class SavedMapData extends SavedData {
             SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var5);
             if (!var4.player.removed && (var4.player.inventory.contains(var2) || var2.isInItemFrame())) {
                 if (!var2.isInItemFrame() && var4.player.dimension == this.dimension) {
-                    this.addDecoration(0, var1.world, var1.getCommandSourceName(), var4.player.x, var4.player.z, var4.player.yaw);
+                    this.addDecoration(0, var4.player.world, var4.player.getCommandSourceName(), var4.player.x, var4.player.z, var4.player.yaw);
                 }
             } else {
                 this.holdersByPlayer.remove(var4.player);
@@ -115,6 +115,7 @@ public class SavedMapData extends SavedData {
         byte var16 = 63;
         byte var15;
         if (var11 >= -var16 && var12 >= -var16 && var11 <= var16 && var12 <= var16) {
+            var8 += var8 < 0.0 ? -8.0 : 8.0;
             var15 = (byte)(var8 * 16.0 / 360.0);
             if (this.dimension < 0) {
                 int var17 = (int)(var2.getData().getTimeOfDay() / 10L);
@@ -192,8 +193,15 @@ public class SavedMapData extends SavedData {
         }
     }
 
-    public SavedMapData__Holder addHolder(Entity var1) {
-        return (SavedMapData__Holder)this.holdersByPlayer.get(var1);
+    public SavedMapData__Holder addHolder(PlayerEntity var1) {
+        SavedMapData__Holder var2 = (SavedMapData__Holder)this.holdersByPlayer.get(var1);
+        if (var2 == null) {
+            var2 = new SavedMapData__Holder(this, var1);
+            this.holdersByPlayer.put(var1, var2);
+            this.holders.add(var2);
+        }
+
+        return var2;
     }
 }
 

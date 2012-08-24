@@ -1,6 +1,8 @@
 package net.minecraft.item;
 
 import net.minecraft.entity.decoration.DecorationEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
@@ -30,7 +32,7 @@ public class DecorationItem extends Item {
             return false;
         }
 
-        if (var12.canSurvive()) {
+        if (var12 != null && var12.canSurvive()) {
             if (!var3.isMultiplayer) {
                 var3.addEntity(var12);
             }
@@ -42,17 +44,11 @@ public class DecorationItem extends Item {
     }
 
     private DecorationEntity place(World var1, int var2, int var3, int var4, int var5) {
-        DecorationEntity var6 = null;
-
-        try {
-            var6 = (DecorationEntity)this.type
-                .getConstructor(World.class, int.class, int.class, int.class, int.class)
-                .newInstance(var1, var2, var3, var4, var5);
-        } catch (Exception var8) {
-            var8.printStackTrace();
+        if (this.type == PaintingEntity.class) {
+            return new PaintingEntity(var1, var2, var3, var4, var5);
+        } else {
+            return this.type == ItemFrameEntity.class ? new ItemFrameEntity(var1, var2, var3, var4, var5) : null;
         }
-
-        return var6;
     }
 }
 

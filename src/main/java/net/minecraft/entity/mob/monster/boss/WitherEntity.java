@@ -13,6 +13,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.GolemEntity;
@@ -23,6 +24,7 @@ import net.minecraft.entity.mob.monster.RangedAttackMob;
 import net.minecraft.entity.mob.passive.VillagerEntity;
 import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -33,8 +35,8 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     private float[] sideHeadYaws = new float[2];
     private float[] prevSideHeadPitches = new float[2];
     private float[] prevSideHeadYaws = new float[2];
+    private int[] skullCooldowns = new int[2];
     private int blockBreakingCooldown;
-    private int f_32488249;
 
     public WitherEntity(World var1) {
         super(var1);
@@ -42,8 +44,9 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.texture = "/mob/wither.png";
         this.setSize(0.9F, 4.0F);
         this.immuneToFire = true;
-        this.walkSpeed = 0.23F;
+        this.walkSpeed = 0.6F;
         this.getPathNavigation().setCanSwim(true);
+        this.goals.addGoal(0, new SwimGoal(this));
         this.goals.addGoal(2, new ProjectileAttackGoal(this, this.walkSpeed, 40, 20.0F));
         this.goals.addGoal(5, new WanderAroundGoal(this, this.walkSpeed));
         this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -72,27 +75,38 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     public void mobTick() {
-        super.mobTick();
         if (!this.world.isMultiplayer) {
             this.syncedData.update(16, this.health);
         }
 
         this.velocityY *= 0.6F;
-        if (this.getTrackedEntityId(0) > 0) {
+        if (!this.world.isMultiplayer && this.getTrackedEntityId(0) > 0) {
             Entity var1 = this.world.getEntity(this.getTrackedEntityId(0));
-            if (var1 != null && this.y < var1.y) {
-                if (this.velocityY < 0.0) {
-                    this.velocityY = 0.0;
+            if (var1 != null) {
+                if (this.y < var1.y || !this.isAtHalfHealth() && this.y < var1.y + 5.0) {
+                    if (this.velocityY < 0.0) {
+                        this.velocityY = 0.0;
+                    }
+
+                    this.velocityY = this.velocityY + (0.5 - this.velocityY) * 0.6F;
                 }
 
-                this.velocityY = this.velocityY + (0.3F - this.velocityY) * 0.3F;
                 double var2 = var1.x - this.x;
                 double var4 = var1.z - this.z;
-                double var6 = MathHelper.sqrt(var2 * var2 + var4 * var4);
-                this.velocityX = this.velocityX + (var2 / var6 * 0.3F - this.velocityX) * 0.3F;
-                this.velocityZ = this.velocityZ + (var4 / var6 * 0.3F - this.velocityZ) * 0.3F;
+                double var6 = var2 * var2 + var4 * var4;
+                if (var6 > 9.0) {
+                    double var8 = MathHelper.sqrt(var6);
+                    this.velocityX = this.velocityX + (var2 / var8 * 0.5 - this.velocityX) * 0.6F;
+                    this.velocityZ = this.velocityZ + (var4 / var8 * 0.5 - this.velocityZ) * 0.6F;
+                }
             }
         }
+
+        if (this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.05F) {
+            this.yaw = (float)Math.atan2(this.velocityZ, this.velocityX) * (180.0F / (float)Math.PI) - 90.0F;
+        }
+
+        super.mobTick();
 
         for (int var20 = 0; var20 < 2; var20++) {
             this.prevSideHeadYaws[var20] = this.sideHeadYaws[var20];
@@ -107,12 +121,12 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             }
 
             if (var3 != null) {
-                double var25 = this.getHeadX(var21 + 1);
+                double var26 = this.getHeadX(var21 + 1);
                 double var27 = this.getHeadY(var21 + 1);
-                double var8 = this.getHeadZ(var21 + 1);
-                double var10 = var3.x - var25;
+                double var28 = this.getHeadZ(var21 + 1);
+                double var10 = var3.x - var26;
                 double var12 = var3.y + var3.getEyeHeight() - var27;
-                double var14 = var3.z - var8;
+                double var14 = var3.z - var28;
                 double var16 = MathHelper.sqrt(var10 * var10 + var14 * var14);
                 float var18 = (float)(Math.atan2(var14, var10) * 180.0 / (float) Math.PI) - 90.0F;
                 float var19 = (float)(-(Math.atan2(var12, var16) * 180.0 / (float) Math.PI));
@@ -123,36 +137,52 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             }
         }
 
-        for (int var22 = 0; var22 < 3; var22++) {
-            double var24 = this.getHeadX(var22);
-            double var26 = this.getHeadY(var22);
-            double var28 = this.getHeadZ(var22);
+        boolean var22 = this.isAtHalfHealth();
+
+        for (int var24 = 0; var24 < 3; var24++) {
+            double var25 = this.getHeadX(var24);
+            double var5 = this.getHeadY(var24);
+            double var7 = this.getHeadZ(var24);
             this.world
                 .addParticle(
                     "smoke",
-                    var24 + this.random.nextGaussian() * 0.3F,
-                    var26 + this.random.nextGaussian() * 0.3F,
-                    var28 + this.random.nextGaussian() * 0.3F,
+                    var25 + this.random.nextGaussian() * 0.3F,
+                    var5 + this.random.nextGaussian() * 0.3F,
+                    var7 + this.random.nextGaussian() * 0.3F,
                     0.0,
                     0.0,
                     0.0
                 );
+            if (var22 && this.world.random.nextInt(4) == 0) {
+                this.world
+                    .addParticle(
+                        "mobSpell",
+                        var25 + this.random.nextGaussian() * 0.3F,
+                        var5 + this.random.nextGaussian() * 0.3F,
+                        var7 + this.random.nextGaussian() * 0.3F,
+                        0.7F,
+                        0.7F,
+                        0.5
+                    );
+            }
         }
     }
 
     @Override
     protected void serverTickAi() {
         super.serverTickAi();
-        this.f_32488249++;
-        if (this.f_32488249 % 20 == 0) {
-            for (int var1 = 1; var1 < 3; var1++) {
+
+        for (int var1 = 1; var1 < 3; var1++) {
+            if (this.ticks >= this.skullCooldowns[var1 - 1]) {
+                this.skullCooldowns[var1 - 1] = this.ticks + 10 + this.random.nextInt(10);
                 int var2 = this.getTrackedEntityId(var1);
                 if (var2 > 0) {
                     Entity var15 = this.world.getEntity(var2);
-                    if (var15 == null || !var15.isAlive() || this.squaredDistanceTo(var15) > 900.0 || !this.canSee(var15)) {
-                        this.setTrackedEntityId(var1, 0);
-                    } else if (this.f_32488249 % 60 == 0) {
+                    if (var15 != null && var15.isAlive() && !(this.squaredDistanceTo(var15) > 900.0) && this.canSee(var15)) {
                         this.shootSkullAt(var1 + 1, (MobEntity)var15);
+                        this.skullCooldowns[var1 - 1] = this.ticks + 40 + this.random.nextInt(20);
+                    } else {
+                        this.setTrackedEntityId(var1, 0);
                     }
                 } else {
                     List var3 = this.world.getEntitiesOfType(MobEntity.class, this.shape.grown(20.0, 8.0, 20.0));
@@ -223,11 +253,11 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
         float var2 = (this.bodyYaw + 180 * (var1 - 1)) / 180.0F * (float) Math.PI;
         float var3 = MathHelper.cos(var2);
-        return this.x + var3 * 1.5;
+        return this.x + var3 * 1.3;
     }
 
     private double getHeadY(int var1) {
-        return var1 <= 0 ? this.y + 3.0 : this.y + 2.5;
+        return var1 <= 0 ? this.y + 3.0 : this.y + 2.2;
     }
 
     private double getHeadZ(int var1) {
@@ -237,7 +267,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
         float var2 = (this.bodyYaw + 180 * (var1 - 1)) / 180.0F * (float) Math.PI;
         float var3 = MathHelper.sin(var2);
-        return this.z + var3 * 1.5;
+        return this.z + var3 * 1.3;
     }
 
     private float getNextAngle(float var1, float var2, float var3) {
@@ -275,9 +305,20 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
-        Entity var3 = var1.getAttacker();
-        if (var3 != null && var3 instanceof PlayerEntity) {
-            this.blockBreakingCooldown = 20;
+        if (this.isAtHalfHealth()) {
+            Entity var3 = var1.getSource();
+            if (var3 instanceof ArrowEntity) {
+                return false;
+            }
+        }
+
+        Entity var4 = var1.getAttacker();
+        if (var4 != null) {
+            if (var4 instanceof PlayerEntity) {
+                this.blockBreakingCooldown = 20;
+            } else if (var4 instanceof MobEntity && ((MobEntity)var4).getMobType() == this.getMobType()) {
+                return false;
+            }
         }
 
         return super.takeDamage(var1, var2);
@@ -300,13 +341,12 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getDisplayHealth() {
         return this.syncedData.getInt(16);
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
     }
 
     @Override
@@ -323,10 +363,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         return 300;
     }
 
-    public int getTrackedEntityId(int var1) {
-        return this.syncedData.getInt(17 + var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHeadYaw(int var1) {
         return this.sideHeadYaws[var1];
@@ -337,8 +373,16 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         return this.sideHeadPitches[var1];
     }
 
+    public int getTrackedEntityId(int var1) {
+        return this.syncedData.getInt(17 + var1);
+    }
+
     public void setTrackedEntityId(int var1, int var2) {
         this.syncedData.update(17 + var1, var2);
+    }
+
+    public boolean isAtHalfHealth() {
+        return this.getDisplayHealth() <= this.getMaxHealth() / 2;
     }
 
     @Override

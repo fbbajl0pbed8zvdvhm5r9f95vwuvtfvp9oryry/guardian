@@ -284,10 +284,6 @@ public final class ItemStack {
         Item.BY_ID[this.id].onResult(this, var1, var2);
     }
 
-    public boolean is(ItemStack var1) {
-        return this.id == var1.id && this.size == var1.size && this.metadata == var1.metadata;
-    }
-
     public int getUseDuration() {
         return this.getItem().getUseDuration(this);
     }
@@ -316,10 +312,6 @@ public final class ItemStack {
         this.nbt = var1;
     }
 
-    public boolean isEnchantable() {
-        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
-    }
-
     @Environment(EnvType.CLIENT)
     public List getTooltip(boolean var1) {
         ArrayList var2 = new ArrayList();
@@ -337,6 +329,8 @@ public final class ItemStack {
             } else {
                 var4 = var4 + String.format("#%04d%s", this.id, var5);
             }
+        } else if (this.id == Item.FILLED_MAP.id) {
+            var4 = var4 + " #" + this.metadata;
         }
 
         var2.add(var4);
@@ -359,7 +353,7 @@ public final class ItemStack {
                     if (var1) {
                         var2.add("Color: #" + Integer.toHexString(var10.getInt("color")).toUpperCase());
                     } else {
-                        var2.add("§d§oDyed");
+                        var2.add("§oDyed");
                     }
                 }
             }
@@ -376,6 +370,10 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
+    }
+
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     public void addEnchantment(Enchantment var1, int var2) {
@@ -398,6 +396,10 @@ public final class ItemStack {
         return this.nbt != null && this.nbt.contains("ench");
     }
 
+    public boolean canUseOnBlockInAdventureMode() {
+        return this.getItem().canUseOnBlockInAdventureMode();
+    }
+
     @Environment(EnvType.CLIENT)
     public void addToNbt(String var1, NbtElement var2) {
         if (this.nbt == null) {
@@ -405,10 +407,6 @@ public final class ItemStack {
         }
 
         this.nbt.put(var1, var2);
-    }
-
-    public boolean canUseOnBlockInAdventureMode() {
-        return this.getItem().canUseOnBlockInAdventureMode();
     }
 
     public boolean isInItemFrame() {

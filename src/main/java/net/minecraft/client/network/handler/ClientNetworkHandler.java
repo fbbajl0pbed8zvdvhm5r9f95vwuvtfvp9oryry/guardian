@@ -278,7 +278,7 @@ public class ClientNetworkHandler extends PacketHandler {
         double var2 = var1.x / 32.0;
         double var4 = var1.y / 32.0;
         double var6 = var1.z / 32.0;
-        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, new ItemStack(var1.item, var1.stackSize, var1.metadata));
+        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, var1.item);
         var8.velocityX = var1.velocityX / 128.0;
         var8.velocityY = var1.velocityY / 128.0;
         var8.velocityZ = var1.velocityZ / 128.0;

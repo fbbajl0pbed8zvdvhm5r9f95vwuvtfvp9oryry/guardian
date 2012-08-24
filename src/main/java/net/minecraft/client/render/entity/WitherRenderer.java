@@ -2,8 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.model.entity.WitherModel;
 import net.minecraft.entity.mob.monster.boss.WitherEntity;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -15,7 +17,7 @@ public class WitherRenderer extends MobRenderer {
     }
 
     public void render(WitherEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        EnderDragonRenderer.dragon = var1;
+        BossBar.update(var1);
         int var10 = ((WitherModel)this.model).maxHands();
         if (var10 != this.handModel) {
             this.handModel = var10;
@@ -27,6 +29,50 @@ public class WitherRenderer extends MobRenderer {
 
     protected void applyScale(WitherEntity var1, float var2) {
         GL11.glScalef(2.0F, 2.0F, 2.0F);
+    }
+
+    protected int bindTexture(WitherEntity var1, int var2, float var3) {
+        if (var1.isAtHalfHealth()) {
+            if (var1.isInvisible()) {
+                GL11.glDepthMask(false);
+            } else {
+                GL11.glDepthMask(true);
+            }
+
+            if (var2 == 1) {
+                float var4 = var1.ticks + var3;
+                this.bindTexture("/armor/witherarmor.png");
+                GL11.glMatrixMode(5890);
+                GL11.glLoadIdentity();
+                float var5 = MathHelper.cos(var4 * 0.02F) * 3.0F;
+                float var6 = var4 * 0.01F;
+                GL11.glTranslatef(var5, var6, 0.0F);
+                this.setDecorationModel(this.model);
+                GL11.glMatrixMode(5888);
+                GL11.glEnable(3042);
+                float var7 = 0.5F;
+                GL11.glColor4f(var7, var7, var7, 1.0F);
+                GL11.glDisable(2896);
+                GL11.glBlendFunc(1, 1);
+                GL11.glTranslatef(0.0F, -0.01F, 0.0F);
+                GL11.glScalef(1.1F, 1.1F, 1.1F);
+                return 1;
+            }
+
+            if (var2 == 2) {
+                GL11.glMatrixMode(5890);
+                GL11.glLoadIdentity();
+                GL11.glMatrixMode(5888);
+                GL11.glEnable(2896);
+                GL11.glDisable(3042);
+            }
+        }
+
+        return -1;
+    }
+
+    protected int bindDecorationTexture(WitherEntity var1, int var2, float var3) {
+        return -1;
     }
 }
 

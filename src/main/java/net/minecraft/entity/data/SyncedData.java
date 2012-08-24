@@ -184,9 +184,13 @@ public class SyncedData {
                 break;
             case 5:
                 ItemStack var4 = (ItemStack)var1.getValue();
-                var0.writeShort(var4.getItem().id);
-                var0.writeByte(var4.size);
-                var0.writeShort(var4.getMetadata());
+                if (var4 == null) {
+                    var0.writeShort(-1);
+                } else {
+                    var0.writeShort(var4.getItem().id);
+                    var0.writeByte(var4.size);
+                    var0.writeShort(var4.getMetadata());
+                }
                 break;
             case 6:
                 Vec3i var3 = (Vec3i)var1.getValue();
@@ -225,15 +229,19 @@ public class SyncedData {
                     break;
                 case 5:
                     short var6 = var0.readShort();
-                    byte var7 = var0.readByte();
-                    short var8 = var0.readShort();
-                    var5 = new SyncedData__Entry(var3, var4, new ItemStack(var6, var7, var8));
+                    if (var6 > -1) {
+                        byte var10 = var0.readByte();
+                        short var11 = var0.readShort();
+                        var5 = new SyncedData__Entry(var3, var4, new ItemStack(var6, var10, var11));
+                    } else {
+                        var5 = new SyncedData__Entry(var3, var4, null);
+                    }
                     break;
                 case 6:
+                    int var7 = var0.readInt();
+                    int var8 = var0.readInt();
                     int var9 = var0.readInt();
-                    int var10 = var0.readInt();
-                    int var11 = var0.readInt();
-                    var5 = new SyncedData__Entry(var3, var4, new Vec3i(var9, var10, var11));
+                    var5 = new SyncedData__Entry(var3, var4, new Vec3i(var7, var8, var9));
             }
 
             var1.add(var5);

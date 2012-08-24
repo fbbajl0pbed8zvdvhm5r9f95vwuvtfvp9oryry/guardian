@@ -114,7 +114,8 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Item.CLOCK, 1), " # ", "#X#", " # ", '#', Item.GOLD_INGOT, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Item.COMPASS, 1), " # ", "#X#", " # ", '#', Item.IRON_INGOT, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Item.EMPTY_MAP, 1), "###", "#X#", "###", '#', Item.PAPER, 'X', Item.COMPASS);
-        this.registerShaped(new ItemStack(Block.STONE_BUTTON, 1), "#", "#", '#', Block.STONE);
+        this.registerShaped(new ItemStack(Block.STONE_BUTTON, 1), "#", '#', Block.STONE);
+        this.registerShaped(new ItemStack(Block.WOODEN_BUTTON, 1), "#", '#', Block.PLANKS);
         this.registerShaped(new ItemStack(Block.STONE_PRESSURE_PLATE, 1), "##", '#', Block.STONE);
         this.registerShaped(new ItemStack(Block.WOODEN_PRESSURE_PLATE, 1), "##", '#', Block.PLANKS);
         this.registerShaped(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.BOW, 'R', Item.REDSTONE);
