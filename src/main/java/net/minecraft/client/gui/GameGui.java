@@ -13,12 +13,10 @@ import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
-import net.minecraft.client.render.entity.EnderDragonRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.monster.boss.Boss;
 import net.minecraft.entity.mob.player.HungerManager;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -309,7 +307,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 12w34a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 12w34b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -469,24 +467,23 @@ public class GameGui extends GuiElement {
     }
 
     private void renderBossBars() {
-        if (EnderDragonRenderer.dragon != null) {
-            Boss var1 = EnderDragonRenderer.dragon;
-            EnderDragonRenderer.dragon = null;
-            TextRenderer var2 = this.minecraft.textRenderer;
-            Window var3 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
-            int var4 = var3.getWidth();
-            short var5 = 182;
-            int var6 = var4 / 2 - var5 / 2;
-            int var7 = (int)((float)var1.getDisplayHealth() / var1.getMaxHealth() * (var5 + 1));
-            byte var8 = 12;
-            this.drawTexture(var6, var8, 0, 74, var5, 5);
-            this.drawTexture(var6, var8, 0, 74, var5, 5);
-            if (var7 > 0) {
-                this.drawTexture(var6, var8, 0, 79, var7, 5);
+        if (BossBar.name != null && BossBar.timer > 0) {
+            BossBar.timer--;
+            TextRenderer var1 = this.minecraft.textRenderer;
+            Window var2 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+            int var3 = var2.getWidth();
+            short var4 = 182;
+            int var5 = var3 / 2 - var4 / 2;
+            int var6 = (int)(BossBar.health * (var4 + 1));
+            byte var7 = 12;
+            this.drawTexture(var5, var7, 0, 74, var4, 5);
+            this.drawTexture(var5, var7, 0, 74, var4, 5);
+            if (var6 > 0) {
+                this.drawTexture(var5, var7, 0, 79, var6, 5);
             }
 
-            String var9 = "Boss health";
-            var2.drawWithShadow(var9, var4 / 2 - var2.getWidth(var9) / 2, var8 - 10, 16711935);
+            String var8 = BossBar.name;
+            var1.drawWithShadow(var8, var3 / 2 - var1.getWidth(var8) / 2, var7 - 10, 16777215);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glBindTexture(3553, this.minecraft.textureManager.load("/gui/icons.png"));
         }

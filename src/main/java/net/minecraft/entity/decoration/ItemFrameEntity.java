@@ -1,7 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -15,7 +13,6 @@ public class ItemFrameEntity extends DecorationEntity {
         super(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemFrameEntity(World var1, int var2, int var3, int var4, int var5) {
         super(var1, var2, var3, var4, var5);
         this.setDirection(var5);
@@ -51,6 +48,8 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void setDisplayItem(ItemStack var1) {
+        var1 = var1.copy();
+        var1.size = 1;
         var1.setItemFrame(this);
         this.getSyncedData().update(2, var1);
         this.getSyncedData().markDirty(2);
@@ -92,21 +91,18 @@ public class ItemFrameEntity extends DecorationEntity {
     @Override
     public boolean interact(PlayerEntity var1) {
         if (this.getDisplayItem() == null) {
-            if (var1.getDisplayItemInHand() != null && !this.world.isMultiplayer) {
-                this.setDisplayItem(var1.getItemInHand());
-                if (!var1.abilities.creativeMode) {
-                    var1.clearItemInHand();
+            ItemStack var2 = var1.getDisplayItemInHand();
+            if (var2 != null && !this.world.isMultiplayer) {
+                this.setDisplayItem(var2);
+                if (!var1.abilities.creativeMode && --var2.size <= 0) {
+                    var1.inventory.setItem(var1.inventory.selectedSlot, null);
                 }
             }
-
-            return false;
-        } else {
-            if (!this.world.isMultiplayer) {
-                this.setItemRotation(this.rotation() + 1);
-            }
-
-            return true;
+        } else if (!this.world.isMultiplayer) {
+            this.setItemRotation(this.rotation() + 1);
         }
+
+        return true;
     }
 }
 

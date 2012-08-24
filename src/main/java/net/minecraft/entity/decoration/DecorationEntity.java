@@ -1,7 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -24,7 +22,6 @@ public abstract class DecorationEntity extends Entity {
         this.setSize(0.5F, 0.5F);
     }
 
-    @Environment(EnvType.CLIENT)
     public DecorationEntity(World var1, int var2, int var3, int var4, int var5) {
         this(var1);
         this.blockX = var2;

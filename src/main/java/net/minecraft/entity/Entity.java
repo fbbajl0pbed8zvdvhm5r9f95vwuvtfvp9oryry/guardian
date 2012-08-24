@@ -1466,8 +1466,8 @@ public abstract class Entity {
     public void copyNbtFrom(Entity var1, boolean var2) {
         NbtCompound var3 = new NbtCompound();
         var1.writeNbtWithoutId(var3);
-        this.portalCooldown = var1.portalCooldown;
         this.readNbt(var3);
+        this.portalCooldown = var1.portalCooldown;
     }
 
     public void changeDimension(int var1) {
@@ -1481,8 +1481,11 @@ public abstract class Entity {
             this.removed = false;
             var2.getPlayerManager().changeDimension(this, var3, var4, var5);
             Entity var6 = Entities.createSilently(Entities.getKey(this), var5);
-            var6.copyNbtFrom(this, true);
-            var5.addEntity(var6);
+            if (var6 != null) {
+                var6.copyNbtFrom(this, true);
+                var5.addEntity(var6);
+            }
+
             this.removed = true;
             var4.resetIdleTimeout();
             var5.resetIdleTimeout();

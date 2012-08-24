@@ -8,5 +8,7 @@ public interface Boss {
     int getMaxHealth();
 
     int getDisplayHealth();
+
+    String getDisplayName();
 }
 

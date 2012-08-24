@@ -33,16 +33,16 @@ public class WitherModel extends Model {
         this.skulls[0].addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
         this.skulls[1] = new ModelPart(this, 32, 0);
         this.skulls[1].addBox(-4.0F, -4.0F, -4.0F, 6, 6, 6);
-        this.skulls[1].x = -10.0F;
+        this.skulls[1].x = -8.0F;
         this.skulls[1].y = 4.0F;
         this.skulls[2] = new ModelPart(this, 32, 0);
         this.skulls[2].addBox(-4.0F, -4.0F, -4.0F, 6, 6, 6);
-        this.skulls[2].x = 12.0F;
+        this.skulls[2].x = 10.0F;
         this.skulls[2].y = 4.0F;
     }
 
     public int maxHands() {
-        return 31;
+        return 32;
     }
 
     @Override

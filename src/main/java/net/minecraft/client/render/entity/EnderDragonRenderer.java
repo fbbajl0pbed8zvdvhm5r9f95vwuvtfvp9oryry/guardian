@@ -3,18 +3,17 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.model.entity.EnderDragonModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.entity.mob.monster.boss.Boss;
 import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonRenderer extends MobRenderer {
-    public static Boss dragon;
     private static int version = 0;
     protected EnderDragonModel model = (EnderDragonModel)this.model;
 
@@ -68,7 +67,7 @@ public class EnderDragonRenderer extends MobRenderer {
     }
 
     public void render(EnderDragonEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        dragon = var1;
+        BossBar.update(var1);
         if (version != 4) {
             this.model = new EnderDragonModel(0.0F);
             version = 4;

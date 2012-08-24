@@ -51,7 +51,7 @@ public abstract class MobEntity extends Entity {
     private static final float[] WEAPON_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.005F, 0.01F};
     private static final float[] ARMOR_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
     private static final float[] ARMOR_CHANCE = new float[]{0.0F, 0.0F, 0.005F, 0.02F};
-    public static final float[] INVENTORY_DROP_CHANCE = new float[]{0.0F, 0.01F, 0.05F, 0.15F};
+    public static final float[] INVENTORY_DROP_CHANCE = new float[]{0.0F, 0.01F, 0.07F, 0.2F};
     public int invulnerableTicks = 20;
     public float f_6462608;
     public float f_8068498;
@@ -1193,6 +1193,8 @@ public abstract class MobEntity extends Entity {
                                     } else {
                                         var17 = var9.getAttackDamage() > var10.getAttackDamage();
                                     }
+                                } else {
+                                    var17 = false;
                                 }
                             } else if (var16.getItem() instanceof ArmorItem && !(var8.getItem() instanceof ArmorItem)) {
                                 var17 = true;
@@ -1204,6 +1206,8 @@ public abstract class MobEntity extends Entity {
                                 } else {
                                     var17 = var18.protection > var19.protection;
                                 }
+                            } else {
+                                var17 = false;
                             }
                         }
 
@@ -1785,7 +1789,7 @@ public abstract class MobEntity extends Entity {
             }
         }
 
-        return var0.getItem() instanceof SwordItem ? 0 : -1;
+        return 0;
     }
 
     public static Item getArmorItem(int var0, int var1) {

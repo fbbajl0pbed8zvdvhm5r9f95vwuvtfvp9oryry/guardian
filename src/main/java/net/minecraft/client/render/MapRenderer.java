@@ -105,7 +105,6 @@ public class MapRenderer {
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, 0.0F, -0.04F);
         GL11.glScalef(1.0F, 1.0F, 1.0F);
-        this.textRenderer.draw(var3.id + "/" + var3.scale, var15, var16, -16777216);
         GL11.glPopMatrix();
     }
 }

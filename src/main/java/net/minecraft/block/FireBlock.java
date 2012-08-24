@@ -131,7 +131,7 @@ public class FireBlock extends Block {
                                         int var15 = (var14 + 40) / (var7 + (40 - var1.difficulty * 10));
                                         var15 += var1.difficulty * 5;
                                         if (var8) {
-                                            var15 /= 2;
+                                            var15 /= 4;
                                         }
 
                                         if (var15 > 0
