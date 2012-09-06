@@ -15,7 +15,6 @@ import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.model.entity.PigModel;
 import net.minecraft.client.render.model.entity.SheepFurModel;
 import net.minecraft.client.render.model.entity.SheepModel;
-import net.minecraft.client.render.model.entity.SkeletonModel;
 import net.minecraft.client.render.model.entity.SlimeModel;
 import net.minecraft.client.render.model.entity.SquidModel;
 import net.minecraft.client.render.model.entity.WolfModel;
@@ -109,7 +108,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(CreeperEntity.class, new CreeperRenderer());
         this.renderers.put(EndermanEntity.class, new EndermanRenderer());
         this.renderers.put(SnowGolemEntity.class, new SnowGolemRenderer());
-        this.renderers.put(SkeletonEntity.class, new UndeadMobRenderer(new SkeletonModel(), 0.5F));
+        this.renderers.put(SkeletonEntity.class, new SkeletonRenderer());
         this.renderers.put(BlazeEntity.class, new BlazeRenderer());
         this.renderers.put(ZombieEntity.class, new ZombieRenderer());
         this.renderers.put(SlimeEntity.class, new SlimeRenderer(new SlimeModel(16), new SlimeModel(0), 0.25F));

@@ -10,6 +10,8 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.WheatSeedsItem;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
@@ -30,7 +32,7 @@ public class ChickenEntity extends AnimalEntity {
         this.goals.addGoal(0, new SwimGoal(this));
         this.goals.addGoal(1, new EscapeDangerGoal(this, 0.38F));
         this.goals.addGoal(2, new AnimalBreedGoal(this, var2));
-        this.goals.addGoal(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
+        this.goals.addGoal(3, new TemptGoal(this, 0.25F, Item.WHEAT_SEEDS.id, false));
         this.goals.addGoal(4, new FollowParentGoal(this, 0.28F));
         this.goals.addGoal(5, new WanderAroundGoal(this, var2));
         this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -120,6 +122,11 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public AnimalEntity makeChild(AnimalEntity var1) {
         return new ChickenEntity(this.world);
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack var1) {
+        return var1 != null && var1.getItem() instanceof WheatSeedsItem;
     }
 }
 

@@ -90,13 +90,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.ticksSinceSentPosition >= 20;
         boolean var14 = var9 != 0.0 || var11 != 0.0;
         if (this.vehicle != null) {
-            if (var14) {
-                this.networkHandler.sendPacket(new PlayerMovePacket__Position(this.velocityX, -999.0, -999.0, this.velocityZ, this.onGround));
-            } else {
-                this.networkHandler
-                    .sendPacket(new PlayerMovePacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
-            }
-
+            this.networkHandler
+                .sendPacket(new PlayerMovePacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
             var13 = false;
         } else if (var13 && var14) {
             this.networkHandler

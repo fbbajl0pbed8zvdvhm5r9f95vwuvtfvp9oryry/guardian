@@ -70,22 +70,21 @@ public class FlowerPotBlock extends Block {
         return var5 == null ? Item.FLOWER_POT.id : var5.id;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         ItemStack var5 = getPlant(var1.getBlockMetadata(var2, var3, var4));
         return var5 == null ? Item.FLOWER_POT.id : var5.getMetadata();
     }
 
+    @Override
+    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
+        return super.canBePlaced(var1, var2, var3, var4) && var1.hasSolidTop(var2, var3 - 1, var4);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasPickItemMetadata() {
         return true;
-    }
-
-    @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return super.canBePlaced(var1, var2, var3, var4) && var1.hasSolidTop(var2, var3 - 1, var4);
     }
 
     @Override

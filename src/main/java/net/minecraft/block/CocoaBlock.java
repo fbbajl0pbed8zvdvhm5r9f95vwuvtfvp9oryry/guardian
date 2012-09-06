@@ -140,7 +140,6 @@ public class CocoaBlock extends HorizontalFacingBlock {
         return Item.DYE.id;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return 3;

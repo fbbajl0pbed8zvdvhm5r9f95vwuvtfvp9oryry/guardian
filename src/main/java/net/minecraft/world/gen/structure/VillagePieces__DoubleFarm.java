@@ -8,11 +8,30 @@ import net.minecraft.world.World;
 
 public class VillagePieces__DoubleFarm extends VillagePieces__VillagePiece {
     private int hpos = -1;
+    private int crop1;
+    private int crop2;
+    private int crop3;
+    private int crop4;
 
     public VillagePieces__DoubleFarm(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
         this.facing = var5;
         this.bounds = var4;
+        this.crop1 = this.pickCrop(var3);
+        this.crop2 = this.pickCrop(var3);
+        this.crop3 = this.pickCrop(var3);
+        this.crop4 = this.pickCrop(var3);
+    }
+
+    private int pickCrop(Random var1) {
+        switch (var1.nextInt(5)) {
+            case 0:
+                return Block.CARROTS.id;
+            case 1:
+                return Block.POTATOES.id;
+            default:
+                return Block.WHEAT.id;
+        }
     }
 
     public static VillagePieces__DoubleFarm of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
@@ -47,14 +66,14 @@ public class VillagePieces__DoubleFarm extends VillagePieces__VillagePiece {
         this.fillWithOutline(var1, var3, 9, 0, 1, 9, 0, 7, Block.FLOWING_WATER.id, Block.FLOWING_WATER.id, false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 7, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 8, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 10, 1, var4, var3);
-            this.setBlockWithMetadata(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 11, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop1, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop1, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop2, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop2, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop3, MathHelper.nextInt(var2, 2, 7), 7, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop3, MathHelper.nextInt(var2, 2, 7), 8, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop4, MathHelper.nextInt(var2, 2, 7), 10, 1, var4, var3);
+            this.setBlockWithMetadata(var1, this.crop4, MathHelper.nextInt(var2, 2, 7), 11, 1, var4, var3);
         }
 
         for (int var6 = 0; var6 < 9; var6++) {

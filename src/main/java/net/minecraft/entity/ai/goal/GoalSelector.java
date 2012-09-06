@@ -63,9 +63,7 @@ public class GoalSelector {
         this.profiler.push("goalTick");
 
         for (GoalSelector__Entry var10 : this.activeGoals) {
-            this.profiler.push(var10.goal.getClass().getSimpleName());
             var10.goal.tick();
-            this.profiler.pop();
         }
 
         this.profiler.pop();

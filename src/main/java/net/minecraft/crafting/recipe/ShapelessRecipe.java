@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
 public class ShapelessRecipe implements Recipe {
     private final ItemStack result;
@@ -20,31 +21,31 @@ public class ShapelessRecipe implements Recipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory var1) {
-        ArrayList var2 = new ArrayList(this.ingredients);
+    public boolean matches(CraftingInventory var1, World var2) {
+        ArrayList var3 = new ArrayList(this.ingredients);
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            for (int var4 = 0; var4 < 3; var4++) {
-                ItemStack var5 = var1.getItem(var4, var3);
-                if (var5 != null) {
-                    boolean var6 = false;
+        for (int var4 = 0; var4 < 3; var4++) {
+            for (int var5 = 0; var5 < 3; var5++) {
+                ItemStack var6 = var1.getItem(var5, var4);
+                if (var6 != null) {
+                    boolean var7 = false;
 
-                    for (ItemStack var8 : var2) {
-                        if (var5.id == var8.id && (var8.getMetadata() == -1 || var5.getMetadata() == var8.getMetadata())) {
-                            var6 = true;
-                            var2.remove(var8);
+                    for (ItemStack var9 : var3) {
+                        if (var6.id == var9.id && (var9.getMetadata() == -1 || var6.getMetadata() == var9.getMetadata())) {
+                            var7 = true;
+                            var3.remove(var9);
                             break;
                         }
                     }
 
-                    if (!var6) {
+                    if (!var7) {
                         return false;
                     }
                 }
             }
         }
 
-        return var2.isEmpty();
+        return var3.isEmpty();
     }
 
     @Override

@@ -22,11 +22,6 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     private int spawnCount = 4;
     @Environment(EnvType.CLIENT)
     private Entity displayEntity;
-    private int f_8166531 = 100;
-    private int f_8554729 = 100;
-    private int f_1172882 = 500;
-    private int f_4265425 = 0;
-    private int f_9090514 = 1;
 
     public MobSpawnerBlockEntity() {
         this.type = "Pig";
@@ -62,13 +57,6 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                     this.delay();
                 }
 
-                if (this.f_1172882 > 0 && this.f_4265425++ % this.f_1172882 == 0) {
-                    this.f_8554729 = this.f_8554729 + this.f_9090514;
-                    if (this.f_8554729 > this.f_8166531) {
-                        this.f_8554729 = this.f_8166531;
-                    }
-                }
-
                 if (this.delay > 0) {
                     this.delay--;
                     return;
@@ -101,11 +89,6 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                             this.world.addEntity(var2);
                             this.world.doEvent(2004, this.x, this.y, this.z, 0);
                             if (var10 != null) {
-                                if (this.f_8554729 < 0) {
-                                    this.f_8554729 = 0;
-                                }
-
-                                this.f_8554729 = var10.m_6044028(this.f_8554729);
                                 var10.animateSpawn();
                             }
 
@@ -154,14 +137,6 @@ public class MobSpawnerBlockEntity extends BlockEntity {
             this.maxSpawnDelay = var1.getShort("MaxSpawnDelay");
             this.spawnCount = var1.getShort("SpawnCount");
         }
-
-        if (var1.contains("RemainingExperience")) {
-            this.f_8554729 = var1.getInt("RemainingExperience");
-            this.f_8166531 = var1.getInt("MaxExperience");
-            this.f_1172882 = var1.getInt("ExperienceRegenRate");
-            this.f_4265425 = var1.getInt("ExperienceRegenTick");
-            this.f_9090514 = var1.getInt("ExperienceRegenAmount");
-        }
     }
 
     @Override
@@ -172,11 +147,6 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         var1.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
         var1.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
         var1.putShort("SpawnCount", (short)this.spawnCount);
-        var1.putInt("RemainingExperience", this.f_8554729);
-        var1.putInt("MaxExperience", this.f_8166531);
-        var1.putInt("ExperienceRegenRate", this.f_1172882);
-        var1.putInt("ExperienceRegenTick", this.f_4265425);
-        var1.putInt("ExperienceRegenAmount", this.f_9090514);
         if (this.spawnData != null) {
             var1.putCompound("SpawnData", this.spawnData);
         }

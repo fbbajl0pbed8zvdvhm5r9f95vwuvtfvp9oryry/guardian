@@ -51,7 +51,7 @@ public class GameOptions {
     public boolean serverTextures = true;
     public boolean snooperEnabled = true;
     public boolean fullscreen = false;
-    public boolean vsync = false;
+    public boolean vsync = true;
     public boolean hideServerAddress = false;
     public boolean advancedItemTooltips = false;
     public boolean pauseOnUnfocus = true;

@@ -174,29 +174,29 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, List var2) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.getMetadata() != 0) {
-            List var3 = Item.POTION.getPotionEffects(var1);
-            if (var3 != null && !var3.isEmpty()) {
-                for (StatusEffectInstance var5 : var3) {
-                    String var6 = I18n.translate(var5.getName()).trim();
-                    if (var5.getAmplifier() > 0) {
-                        var6 = var6 + " " + I18n.translate("potion.potency." + var5.getAmplifier()).trim();
+            List var5 = Item.POTION.getPotionEffects(var1);
+            if (var5 != null && !var5.isEmpty()) {
+                for (StatusEffectInstance var7 : var5) {
+                    String var8 = I18n.translate(var7.getName()).trim();
+                    if (var7.getAmplifier() > 0) {
+                        var8 = var8 + " " + I18n.translate("potion.potency." + var7.getAmplifier()).trim();
                     }
 
-                    if (var5.getDuration() > 20) {
-                        var6 = var6 + " (" + StatusEffect.getDurationString(var5) + ")";
+                    if (var7.getDuration() > 20) {
+                        var8 = var8 + " (" + StatusEffect.getDurationString(var7) + ")";
                     }
 
-                    if (StatusEffect.BY_ID[var5.getId()].isHarmful()) {
-                        var2.add("§c" + var6);
+                    if (StatusEffect.BY_ID[var7.getId()].isHarmful()) {
+                        var3.add("§c" + var8);
                     } else {
-                        var2.add("§7" + var6);
+                        var3.add("§7" + var8);
                     }
                 }
             } else {
-                String var4 = I18n.translate("potion.empty").trim();
-                var2.add("§7" + var4);
+                String var6 = I18n.translate("potion.empty").trim();
+                var3.add("§7" + var6);
             }
         }
     }

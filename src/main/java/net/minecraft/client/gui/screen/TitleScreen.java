@@ -103,6 +103,8 @@ public class TitleScreen extends Screen {
             this.splashText = "Merry X-mas!";
         } else if (var1.get(2) + 1 == 1 && var1.get(5) == 1) {
             this.splashText = "Happy new year!";
+        } else if (var1.get(2) + 1 == 10 && var1.get(5) == 31) {
+            this.splashText = "OOoooOOOoooo! Spooky!";
         }
 
         Language var2 = Language.getInstance();
@@ -353,7 +355,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 12w34b";
+        String var9 = "Minecraft 12w36a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

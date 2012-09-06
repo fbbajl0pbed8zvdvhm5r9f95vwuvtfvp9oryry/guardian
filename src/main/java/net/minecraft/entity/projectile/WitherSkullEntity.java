@@ -37,7 +37,9 @@ public class WitherSkullEntity extends ProjectileEntity {
         if (!this.world.isMultiplayer) {
             if (var1.entity != null) {
                 if (this.shooter != null) {
-                    var1.entity.takeDamage(DamageSource.mob(this.shooter), 5);
+                    if (var1.entity.takeDamage(DamageSource.mob(this.shooter), 8) && !var1.entity.isAlive()) {
+                        this.shooter.heal(5);
+                    }
                 } else {
                     var1.entity.takeDamage(DamageSource.MAGIC, 5);
                 }
@@ -46,14 +48,14 @@ public class WitherSkullEntity extends ProjectileEntity {
                     byte var2 = 0;
                     if (this.world.difficulty > 1) {
                         if (this.world.difficulty == 2) {
-                            var2 = 20;
+                            var2 = 10;
                         } else if (this.world.difficulty == 3) {
-                            var2 = 60;
+                            var2 = 40;
                         }
                     }
 
                     if (var2 > 0) {
-                        ((MobEntity)var1.entity).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * var2));
+                        ((MobEntity)var1.entity).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * var2, 1));
                     }
                 }
             }

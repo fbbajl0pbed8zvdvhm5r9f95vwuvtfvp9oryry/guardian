@@ -67,7 +67,7 @@ public class EnderDragonRenderer extends MobRenderer {
     }
 
     public void render(EnderDragonEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        BossBar.update(var1);
+        BossBar.update(var1, false);
         if (version != 4) {
             this.model = new EnderDragonModel(0.0F);
             version = 4;

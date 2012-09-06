@@ -53,6 +53,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private boolean levelUp;
     private int riches;
     private String lastSuccessfulTradeCustomer;
+    private boolean convertedZombie;
     private float tradeOfferSize;
     private static final Map BUY_OFFERS = new HashMap();
     private static final Map SELL_OFFERS = new HashMap();
@@ -101,6 +102,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             } else {
                 Vec3i var1 = this.village.getCenter();
                 this.setVillagerHousePos(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
+                if (this.convertedZombie) {
+                    this.convertedZombie = false;
+                    this.village.updateAllReputations(5);
+                }
             }
         }
 
@@ -538,6 +543,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public void setEntityVariety() {
         this.setProfession(this.world.random.nextInt(5));
+    }
+
+    public void setConvertedZombie() {
+        this.convertedZombie = true;
     }
 
     static {

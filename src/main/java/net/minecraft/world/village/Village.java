@@ -426,5 +426,11 @@ public class Village {
     public boolean canMate() {
         return this.lastMatingTicks == 0 || this.ticks - this.lastMatingTicks >= 3600;
     }
+
+    public void updateAllReputations(int var1) {
+        for (String var3 : this.playerReputations.keySet()) {
+            this.updateReputation(var3, var1);
+        }
+    }
 }
 

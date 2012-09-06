@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 class PlayerMenu__6626902 extends InventorySlot {
@@ -25,7 +26,7 @@ class PlayerMenu__6626902 extends InventorySlot {
         if (var1.getItem() instanceof ArmorItem) {
             return ((ArmorItem)var1.getItem()).slot == this.parentCurrentInt;
         } else {
-            return var1.getItem().id == Block.PUMPKIN.id ? this.parentCurrentInt == 0 : false;
+            return var1.getItem().id != Block.PUMPKIN.id && var1.getItem().id != Item.SKULL.id ? false : this.parentCurrentInt == 0;
         }
     }
 

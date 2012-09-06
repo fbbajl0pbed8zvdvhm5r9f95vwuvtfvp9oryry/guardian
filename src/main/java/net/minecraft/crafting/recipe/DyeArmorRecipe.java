@@ -8,34 +8,35 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
 public class DyeArmorRecipe implements Recipe {
     @Override
-    public boolean matches(CraftingInventory var1) {
-        ItemStack var2 = null;
-        ArrayList var3 = new ArrayList();
+    public boolean matches(CraftingInventory var1, World var2) {
+        ItemStack var3 = null;
+        ArrayList var4 = new ArrayList();
 
-        for (int var4 = 0; var4 < var1.getSize(); var4++) {
-            ItemStack var5 = var1.getItem(var4);
-            if (var5 != null) {
-                if (var5.getItem() instanceof ArmorItem) {
-                    ArmorItem var6 = (ArmorItem)var5.getItem();
-                    if (var6.getTier() != ArmorItem__Tier.CLOTH || var2 != null) {
+        for (int var5 = 0; var5 < var1.getSize(); var5++) {
+            ItemStack var6 = var1.getItem(var5);
+            if (var6 != null) {
+                if (var6.getItem() instanceof ArmorItem) {
+                    ArmorItem var7 = (ArmorItem)var6.getItem();
+                    if (var7.getTier() != ArmorItem__Tier.CLOTH || var3 != null) {
                         return false;
                     }
 
-                    var2 = var5;
+                    var3 = var6;
                 } else {
-                    if (var5.id != Item.DYE.id) {
+                    if (var6.id != Item.DYE.id) {
                         return false;
                     }
 
-                    var3.add(var5);
+                    var4.add(var6);
                 }
             }
         }
 
-        return var2 != null && !var3.isEmpty();
+        return var3 != null && !var4.isEmpty();
     }
 
     @Override
@@ -43,56 +44,64 @@ public class DyeArmorRecipe implements Recipe {
         ItemStack var2 = null;
         int[] var3 = new int[3];
         int var4 = 0;
-        ArmorItem var5 = null;
+        int var5 = 0;
+        ArmorItem var6 = null;
 
-        for (int var6 = 0; var6 < var1.getSize(); var6++) {
-            ItemStack var7 = var1.getItem(var6);
-            if (var7 != null) {
-                if (var7.getItem() instanceof ArmorItem) {
-                    var5 = (ArmorItem)var7.getItem();
-                    if (var5.getTier() != ArmorItem__Tier.CLOTH || var2 != null) {
+        for (int var7 = 0; var7 < var1.getSize(); var7++) {
+            ItemStack var8 = var1.getItem(var7);
+            if (var8 != null) {
+                if (var8.getItem() instanceof ArmorItem) {
+                    var6 = (ArmorItem)var8.getItem();
+                    if (var6.getTier() != ArmorItem__Tier.CLOTH || var2 != null) {
                         return null;
                     }
 
-                    var2 = var7.copy();
-                    if (var5.hasColor(var7)) {
-                        int var8 = var5.getColor(var2);
-                        float var9 = (var8 >> 16 & 0xFF) / 255.0F;
-                        float var10 = (var8 >> 8 & 0xFF) / 255.0F;
-                        float var11 = (var8 & 0xFF) / 255.0F;
-                        var3[0] = (int)(var3[0] + var9 * 255.0F);
-                        var3[1] = (int)(var3[1] + var10 * 255.0F);
-                        var3[2] = (int)(var3[2] + var11 * 255.0F);
-                        var4++;
+                    var2 = var8.copy();
+                    if (var6.hasColor(var8)) {
+                        int var9 = var6.getColor(var2);
+                        float var10 = (var9 >> 16 & 0xFF) / 255.0F;
+                        float var11 = (var9 >> 8 & 0xFF) / 255.0F;
+                        float var12 = (var9 & 0xFF) / 255.0F;
+                        var4 = (int)(var4 + Math.max(var10, Math.max(var11, var12)) * 255.0F);
+                        var3[0] = (int)(var3[0] + var10 * 255.0F);
+                        var3[1] = (int)(var3[1] + var11 * 255.0F);
+                        var3[2] = (int)(var3[2] + var12 * 255.0F);
+                        var5++;
                     }
                 } else {
-                    if (var7.id != Item.DYE.id) {
+                    if (var8.id != Item.DYE.id) {
                         return null;
                     }
 
-                    float[] var14 = SheepEntity.DYE_COLORS[WoolBlock.getBlockMetadataForItemMetadata(var7.getMetadata())];
-                    int var16 = (int)(var14[0] * 255.0F);
-                    int var20 = (int)(var14[1] * 255.0F);
-                    int var21 = (int)(var14[2] * 255.0F);
-                    var3[0] += var16;
-                    var3[1] += var20;
-                    var3[2] += var21;
-                    var4++;
+                    float[] var17 = SheepEntity.DYE_COLORS[WoolBlock.getBlockMetadataForItemMetadata(var8.getMetadata())];
+                    int var20 = (int)(var17[0] * 255.0F);
+                    int var22 = (int)(var17[1] * 255.0F);
+                    int var24 = (int)(var17[2] * 255.0F);
+                    var4 += Math.max(var20, Math.max(var22, var24));
+                    var3[0] += var20;
+                    var3[1] += var22;
+                    var3[2] += var24;
+                    var5++;
                 }
             }
         }
 
-        if (var5 == null) {
+        if (var6 == null) {
             return null;
         }
 
-        int var12 = var3[0] / var4;
-        int var13 = var3[1] / var4;
-        int var15 = var3[2] / var4;
-        int var17 = var12;
-        var17 = (var17 << 8) + var13;
-        var17 = (var17 << 8) + var15;
-        var5.setColor(var2, var17);
+        int var13 = var3[0] / var5;
+        int var15 = var3[1] / var5;
+        int var18 = var3[2] / var5;
+        float var21 = (float)var4 / var5;
+        float var23 = Math.max(var13, Math.max(var15, var18));
+        var13 = (int)(var13 * var21 / var23);
+        var15 = (int)(var15 * var21 / var23);
+        var18 = (int)(var18 * var21 / var23);
+        int var25 = var13;
+        var25 = (var25 << 8) + var15;
+        var25 = (var25 << 8) + var18;
+        var6.setColor(var2, var25);
         return var2;
     }
 

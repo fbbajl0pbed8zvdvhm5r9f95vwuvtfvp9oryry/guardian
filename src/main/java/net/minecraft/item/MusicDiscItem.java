@@ -36,8 +36,8 @@ public class MusicDiscItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, List var2) {
-        var2.add("C418 - " + this.record);
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+        var3.add("C418 - " + this.record);
     }
 
     @Environment(EnvType.CLIENT)

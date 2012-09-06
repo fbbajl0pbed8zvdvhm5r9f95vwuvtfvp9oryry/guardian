@@ -131,5 +131,10 @@ public class WallBlock extends Block {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }
+
+    @Override
+    protected int getDropItemMetadata(int var1) {
+        return var1;
+    }
 }
 

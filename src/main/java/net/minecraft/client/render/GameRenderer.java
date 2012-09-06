@@ -14,6 +14,7 @@ import net.minecraft.client.ParticleManager;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
+import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
@@ -71,6 +72,8 @@ public class GameRenderer {
     private float movementFovMultiplier;
     private float lastFov;
     private float fov;
+    private float skyDarkness;
+    private float lastSkyDarkness;
     private boolean thiccFog = false;
     private double zoom = 1.0;
     private double zoomX = 0.0;
@@ -135,6 +138,17 @@ public class GameRenderer {
         this.ticks++;
         this.itemInHandRenderer.tick();
         this.tickRain();
+        this.lastSkyDarkness = this.skyDarkness;
+        if (BossBar.modifiesSkyColor) {
+            this.skyDarkness += 0.05F;
+            if (this.skyDarkness > 1.0F) {
+                this.skyDarkness = 1.0F;
+            }
+
+            BossBar.modifiesSkyColor = false;
+        } else if (this.skyDarkness > 0.0F) {
+            this.skyDarkness -= 0.0125F;
+        }
     }
 
     public void pick(float var1) {
@@ -530,6 +544,13 @@ public class GameRenderer {
                 var13 = var13 * 0.96F + 0.03F;
                 var14 = var14 * 0.96F + 0.03F;
                 var15 = var15 * 0.96F + 0.03F;
+                if (this.skyDarkness > 0.0F) {
+                    float var16 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
+                    var13 = var13 * (1.0F - var16) + var13 * 0.7F * var16;
+                    var14 = var14 * (1.0F - var16) + var14 * 0.6F * var16;
+                    var15 = var15 * (1.0F - var16) + var15 * 0.6F * var16;
+                }
+
                 if (var2.dimension.id == 1) {
                     var13 = 0.22F + var10 * 0.75F;
                     var14 = 0.28F + var11 * 0.75F;
@@ -537,7 +558,7 @@ public class GameRenderer {
                 }
 
                 if (this.minecraft.player.hasStatusEffect(StatusEffect.NIGHTVISION)) {
-                    float var16 = this.getNightVisionScale(this.minecraft.player, var1);
+                    float var33 = this.getNightVisionScale(this.minecraft.player, var1);
                     float var17 = 1.0F / var13;
                     if (var17 > 1.0F / var14) {
                         var17 = 1.0F / var14;
@@ -547,9 +568,9 @@ public class GameRenderer {
                         var17 = 1.0F / var15;
                     }
 
-                    var13 = var13 * (1.0F - var16) + var13 * var17 * var16;
-                    var14 = var14 * (1.0F - var16) + var14 * var17 * var16;
-                    var15 = var15 * (1.0F - var16) + var15 * var17 * var16;
+                    var13 = var13 * (1.0F - var33) + var13 * var17 * var33;
+                    var14 = var14 * (1.0F - var33) + var14 * var17 * var33;
+                    var15 = var15 * (1.0F - var33) + var15 * var17 * var33;
                 }
 
                 if (var13 > 1.0F) {
@@ -564,16 +585,16 @@ public class GameRenderer {
                     var15 = 1.0F;
                 }
 
-                float var33 = this.minecraft.options.gamma;
-                float var34 = 1.0F - var13;
+                float var34 = this.minecraft.options.gamma;
+                float var35 = 1.0F - var13;
                 float var18 = 1.0F - var14;
                 float var19 = 1.0F - var15;
-                var34 = 1.0F - var34 * var34 * var34 * var34;
+                var35 = 1.0F - var35 * var35 * var35 * var35;
                 var18 = 1.0F - var18 * var18 * var18 * var18;
                 var19 = 1.0F - var19 * var19 * var19 * var19;
-                var13 = var13 * (1.0F - var33) + var34 * var33;
-                var14 = var14 * (1.0F - var33) + var18 * var33;
-                var15 = var15 * (1.0F - var33) + var19 * var33;
+                var13 = var13 * (1.0F - var34) + var35 * var34;
+                var14 = var14 * (1.0F - var34) + var18 * var34;
+                var15 = var15 * (1.0F - var34) + var19 * var34;
                 var13 = var13 * 0.96F + 0.03F;
                 var14 = var14 * 0.96F + 0.03F;
                 var15 = var15 * 0.96F + 0.03F;
@@ -1214,8 +1235,15 @@ public class GameRenderer {
             this.fogBlue = (float)(this.fogBlue * var14);
         }
 
+        if (this.skyDarkness > 0.0F) {
+            float var29 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
+            this.fogRed = this.fogRed * (1.0F - var29) + this.fogRed * 0.7F * var29;
+            this.fogGreen = this.fogGreen * (1.0F - var29) + this.fogGreen * 0.6F * var29;
+            this.fogBlue = this.fogBlue * (1.0F - var29) + this.fogBlue * 0.6F * var29;
+        }
+
         if (var3.hasStatusEffect(StatusEffect.NIGHTVISION)) {
-            float var29 = this.getNightVisionScale(this.minecraft.player, var1);
+            float var30 = this.getNightVisionScale(this.minecraft.player, var1);
             float var17 = 1.0F / this.fogRed;
             if (var17 > 1.0F / this.fogGreen) {
                 var17 = 1.0F / this.fogGreen;
@@ -1225,17 +1253,17 @@ public class GameRenderer {
                 var17 = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - var29) + this.fogRed * var17 * var29;
-            this.fogGreen = this.fogGreen * (1.0F - var29) + this.fogGreen * var17 * var29;
-            this.fogBlue = this.fogBlue * (1.0F - var29) + this.fogBlue * var17 * var29;
+            this.fogRed = this.fogRed * (1.0F - var30) + this.fogRed * var17 * var30;
+            this.fogGreen = this.fogGreen * (1.0F - var30) + this.fogGreen * var17 * var30;
+            this.fogBlue = this.fogBlue * (1.0F - var30) + this.fogBlue * var17 * var30;
         }
 
         if (this.minecraft.options.anaglyph) {
-            float var30 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
-            float var31 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
+            float var31 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
+            float var32 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
             float var18 = (this.fogRed * 30.0F + this.fogBlue * 70.0F) / 100.0F;
-            this.fogRed = var30;
-            this.fogGreen = var31;
+            this.fogRed = var31;
+            this.fogGreen = var32;
             this.fogBlue = var18;
         }
 

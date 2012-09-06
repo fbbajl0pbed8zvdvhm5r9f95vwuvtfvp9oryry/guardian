@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -163,28 +164,35 @@ public class PlayerRenderer extends MobRenderer {
         GL11.glColor3f(var3, var3, var3);
         super.renderMore(var1, var2);
         ItemStack var4 = var1.inventory.getArmor(3);
-        if (var4 != null && var4.getItem().id < 256) {
+        if (var4 != null) {
             GL11.glPushMatrix();
             this.player.head.transform(0.0625F);
-            if (BlockRenderer.isItem3d(Block.BY_ID[var4.id].getRenderType())) {
-                float var5 = 0.625F;
-                GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var5, -var5, -var5);
+            if (var4.getItem().id < 256) {
+                if (BlockRenderer.isItem3d(Block.BY_ID[var4.id].getRenderType())) {
+                    float var5 = 0.625F;
+                    GL11.glTranslatef(0.0F, -0.25F, 0.0F);
+                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                    GL11.glScalef(var5, -var5, -var5);
+                }
+
+                this.dispatcher.itemInHandRenderer.render(var1, var4, 0);
+            } else if (var4.getItem().id == Item.SKULL.id) {
+                float var20 = 1.0625F;
+                GL11.glScalef(var20, -var20, -var20);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, var4.getMetadata());
             }
 
-            this.dispatcher.itemInHandRenderer.render(var1, var4, 0);
             GL11.glPopMatrix();
         }
 
         if (var1.name.equals("deadmau5") && this.bindHttpTexture(var1.skin, null)) {
-            for (int var20 = 0; var20 < 2; var20++) {
+            for (int var21 = 0; var21 < 2; var21++) {
                 float var6 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2 - (var1.lastBodyYaw + (var1.bodyYaw - var1.lastBodyYaw) * var2);
                 float var7 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;
                 GL11.glPushMatrix();
                 GL11.glRotatef(var6, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(var7, 1.0F, 0.0F, 0.0F);
-                GL11.glTranslatef(0.375F * (var20 * 2 - 1), 0.0F, 0.0F);
+                GL11.glTranslatef(0.375F * (var21 * 2 - 1), 0.0F, 0.0F);
                 GL11.glTranslatef(0.0F, -0.375F, 0.0F);
                 GL11.glRotatef(-var7, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(-var6, 0.0F, 1.0F, 0.0F);
@@ -198,13 +206,13 @@ public class PlayerRenderer extends MobRenderer {
         if (this.bindHttpTexture(var1.cape, null) && !var1.isInvisible()) {
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, 0.0F, 0.125F);
-            double var21 = var1.lastCapeX + (var1.capeX - var1.lastCapeX) * var2 - (var1.lastX + (var1.x - var1.lastX) * var2);
-            double var24 = var1.lastCapeY + (var1.capeY - var1.lastCapeY) * var2 - (var1.lastY + (var1.y - var1.lastY) * var2);
+            double var22 = var1.lastCapeX + (var1.capeX - var1.lastCapeX) * var2 - (var1.lastX + (var1.x - var1.lastX) * var2);
+            double var25 = var1.lastCapeY + (var1.capeY - var1.lastCapeY) * var2 - (var1.lastY + (var1.y - var1.lastY) * var2);
             double var9 = var1.lastCapeZ + (var1.capeZ - var1.lastCapeZ) * var2 - (var1.lastZ + (var1.z - var1.lastZ) * var2);
             float var11 = var1.lastBodyYaw + (var1.bodyYaw - var1.lastBodyYaw) * var2;
             double var12 = MathHelper.sin(var11 * (float) Math.PI / 180.0F);
             double var14 = -MathHelper.cos(var11 * (float) Math.PI / 180.0F);
-            float var16 = (float)var24 * 10.0F;
+            float var16 = (float)var25 * 10.0F;
             if (var16 < -6.0F) {
                 var16 = -6.0F;
             }
@@ -213,8 +221,8 @@ public class PlayerRenderer extends MobRenderer {
                 var16 = 32.0F;
             }
 
-            float var17 = (float)(var21 * var12 + var9 * var14) * 100.0F;
-            float var18 = (float)(var21 * var14 - var9 * var12) * 100.0F;
+            float var17 = (float)(var22 * var12 + var9 * var14) * 100.0F;
+            float var18 = (float)(var22 * var14 - var9 * var12) * 100.0F;
             if (var17 < 0.0F) {
                 var17 = 0.0F;
             }
@@ -233,42 +241,42 @@ public class PlayerRenderer extends MobRenderer {
             GL11.glPopMatrix();
         }
 
-        ItemStack var22 = var1.inventory.getSelectedItem();
-        if (var22 != null) {
+        ItemStack var23 = var1.inventory.getSelectedItem();
+        if (var23 != null) {
             GL11.glPushMatrix();
             this.player.rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
             if (var1.fishingBobber != null) {
-                var22 = new ItemStack(Item.STICK);
+                var23 = new ItemStack(Item.STICK);
             }
 
-            UseAction var23 = null;
+            UseAction var24 = null;
             if (var1.getItemUseTimer() > 0) {
-                var23 = var22.getUseAction();
+                var24 = var23.getUseAction();
             }
 
-            if (var22.id < 256 && BlockRenderer.isItem3d(Block.BY_ID[var22.id].getRenderType())) {
-                float var28 = 0.5F;
+            if (var23.id < 256 && BlockRenderer.isItem3d(Block.BY_ID[var23.id].getRenderType())) {
+                float var29 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var28 *= 0.75F;
+                var29 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var28, -var28, var28);
-            } else if (var22.id == Item.BOW.id) {
-                float var25 = 0.625F;
+                GL11.glScalef(var29, -var29, var29);
+            } else if (var23.id == Item.BOW.id) {
+                float var26 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var25, -var25, var25);
+                GL11.glScalef(var26, -var26, var26);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (Item.BY_ID[var22.id].isHandheld()) {
-                float var26 = 0.625F;
-                if (Item.BY_ID[var22.id].shouldRotate()) {
+            } else if (Item.BY_ID[var23.id].isHandheld()) {
+                float var27 = 0.625F;
+                if (Item.BY_ID[var23.id].shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
-                if (var1.getItemUseTimer() > 0 && var23 == UseAction.BLOCK) {
+                if (var1.getItemUseTimer() > 0 && var24 == UseAction.BLOCK) {
                     GL11.glTranslatef(0.05F, 0.0F, -0.1F);
                     GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-10.0F, 1.0F, 0.0F, 0.0F);
@@ -276,29 +284,29 @@ public class PlayerRenderer extends MobRenderer {
                 }
 
                 GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
-                GL11.glScalef(var26, -var26, var26);
+                GL11.glScalef(var27, -var27, var27);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var27 = 0.375F;
+                float var28 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var27, var27, var27);
+                GL11.glScalef(var28, var28, var28);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            if (var22.getItem().isLayered()) {
-                for (int var30 = 0; var30 <= 1; var30++) {
-                    int var31 = var22.getItem().getDisplayColor(var22, var30);
-                    float var32 = (var31 >> 16 & 0xFF) / 255.0F;
-                    float var10 = (var31 >> 8 & 0xFF) / 255.0F;
-                    float var33 = (var31 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var32, var10, var33, 1.0F);
-                    this.dispatcher.itemInHandRenderer.render(var1, var22, var30);
+            if (var23.getItem().isLayered()) {
+                for (int var31 = 0; var31 <= 1; var31++) {
+                    int var32 = var23.getItem().getDisplayColor(var23, var31);
+                    float var33 = (var32 >> 16 & 0xFF) / 255.0F;
+                    float var10 = (var32 >> 8 & 0xFF) / 255.0F;
+                    float var34 = (var32 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var33, var10, var34, 1.0F);
+                    this.dispatcher.itemInHandRenderer.render(var1, var23, var31);
                 }
             } else {
-                this.dispatcher.itemInHandRenderer.render(var1, var22, 0);
+                this.dispatcher.itemInHandRenderer.render(var1, var23, 0);
             }
 
             GL11.glPopMatrix();

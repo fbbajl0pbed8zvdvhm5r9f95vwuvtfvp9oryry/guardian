@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -8,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.network.packet.MapDataPacket;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
@@ -232,7 +232,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
         if (var1.hasNbt() && var1.getNbt().getBoolean("map_is_scaling")) {
-            SavedMapData var4 = Item.FILLED_MAP.getSavedMapData(var1, MinecraftServer.getInstance().getWorld(0));
+            SavedMapData var4 = Item.FILLED_MAP.getSavedMapData(var1, var2);
             var1.setDamage(var2.getSavedDataCount("map"));
             SavedMapData var5 = new SavedMapData("map_" + var1.getMetadata());
             var5.scale = (byte)(var4.scale + 1);
@@ -245,6 +245,16 @@ public class FilledMapItem extends NetworkSyncedItem {
             var5.dimension = var4.dimension;
             var5.markDirty();
             var2.setSavedData("map_" + var1.getMetadata(), var5);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+        SavedMapData var5 = this.getSavedMapData(var1, var2.world);
+        if (var4) {
+            var3.add("Scaling at 1:" + (1 << var5.scale));
+            var3.add("(Level " + var5.scale + "/" + 4 + ")");
         }
     }
 }

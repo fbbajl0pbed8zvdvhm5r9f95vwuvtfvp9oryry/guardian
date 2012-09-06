@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -16,16 +17,15 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.GolemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.monster.MonsterEntity;
 import net.minecraft.entity.mob.monster.RangedAttackMob;
-import net.minecraft.entity.mob.passive.VillagerEntity;
-import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
+import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -37,6 +37,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     private float[] prevSideHeadYaws = new float[2];
     private int[] skullCooldowns = new int[2];
     private int blockBreakingCooldown;
+    private static final EntityFilter UNDEAD_FILTER = new WitherEntity__9978720();
 
     public WitherEntity(World var1) {
         super(var1);
@@ -52,10 +53,8 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.addGoal(7, new LookAroundGoal(this));
         this.targetGoals.addGoal(1, new RevengeGoal(this, false));
-        this.targetGoals.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 30.0F, 0, false));
-        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, GolemEntity.class, 30.0F, 0, false));
-        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, VillagerEntity.class, 30.0F, 0, false));
-        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, AnimalEntity.class, 30.0F, 0, false));
+        this.targetGoals.addGoal(2, new ActiveTargetGoal(this, MobEntity.class, 30.0F, 0, false, false, UNDEAD_FILTER));
+        this.xpDrop = 20;
     }
 
     @Override
@@ -65,12 +64,33 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.syncedData.register(17, new Integer(0));
         this.syncedData.register(18, new Integer(0));
         this.syncedData.register(19, new Integer(0));
+        this.syncedData.register(20, new Integer(0));
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.putInt("Invul", this.getInvulnerabilityTimer());
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        this.setInvulnerabilityTimer(var1.getInt("Invul"));
+        this.syncedData.update(16, this.health);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public float getShadowHeightOffset() {
         return this.height / 8.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        int var1 = this.getInvulnerabilityTimer();
+        return var1 > 0 && (var1 > 80 || var1 / 5 % 2 != 1) ? "/mob/wither_invul.png" : "/mob/wither.png";
     }
 
     @Override
@@ -121,12 +141,12 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             }
 
             if (var3 != null) {
-                double var26 = this.getHeadX(var21 + 1);
-                double var27 = this.getHeadY(var21 + 1);
-                double var28 = this.getHeadZ(var21 + 1);
-                double var10 = var3.x - var26;
-                double var12 = var3.y + var3.getEyeHeight() - var27;
-                double var14 = var3.z - var28;
+                double var27 = this.getHeadX(var21 + 1);
+                double var28 = this.getHeadY(var21 + 1);
+                double var29 = this.getHeadZ(var21 + 1);
+                double var10 = var3.x - var27;
+                double var12 = var3.y + var3.getEyeHeight() - var28;
+                double var14 = var3.z - var29;
                 double var16 = MathHelper.sqrt(var10 * var10 + var14 * var14);
                 float var18 = (float)(Math.atan2(var14, var10) * 180.0 / (float) Math.PI) - 90.0F;
                 float var19 = (float)(-(Math.atan2(var12, var16) * 180.0 / (float) Math.PI));
@@ -140,13 +160,13 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         boolean var22 = this.isAtHalfHealth();
 
         for (int var24 = 0; var24 < 3; var24++) {
-            double var25 = this.getHeadX(var24);
+            double var26 = this.getHeadX(var24);
             double var5 = this.getHeadY(var24);
             double var7 = this.getHeadZ(var24);
             this.world
                 .addParticle(
                     "smoke",
-                    var25 + this.random.nextGaussian() * 0.3F,
+                    var26 + this.random.nextGaussian() * 0.3F,
                     var5 + this.random.nextGaussian() * 0.3F,
                     var7 + this.random.nextGaussian() * 0.3F,
                     0.0,
@@ -157,7 +177,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                 this.world
                     .addParticle(
                         "mobSpell",
-                        var25 + this.random.nextGaussian() * 0.3F,
+                        var26 + this.random.nextGaussian() * 0.3F,
                         var5 + this.random.nextGaussian() * 0.3F,
                         var7 + this.random.nextGaussian() * 0.3F,
                         0.7F,
@@ -166,84 +186,123 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                     );
             }
         }
+
+        if (this.getInvulnerabilityTimer() > 0) {
+            for (int var25 = 0; var25 < 3; var25++) {
+                this.world
+                    .addParticle(
+                        "mobSpell",
+                        this.x + this.random.nextGaussian() * 1.0,
+                        this.y + this.random.nextFloat() * 3.3F,
+                        this.z + this.random.nextGaussian() * 1.0,
+                        0.7F,
+                        0.7F,
+                        0.9F
+                    );
+            }
+        }
     }
 
     @Override
     protected void serverTickAi() {
-        super.serverTickAi();
-
-        for (int var1 = 1; var1 < 3; var1++) {
-            if (this.ticks >= this.skullCooldowns[var1 - 1]) {
-                this.skullCooldowns[var1 - 1] = this.ticks + 10 + this.random.nextInt(10);
-                int var2 = this.getTrackedEntityId(var1);
-                if (var2 > 0) {
-                    Entity var15 = this.world.getEntity(var2);
-                    if (var15 != null && var15.isAlive() && !(this.squaredDistanceTo(var15) > 900.0) && this.canSee(var15)) {
-                        this.shootSkullAt(var1 + 1, (MobEntity)var15);
-                        this.skullCooldowns[var1 - 1] = this.ticks + 40 + this.random.nextInt(20);
-                    } else {
-                        this.setTrackedEntityId(var1, 0);
-                    }
-                } else {
-                    List var3 = this.world.getEntitiesOfType(MobEntity.class, this.shape.grown(20.0, 8.0, 20.0));
-
-                    for (int var4 = 0; var4 < 10 && !var3.isEmpty(); var4++) {
-                        MobEntity var5 = (MobEntity)var3.get(this.random.nextInt(var3.size()));
-                        if (var5 != this && var5.isAlive() && this.canSee(var5)) {
-                            if (var5 instanceof PlayerEntity && !((PlayerEntity)var5).abilities.invulnerable) {
-                                this.setTrackedEntityId(var1, var5.networkId);
-                                break;
-                            }
-
-                            if (var5 instanceof AnimalEntity || var5 instanceof GolemEntity || var5 instanceof VillagerEntity) {
-                                this.setTrackedEntityId(var1, var5.networkId);
-                                break;
-                            }
-                        }
-
-                        var3.remove(var5);
-                    }
-                }
+        if (this.getInvulnerabilityTimer() > 0) {
+            this.setInvulnerabilityTimer(this.getInvulnerabilityTimer() - 1);
+            if (this.ticks % 10 == 0) {
+                this.heal(10);
             }
-        }
-
-        if (this.getAttackTarget() != null) {
-            this.setTrackedEntityId(0, this.getAttackTarget().networkId);
         } else {
-            this.setTrackedEntityId(0, 0);
-        }
+            super.serverTickAi();
 
-        if (this.blockBreakingCooldown > 0) {
-            this.blockBreakingCooldown--;
-            if (this.blockBreakingCooldown == 0) {
-                int var13 = MathHelper.floor(this.y);
-                int var14 = MathHelper.floor(this.x);
-                int var16 = MathHelper.floor(this.z);
-                boolean var17 = false;
+            for (int var1 = 1; var1 < 3; var1++) {
+                if (this.ticks >= this.skullCooldowns[var1 - 1]) {
+                    this.skullCooldowns[var1 - 1] = this.ticks + 10 + this.random.nextInt(10);
+                    int var2 = this.getTrackedEntityId(var1);
+                    if (var2 > 0) {
+                        Entity var15 = this.world.getEntity(var2);
+                        if (var15 != null && var15.isAlive() && !(this.squaredDistanceTo(var15) > 900.0) && this.canSee(var15)) {
+                            this.shootSkullAt(var1 + 1, (MobEntity)var15);
+                            this.skullCooldowns[var1 - 1] = this.ticks + 40 + this.random.nextInt(20);
+                        } else {
+                            this.setTrackedEntityId(var1, 0);
+                        }
+                    } else {
+                        List var3 = this.world.getEntitiesOfType(MobEntity.class, this.shape.grown(20.0, 8.0, 20.0), UNDEAD_FILTER);
 
-                for (int var18 = -1; var18 <= 1; var18++) {
-                    for (int var6 = -1; var6 <= 1; var6++) {
-                        for (int var7 = 0; var7 <= 3; var7++) {
-                            int var8 = var14 + var18;
-                            int var9 = var13 + var7;
-                            int var10 = var16 + var6;
-                            int var11 = this.world.getBlock(var8, var9, var10);
-                            if (var11 > 0 && var11 != Block.BEDROCK.id) {
-                                int var12 = this.world.getBlockMetadata(var8, var9, var10);
-                                this.world.doEvent(2001, var8, var9, var10, var11 + (var12 << 12));
-                                Block.BY_ID[var11].dropItems(this.world, var8, var9, var10, var12, 0);
-                                this.world.setBlock(var8, var9, var10, 0);
-                                var17 = true;
+                        for (int var4 = 0; var4 < 10 && !var3.isEmpty(); var4++) {
+                            MobEntity var5 = (MobEntity)var3.get(this.random.nextInt(var3.size()));
+                            if (var5 != this && var5.isAlive() && this.canSee(var5)) {
+                                if (var5 instanceof PlayerEntity) {
+                                    if (!((PlayerEntity)var5).abilities.invulnerable) {
+                                        this.setTrackedEntityId(var1, var5.networkId);
+                                    }
+                                } else {
+                                    this.setTrackedEntityId(var1, var5.networkId);
+                                }
+                                break;
                             }
+
+                            var3.remove(var5);
                         }
                     }
                 }
+            }
 
-                if (var17) {
-                    this.world.doEvent(null, 1012, (int)this.x, (int)this.y, (int)this.z, 0);
+            if (this.getAttackTarget() != null) {
+                this.setTrackedEntityId(0, this.getAttackTarget().networkId);
+            } else {
+                this.setTrackedEntityId(0, 0);
+            }
+
+            if (this.blockBreakingCooldown > 0) {
+                this.blockBreakingCooldown--;
+                if (this.blockBreakingCooldown == 0) {
+                    int var13 = MathHelper.floor(this.y);
+                    int var14 = MathHelper.floor(this.x);
+                    int var16 = MathHelper.floor(this.z);
+                    boolean var17 = false;
+
+                    for (int var18 = -1; var18 <= 1; var18++) {
+                        for (int var6 = -1; var6 <= 1; var6++) {
+                            for (int var7 = 0; var7 <= 3; var7++) {
+                                int var8 = var14 + var18;
+                                int var9 = var13 + var7;
+                                int var10 = var16 + var6;
+                                int var11 = this.world.getBlock(var8, var9, var10);
+                                if (var11 > 0 && var11 != Block.BEDROCK.id) {
+                                    int var12 = this.world.getBlockMetadata(var8, var9, var10);
+                                    this.world.doEvent(2001, var8, var9, var10, var11 + (var12 << 12));
+                                    Block.BY_ID[var11].dropItems(this.world, var8, var9, var10, var12, 0);
+                                    this.world.setBlock(var8, var9, var10, 0);
+                                    var17 = true;
+                                }
+                            }
+                        }
+                    }
+
+                    if (var17) {
+                        this.world.doEvent(null, 1012, (int)this.x, (int)this.y, (int)this.z, 0);
+                    }
                 }
             }
+
+            if (this.ticks % 20 == 0) {
+                this.heal(1);
+            }
         }
+    }
+
+    public void onSummoned() {
+        this.setInvulnerabilityTimer(220);
+        this.setHealth(this.getMaxHealth() / 3);
+    }
+
+    @Override
+    public void onCobwebCollision() {
+    }
+
+    @Override
+    public int getArmorProtection() {
+        return 4;
     }
 
     private double getHeadX(int var1) {
@@ -305,6 +364,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.getInvulnerabilityTimer() > 0) {
+            return false;
+        }
+
         if (this.isAtHalfHealth()) {
             Entity var3 = var1.getSource();
             if (var3 instanceof ArrowEntity) {
@@ -313,15 +376,20 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         }
 
         Entity var4 = var1.getAttacker();
-        if (var4 != null) {
-            if (var4 instanceof PlayerEntity) {
-                this.blockBreakingCooldown = 20;
-            } else if (var4 instanceof MobEntity && ((MobEntity)var4).getMobType() == this.getMobType()) {
-                return false;
-            }
+        if (var4 != null && !(var4 instanceof PlayerEntity) && var4 instanceof MobEntity && ((MobEntity)var4).getMobType() == this.getMobType()) {
+            return false;
+        }
+
+        if (this.blockBreakingCooldown <= 0) {
+            this.blockBreakingCooldown = 20;
         }
 
         return super.takeDamage(var1, var2);
+    }
+
+    @Override
+    protected void dropItems(boolean var1, int var2) {
+        this.dropItem(Item.NETHER_STAR.id, 1);
     }
 
     @Override
@@ -371,6 +439,14 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int var1) {
         return this.sideHeadPitches[var1];
+    }
+
+    public int getInvulnerabilityTimer() {
+        return this.syncedData.getInt(20);
+    }
+
+    public void setInvulnerabilityTimer(int var1) {
+        this.syncedData.update(20, var1);
     }
 
     public int getTrackedEntityId(int var1) {

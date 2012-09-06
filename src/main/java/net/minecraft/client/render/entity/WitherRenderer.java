@@ -17,7 +17,7 @@ public class WitherRenderer extends MobRenderer {
     }
 
     public void render(WitherEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        BossBar.update(var1);
+        BossBar.update(var1, true);
         int var10 = ((WitherModel)this.model).maxHands();
         if (var10 != this.handModel) {
             this.handModel = var10;
@@ -28,7 +28,13 @@ public class WitherRenderer extends MobRenderer {
     }
 
     protected void applyScale(WitherEntity var1, float var2) {
-        GL11.glScalef(2.0F, 2.0F, 2.0F);
+        int var3 = var1.getInvulnerabilityTimer();
+        if (var3 > 0) {
+            float var4 = 2.0F - (var3 - var2) / 220.0F * 0.5F;
+            GL11.glScalef(var4, var4, var4);
+        } else {
+            GL11.glScalef(2.0F, 2.0F, 2.0F);
+        }
     }
 
     protected int bindTexture(WitherEntity var1, int var2, float var3) {

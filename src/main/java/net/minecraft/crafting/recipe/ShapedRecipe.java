@@ -2,6 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
 public class ShapedRecipe implements Recipe {
     private int width;
@@ -24,14 +25,14 @@ public class ShapedRecipe implements Recipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory var1) {
-        for (int var2 = 0; var2 <= 3 - this.width; var2++) {
-            for (int var3 = 0; var3 <= 3 - this.height; var3++) {
-                if (this.matches(var1, var2, var3, true)) {
+    public boolean matches(CraftingInventory var1, World var2) {
+        for (int var3 = 0; var3 <= 3 - this.width; var3++) {
+            for (int var4 = 0; var4 <= 3 - this.height; var4++) {
+                if (this.matches(var1, var3, var4, true)) {
                     return true;
                 }
 
-                if (this.matches(var1, var2, var3, false)) {
+                if (this.matches(var1, var3, var4, false)) {
                     return true;
                 }
             }

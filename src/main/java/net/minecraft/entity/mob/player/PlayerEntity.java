@@ -91,7 +91,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     public PlayerEntity(World var1) {
         super(var1);
-        this.playerMenu = new PlayerMenu(this.inventory, !var1.isMultiplayer);
+        this.playerMenu = new PlayerMenu(this.inventory, !var1.isMultiplayer, this);
         this.menu = this.playerMenu;
         this.eyeHeight = 1.62F;
         Vec3i var2 = var1.getSpawnPoint();
@@ -320,10 +320,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         double var1 = this.x;
         double var3 = this.y;
         double var5 = this.z;
+        float var7 = this.yaw;
+        float var8 = this.pitch;
         super.rideTick();
         this.lastBob = this.bob;
         this.bob = 0.0F;
         this.tickRidingRelatedStats(this.x - var1, this.y - var3, this.z - var5);
+        if (this.vehicle instanceof PigEntity) {
+            this.pitch = var8;
+            this.yaw = var7;
+            this.bodyYaw = ((PigEntity)this.vehicle).bodyYaw;
+        }
     }
 
     @Environment(EnvType.CLIENT)

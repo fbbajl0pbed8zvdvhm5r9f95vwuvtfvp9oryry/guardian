@@ -35,6 +35,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.EntityAnimationPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
@@ -116,6 +117,7 @@ public abstract class MobEntity extends Entity {
     private Vec3i housePosition = new Vec3i(0, 0, 0);
     private float maxHouseDistance = -1.0F;
     private ItemStack[] equipment = new ItemStack[5];
+    protected float[] equipmentDropChance = new float[5];
     private ItemStack[] lastEquipment = new ItemStack[5];
     public boolean armSwinging = false;
     public int armSwingingTicks = 0;
@@ -156,6 +158,11 @@ public abstract class MobEntity extends Entity {
         this.f_6462608 = (float)Math.random() * 12398.0F;
         this.yaw = (float)(Math.random() * (float) Math.PI * 2.0);
         this.headYaw = this.yaw;
+
+        for (int var2 = 0; var2 < this.equipmentDropChance.length; var2++) {
+            this.equipmentDropChance[var2] = 0.05F;
+        }
+
         this.stepHeight = 0.5F;
     }
 
@@ -449,11 +456,6 @@ public abstract class MobEntity extends Entity {
         return this.xpDrop;
     }
 
-    public int m_6044028(int var1) {
-        this.xpDrop = Math.min(this.xpDrop, var1);
-        return var1 - this.xpDrop;
-    }
-
     protected boolean shouldDropXp() {
         return false;
     }
@@ -483,18 +485,6 @@ public abstract class MobEntity extends Entity {
         this.lastWalkProgress = this.walkProgress;
         this.walkProgress = 0.0F;
         this.fallDistance = 0.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
-        this.eyeHeight = 0.0F;
-        this.lerpX = var1;
-        this.lerpY = var3;
-        this.lerpZ = var5;
-        this.lerpYaw = var7;
-        this.lerpPitch = var8;
-        this.lerpSteps = var9;
     }
 
     @Override
@@ -607,6 +597,18 @@ public abstract class MobEntity extends Entity {
 
         this.world.profiler.pop();
         this.totalWalkDistance += var7;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+        this.eyeHeight = 0.0F;
+        this.lerpX = var1;
+        this.lerpY = var3;
+        this.lerpZ = var5;
+        this.lerpYaw = var7;
+        this.lerpPitch = var8;
+        this.lerpSteps = var9;
     }
 
     public void heal(int var1) {
@@ -725,6 +727,13 @@ public abstract class MobEntity extends Entity {
             : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateDamage() {
+        this.damagedTimer = this.damagedTime = 10;
+        this.damagedSwingDir = 0.0F;
+    }
+
     public int getArmorProtection() {
         int var1 = 0;
 
@@ -736,13 +745,6 @@ public abstract class MobEntity extends Entity {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void animateDamage() {
-        this.damagedTimer = this.damagedTime = 10;
-        this.damagedSwingDir = 0.0F;
     }
 
     protected void damageArmor(int var1) {
@@ -828,8 +830,8 @@ public abstract class MobEntity extends Entity {
 
             if (!this.isBaby() && this.world.getGameRules().getBoolean("doMobLoot")) {
                 this.dropItems(this.playerHitTimer > 0, var3);
+                this.dropEquipment(this.playerHitTimer > 0, var3);
                 if (this.playerHitTimer > 0) {
-                    this.dropEquipment(var3);
                     int var4 = this.random.nextInt(200) - var3;
                     if (var4 < 5) {
                         this.dropRareItem(var4 <= 0 ? 1 : 0);
@@ -1033,6 +1035,14 @@ public abstract class MobEntity extends Entity {
 
             var1.put("ActiveEffects", var7);
         }
+
+        NbtList var8 = new NbtList();
+
+        for (int var10 = 0; var10 < this.equipmentDropChance.length; var10++) {
+            var8.addElement(new NbtFloat(var10 + "", this.equipmentDropChance[var10]));
+        }
+
+        var1.put("DropChances", var8);
     }
 
     @Override
@@ -1061,12 +1071,20 @@ public abstract class MobEntity extends Entity {
         if (var1.contains("ActiveEffects")) {
             NbtList var8 = var1.getList("ActiveEffects");
 
-            for (int var9 = 0; var9 < var8.size(); var9++) {
-                NbtCompound var4 = (NbtCompound)var8.get(var9);
+            for (int var10 = 0; var10 < var8.size(); var10++) {
+                NbtCompound var4 = (NbtCompound)var8.get(var10);
                 byte var5 = var4.getByte("Id");
                 byte var6 = var4.getByte("Amplifier");
                 int var7 = var4.getInt("Duration");
                 this.statusEffects.put(Integer.valueOf(var5), new StatusEffectInstance(var5, var7, var6));
+            }
+        }
+
+        if (var1.contains("DropChances")) {
+            NbtList var9 = var1.getList("DropChances");
+
+            for (int var11 = 0; var11 < var9.size(); var11++) {
+                this.equipmentDropChance[var11] = ((NbtFloat)var9.get(var11)).value;
             }
         }
     }
@@ -1217,6 +1235,7 @@ public abstract class MobEntity extends Entity {
                             }
 
                             this.setEquipment(var6, var16);
+                            this.equipmentDropChance[var6] = 2.0F;
                             this.sendPickup(var15, 1);
                             var15.remove();
                         }
@@ -1416,6 +1435,11 @@ public abstract class MobEntity extends Entity {
         this.takeDamage(DamageSource.OUT_OF_WORLD, 4);
     }
 
+    @Override
+    public Vec3d getLookVector() {
+        return this.getLookVector(1.0F);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float var1) {
         float var2 = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1438,11 +1462,6 @@ public abstract class MobEntity extends Entity {
         return Vec3d.getPool().create(var2, var4, var6);
     }
 
-    @Override
-    public Vec3d getLookVector() {
-        return this.getLookVector(1.0F);
-    }
-
     public Vec3d getLookVector(float var1) {
         if (var1 == 1.0F) {
             float var8 = MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
@@ -1461,6 +1480,10 @@ public abstract class MobEntity extends Entity {
         }
     }
 
+    public int maxSpawnedPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowSizeModifier() {
         return 1.0F;
@@ -1472,14 +1495,6 @@ public abstract class MobEntity extends Entity {
         Vec3d var5 = this.getLookVector(var3);
         Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
         return this.world.rayTrace(var4, var6);
-    }
-
-    public int maxSpawnedPerChunk() {
-        return 4;
-    }
-
-    public boolean isSleeping() {
-        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1501,9 +1516,8 @@ public abstract class MobEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getItemSprite(ItemStack var1, int var2) {
-        return var1.getSprite();
+    public boolean isSleeping() {
+        return false;
     }
 
     protected void tickStatusEffects() {
@@ -1562,6 +1576,11 @@ public abstract class MobEntity extends Entity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getItemSprite(ItemStack var1, int var2) {
+        return var1.getSprite();
+    }
+
     public void clearStatusEffects() {
         Iterator var1 = this.statusEffects.keySet().iterator();
 
@@ -1618,16 +1637,16 @@ public abstract class MobEntity extends Entity {
         return this.getMobType() == MobType.UNDEAD;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void removeEffect(int var1) {
+        this.statusEffects.remove(var1);
+    }
+
     public void removeStatusEffect(int var1) {
         StatusEffectInstance var2 = (StatusEffectInstance)this.statusEffects.remove(var1);
         if (var2 != null) {
             this.onStatusEffectRemoved(var2);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void removeEffect(int var1) {
-        this.statusEffects.remove(var1);
     }
 
     protected void onStatusEffectApplied(StatusEffectInstance var1) {
@@ -1704,12 +1723,14 @@ public abstract class MobEntity extends Entity {
         return this.equipment;
     }
 
-    protected void dropEquipment(int var1) {
-        for (ItemStack var5 : this.getEquipment()) {
-            if (var5 != null && this.random.nextInt(100) - var1 <= 5) {
-                if (var5.isDamageable()) {
-                    int var6 = Math.max(var5.getMaxDamage() - 25, 1);
-                    int var7 = var5.getMaxDamage() - this.random.nextInt(this.random.nextInt(var6) + 1);
+    protected void dropEquipment(boolean var1, int var2) {
+        for (int var3 = 0; var3 < this.getEquipment().length; var3++) {
+            ItemStack var4 = this.getEquipment(var3);
+            boolean var5 = this.equipmentDropChance[var3] > 1.0F;
+            if (var4 != null && (var1 || var5) && this.random.nextFloat() - var2 * 0.01F < this.equipmentDropChance[var3]) {
+                if (!var5 && var4.isDamageable()) {
+                    int var6 = Math.max(var4.getMaxDamage() - 25, 1);
+                    int var7 = var4.getMaxDamage() - this.random.nextInt(this.random.nextInt(var6) + 1);
                     if (var7 > var6) {
                         var7 = var6;
                     }
@@ -1718,10 +1739,10 @@ public abstract class MobEntity extends Entity {
                         var7 = 1;
                     }
 
-                    var5.setDamage(var7);
+                    var4.setDamage(var7);
                 }
 
-                this.dropItem(var5, 0.0F);
+                this.dropItem(var4, 0.0F);
             }
         }
     }
@@ -1879,6 +1900,10 @@ public abstract class MobEntity extends Entity {
                 ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityAnimationPacket(this, 1));
             }
         }
+    }
+
+    public boolean isLuredByCarrotOnStick() {
+        return false;
     }
 }
 

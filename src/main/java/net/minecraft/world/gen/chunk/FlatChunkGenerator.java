@@ -17,32 +17,76 @@ public class FlatChunkGenerator implements ChunkSource {
     private Random random;
     private final boolean hasDecoration;
     private VillageStructure village = new VillageStructure(1);
+    private final byte[] f_9323581 = new byte[32768];
 
-    public FlatChunkGenerator(World var1, long var2, boolean var4) {
+    public FlatChunkGenerator(World var1, long var2, boolean var4, String var5) {
         this.world = var1;
         this.hasDecoration = var4;
         this.random = new Random(var2);
-    }
+        if (var5 != null && var5.length() > 0) {
+            String[] var20 = var5.split(",");
+            int var21 = 0;
 
-    private void populateBlocks(byte[] var1) {
-        int var2 = var1.length / 256;
+            for (String var11 : var20) {
+                String[] var12 = var11.split("x", 2);
+                int var13 = 1;
+                if (var12.length == 2) {
+                    try {
+                        var13 = Integer.parseInt(var12[0]);
+                        if (var21 + var13 >= 128) {
+                            var13 = 128 - var21;
+                        }
 
-        for (int var3 = 0; var3 < 16; var3++) {
-            for (int var4 = 0; var4 < 16; var4++) {
-                for (int var5 = 0; var5 < var2; var5++) {
-                    int var6 = 0;
-                    if (var5 == 0) {
-                        var6 = Block.BEDROCK.id;
-                    } else if (var5 <= 2) {
-                        var6 = Block.DIRT.id;
-                    } else if (var5 == 3) {
-                        var6 = Block.GRASS.id;
+                        if (var13 < 0) {
+                            var13 = 0;
+                        }
+                    } catch (Throwable var18) {
+                        break;
                     }
+                }
 
-                    var1[var3 << 11 | var4 << 7 | var5] = (byte)var6;
+                int var14;
+                try {
+                    var14 = Integer.parseInt(var12[var12.length - 1]);
+                    if (Block.BY_ID[var14] == null) {
+                        var14 = 0;
+                    }
+                } catch (Throwable var19) {
+                    break;
+                }
+
+                for (int var15 = 0; var15 < 16; var15++) {
+                    for (int var16 = var21; var16 < var21 + var13; var16++) {
+                        for (int var17 = 0; var17 < 16; var17++) {
+                            this.f_9323581[var15 << 11 | var17 << 7 | var16] = (byte)var14;
+                        }
+                    }
+                }
+
+                var21 += var13;
+            }
+        } else {
+            for (int var6 = 0; var6 < 16; var6++) {
+                for (int var7 = 0; var7 < 16; var7++) {
+                    for (int var8 = 0; var8 < 128; var8++) {
+                        int var9 = 0;
+                        if (var8 == 0) {
+                            var9 = Block.BEDROCK.id;
+                        } else if (var8 <= 2) {
+                            var9 = Block.DIRT.id;
+                        } else if (var8 == 3) {
+                            var9 = Block.GRASS.id;
+                        }
+
+                        this.f_9323581[var6 << 11 | var7 << 7 | var8] = (byte)var9;
+                    }
                 }
             }
         }
+    }
+
+    private void populateBlocks(byte[] var1) {
+        System.arraycopy(this.f_9323581, 0, var1, 0, var1.length);
     }
 
     @Override
