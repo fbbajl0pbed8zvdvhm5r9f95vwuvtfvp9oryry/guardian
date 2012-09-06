@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ArmorItem;
@@ -113,60 +114,67 @@ public class UndeadMobRenderer extends MobRenderer {
         super.renderMore(var1, var2);
         ItemStack var4 = var1.getDisplayItemInHand();
         ItemStack var5 = var1.getArmor(3);
-        if (var5 != null && var5.getItem().id < 256) {
+        if (var5 != null) {
             GL11.glPushMatrix();
             this.model.head.transform(0.0625F);
-            if (BlockRenderer.isItem3d(Block.BY_ID[var5.id].getRenderType())) {
-                float var6 = 0.625F;
-                GL11.glTranslatef(0.0F, -0.25F, 0.0F);
-                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var6, -var6, -var6);
+            if (var5.getItem().id < 256) {
+                if (BlockRenderer.isItem3d(Block.BY_ID[var5.id].getRenderType())) {
+                    float var6 = 0.625F;
+                    GL11.glTranslatef(0.0F, -0.25F, 0.0F);
+                    GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                    GL11.glScalef(var6, -var6, -var6);
+                }
+
+                this.dispatcher.itemInHandRenderer.render(var1, var5, 0);
+            } else if (var5.getItem().id == Item.SKULL.id) {
+                float var7 = 1.0625F;
+                GL11.glScalef(var7, -var7, -var7);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, var5.getMetadata());
             }
 
-            this.dispatcher.itemInHandRenderer.render(var1, var5, 0);
             GL11.glPopMatrix();
         }
 
         if (var4 != null) {
             GL11.glPushMatrix();
             if (this.model.isBaby) {
-                float var7 = 0.5F;
+                float var8 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.625F, 0.0F);
                 GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GL11.glScalef(var7, var7, var7);
+                GL11.glScalef(var8, var8, var8);
             }
 
             this.model.rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
             if (var4.id < 256 && BlockRenderer.isItem3d(Block.BY_ID[var4.id].getRenderType())) {
-                float var11 = 0.5F;
+                float var12 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var11 *= 0.75F;
+                var12 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var11, -var11, var11);
+                GL11.glScalef(var12, -var12, var12);
             } else if (var4.id == Item.BOW.id) {
-                float var8 = 0.625F;
+                float var9 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var8, -var8, var8);
+                GL11.glScalef(var9, -var9, var9);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else if (Item.BY_ID[var4.id].isHandheld()) {
-                float var9 = 0.625F;
+                float var10 = 0.625F;
                 if (Item.BY_ID[var4.id].shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
-                GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
-                GL11.glScalef(var9, -var9, var9);
+                this.glTranslate();
+                GL11.glScalef(var10, -var10, var10);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var10 = 0.375F;
+                float var11 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var10, var10, var10);
+                GL11.glScalef(var11, var11, var11);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
@@ -179,6 +187,10 @@ public class UndeadMobRenderer extends MobRenderer {
 
             GL11.glPopMatrix();
         }
+    }
+
+    protected void glTranslate() {
+        GL11.glTranslatef(0.0F, 0.1875F, 0.0F);
     }
 }
 

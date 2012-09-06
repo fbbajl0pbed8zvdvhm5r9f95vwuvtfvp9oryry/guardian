@@ -4,7 +4,7 @@ import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
 public class UpscaleMapRecipe extends ShapedRecipe {
@@ -28,26 +28,26 @@ public class UpscaleMapRecipe extends ShapedRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory var1) {
-        if (!super.matches(var1)) {
+    public boolean matches(CraftingInventory var1, World var2) {
+        if (!super.matches(var1, var2)) {
             return false;
         }
 
-        ItemStack var2 = null;
+        ItemStack var3 = null;
 
-        for (int var3 = 0; var3 < var1.getSize() && var2 == null; var3++) {
-            ItemStack var4 = var1.getItem(var3);
-            if (var4 != null && var4.id == Item.FILLED_MAP.id) {
-                var2 = var4;
+        for (int var4 = 0; var4 < var1.getSize() && var3 == null; var4++) {
+            ItemStack var5 = var1.getItem(var4);
+            if (var5 != null && var5.id == Item.FILLED_MAP.id) {
+                var3 = var5;
             }
         }
 
-        if (var2 == null) {
+        if (var3 == null) {
             return false;
         }
 
-        SavedMapData var5 = Item.FILLED_MAP.getSavedMapData(var2, MinecraftServer.getInstance().getWorld(0));
-        return var5.scale < 4;
+        SavedMapData var6 = Item.FILLED_MAP.getSavedMapData(var3, var2);
+        return var6.scale < 4;
     }
 
     @Override

@@ -161,6 +161,7 @@ public class BlockEntity {
         register(EndPortalBlockEntity.class, "Airportal");
         register(CommandBlockBlockEntity.class, "Control");
         register(BeaconBlockEntity.class, "Beacon");
+        register(SkullBlockEntity.class, "Skull");
     }
 }
 

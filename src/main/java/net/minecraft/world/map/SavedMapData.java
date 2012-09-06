@@ -190,6 +190,8 @@ public class SavedMapData extends SavedData {
                 byte var6 = (byte)(var1[var7 * 3 + 1] & 15);
                 this.decorations.put("icon-" + var7, new SavedMapData__Decoration(this, var8, var9, var5, var6));
             }
+        } else if (var1[0] == 2) {
+            this.scale = var1[1];
         }
     }
 

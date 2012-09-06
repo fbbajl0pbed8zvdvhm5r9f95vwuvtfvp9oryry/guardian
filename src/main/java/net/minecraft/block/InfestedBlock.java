@@ -71,7 +71,6 @@ public class InfestedBlock extends Block {
         return new ItemStack(var2);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return var1.getBlockMetadata(var2, var3, var4);

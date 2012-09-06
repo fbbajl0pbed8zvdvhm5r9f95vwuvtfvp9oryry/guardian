@@ -29,7 +29,13 @@ public class SavedMapData__Holder {
     }
 
     public byte[] getUpdateData(ItemStack var1) {
-        if (this.dirty && --this.cooldown < 0) {
+        if (!this.dirty) {
+            byte[] var9 = new byte[]{2, this.mapData.scale};
+            this.dirty = true;
+            return var9;
+        }
+
+        if (--this.cooldown < 0) {
             this.cooldown = 4;
             byte[] var2 = new byte[this.mapData.decorations.size() * 3 + 1];
             var2[0] = 1;
@@ -42,45 +48,44 @@ public class SavedMapData__Holder {
                 var3++;
             }
 
-            boolean var10 = !var1.isInItemFrame();
+            boolean var11 = !var1.isInItemFrame();
             if (this.decorations != null && this.decorations.length == var2.length) {
-                for (int var12 = 0; var12 < var2.length; var12++) {
-                    if (var2[var12] != this.decorations[var12]) {
-                        var10 = false;
+                for (int var13 = 0; var13 < var2.length; var13++) {
+                    if (var2[var13] != this.decorations[var13]) {
+                        var11 = false;
                         break;
                     }
                 }
             } else {
-                var10 = false;
+                var11 = false;
             }
 
-            if (!var10) {
+            if (!var11) {
                 this.decorations = var2;
                 return var2;
             }
         }
 
         for (int var8 = 0; var8 < 1; var8++) {
-            int var9 = this.nextDirtyPixel++ * 11 % 128;
-            if (this.dirtyMinY[var9] >= 0) {
-                int var11 = this.dirtyMaxY[var9] - this.dirtyMinY[var9] + 1;
-                int var13 = this.dirtyMinY[var9];
-                byte[] var6 = new byte[var11 + 3];
+            int var10 = this.nextDirtyPixel++ * 11 % 128;
+            if (this.dirtyMinY[var10] >= 0) {
+                int var12 = this.dirtyMaxY[var10] - this.dirtyMinY[var10] + 1;
+                int var14 = this.dirtyMinY[var10];
+                byte[] var6 = new byte[var12 + 3];
                 var6[0] = 0;
-                var6[1] = (byte)var9;
-                var6[2] = (byte)var13;
+                var6[1] = (byte)var10;
+                var6[2] = (byte)var14;
 
                 for (int var7 = 0; var7 < var6.length - 3; var7++) {
-                    var6[var7 + 3] = this.mapData.colors[(var7 + var13) * 128 + var9];
+                    var6[var7 + 3] = this.mapData.colors[(var7 + var14) * 128 + var10];
                 }
 
-                this.dirtyMaxY[var9] = -1;
-                this.dirtyMinY[var9] = -1;
+                this.dirtyMaxY[var10] = -1;
+                this.dirtyMinY[var10] = -1;
                 return var6;
             }
         }
 
-        this.dirty = true;
         return null;
     }
 }

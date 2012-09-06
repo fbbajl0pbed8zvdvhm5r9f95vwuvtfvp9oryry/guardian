@@ -13,6 +13,7 @@ import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureManager;
@@ -46,6 +47,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(EnchantingTableBlockEntity.class, new EnchantingTableRenderer());
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalRenderer());
         this.renderers.put(BeaconBlockEntity.class, new BeaconRenderer());
+        this.renderers.put(SkullBlockEntity.class, new SkullRenderer());
 
         for (BlockEntityRenderer var2 : this.renderers.values()) {
             var2.init(this);

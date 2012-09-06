@@ -48,7 +48,7 @@ public class CraftingTableMenu extends InventoryMenu {
 
     @Override
     public void onContentsChanged(Inventory var1) {
-        this.resultInventory.setItem(0, CraftingManager.getInstance().getResult(this.inventory));
+        this.resultInventory.setItem(0, CraftingManager.getInstance().getResult(this.inventory, this.world));
     }
 
     @Override

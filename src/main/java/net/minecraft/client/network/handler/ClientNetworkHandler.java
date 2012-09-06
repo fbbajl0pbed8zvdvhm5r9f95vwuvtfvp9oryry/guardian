@@ -27,6 +27,7 @@ import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
@@ -932,6 +933,8 @@ public class ClientNetworkHandler extends PacketHandler {
                     ((CommandBlockBlockEntity)var2).readNbt(var1.nbt);
                 } else if (var1.type == 3 && var2 instanceof BeaconBlockEntity) {
                     ((BeaconBlockEntity)var2).readNbt(var1.nbt);
+                } else if (var1.type == 4 && var2 instanceof SkullBlockEntity) {
+                    ((SkullBlockEntity)var2).readNbt(var1.nbt);
                 }
             }
         }

@@ -14,6 +14,7 @@ import net.minecraft.crafting.recipe.UpscaleMapRecipe;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
 public class CraftingManager {
     private static final CraftingManager INSTANCE = new CraftingManager();
@@ -97,6 +98,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 1));
         this.registerShaped(new ItemStack(Block.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 3));
         this.registerShaped(new ItemStack(Item.FISHING_ROD, 1), "  #", " #X", "# X", '#', Item.STICK, 'X', Item.STRING);
+        this.registerShaped(new ItemStack(Item.CARROT_ON_A_STICK, 1), "# ", " X", '#', Item.FISHING_ROD, 'X', Item.CARROT);
         this.registerShaped(new ItemStack(Block.STONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.COBBLESTONE);
         this.registerShaped(new ItemStack(Block.BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.BRICKS);
         this.registerShaped(new ItemStack(Block.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICKS);
@@ -206,41 +208,41 @@ public class CraftingManager {
         this.recipes.add(new ShapelessRecipe(var1, var3));
     }
 
-    public ItemStack getResult(CraftingInventory var1) {
-        int var2 = 0;
-        ItemStack var3 = null;
+    public ItemStack getResult(CraftingInventory var1, World var2) {
+        int var3 = 0;
         ItemStack var4 = null;
+        ItemStack var5 = null;
 
-        for (int var5 = 0; var5 < var1.getSize(); var5++) {
-            ItemStack var6 = var1.getItem(var5);
-            if (var6 != null) {
-                if (var2 == 0) {
-                    var3 = var6;
+        for (int var6 = 0; var6 < var1.getSize(); var6++) {
+            ItemStack var7 = var1.getItem(var6);
+            if (var7 != null) {
+                if (var3 == 0) {
+                    var4 = var7;
                 }
 
-                if (var2 == 1) {
-                    var4 = var6;
+                if (var3 == 1) {
+                    var5 = var7;
                 }
 
-                var2++;
+                var3++;
             }
         }
 
-        if (var2 == 2 && var3.id == var4.id && var3.size == 1 && var4.size == 1 && Item.BY_ID[var3.id].isDamageable()) {
-            Item var11 = Item.BY_ID[var3.id];
-            int var13 = var11.getMaxDamage() - var3.getDamage();
-            int var7 = var11.getMaxDamage() - var4.getDamage();
-            int var8 = var13 + var7 + var11.getMaxDamage() * 10 / 100;
-            int var9 = var11.getMaxDamage() - var8;
-            if (var9 < 0) {
-                var9 = 0;
+        if (var3 == 2 && var4.id == var5.id && var4.size == 1 && var5.size == 1 && Item.BY_ID[var4.id].isDamageable()) {
+            Item var12 = Item.BY_ID[var4.id];
+            int var14 = var12.getMaxDamage() - var4.getDamage();
+            int var8 = var12.getMaxDamage() - var5.getDamage();
+            int var9 = var14 + var8 + var12.getMaxDamage() * 10 / 100;
+            int var10 = var12.getMaxDamage() - var9;
+            if (var10 < 0) {
+                var10 = 0;
             }
 
-            return new ItemStack(var3.id, 1, var9);
+            return new ItemStack(var4.id, 1, var10);
         } else {
-            for (Recipe var12 : this.recipes) {
-                if (var12.matches(var1)) {
-                    return var12.getResult(var1);
+            for (Recipe var13 : this.recipes) {
+                if (var13.matches(var1, var2)) {
+                    return var13.getResult(var1);
                 }
             }
 

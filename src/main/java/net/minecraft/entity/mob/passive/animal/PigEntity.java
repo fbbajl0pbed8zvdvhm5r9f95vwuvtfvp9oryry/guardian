@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.PlayerControlGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
@@ -12,6 +13,7 @@ import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.world.World;
@@ -25,12 +27,13 @@ public class PigEntity extends AnimalEntity {
         float var2 = 0.25F;
         this.goals.addGoal(0, new SwimGoal(this));
         this.goals.addGoal(1, new EscapeDangerGoal(this, 0.38F));
-        this.goals.addGoal(2, new AnimalBreedGoal(this, var2));
-        this.goals.addGoal(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
-        this.goals.addGoal(4, new FollowParentGoal(this, 0.28F));
-        this.goals.addGoal(5, new WanderAroundGoal(this, var2));
-        this.goals.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
-        this.goals.addGoal(7, new LookAroundGoal(this));
+        this.goals.addGoal(2, new PlayerControlGoal(this, 0.38F));
+        this.goals.addGoal(3, new AnimalBreedGoal(this, var2));
+        this.goals.addGoal(4, new TemptGoal(this, 0.3F, Item.CARROT_ON_A_STICK.id, false));
+        this.goals.addGoal(5, new FollowParentGoal(this, 0.28F));
+        this.goals.addGoal(6, new WanderAroundGoal(this, var2));
+        this.goals.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goals.addGoal(8, new LookAroundGoal(this));
     }
 
     @Override
@@ -41,6 +44,17 @@ public class PigEntity extends AnimalEntity {
     @Override
     public int getMaxHealth() {
         return 10;
+    }
+
+    @Override
+    protected void serverTickAi() {
+        super.serverTickAi();
+    }
+
+    @Override
+    public boolean isLuredByCarrotOnStick() {
+        ItemStack var1 = ((PlayerEntity)this.rider).getDisplayItemInHand();
+        return var1 != null && var1.id == Item.CARROT_ON_A_STICK.id;
     }
 
     @Override
@@ -106,6 +120,10 @@ public class PigEntity extends AnimalEntity {
                 this.dropItem(Item.PORKCHOP.id, 1);
             }
         }
+
+        if (this.isSaddled()) {
+            this.dropItem(Item.SADDLE.id, 1);
+        }
     }
 
     public boolean isSaddled() {
@@ -141,6 +159,11 @@ public class PigEntity extends AnimalEntity {
     @Override
     public AnimalEntity makeChild(AnimalEntity var1) {
         return new PigEntity(this.world);
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack var1) {
+        return var1 != null && var1.id == Item.CARROT.id;
     }
 }
 

@@ -313,53 +313,53 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getTooltip(boolean var1) {
-        ArrayList var2 = new ArrayList();
-        Item var3 = Item.BY_ID[this.id];
-        String var4 = var3.getName(this);
-        if (var1) {
-            String var5 = "";
-            if (var4.length() > 0) {
-                var4 = var4 + " (";
-                var5 = ")";
+    public List getTooltip(PlayerEntity var1, boolean var2) {
+        ArrayList var3 = new ArrayList();
+        Item var4 = Item.BY_ID[this.id];
+        String var5 = var4.getName(this);
+        if (var2) {
+            String var6 = "";
+            if (var5.length() > 0) {
+                var5 = var5 + " (";
+                var6 = ")";
             }
 
             if (this.hasCustomData()) {
-                var4 = var4 + String.format("#%04d/%d%s", this.id, this.metadata, var5);
+                var5 = var5 + String.format("#%04d/%d%s", this.id, this.metadata, var6);
             } else {
-                var4 = var4 + String.format("#%04d%s", this.id, var5);
+                var5 = var5 + String.format("#%04d%s", this.id, var6);
             }
         } else if (this.id == Item.FILLED_MAP.id) {
-            var4 = var4 + " #" + this.metadata;
+            var5 = var5 + " #" + this.metadata;
         }
 
-        var2.add(var4);
-        var3.addHoverText(this, var2);
+        var3.add(var5);
+        var4.addHoverText(this, var1, var3, var2);
         if (this.hasNbt()) {
-            NbtList var9 = this.getEnchantments();
-            if (var9 != null) {
-                for (int var6 = 0; var6 < var9.size(); var6++) {
-                    short var7 = ((NbtCompound)var9.get(var6)).getShort("id");
-                    short var8 = ((NbtCompound)var9.get(var6)).getShort("lvl");
-                    if (Enchantment.BY_ID[var7] != null) {
-                        var2.add(Enchantment.BY_ID[var7].getName(var8));
+            NbtList var10 = this.getEnchantments();
+            if (var10 != null) {
+                for (int var7 = 0; var7 < var10.size(); var7++) {
+                    short var8 = ((NbtCompound)var10.get(var7)).getShort("id");
+                    short var9 = ((NbtCompound)var10.get(var7)).getShort("lvl");
+                    if (Enchantment.BY_ID[var8] != null) {
+                        var3.add(Enchantment.BY_ID[var8].getName(var9));
                     }
                 }
             }
 
             if (this.nbt.contains("display")) {
-                NbtCompound var10 = this.nbt.getCompound("display");
-                if (var10.contains("color")) {
-                    if (var1) {
-                        var2.add("Color: #" + Integer.toHexString(var10.getInt("color")).toUpperCase());
+                NbtCompound var11 = this.nbt.getCompound("display");
+                if (var11.contains("color")) {
+                    if (var2) {
+                        var3.add("Color: #" + Integer.toHexString(var11.getInt("color")).toUpperCase());
                     } else {
-                        var2.add("§oDyed");
+                        var3.add("§oDyed");
                     }
                 }
             }
         }
 
-        return var2;
+        return var3;
     }
 
     @Environment(EnvType.CLIENT)

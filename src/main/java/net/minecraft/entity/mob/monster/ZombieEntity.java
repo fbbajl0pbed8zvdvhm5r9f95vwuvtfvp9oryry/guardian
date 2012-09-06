@@ -309,6 +309,7 @@ public class ZombieEntity extends MonsterEntity {
         VillagerEntity var1 = new VillagerEntity(this.world);
         var1.copyPositionAndRotationFrom(this);
         var1.setEntityVariety();
+        var1.setConvertedZombie();
         if (this.isBaby()) {
             var1.setBreedingAge(-24000);
         }

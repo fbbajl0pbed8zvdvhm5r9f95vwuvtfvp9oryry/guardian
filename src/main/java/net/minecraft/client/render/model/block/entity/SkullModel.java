@@ -7,13 +7,17 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-class SkullModel extends Model {
+public class SkullModel extends Model {
     public ModelPart skull;
 
     public SkullModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
-        this.skull = new ModelPart(this, 0, 35);
+        this(0, 35, 64, 64);
+    }
+
+    public SkullModel(int var1, int var2, int var3, int var4) {
+        this.textureWidth = var3;
+        this.textureHeight = var4;
+        this.skull = new ModelPart(this, var1, var2);
         this.skull.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, 0.0F);
         this.skull.setPos(0.0F, 0.0F, 0.0F);
     }

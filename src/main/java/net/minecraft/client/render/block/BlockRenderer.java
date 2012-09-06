@@ -2,6 +2,7 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BeaconBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BrewingStandBlock;
@@ -224,8 +225,10 @@ public class BlockRenderer {
             return this.tesselateBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
         } else if (var5 == 26) {
             return this.tesselateEndPortalFrame(var1, var2, var3, var4);
+        } else if (var5 == 28) {
+            return this.tesselateCocoa((CocoaBlock)var1, var2, var3, var4);
         } else {
-            return var5 == 28 ? this.tesselateCocoa((CocoaBlock)var1, var2, var3, var4) : false;
+            return var5 == 34 ? this.tesselateBeacon((BeaconBlock)var1, var2, var3, var4) : false;
         }
     }
 
@@ -4262,6 +4265,18 @@ public class BlockRenderer {
         return true;
     }
 
+    private boolean tesselateBeacon(BeaconBlock var1, int var2, int var3, int var4) {
+        float var5 = 0.1875F;
+        this.setForcedSprite(Block.OBSIDIAN.sprite);
+        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, var5, 1.0F);
+        this.tesselateBlock(var1, var2, var3, var4);
+        this.setForcedSprite(Block.GLASS.sprite);
+        var1.setShape(0.0F, var5, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.tesselateBlock(var1, var2, var3, var4);
+        this.clearForcedSprite();
+        return true;
+    }
+
     public boolean tesselateCactus(Block var1, int var2, int var3, int var4) {
         int var5 = var1.getColor(this.world, var2, var3, var4);
         float var6 = (var5 >> 16 & 0xFF) / 255.0F;
@@ -5409,49 +5424,49 @@ public class BlockRenderer {
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
                 var4.begin();
 
-                for (int var23 = 0; var23 < 8; var23++) {
-                    byte var29 = 0;
-                    byte var30 = 1;
-                    if (var23 == 0) {
-                        var29 = 2;
-                    }
-
-                    if (var23 == 1) {
-                        var29 = 3;
-                    }
-
-                    if (var23 == 2) {
-                        var29 = 4;
-                    }
-
-                    if (var23 == 3) {
-                        var29 = 5;
+                for (int var24 = 0; var24 < 8; var24++) {
+                    byte var30 = 0;
+                    byte var31 = 1;
+                    if (var24 == 0) {
                         var30 = 2;
                     }
 
-                    if (var23 == 4) {
-                        var29 = 6;
+                    if (var24 == 1) {
                         var30 = 3;
                     }
 
-                    if (var23 == 5) {
-                        var29 = 7;
+                    if (var24 == 2) {
+                        var30 = 4;
+                    }
+
+                    if (var24 == 3) {
                         var30 = 5;
+                        var31 = 2;
                     }
 
-                    if (var23 == 6) {
-                        var29 = 6;
-                        var30 = 2;
+                    if (var24 == 4) {
+                        var30 = 6;
+                        var31 = 3;
                     }
 
-                    if (var23 == 7) {
-                        var29 = 3;
+                    if (var24 == 5) {
+                        var30 = 7;
+                        var31 = 5;
                     }
 
-                    float var11 = var29 / 16.0F;
+                    if (var24 == 6) {
+                        var30 = 6;
+                        var31 = 2;
+                    }
+
+                    if (var24 == 7) {
+                        var30 = 3;
+                    }
+
+                    float var11 = var30 / 16.0F;
                     float var12 = 1.0F - var18 / 16.0F;
-                    float var13 = 1.0F - (var18 + var30) / 16.0F;
-                    var18 += var30;
+                    float var13 = 1.0F - (var18 + var31) / 16.0F;
+                    var18 += var31;
                     var1.setShape(0.5F - var11, var13, 0.5F - var11, 0.5F + var11, var12, 0.5F + var11);
                     var4.normal(0.0F, -1.0F, 0.0F);
                     this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var1.getSprite(0));
@@ -5472,22 +5487,22 @@ public class BlockRenderer {
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
             } else if (var14 == 11) {
                 for (int var19 = 0; var19 < 4; var19++) {
-                    float var24 = 0.125F;
+                    float var25 = 0.125F;
                     if (var19 == 0) {
-                        var1.setShape(0.5F - var24, 0.0F, 0.0F, 0.5F + var24, 1.0F, var24 * 2.0F);
+                        var1.setShape(0.5F - var25, 0.0F, 0.0F, 0.5F + var25, 1.0F, var25 * 2.0F);
                     }
 
                     if (var19 == 1) {
-                        var1.setShape(0.5F - var24, 0.0F, 1.0F - var24 * 2.0F, 0.5F + var24, 1.0F, 1.0F);
+                        var1.setShape(0.5F - var25, 0.0F, 1.0F - var25 * 2.0F, 0.5F + var25, 1.0F, 1.0F);
                     }
 
-                    var24 = 0.0625F;
+                    var25 = 0.0625F;
                     if (var19 == 2) {
-                        var1.setShape(0.5F - var24, 1.0F - var24 * 3.0F, -var24 * 2.0F, 0.5F + var24, 1.0F - var24, 1.0F + var24 * 2.0F);
+                        var1.setShape(0.5F - var25, 1.0F - var25 * 3.0F, -var25 * 2.0F, 0.5F + var25, 1.0F - var25, 1.0F + var25 * 2.0F);
                     }
 
                     if (var19 == 3) {
-                        var1.setShape(0.5F - var24, 0.5F - var24 * 3.0F, -var24 * 2.0F, 0.5F + var24, 0.5F - var24, 1.0F + var24 * 2.0F);
+                        var1.setShape(0.5F - var25, 0.5F - var25 * 3.0F, -var25 * 2.0F, 0.5F + var25, 0.5F - var25, 1.0F + var25 * 2.0F);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -5521,18 +5536,18 @@ public class BlockRenderer {
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
             } else if (var14 == 21) {
                 for (int var20 = 0; var20 < 3; var20++) {
-                    float var26 = 0.0625F;
+                    float var27 = 0.0625F;
                     if (var20 == 0) {
-                        var1.setShape(0.5F - var26, 0.3F, 0.0F, 0.5F + var26, 1.0F, var26 * 2.0F);
+                        var1.setShape(0.5F - var27, 0.3F, 0.0F, 0.5F + var27, 1.0F, var27 * 2.0F);
                     }
 
                     if (var20 == 1) {
-                        var1.setShape(0.5F - var26, 0.3F, 1.0F - var26 * 2.0F, 0.5F + var26, 1.0F, 1.0F);
+                        var1.setShape(0.5F - var27, 0.3F, 1.0F - var27 * 2.0F, 0.5F + var27, 1.0F, 1.0F);
                     }
 
-                    var26 = 0.0625F;
+                    var27 = 0.0625F;
                     if (var20 == 2) {
-                        var1.setShape(0.5F - var26, 0.5F, 0.0F, 0.5F + var26, 1.0F - var26, 1.0F);
+                        var1.setShape(0.5F - var27, 0.5F, 0.0F, 0.5F + var27, 1.0F - var27, 1.0F);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -5601,6 +5616,49 @@ public class BlockRenderer {
                 }
 
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            } else if (var14 == 34) {
+                for (int var22 = 0; var22 < 3; var22++) {
+                    if (var22 == 0) {
+                        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
+                        this.setForcedSprite(Block.OBSIDIAN.sprite);
+                    } else if (var22 == 1) {
+                        var1.setShape(0.375F, 0.5F, 0.375F, 0.625F, 0.75F, 0.625F);
+                        this.setForcedSprite(Block.GOLD_BLOCK.sprite);
+                    } else if (var22 == 2) {
+                        var1.setShape(0.0F, 0.1875F, 0.0F, 1.0F, 1.0F, 1.0F);
+                        this.setForcedSprite(Block.GLASS.sprite);
+                    }
+
+                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    var4.begin();
+                    var4.normal(0.0F, -1.0F, 0.0F);
+                    this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var1.getSprite(0, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 1.0F, 0.0F);
+                    this.tesselateTopFace(var1, 0.0, 0.0, 0.0, var1.getSprite(1, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, -1.0F);
+                    this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, var1.getSprite(2, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, 1.0F);
+                    this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, var1.getSprite(3, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(-1.0F, 0.0F, 0.0F);
+                    this.tesselateWestFace(var1, 0.0, 0.0, 0.0, var1.getSprite(4, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(1.0F, 0.0F, 0.0F);
+                    this.tesselateEastFace(var1, 0.0, 0.0, 0.0, var1.getSprite(5, var2));
+                    var4.end();
+                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                }
+
+                var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.clearForcedSprite();
             }
         } else {
             if (var14 == 16) {
@@ -5616,10 +5674,10 @@ public class BlockRenderer {
             var4.end();
             if (var5 && this.updateColor) {
                 int var15 = var1.getColor(var2);
-                float var22 = (var15 >> 16 & 0xFF) / 255.0F;
-                float var28 = (var15 >> 8 & 0xFF) / 255.0F;
+                float var23 = (var15 >> 16 & 0xFF) / 255.0F;
+                float var29 = (var15 >> 8 & 0xFF) / 255.0F;
                 float var10 = (var15 & 0xFF) / 255.0F;
-                GL11.glColor4f(var22 * var3, var28 * var3, var10 * var3, 1.0F);
+                GL11.glColor4f(var23 * var3, var29 * var3, var10 * var3, 1.0F);
             }
 
             var4.begin();
@@ -5669,8 +5727,10 @@ public class BlockRenderer {
             return true;
         } else if (var0 == 16) {
             return true;
+        } else if (var0 == 26) {
+            return true;
         } else {
-            return var0 == 26 ? true : var0 == 32;
+            return var0 == 32 ? true : var0 == 34;
         }
     }
 }

@@ -102,7 +102,7 @@ public abstract class InventoryMenuScreen extends Screen {
         Lighting.turnOff();
         GL11.glDisable(2896);
         GL11.glDisable(2929);
-        List var4 = var1.getTooltip(this.minecraft.options.advancedItemTooltips);
+        List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
         if (!var4.isEmpty()) {
             int var5 = 0;
 

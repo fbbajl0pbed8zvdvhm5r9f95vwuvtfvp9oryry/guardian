@@ -44,12 +44,12 @@ public class WrittenBookItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, List var2) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.hasNbt()) {
-            NbtCompound var3 = var1.getNbt();
-            NbtString var4 = (NbtString)var3.get("author");
-            if (var4 != null) {
-                var2.add("§7" + String.format(I18n.translate("book.byAuthor", var4.value)));
+            NbtCompound var5 = var1.getNbt();
+            NbtString var6 = (NbtString)var5.get("author");
+            if (var6 != null) {
+                var3.add("§7" + String.format(I18n.translate("book.byAuthor", var6.value)));
             }
         }
     }

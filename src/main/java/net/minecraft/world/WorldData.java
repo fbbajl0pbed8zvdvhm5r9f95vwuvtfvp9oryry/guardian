@@ -8,6 +8,7 @@ import net.minecraft.world.gen.WorldGeneratorType;
 public class WorldData {
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
+    private String generatorOptions = "";
     private int spawnX;
     private int spawnY;
     private int spawnZ;
@@ -47,6 +48,10 @@ public class WorldData {
                 }
 
                 this.generatorType = this.generatorType.getTypeForVersion(var3);
+            }
+
+            if (var1.contains("generatorOptions")) {
+                this.generatorOptions = var1.getString("generatorOptions");
             }
         }
 
@@ -112,6 +117,7 @@ public class WorldData {
     public WorldData(WorldData var1) {
         this.seed = var1.seed;
         this.generatorType = var1.generatorType;
+        this.generatorOptions = var1.generatorOptions;
         this.defaultGameMode = var1.defaultGameMode;
         this.allowStructures = var1.allowStructures;
         this.spawnX = var1.spawnX;
@@ -151,6 +157,7 @@ public class WorldData {
         var1.putLong("RandomSeed", this.seed);
         var1.putString("generatorName", this.generatorType.getKey());
         var1.putInt("generatorVersion", this.generatorType.getVersion());
+        var1.putString("generatorOptions", this.generatorOptions);
         var1.putInt("GameType", this.defaultGameMode.getId());
         var1.putBoolean("MapFeatures", this.allowStructures);
         var1.putInt("SpawnX", this.spawnX);
@@ -316,6 +323,10 @@ public class WorldData {
 
     public void setGeneratorType(WorldGeneratorType var1) {
         this.generatorType = var1;
+    }
+
+    public String getGeneratorOptions() {
+        return this.generatorOptions;
     }
 
     public boolean allowCommands() {

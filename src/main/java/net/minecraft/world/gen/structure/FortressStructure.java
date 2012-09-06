@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.mob.monster.BlazeEntity;
 import net.minecraft.entity.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.mob.monster.SkeletonEntity;
 import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 
@@ -12,7 +13,8 @@ public class FortressStructure extends StructureFeature {
 
     public FortressStructure() {
         this.monsterSpawnEntries.add(new Biome__SpawnEntry(BlazeEntity.class, 10, 2, 3));
-        this.monsterSpawnEntries.add(new Biome__SpawnEntry(ZombiePigmanEntity.class, 10, 4, 4));
+        this.monsterSpawnEntries.add(new Biome__SpawnEntry(ZombiePigmanEntity.class, 5, 4, 4));
+        this.monsterSpawnEntries.add(new Biome__SpawnEntry(SkeletonEntity.class, 10, 4, 4));
         this.monsterSpawnEntries.add(new Biome__SpawnEntry(MagmaCubeEntity.class, 3, 4, 4));
     }
 

@@ -18,6 +18,7 @@ import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 public abstract class Dimension {
     public World world;
     public WorldGeneratorType generatorType;
+    public String generatorOptions;
     public BiomeSource biomeSource;
     public boolean yeetsWater = false;
     public boolean noSky = false;
@@ -28,6 +29,7 @@ public abstract class Dimension {
     public final void init(World var1) {
         this.world = var1;
         this.generatorType = var1.getData().getGeneratorType();
+        this.generatorOptions = var1.getData().getGeneratorOptions();
         this.initBiomeSource();
         this.initBrightnessTable();
     }
@@ -51,7 +53,7 @@ public abstract class Dimension {
 
     public ChunkSource createChunkGenerator() {
         return this.generatorType == WorldGeneratorType.FLAT
-            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures())
+            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions)
             : new OverworldChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures());
     }
 

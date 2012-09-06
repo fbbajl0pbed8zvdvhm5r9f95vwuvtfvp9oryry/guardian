@@ -204,6 +204,9 @@ public class Item {
     public static Item POISONOUS_POTATO;
     public static EmptyMapItem EMPTY_MAP = (EmptyMapItem)new EmptyMapItem(139).setSprite(13, 12).setKey("emptyMap");
     public static Item GOLDEN_CARROT = new FoodItem(140, 6, 1.2F, false).setSprite(6, 9).setKey("carrotGolden").setPotionIngredient(PotionHelper.GOLDEN_CARROT);
+    public static Item SKULL = new SkullItem(141).setKey("skull");
+    public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setSprite(6, 6).setKey("carrotOnAStick");
+    public static Item NETHER_STAR = new NetherStarItem(143).setSprite(9, 11).setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setSprite(0, 15).setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setSprite(1, 15).setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setSprite(2, 15).setKey("record");
@@ -428,7 +431,7 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack var1, List var2) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
     }
 
     @Environment(EnvType.CLIENT)

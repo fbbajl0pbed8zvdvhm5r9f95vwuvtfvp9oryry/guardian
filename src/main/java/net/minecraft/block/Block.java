@@ -417,6 +417,7 @@ public class Block {
     public static final Block CARROTS = new CarrotsBlock(141).setKey("carrots");
     public static final Block POTATOES = new PotatoesBlock(142).setKey("potatoes");
     public static final Block WOODEN_BUTTON;
+    public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull").updateClients();
     public int sprite;
     public final int id;
     protected float miningTime;
@@ -949,19 +950,13 @@ public class Block {
     public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
+    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
+        return this.getDropItemMetadata(var1.getBlockMetadata(var2, var3, var4));
     }
 
     @Environment(EnvType.CLIENT)
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        return this.getDropItemMetadata(var1.getBlockMetadata(var2, var3, var4));
     }
 
     @Environment(EnvType.CLIENT)
@@ -974,6 +969,11 @@ public class Block {
         return this.creativeModeTab;
     }
 
+    public Block setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
+    }
+
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
     }
 
@@ -981,6 +981,11 @@ public class Block {
     }
 
     public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasPickItemMetadata() {
+        return false;
     }
 
     static {
@@ -1049,11 +1054,6 @@ public class Block {
 
         IS_TRANSLUCENT[0] = true;
         Stats.initBlockStats();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasPickItemMetadata() {
-        return false;
     }
 }
 
