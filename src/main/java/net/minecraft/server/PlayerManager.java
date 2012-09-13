@@ -227,55 +227,56 @@ public abstract class PlayerManager {
         this.players.remove(var1);
         this.server.getWorld(var1.dimension).removeEntityNow(var1);
         Vec3i var4 = var1.getSpawnPoint();
+        boolean var5 = var1.isRespawnForced();
         var1.dimension = var2;
-        ServerPlayerInteractionManager var5;
+        ServerPlayerInteractionManager var6;
         if (this.server.isDemo()) {
-            var5 = new DemoServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
+            var6 = new DemoServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
         } else {
-            var5 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
+            var6 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
         }
 
-        ServerPlayerEntity var6 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.name, var5);
-        var6.copyFrom(var1, var3);
-        var6.networkId = var1.networkId;
-        var6.networkHandler = var1.networkHandler;
-        ServerWorld var7 = this.server.getWorld(var1.dimension);
-        this.copyGameMode(var6, var1, var7);
+        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.name, var6);
+        var7.copyFrom(var1, var3);
+        var7.networkId = var1.networkId;
+        var7.networkHandler = var1.networkHandler;
+        ServerWorld var8 = this.server.getWorld(var1.dimension);
+        this.copyGameMode(var7, var1, var8);
         if (var4 != null) {
-            Vec3i var8 = PlayerEntity.loadSpawnPoint(this.server.getWorld(var1.dimension), var4);
-            if (var8 != null) {
-                var6.setPositionAndAngles(var8.x + 0.5F, var8.y + 0.1F, var8.z + 0.5F, 0.0F, 0.0F);
-                var6.setSpawnPoint(var4);
+            Vec3i var9 = PlayerEntity.loadSpawnPoint(this.server.getWorld(var1.dimension), var4, var5);
+            if (var9 != null) {
+                var7.setPositionAndAngles(var9.x + 0.5F, var9.y + 0.1F, var9.z + 0.5F, 0.0F, 0.0F);
+                var7.setSpawnPoint(var4, var5);
             } else {
-                var6.networkHandler.sendPacket(new GameEventPacket(0, 0));
+                var7.networkHandler.sendPacket(new GameEventPacket(0, 0));
             }
         }
 
-        var7.chunkCache.loadChunk((int)var6.x >> 4, (int)var6.z >> 4);
+        var8.chunkCache.loadChunk((int)var7.x >> 4, (int)var7.z >> 4);
 
-        while (!var7.getCollisions(var6, var6.shape).isEmpty()) {
-            var6.setPosition(var6.x, var6.y + 1.0, var6.z);
+        while (!var8.getCollisions(var7, var7.shape).isEmpty()) {
+            var7.setPosition(var7.x, var7.y + 1.0, var7.z);
         }
 
-        var6.networkHandler
+        var7.networkHandler
             .sendPacket(
                 new PlayerRespawnPacket(
-                    var6.dimension,
-                    (byte)var6.world.difficulty,
-                    var6.world.getData().getGeneratorType(),
-                    var6.world.getHeight(),
-                    var6.interactionManager.getGameMode()
+                    var7.dimension,
+                    (byte)var7.world.difficulty,
+                    var7.world.getData().getGeneratorType(),
+                    var7.world.getHeight(),
+                    var7.interactionManager.getGameMode()
                 )
             );
-        Vec3i var9 = var7.getSpawnPoint();
-        var6.networkHandler.teleport(var6.x, var6.y, var6.z, var6.yaw, var6.pitch);
-        var6.networkHandler.sendPacket(new SpawnPointPacket(var9.x, var9.y, var9.z));
-        this.sendWorldInfo(var6, var7);
-        var7.getChunkMap().addPlayer(var6);
-        var7.addEntity(var6);
-        this.players.add(var6);
-        var6.initMenu();
-        return var6;
+        Vec3i var10 = var8.getSpawnPoint();
+        var7.networkHandler.teleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
+        var7.networkHandler.sendPacket(new SpawnPointPacket(var10.x, var10.y, var10.z));
+        this.sendWorldInfo(var7, var8);
+        var8.getChunkMap().addPlayer(var7);
+        var8.addEntity(var7);
+        this.players.add(var7);
+        var7.initMenu();
+        return var7;
     }
 
     public void changeDimension(ServerPlayerEntity var1, int var2) {

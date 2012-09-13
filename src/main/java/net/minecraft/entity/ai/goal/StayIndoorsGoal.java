@@ -54,7 +54,10 @@ public class StayIndoorsGoal extends Goal {
         this.x = -1;
         if (this.entity.squaredDistanceTo(this.door.getIndoorsX(), this.door.y, this.door.getIndoorsZ()) > 256.0) {
             Vec3d var1 = TargetFinder.getTargetAwayFromPosition(
-                this.entity, 14, 3, Vec3d.getPool().create(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5)
+                this.entity,
+                14,
+                3,
+                this.entity.world.getVec3dPool().create(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5)
             );
             if (var1 != null) {
                 this.entity.getPathNavigation().moveTo(var1.x, var1.y, var1.z, 0.3F);

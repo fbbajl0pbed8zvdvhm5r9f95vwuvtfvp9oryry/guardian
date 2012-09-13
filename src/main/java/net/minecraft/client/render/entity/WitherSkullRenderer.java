@@ -34,7 +34,12 @@ public class WitherSkullRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        this.bindHttpTexture(null, "/mob/wither.png");
+        if (var1.isCharged()) {
+            this.bindHttpTexture(null, "/mob/wither_invul.png");
+        } else {
+            this.bindHttpTexture(null, "/mob/wither.png");
+        }
+
         this.model.render(var1, 0.0F, 0.0F, 0.0F, var10, var11, var12);
         GL11.glPopMatrix();
     }

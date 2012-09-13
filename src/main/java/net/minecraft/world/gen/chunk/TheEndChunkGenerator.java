@@ -316,5 +316,9 @@ public class TheEndChunkGenerator implements ChunkSource {
     public int size() {
         return 0;
     }
+
+    @Override
+    public void placeStructures(int var1, int var2) {
+    }
 }
 

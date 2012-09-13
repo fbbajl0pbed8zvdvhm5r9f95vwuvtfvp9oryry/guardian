@@ -161,7 +161,7 @@ public class PathFinder {
                     break;
                 }
 
-                if (++var9 >= 4) {
+                if (var9++ >= var1.getSafeFallDistance()) {
                     return null;
                 }
 
@@ -189,44 +189,48 @@ public class PathFinder {
         return var5;
     }
 
-    private int getBlockingType(Entity var1, int var2, int var3, int var4, PathNode var5) {
-        boolean var6 = false;
+    public int getBlockingType(Entity var1, int var2, int var3, int var4, PathNode var5) {
+        return getBlockingType(var1, var2, var3, var4, var5, this.canFloat, this.canOpenDoors, this.canWalkThroughDoors);
+    }
 
-        for (int var7 = var2; var7 < var2 + var5.x; var7++) {
-            for (int var8 = var3; var8 < var3 + var5.y; var8++) {
-                for (int var9 = var4; var9 < var4 + var5.z; var9++) {
-                    int var10 = this.world.getBlock(var7, var8, var9);
-                    if (var10 > 0) {
-                        if (var10 == Block.TRAPDOOR.id) {
-                            var6 = true;
-                        } else if (var10 != Block.FLOWING_WATER.id && var10 != Block.WATER.id) {
-                            if (!this.canWalkThroughDoors && var10 == Block.WOODEN_DOOR.id) {
+    public static int getBlockingType(Entity var0, int var1, int var2, int var3, PathNode var4, boolean var5, boolean var6, boolean var7) {
+        boolean var8 = false;
+
+        for (int var9 = var1; var9 < var1 + var4.x; var9++) {
+            for (int var10 = var2; var10 < var2 + var4.y; var10++) {
+                for (int var11 = var3; var11 < var3 + var4.z; var11++) {
+                    int var12 = var0.world.getBlock(var9, var10, var11);
+                    if (var12 > 0) {
+                        if (var12 == Block.TRAPDOOR.id) {
+                            var8 = true;
+                        } else if (var12 != Block.FLOWING_WATER.id && var12 != Block.WATER.id) {
+                            if (!var7 && var12 == Block.WOODEN_DOOR.id) {
                                 return 0;
                             }
                         } else {
-                            if (this.canFloat) {
+                            if (var5) {
                                 return -1;
                             }
 
-                            var6 = true;
+                            var8 = true;
                         }
 
-                        Block var11 = Block.BY_ID[var10];
-                        if (!var11.canWalkThrough(this.world, var7, var8, var9) && (!this.canOpenDoors || var10 != Block.WOODEN_DOOR.id)) {
-                            if (var10 == Block.FENCE.id || var10 == Block.FENCE_GATE.id) {
+                        Block var13 = Block.BY_ID[var12];
+                        if (!var13.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
+                            if (var12 == Block.FENCE.id || var12 == Block.FENCE_GATE.id) {
                                 return -3;
                             }
 
-                            if (var10 == Block.TRAPDOOR.id) {
+                            if (var12 == Block.TRAPDOOR.id) {
                                 return -4;
                             }
 
-                            Material var12 = var11.material;
-                            if (var12 != Material.LAVA) {
+                            Material var14 = var13.material;
+                            if (var14 != Material.LAVA) {
                                 return 0;
                             }
 
-                            if (!var1.isInLava()) {
+                            if (!var0.isInLava()) {
                                 return -2;
                             }
                         }
@@ -235,7 +239,7 @@ public class PathFinder {
             }
         }
 
-        return var6 ? 2 : 1;
+        return var8 ? 2 : 1;
     }
 
     private Path buildPath(PathNode var1, PathNode var2) {

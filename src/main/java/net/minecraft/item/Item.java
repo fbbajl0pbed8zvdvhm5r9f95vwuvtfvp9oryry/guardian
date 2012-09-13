@@ -51,7 +51,7 @@ public class Item {
     public static Item DIAMOND_AXE = new AxeItem(23, Item__Tier.DIAMOND).setSprite(3, 7).setKey("hatchetDiamond");
     public static Item STICK = new Item(24).setSprite(5, 3).setHandheld().setKey("stick").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item BOWL = new Item(25).setSprite(7, 4).setKey("bowl").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item MUSHROOM_STEW = new StewItem(26, 8).setSprite(8, 4).setKey("mushroomStew");
+    public static Item MUSHROOM_STEW = new StewItem(26, 6).setSprite(8, 4).setKey("mushroomStew");
     public static Item GOLDEN_SWORD = new SwordItem(27, Item__Tier.GOLD).setSprite(4, 4).setKey("swordGold");
     public static Item GOLDEN_SHOVEL = new ShovelItem(28, Item__Tier.GOLD).setSprite(4, 5).setKey("shovelGold");
     public static Item GOLDEN_PICKAXE = new PickaxeItem(29, Item__Tier.GOLD).setSprite(4, 6).setKey("pickaxeGold");
@@ -207,6 +207,7 @@ public class Item {
     public static Item SKULL = new SkullItem(141).setKey("skull");
     public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setSprite(6, 6).setKey("carrotOnAStick");
     public static Item NETHER_STAR = new NetherStarItem(143).setSprite(9, 11).setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS);
+    public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).setSprite(8, 9).setKey("pumpkinPie").setCreativeModeTab(CreativeModeTab.FOOD);
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setSprite(0, 15).setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setSprite(1, 15).setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setSprite(2, 15).setKey("record");
@@ -460,7 +461,7 @@ public class Item {
         double var7 = var2.lastX + (var2.x - var2.lastX) * var4;
         double var9 = var2.lastY + (var2.y - var2.lastY) * var4 + 1.62 - var2.eyeHeight;
         double var11 = var2.lastZ + (var2.z - var2.lastZ) * var4;
-        Vec3d var13 = Vec3d.getPool().create(var7, var9, var11);
+        Vec3d var13 = var1.getVec3dPool().create(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));

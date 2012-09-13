@@ -79,7 +79,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         Vec3d var3 = var1.getLookVector(1.0F).normalize();
-        Vec3d var4 = Vec3d.getPool().create(this.x - var1.x, this.shape.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
+        Vec3d var4 = this.world.getVec3dPool().create(this.x - var1.x, this.shape.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
         double var7 = var3.dot(var4);
@@ -184,7 +184,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     protected boolean teleportTo(Entity var1) {
-        Vec3d var2 = Vec3d.getPool().create(this.x - var1.x, this.shape.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
+        Vec3d var2 = this.world.getVec3dPool().create(this.x - var1.x, this.shape.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
         var2 = var2.normalize();
         double var3 = 16.0;
         double var5 = this.x + (this.random.nextDouble() - 0.5) * 8.0 - var2.x * var3;

@@ -8,6 +8,7 @@ import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -68,7 +69,12 @@ public class SkullItem extends Item {
 
         BlockEntity var12 = var3.getBlockEntity(var4, var5, var6);
         if (var12 != null && var12 instanceof SkullBlockEntity) {
-            ((SkullBlockEntity)var12).setSkullType(var1.getMetadata());
+            String var13 = "";
+            if (var1.hasNbt() && var1.getNbt().contains("SkullOwner")) {
+                var13 = var1.getNbt().getString("SkullOwner");
+            }
+
+            ((SkullBlockEntity)var12).setSkullType(var1.getMetadata(), var13);
             ((SkullBlockEntity)var12).setRotation(var11);
             ((SkullBlock)Block.SKULL).trySpawn(var3, var4, var5, var6, (SkullBlockEntity)var12);
         }
@@ -108,6 +114,14 @@ public class SkullItem extends Item {
         }
 
         return super.getTranslationKey() + "." + SKULL_TYPES[var2];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getName(ItemStack var1) {
+        return var1.getMetadata() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner")
+            ? I18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
+            : super.getName(var1);
     }
 }
 

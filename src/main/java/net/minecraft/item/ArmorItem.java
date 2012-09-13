@@ -25,12 +25,22 @@ public class ArmorItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
+        if (var2 > 0) {
+            return 16777215;
+        }
+
         int var3 = this.getColor(var1);
         if (var3 < 0) {
             var3 = 16777215;
         }
 
         return var3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isLayered() {
+        return this.tier == ArmorItem__Tier.CLOTH;
     }
 
     @Override
@@ -68,6 +78,12 @@ public class ArmorItem extends Item {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getSprite(int var1, int var2) {
+        return var2 == 1 ? this.sprite + 144 : super.getSprite(var1, var2);
     }
 
     public void removeColor(ItemStack var1) {

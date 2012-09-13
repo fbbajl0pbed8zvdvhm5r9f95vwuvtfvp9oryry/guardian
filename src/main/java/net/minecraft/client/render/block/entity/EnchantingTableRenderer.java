@@ -51,6 +51,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
         }
 
         float var14 = var1.lastPageTurningSpeed + (var1.pageTurningSpeed - var1.lastPageTurningSpeed) * var8;
+        GL11.glEnable(2884);
         this.bookModel.render(null, var9, var12, var13, var14, 0.0F, 0.0625F);
         GL11.glPopMatrix();
     }

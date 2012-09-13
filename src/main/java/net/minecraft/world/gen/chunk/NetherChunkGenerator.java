@@ -423,5 +423,10 @@ public class NetherChunkGenerator implements ChunkSource {
     public int size() {
         return 0;
     }
+
+    @Override
+    public void placeStructures(int var1, int var2) {
+        this.fortress.place(this, this.world, var1, var2, null);
+    }
 }
 

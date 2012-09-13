@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.model.block.entity.SkullModel;
+import net.minecraft.client.render.texture.SkinImageProcessor;
+import net.minecraft.text.StringUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -13,7 +15,7 @@ public class SkullRenderer extends BlockEntityRenderer {
     private SkullModel humanoidModel = new SkullModel(0, 0, 64, 64);
 
     public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8) {
-        this.render((float)var2, (float)var4, (float)var6, var1.getBlockMetadata() & 7, var1.getRotation() * 360 / 16.0F, var1.getType());
+        this.render((float)var2, (float)var4, (float)var6, var1.getBlockMetadata() & 7, var1.getRotation() * 360 / 16.0F, var1.getType(), var1.getExtraType());
     }
 
     @Override
@@ -22,8 +24,8 @@ public class SkullRenderer extends BlockEntityRenderer {
         INSTANCE = this;
     }
 
-    public void render(float var1, float var2, float var3, int var4, float var5, int var6) {
-        SkullModel var7 = this.model;
+    public void render(float var1, float var2, float var3, int var4, float var5, int var6, String var7) {
+        SkullModel var8 = this.model;
         switch (var6) {
             case 0:
             default:
@@ -34,10 +36,19 @@ public class SkullRenderer extends BlockEntityRenderer {
                 break;
             case 2:
                 this.bindTexture("/mob/zombie.png");
-                var7 = this.humanoidModel;
+                var8 = this.humanoidModel;
                 break;
             case 3:
-                this.bindTexture("/mob/char.png");
+                if (var7 != null && var7.length() > 0) {
+                    String var9 = "http://skins.minecraft.net/MinecraftSkins/" + StringUtils.stripFormatting(var7) + ".png";
+                    if (!INSTANCE.dispatcher.textureManager.hasHttpTexture(var9)) {
+                        INSTANCE.dispatcher.textureManager.addHttpTexture(var9, new SkinImageProcessor());
+                    }
+
+                    this.bindHttpTexture(var9, "/mob/char.png");
+                } else {
+                    this.bindTexture("/mob/char.png");
+                }
                 break;
             case 4:
                 this.bindTexture("/mob/creeper.png");
@@ -67,11 +78,11 @@ public class SkullRenderer extends BlockEntityRenderer {
             GL11.glTranslatef(var1 + 0.5F, var2, var3 + 0.5F);
         }
 
-        float var8 = 0.0625F;
+        float var10 = 0.0625F;
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        var7.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var8);
+        var8.render(null, 0.0F, 0.0F, 0.0F, var5, 0.0F, var10);
         GL11.glPopMatrix();
     }
 }

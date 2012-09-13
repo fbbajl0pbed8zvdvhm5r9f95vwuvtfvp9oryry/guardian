@@ -87,18 +87,33 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static String parseText(String[] var0, int var1) {
-        StringBuilder var2 = new StringBuilder();
+    public static String parseText(CommandSource var0, String[] var1, int var2) {
+        return parseText(var0, var1, var2, false);
+    }
 
-        for (int var3 = var1; var3 < var0.length; var3++) {
-            if (var3 > var1) {
-                var2.append(" ");
+    public static String parseText(CommandSource var0, String[] var1, int var2, boolean var3) {
+        StringBuilder var4 = new StringBuilder();
+
+        for (int var5 = var2; var5 < var1.length; var5++) {
+            if (var5 > var2) {
+                var4.append(" ");
             }
 
-            var2.append(var0[var3]);
+            String var6 = var1[var5];
+            if (var3) {
+                if (var1[var5].equals("@a")) {
+                    var6 = listArgs(MinecraftServer.getInstance().getPlayerNames());
+                } else if (var1[var5].equals("@p")) {
+                    var6 = MinecraftServer.getInstance().getPlayerManager().getNearest(var0.getCommandSourceBlockPos()).getName();
+                } else if (var1[var5].equals("@r")) {
+                    var6 = MinecraftServer.getInstance().getPlayerManager().pick().getName();
+                }
+            }
+
+            var4.append(var6);
         }
 
-        return var2.toString();
+        return var4.toString();
     }
 
     public static String listArgs(Object[] var0) {

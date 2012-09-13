@@ -1,7 +1,10 @@
 package net.minecraft.entity.mob.monster;
 
+import java.util.Calendar;
+import java.util.Date;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -212,6 +215,14 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         }
 
         this.capPickUpLoot = this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty];
+        if (this.getEquipment(4) == null) {
+            Calendar var1 = Calendar.getInstance();
+            var1.setTime(new Date());
+            if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+                this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.LIT_PUMPKIN : Block.PUMPKIN));
+                this.equipmentDropChance[4] = 0.0F;
+            }
+        }
     }
 
     @Override

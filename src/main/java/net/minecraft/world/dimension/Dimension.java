@@ -13,6 +13,7 @@ import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
+import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 
 public abstract class Dimension {
@@ -45,7 +46,8 @@ public abstract class Dimension {
 
     protected void initBiomeSource() {
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT) {
-            this.biomeSource = new FixedBiomeSource(Biome.PLAINS, 0.5F, 0.5F);
+            FlatWorldGeneratorSettings var1 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
+            this.biomeSource = new FixedBiomeSource(Biome.BY_ID[var1.getBiome()], 0.5F, 0.5F);
         } else {
             this.biomeSource = new BiomeSource(this.world);
         }
@@ -127,7 +129,7 @@ public abstract class Dimension {
         var4 *= var3 * 0.94F + 0.06F;
         var5 *= var3 * 0.94F + 0.06F;
         var6 *= var3 * 0.91F + 0.09F;
-        return Vec3d.getPool().create(var4, var5, var6);
+        return this.world.getVec3dPool().create(var4, var5, var6);
     }
 
     public static Dimension fromId(int var0) {

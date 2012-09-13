@@ -25,7 +25,7 @@ public class MeCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length > 0) {
-            String var3 = parseText(var2, 0);
+            String var3 = parseText(var1, var2, 0);
             MinecraftServer.getInstance().getPlayerManager().sendPacket(new ChatMessagePacket("* " + var1.getSourceName() + " " + var3));
         } else {
             throw new IncorrectUsageException("commands.me.usage");

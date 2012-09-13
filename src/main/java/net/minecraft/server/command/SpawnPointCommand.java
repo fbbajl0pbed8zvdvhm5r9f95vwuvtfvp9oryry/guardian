@@ -25,35 +25,25 @@ public class SpawnPointCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        ServerPlayerEntity var3 = null;
-        if (var2.length >= 1) {
-            var3 = parsePlayer(var1, var2[0]);
-        } else if (var2.length == 0) {
-            var3 = asPlayer(var1);
-        }
-
-        if (var3 != null) {
-            if (var2.length == 4) {
-                if (var3.world != null) {
-                    int var4 = 1;
-                    int var5 = 30000000;
-                    int var6 = parseInt(var1, var2[var4++], -var5, var5);
-                    int var7 = parseInt(var1, var2[var4++], 0, 256);
-                    int var8 = parseInt(var1, var2[var4++], -var5, var5);
-                    var3.setSpawnPoint(new Vec3i(var6, var7, var8));
-                    sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var6, var7, var8);
-                }
-            } else {
-                if (var2.length > 1) {
-                    throw new IncorrectUsageException("commands.spawnpoint.usage");
-                }
-
-                Vec3i var12 = var3.getCommandSourceBlockPos();
-                var3.setSpawnPoint(var12);
-                sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var12.x, var12.y, var12.z);
+        ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
+        if (var2.length == 4) {
+            if (var3.world != null) {
+                int var4 = 1;
+                int var5 = 30000000;
+                int var6 = parseInt(var1, var2[var4++], -var5, var5);
+                int var7 = parseInt(var1, var2[var4++], 0, 256);
+                int var8 = parseInt(var1, var2[var4++], -var5, var5);
+                var3.setSpawnPoint(new Vec3i(var6, var7, var8), true);
+                sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var6, var7, var8);
             }
         } else {
-            throw new IncorrectUsageException("commands.spawnpoint.usage");
+            if (var2.length > 1) {
+                throw new IncorrectUsageException("commands.spawnpoint.usage");
+            }
+
+            Vec3i var12 = var3.getCommandSourceBlockPos();
+            var3.setSpawnPoint(var12, true);
+            sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var12.x, var12.y, var12.z);
         }
     }
 

@@ -124,13 +124,13 @@ public abstract class ThrownEntity extends Entity {
             this.ticksInAir++;
         }
 
-        Vec3d var15 = Vec3d.getPool().create(this.x, this.y, this.z);
-        Vec3d var2 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        Vec3d var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+        Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         HitResult var3 = this.world.rayTrace(var15, var2);
-        var15 = Vec3d.getPool().create(this.x, this.y, this.z);
-        var2 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+        var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
-            var2 = Vec3d.getPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
+            var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
         }
 
         if (!this.world.isMultiplayer) {

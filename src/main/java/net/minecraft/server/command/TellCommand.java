@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
@@ -44,7 +45,7 @@ public class TellCommand extends AbstractCommand {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }
 
-        String var4 = parseText(var2, 1);
+        String var4 = parseText(var1, var2, 1, !(var1 instanceof PlayerEntity));
         var3.sendMessage("§7§o" + var3.sendMessage("commands.message.display.incoming", var1.getSourceName(), var4));
         var1.sendMessage("§7§o" + var1.sendMessage("commands.message.display.outgoing", var3.getSourceName(), var4));
     }

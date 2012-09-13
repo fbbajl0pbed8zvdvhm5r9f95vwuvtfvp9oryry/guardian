@@ -2,6 +2,7 @@ package net.minecraft.server.command.handler;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
@@ -58,6 +59,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new SayCommand());
         this.register(new SpawnPointCommand());
         this.register(new GameRuleCommand());
+        this.register(new ClearCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

@@ -14,7 +14,7 @@ public interface WorldStorageSource {
 
     void flush();
 
-    void delete(String string);
+    boolean delete(String string);
 
     @Environment(EnvType.CLIENT)
     WorldData getData(String string);

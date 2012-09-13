@@ -7,6 +7,7 @@ import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -198,6 +199,11 @@ public class WorldRegion implements WorldView {
     public boolean isSolidBlock(int var1, int var2, int var3) {
         Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
         return var4 == null ? false : var4.material.blocksMovement() && var4.isCube();
+    }
+
+    @Override
+    public Vec3dPool getVec3dPool() {
+        return this.world.getVec3dPool();
     }
 
     @Environment(EnvType.CLIENT)

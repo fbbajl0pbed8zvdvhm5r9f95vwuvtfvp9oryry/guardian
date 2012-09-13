@@ -64,7 +64,7 @@ public class EscapeSunlightGoal extends Goal {
             int var4 = MathHelper.floor(this.entity.shape.minY + var1.nextInt(6) - 3.0);
             int var5 = MathHelper.floor(this.entity.z + var1.nextInt(20) - 10.0);
             if (!this.world.hasSkyAccess(var3, var4, var5) && this.entity.getPathfindingFavor(var3, var4, var5) < 0.0F) {
-                return Vec3d.getPool().create(var3, var4, var5);
+                return this.world.getVec3dPool().create(var3, var4, var5);
             }
         }
 

@@ -25,6 +25,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public abstract class Entity {
     private static int nextNetworkId = 0;
@@ -1264,7 +1265,6 @@ public abstract class Entity {
         return this.onFireTimer > 0 || this.getFlag(0);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isRiding() {
         return this.vehicle != null || this.getFlag(2);
     }
@@ -1293,13 +1293,13 @@ public abstract class Entity {
         this.setFlag(5, var1);
     }
 
+    public void setUsingItem(boolean var1) {
+        this.setFlag(4, var1);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isUsingItem() {
         return this.getFlag(4);
-    }
-
-    public void setUsingItem(boolean var1) {
-        this.setFlag(4, var1);
     }
 
     protected boolean getFlag(int var1) {
@@ -1437,12 +1437,12 @@ public abstract class Entity {
         return 0.0F;
     }
 
-    public boolean canBePunched() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setHeadYaw(float var1) {
+    }
+
+    public boolean canBePunched() {
+        return true;
     }
 
     @Override
@@ -1490,6 +1490,14 @@ public abstract class Entity {
             var4.resetIdleTimeout();
             var5.resetIdleTimeout();
         }
+    }
+
+    public float getBlastResistance(Explosion var1, Block var2, int var3, int var4, int var5) {
+        return var2.getBlastResistance(this);
+    }
+
+    public int getSafeFallDistance() {
+        return 3;
     }
 }
 

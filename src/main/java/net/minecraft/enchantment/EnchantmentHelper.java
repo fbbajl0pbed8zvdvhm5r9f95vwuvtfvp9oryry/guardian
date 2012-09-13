@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Random;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -75,10 +74,10 @@ public class EnchantmentHelper {
         }
     }
 
-    public static int modifyProtection(PlayerInventory var0, DamageSource var1) {
+    public static int modifyProtection(ItemStack[] var0, DamageSource var1) {
         PROTECTION_MODIFIER.protection = 0;
         PROTECTION_MODIFIER.source = var1;
-        applyAttackModifier(PROTECTION_MODIFIER, var0.armor);
+        applyAttackModifier(PROTECTION_MODIFIER, var0);
         if (PROTECTION_MODIFIER.protection > 25) {
             PROTECTION_MODIFIER.protection = 25;
         }

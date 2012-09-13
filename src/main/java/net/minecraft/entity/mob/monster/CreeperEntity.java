@@ -44,6 +44,17 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
+    public int getSafeFallDistance() {
+        return 3 + (this.health - 1);
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
+        super.takeFallDamage(var1);
+        this.fuse = (int)(this.fuse + var1 * 1.3F);
+    }
+
+    @Override
     public int getMaxHealth() {
         return 20;
     }

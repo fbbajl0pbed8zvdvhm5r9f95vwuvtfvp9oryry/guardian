@@ -149,7 +149,7 @@ public class VillageSiege {
             int var6 = var2 + this.world.random.nextInt(6) - 3;
             int var7 = var3 + this.world.random.nextInt(16) - 8;
             if (this.village.contains(var5, var6, var7) && NaturalSpawner.isValidSpawnPos(MobCategory.MONSTER, this.world, var5, var6, var7)) {
-                return Vec3d.getPool().create(var5, var6, var7);
+                this.world.getVec3dPool().create(var5, var6, var7);
             }
         }
 

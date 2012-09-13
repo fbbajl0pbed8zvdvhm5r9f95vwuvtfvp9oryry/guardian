@@ -125,22 +125,26 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void creativePickItem(Item var1, int var2) {
-        if (var1 != null) {
-            int var3 = this.getSlot(var1.id, var2);
-            if (var3 >= 0) {
-                this.items[var3] = this.items[this.selectedSlot];
+    public int removeAll() {
+        int var1 = 0;
+
+        for (int var2 = 0; var2 < this.items.length; var2++) {
+            if (this.items[var2] != null) {
+                var1 += this.items[var2].size;
             }
 
-            if (this.prevSelectedItem != null
-                && this.prevSelectedItem.isEnchantable()
-                && this.getSlot(this.prevSelectedItem.id, this.prevSelectedItem.getDamage()) == this.selectedSlot) {
-                return;
-            }
-
-            this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], 1, var2);
+            this.items[var2] = null;
         }
+
+        for (int var3 = 0; var3 < this.armor.length; var3++) {
+            if (this.armor[var3] != null) {
+                var1 += this.armor[var3].size;
+            }
+
+            this.armor[var3] = null;
+        }
+
+        return var1;
     }
 
     private int addItemStack(ItemStack var1) {
@@ -191,6 +195,24 @@ public class PlayerInventory implements Inventory {
             this.items[var4].size += var5;
             this.items[var4].popAnimationTime = 5;
             return var3;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void creativePickItem(Item var1, int var2) {
+        if (var1 != null) {
+            int var3 = this.getSlot(var1.id, var2);
+            if (var3 >= 0) {
+                this.items[var3] = this.items[this.selectedSlot];
+            }
+
+            if (this.prevSelectedItem != null
+                && this.prevSelectedItem.isEnchantable()
+                && this.getSlot(this.prevSelectedItem.id, this.prevSelectedItem.getDamage()) == this.selectedSlot) {
+                return;
+            }
+
+            this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], 1, var2);
         }
     }
 

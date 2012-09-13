@@ -65,7 +65,11 @@ public class Explosion {
                             int var24 = MathHelper.floor(var19);
                             int var25 = this.world.getBlock(var22, var23, var24);
                             if (var25 > 0) {
-                                var14 -= (Block.BY_ID[var25].getBlastResistance(this.source) + 0.3F) * var21;
+                                Block var26 = Block.BY_ID[var25];
+                                float var27 = this.source != null
+                                    ? this.source.getBlastResistance(this, var26, var22, var23, var24)
+                                    : var26.getBlastResistance(this.source);
+                                var14 -= (var27 + 0.3F) * var21;
                             }
 
                             if (var14 > 0.0F) {
@@ -83,35 +87,35 @@ public class Explosion {
 
         this.damagedBlocks.addAll(var2);
         this.power *= 2.0F;
-        int var27 = MathHelper.floor(this.x - this.power - 1.0);
-        int var28 = MathHelper.floor(this.x + this.power + 1.0);
-        int var29 = MathHelper.floor(this.y - this.power - 1.0);
-        int var31 = MathHelper.floor(this.y + this.power + 1.0);
+        int var28 = MathHelper.floor(this.x - this.power - 1.0);
+        int var29 = MathHelper.floor(this.x + this.power + 1.0);
+        int var30 = MathHelper.floor(this.y - this.power - 1.0);
+        int var32 = MathHelper.floor(this.y + this.power + 1.0);
         int var7 = MathHelper.floor(this.z - this.power - 1.0);
-        int var33 = MathHelper.floor(this.z + this.power + 1.0);
-        List var9 = this.world.getEntities(this.source, Box.getPool().create(var27, var29, var7, var28, var31, var33));
-        Vec3d var35 = Vec3d.getPool().create(this.x, this.y, this.z);
+        int var34 = MathHelper.floor(this.z + this.power + 1.0);
+        List var9 = this.world.getEntities(this.source, Box.getPool().create(var28, var30, var7, var29, var32, var34));
+        Vec3d var36 = this.world.getVec3dPool().create(this.x, this.y, this.z);
 
         for (int var11 = 0; var11 < var9.size(); var11++) {
-            Entity var36 = (Entity)var9.get(var11);
-            double var13 = var36.distanceTo(this.x, this.y, this.z) / this.power;
+            Entity var37 = (Entity)var9.get(var11);
+            double var13 = var37.distanceTo(this.x, this.y, this.z) / this.power;
             if (var13 <= 1.0) {
-                double var37 = var36.x - this.x;
-                double var39 = var36.y + var36.getEyeHeight() - this.y;
-                double var41 = var36.z - this.z;
-                double var43 = MathHelper.sqrt(var37 * var37 + var39 * var39 + var41 * var41);
-                if (var43 != 0.0) {
-                    var37 /= var43;
-                    var39 /= var43;
-                    var41 /= var43;
-                    double var44 = this.world.getBlockDensity(var35, var36.shape);
-                    double var45 = (1.0 - var13) * var44;
-                    var36.takeDamage(DamageSource.EXPLOSION_SCALED, (int)((var45 * var45 + var45) / 2.0 * 8.0 * this.power + 1.0));
-                    var36.velocityX += var37 * var45;
-                    var36.velocityY += var39 * var45;
-                    var36.velocityZ += var41 * var45;
-                    if (var36 instanceof PlayerEntity) {
-                        this.damagedPlayers.put((PlayerEntity)var36, Vec3d.getPool().create(var37 * var45, var39 * var45, var41 * var45));
+                double var38 = var37.x - this.x;
+                double var40 = var37.y + var37.getEyeHeight() - this.y;
+                double var42 = var37.z - this.z;
+                double var44 = MathHelper.sqrt(var38 * var38 + var40 * var40 + var42 * var42);
+                if (var44 != 0.0) {
+                    var38 /= var44;
+                    var40 /= var44;
+                    var42 /= var44;
+                    double var45 = this.world.getBlockDensity(var36, var37.shape);
+                    double var46 = (1.0 - var13) * var45;
+                    var37.takeDamage(DamageSource.EXPLOSION_SCALED, (int)((var46 * var46 + var46) / 2.0 * 8.0 * this.power + 1.0));
+                    var37.velocityX += var38 * var46;
+                    var37.velocityY += var40 * var46;
+                    var37.velocityZ += var42 * var46;
+                    if (var37 instanceof PlayerEntity) {
+                        this.damagedPlayers.put((PlayerEntity)var37, this.world.getVec3dPool().create(var38 * var46, var40 * var46, var42 * var46));
                     }
                 }
             }

@@ -78,6 +78,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public float sleepingCameraOffsetY;
     private Vec3i spawnPoint;
+    private boolean respawnForced;
     private Vec3i minecartTravelStartPos;
     public PlayerAbilities abilities = new PlayerAbilities();
     public int xpLevel;
@@ -266,10 +267,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
         if (var1.getUseAction() == UseAction.EAT) {
             for (int var3 = 0; var3 < var2; var3++) {
-                Vec3d var4 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+                Vec3d var4 = this.world.getVec3dPool().create((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
                 var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-                Vec3d var5 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+                Vec3d var5 = this.world.getVec3dPool().create((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
                 var5.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var5.rotateY(-this.yaw * (float) Math.PI / 180.0F);
                 var5 = var5.add(this.x, this.y + this.getEyeHeight(), this.z);
@@ -531,6 +532,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
         if (var1.contains("SpawnX") && var1.contains("SpawnY") && var1.contains("SpawnZ")) {
             this.spawnPoint = new Vec3i(var1.getInt("SpawnX"), var1.getInt("SpawnY"), var1.getInt("SpawnZ"));
+            this.respawnForced = var1.getBoolean("SpawnForced");
         }
 
         this.hungerManager.readNbt(var1);
@@ -554,6 +556,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             var1.putInt("SpawnX", this.spawnPoint.x);
             var1.putInt("SpawnY", this.spawnPoint.y);
             var1.putInt("SpawnZ", this.spawnPoint.z);
+            var1.putBoolean("SpawnForced", this.respawnForced);
         }
 
         this.hungerManager.writeNbt(var1);
@@ -633,7 +636,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             return 0;
         }
 
-        int var4 = EnchantmentHelper.modifyProtection(this.inventory, var1);
+        int var4 = EnchantmentHelper.modifyProtection(this.inventory.armor, var1);
         if (var4 > 20) {
             var4 = 20;
         }
@@ -992,7 +995,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         if (var3) {
-            this.setSpawnPoint(this.sleepingPos);
+            this.setSpawnPoint(this.sleepingPos, false);
         }
     }
 
@@ -1000,15 +1003,14 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.world.getBlock(this.sleepingPos.x, this.sleepingPos.y, this.sleepingPos.z) == Block.BED.id;
     }
 
-    public static Vec3i loadSpawnPoint(World var0, Vec3i var1) {
-        ChunkSource var2 = var0.getChunkSource();
-        var2.loadChunk(var1.x - 3 >> 4, var1.z - 3 >> 4);
-        var2.loadChunk(var1.x + 3 >> 4, var1.z - 3 >> 4);
-        var2.loadChunk(var1.x - 3 >> 4, var1.z + 3 >> 4);
-        var2.loadChunk(var1.x + 3 >> 4, var1.z + 3 >> 4);
-        System.out.println(var1.x + ", " + var1.y + ", " + var1.z);
+    public static Vec3i loadSpawnPoint(World var0, Vec3i var1, boolean var2) {
+        ChunkSource var3 = var0.getChunkSource();
+        var3.loadChunk(var1.x - 3 >> 4, var1.z - 3 >> 4);
+        var3.loadChunk(var1.x + 3 >> 4, var1.z - 3 >> 4);
+        var3.loadChunk(var1.x - 3 >> 4, var1.z + 3 >> 4);
+        var3.loadChunk(var1.x + 3 >> 4, var1.z + 3 >> 4);
         if (var0.getBlock(var1.x, var1.y, var1.z) != Block.BED.id) {
-            return var0.isAir(var1.x, var1.y, var1.z) && var0.isAir(var1.x, var1.y + 1, var1.z) ? var1 : null;
+            return var2 && var0.isAir(var1.x, var1.y, var1.z) && var0.isAir(var1.x, var1.y + 1, var1.z) ? var1 : null;
         } else {
             return BedBlock.getSpawnPoint(var0, var1.x, var1.y, var1.z, 0);
         }
@@ -1055,11 +1057,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.spawnPoint;
     }
 
-    public void setSpawnPoint(Vec3i var1) {
+    public boolean isRespawnForced() {
+        return this.respawnForced;
+    }
+
+    public void setSpawnPoint(Vec3i var1, boolean var2) {
         if (var1 != null) {
             this.spawnPoint = new Vec3i(var1);
+            this.respawnForced = var2;
         } else {
             this.spawnPoint = null;
+            this.respawnForced = false;
         }
     }
 
@@ -1176,11 +1184,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    @Override
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getItemSprite(ItemStack var1, int var2) {
@@ -1209,6 +1212,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         return var3;
+    }
+
+    @Override
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
     }
 
     @Override

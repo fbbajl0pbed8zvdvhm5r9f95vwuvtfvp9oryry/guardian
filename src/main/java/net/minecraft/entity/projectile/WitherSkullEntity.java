@@ -2,13 +2,14 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class WitherSkullEntity extends ProjectileEntity {
     public WitherSkullEntity(World var1) {
@@ -21,6 +22,11 @@ public class WitherSkullEntity extends ProjectileEntity {
         this.setSize(0.3125F, 0.3125F);
     }
 
+    @Override
+    protected float getDrag() {
+        return this.isCharged() ? 0.73F : super.getDrag();
+    }
+
     @Environment(EnvType.CLIENT)
     public WitherSkullEntity(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, var8, var10, var12);
@@ -30,6 +36,16 @@ public class WitherSkullEntity extends ProjectileEntity {
     @Override
     public boolean isOnFire() {
         return false;
+    }
+
+    @Override
+    public float getBlastResistance(Explosion var1, Block var2, int var3, int var4, int var5) {
+        float var6 = super.getBlastResistance(var1, var2, var3, var4, var5);
+        if (this.isCharged() && var2 != Block.BEDROCK && !var2.material.isLiquid()) {
+            var6 = Math.min(0.8F, var6);
+        }
+
+        return var6;
     }
 
     @Override
@@ -60,7 +76,7 @@ public class WitherSkullEntity extends ProjectileEntity {
                 }
             }
 
-            this.world.explode(null, this.x, this.y, this.z, 1.0F, false, true);
+            this.world.explode(this, this.x, this.y, this.z, 1.0F, false, true);
             this.remove();
         }
     }
@@ -76,13 +92,16 @@ public class WitherSkullEntity extends ProjectileEntity {
     }
 
     @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
+    protected void registerSyncedData() {
+        this.syncedData.register(10, (byte)0);
     }
 
-    @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
+    public boolean isCharged() {
+        return this.syncedData.getByte(10) == 1;
+    }
+
+    public void setCharged(boolean var1) {
+        this.syncedData.update(10, Byte.valueOf((byte)(var1 ? 1 : 0)));
     }
 }
 

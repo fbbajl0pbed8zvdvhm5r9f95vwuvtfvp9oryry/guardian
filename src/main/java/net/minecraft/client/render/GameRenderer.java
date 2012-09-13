@@ -325,11 +325,11 @@ public class GameRenderer {
                     HitResult var24 = this.minecraft
                         .world
                         .rayTrace(
-                            Vec3d.getPool().create(var4 + var21, var6 + var22, var8 + var23),
-                            Vec3d.getPool().create(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
+                            this.minecraft.world.getVec3dPool().create(var4 + var21, var6 + var22, var8 + var23),
+                            this.minecraft.world.getVec3dPool().create(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
                         );
                     if (var24 != null) {
-                        double var25 = var24.facePos.distanceTo(Vec3d.getPool().create(var4, var6, var8));
+                        double var25 = var24.facePos.distanceTo(this.minecraft.world.getVec3dPool().create(var4, var6, var8));
                         if (var25 < var30) {
                             var30 = var25;
                         }
@@ -1157,7 +1157,9 @@ public class GameRenderer {
         this.fogGreen = (float)var9.y;
         this.fogBlue = (float)var9.z;
         if (this.minecraft.options.viewDistance < 2) {
-            Vec3d var10 = MathHelper.sin(var2.getSunAngle(var1)) > 0.0F ? Vec3d.getPool().create(-1.0, 0.0, 0.0) : Vec3d.getPool().create(1.0, 0.0, 0.0);
+            Vec3d var10 = MathHelper.sin(var2.getSunAngle(var1)) > 0.0F
+                ? var2.getVec3dPool().create(-1.0, 0.0, 0.0)
+                : var2.getVec3dPool().create(1.0, 0.0, 0.0);
             float var11 = (float)var3.getLookVector(var1).dot(var10);
             if (var11 < 0.0F) {
                 var11 = 0.0F;
