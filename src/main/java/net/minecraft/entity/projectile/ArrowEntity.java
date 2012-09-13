@@ -150,7 +150,7 @@ public class ArrowEntity extends Entity {
         if (var16 > 0) {
             Block.BY_ID[var16].updateShape(this.world, this.blockX, this.blockY, this.blockZ);
             Box var2 = Block.BY_ID[var16].getCollisionShape(this.world, this.blockX, this.blockY, this.blockZ);
-            if (var2 != null && var2.contains(Vec3d.getPool().create(this.x, this.y, this.z))) {
+            if (var2 != null && var2.contains(this.world.getVec3dPool().create(this.x, this.y, this.z))) {
                 this.inGround = true;
             }
         }
@@ -177,13 +177,13 @@ public class ArrowEntity extends Entity {
             }
         } else {
             this.inAirTicks++;
-            Vec3d var17 = Vec3d.getPool().create(this.x, this.y, this.z);
-            Vec3d var3 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var17 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            Vec3d var3 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             HitResult var4 = this.world.rayTrace(var17, var3, false, true);
-            var17 = Vec3d.getPool().create(this.x, this.y, this.z);
-            var3 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var17 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            var3 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var4 != null) {
-                var3 = Vec3d.getPool().create(var4.facePos.x, var4.facePos.y, var4.facePos.z);
+                var3 = this.world.getVec3dPool().create(var4.facePos.x, var4.facePos.y, var4.facePos.z);
             }
 
             Entity var5 = null;

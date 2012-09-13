@@ -170,13 +170,13 @@ public class FishingBobberEntity extends Entity {
                 this.inAirTicks++;
             }
 
-            Vec3d var20 = Vec3d.getPool().create(this.x, this.y, this.z);
-            Vec3d var2 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var20 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             HitResult var3 = this.world.rayTrace(var20, var2);
-            var20 = Vec3d.getPool().create(this.x, this.y, this.z);
-            var2 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var20 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = Vec3d.getPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
+                var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
             }
 
             Entity var4 = null;
@@ -387,6 +387,9 @@ public class FishingBobberEntity extends Entity {
             var13.velocityZ = var7 * var11;
             this.world.addEntity(var13);
             this.thrower.incrementStat(Stats.FISH_CAUGHT, 1);
+            this.thrower
+                .world
+                .addEntity(new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(3) + 1));
             var1 = 1;
         }
 

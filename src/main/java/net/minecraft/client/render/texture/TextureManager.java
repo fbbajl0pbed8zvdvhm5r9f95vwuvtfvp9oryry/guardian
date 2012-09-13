@@ -295,6 +295,10 @@ public class TextureManager {
         }
     }
 
+    public boolean hasHttpTexture(String var1) {
+        return this.httpTextures.containsKey(var1);
+    }
+
     public HttpTexture addHttpTexture(String var1, HttpImageProcessor var2) {
         HttpTexture var3 = (HttpTexture)this.httpTextures.get(var1);
         if (var3 == null) {

@@ -54,7 +54,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
         }
 
         Vec3d var3 = TargetFinder.getTargetAwayFromPosition(
-            this.entity, 10, 7, Vec3d.getPool().create(this.villageDoor.x, this.villageDoor.y, this.villageDoor.z)
+            this.entity, 10, 7, this.entity.world.getVec3dPool().create(this.villageDoor.x, this.villageDoor.y, this.villageDoor.z)
         );
         if (var3 == null) {
             return false;

@@ -600,7 +600,7 @@ public class MinecartEntity extends Entity implements Inventory {
                 var3 += 0.5;
             }
 
-            return Vec3d.getPool().create(var1, var3, var5);
+            return this.world.getVec3dPool().create(var1, var3, var5);
         } else {
             return null;
         }
@@ -734,8 +734,9 @@ public class MinecartEntity extends Entity implements Inventory {
                     if (var1 instanceof MinecartEntity) {
                         double var10 = var1.x - this.x;
                         double var12 = var1.z - this.z;
-                        Vec3d var14 = Vec3d.getPool().create(var10, 0.0, var12).normalize();
-                        Vec3d var15 = Vec3d.getPool()
+                        Vec3d var14 = this.world.getVec3dPool().create(var10, 0.0, var12).normalize();
+                        Vec3d var15 = this.world
+                            .getVec3dPool()
                             .create(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
                             .normalize();
                         double var16 = Math.abs(var14.dot(var15));

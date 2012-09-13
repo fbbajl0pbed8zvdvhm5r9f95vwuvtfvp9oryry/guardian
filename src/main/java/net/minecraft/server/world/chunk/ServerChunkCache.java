@@ -107,6 +107,9 @@ public class ServerChunkCache implements ChunkSource {
             WorldChunk var3 = this.storage.loadChunk(this.world, var1, var2);
             if (var3 != null) {
                 var3.lastSaveTime = this.world.getTime();
+                if (this.generator != null) {
+                    this.generator.placeStructures(var1, var2);
+                }
             }
 
             return var3;
@@ -227,6 +230,10 @@ public class ServerChunkCache implements ChunkSource {
     @Override
     public int size() {
         return this.chunksByPos.size();
+    }
+
+    @Override
+    public void placeStructures(int var1, int var2) {
     }
 }
 

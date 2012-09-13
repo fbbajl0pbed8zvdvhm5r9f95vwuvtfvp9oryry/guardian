@@ -11,8 +11,10 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.locale.Language;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.storage.WorldSaveInfo;
+import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 
 @Environment(EnvType.CLIENT)
@@ -31,6 +33,7 @@ public class SelectWorldScreen extends Screen {
     private ButtonWidget deleteWorldButton;
     private ButtonWidget playSelectedWorldButton;
     private ButtonWidget renameWorldButton;
+    private ButtonWidget recreateWorldButton;
 
     public SelectWorldScreen(Screen var1) {
         this.parent = var1;
@@ -76,13 +79,15 @@ public class SelectWorldScreen extends Screen {
         Language var1 = Language.getInstance();
         this.buttons
             .add(this.playSelectedWorldButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, var1.translate("selectWorld.select")));
-        this.buttons.add(this.renameWorldButton = new ButtonWidget(6, this.width / 2 - 154, this.height - 28, 70, 20, var1.translate("selectWorld.rename")));
-        this.buttons.add(this.deleteWorldButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, var1.translate("selectWorld.delete")));
         this.buttons.add(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, var1.translate("selectWorld.create")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, var1.translate("gui.cancel")));
+        this.buttons.add(this.renameWorldButton = new ButtonWidget(6, this.width / 2 - 154, this.height - 28, 72, 20, var1.translate("selectWorld.rename")));
+        this.buttons.add(this.deleteWorldButton = new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, var1.translate("selectWorld.delete")));
+        this.buttons.add(this.recreateWorldButton = new ButtonWidget(7, this.width / 2 + 4, this.height - 28, 72, 20, var1.translate("selectWorld.recreate")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, var1.translate("gui.cancel")));
         this.playSelectedWorldButton.active = false;
         this.deleteWorldButton.active = false;
         this.renameWorldButton.active = false;
+        this.recreateWorldButton.active = false;
     }
 
     @Override
@@ -103,6 +108,13 @@ public class SelectWorldScreen extends Screen {
                 this.minecraft.openScreen(new EditWorldScreen(this, this.getSaveFileName(this.selectedWorldId)));
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
+            } else if (var1.id == 7) {
+                CreateWorldScreen var5 = new CreateWorldScreen(this);
+                WorldStorage var6 = this.minecraft.getWorldStorageSource().get(this.getSaveFileName(this.selectedWorldId), false);
+                WorldData var4 = var6.loadData();
+                var6.forceSave();
+                var5.copyWorld(var4);
+                this.minecraft.openScreen(var5);
             } else {
                 this.worldList.buttonClicked(var1);
             }

@@ -20,6 +20,13 @@ public abstract class BlockEntityRenderer {
         }
     }
 
+    protected void bindHttpTexture(String var1, String var2) {
+        TextureManager var3 = this.dispatcher.textureManager;
+        if (var3 != null) {
+            var3.bind(var3.loadHttpTexture(var1, var2));
+        }
+    }
+
     public void init(BlockEntityRenderDispatcher var1) {
         this.dispatcher = var1;
     }

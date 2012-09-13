@@ -58,7 +58,7 @@ public class Camera {
         double var9 = var3 + x * 1.0F;
         double var11 = var5 + y * 1.0F;
         double var13 = var7 + z * 1.0F;
-        return Vec3d.getPool().create(var9, var11, var13);
+        return var0.world.getVec3dPool().create(var9, var11, var13);
     }
 
     public static int getLiquidInside(World var0, MobEntity var1, float var2) {

@@ -26,6 +26,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.biome.Biome;
@@ -73,6 +74,7 @@ public abstract class World implements WorldView {
     public final SavedVillageData villages;
     protected final VillageSiege villageSiege = new VillageSiege(this);
     public final Profiler profiler;
+    private final Vec3dPool vec3dPool = new Vec3dPool(300, 2000);
     private ArrayList collisions = new ArrayList();
     private boolean isTickingBlockEntities;
     protected boolean spawnAnimals = true;
@@ -787,7 +789,7 @@ public abstract class World implements WorldView {
                     var1.z = var19;
                 }
 
-                Vec3d var34 = Vec3d.getPool().create(var1.x, var1.y, var1.z);
+                Vec3d var34 = this.getVec3dPool().create(var1.x, var1.y, var1.z);
                 var8 = (int)(var34.x = MathHelper.floor(var1.x));
                 if (var33 == 5) {
                     var8--;
@@ -1091,7 +1093,7 @@ public abstract class World implements WorldView {
             var12 = var12 * (1.0F - var22) + 1.0F * var22;
         }
 
-        return Vec3d.getPool().create(var10, var11, var12);
+        return this.getVec3dPool().create(var10, var11, var12);
     }
 
     public float getTimeOfDay(float var1) {
@@ -1149,7 +1151,7 @@ public abstract class World implements WorldView {
             var6 = var6 * var10 + var15 * (1.0F - var10);
         }
 
-        return Vec3d.getPool().create(var4, var5, var6);
+        return this.getVec3dPool().create(var4, var5, var6);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1506,7 +1508,7 @@ public abstract class World implements WorldView {
         }
 
         boolean var10 = false;
-        Vec3d var11 = Vec3d.getPool().create(0.0, 0.0, 0.0);
+        Vec3d var11 = this.getVec3dPool().create(0.0, 0.0, 0.0);
 
         for (int var12 = var4; var12 < var5; var12++) {
             for (int var13 = var6; var13 < var7; var13++) {
@@ -1612,7 +1614,7 @@ public abstract class World implements WorldView {
                     double var14 = var2.minX + (var2.maxX - var2.minX) * var11;
                     double var16 = var2.minY + (var2.maxY - var2.minY) * var12;
                     double var18 = var2.minZ + (var2.maxZ - var2.minZ) * var13;
-                    if (this.rayTrace(Vec3d.getPool().create(var14, var16, var18), var1) == null) {
+                    if (this.rayTrace(this.getVec3dPool().create(var14, var16, var18), var1) == null) {
                         var9++;
                     }
 
@@ -2714,6 +2716,11 @@ public abstract class World implements WorldView {
         for (WorldEventListener var7 : this.eventListeners) {
             var7.updateBlockMiningProgress(var1, var2, var3, var4, var5);
         }
+    }
+
+    @Override
+    public Vec3dPool getVec3dPool() {
+        return this.vec3dPool;
     }
 }
 

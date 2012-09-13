@@ -28,6 +28,7 @@ class SelectWorldScreen__WorldListWidget extends ListWidget {
         SelectWorldScreen.getPlaySelectedWorldButton(this.parent).active = var3;
         SelectWorldScreen.getDeleteWorldButton(this.parent).active = var3;
         SelectWorldScreen.getRenameWorldButton(this.parent).active = var3;
+        SelectWorldScreen.getRecreateWorldButton(this.parent).active = var3;
         if (var2 && var3) {
             this.parent.selectWorld(var1);
         }

@@ -57,11 +57,11 @@ public class HumanoidModel extends Model {
         this.leftArm.setPos(5.0F, 2.0F + var2, 0.0F);
         this.rightLeg = new ModelPart(this, 0, 16);
         this.rightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
-        this.rightLeg.setPos(-2.0F, 12.0F + var2, 0.0F);
+        this.rightLeg.setPos(-1.9F, 12.0F + var2, 0.0F);
         this.leftLeg = new ModelPart(this, 0, 16);
         this.leftLeg.flipped = true;
         this.leftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
-        this.leftLeg.setPos(2.0F, 12.0F + var2, 0.0F);
+        this.leftLeg.setPos(1.9F, 12.0F + var2, 0.0F);
     }
 
     @Override
@@ -160,8 +160,8 @@ public class HumanoidModel extends Model {
             this.head.y = 1.0F;
         } else {
             this.body.rotationX = 0.0F;
-            this.rightLeg.z = 0.0F;
-            this.leftLeg.z = 0.0F;
+            this.rightLeg.z = 0.1F;
+            this.leftLeg.z = 0.1F;
             this.rightLeg.y = 12.0F;
             this.leftLeg.y = 12.0F;
             this.head.y = 0.0F;

@@ -199,7 +199,7 @@ public class ServerPlayerInteractionManager {
         int var4 = var3.size;
         int var5 = var3.getMetadata();
         ItemStack var6 = var3.startUsing(var2, var1);
-        if (var6 != var3 || var6 != null && var6.size != var4 || var6 != null && var6.getUseDuration() > 0) {
+        if (var6 != var3 || var6 != null && (var6.size != var4 || var6.getUseDuration() > 0 || var6.getMetadata() != var5)) {
             var1.inventory.items[var1.inventory.selectedSlot] = var6;
             if (this.isCreative()) {
                 var6.size = var4;

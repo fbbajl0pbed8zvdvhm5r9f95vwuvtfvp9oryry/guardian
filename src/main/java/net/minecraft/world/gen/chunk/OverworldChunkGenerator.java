@@ -443,5 +443,15 @@ public class OverworldChunkGenerator implements ChunkSource {
     public int size() {
         return 0;
     }
+
+    @Override
+    public void placeStructures(int var1, int var2) {
+        if (this.placeStructures) {
+            this.mineshaft.place(this, this.world, var1, var2, null);
+            this.village.place(this, this.world, var1, var2, null);
+            this.stronghold.place(this, this.world, var1, var2, null);
+            this.witchHut.place(this, this.world, var1, var2, null);
+        }
+    }
 }
 

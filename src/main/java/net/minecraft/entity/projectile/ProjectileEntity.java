@@ -99,13 +99,13 @@ public abstract class ProjectileEntity extends Entity {
                 this.inAirTicks++;
             }
 
-            Vec3d var15 = Vec3d.getPool().create(this.x, this.y, this.z);
-            Vec3d var2 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             HitResult var3 = this.world.rayTrace(var15, var2);
-            var15 = Vec3d.getPool().create(this.x, this.y, this.z);
-            var2 = Vec3d.getPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = Vec3d.getPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
+                var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
             }
 
             Entity var4 = null;
@@ -160,7 +160,7 @@ public abstract class ProjectileEntity extends Entity {
 
             this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
             this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-            float var19 = 0.95F;
+            float var19 = this.getDrag();
             if (this.isInWater()) {
                 for (int var20 = 0; var20 < 4; var20++) {
                     float var21 = 0.25F;
@@ -190,6 +190,10 @@ public abstract class ProjectileEntity extends Entity {
         } else {
             this.remove();
         }
+    }
+
+    protected float getDrag() {
+        return 0.95F;
     }
 
     protected abstract void onHit(HitResult hitResult);
@@ -255,15 +259,15 @@ public abstract class ProjectileEntity extends Entity {
         }
     }
 
-    @Override
-    public float getBrightness(float var1) {
-        return 1.0F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public float getShadowHeightOffset() {
         return 0.0F;
+    }
+
+    @Override
+    public float getBrightness(float var1) {
+        return 1.0F;
     }
 
     @Environment(EnvType.CLIENT)

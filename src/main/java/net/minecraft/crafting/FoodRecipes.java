@@ -11,6 +11,7 @@ public class FoodRecipes {
         var1.registerShaped(new ItemStack(Block.MELON_BLOCK), "MMM", "MMM", "MMM", 'M', Item.MELON);
         var1.registerShaped(new ItemStack(Item.MELON_SEEDS), "M", 'M', Item.MELON);
         var1.registerShaped(new ItemStack(Item.PUMPKIN_SEEDS, 4), "M", 'M', Block.PUMPKIN);
+        var1.registerShapeless(new ItemStack(Item.PUMPKIN_PIE), Block.PUMPKIN, Item.SUGAR, Item.EGG);
         var1.registerShapeless(new ItemStack(Item.FERMENTED_SPIDER_EYE), Item.SPIDER_EYE, Block.BROWN_MUSHROOM, Item.SUGAR);
         var1.registerShapeless(new ItemStack(Item.SPECKLED_MELON), Item.MELON, Item.GOLD_NUGGET);
         var1.registerShapeless(new ItemStack(Item.BLAZE_POWDER, 2), Item.BLAZE_ROD);

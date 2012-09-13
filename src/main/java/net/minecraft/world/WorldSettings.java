@@ -12,6 +12,7 @@ public final class WorldSettings {
     private final WorldGeneratorType generatorType;
     private boolean allowCommands;
     private boolean generateBonusChest;
+    private String generatorOptions = "";
 
     public WorldSettings(long var1, WorldSettings__GameMode var3, boolean var4, boolean var5, WorldGeneratorType var6) {
         this.seed = var1;
@@ -33,6 +34,12 @@ public final class WorldSettings {
     @Environment(EnvType.CLIENT)
     public WorldSettings enableCommands() {
         this.allowCommands = true;
+        return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public WorldSettings setGeneratorOptions(String var1) {
+        this.generatorOptions = var1;
         return this;
     }
 
@@ -66,6 +73,10 @@ public final class WorldSettings {
 
     public static WorldSettings__GameMode getGameModeById(int var0) {
         return WorldSettings__GameMode.byId(var0);
+    }
+
+    public String getGeneratorOptions() {
+        return this.generatorOptions;
     }
 }
 

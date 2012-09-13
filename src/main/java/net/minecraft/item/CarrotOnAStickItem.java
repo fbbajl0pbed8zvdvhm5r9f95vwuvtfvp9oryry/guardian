@@ -2,11 +2,16 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.passive.animal.PigEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.world.World;
 
 public class CarrotOnAStickItem extends Item {
     public CarrotOnAStickItem(int var1) {
         super(var1);
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
+        this.setMaxStackSize(1);
+        this.setMaxDamage(20);
     }
 
     @Environment(EnvType.CLIENT)
@@ -19,6 +24,22 @@ public class CarrotOnAStickItem extends Item {
     @Override
     public boolean shouldRotate() {
         return true;
+    }
+
+    @Override
+    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
+        if (var3.isRiding() && var3.vehicle instanceof PigEntity) {
+            PigEntity var4 = (PigEntity)var3.vehicle;
+            if (var4.getPlayerControlGoal().canStartMoving()) {
+                var4.getPlayerControlGoal().startMoving();
+                var1.takeDamageAndBreak(6, var3);
+                if (var1.size == 0) {
+                    return new ItemStack(Item.FISHING_ROD);
+                }
+            }
+        }
+
+        return var1;
     }
 }
 

@@ -33,7 +33,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.WorldData;
@@ -368,7 +367,6 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     public void tick() {
         long var1 = System.nanoTime();
         Box.getPool().tick();
-        Vec3d.getPool().tick();
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
@@ -417,6 +415,9 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
             if (var1 == 0 || this.isNetherAllowed()) {
                 ServerWorld var4 = this.worlds[var1];
                 this.profiler.push(var4.getData().getName());
+                this.profiler.push("pools");
+                var4.getVec3dPool().tick();
+                this.profiler.pop();
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager.sendPacket(new WorldTimePacket(var4.getTime(), var4.getTimeOfDay()), var4.dimension.id);
@@ -578,7 +579,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "12w36a";
+        return "12w37a";
     }
 
     public int getPlayerCount() {

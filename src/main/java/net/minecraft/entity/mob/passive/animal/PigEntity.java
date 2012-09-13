@@ -19,6 +19,8 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.world.World;
 
 public class PigEntity extends AnimalEntity {
+    private final PlayerControlGoal playerControlGoal;
+
     public PigEntity(World var1) {
         super(var1);
         this.texture = "/mob/pig.png";
@@ -27,7 +29,7 @@ public class PigEntity extends AnimalEntity {
         float var2 = 0.25F;
         this.goals.addGoal(0, new SwimGoal(this));
         this.goals.addGoal(1, new EscapeDangerGoal(this, 0.38F));
-        this.goals.addGoal(2, new PlayerControlGoal(this, 0.38F));
+        this.goals.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.34F));
         this.goals.addGoal(3, new AnimalBreedGoal(this, var2));
         this.goals.addGoal(4, new TemptGoal(this, 0.3F, Item.CARROT_ON_A_STICK.id, false));
         this.goals.addGoal(5, new FollowParentGoal(this, 0.28F));
@@ -164,6 +166,10 @@ public class PigEntity extends AnimalEntity {
     @Override
     public boolean isBreedingItem(ItemStack var1) {
         return var1 != null && var1.id == Item.CARROT.id;
+    }
+
+    public PlayerControlGoal getPlayerControlGoal() {
+        return this.playerControlGoal;
     }
 }
 

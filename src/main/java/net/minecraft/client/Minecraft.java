@@ -87,7 +87,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profiler__Result;
 import net.minecraft.world.HitResult;
@@ -239,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w36a");
+        Display.setTitle("Minecraft Minecraft 12w37a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -570,7 +569,10 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             this.running = false;
         } else {
             Box.getPool().tick();
-            Vec3d.getPool().tick();
+            if (this.world != null) {
+                this.world.getVec3dPool().tick();
+            }
+
             this.profiler.push("root");
             if (this.canvas == null && Display.isCloseRequested()) {
                 this.stop();
@@ -698,7 +700,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         try {
             System.gc();
             Box.getPool().clear();
-            Vec3d.getPool().clear();
+            this.world.getVec3dPool().clear();
         } catch (Throwable var3) {
         }
 

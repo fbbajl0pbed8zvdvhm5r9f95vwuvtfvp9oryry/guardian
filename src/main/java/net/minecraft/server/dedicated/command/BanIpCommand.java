@@ -42,7 +42,7 @@ public class BanIpCommand extends AbstractCommand {
             Matcher var3 = REGEX_PATTERN.matcher(var2[0]);
             String var4 = null;
             if (var2.length >= 2) {
-                var4 = parseText(var2, 1);
+                var4 = parseText(var1, var2, 1);
             }
 
             if (var3.matches()) {

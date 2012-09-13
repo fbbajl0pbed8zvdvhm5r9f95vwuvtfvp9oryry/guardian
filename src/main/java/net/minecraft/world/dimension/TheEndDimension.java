@@ -54,7 +54,7 @@ public class TheEndDimension extends Dimension {
         var5 *= var4 * 0.0F + 0.15F;
         var6 *= var4 * 0.0F + 0.15F;
         var7 *= var4 * 0.0F + 0.15F;
-        return Vec3d.getPool().create(var5, var6, var7);
+        return this.world.getVec3dPool().create(var5, var6, var7);
     }
 
     @Environment(EnvType.CLIENT)

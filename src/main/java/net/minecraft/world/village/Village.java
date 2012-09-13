@@ -74,7 +74,7 @@ public class Village {
             int var9 = var2 + this.world.random.nextInt(6) - 3;
             int var10 = var3 + this.world.random.nextInt(16) - 8;
             if (this.contains(var8, var9, var10) && this.canIronGolemSpawn(var8, var9, var10, var4, var5, var6)) {
-                return Vec3d.getPool().create(var8, var9, var10);
+                return this.world.getVec3dPool().create(var8, var9, var10);
             }
         }
 

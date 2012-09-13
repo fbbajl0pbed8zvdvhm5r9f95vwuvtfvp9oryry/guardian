@@ -187,8 +187,9 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
                     var13 = -50.0;
                 }
 
-                Vec3d var15 = Vec3d.getPool().create(this.targetX - this.x, this.targetY - this.y, this.targetZ - this.z).normalize();
-                Vec3d var49 = Vec3d.getPool()
+                Vec3d var15 = this.world.getVec3dPool().create(this.targetX - this.x, this.targetY - this.y, this.targetZ - this.z).normalize();
+                Vec3d var49 = this.world
+                    .getVec3dPool()
                     .create(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F))
                     .normalize();
                 float var17 = (float)(var49.dot(var15) + 0.5) / 1.5F;
@@ -214,7 +215,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
                     this.move(this.velocityX, this.velocityY, this.velocityZ);
                 }
 
-                Vec3d var23 = Vec3d.getPool().create(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                Vec3d var23 = this.world.getVec3dPool().create(this.velocityX, this.velocityY, this.velocityZ).normalize();
                 float var24 = (float)(var23.dot(var49) + 1.0) / 2.0F;
                 var24 = 0.8F + 0.15F * var24;
                 this.velocityX *= var24;

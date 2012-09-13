@@ -88,7 +88,12 @@ public class MobRenderer extends EntityRenderer {
                 if (var18 > 0) {
                     this.decorationModel.prepare(var1, var16, var15, var9);
                     this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
-                    if (var18 == 15) {
+                    if ((var18 & 240) == 16) {
+                        this.renderArmorPiece(var1, var17, var9);
+                        this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    }
+
+                    if ((var18 & 15) == 15) {
                         float var19 = var1.ticks + var9;
                         this.bindTexture("%blur%/misc/glint.png");
                         GL11.glEnable(3042);
@@ -229,6 +234,9 @@ public class MobRenderer extends EntityRenderer {
 
     protected int bindTexture(MobEntity var1, int var2, float var3) {
         return -1;
+    }
+
+    protected void renderArmorPiece(MobEntity var1, int var2, float var3) {
     }
 
     protected float getDeathYaw(MobEntity var1) {

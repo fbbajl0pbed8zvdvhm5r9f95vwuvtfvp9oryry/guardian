@@ -191,7 +191,7 @@ public class PathNavigation {
     }
 
     private Vec3d getTempPos() {
-        return Vec3d.getPool().create(this.mob.x, this.getSurfaceY(), this.mob.z);
+        return this.world.getVec3dPool().create(this.mob.x, this.getSurfaceY(), this.mob.z);
     }
 
     private int getSurfaceY() {

@@ -144,7 +144,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     private Vec3d getFlow(WorldView var1, int var2, int var3, int var4) {
-        Vec3d var5 = Vec3d.getPool().create(0.0, 0.0, 0.0);
+        Vec3d var5 = var1.getVec3dPool().create(0.0, 0.0, 0.0);
         int var6 = this.getLiquidDepth(var1, var2, var3, var4);
 
         for (int var7 = 0; var7 < 4; var7++) {

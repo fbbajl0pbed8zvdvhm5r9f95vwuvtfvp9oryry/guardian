@@ -10,6 +10,8 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class Lighting {
     private static FloatBuffer BUFFER = MemoryTracker.createFloatBuffer(16);
+    private static final Vec3d LIGHT_0 = Vec3d.of(0.2F, 1.0, -0.7F).normalize();
+    private static final Vec3d LIGHT_1 = Vec3d.of(-0.2F, 1.0, 0.7F).normalize();
 
     public static void turnOff() {
         GL11.glDisable(2896);
@@ -27,13 +29,11 @@ public class Lighting {
         float var0 = 0.4F;
         float var1 = 0.6F;
         float var2 = 0.0F;
-        Vec3d var3 = Vec3d.getPool().create(0.2F, 1.0, -0.7F).normalize();
-        GL11.glLight(16384, 4611, getBuffer(var3.x, var3.y, var3.z, 0.0));
+        GL11.glLight(16384, 4611, getBuffer(LIGHT_0.x, LIGHT_0.y, LIGHT_0.z, 0.0));
         GL11.glLight(16384, 4609, getBuffer(var1, var1, var1, 1.0F));
         GL11.glLight(16384, 4608, getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
         GL11.glLight(16384, 4610, getBuffer(var2, var2, var2, 1.0F));
-        var3 = Vec3d.getPool().create(-0.2F, 1.0, 0.7F).normalize();
-        GL11.glLight(16385, 4611, getBuffer(var3.x, var3.y, var3.z, 0.0));
+        GL11.glLight(16385, 4611, getBuffer(LIGHT_1.x, LIGHT_1.y, LIGHT_1.z, 0.0));
         GL11.glLight(16385, 4609, getBuffer(var1, var1, var1, 1.0F));
         GL11.glLight(16385, 4608, getBuffer(0.0F, 0.0F, 0.0F, 1.0F));
         GL11.glLight(16385, 4610, getBuffer(var2, var2, var2, 1.0F));

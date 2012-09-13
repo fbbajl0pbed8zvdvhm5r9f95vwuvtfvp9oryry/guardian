@@ -18,13 +18,13 @@ public class HitResult {
         this.y = var2;
         this.z = var3;
         this.face = var4;
-        this.facePos = Vec3d.getPool().create(var5.x, var5.y, var5.z);
+        this.facePos = var5.pool.create(var5.x, var5.y, var5.z);
     }
 
     public HitResult(Entity var1) {
         this.type = HitResult__Type.ENTITY;
         this.entity = var1;
-        this.facePos = Vec3d.getPool().create(var1.x, var1.y, var1.z);
+        this.facePos = var1.world.getVec3dPool().create(var1.x, var1.y, var1.z);
     }
 }
 

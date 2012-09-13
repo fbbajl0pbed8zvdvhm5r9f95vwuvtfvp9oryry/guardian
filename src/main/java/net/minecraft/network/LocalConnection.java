@@ -108,6 +108,7 @@ public class LocalConnection implements Connection {
     }
 
     public void accept(Packet var1) {
+        String var2 = this.listener.isServer() ? ">" : "<";
         if (var1.canBeHandledOffMainThread() && this.listener.canRunOffMainThread()) {
             var1.handle(this.listener);
         } else {

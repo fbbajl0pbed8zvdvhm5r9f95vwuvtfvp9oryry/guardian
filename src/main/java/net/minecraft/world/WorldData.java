@@ -110,6 +110,7 @@ public class WorldData {
         this.name = var2;
         this.hardcore = var1.isHardcore();
         this.generatorType = var1.getGeneratorType();
+        this.generatorOptions = var1.getGeneratorOptions();
         this.allowCommands = var1.allowCommands();
         this.initialized = false;
     }

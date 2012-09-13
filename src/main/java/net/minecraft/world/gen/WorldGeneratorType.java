@@ -9,6 +9,7 @@ public class WorldGeneratorType {
     public static final WorldGeneratorType FLAT = new WorldGeneratorType(1, "flat");
     public static final WorldGeneratorType LARGE_BIOMES = new WorldGeneratorType(2, "largeBiomes");
     public static final WorldGeneratorType DEFAULT_1_1 = new WorldGeneratorType(8, "default_1_1", 0).setVisible(false);
+    private final int id;
     private final String key;
     private final int version;
     private boolean visible;
@@ -22,6 +23,7 @@ public class WorldGeneratorType {
         this.key = var2;
         this.version = var3;
         this.visible = true;
+        this.id = var1;
         BY_ID[var1] = this;
     }
 
@@ -69,6 +71,11 @@ public class WorldGeneratorType {
         }
 
         return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
     }
 }
 

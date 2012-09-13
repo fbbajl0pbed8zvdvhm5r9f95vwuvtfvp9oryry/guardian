@@ -25,7 +25,7 @@ public class WanderThroughVillageGoal extends Goal {
         }
 
         Vec3i var1 = this.entity.getHousePosition();
-        Vec3d var2 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, Vec3d.getPool().create(var1.x, var1.y, var1.z));
+        Vec3d var2 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, this.entity.world.getVec3dPool().create(var1.x, var1.y, var1.z));
         if (var2 == null) {
             return false;
         }

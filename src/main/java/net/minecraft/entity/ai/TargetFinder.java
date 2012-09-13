@@ -63,7 +63,7 @@ public class TargetFinder {
             }
         }
 
-        return var5 ? Vec3d.getPool().create(var6, var7, var8) : null;
+        return var5 ? var0.world.getVec3dPool().create(var6, var7, var8) : null;
     }
 }
 

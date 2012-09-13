@@ -290,7 +290,8 @@ public abstract class MobEntity extends Entity {
     public boolean canSee(Entity var1) {
         return this.world
                 .rayTrace(
-                    Vec3d.getPool().create(this.x, this.y + this.getEyeHeight(), this.z), Vec3d.getPool().create(var1.x, var1.y + var1.getEyeHeight(), var1.z)
+                    this.world.getVec3dPool().create(this.x, this.y + this.getEyeHeight(), this.z),
+                    this.world.getVec3dPool().create(var1.x, var1.y + var1.getEyeHeight(), var1.z)
                 )
             == null;
     }
@@ -1230,7 +1231,7 @@ public abstract class MobEntity extends Entity {
                         }
 
                         if (var17) {
-                            if (var8 != null) {
+                            if (var8 != null && this.random.nextFloat() - 0.1F < this.equipmentDropChance[var6]) {
                                 this.dropItem(var8, 0.0F);
                             }
 
@@ -1453,13 +1454,13 @@ public abstract class MobEntity extends Entity {
     @Environment(EnvType.CLIENT)
     public Vec3d getPosition(float var1) {
         if (var1 == 1.0F) {
-            return Vec3d.getPool().create(this.x, this.y, this.z);
+            return this.world.getVec3dPool().create(this.x, this.y, this.z);
         }
 
         double var2 = this.lastX + (this.x - this.lastX) * var1;
         double var4 = this.lastY + (this.y - this.lastY) * var1;
         double var6 = this.lastZ + (this.z - this.lastZ) * var1;
-        return Vec3d.getPool().create(var2, var4, var6);
+        return this.world.getVec3dPool().create(var2, var4, var6);
     }
 
     public Vec3d getLookVector(float var1) {
@@ -1468,7 +1469,7 @@ public abstract class MobEntity extends Entity {
             float var9 = MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
             float var10 = -MathHelper.cos(-this.pitch * (float) (Math.PI / 180.0));
             float var11 = MathHelper.sin(-this.pitch * (float) (Math.PI / 180.0));
-            return Vec3d.getPool().create(var9 * var10, var11, var8 * var10);
+            return this.world.getVec3dPool().create(var9 * var10, var11, var8 * var10);
         } else {
             float var2 = this.lastPitch + (this.pitch - this.lastPitch) * var1;
             float var3 = this.lastYaw + (this.yaw - this.lastYaw) * var1;
@@ -1476,7 +1477,7 @@ public abstract class MobEntity extends Entity {
             float var5 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
             float var6 = -MathHelper.cos(-var2 * (float) (Math.PI / 180.0));
             float var7 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0));
-            return Vec3d.getPool().create(var5 * var6, var7, var4 * var6);
+            return this.world.getVec3dPool().create(var5 * var6, var7, var4 * var6);
         }
     }
 
@@ -1690,15 +1691,26 @@ public abstract class MobEntity extends Entity {
         this.world.playSound(this, "random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
 
         for (int var2 = 0; var2 < 5; var2++) {
-            Vec3d var3 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            Vec3d var3 = this.world.getVec3dPool().create((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
             var3.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var3.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-            Vec3d var4 = Vec3d.getPool().create((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+            Vec3d var4 = this.world.getVec3dPool().create((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
             var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
             var4 = var4.add(this.x, this.y + this.getEyeHeight(), this.z);
             this.world.addParticle("iconcrack_" + var1.getItem().id, var4.x, var4.y, var4.z, var3.x, var3.y + 0.05, var3.z);
         }
+    }
+
+    @Override
+    public int getSafeFallDistance() {
+        int var1 = (int)(this.health - this.getMaxHealth() * 0.33F);
+        var1 -= (3 - this.world.difficulty) * 4;
+        if (var1 < 0) {
+            var1 = 0;
+        }
+
+        return var1 + 3;
     }
 
     public ItemStack getDisplayItemInHand() {
@@ -1797,6 +1809,10 @@ public abstract class MobEntity extends Entity {
     }
 
     public static int getEquipmentSlot(ItemStack var0) {
+        if (var0.id == Block.PUMPKIN.id || var0.id == Item.SKULL.id) {
+            return 4;
+        }
+
         if (var0.getItem() instanceof ArmorItem) {
             switch (((ArmorItem)var0.getItem()).slot) {
                 case 0:

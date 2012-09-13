@@ -740,7 +740,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleSpawnPoint(SpawnPointPacket var1) {
-        this.minecraft.player.setSpawnPoint(new Vec3i(var1.x, var1.y, var1.z));
+        this.minecraft.player.setSpawnPoint(new Vec3i(var1.x, var1.y, var1.z), true);
         this.minecraft.world.getData().setSpawnPoint(var1.x, var1.y, var1.z);
     }
 

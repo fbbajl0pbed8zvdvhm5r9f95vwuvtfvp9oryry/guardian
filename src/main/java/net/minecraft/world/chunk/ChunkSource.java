@@ -28,5 +28,7 @@ public interface ChunkSource {
     BlockPos findNearestStructure(World world, String string, int i, int j, int k);
 
     int size();
+
+    void placeStructures(int i, int j);
 }
 

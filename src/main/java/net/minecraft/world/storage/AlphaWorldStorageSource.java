@@ -99,23 +99,47 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     }
 
     @Override
-    public void delete(String var1) {
+    public boolean delete(String var1) {
         File var2 = new File(this.dir, var1);
-        if (var2.exists()) {
-            deleteFilesAndDirs(var2.listFiles());
-            var2.delete();
+        if (!var2.exists()) {
+            return true;
         }
-    }
 
-    protected static void deleteFilesAndDirs(File[] var0) {
-        for (File var4 : var0) {
-            if (var4.isDirectory()) {
-                System.out.println("Deleting " + var4);
-                deleteFilesAndDirs(var4.listFiles());
+        System.out.println("Deleting level " + var1);
+
+        for (int var3 = 1; var3 <= 5; var3++) {
+            System.out.println("Attempt " + var3 + "...");
+            if (deleteFilesAndDirs(var2.listFiles())) {
+                break;
             }
 
-            var4.delete();
+            System.out.println("Unsuccessful in deleting contents.");
+            if (var3 < 5) {
+                try {
+                    Thread.sleep(500L);
+                } catch (InterruptedException var5) {
+                }
+            }
         }
+
+        return var2.delete();
+    }
+
+    protected static boolean deleteFilesAndDirs(File[] var0) {
+        for (File var4 : var0) {
+            System.out.println("Deleting " + var4);
+            if (var4.isDirectory() && !deleteFilesAndDirs(var4.listFiles())) {
+                System.out.println("Couldn't delete directory " + var4);
+                return false;
+            }
+
+            if (!var4.delete()) {
+                System.out.println("Couldn't delete file " + var4);
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override

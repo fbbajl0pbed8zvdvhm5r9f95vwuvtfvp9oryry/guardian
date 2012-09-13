@@ -93,5 +93,9 @@ public class ClientChunkCache implements ChunkSource {
     public int size() {
         return this.chunks.size();
     }
+
+    @Override
+    public void placeStructures(int var1, int var2) {
+    }
 }
 

@@ -1026,14 +1026,14 @@ public class BlockRenderer {
         float var22 = 0.0625F;
         float var23 = 0.0625F;
         float var24 = 0.625F;
-        var21[0] = Vec3d.getPool().create(-var22, 0.0, -var23);
-        var21[1] = Vec3d.getPool().create(var22, 0.0, -var23);
-        var21[2] = Vec3d.getPool().create(var22, 0.0, var23);
-        var21[3] = Vec3d.getPool().create(-var22, 0.0, var23);
-        var21[4] = Vec3d.getPool().create(-var22, var24, -var23);
-        var21[5] = Vec3d.getPool().create(var22, var24, -var23);
-        var21[6] = Vec3d.getPool().create(var22, var24, var23);
-        var21[7] = Vec3d.getPool().create(-var22, var24, var23);
+        var21[0] = this.world.getVec3dPool().create(-var22, 0.0, -var23);
+        var21[1] = this.world.getVec3dPool().create(var22, 0.0, -var23);
+        var21[2] = this.world.getVec3dPool().create(var22, 0.0, var23);
+        var21[3] = this.world.getVec3dPool().create(-var22, 0.0, var23);
+        var21[4] = this.world.getVec3dPool().create(-var22, var24, -var23);
+        var21[5] = this.world.getVec3dPool().create(var22, var24, -var23);
+        var21[6] = this.world.getVec3dPool().create(var22, var24, var23);
+        var21[7] = this.world.getVec3dPool().create(-var22, var24, var23);
 
         for (int var25 = 0; var25 < 8; var25++) {
             if (var7) {
@@ -1198,14 +1198,14 @@ public class BlockRenderer {
         float var26 = 0.046875F;
         float var27 = 0.046875F;
         float var28 = 0.3125F;
-        var25[0] = Vec3d.getPool().create(-var26, 0.0, -var27);
-        var25[1] = Vec3d.getPool().create(var26, 0.0, -var27);
-        var25[2] = Vec3d.getPool().create(var26, 0.0, var27);
-        var25[3] = Vec3d.getPool().create(-var26, 0.0, var27);
-        var25[4] = Vec3d.getPool().create(-var26, var28, -var27);
-        var25[5] = Vec3d.getPool().create(var26, var28, -var27);
-        var25[6] = Vec3d.getPool().create(var26, var28, var27);
-        var25[7] = Vec3d.getPool().create(-var26, var28, var27);
+        var25[0] = this.world.getVec3dPool().create(-var26, 0.0, -var27);
+        var25[1] = this.world.getVec3dPool().create(var26, 0.0, -var27);
+        var25[2] = this.world.getVec3dPool().create(var26, 0.0, var27);
+        var25[3] = this.world.getVec3dPool().create(-var26, 0.0, var27);
+        var25[4] = this.world.getVec3dPool().create(-var26, var28, -var27);
+        var25[5] = this.world.getVec3dPool().create(var26, var28, -var27);
+        var25[6] = this.world.getVec3dPool().create(var26, var28, var27);
+        var25[7] = this.world.getVec3dPool().create(-var26, var28, var27);
 
         for (int var29 = 0; var29 < 8; var29++) {
             var25[var29].z += 0.0625;
@@ -1301,14 +1301,14 @@ public class BlockRenderer {
         float var63 = 0.09375F;
         float var38 = 0.09375F;
         float var39 = 0.03125F;
-        var25[0] = Vec3d.getPool().create(-var63, 0.0, -var38);
-        var25[1] = Vec3d.getPool().create(var63, 0.0, -var38);
-        var25[2] = Vec3d.getPool().create(var63, 0.0, var38);
-        var25[3] = Vec3d.getPool().create(-var63, 0.0, var38);
-        var25[4] = Vec3d.getPool().create(-var63, var39, -var38);
-        var25[5] = Vec3d.getPool().create(var63, var39, -var38);
-        var25[6] = Vec3d.getPool().create(var63, var39, var38);
-        var25[7] = Vec3d.getPool().create(-var63, var39, var38);
+        var25[0] = this.world.getVec3dPool().create(-var63, 0.0, -var38);
+        var25[1] = this.world.getVec3dPool().create(var63, 0.0, -var38);
+        var25[2] = this.world.getVec3dPool().create(var63, 0.0, var38);
+        var25[3] = this.world.getVec3dPool().create(-var63, 0.0, var38);
+        var25[4] = this.world.getVec3dPool().create(-var63, var39, -var38);
+        var25[5] = this.world.getVec3dPool().create(var63, var39, -var38);
+        var25[6] = this.world.getVec3dPool().create(var63, var39, var38);
+        var25[7] = this.world.getVec3dPool().create(-var63, var39, var38);
 
         for (int var40 = 0; var40 < 8; var40++) {
             var25[var40].z += 0.21875;
