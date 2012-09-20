@@ -92,8 +92,8 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected boolean makesSteps() {
-        return false;
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.wolf.step", 0.15F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)

@@ -20,6 +20,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.monster.CreeperEntity;
 import net.minecraft.entity.mob.monster.GhastEntity;
+import net.minecraft.entity.mob.monster.Monster;
 import net.minecraft.entity.mob.monster.MonsterEntity;
 import net.minecraft.entity.mob.passive.animal.PigEntity;
 import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
@@ -252,7 +253,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Override
     public int getMaxNetherPortalTime() {
-        return 80;
+        return this.abilities.invulnerable ? 0 : 80;
     }
 
     @Override
@@ -597,7 +598,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.wakeUp(true, true, false);
         }
 
-        Entity var3 = var1.getAttacker();
         if (var1.isScaledWithDifficulty()) {
             if (this.world.difficulty == 0) {
                 var2 = 0;
@@ -616,13 +616,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             return false;
         }
 
-        Entity var4 = var1.getAttacker();
-        if (var4 instanceof ArrowEntity && ((ArrowEntity)var4).shooter != null) {
-            var4 = ((ArrowEntity)var4).shooter;
+        Entity var3 = var1.getAttacker();
+        if (var3 instanceof ArrowEntity && ((ArrowEntity)var3).shooter != null) {
+            var3 = ((ArrowEntity)var3).shooter;
         }
 
-        if (var4 instanceof MobEntity) {
-            this.wolvesAttack((MobEntity)var4, false);
+        if (var3 instanceof MobEntity) {
+            this.wolvesAttack((MobEntity)var3, false);
         }
 
         this.incrementStat(Stats.DAMAGE_TAKEN, var2);
@@ -1179,7 +1179,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Override
     public void onKill(MobEntity var1) {
-        if (var1 instanceof MonsterEntity) {
+        if (var1 instanceof Monster) {
             this.incrementStat(Achievements.KILL_ENEMY);
         }
     }
@@ -1259,6 +1259,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     private void incrementXpLevel() {
         this.xpLevel++;
+        this.world.playSound(this, "random.levelup", 1.0F, 1.0F);
     }
 
     public void addFatigue(float var1) {
@@ -1341,6 +1342,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
             this.score = var1.score;
+            this.facing = var1.facing;
         } else if (this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.copy(var1.inventory);
         }

@@ -74,7 +74,7 @@ public class ChickenEntity extends AnimalEntity {
 
         this.flapProgress = this.flapProgress + this.flapping * 2.0F;
         if (!this.isBaby() && !this.world.isMultiplayer && --this.layEggCooldown <= 0) {
-            this.world.playSound(this, "mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.world.playSound(this, "mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(Item.EGG.id, 1);
             this.layEggCooldown = this.random.nextInt(6000) + 6000;
         }
@@ -86,17 +86,22 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.chicken";
+        return "mob.chicken.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.chickenhurt";
+        return "mob.chicken.hurt";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.chickenhurt";
+        return "mob.chicken.hurt";
+    }
+
+    @Override
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.chicken.step", 0.15F, 1.0F);
     }
 
     @Override

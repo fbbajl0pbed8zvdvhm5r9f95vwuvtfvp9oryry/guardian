@@ -104,12 +104,12 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     protected String getHurtSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override

@@ -4,13 +4,13 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.monster.RangedAttackMob;
 
 public class ProjectileAttackGoal extends Goal {
-    MobEntity mob;
-    RangedAttackMob rangedAttackMob;
-    MobEntity target;
-    int ticksUntilNextAttack = 0;
-    float speed;
-    int seenTargetTicks = 0;
-    int cooldown;
+    private final MobEntity mob;
+    private final RangedAttackMob rangedAttackMob;
+    private MobEntity target;
+    private int ticksUntilNextAttack = 0;
+    private float speed;
+    private int seenTargetTicks = 0;
+    private int cooldown;
     private float squaredAttackRange;
 
     public ProjectileAttackGoal(RangedAttackMob var1, float var2, int var3, float var4) {
@@ -45,6 +45,7 @@ public class ProjectileAttackGoal extends Goal {
     @Override
     public void stop() {
         this.target = null;
+        this.seenTargetTicks = 0;
     }
 
     @Override

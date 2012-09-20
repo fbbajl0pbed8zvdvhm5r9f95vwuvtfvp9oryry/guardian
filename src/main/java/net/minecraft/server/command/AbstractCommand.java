@@ -11,7 +11,6 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener = null;
-    public static ServerPlayerEntity f_5210617;
 
     public int getRequiredPermissionLevel() {
         return 4;
@@ -69,21 +68,16 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static ServerPlayerEntity parsePlayer(CommandSource var0, String var1) {
-        ServerPlayerEntity var2 = null;
-        if ("@p".equals(var1)) {
-            var2 = MinecraftServer.getInstance().getPlayerManager().getNearest(var0.getCommandSourceBlockPos());
-        } else if ("@r".equals(var1)) {
-            var2 = MinecraftServer.getInstance().getPlayerManager().pick();
-        } else if ("@a".equals(var1)) {
-            var2 = f_5210617;
+        ServerPlayerEntity var2 = TargetSelector.selectFirstPlayer(var0, var1);
+        if (var2 != null) {
+            return var2;
         } else {
             var2 = MinecraftServer.getInstance().getPlayerManager().get(var1);
-        }
-
-        if (var2 == null) {
-            throw new PlayerNotFoundException();
-        } else {
-            return var2;
+            if (var2 == null) {
+                throw new PlayerNotFoundException();
+            } else {
+                return var2;
+            }
         }
     }
 
@@ -101,12 +95,11 @@ public abstract class AbstractCommand implements Command {
 
             String var6 = var1[var5];
             if (var3) {
-                if (var1[var5].equals("@a")) {
-                    var6 = listArgs(MinecraftServer.getInstance().getPlayerNames());
-                } else if (var1[var5].equals("@p")) {
-                    var6 = MinecraftServer.getInstance().getPlayerManager().getNearest(var0.getCommandSourceBlockPos()).getName();
-                } else if (var1[var5].equals("@r")) {
-                    var6 = MinecraftServer.getInstance().getPlayerManager().pick().getName();
+                String var7 = TargetSelector.getSelectionAsText(var0, var6);
+                if (var7 != null) {
+                    var6 = var7;
+                } else if (TargetSelector.isValid(var7)) {
+                    throw new PlayerNotFoundException();
                 }
             }
 

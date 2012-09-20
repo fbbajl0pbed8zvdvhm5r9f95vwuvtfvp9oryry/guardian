@@ -11,7 +11,7 @@ final class Block__9895803 extends Block__Sounds {
     @Environment(EnvType.CLIENT)
     @Override
     public String getBreaking() {
-        return "step.gravel";
+        return "dig.wood";
     }
 }
 

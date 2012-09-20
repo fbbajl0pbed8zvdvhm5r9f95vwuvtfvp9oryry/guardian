@@ -71,7 +71,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.silverfish.step", 1.0F, 1.0F);
+        this.world.playSound(this, "mob.silverfish.step", 0.15F, 1.0F);
     }
 
     @Override

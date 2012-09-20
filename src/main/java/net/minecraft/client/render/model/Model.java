@@ -22,7 +22,7 @@ public abstract class Model {
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
     }
 
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
     }
 
     public void prepare(MobEntity var1, float var2, float var3, float var4) {

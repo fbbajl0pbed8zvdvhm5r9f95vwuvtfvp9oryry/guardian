@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -62,6 +63,7 @@ public abstract class Entity {
     public float height = 1.8F;
     public float lastWalkDistance = 0.0F;
     public float walkDistance = 0.0F;
+    public float distanceMoved = 0.0F;
     public float fallDistance = 0.0F;
     private int blocksWalkedOn = 1;
     public double prevX;
@@ -102,6 +104,7 @@ public abstract class Entity {
     protected boolean inPortal;
     private int portalTime;
     public int dimension;
+    protected int facing = 0;
     public Entity__Size size = Entity__Size.SIZE_2;
 
     public Entity(World var1) {
@@ -266,9 +269,9 @@ public abstract class Entity {
 
         if (this.isSprinting() && !this.isInWater()) {
             int var6 = MathHelper.floor(this.x);
-            int var8 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
-            int var10 = MathHelper.floor(this.z);
-            int var4 = this.world.getBlock(var6, var8, var10);
+            int var9 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+            int var11 = MathHelper.floor(this.z);
+            int var4 = this.world.getBlock(var6, var9, var11);
             if (var4 > 0) {
                 this.world
                     .addParticle(
@@ -285,23 +288,23 @@ public abstract class Entity {
 
         if (this.checkWaterCollisions()) {
             if (!this.inWater && !this.firstTick) {
-                float var7 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
+                float var8 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
                     * 0.2F;
-                if (var7 > 1.0F) {
-                    var7 = 1.0F;
+                if (var8 > 1.0F) {
+                    var8 = 1.0F;
                 }
 
-                this.world.playSound(this, "random.splash", var7, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                float var9 = MathHelper.floor(this.shape.minY);
+                this.world.playSound(this, "liquid.splash", var8, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                float var10 = MathHelper.floor(this.shape.minY);
 
-                for (int var11 = 0; var11 < 1.0F + this.width * 20.0F; var11++) {
-                    float var13 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                for (int var12 = 0; var12 < 1.0F + this.width * 20.0F; var12++) {
+                    float var14 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
                     float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
                     this.world
                         .addParticle(
                             "bubble",
-                            this.x + var13,
-                            var9 + 1.0F,
+                            this.x + var14,
+                            var10 + 1.0F,
                             this.z + var5,
                             this.velocityX,
                             this.velocityY - this.random.nextFloat() * 0.2F,
@@ -309,11 +312,19 @@ public abstract class Entity {
                         );
                 }
 
-                for (int var12 = 0; var12 < 1.0F + this.width * 20.0F; var12++) {
-                    float var14 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                for (int var13 = 0; var13 < 1.0F + this.width * 20.0F; var13++) {
                     float var15 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    this.world.addParticle("splash", this.x + var14, var9 + 1.0F, this.z + var15, this.velocityX, this.velocityY, this.velocityZ);
+                    float var16 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    this.world.addParticle("splash", this.x + var15, var10 + 1.0F, this.z + var16, this.velocityX, this.velocityY, this.velocityZ);
                 }
+            } else if (this.inWater) {
+                float var7 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
+                    * 0.35F;
+                if (var7 > 1.0F) {
+                    var7 = 1.0F;
+                }
+
+                this.world.playSound(this, "liquid.swim", var7, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
             }
 
             this.fallDistance = 0.0F;
@@ -400,7 +411,8 @@ public abstract class Entity {
             this.world.profiler.push("move");
             this.eyeHeightSneakOffset *= 0.4F;
             double var7 = this.x;
-            double var9 = this.z;
+            double var9 = this.y;
+            double var11 = this.z;
             if (this.inCobweb) {
                 this.inCobweb = false;
                 var1 *= 0.25;
@@ -411,162 +423,162 @@ public abstract class Entity {
                 this.velocityZ = 0.0;
             }
 
-            double var11 = var1;
-            double var13 = var3;
-            double var15 = var5;
-            Box var17 = this.shape.copy();
-            boolean var18 = this.onGround && this.isSneaking() && this instanceof PlayerEntity;
-            if (var18) {
-                double var19 = 0.05;
+            double var13 = var1;
+            double var15 = var3;
+            double var17 = var5;
+            Box var19 = this.shape.copy();
+            boolean var20 = this.onGround && this.isSneaking() && this instanceof PlayerEntity;
+            if (var20) {
+                double var21 = 0.05;
 
                 while (var1 != 0.0 && this.world.getCollisions(this, this.shape.moved(var1, -1.0, 0.0)).isEmpty()) {
-                    if (var1 < var19 && var1 >= -var19) {
+                    if (var1 < var21 && var1 >= -var21) {
                         var1 = 0.0;
                     } else if (var1 > 0.0) {
-                        var1 -= var19;
+                        var1 -= var21;
                     } else {
-                        var1 += var19;
+                        var1 += var21;
                     }
 
-                    var11 = var1;
+                    var13 = var1;
                 }
 
-                for (; var5 != 0.0 && this.world.getCollisions(this, this.shape.moved(0.0, -1.0, var5)).isEmpty(); var15 = var5) {
-                    if (var5 < var19 && var5 >= -var19) {
+                for (; var5 != 0.0 && this.world.getCollisions(this, this.shape.moved(0.0, -1.0, var5)).isEmpty(); var17 = var5) {
+                    if (var5 < var21 && var5 >= -var21) {
                         var5 = 0.0;
                     } else if (var5 > 0.0) {
-                        var5 -= var19;
+                        var5 -= var21;
                     } else {
-                        var5 += var19;
+                        var5 += var21;
                     }
                 }
 
                 while (var1 != 0.0 && var5 != 0.0 && this.world.getCollisions(this, this.shape.moved(var1, -1.0, var5)).isEmpty()) {
-                    if (var1 < var19 && var1 >= -var19) {
+                    if (var1 < var21 && var1 >= -var21) {
                         var1 = 0.0;
                     } else if (var1 > 0.0) {
-                        var1 -= var19;
+                        var1 -= var21;
                     } else {
-                        var1 += var19;
+                        var1 += var21;
                     }
 
-                    if (var5 < var19 && var5 >= -var19) {
+                    if (var5 < var21 && var5 >= -var21) {
                         var5 = 0.0;
                     } else if (var5 > 0.0) {
-                        var5 -= var19;
+                        var5 -= var21;
                     } else {
-                        var5 += var19;
+                        var5 += var21;
                     }
 
-                    var11 = var1;
-                    var15 = var5;
+                    var13 = var1;
+                    var17 = var5;
                 }
             }
 
-            List var31 = this.world.getCollisions(this, this.shape.expanded(var1, var3, var5));
+            List var34 = this.world.getCollisions(this, this.shape.expanded(var1, var3, var5));
 
-            for (Box var21 : var31) {
-                var3 = var21.intersectY(this.shape, var3);
+            for (Box var23 : var34) {
+                var3 = var23.intersectY(this.shape, var3);
             }
 
             this.shape.move(0.0, var3, 0.0);
-            if (!this.immovable && var13 != var3) {
+            if (!this.immovable && var15 != var3) {
                 var5 = 0.0;
                 var3 = 0.0;
                 var1 = 0.0;
             }
 
-            boolean var33 = this.onGround || var13 != var3 && var13 < 0.0;
+            boolean var36 = this.onGround || var15 != var3 && var15 < 0.0;
 
-            for (Box var22 : var31) {
-                var1 = var22.intersectX(this.shape, var1);
+            for (Box var24 : var34) {
+                var1 = var24.intersectX(this.shape, var1);
             }
 
             this.shape.move(var1, 0.0, 0.0);
-            if (!this.immovable && var11 != var1) {
+            if (!this.immovable && var13 != var1) {
                 var5 = 0.0;
                 var3 = 0.0;
                 var1 = 0.0;
             }
 
-            for (Box var38 : var31) {
-                var5 = var38.intersectZ(this.shape, var5);
+            for (Box var41 : var34) {
+                var5 = var41.intersectZ(this.shape, var5);
             }
 
             this.shape.move(0.0, 0.0, var5);
-            if (!this.immovable && var15 != var5) {
+            if (!this.immovable && var17 != var5) {
                 var5 = 0.0;
                 var3 = 0.0;
                 var1 = 0.0;
             }
 
-            if (this.stepHeight > 0.0F && var33 && (var18 || this.eyeHeightSneakOffset < 0.05F) && (var11 != var1 || var15 != var5)) {
-                double var36 = var1;
-                double var23 = var3;
-                double var25 = var5;
-                var1 = var11;
+            if (this.stepHeight > 0.0F && var36 && (var20 || this.eyeHeightSneakOffset < 0.05F) && (var13 != var1 || var17 != var5)) {
+                double var39 = var1;
+                double var25 = var3;
+                double var27 = var5;
+                var1 = var13;
                 var3 = this.stepHeight;
-                var5 = var15;
-                Box var27 = this.shape.copy();
-                this.shape.set(var17);
-                var31 = this.world.getCollisions(this, this.shape.expanded(var1, var3, var5));
+                var5 = var17;
+                Box var29 = this.shape.copy();
+                this.shape.set(var19);
+                var34 = this.world.getCollisions(this, this.shape.expanded(var1, var3, var5));
 
-                for (Box var29 : var31) {
-                    var3 = var29.intersectY(this.shape, var3);
+                for (Box var31 : var34) {
+                    var3 = var31.intersectY(this.shape, var3);
                 }
 
                 this.shape.move(0.0, var3, 0.0);
-                if (!this.immovable && var13 != var3) {
+                if (!this.immovable && var15 != var3) {
                     var5 = 0.0;
                     var3 = 0.0;
                     var1 = 0.0;
                 }
 
-                for (Box var48 : var31) {
-                    var1 = var48.intersectX(this.shape, var1);
+                for (Box var51 : var34) {
+                    var1 = var51.intersectX(this.shape, var1);
                 }
 
                 this.shape.move(var1, 0.0, 0.0);
-                if (!this.immovable && var11 != var1) {
+                if (!this.immovable && var13 != var1) {
                     var5 = 0.0;
                     var3 = 0.0;
                     var1 = 0.0;
                 }
 
-                for (Box var49 : var31) {
-                    var5 = var49.intersectZ(this.shape, var5);
+                for (Box var52 : var34) {
+                    var5 = var52.intersectZ(this.shape, var5);
                 }
 
                 this.shape.move(0.0, 0.0, var5);
-                if (!this.immovable && var15 != var5) {
+                if (!this.immovable && var17 != var5) {
                     var5 = 0.0;
                     var3 = 0.0;
                     var1 = 0.0;
                 }
 
-                if (!this.immovable && var13 != var3) {
+                if (!this.immovable && var15 != var3) {
                     var5 = 0.0;
                     var3 = 0.0;
                     var1 = 0.0;
                 } else {
                     var3 = -this.stepHeight;
 
-                    for (Box var50 : var31) {
-                        var3 = var50.intersectY(this.shape, var3);
+                    for (Box var53 : var34) {
+                        var3 = var53.intersectY(this.shape, var3);
                     }
 
                     this.shape.move(0.0, var3, 0.0);
                 }
 
-                if (var36 * var36 + var25 * var25 >= var1 * var1 + var5 * var5) {
-                    var1 = var36;
-                    var3 = var23;
-                    var5 = var25;
-                    this.shape.set(var27);
+                if (var39 * var39 + var27 * var27 >= var1 * var1 + var5 * var5) {
+                    var1 = var39;
+                    var3 = var25;
+                    var5 = var27;
+                    this.shape.set(var29);
                 } else {
-                    double var46 = this.shape.minY - (int)this.shape.minY;
-                    if (var46 > 0.0) {
-                        this.eyeHeightSneakOffset = (float)(this.eyeHeightSneakOffset + (var46 + 0.01));
+                    double var49 = this.shape.minY - (int)this.shape.minY;
+                    if (var49 > 0.0) {
+                        this.eyeHeightSneakOffset = (float)(this.eyeHeightSneakOffset + (var49 + 0.01));
                     }
                 }
             }
@@ -576,47 +588,53 @@ public abstract class Entity {
             this.x = (this.shape.minX + this.shape.maxX) / 2.0;
             this.y = this.shape.minY + this.eyeHeight - this.eyeHeightSneakOffset;
             this.z = (this.shape.minZ + this.shape.maxZ) / 2.0;
-            this.collidingHorizontally = var11 != var1 || var15 != var5;
-            this.collidingVertically = var13 != var3;
-            this.onGround = var13 != var3 && var13 < 0.0;
+            this.collidingHorizontally = var13 != var1 || var17 != var5;
+            this.collidingVertically = var15 != var3;
+            this.onGround = var15 != var3 && var15 < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
             this.checkFallDamage(var3, this.onGround);
-            if (var11 != var1) {
+            if (var13 != var1) {
                 this.velocityX = 0.0;
             }
 
-            if (var13 != var3) {
+            if (var15 != var3) {
                 this.velocityY = 0.0;
             }
 
-            if (var15 != var5) {
+            if (var17 != var5) {
                 this.velocityZ = 0.0;
             }
 
-            double var37 = this.x - var7;
-            double var39 = this.z - var9;
-            if (this.makesSteps() && !var18 && this.vehicle == null) {
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var37 * var37 + var39 * var39) * 0.6);
-                int var40 = MathHelper.floor(this.x);
-                int var26 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
-                int var42 = MathHelper.floor(this.z);
-                int var47 = this.world.getBlock(var40, var26, var42);
-                if (var47 == 0 && this.world.getBlock(var40, var26 - 1, var42) == Block.FENCE.id) {
-                    var47 = this.world.getBlock(var40, var26 - 1, var42);
+            double var40 = this.x - var7;
+            double var42 = this.y - var9;
+            double var43 = this.z - var11;
+            if (this.makesSteps() && !var20 && this.vehicle == null) {
+                int var44 = MathHelper.floor(this.x);
+                int var50 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+                int var54 = MathHelper.floor(this.z);
+                int var32 = this.world.getBlock(var44, var50, var54);
+                if (var32 == 0 && this.world.getBlock(var44, var50 - 1, var54) == Block.FENCE.id) {
+                    var32 = this.world.getBlock(var44, var50 - 1, var54);
                 }
 
-                if (this.walkDistance > this.blocksWalkedOn && var47 > 0) {
-                    this.blocksWalkedOn = (int)this.walkDistance + 1;
-                    this.playStepSound(var40, var26, var42, var47);
-                    Block.BY_ID[var47].onSteppedOn(this.world, var40, var26, var42, this);
+                if (var32 != Block.LADDER.id) {
+                    var42 = 0.0;
+                }
+
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var40 * var40 + var43 * var43) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var40 * var40 + var42 * var42 + var43 * var43) * 0.6);
+                if (this.distanceMoved > this.blocksWalkedOn && var32 > 0) {
+                    this.blocksWalkedOn = (int)this.distanceMoved + 1;
+                    this.playStepSound(var44, var50, var54, var32);
+                    Block.BY_ID[var32].onSteppedOn(this.world, var44, var50, var54, this);
                 }
             }
 
             this.checkBlockCollisions();
-            boolean var41 = this.isInWaterOrRain();
+            boolean var45 = this.isInWaterOrRain();
             if (this.world.containsFireSource(this.shape.contract(0.001, 0.001, 0.001))) {
                 this.takeFireDamage(1);
-                if (!var41) {
+                if (!var45) {
                     this.onFireTimer++;
                     if (this.onFireTimer == 0) {
                         this.setOnFireFor(8);
@@ -626,7 +644,7 @@ public abstract class Entity {
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
-            if (var41 && this.onFireTimer > 0) {
+            if (var45 && this.onFireTimer > 0) {
                 this.world.playSound(this, "random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }
@@ -1227,6 +1245,12 @@ public abstract class Entity {
         if (this.portalCooldown > 0) {
             this.portalCooldown = this.getPortalCooldown();
         } else {
+            double var1 = this.lastX - this.x;
+            double var3 = this.lastZ - this.z;
+            if (!this.world.isMultiplayer && !this.inPortal) {
+                this.facing = Facings.fromRelativePosition(var1, var3);
+            }
+
             this.inPortal = true;
         }
     }
@@ -1468,6 +1492,7 @@ public abstract class Entity {
         var1.writeNbtWithoutId(var3);
         this.readNbt(var3);
         this.portalCooldown = var1.portalCooldown;
+        this.facing = var1.facing;
     }
 
     public void changeDimension(int var1) {
@@ -1498,6 +1523,10 @@ public abstract class Entity {
 
     public int getSafeFallDistance() {
         return 3;
+    }
+
+    public int getLastPortalFacing() {
+        return this.facing;
     }
 }
 

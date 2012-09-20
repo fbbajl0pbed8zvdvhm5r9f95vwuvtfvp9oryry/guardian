@@ -42,6 +42,10 @@ public class PotionEntity extends ThrownEntity {
         return -20.0F;
     }
 
+    public void setPotionValue(int var1) {
+        this.statusEffect = var1;
+    }
+
     public int getStatusEffect() {
         return this.statusEffect;
     }

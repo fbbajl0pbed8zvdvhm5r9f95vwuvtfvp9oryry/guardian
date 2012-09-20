@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -10,6 +11,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public abstract class ThrownEntity extends Entity {
@@ -159,7 +161,11 @@ public abstract class ThrownEntity extends Entity {
         }
 
         if (var3 != null) {
-            this.onCollision(var3);
+            if (var3.type == HitResult__Type.BLOCK && this.world.getBlock(var3.x, var3.y, var3.z) == Block.NETHER_PORTAL.id) {
+                this.onPortalCollision();
+            } else {
+                this.onCollision(var3);
+            }
         }
 
         this.x = this.x + this.velocityX;

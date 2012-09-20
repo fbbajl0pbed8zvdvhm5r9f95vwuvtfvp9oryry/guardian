@@ -41,7 +41,9 @@ public class Block {
     public static final Block__Sounds METAL_SOUNDS = new Block__Sounds("stone", 1.0F, 1.5F);
     public static final Block__Sounds GLASS_SOUNDS = new Block__7961705("stone", 1.0F, 1.0F);
     public static final Block__Sounds CLOTH_SOUNDS = new Block__Sounds("cloth", 1.0F, 1.0F);
-    public static final Block__Sounds SAND_SOUNDS = new Block__9895803("sand", 1.0F, 1.0F);
+    public static final Block__Sounds SAND_SOUNDS = new Block__Sounds("sand", 1.0F, 1.0F);
+    public static final Block__Sounds SNOW_SOUNDS = new Block__Sounds("snow", 1.0F, 1.0F);
+    public static final Block__Sounds LADDER_SOUNDS = new Block__9895803("ladder", 1.0F, 1.0F);
     public static final Block[] BY_ID = new Block[4096];
     public static final boolean[] IS_SOLID_RENDER = new boolean[4096];
     public static final int[] OPACITIES = new int[4096];
@@ -202,7 +204,7 @@ public class Block {
         .setKey("doorWood")
         .disableStats()
         .updateClients();
-    public static final Block LADDER = new LadderBlock(65, 83).setStrength(0.4F).setSounds(WOOD_SOUNDS).setKey("ladder").updateClients();
+    public static final Block LADDER = new LadderBlock(65, 83).setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder").updateClients();
     public static final Block RAIL = new RailBlock(66, 128, false).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail").updateClients();
     public static final Block STONE_STAIRS = new StairsBlock(67, COBBLESTONE, 0).setKey("stairsStone").updateClients();
     public static final Block WALL_SIGN = new SignBlock(68, SignBlockEntity.class, false)
@@ -247,9 +249,9 @@ public class Block {
         .updateClients()
         .setCreativeModeTab(CreativeModeTab.REDSTONE);
     public static final Block STONE_BUTTON;
-    public static final Block SNOW_LAYER = new SnowLayerBlock(78, 66).setStrength(0.1F).setSounds(CLOTH_SOUNDS).setKey("snow").updateClients().setOpacity(0);
+    public static final Block SNOW_LAYER = new SnowLayerBlock(78, 66).setStrength(0.1F).setSounds(SNOW_SOUNDS).setKey("snow").updateClients().setOpacity(0);
     public static final Block ICE = new IceBlock(79, 67).setStrength(0.5F).setOpacity(3).setSounds(GLASS_SOUNDS).setKey("ice");
-    public static final Block SNOW = new SnowBlock(80, 66).setStrength(0.2F).setSounds(CLOTH_SOUNDS).setKey("snow");
+    public static final Block SNOW = new SnowBlock(80, 66).setStrength(0.2F).setSounds(SNOW_SOUNDS).setKey("snow");
     public static final Block CACTUS = new CactusBlock(81, 70).setStrength(0.4F).setSounds(CLOTH_SOUNDS).setKey("cactus");
     public static final Block CLAY = new ClayBlock(82, 72).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("clay");
     public static final Block REEDS = new SugarCaneBlock(83, 73).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("reeds").disableStats();

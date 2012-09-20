@@ -7,7 +7,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.monster.Monster;
 import net.minecraft.entity.mob.monster.RangedAttackMob;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
@@ -25,7 +25,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         this.goals.addGoal(2, new WanderAroundGoal(this, 0.2F));
         this.goals.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.addGoal(4, new LookAroundGoal(this));
-        this.targetGoals.addGoal(1, new ActiveTargetGoal(this, MonsterEntity.class, 16.0F, 0, true));
+        this.targetGoals.addGoal(1, new ActiveTargetGoal(this, MobEntity.class, 16.0F, 0, true, false, Monster.FILTER));
     }
 
     @Override

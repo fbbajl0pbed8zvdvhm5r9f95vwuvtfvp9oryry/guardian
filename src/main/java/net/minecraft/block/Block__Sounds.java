@@ -24,7 +24,7 @@ public class Block__Sounds {
 
     @Environment(EnvType.CLIENT)
     public String getBreaking() {
-        return "step." + this.key;
+        return "dig." + this.key;
     }
 
     public String getStepping() {

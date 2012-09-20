@@ -86,11 +86,11 @@ public class ResourceDownloader extends Thread {
         try {
             int var6 = var2.indexOf("/");
             String var7 = var2.substring(0, var6);
-            if (!var7.equals("sound") && !var7.equals("newsound")) {
-                if (var5 != 1) {
+            if (var7.equalsIgnoreCase("sound3")) {
+                if (var5 != 0) {
                     return;
                 }
-            } else if (var5 != 0) {
+            } else if (var5 != 1) {
                 return;
             }
 

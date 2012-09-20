@@ -1524,6 +1524,11 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("instantSpell")) {
                 var21 = new SpellParticle(this.world, var2, var4, var6, var8, var10, var12);
                 ((SpellParticle)var21).setMiscTexOffset(144);
+            } else if (var1.equals("witchMagic")) {
+                var21 = new SpellParticle(this.world, var2, var4, var6, var8, var10, var12);
+                ((SpellParticle)var21).setMiscTexOffset(144);
+                float var24 = this.world.random.nextFloat() * 0.5F + 0.35F;
+                var21.setColor(1.0F * var24, 0.0F * var24, 1.0F * var24);
             } else if (var1.equals("note")) {
                 var21 = new NoteParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("portal")) {
@@ -1567,11 +1572,11 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setSprite(82);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
-                int var24 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var24]);
-            } else if (var1.startsWith("tilecrack_")) {
                 int var25 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], 0, 0);
+                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25]);
+            } else if (var1.startsWith("tilecrack_")) {
+                int var26 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var26], 0, 0);
             }
 
             if (var21 != null) {

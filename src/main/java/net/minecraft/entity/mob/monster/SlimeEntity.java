@@ -66,7 +66,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected String getSoundName() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
@@ -171,7 +171,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             if (this.canSee(var1)
                 && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2)
                 && var1.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
-                this.world.playSound(this, "mob.slimeattack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(this, "mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
         }
     }
@@ -186,12 +186,12 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     protected String getHurtSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
@@ -225,7 +225,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected boolean makesJumpSound() {
-        return this.getSize() > 1;
+        return this.getSize() > 0;
     }
 
     protected boolean makesLandSound() {

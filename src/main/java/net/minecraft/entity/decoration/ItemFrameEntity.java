@@ -1,5 +1,7 @@
 package net.minecraft.entity.decoration;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,6 +34,14 @@ public class ItemFrameEntity extends DecorationEntity {
     @Override
     public int getHeight() {
         return 9;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double var1) {
+        double var3 = 16.0;
+        var3 *= 64.0 * this.viewDistanceScaling;
+        return var1 < var3 * var3;
     }
 
     @Override

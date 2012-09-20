@@ -579,7 +579,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "12w37a";
+        return "12w38a";
     }
 
     public int getPlayerCount() {

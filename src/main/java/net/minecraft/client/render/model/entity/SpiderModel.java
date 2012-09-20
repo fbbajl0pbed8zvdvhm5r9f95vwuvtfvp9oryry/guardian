@@ -61,7 +61,7 @@ public class SpiderModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.head.render(var7);
         this.neck.render(var7);
         this.body.render(var7);
@@ -76,52 +76,52 @@ public class SpiderModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.rotationY = var4 / (180.0F / (float)Math.PI);
         this.head.rotationX = var5 / (180.0F / (float)Math.PI);
-        float var7 = (float) (Math.PI / 4);
-        this.backRightLeg.rotationZ = -var7;
-        this.backLeftLeg.rotationZ = var7;
-        this.backMiddleRightLeg.rotationZ = -var7 * 0.74F;
-        this.backMiddleLeftLeg.rotationZ = var7 * 0.74F;
-        this.frontMiddleRightLeg.rotationZ = -var7 * 0.74F;
-        this.frontMiddleLeftLeg.rotationZ = var7 * 0.74F;
-        this.frontRightLeg.rotationZ = -var7;
-        this.frontLeftLeg.rotationZ = var7;
-        float var8 = -0.0F;
-        float var9 = (float) (Math.PI / 8);
-        this.backRightLeg.rotationY = var9 * 2.0F + var8;
-        this.backLeftLeg.rotationY = -var9 * 2.0F - var8;
-        this.backMiddleRightLeg.rotationY = var9 * 1.0F + var8;
-        this.backMiddleLeftLeg.rotationY = -var9 * 1.0F - var8;
-        this.frontMiddleRightLeg.rotationY = -var9 * 1.0F + var8;
-        this.frontMiddleLeftLeg.rotationY = var9 * 1.0F - var8;
-        this.frontRightLeg.rotationY = -var9 * 2.0F + var8;
-        this.frontLeftLeg.rotationY = var9 * 2.0F - var8;
-        float var10 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + 0.0F) * 0.4F) * var2;
-        float var11 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) Math.PI) * 0.4F) * var2;
-        float var12 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI / 2)) * 0.4F) * var2;
-        float var13 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
-        float var14 = Math.abs(MathHelper.sin(var1 * 0.6662F + 0.0F) * 0.4F) * var2;
-        float var15 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) Math.PI) * 0.4F) * var2;
-        float var16 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI / 2)) * 0.4F) * var2;
-        float var17 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
-        this.backRightLeg.rotationY += var10;
-        this.backLeftLeg.rotationY += -var10;
-        this.backMiddleRightLeg.rotationY += var11;
-        this.backMiddleLeftLeg.rotationY += -var11;
-        this.frontMiddleRightLeg.rotationY += var12;
-        this.frontMiddleLeftLeg.rotationY += -var12;
-        this.frontRightLeg.rotationY += var13;
-        this.frontLeftLeg.rotationY += -var13;
-        this.backRightLeg.rotationZ += var14;
-        this.backLeftLeg.rotationZ += -var14;
-        this.backMiddleRightLeg.rotationZ += var15;
-        this.backMiddleLeftLeg.rotationZ += -var15;
-        this.frontMiddleRightLeg.rotationZ += var16;
-        this.frontMiddleLeftLeg.rotationZ += -var16;
-        this.frontRightLeg.rotationZ += var17;
-        this.frontLeftLeg.rotationZ += -var17;
+        float var8 = (float) (Math.PI / 4);
+        this.backRightLeg.rotationZ = -var8;
+        this.backLeftLeg.rotationZ = var8;
+        this.backMiddleRightLeg.rotationZ = -var8 * 0.74F;
+        this.backMiddleLeftLeg.rotationZ = var8 * 0.74F;
+        this.frontMiddleRightLeg.rotationZ = -var8 * 0.74F;
+        this.frontMiddleLeftLeg.rotationZ = var8 * 0.74F;
+        this.frontRightLeg.rotationZ = -var8;
+        this.frontLeftLeg.rotationZ = var8;
+        float var9 = -0.0F;
+        float var10 = (float) (Math.PI / 8);
+        this.backRightLeg.rotationY = var10 * 2.0F + var9;
+        this.backLeftLeg.rotationY = -var10 * 2.0F - var9;
+        this.backMiddleRightLeg.rotationY = var10 * 1.0F + var9;
+        this.backMiddleLeftLeg.rotationY = -var10 * 1.0F - var9;
+        this.frontMiddleRightLeg.rotationY = -var10 * 1.0F + var9;
+        this.frontMiddleLeftLeg.rotationY = var10 * 1.0F - var9;
+        this.frontRightLeg.rotationY = -var10 * 2.0F + var9;
+        this.frontLeftLeg.rotationY = var10 * 2.0F - var9;
+        float var11 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + 0.0F) * 0.4F) * var2;
+        float var12 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) Math.PI) * 0.4F) * var2;
+        float var13 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI / 2)) * 0.4F) * var2;
+        float var14 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
+        float var15 = Math.abs(MathHelper.sin(var1 * 0.6662F + 0.0F) * 0.4F) * var2;
+        float var16 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) Math.PI) * 0.4F) * var2;
+        float var17 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI / 2)) * 0.4F) * var2;
+        float var18 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
+        this.backRightLeg.rotationY += var11;
+        this.backLeftLeg.rotationY += -var11;
+        this.backMiddleRightLeg.rotationY += var12;
+        this.backMiddleLeftLeg.rotationY += -var12;
+        this.frontMiddleRightLeg.rotationY += var13;
+        this.frontMiddleLeftLeg.rotationY += -var13;
+        this.frontRightLeg.rotationY += var14;
+        this.frontLeftLeg.rotationY += -var14;
+        this.backRightLeg.rotationZ += var15;
+        this.backLeftLeg.rotationZ += -var15;
+        this.backMiddleRightLeg.rotationZ += var16;
+        this.backMiddleLeftLeg.rotationZ += -var16;
+        this.frontMiddleRightLeg.rotationZ += var17;
+        this.frontMiddleLeftLeg.rotationZ += -var17;
+        this.frontRightLeg.rotationZ += var18;
+        this.frontLeftLeg.rotationZ += -var18;
     }
 }
 

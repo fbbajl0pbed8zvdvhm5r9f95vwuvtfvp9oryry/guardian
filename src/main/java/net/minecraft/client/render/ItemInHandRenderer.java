@@ -247,7 +247,7 @@ public class ItemInHandRenderer {
                 PlayerRenderer var61 = (PlayerRenderer)var56;
                 float var65 = 1.0F;
                 GL11.glScalef(var65, var65, var65);
-                var61.renderRightHand();
+                var61.renderRightHand(this.minecraft.player);
                 GL11.glPopMatrix();
             }
 
@@ -395,7 +395,7 @@ public class ItemInHandRenderer {
             PlayerRenderer var60 = (PlayerRenderer)var55;
             float var64 = 1.0F;
             GL11.glScalef(var64, var64, var64);
-            var60.renderRightHand();
+            var60.renderRightHand(this.minecraft.player);
             GL11.glPopMatrix();
         }
 

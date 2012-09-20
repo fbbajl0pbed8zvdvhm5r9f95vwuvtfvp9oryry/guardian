@@ -14,6 +14,7 @@ import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.mob.ambient.BatEntity;
 import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.mob.water.SquidEntity;
@@ -82,6 +83,8 @@ public class EntityMap {
         } else if (var1 instanceof SquidEntity) {
             this.startTracking(var1, 64, 3, true);
         } else if (var1 instanceof WitherEntity) {
+            this.startTracking(var1, 80, 3, false);
+        } else if (var1 instanceof BatEntity) {
             this.startTracking(var1, 80, 3, false);
         } else if (var1 instanceof SpawnableEntity) {
             this.startTracking(var1, 80, 3, true);

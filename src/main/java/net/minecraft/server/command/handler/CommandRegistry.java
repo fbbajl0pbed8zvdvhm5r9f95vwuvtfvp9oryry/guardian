@@ -7,12 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.Command;
+import net.minecraft.server.command.TargetSelector;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
@@ -30,7 +31,7 @@ public class CommandRegistry implements CommandHandler {
         String var4 = var3[0];
         var3 = getCommandArgs(var3);
         Command var5 = (Command)this.commandsByName.get(var4);
-        boolean var6 = this.getIndexOfTargetSelector(var5, var3);
+        int var6 = this.getIndexOfTargetSelector(var5, var3);
 
         try {
             if (var5 == null) {
@@ -38,24 +39,34 @@ public class CommandRegistry implements CommandHandler {
             }
 
             if (var5.canUse(var1)) {
-                if (var6) {
-                    for (ServerPlayerEntity var9 : new ArrayList(MinecraftServer.getInstance().getPlayerManager().players)) {
-                        AbstractCommand.f_5210617 = var9;
-                        var5.run(var1, var3);
+                if (var6 > -1) {
+                    ServerPlayerEntity[] var7 = TargetSelector.select(var1, var3[var6]);
+                    String var8 = var3[var6];
+
+                    for (ServerPlayerEntity var12 : var7) {
+                        var3[var6] = var12.getName();
+
+                        try {
+                            var5.run(var1, var3);
+                        } catch (PlayerNotFoundException var14) {
+                            var1.sendMessage("§c" + var1.sendMessage(var14.getMessage(), var14.getArgs()));
+                        }
                     }
+
+                    var3[var6] = var8;
                 } else {
                     var5.run(var1, var3);
                 }
             } else {
                 var1.sendMessage("§cYou do not have permission to use this command.");
             }
-        } catch (IncorrectUsageException var10) {
-            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var10.getMessage(), var10.getArgs())));
-        } catch (CommandException var11) {
-            var1.sendMessage("§c" + var1.sendMessage(var11.getMessage(), var11.getArgs()));
-        } catch (Throwable var12) {
+        } catch (IncorrectUsageException var15) {
+            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var15.getMessage(), var15.getArgs())));
+        } catch (CommandException var16) {
+            var1.sendMessage("§c" + var1.sendMessage(var16.getMessage(), var16.getArgs()));
+        } catch (Throwable var17) {
             var1.sendMessage("§c" + var1.sendMessage("commands.generic.exception"));
-            var12.printStackTrace();
+            var17.printStackTrace();
         }
     }
 
@@ -129,18 +140,18 @@ public class CommandRegistry implements CommandHandler {
         return this.commandsByName;
     }
 
-    private boolean getIndexOfTargetSelector(Command var1, String[] var2) {
+    private int getIndexOfTargetSelector(Command var1, String[] var2) {
         if (var1 == null) {
-            return false;
+            return -1;
         }
 
         for (int var3 = 0; var3 < var2.length; var3++) {
-            if (var1.hasTargetSelectorAt(var3) && "@a".equals(var2[var3])) {
-                return true;
+            if (var1.hasTargetSelectorAt(var3) && TargetSelector.matchesMultiple(var2[var3])) {
+                return var3;
             }
         }
 
-        return false;
+        return -1;
     }
 }
 

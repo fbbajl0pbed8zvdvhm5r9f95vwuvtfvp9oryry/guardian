@@ -112,8 +112,7 @@ public class UndeadMobRenderer extends MobRenderer {
         float var10 = 1.0F;
         GL11.glColor3f(var10, var10, var10);
         ItemStack var11 = var1.getDisplayItemInHand();
-        this.model1.itemInRightHand = this.model2.itemInRightHand = this.model.itemInRightHand = var11 != null ? 1 : 0;
-        this.model1.sneaking = this.model2.sneaking = this.model.sneaking = var1.isSneaking();
+        this.setupAnimation(var1, var11);
         double var12 = var4 - var1.eyeHeight;
         if (var1.isSneaking() && !(var1 instanceof ClientPlayerEntity)) {
             var12 -= 0.125;
@@ -123,6 +122,11 @@ public class UndeadMobRenderer extends MobRenderer {
         this.model1.aimingBow = this.model2.aimingBow = this.model.aimingBow = false;
         this.model1.sneaking = this.model2.sneaking = this.model.sneaking = false;
         this.model1.itemInRightHand = this.model2.itemInRightHand = this.model.itemInRightHand = 0;
+    }
+
+    protected void setupAnimation(MobEntity var1, ItemStack var2) {
+        this.model1.itemInRightHand = this.model2.itemInRightHand = this.model.itemInRightHand = var2 != null ? 1 : 0;
+        this.model1.sneaking = this.model2.sneaking = this.model.sneaking = var1.isSneaking();
     }
 
     @Override

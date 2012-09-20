@@ -48,7 +48,7 @@ public class CreeperModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.head.render(var7);
         this.body.render(var7);
         this.rightBackLeg.render(var7);
@@ -58,7 +58,7 @@ public class CreeperModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.rotationY = var4 / (180.0F / (float)Math.PI);
         this.head.rotationX = var5 / (180.0F / (float)Math.PI);
         this.rightBackLeg.rotationX = MathHelper.cos(var1 * 0.6662F) * 1.4F * var2;

@@ -45,7 +45,7 @@ public class CreeperEntity extends MonsterEntity {
 
     @Override
     public int getSafeFallDistance() {
-        return 3 + (this.health - 1);
+        return this.getAttackTarget() == null ? 3 : 3 + (this.health - 1);
     }
 
     @Override
@@ -114,12 +114,12 @@ public class CreeperEntity extends MonsterEntity {
 
     @Override
     protected String getHurtSound() {
-        return "mob.creeper";
+        return "mob.creeper.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.creeperdeath";
+        return "mob.creeper.death";
     }
 
     @Override

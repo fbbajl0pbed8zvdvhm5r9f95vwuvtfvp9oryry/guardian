@@ -79,7 +79,7 @@ public abstract class MobEntity extends Entity {
     protected int health;
     public int prevHealth;
     protected int residualDamage;
-    private int ambientSoundTimer;
+    public int ambientSoundTimer;
     public int damagedTimer;
     public int damagedTime;
     public float damagedSwingDir = 0.0F;
@@ -790,11 +790,11 @@ public abstract class MobEntity extends Entity {
     }
 
     protected String getHurtSound() {
-        return "damage.hurtflesh";
+        return "damage.hit";
     }
 
     protected String getDeathSound() {
-        return "damage.hurtflesh";
+        return "damage.hit";
     }
 
     public void applyKnockback(Entity var1, int var2, double var3, double var5) {
@@ -1548,31 +1548,29 @@ public abstract class MobEntity extends Entity {
             this.hasStatusEffect = false;
         }
 
-        if (!this.statusEffects.isEmpty()) {
-            boolean var11 = false;
+        int var11 = this.syncedData.getInt(8);
+        if (var11 > 0) {
+            boolean var12 = false;
             if (!this.isInvisible()) {
-                var11 = this.random.nextBoolean();
+                var12 = this.random.nextBoolean();
             } else {
-                var11 = this.random.nextInt(15) == 0;
+                var12 = this.random.nextInt(15) == 0;
             }
 
-            if (var11) {
-                int var13 = this.syncedData.getInt(8);
-                if (var13 > 0) {
-                    double var4 = (var13 >> 16 & 0xFF) / 255.0;
-                    double var6 = (var13 >> 8 & 0xFF) / 255.0;
-                    double var8 = (var13 >> 0 & 0xFF) / 255.0;
-                    this.world
-                        .addParticle(
-                            "mobSpell",
-                            this.x + (this.random.nextDouble() - 0.5) * this.width,
-                            this.y + this.random.nextDouble() * this.height - this.eyeHeight,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width,
-                            var4,
-                            var6,
-                            var8
-                        );
-                }
+            if (var12 && var11 > 0) {
+                double var4 = (var11 >> 16 & 0xFF) / 255.0;
+                double var6 = (var11 >> 8 & 0xFF) / 255.0;
+                double var8 = (var11 >> 0 & 0xFF) / 255.0;
+                this.world
+                    .addParticle(
+                        "mobSpell",
+                        this.x + (this.random.nextDouble() - 0.5) * this.width,
+                        this.y + this.random.nextDouble() * this.height - this.eyeHeight,
+                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        var4,
+                        var6,
+                        var8
+                    );
             }
         }
     }
@@ -1704,6 +1702,10 @@ public abstract class MobEntity extends Entity {
 
     @Override
     public int getSafeFallDistance() {
+        if (this.getAttackTarget() == null) {
+            return 3;
+        }
+
         int var1 = (int)(this.health - this.getMaxHealth() * 0.33F);
         var1 -= (3 - this.world.difficulty) * 4;
         if (var1 < 0) {

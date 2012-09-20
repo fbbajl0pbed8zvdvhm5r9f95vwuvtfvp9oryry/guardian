@@ -125,26 +125,26 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public int removeAll() {
-        int var1 = 0;
+    public int removeAll(int var1, int var2) {
+        int var3 = 0;
 
-        for (int var2 = 0; var2 < this.items.length; var2++) {
-            if (this.items[var2] != null) {
-                var1 += this.items[var2].size;
+        for (int var4 = 0; var4 < this.items.length; var4++) {
+            ItemStack var5 = this.items[var4];
+            if (var5 != null && (var1 <= -1 || var5.id == var1) && (var2 <= -1 || var5.getMetadata() == var2)) {
+                var3 += var5.size;
+                this.items[var4] = null;
             }
-
-            this.items[var2] = null;
         }
 
-        for (int var3 = 0; var3 < this.armor.length; var3++) {
-            if (this.armor[var3] != null) {
-                var1 += this.armor[var3].size;
+        for (int var6 = 0; var6 < this.armor.length; var6++) {
+            ItemStack var7 = this.armor[var6];
+            if (var7 != null && (var1 <= -1 || var7.id == var1) && (var2 <= -1 || var7.getMetadata() == var2)) {
+                var3 += var7.size;
+                this.armor[var6] = null;
             }
-
-            this.armor[var3] = null;
         }
 
-        return var1;
+        return var3;
     }
 
     private int addItemStack(ItemStack var1) {

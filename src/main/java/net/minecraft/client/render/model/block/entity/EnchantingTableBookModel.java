@@ -29,7 +29,7 @@ public class EnchantingTableBookModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.leftCover.render(var7);
         this.rightCover.render(var7);
         this.spine.render(var7);
@@ -40,18 +40,18 @@ public class EnchantingTableBookModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
-        float var7 = (MathHelper.sin(var1 * 0.02F) * 0.1F + 1.25F) * var4;
-        this.leftCover.rotationY = (float) Math.PI + var7;
-        this.rightCover.rotationY = -var7;
-        this.leftPage.rotationY = var7;
-        this.rightPage.rotationY = -var7;
-        this.leftFlippîngPage.rotationY = var7 - var7 * 2.0F * var2;
-        this.rightFlippingPage.rotationY = var7 - var7 * 2.0F * var3;
-        this.leftPage.x = MathHelper.sin(var7);
-        this.rightPage.x = MathHelper.sin(var7);
-        this.leftFlippîngPage.x = MathHelper.sin(var7);
-        this.rightFlippingPage.x = MathHelper.sin(var7);
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        float var8 = (MathHelper.sin(var1 * 0.02F) * 0.1F + 1.25F) * var4;
+        this.leftCover.rotationY = (float) Math.PI + var8;
+        this.rightCover.rotationY = -var8;
+        this.leftPage.rotationY = var8;
+        this.rightPage.rotationY = -var8;
+        this.leftFlippîngPage.rotationY = var8 - var8 * 2.0F * var2;
+        this.rightFlippingPage.rotationY = var8 - var8 * 2.0F * var3;
+        this.leftPage.x = MathHelper.sin(var8);
+        this.rightPage.x = MathHelper.sin(var8);
+        this.leftFlippîngPage.x = MathHelper.sin(var8);
+        this.rightFlippingPage.x = MathHelper.sin(var8);
     }
 }
 

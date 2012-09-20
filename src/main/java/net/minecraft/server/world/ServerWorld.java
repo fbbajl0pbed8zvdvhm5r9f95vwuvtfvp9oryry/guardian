@@ -122,7 +122,7 @@ public class ServerWorld extends World {
 
         this.profiler.push("mobSpawner");
         if (this.getGameRules().getBoolean("doMobSpawning")) {
-            NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters && this.data.getTime() % 400L == 0L);
+            NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
         }
 
         this.profiler.swap("chunkSource");

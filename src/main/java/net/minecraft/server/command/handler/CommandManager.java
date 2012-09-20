@@ -1,5 +1,6 @@
 package net.minecraft.server.command.handler;
 
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.ClearCommand;
@@ -84,9 +85,16 @@ public class CommandManager extends CommandRegistry implements CommandListener {
 
     @Override
     public void sendSuccess(CommandSource var1, int var2, String var3, Object... var4) {
-        for (ServerPlayerEntity var6 : MinecraftServer.getInstance().getPlayerManager().players) {
-            if (var6 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var6.name)) {
-                var6.sendMessage("§7§o[" + var1.getSourceName() + ": " + var6.sendMessage(var3, var4) + "]");
+        boolean var5 = true;
+        if (var1 instanceof CommandBlockBlockEntity && !MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+            var5 = false;
+        }
+
+        if (var5) {
+            for (ServerPlayerEntity var7 : MinecraftServer.getInstance().getPlayerManager().players) {
+                if (var7 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var7.name)) {
+                    var7.sendMessage("§7§o[" + var1.getSourceName() + ": " + var7.sendMessage(var3, var4) + "]");
+                }
             }
         }
 
