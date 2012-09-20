@@ -29,6 +29,9 @@ public class ModelPart {
     public List children;
     public final String id;
     private Model model;
+    public float translateX;
+    public float translateY;
+    public float translateZ;
 
     public ModelPart(Model var1, String var2) {
         this.model = var1;
@@ -90,6 +93,7 @@ public class ModelPart {
                     this.compile(var1);
                 }
 
+                GL11.glTranslatef(this.translateX, this.translateY, this.translateZ);
                 if (this.rotationX != 0.0F || this.rotationY != 0.0F || this.rotationZ != 0.0F) {
                     GL11.glPushMatrix();
                     GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
@@ -131,6 +135,8 @@ public class ModelPart {
 
                     GL11.glTranslatef(-this.x * var1, -this.y * var1, -this.z * var1);
                 }
+
+                GL11.glTranslatef(-this.translateX, -this.translateY, -this.translateZ);
             }
         }
     }

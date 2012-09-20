@@ -14,18 +14,20 @@ public class VillagerModel extends Model {
     public ModelPart arms;
     public ModelPart rightLeg;
     public ModelPart leftLeg;
+    public ModelPart nose;
 
     public VillagerModel(float var1) {
-        this(var1, 0.0F);
+        this(var1, 0.0F, 64, 64);
     }
 
-    public VillagerModel(float var1, float var2) {
-        byte var3 = 64;
-        byte var4 = 64;
+    public VillagerModel(float var1, float var2, int var3, int var4) {
         this.head = new ModelPart(this).setTextureSize(var3, var4);
         this.head.setPos(0.0F, 0.0F + var2, 0.0F);
         this.head.setTextureCoords(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8, 10, 8, var1);
-        this.head.setTextureCoords(24, 0).addBox(-1.0F, -3.0F, -6.0F, 2, 4, 2, var1);
+        this.nose = new ModelPart(this).setTextureSize(var3, var4);
+        this.nose.setPos(0.0F, var2 - 2.0F, 0.0F);
+        this.nose.setTextureCoords(24, 0).addBox(-1.0F, -1.0F, -6.0F, 2, 4, 2, var1);
+        this.head.addChild(this.nose);
         this.body = new ModelPart(this).setTextureSize(var3, var4);
         this.body.setPos(0.0F, 0.0F + var2, 0.0F);
         this.body.setTextureCoords(16, 20).addBox(-4.0F, 0.0F, -3.0F, 8, 12, 6, var1);
@@ -46,7 +48,7 @@ public class VillagerModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.head.render(var7);
         this.body.render(var7);
         this.rightLeg.render(var7);
@@ -55,7 +57,7 @@ public class VillagerModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.rotationY = var4 / (180.0F / (float)Math.PI);
         this.head.rotationX = var5 / (180.0F / (float)Math.PI);
         this.arms.y = 3.0F;

@@ -35,6 +35,7 @@ import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.mob.IronGolemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SnowGolemEntity;
+import net.minecraft.entity.mob.ambient.BatEntity;
 import net.minecraft.entity.mob.monster.BlazeEntity;
 import net.minecraft.entity.mob.monster.CaveSpiderEntity;
 import net.minecraft.entity.mob.monster.CreeperEntity;
@@ -46,6 +47,7 @@ import net.minecraft.entity.mob.monster.SilverfishEntity;
 import net.minecraft.entity.mob.monster.SkeletonEntity;
 import net.minecraft.entity.mob.monster.SlimeEntity;
 import net.minecraft.entity.mob.monster.SpiderEntity;
+import net.minecraft.entity.mob.monster.WitchEntity;
 import net.minecraft.entity.mob.monster.ZombieEntity;
 import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.mob.monster.boss.WitherEntity;
@@ -109,6 +111,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(EndermanEntity.class, new EndermanRenderer());
         this.renderers.put(SnowGolemEntity.class, new SnowGolemRenderer());
         this.renderers.put(SkeletonEntity.class, new SkeletonRenderer());
+        this.renderers.put(WitchEntity.class, new WitchRenderer());
         this.renderers.put(BlazeEntity.class, new BlazeRenderer());
         this.renderers.put(ZombieEntity.class, new ZombieRenderer());
         this.renderers.put(SlimeEntity.class, new SlimeRenderer(new SlimeModel(16), new SlimeModel(0), 0.25F));
@@ -120,6 +123,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(VillagerEntity.class, new VillagerRenderer());
         this.renderers.put(IronGolemEntity.class, new IronGolemRenderer());
         this.renderers.put(MobEntity.class, new MobRenderer(new HumanoidModel(), 0.5F));
+        this.renderers.put(BatEntity.class, new BatRenderer());
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer());
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer());
         this.renderers.put(WitherEntity.class, new WitherRenderer());
@@ -211,7 +215,7 @@ public class EntityRenderDispatcher {
 
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         EntityRenderer var10 = this.getRenderer(var1);
-        if (var10 != null) {
+        if (var10 != null && this.textureManager != null) {
             var10.render(var1, var2, var4, var6, var8, var9);
             var10.postRender(var1, var2, var4, var6, var8, var9);
         }

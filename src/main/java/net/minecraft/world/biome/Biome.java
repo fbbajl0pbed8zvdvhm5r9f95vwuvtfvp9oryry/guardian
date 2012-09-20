@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.entity.mob.ambient.BatEntity;
 import net.minecraft.entity.mob.monster.CreeperEntity;
 import net.minecraft.entity.mob.monster.EndermanEntity;
 import net.minecraft.entity.mob.monster.SkeletonEntity;
@@ -143,6 +144,7 @@ public abstract class Biome {
     protected List monsterEntries;
     protected List passiveEntries;
     protected List waterEntries;
+    protected List ambientEntries;
     private boolean snowy;
     private boolean rainy;
     public final int id;
@@ -163,6 +165,7 @@ public abstract class Biome {
         this.monsterEntries = new ArrayList();
         this.passiveEntries = new ArrayList();
         this.waterEntries = new ArrayList();
+        this.ambientEntries = new ArrayList();
         this.rainy = true;
         this.tree = new TreeFeature(false);
         this.largeTree = new LargeOakTreeFeature(false);
@@ -182,6 +185,7 @@ public abstract class Biome {
         this.monsterEntries.add(new Biome__SpawnEntry(SlimeEntity.class, 10, 4, 4));
         this.monsterEntries.add(new Biome__SpawnEntry(EndermanEntity.class, 1, 1, 4));
         this.waterEntries.add(new Biome__SpawnEntry(SquidEntity.class, 10, 4, 4));
+        this.ambientEntries.add(new Biome__SpawnEntry(BatEntity.class, 10, 8, 8));
     }
 
     protected FeatureDecorator createDecorator() {
@@ -256,8 +260,10 @@ public abstract class Biome {
             return this.monsterEntries;
         } else if (var1 == MobCategory.CREATURE) {
             return this.passiveEntries;
+        } else if (var1 == MobCategory.WATER_CREATURE) {
+            return this.waterEntries;
         } else {
-            return var1 == MobCategory.WATER_CREATURE ? this.waterEntries : null;
+            return var1 == MobCategory.AMBIENT ? this.ambientEntries : null;
         }
     }
 

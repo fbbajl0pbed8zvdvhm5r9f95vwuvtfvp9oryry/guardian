@@ -36,26 +36,26 @@ public class SnowGolemModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6);
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
         this.head.rotationY = var4 / (180.0F / (float)Math.PI);
         this.head.rotationX = var5 / (180.0F / (float)Math.PI);
         this.top.rotationY = var4 / (180.0F / (float)Math.PI) * 0.25F;
-        float var7 = MathHelper.sin(this.top.rotationY);
-        float var8 = MathHelper.cos(this.top.rotationY);
+        float var8 = MathHelper.sin(this.top.rotationY);
+        float var9 = MathHelper.cos(this.top.rotationY);
         this.rightArm.rotationZ = 1.0F;
         this.leftArm.rotationZ = -1.0F;
         this.rightArm.rotationY = 0.0F + this.top.rotationY;
         this.leftArm.rotationY = (float) Math.PI + this.top.rotationY;
-        this.rightArm.x = var8 * 5.0F;
-        this.rightArm.z = -var7 * 5.0F;
-        this.leftArm.x = -var8 * 5.0F;
-        this.leftArm.z = var7 * 5.0F;
+        this.rightArm.x = var9 * 5.0F;
+        this.rightArm.z = -var8 * 5.0F;
+        this.leftArm.x = -var9 * 5.0F;
+        this.leftArm.z = var8 * 5.0F;
     }
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.top.render(var7);
         this.bottom.render(var7);
         this.head.render(var7);

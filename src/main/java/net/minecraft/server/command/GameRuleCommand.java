@@ -25,24 +25,27 @@ public class GameRuleCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length == 2) {
-            String var6 = var2[0];
-            String var7 = var2[1];
-            GameRules var8 = this.getGameRules();
-            if (var8.contains(var6)) {
-                var8.set(var6, var7);
+            String var7 = var2[0];
+            String var8 = var2[1];
+            GameRules var9 = this.getGameRules();
+            if (var9.contains(var7)) {
+                var9.set(var7, var8);
                 sendSuccess(var1, "commands.gamerule.success");
+            } else {
+                sendSuccess(var1, "commands.gamerule.norule", var7);
+            }
+        } else if (var2.length == 1) {
+            String var6 = var2[0];
+            GameRules var4 = this.getGameRules();
+            if (var4.contains(var6)) {
+                String var5 = var4.get(var6);
+                var1.sendMessage(var6 + " = " + var5);
             } else {
                 sendSuccess(var1, "commands.gamerule.norule", var6);
             }
-        } else if (var2.length == 1) {
-            String var3 = var2[0];
-            GameRules var4 = this.getGameRules();
-            if (var4.contains(var3)) {
-                String var5 = var4.get(var3);
-                var1.sendMessage(var3 + " = " + var5);
-            } else {
-                sendSuccess(var1, "commands.gamerule.norule", var3);
-            }
+        } else if (var2.length == 0) {
+            GameRules var3 = this.getGameRules();
+            var1.sendMessage(listArgs(var3.getAll()));
         } else {
             throw new IncorrectUsageException("commands.gamerule.usage");
         }

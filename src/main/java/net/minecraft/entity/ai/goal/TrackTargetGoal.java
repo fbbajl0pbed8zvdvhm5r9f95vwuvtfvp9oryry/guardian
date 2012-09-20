@@ -78,49 +78,45 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!(var1.shape.maxY <= this.mob.shape.minY) && !(var1.shape.minY >= this.mob.shape.maxY)) {
-            if (!this.mob.canExplode(var1.getClass())) {
-                return false;
-            }
-
-            if (this.mob instanceof TameableEntity && ((TameableEntity)this.mob).isTamed()) {
-                if (var1 instanceof TameableEntity && ((TameableEntity)var1).isTamed()) {
-                    return false;
-                }
-
-                if (var1 == ((TameableEntity)this.mob).getOwner()) {
-                    return false;
-                }
-            } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
-                return false;
-            }
-
-            if (!this.mob.canReachHouse(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
-                return false;
-            }
-
-            if (this.checkVisibility && !this.mob.getVisibilityCache().canSee(var1)) {
-                return false;
-            }
-
-            if (this.checkCanNavigate) {
-                if (--this.checkCanNavigateCooldown <= 0) {
-                    this.canNavigateFlag = 0;
-                }
-
-                if (this.canNavigateFlag == 0) {
-                    this.canNavigateFlag = this.canNavigateToTarget(var1) ? 1 : 2;
-                }
-
-                if (this.canNavigateFlag == 2) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else {
+        if (!this.mob.canExplode(var1.getClass())) {
             return false;
         }
+
+        if (this.mob instanceof TameableEntity && ((TameableEntity)this.mob).isTamed()) {
+            if (var1 instanceof TameableEntity && ((TameableEntity)var1).isTamed()) {
+                return false;
+            }
+
+            if (var1 == ((TameableEntity)this.mob).getOwner()) {
+                return false;
+            }
+        } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
+            return false;
+        }
+
+        if (!this.mob.canReachHouse(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+            return false;
+        }
+
+        if (this.checkVisibility && !this.mob.getVisibilityCache().canSee(var1)) {
+            return false;
+        }
+
+        if (this.checkCanNavigate) {
+            if (--this.checkCanNavigateCooldown <= 0) {
+                this.canNavigateFlag = 0;
+            }
+
+            if (this.canNavigateFlag == 0) {
+                this.canNavigateFlag = this.canNavigateToTarget(var1) ? 1 : 2;
+            }
+
+            if (this.canNavigateFlag == 2) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private boolean canNavigateToTarget(MobEntity var1) {

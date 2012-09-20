@@ -466,8 +466,6 @@ public class MinecartEntity extends Entity implements Inventory {
                         }
                     }
                 }
-
-                this.checkBlockCollisions();
             } else {
                 if (this.velocityX < -var4) {
                     this.velocityX = -var4;
@@ -499,6 +497,7 @@ public class MinecartEntity extends Entity implements Inventory {
                 }
             }
 
+            this.checkBlockCollisions();
             this.pitch = 0.0F;
             double var47 = this.lastX - this.x;
             double var48 = this.lastZ - this.z;

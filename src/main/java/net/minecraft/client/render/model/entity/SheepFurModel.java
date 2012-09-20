@@ -3,6 +3,7 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.passive.animal.SheepEntity;
 
@@ -41,8 +42,8 @@ public class SheepFurModel extends QuadrupedModel {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6);
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
         this.head.rotationX = this.headAngle;
     }
 }

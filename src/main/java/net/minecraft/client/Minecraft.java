@@ -238,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w37a");
+        Display.setTitle("Minecraft Minecraft 12w38a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1421,7 +1421,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         int var3 = var1.indexOf("/");
         String var4 = var1.substring(0, var3);
         var1 = var1.substring(var3 + 1);
-        if (var4.equalsIgnoreCase("sound") || var4.equalsIgnoreCase("newsound")) {
+        if (var4.equalsIgnoreCase("sound3")) {
             this.soundEngine.loadSound(var1, var2);
         } else if (var4.equalsIgnoreCase("streaming")) {
             this.soundEngine.loadRecord(var1, var2);

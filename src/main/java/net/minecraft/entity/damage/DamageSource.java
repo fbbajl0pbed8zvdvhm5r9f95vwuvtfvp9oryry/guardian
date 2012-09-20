@@ -20,7 +20,7 @@ public class DamageSource {
     public static DamageSource GENERIC = new DamageSource("generic").setBypassesArmor();
     public static DamageSource EXPLOSION_SCALED = new DamageSource("explosion").setScaledWithDifficulty();
     public static DamageSource EXPLOSION = new DamageSource("explosion");
-    public static DamageSource MAGIC = new DamageSource("magic").setBypassesArmor();
+    public static DamageSource MAGIC = new DamageSource("magic").setBypassesArmor().isMagic();
     public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     private boolean bypassesArmor = false;
     private boolean outOfWorld = false;
@@ -28,6 +28,7 @@ public class DamageSource {
     private boolean fire;
     private boolean isProjectile;
     private boolean scaledWithDifficulty;
+    private boolean magic = false;
     public String name;
 
     public static DamageSource mob(MobEntity var0) {
@@ -53,7 +54,7 @@ public class DamageSource {
     }
 
     public static DamageSource magic(Entity var0, Entity var1) {
-        return new ProjectileDamageSource("indirectMagic", var0, var1).setBypassesArmor();
+        return new ProjectileDamageSource("indirectMagic", var0, var1).setBypassesArmor().isMagic();
     }
 
     public boolean isProjectile() {
@@ -124,6 +125,15 @@ public class DamageSource {
 
     public boolean isScaledWithDifficulty() {
         return this.scaledWithDifficulty;
+    }
+
+    public boolean getMagic() {
+        return this.magic;
+    }
+
+    public DamageSource isMagic() {
+        this.magic = true;
+        return this;
     }
 }
 

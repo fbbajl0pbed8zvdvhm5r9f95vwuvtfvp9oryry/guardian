@@ -11,11 +11,6 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
 public class TellCommand extends AbstractCommand {
     @Override
-    public boolean canUse(CommandSource var1) {
-        return (!MinecraftServer.getInstance().isSingleplayer() || MinecraftServer.getInstance().getPlayerCount() > 1) && super.canUse(var1);
-    }
-
-    @Override
     public List getAliases() {
         return Arrays.asList("w", "msg");
     }
@@ -36,7 +31,7 @@ public class TellCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.message.usage");
         }
 
-        ServerPlayerEntity var3 = MinecraftServer.getInstance().getPlayerManager().get(var2[0]);
+        ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
         if (var3 == null) {
             throw new PlayerNotFoundException();
         }
@@ -53,6 +48,11 @@ public class TellCommand extends AbstractCommand {
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
         return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
+    }
+
+    @Override
+    public boolean hasTargetSelectorAt(int var1) {
+        return var1 == 0;
     }
 }
 

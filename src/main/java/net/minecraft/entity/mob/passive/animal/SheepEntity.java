@@ -151,6 +151,7 @@ public class SheepEntity extends AnimalEntity {
             }
 
             var2.takeDamageAndBreak(1, var1);
+            this.world.playSound(this, "mob.sheep.shear", 1.0F, 1.0F);
         }
 
         return super.interact(var1);
@@ -172,17 +173,22 @@ public class SheepEntity extends AnimalEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.sheep";
+        return "mob.sheep.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.sheep";
+        return "mob.sheep.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.sheep";
+        return "mob.sheep.say";
+    }
+
+    @Override
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.sheep.step", 0.15F, 1.0F);
     }
 
     public int getColor() {

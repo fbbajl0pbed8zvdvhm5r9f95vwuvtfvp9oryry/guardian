@@ -74,43 +74,100 @@ public class PortalForcer {
             }
         }
 
-        if (var11 >= 0.0) {
-            int var29 = var13;
-            int var30 = var14;
-            int var20 = var15;
-            double var31 = var29 + 0.5;
-            double var23 = var30 + 0.5;
-            double var32 = var20 + 0.5;
-            byte var33 = -1;
-            if (var1.getBlock(var29 - 1, var30, var20) == Block.NETHER_PORTAL.id) {
-                var33 = 2;
-            }
-
-            if (var1.getBlock(var29 + 1, var30, var20) == Block.NETHER_PORTAL.id) {
-                var33 = 0;
-            }
-
-            if (var1.getBlock(var29, var30, var20 - 1) == Block.NETHER_PORTAL.id) {
-                var33 = 3;
-            }
-
-            if (var1.getBlock(var29, var30, var20 + 1) == Block.NETHER_PORTAL.id) {
-                var33 = 1;
-            }
-
-            if (var33 > -1) {
-                int var28 = Facings.ANTICLOCKWISE[var33];
-                var31 -= -0.5F * Facings.X_OFFSET[var28] + -0.5F * Facings.X_OFFSET[var33];
-                var32 -= -0.5F * Facings.Z_OFFSET[var28] + -0.5F * Facings.Z_OFFSET[var33];
-                var2.yaw = var33 * 90;
-            }
-
-            var2.setPositionAndAngles(var31, var23, var32, var2.yaw, var2.pitch);
-            var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
-            return true;
-        } else {
+        if (!(var11 >= 0.0)) {
             return false;
         }
+
+        int var46 = var13;
+        int var48 = var14;
+        int var20 = var15;
+        double var50 = var46 + 0.5;
+        double var23 = var48 + 0.5;
+        double var51 = var20 + 0.5;
+        int var52 = -1;
+        if (var1.getBlock(var46 - 1, var48, var20) == Block.NETHER_PORTAL.id) {
+            var52 = 2;
+        }
+
+        if (var1.getBlock(var46 + 1, var48, var20) == Block.NETHER_PORTAL.id) {
+            var52 = 0;
+        }
+
+        if (var1.getBlock(var46, var48, var20 - 1) == Block.NETHER_PORTAL.id) {
+            var52 = 3;
+        }
+
+        if (var1.getBlock(var46, var48, var20 + 1) == Block.NETHER_PORTAL.id) {
+            var52 = 1;
+        }
+
+        int var28 = var2.getLastPortalFacing();
+        if (var52 > -1) {
+            int var29 = Facings.ANTICLOCKWISE[var52];
+            int var30 = Facings.X_OFFSET[var52];
+            int var31 = Facings.Z_OFFSET[var52];
+            int var32 = Facings.X_OFFSET[var29];
+            int var33 = Facings.Z_OFFSET[var29];
+            boolean var34 = !var1.isAir(var46 + var30 + var32, var48, var20 + var31 + var33)
+                || !var1.isAir(var46 + var30 + var32, var48 + 1, var20 + var31 + var33);
+            boolean var35 = !var1.isAir(var46 + var30, var48, var20 + var31) || !var1.isAir(var46 + var30, var48 + 1, var20 + var31);
+            if (var34 && var35) {
+                var52 = Facings.OPPOSITE[var52];
+                var29 = Facings.OPPOSITE[var29];
+                var30 = Facings.X_OFFSET[var52];
+                var31 = Facings.Z_OFFSET[var52];
+                var32 = Facings.X_OFFSET[var29];
+                var33 = Facings.Z_OFFSET[var29];
+                var46 -= var32;
+                var50 -= var32;
+                var20 -= var33;
+                var51 -= var33;
+                var34 = !var1.isAir(var46 + var30 + var32, var48, var20 + var31 + var33)
+                    || !var1.isAir(var46 + var30 + var32, var48 + 1, var20 + var31 + var33);
+                var35 = !var1.isAir(var46 + var30, var48, var20 + var31) || !var1.isAir(var46 + var30, var48 + 1, var20 + var31);
+            }
+
+            float var36 = 0.5F;
+            float var37 = 0.5F;
+            if (!var34 && var35) {
+                var36 = 1.0F;
+            } else if (var34 && !var35) {
+                var36 = 0.0F;
+            } else if (var34 && var35) {
+                var37 = 0.0F;
+            }
+
+            var50 += var32 * var36 + var37 * var30;
+            var51 += var33 * var36 + var37 * var31;
+            float var38 = 0.0F;
+            float var39 = 0.0F;
+            float var40 = 0.0F;
+            float var41 = 0.0F;
+            if (var52 == var28) {
+                var38 = 1.0F;
+                var39 = 1.0F;
+            } else if (var52 == Facings.OPPOSITE[var28]) {
+                var38 = -1.0F;
+                var39 = -1.0F;
+            } else if (var52 == Facings.CLOCKWISE[var28]) {
+                var40 = 1.0F;
+                var41 = -1.0F;
+            } else {
+                var40 = -1.0F;
+                var41 = 1.0F;
+            }
+
+            double var42 = var2.velocityX;
+            double var44 = var2.velocityZ;
+            var2.velocityX = var42 * var38 + var44 * var41;
+            var2.velocityZ = var42 * var40 + var44 * var39;
+            var2.yaw = var9 - var28 * 90 + var52 * 90;
+        } else {
+            var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
+        }
+
+        var2.setPositionAndAngles(var50, var23, var51, var2.yaw, var2.pitch);
+        return true;
     }
 
     public boolean generateNetherPortal(World var1, Entity var2) {

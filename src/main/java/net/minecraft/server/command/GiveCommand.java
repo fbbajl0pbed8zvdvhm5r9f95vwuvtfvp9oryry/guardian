@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
@@ -45,7 +46,8 @@ public class GiveCommand extends AbstractCommand {
             }
 
             ItemStack var7 = new ItemStack(var4, var5, var6);
-            var3.dropItem(var7);
+            ItemEntity var8 = var3.dropItem(var7);
+            var8.pickUpDelay = 0;
             sendSuccess(var1, "commands.give.success", Item.BY_ID[var4].getDisplayName(var7), var4, var5, var3.getName());
         } else {
             throw new IncorrectUsageException("commands.give.usage");

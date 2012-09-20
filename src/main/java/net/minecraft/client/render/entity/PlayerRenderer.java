@@ -340,11 +340,11 @@ public class PlayerRenderer extends MobRenderer {
         GL11.glScalef(var3, var3, var3);
     }
 
-    public void renderRightHand() {
-        float var1 = 1.0F;
-        GL11.glColor3f(var1, var1, var1);
+    public void renderRightHand(PlayerEntity var1) {
+        float var2 = 1.0F;
+        GL11.glColor3f(var2, var2, var2);
         this.player.attackAnimationProgress = 0.0F;
-        this.player.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+        this.player.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, var1);
         this.player.rightArm.render(0.0625F);
     }
 

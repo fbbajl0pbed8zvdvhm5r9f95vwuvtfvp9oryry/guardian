@@ -27,7 +27,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.monster.Monster;
 import net.minecraft.entity.mob.monster.ZombieEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -271,7 +271,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             if (var2 != null) {
                 if (var2 instanceof PlayerEntity) {
                     this.village.updateReputation(((PlayerEntity)var2).getCommandSourceName(), -2);
-                } else if (var2 instanceof MonsterEntity) {
+                } else if (var2 instanceof Monster) {
                     this.village.stopMating();
                 }
             } else if (var2 == null) {

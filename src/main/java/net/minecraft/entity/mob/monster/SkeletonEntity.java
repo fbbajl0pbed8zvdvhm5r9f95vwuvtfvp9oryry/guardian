@@ -66,17 +66,22 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.skeleton";
+        return "mob.skeleton.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.skeletonhurt";
+        return "mob.skeleton.hurt";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.skeletonhurt";
+        return "mob.skeleton.death";
+    }
+
+    @Override
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.skeleton.step", 0.15F, 1.0F);
     }
 
     @Override

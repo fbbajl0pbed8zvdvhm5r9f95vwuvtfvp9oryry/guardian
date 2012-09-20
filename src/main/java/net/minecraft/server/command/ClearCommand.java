@@ -24,8 +24,11 @@ public class ClearCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
-        int var4 = var3.inventory.removeAll();
-        sendSuccess(var1, "commands.clear.success", var3.getName(), var4);
+        int var4 = var2.length >= 2 ? parseInt(var1, var2[1], 1) : -1;
+        int var5 = var2.length >= 3 ? parseInt(var1, var2[2], 0) : -1;
+        int var6 = var3.inventory.removeAll(var4, var5);
+        var3.playerMenu.updateListeners();
+        sendSuccess(var1, "commands.clear.success", var3.getName(), var6);
     }
 
     @Override

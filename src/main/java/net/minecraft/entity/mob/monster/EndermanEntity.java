@@ -1,7 +1,5 @@
 package net.minecraft.entity.mob.monster;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -59,6 +57,10 @@ public class EndermanEntity extends MonsterEntity {
         PlayerEntity var1 = this.world.getNearestPlayerToAttack(this, 64.0);
         if (var1 != null) {
             if (this.isLookedAtBy(var1)) {
+                if (this.ticksSinceCreepySound == 0) {
+                    this.world.playSound(var1, "mob.endermen.stare", 1.0F, 1.0F);
+                }
+
                 if (this.ticksSinceCreepySound++ == 5) {
                     this.ticksSinceCreepySound = 0;
                     this.setAngry(true);
@@ -250,7 +252,7 @@ public class EndermanEntity extends MonsterEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.endermen.idle";
+        return this.isAngry() ? "mob.endermen.scream" : "mob.endermen.idle";
     }
 
     @Override
@@ -315,7 +317,6 @@ public class EndermanEntity extends MonsterEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isAngry() {
         return this.syncedData.getByte(18) > 0;
     }

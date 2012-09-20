@@ -14,6 +14,7 @@ public class GameRules {
         this.add("doMobSpawning", "true");
         this.add("doMobLoot", "true");
         this.add("doTileDrops", "true");
+        this.add("commandBlockOutput", "true");
     }
 
     public void add(String var1, String var2) {

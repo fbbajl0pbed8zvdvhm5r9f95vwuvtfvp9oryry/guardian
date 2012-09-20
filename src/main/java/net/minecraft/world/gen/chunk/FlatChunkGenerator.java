@@ -29,7 +29,7 @@ public class FlatChunkGenerator implements ChunkSource {
 
         for (FlatWorldLayer var7 : this.settings.getLayers()) {
             for (int var8 = var7.getY(); var8 < var7.getY() + var7.getSize(); var8++) {
-                this.blocks[var8] = (byte)var7.getBlock();
+                this.blocks[var8] = (byte)(var7.getBlock() & 0xFF);
                 this.blockMetadata[var8] = (byte)var7.getBlockMetadata();
             }
         }
@@ -54,7 +54,7 @@ public class FlatChunkGenerator implements ChunkSource {
 
             for (int var7 = 0; var7 < 16; var7++) {
                 for (int var8 = 0; var8 < 16; var8++) {
-                    var6.setBlock(var7, var4 & 15, var8, this.blocks[var4]);
+                    var6.setBlock(var7, var4 & 15, var8, this.blocks[var4] & 255);
                     var6.setBlockMetadata(var7, var4 & 15, var8, this.blockMetadata[var4]);
                 }
             }
@@ -66,6 +66,10 @@ public class FlatChunkGenerator implements ChunkSource {
 
         for (int var11 = 0; var11 < var10.length; var11++) {
             var10[var11] = (byte)var9[var11].id;
+        }
+
+        if (this.hasDecoration) {
+            this.village.place(this, this.world, var1, var2, null);
         }
 
         var3.populateHeightMap();

@@ -4268,10 +4268,10 @@ public class BlockRenderer {
     private boolean tesselateBeacon(BeaconBlock var1, int var2, int var3, int var4) {
         float var5 = 0.1875F;
         this.setForcedSprite(Block.OBSIDIAN.sprite);
-        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, var5, 1.0F);
+        var1.setShape(0.125F, 0.0F, 0.125F, 0.875F, var5, 0.875F);
         this.tesselateBlock(var1, var2, var3, var4);
-        this.setForcedSprite(Block.GLASS.sprite);
-        var1.setShape(0.0F, var5, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setForcedSprite(41);
+        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.tesselateBlock(var1, var2, var3, var4);
         this.clearForcedSprite();
         return true;
@@ -4695,7 +4695,6 @@ public class BlockRenderer {
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
-        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         return true;
     }
 
@@ -5626,7 +5625,7 @@ public class BlockRenderer {
                         this.setForcedSprite(Block.GOLD_BLOCK.sprite);
                     } else if (var22 == 2) {
                         var1.setShape(0.0F, 0.1875F, 0.0F, 1.0F, 1.0F, 1.0F);
-                        this.setForcedSprite(Block.GLASS.sprite);
+                        this.setForcedSprite(41);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);

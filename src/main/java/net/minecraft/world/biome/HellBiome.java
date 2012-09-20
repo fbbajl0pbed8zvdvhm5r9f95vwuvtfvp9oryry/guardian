@@ -10,6 +10,7 @@ public class HellBiome extends Biome {
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();
+        this.ambientEntries.clear();
         this.monsterEntries.add(new Biome__SpawnEntry(GhastEntity.class, 50, 4, 4));
         this.monsterEntries.add(new Biome__SpawnEntry(ZombiePigmanEntity.class, 100, 4, 4));
         this.monsterEntries.add(new Biome__SpawnEntry(MagmaCubeEntity.class, 1, 4, 4));

@@ -47,7 +47,7 @@ public class WitherModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
 
         for (ModelPart var11 : this.skulls) {
             var11.render(var7);
@@ -59,11 +59,11 @@ public class WitherModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
-        float var7 = MathHelper.cos(var3 * 0.1F);
-        this.body[1].rotationX = (0.065F + 0.05F * var7) * (float) Math.PI;
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        float var8 = MathHelper.cos(var3 * 0.1F);
+        this.body[1].rotationX = (0.065F + 0.05F * var8) * (float) Math.PI;
         this.body[2].setPos(-2.0F, 6.9F + MathHelper.cos(this.body[1].rotationX) * 10.0F, -0.5F + MathHelper.sin(this.body[1].rotationX) * 10.0F);
-        this.body[2].rotationX = (0.265F + 0.1F * var7) * (float) Math.PI;
+        this.body[2].rotationX = (0.265F + 0.1F * var8) * (float) Math.PI;
         this.skulls[0].rotationY = var4 / (180.0F / (float)Math.PI);
         this.skulls[0].rotationX = var5 / (180.0F / (float)Math.PI);
     }

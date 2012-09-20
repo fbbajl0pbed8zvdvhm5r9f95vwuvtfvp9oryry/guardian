@@ -400,13 +400,17 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             }
         }
 
-        Entity var4 = var1.getAttacker();
-        if (var4 != null && !(var4 instanceof PlayerEntity) && var4 instanceof MobEntity && ((MobEntity)var4).getMobType() == this.getMobType()) {
+        Entity var5 = var1.getAttacker();
+        if (var5 != null && !(var5 instanceof PlayerEntity) && var5 instanceof MobEntity && ((MobEntity)var5).getMobType() == this.getMobType()) {
             return false;
         }
 
         if (this.blockBreakingCooldown <= 0) {
             this.blockBreakingCooldown = 20;
+        }
+
+        for (int var4 = 0; var4 < this.chargedSkullCooldowns.length; var4++) {
+            this.chargedSkullCooldowns[var4] = this.chargedSkullCooldowns[var4] + 3;
         }
 
         return super.takeDamage(var1, var2);

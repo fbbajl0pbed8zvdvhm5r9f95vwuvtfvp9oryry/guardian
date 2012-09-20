@@ -3,71 +3,60 @@ package net.minecraft.client.render.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.client.render.model.Model;
-import net.minecraft.client.render.model.block.entity.EnderCrystalModel;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer extends BlockEntityRenderer {
-    private Model f_93076308 = new EnderCrystalModel(0.0F);
-
     public void render(BeaconBlockEntity var1, double var2, double var4, double var6, float var8) {
-        if (var1.hasWorld()) {
-            float var9 = (float)var1.getWorld().getTime() + var8;
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.2F, (float)var6 + 0.5F);
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
-            this.bindTexture("/misc/beacon.png");
-            float var10 = MathHelper.sin(var9 * 0.2F) / 2.0F + 0.5F;
-            var10 = var10 * var10 + var10;
-            this.f_93076308.render(null, 0.0F, var9 * 3.0F, var10 * 0.05F, 0.0F, 0.0F, 0.0625F);
-            GL11.glPopMatrix();
-        }
-
-        float var25 = var1.getBeamAngle();
-        if (var25 > 0.0F) {
-            Tesselator var27 = Tesselator.INSTANCE;
-            GL11.glDisable(3553);
+        float var9 = var1.getBeamAngle();
+        if (var9 > 0.0F) {
+            Tesselator var10 = Tesselator.INSTANCE;
+            this.bindTexture("/misc/beam.png");
+            GL11.glTexParameterf(3553, 10242, 10497.0F);
+            GL11.glTexParameterf(3553, 10243, 10497.0F);
             GL11.glDisable(2896);
-            GL11.glDepthMask(false);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GL11.glDisable(2884);
+            GL11.glDepthMask(true);
+            float var11 = (float)var1.getWorld().getTime() + var8;
+            float var12 = -var11 * 0.1F - MathHelper.floor(-var11 * 0.1F);
 
-            for (int var11 = 0; var11 < 4; var11++) {
-                var27.begin(5);
-                var27.color(255, 255, 255, 32);
-                double var12 = 0.1 + var11 * 0.2;
-                double var14 = 0.1 + var11 * 0.2;
-                var14 *= 0.9;
-
-                for (int var16 = 0; var16 < 5; var16++) {
-                    double var17 = -var12;
-                    double var19 = -var12;
-                    if (var16 == 1 || var16 == 2) {
-                        var17 += var12 * 2.0;
-                    }
-
-                    if (var16 == 2 || var16 == 3) {
-                        var19 += var12 * 2.0;
-                    }
-
-                    double var21 = -var14;
-                    double var23 = -var14;
-                    if (var16 == 1 || var16 == 2) {
-                        var21 += var14 * 2.0;
-                    }
-
-                    if (var16 == 2 || var16 == 3) {
-                        var23 += var14 * 2.0;
-                    }
-
-                    var27.vertex(var2 + 0.5 + var21, var4, var6 + 0.5 + var23);
-                    var27.vertex(var2 + 0.5 + var17 * 1.0 * var25, var4 + 256.0F * var25, var6 + 0.5 + var19 * 1.0 * var25);
-                }
-
-                var27.end();
+            for (int var13 = 1; var13 < 3; var13++) {
+                double var14 = var11 * 0.05 * (1.0 - (var13 & 1) * 2.5);
+                var10.begin();
+                var10.color(255, 255, 255, 32);
+                double var16 = var13 * 0.15;
+                double var18 = 0.5 + Math.cos(var14 + (Math.PI * 3.0 / 4.0)) * var16;
+                double var20 = 0.5 + Math.sin(var14 + (Math.PI * 3.0 / 4.0)) * var16;
+                double var22 = 0.5 + Math.cos(var14 + (Math.PI / 4)) * var16;
+                double var24 = 0.5 + Math.sin(var14 + (Math.PI / 4)) * var16;
+                double var26 = 0.5 + Math.cos(var14 + (Math.PI * 5.0 / 4.0)) * var16;
+                double var28 = 0.5 + Math.sin(var14 + (Math.PI * 5.0 / 4.0)) * var16;
+                double var30 = 0.5 + Math.cos(var14 + (Math.PI * 7.0 / 4.0)) * var16;
+                double var32 = 0.5 + Math.sin(var14 + (Math.PI * 7.0 / 4.0)) * var16;
+                double var34 = 256.0F * var9;
+                double var36 = 0.0;
+                double var38 = 1.0;
+                double var40 = -1.0F + var12;
+                double var42 = 256.0F * var9 * (0.5 / var16) + var40;
+                var10.vertex(var2 + var18, var4 + var34, var6 + var20, var38, var42);
+                var10.vertex(var2 + var18, var4, var6 + var20, var38, var40);
+                var10.vertex(var2 + var22, var4, var6 + var24, var36, var40);
+                var10.vertex(var2 + var22, var4 + var34, var6 + var24, var36, var42);
+                var10.vertex(var2 + var30, var4 + var34, var6 + var32, var38, var42);
+                var10.vertex(var2 + var30, var4, var6 + var32, var38, var40);
+                var10.vertex(var2 + var26, var4, var6 + var28, var36, var40);
+                var10.vertex(var2 + var26, var4 + var34, var6 + var28, var36, var42);
+                var10.vertex(var2 + var22, var4 + var34, var6 + var24, var38, var42);
+                var10.vertex(var2 + var22, var4, var6 + var24, var38, var40);
+                var10.vertex(var2 + var30, var4, var6 + var32, var36, var40);
+                var10.vertex(var2 + var30, var4 + var34, var6 + var32, var36, var42);
+                var10.vertex(var2 + var26, var4 + var34, var6 + var28, var38, var42);
+                var10.vertex(var2 + var26, var4, var6 + var28, var38, var40);
+                var10.vertex(var2 + var18, var4, var6 + var20, var36, var40);
+                var10.vertex(var2 + var18, var4 + var34, var6 + var20, var36, var42);
+                var10.end();
             }
 
             GL11.glDisable(3042);

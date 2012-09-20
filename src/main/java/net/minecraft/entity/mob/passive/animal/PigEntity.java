@@ -32,6 +32,7 @@ public class PigEntity extends AnimalEntity {
         this.goals.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.34F));
         this.goals.addGoal(3, new AnimalBreedGoal(this, var2));
         this.goals.addGoal(4, new TemptGoal(this, 0.3F, Item.CARROT_ON_A_STICK.id, false));
+        this.goals.addGoal(4, new TemptGoal(this, 0.3F, Item.CARROT.id, false));
         this.goals.addGoal(5, new FollowParentGoal(this, 0.28F));
         this.goals.addGoal(6, new WanderAroundGoal(this, var2));
         this.goals.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -79,17 +80,22 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.pig";
+        return "mob.pig.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.pig";
+        return "mob.pig.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.pigdeath";
+        return "mob.pig.death";
+    }
+
+    @Override
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.pig.step", 0.15F, 1.0F);
     }
 
     @Override

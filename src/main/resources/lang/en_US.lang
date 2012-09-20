@@ -673,6 +673,7 @@ entity.VillagerGolem.name=Iron Golem
 entity.SnowMan.name=Snow Golem
 entity.EnderDragon.name=Ender Dragon
 entity.WitherBoss.name=Wither
+entity.Witch.name=Witch
 
 entity.Pig.name=Pig
 entity.Sheep.name=Sheep
@@ -682,6 +683,7 @@ entity.Squid.name=Squid
 entity.Wolf.name=Wolf
 entity.Ozelot.name=Ocelot
 entity.Cat.name=Cat
+entity.Bat.name=Bat
 
 entity.PrimedTnt.name=Block of TNT
 entity.FallingSand.name=Falling Block
@@ -953,7 +955,7 @@ commands.xp.usage=/xp <amount> [player]
 commands.give.usage=/give <player> <item> [amount] [data]
 commands.give.notFound=There is no such item with ID %d
 commands.give.success=Given %s (ID %d) * %d to %s
-commands.clear.usage=/clear <player>
+commands.clear.usage=/clear <player> [item] [data]
 commands.clear.success=Cleared the inventory of %s, removing %d items
 commands.downfall.success=Toggled downfall
 commands.time.usage=/time <set|add> <value>

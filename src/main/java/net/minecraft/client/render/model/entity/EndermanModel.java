@@ -3,6 +3,7 @@ package net.minecraft.client.render.model.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class EndermanModel extends HumanoidModel {
@@ -36,12 +37,12 @@ public class EndermanModel extends HumanoidModel {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
-        super.setupAnimation(var1, var2, var3, var4, var5, var6);
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setupAnimation(var1, var2, var3, var4, var5, var6, var7);
         this.head.visible = true;
-        float var7 = -14.0F;
+        float var8 = -14.0F;
         this.body.rotationX = 0.0F;
-        this.body.y = var7;
+        this.body.y = var8;
         this.body.z = -0.0F;
         this.rightLeg.rotationX -= 0.0F;
         this.leftLeg.rotationX -= 0.0F;
@@ -49,37 +50,37 @@ public class EndermanModel extends HumanoidModel {
         this.leftArm.rotationX = (float)(this.leftArm.rotationX * 0.5);
         this.rightLeg.rotationX = (float)(this.rightLeg.rotationX * 0.5);
         this.leftLeg.rotationX = (float)(this.leftLeg.rotationX * 0.5);
-        float var8 = 0.4F;
-        if (this.rightArm.rotationX > var8) {
-            this.rightArm.rotationX = var8;
+        float var9 = 0.4F;
+        if (this.rightArm.rotationX > var9) {
+            this.rightArm.rotationX = var9;
         }
 
-        if (this.leftArm.rotationX > var8) {
-            this.leftArm.rotationX = var8;
+        if (this.leftArm.rotationX > var9) {
+            this.leftArm.rotationX = var9;
         }
 
-        if (this.rightArm.rotationX < -var8) {
-            this.rightArm.rotationX = -var8;
+        if (this.rightArm.rotationX < -var9) {
+            this.rightArm.rotationX = -var9;
         }
 
-        if (this.leftArm.rotationX < -var8) {
-            this.leftArm.rotationX = -var8;
+        if (this.leftArm.rotationX < -var9) {
+            this.leftArm.rotationX = -var9;
         }
 
-        if (this.rightLeg.rotationX > var8) {
-            this.rightLeg.rotationX = var8;
+        if (this.rightLeg.rotationX > var9) {
+            this.rightLeg.rotationX = var9;
         }
 
-        if (this.leftLeg.rotationX > var8) {
-            this.leftLeg.rotationX = var8;
+        if (this.leftLeg.rotationX > var9) {
+            this.leftLeg.rotationX = var9;
         }
 
-        if (this.rightLeg.rotationX < -var8) {
-            this.rightLeg.rotationX = -var8;
+        if (this.rightLeg.rotationX < -var9) {
+            this.rightLeg.rotationX = -var9;
         }
 
-        if (this.leftLeg.rotationX < -var8) {
-            this.leftLeg.rotationX = -var8;
+        if (this.leftLeg.rotationX < -var9) {
+            this.leftLeg.rotationX = -var9;
         }
 
         if (this.carryingBlock) {
@@ -93,10 +94,10 @@ public class EndermanModel extends HumanoidModel {
         this.leftArm.z = 0.0F;
         this.rightLeg.z = 0.0F;
         this.leftLeg.z = 0.0F;
-        this.rightLeg.y = 9.0F + var7;
-        this.leftLeg.y = 9.0F + var7;
+        this.rightLeg.y = 9.0F + var8;
+        this.leftLeg.y = 9.0F + var8;
         this.head.z = -0.0F;
-        this.head.y = var7 + 1.0F;
+        this.head.y = var8 + 1.0F;
         this.hat.x = this.head.x;
         this.hat.y = this.head.y;
         this.hat.z = this.head.z;
@@ -104,8 +105,8 @@ public class EndermanModel extends HumanoidModel {
         this.hat.rotationY = this.head.rotationY;
         this.hat.rotationZ = this.head.rotationZ;
         if (this.angry) {
-            float var9 = 1.0F;
-            this.head.y -= var9 * 5.0F;
+            float var10 = 1.0F;
+            this.head.y -= var10 * 5.0F;
         }
     }
 }

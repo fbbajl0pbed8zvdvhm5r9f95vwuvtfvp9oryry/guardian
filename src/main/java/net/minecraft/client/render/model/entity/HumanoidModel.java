@@ -66,7 +66,7 @@ public class HumanoidModel extends Model {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setupAnimation(var2, var3, var4, var5, var6, var7);
+        this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         if (this.isBaby) {
             float var8 = 2.0F;
             GL11.glPushMatrix();
@@ -96,7 +96,7 @@ public class HumanoidModel extends Model {
     }
 
     @Override
-    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.rotationY = var4 / (180.0F / (float)Math.PI);
         this.head.rotationX = var5 / (180.0F / (float)Math.PI);
         this.hat.rotationY = this.head.rotationY;
@@ -129,8 +129,8 @@ public class HumanoidModel extends Model {
         this.rightArm.rotationY = 0.0F;
         this.leftArm.rotationY = 0.0F;
         if (this.attackAnimationProgress > -9990.0F) {
-            float var7 = this.attackAnimationProgress;
-            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(var7) * (float) Math.PI * 2.0F) * 0.2F;
+            float var8 = this.attackAnimationProgress;
+            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(var8) * (float) Math.PI * 2.0F) * 0.2F;
             this.rightArm.z = MathHelper.sin(this.body.rotationY) * 5.0F;
             this.rightArm.x = -MathHelper.cos(this.body.rotationY) * 5.0F;
             this.leftArm.z = -MathHelper.sin(this.body.rotationY) * 5.0F;
@@ -138,13 +138,13 @@ public class HumanoidModel extends Model {
             this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY;
             this.leftArm.rotationY = this.leftArm.rotationY + this.body.rotationY;
             this.leftArm.rotationX = this.leftArm.rotationX + this.body.rotationY;
-            var7 = 1.0F - this.attackAnimationProgress;
-            var7 *= var7;
-            var7 *= var7;
-            var7 = 1.0F - var7;
-            float var8 = MathHelper.sin(var7 * (float) Math.PI);
-            float var9 = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
-            this.rightArm.rotationX = (float)(this.rightArm.rotationX - (var8 * 1.2 + var9));
+            var8 = 1.0F - this.attackAnimationProgress;
+            var8 *= var8;
+            var8 *= var8;
+            var8 = 1.0F - var8;
+            float var9 = MathHelper.sin(var8 * (float) Math.PI);
+            float var10 = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
+            this.rightArm.rotationX = (float)(this.rightArm.rotationX - (var9 * 1.2 + var10));
             this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY * 2.0F;
             this.rightArm.rotationZ = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
         }
@@ -172,16 +172,16 @@ public class HumanoidModel extends Model {
         this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(var3 * 0.067F) * 0.05F;
         this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(var3 * 0.067F) * 0.05F;
         if (this.aimingBow) {
-            float var14 = 0.0F;
             float var15 = 0.0F;
+            float var16 = 0.0F;
             this.rightArm.rotationZ = 0.0F;
             this.leftArm.rotationZ = 0.0F;
-            this.rightArm.rotationY = -(0.1F - var14 * 0.6F) + this.head.rotationY;
-            this.leftArm.rotationY = 0.1F - var14 * 0.6F + this.head.rotationY + 0.4F;
+            this.rightArm.rotationY = -(0.1F - var15 * 0.6F) + this.head.rotationY;
+            this.leftArm.rotationY = 0.1F - var15 * 0.6F + this.head.rotationY + 0.4F;
             this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
             this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
-            this.rightArm.rotationX -= var14 * 1.2F - var15 * 0.4F;
-            this.leftArm.rotationX -= var14 * 1.2F - var15 * 0.4F;
+            this.rightArm.rotationX -= var15 * 1.2F - var16 * 0.4F;
+            this.leftArm.rotationX -= var15 * 1.2F - var16 * 0.4F;
             this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
             this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
             this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(var3 * 0.067F) * 0.05F;

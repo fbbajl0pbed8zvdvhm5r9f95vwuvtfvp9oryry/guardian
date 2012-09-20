@@ -1,0 +1,172 @@
+package net.minecraft.entity.mob.monster;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.effect.StatusEffect;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public class WitchEntity extends MonsterEntity implements RangedAttackMob {
+    private int drinkTimeLeft = 0;
+
+    public WitchEntity(World var1) {
+        super(var1);
+        this.texture = "/mob/villager/witch.png";
+        this.walkSpeed = 0.25F;
+        this.goals.addGoal(1, new SwimGoal(this));
+        this.goals.addGoal(2, new ProjectileAttackGoal(this, this.walkSpeed, 60, 10.0F));
+        this.goals.addGoal(2, new WanderAroundGoal(this, this.walkSpeed));
+        this.goals.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goals.addGoal(3, new LookAroundGoal(this));
+        this.targetGoals.addGoal(1, new RevengeGoal(this, false));
+        this.targetGoals.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.getSyncedData().register(21, (byte)0);
+    }
+
+    public void setAgressive(boolean var1) {
+        this.getSyncedData().update(21, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    }
+
+    public boolean isAgressive() {
+        return this.getSyncedData().getByte(21) == 1;
+    }
+
+    @Override
+    public int getMaxHealth() {
+        return 26;
+    }
+
+    @Override
+    public boolean aiEnabled() {
+        return true;
+    }
+
+    @Override
+    public void mobTick() {
+        if (!this.world.isMultiplayer) {
+            if (this.isAgressive()) {
+                if (this.drinkTimeLeft-- <= 0) {
+                    this.setAgressive(false);
+                    ItemStack var5 = this.getDisplayItemInHand();
+                    this.setEquipment(0, null);
+                    if (var5 != null && var5.id == Item.POTION.id) {
+                        List var2 = Item.POTION.getPotionEffects(var5);
+                        if (var2 != null) {
+                            for (StatusEffectInstance var4 : var2) {
+                                this.addStatusEffect(new StatusEffectInstance(var4));
+                            }
+                        }
+                    }
+                }
+            } else {
+                short var1 = -1;
+                if (this.random.nextFloat() < 0.15F && this.isOnFire() && !this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
+                    var1 = 16307;
+                } else if (this.random.nextFloat() < 0.05F && this.health < this.getMaxHealth()) {
+                    var1 = 16341;
+                } else if (this.random.nextFloat() < 0.25F
+                    && this.getAttackTarget() != null
+                    && !this.hasStatusEffect(StatusEffect.SPEED)
+                    && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
+                    var1 = 16274;
+                }
+
+                if (var1 > -1) {
+                    this.setEquipment(0, new ItemStack(Item.POTION, 1, var1));
+                    this.drinkTimeLeft = this.getDisplayItemInHand().getUseDuration();
+                    this.setAgressive(true);
+                }
+            }
+
+            if (this.random.nextFloat() < 5.5E-4F) {
+                this.world.doEntityEvent(this, (byte)15);
+            }
+        }
+
+        super.mobTick();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte var1) {
+        if (var1 == 15) {
+            for (int var2 = 0; var2 < this.random.nextInt(35) + 10; var2++) {
+                this.world
+                    .addParticle(
+                        "witchMagic",
+                        this.x + this.random.nextGaussian() * 0.13F,
+                        this.shape.maxY + 0.5 + this.random.nextGaussian() * 0.13F,
+                        this.z + this.random.nextGaussian() * 0.13F,
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+            }
+        } else {
+            super.doEvent(var1);
+        }
+    }
+
+    @Override
+    protected int damageAfterEffectsAndEnchantments(DamageSource var1, int var2) {
+        var2 = super.damageAfterEffectsAndEnchantments(var1, var2);
+        if (var1.getMagic()) {
+            var2 = (int)(var2 * 0.2);
+        }
+
+        return var2;
+    }
+
+    @Override
+    public float getSpeedModifier() {
+        float var1 = super.getSpeedModifier();
+        if (this.isAgressive()) {
+            var1 *= 0.75F;
+        }
+
+        return var1;
+    }
+
+    @Override
+    public void doRangedAttack(MobEntity var1) {
+        if (!this.isAgressive()) {
+            PotionEntity var2 = new PotionEntity(this.world, this, 32732);
+            var2.pitch -= -20.0F;
+            double var3 = var1.x + var1.velocityX - this.x;
+            double var5 = var1.y + var1.getEyeHeight() - 1.1F - this.y;
+            double var7 = var1.z + var1.velocityZ - this.z;
+            float var9 = MathHelper.sqrt(var3 * var3 + var7 * var7);
+            if (var9 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
+                var2.setPotionValue(32698);
+            } else if (var1.getHealth() >= 8 && !var1.hasStatusEffect(StatusEffect.POISON)) {
+                var2.setPotionValue(32660);
+            } else if (var9 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+                var2.setPotionValue(32696);
+            }
+
+            var2.thrown(var3, var5 + var9 * 0.2F, var7, 0.75F, 8.0F);
+            this.world.addEntity(var2);
+        }
+    }
+}
+

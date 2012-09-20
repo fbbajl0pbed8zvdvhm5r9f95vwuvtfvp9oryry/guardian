@@ -13,6 +13,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 import net.minecraft.world.gen.chunk.FlatWorldLayer;
+import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
@@ -33,6 +34,7 @@ public class PresetsScreen extends Screen {
     @Override
     public void init() {
         this.buttons.clear();
+        Keyboard.enableRepeatEvents(true);
         this.titleText = I18n.translate("createWorld.customize.presets.title");
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
@@ -46,6 +48,11 @@ public class PresetsScreen extends Screen {
             );
         this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
         this.activateSelectButtonIfPresetSelected();
+    }
+
+    @Override
+    public void removed() {
+        Keyboard.enableRepeatEvents(false);
     }
 
     @Override
@@ -162,7 +169,7 @@ public class PresetsScreen extends Screen {
             Biome.PLAINS,
             new FlatWorldLayer(1, Block.GRASS.id),
             new FlatWorldLayer(2, Block.DIRT.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(1, Block.COBBLESTONE.id)
         );
         addPreset(
             "Desert",

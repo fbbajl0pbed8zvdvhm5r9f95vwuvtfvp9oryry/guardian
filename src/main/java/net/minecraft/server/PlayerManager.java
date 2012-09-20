@@ -4,9 +4,9 @@ import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
@@ -437,38 +437,37 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public ServerPlayerEntity getNearest(Vec3i var1) {
+    public List getMatching(Vec3i var1, int var2, int var3, int var4) {
         if (this.players.isEmpty()) {
             return null;
         }
 
-        if (var1 == null) {
-            return (ServerPlayerEntity)this.players.get(0);
-        }
+        List var5 = new ArrayList();
+        boolean var6 = var3 < 0;
+        int var7 = var2 * var2;
+        var3 = MathHelper.abs(var3);
 
-        ServerPlayerEntity var2 = (ServerPlayerEntity)this.players.get(0);
-        double var3 = var1.squaredDistanceTo(var2.getCommandSourceBlockPos());
-
-        for (int var5 = 1; var5 < this.players.size(); var5++) {
-            ServerPlayerEntity var6 = (ServerPlayerEntity)this.players.get(var5);
-            double var7 = var1.squaredDistanceTo(var6.getCommandSourceBlockPos());
-            if (var7 < var3) {
-                var3 = var7;
-                var2 = var6;
+        for (int var8 = 0; var8 < this.players.size(); var8++) {
+            ServerPlayerEntity var9 = (ServerPlayerEntity)this.players.get(var8);
+            if ((var1 == null || var2 <= 0 || !(var1.squaredDistanceTo(var9.getCommandSourceBlockPos()) > var7))
+                && (var4 == WorldSettings__GameMode.NOT_SET.getId() || var4 == var9.interactionManager.getGameMode().getId())) {
+                var5.add(var9);
             }
         }
 
-        return var2;
-    }
-
-    public ServerPlayerEntity pick() {
-        if (this.players.isEmpty()) {
-            return null;
+        if (var1 != null) {
+            Collections.sort(var5, new DistancePlayerSorter(var1));
         }
 
-        Random var1 = new Random();
-        int var2 = this.players.size();
-        return (ServerPlayerEntity)this.players.get(var1.nextInt(var2));
+        if (var6) {
+            Collections.reverse(var5);
+        }
+
+        if (var3 > 0) {
+            var5 = var5.subList(0, Math.min(var3, var5.size()));
+        }
+
+        return var5;
     }
 
     public void sendPacket(double var1, double var3, double var5, double var7, int var9, Packet var10) {

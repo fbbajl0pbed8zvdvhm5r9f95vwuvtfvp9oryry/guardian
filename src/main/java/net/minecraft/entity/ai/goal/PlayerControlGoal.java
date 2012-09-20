@@ -130,7 +130,7 @@ public class PlayerControlGoal extends Goal {
             if (var20 != null && var20.id == Item.CARROT_ON_A_STICK.id) {
                 var20.takeDamageAndBreak(1, var1);
                 if (var20.size == 0) {
-                    var1.inventory.items[var1.inventory.selectedSlot] = null;
+                    var1.inventory.items[var1.inventory.selectedSlot] = new ItemStack(Item.FISHING_ROD);
                 }
             }
         }

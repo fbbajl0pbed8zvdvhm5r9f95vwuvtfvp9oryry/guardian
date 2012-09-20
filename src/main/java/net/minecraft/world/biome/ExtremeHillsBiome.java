@@ -3,8 +3,12 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.VeinFeature;
 
 public class ExtremeHillsBiome extends Biome {
+    private Feature monsterEggVein = new VeinFeature(Block.MONSTER_EGG.id, 8);
+
     protected ExtremeHillsBiome(int var1) {
         super(var1);
     }
@@ -22,6 +26,13 @@ public class ExtremeHillsBiome extends Biome {
             if (var10 == Block.STONE.id) {
                 var1.setBlockQuietly(var7, var8, var9, Block.EMERALD_ORE.id);
             }
+        }
+
+        for (int var11 = 0; var11 < 7; var11++) {
+            int var12 = var3 + var2.nextInt(16);
+            int var13 = var2.nextInt(64);
+            int var14 = var4 + var2.nextInt(16);
+            this.monsterEggVein.place(var1, var2, var12, var13, var14);
         }
     }
 }

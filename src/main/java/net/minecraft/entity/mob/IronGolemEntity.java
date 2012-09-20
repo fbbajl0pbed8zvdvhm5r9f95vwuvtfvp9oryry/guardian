@@ -16,8 +16,7 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.monster.MonsterEntity;
-import net.minecraft.entity.mob.monster.SlimeEntity;
+import net.minecraft.entity.mob.monster.Monster;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.MathHelper;
@@ -46,8 +45,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goals.addGoal(8, new LookAroundGoal(this));
         this.targetGoals.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetGoals.addGoal(2, new RevengeGoal(this, false));
-        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, MonsterEntity.class, 16.0F, 0, false, true));
-        this.targetGoals.addGoal(4, new ActiveTargetGoal(this, SlimeEntity.class, 16.0F, 40, false, true));
+        this.targetGoals.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 16.0F, 0, false, true, Monster.FILTER));
     }
 
     @Override
@@ -89,7 +87,7 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     protected void pushAway(Entity var1) {
-        if ((var1 instanceof MonsterEntity || var1 instanceof SlimeEntity) && this.getRandom().nextInt(20) == 0) {
+        if (var1 instanceof Monster && this.getRandom().nextInt(20) == 0) {
             this.setAttackTarget((MobEntity)var1);
         }
 

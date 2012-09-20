@@ -43,11 +43,6 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    protected boolean makesSteps() {
-        return false;
-    }
-
-    @Override
     protected Entity findTarget() {
         float var1 = this.getBrightness(1.0F);
         if (var1 < 0.5F) {
@@ -60,17 +55,22 @@ public class SpiderEntity extends MonsterEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.spider";
+        return "mob.spider.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.spider";
+        return "mob.spider.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.spiderdeath";
+        return "mob.spider.death";
+    }
+
+    @Override
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.spider.step", 0.15F, 1.0F);
     }
 
     @Override
