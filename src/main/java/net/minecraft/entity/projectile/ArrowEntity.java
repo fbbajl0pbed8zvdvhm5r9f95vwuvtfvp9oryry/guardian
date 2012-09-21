@@ -388,14 +388,19 @@ public class ArrowEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
+    protected boolean makesSteps() {
+        return false;
     }
 
     public void setDamage(double var1) {
         this.damage = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getShadowHeightOffset() {
+        return 0.0F;
     }
 
     public double getDamage() {

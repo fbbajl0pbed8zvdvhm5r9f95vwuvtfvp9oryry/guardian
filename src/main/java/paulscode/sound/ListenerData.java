@@ -8,12 +8,14 @@ public class ListenerData {
     public Vector3D position;
     public Vector3D lookAt;
     public Vector3D up;
+    public Vector3D velocity;
     public float angle = 0.0F;
 
     public ListenerData() {
         this.position = new Vector3D(0.0F, 0.0F, 0.0F);
         this.lookAt = new Vector3D(0.0F, 0.0F, -1.0F);
         this.up = new Vector3D(0.0F, 1.0F, 0.0F);
+        this.velocity = new Vector3D(0.0F, 0.0F, 0.0F);
         this.angle = 0.0F;
     }
 
@@ -21,6 +23,7 @@ public class ListenerData {
         this.position = new Vector3D(var1, var2, var3);
         this.lookAt = new Vector3D(var4, var5, var6);
         this.up = new Vector3D(var7, var8, var9);
+        this.velocity = new Vector3D(0.0F, 0.0F, 0.0F);
         this.angle = var10;
     }
 
@@ -28,6 +31,7 @@ public class ListenerData {
         this.position = var1.clone();
         this.lookAt = var2.clone();
         this.up = var3.clone();
+        this.velocity = new Vector3D(0.0F, 0.0F, 0.0F);
         this.angle = var4;
     }
 
@@ -98,6 +102,18 @@ public class ListenerData {
         this.up.x = var2.x;
         this.up.y = var2.y;
         this.up.z = var2.z;
+    }
+
+    public void setVelocity(Vector3D var1) {
+        this.velocity.x = var1.x;
+        this.velocity.y = var1.y;
+        this.velocity.z = var1.z;
+    }
+
+    public void setVelocity(float var1, float var2, float var3) {
+        this.velocity.x = var1;
+        this.velocity.y = var2;
+        this.velocity.z = var3;
     }
 
     public void setAngle(float var1) {

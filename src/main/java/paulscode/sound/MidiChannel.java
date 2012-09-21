@@ -526,6 +526,7 @@ public class MidiChannel implements MetaEventListener {
     @Override
     public void meta(MetaMessage var1) {
         if (var1.getType() == 47) {
+            SoundSystemConfig.notifyEOS(this.sourcename, this.sequenceQueue.size());
             if (this.toLoop) {
                 if (!this.checkFadeOut()) {
                     if (!this.incrementSequence()) {
@@ -621,15 +622,39 @@ public class MidiChannel implements MetaEventListener {
             if (this.sequencer != null) {
                 try {
                     this.sequencer.getTransmitter();
-                } catch (MidiUnavailableException var2) {
+                } catch (MidiUnavailableException var6) {
                     this.message("Unable to get a transmitter from the default MIDI sequencer");
                 }
 
                 this.sequencer.open();
             }
-        } catch (MidiUnavailableException var3) {
+        } catch (MidiUnavailableException var7) {
             this.message("Unable to open the default MIDI sequencer");
             this.sequencer = null;
+        } catch (Exception var8) {
+            if (var8 instanceof InterruptedException) {
+                this.message("Caught InterruptedException while attempting to open the default MIDI sequencer.  Trying again.");
+                this.sequencer = null;
+            }
+
+            try {
+                this.sequencer = MidiSystem.getSequencer();
+                if (this.sequencer != null) {
+                    try {
+                        this.sequencer.getTransmitter();
+                    } catch (MidiUnavailableException var3) {
+                        this.message("Unable to get a transmitter from the default MIDI sequencer");
+                    }
+
+                    this.sequencer.open();
+                }
+            } catch (MidiUnavailableException var4) {
+                this.message("Unable to open the default MIDI sequencer");
+                this.sequencer = null;
+            } catch (Exception var5) {
+                this.message("Unknown error opening the default MIDI sequencer");
+                this.sequencer = null;
+            }
         }
 
         if (this.sequencer == null) {
@@ -685,13 +710,26 @@ public class MidiChannel implements MetaEventListener {
         if (this.sequencer == null) {
             this.errorMessage("Unable to load a Synthesizer in method 'getSynthesizer', because variable 'sequencer' is null");
         } else {
+            String var1 = SoundSystemConfig.getOverrideMIDISynthesizer();
+            if (var1 != null && !var1.equals("")) {
+                this.synthDevice = this.openMidiDevice(var1);
+                if (this.synthDevice != null) {
+                    try {
+                        this.sequencer.getTransmitter().setReceiver(this.synthDevice.getReceiver());
+                        return;
+                    } catch (MidiUnavailableException var7) {
+                        this.errorMessage("Unable to link sequencer transmitter with receiver for MIDI device '" + var1 + "'");
+                    }
+                }
+            }
+
             if (this.sequencer instanceof Synthesizer) {
                 this.synthesizer = (Synthesizer)this.sequencer;
             } else {
                 try {
                     this.synthesizer = MidiSystem.getSynthesizer();
                     this.synthesizer.open();
-                } catch (MidiUnavailableException var5) {
+                } catch (MidiUnavailableException var6) {
                     this.message("Unable to open the default synthesizer");
                     this.synthesizer = null;
                 }
@@ -715,19 +753,19 @@ public class MidiChannel implements MetaEventListener {
                 if (this.synthesizer == null) {
                     try {
                         this.sequencer.getTransmitter().setReceiver(this.synthDevice.getReceiver());
-                    } catch (MidiUnavailableException var4) {
+                    } catch (MidiUnavailableException var5) {
                         this.errorMessage("Unable to link sequencer transmitter with MIDI device receiver");
                     }
                 } else if (this.synthesizer.getDefaultSoundbank() == null) {
                     try {
                         this.sequencer.getTransmitter().setReceiver(MidiSystem.getReceiver());
-                    } catch (MidiUnavailableException var3) {
+                    } catch (MidiUnavailableException var4) {
                         this.errorMessage("Unable to link sequencer transmitter with default receiver");
                     }
                 } else {
                     try {
                         this.sequencer.getTransmitter().setReceiver(this.synthesizer.getReceiver());
-                    } catch (MidiUnavailableException var2) {
+                    } catch (MidiUnavailableException var3) {
                         this.errorMessage("Unable to link sequencer transmitter with synthesizer receiver");
                     }
                 }
@@ -757,18 +795,18 @@ public class MidiChannel implements MetaEventListener {
         MidiDevice var2 = null;
         Info[] var3 = MidiSystem.getMidiDeviceInfo();
 
-        for (Info var7 : var3) {
+        for (int var4 = 0; var4 < var3.length; var4++) {
             var2 = null;
 
             try {
-                var2 = MidiSystem.getMidiDevice(var7);
-            } catch (MidiUnavailableException var10) {
+                var2 = MidiSystem.getMidiDevice(var3[var4]);
+            } catch (MidiUnavailableException var7) {
                 this.message("    Problem in method 'getMidiDevice':  MIDIUnavailableException was thrown");
                 var2 = null;
             }
 
-            if (var2 != null && var7.getName().contains(var1)) {
-                this.message("    Found MIDI device named '" + var7.getName() + "'");
+            if (var2 != null && var3[var4].getName().contains(var1)) {
+                this.message("    Found MIDI device named '" + var3[var4].getName() + "'");
                 if (var2 instanceof Synthesizer) {
                     this.message("        *this is a Synthesizer instance");
                 }
@@ -779,7 +817,7 @@ public class MidiChannel implements MetaEventListener {
 
                 try {
                     var2.open();
-                } catch (MidiUnavailableException var9) {
+                } catch (MidiUnavailableException var6) {
                     this.message("    Unable to open this MIDI device");
                     var2 = null;
                 }

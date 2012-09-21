@@ -87,6 +87,12 @@ public class SourceJavaSound extends Source {
     }
 
     @Override
+    public void setVelocity(float var1, float var2, float var3) {
+        super.setVelocity(var1, var2, var3);
+        this.positionChanged();
+    }
+
+    @Override
     public void setPosition(float var1, float var2, float var3) {
         super.setPosition(var1, var2, var3);
         this.positionChanged();
@@ -167,21 +173,42 @@ public class SourceJavaSound extends Source {
             return false;
         }
 
-        this.codec.initialize(this.filenameURL.getURL());
-        LinkedList var1 = new LinkedList();
-
-        for (int var2 = 0; var2 < SoundSystemConfig.getNumberStreamingBuffers(); var2++) {
-            this.soundBuffer = this.codec.read();
-            if (this.soundBuffer == null || this.soundBuffer.audioData == null) {
-                break;
+        boolean var1 = false;
+        synchronized (this.soundSequenceLock) {
+            if (this.nextBuffers == null || this.nextBuffers.isEmpty()) {
+                var1 = true;
             }
-
-            var1.add(this.soundBuffer.audioData);
         }
 
-        this.channelJavaSound.resetStream(this.codec.getAudioFormat());
+        LinkedList var7 = new LinkedList();
+        if (this.nextCodec != null && !var1) {
+            this.codec = this.nextCodec;
+            this.nextCodec = null;
+            synchronized (this.soundSequenceLock) {
+                while (!this.nextBuffers.isEmpty()) {
+                    this.soundBuffer = (SoundBuffer)this.nextBuffers.remove(0);
+                    if (this.soundBuffer != null && this.soundBuffer.audioData != null) {
+                        var7.add(this.soundBuffer.audioData);
+                    }
+                }
+            }
+        } else {
+            this.codec.initialize(this.filenameURL.getURL());
+
+            for (int var3 = 0; var3 < SoundSystemConfig.getNumberStreamingBuffers(); var3++) {
+                this.soundBuffer = this.codec.read();
+                if (this.soundBuffer == null || this.soundBuffer.audioData == null) {
+                    break;
+                }
+
+                var7.add(this.soundBuffer.audioData);
+            }
+
+            this.channelJavaSound.resetStream(this.codec.getAudioFormat());
+        }
+
         this.positionChanged();
-        this.channel.preLoadBuffers(var1);
+        this.channel.preLoadBuffers(var7);
         this.preLoad = false;
         return true;
     }
@@ -251,8 +278,33 @@ public class SourceJavaSound extends Source {
 
     public void calculatePitch() {
         if (this.channel != null && this.channel.attachedSource == this && this.channelJavaSound != null) {
-            this.channelJavaSound.setPitch(this.pitch);
+            if (SoundSystemConfig.getDopplerFactor() == 0.0F) {
+                this.channelJavaSound.setPitch(this.pitch);
+            } else {
+                float var1 = 343.3F;
+                Vector3D var2 = this.velocity;
+                Vector3D var3 = this.listener.velocity;
+                float var4 = SoundSystemConfig.getDopplerVelocity();
+                float var5 = SoundSystemConfig.getDopplerFactor();
+                Vector3D var6 = this.listener.position.subtract(this.position);
+                float var7 = var6.dot(var3) / var6.length();
+                float var8 = var6.dot(var2) / var6.length();
+                var8 = this.min(var8, var1 / var5);
+                var7 = this.min(var7, var1 / var5);
+                float var9 = this.pitch * (var1 * var4 - var5 * var7) / (var1 * var4 - var5 * var8);
+                if (var9 < 0.5F) {
+                    var9 = 0.5F;
+                } else if (var9 > 2.0F) {
+                    var9 = 2.0F;
+                }
+
+                this.channelJavaSound.setPitch(var9);
+            }
         }
+    }
+
+    public float min(float var1, float var2) {
+        return var1 < var2 ? var1 : var2;
     }
 }
 

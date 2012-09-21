@@ -20,6 +20,8 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -2680,6 +2682,10 @@ public abstract class World implements WorldView {
         return this.dimension.noSky ? 128 : 256;
     }
 
+    public Tickable createSoundInstance(MinecartEntity var1) {
+        return null;
+    }
+
     public Random setRandomSeed(int var1, int var2, int var3) {
         long var4 = var1 * 341873128712L + var2 * 132897987541L + this.getData().getSeed() + var3;
         this.random.setSeed(var4);
@@ -2694,13 +2700,6 @@ public abstract class World implements WorldView {
         return this.getChunkSource().findNearestStructure(this, var1, var2, var3, var4);
     }
 
-    public CrashReport populateCrashReport(CrashReport var1) {
-        var1.add("World " + this.data.getName() + " Entities", new World__81161911(this));
-        var1.add("World " + this.data.getName() + " Players", new World__25258353(this));
-        var1.add("World " + this.data.getName() + " Chunk Stats", new World__76511190(this));
-        return var1;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isEmpty() {
@@ -2710,6 +2709,13 @@ public abstract class World implements WorldView {
     @Environment(EnvType.CLIENT)
     public double getHorizonHeight() {
         return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
+    public CrashReport populateCrashReport(CrashReport var1) {
+        var1.add("World " + this.data.getName() + " Entities", new World__81161911(this));
+        var1.add("World " + this.data.getName() + " Players", new World__25258353(this));
+        var1.add("World " + this.data.getName() + " Chunk Stats", new World__76511190(this));
+        return var1;
     }
 
     public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {

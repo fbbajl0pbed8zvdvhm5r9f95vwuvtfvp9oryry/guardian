@@ -14,8 +14,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import paulscode.sound.Channel;
 import paulscode.sound.SoundBuffer;
-import paulscode.sound.SoundSystem;
-import paulscode.sound.SoundSystemException;
 
 @Environment(EnvType.CLIENT)
 public class ChannelJavaSound extends Channel {
@@ -28,9 +26,10 @@ public class ChannelJavaSound extends Channel {
     private AudioFormat myFormat = null;
     private FloatControl gainControl = null;
     private FloatControl panControl = null;
+    private FloatControl sampleRateControl = null;
     private float initialGain = 0.0F;
+    private float initialSampleRate = 0.0F;
     private boolean toLoop = false;
-    float lastGain;
 
     public ChannelJavaSound(int var1, Mixer var2) {
         super(var1);
@@ -77,10 +76,12 @@ public class ChannelJavaSound extends Channel {
             }
 
             this.myMixer = var1;
-            if (this.channelType == 0) {
-                this.attachBuffer(this.soundBuffer);
-            } else {
-                this.resetStream(this.myFormat);
+            if (this.attachedSource != null) {
+                if (this.channelType == 0 && this.soundBuffer != null) {
+                    this.attachBuffer(this.soundBuffer);
+                } else if (this.myFormat != null) {
+                    this.resetStream(this.myFormat);
+                }
             }
         }
     }
@@ -145,7 +146,6 @@ public class ChannelJavaSound extends Channel {
         }
 
         this.resetControls();
-        this.gainControl.setValue(this.lastGain);
         return true;
     }
 
@@ -212,46 +212,84 @@ public class ChannelJavaSound extends Channel {
     private void resetControls() {
         switch (this.channelType) {
             case 0:
-                if (this.errorCheck(!this.clip.isControlSupported(Type.PAN), "Pan control not supported")) {
+                try {
+                    if (!this.clip.isControlSupported(Type.PAN)) {
+                        this.panControl = null;
+                    } else {
+                        this.panControl = (FloatControl)this.clip.getControl(Type.PAN);
+                    }
+                } catch (IllegalArgumentException var7) {
                     this.panControl = null;
-                } else {
-                    this.panControl = (FloatControl)this.clip.getControl(Type.PAN);
                 }
 
-                if (this.errorCheck(!this.clip.isControlSupported(Type.MASTER_GAIN), "Gain control not supported")) {
+                try {
+                    if (!this.clip.isControlSupported(Type.MASTER_GAIN)) {
+                        this.gainControl = null;
+                        this.initialGain = 0.0F;
+                    } else {
+                        this.gainControl = (FloatControl)this.clip.getControl(Type.MASTER_GAIN);
+                        this.initialGain = this.gainControl.getValue();
+                    }
+                } catch (IllegalArgumentException var6) {
                     this.gainControl = null;
                     this.initialGain = 0.0F;
-                } else {
-                    this.gainControl = (FloatControl)this.clip.getControl(Type.MASTER_GAIN);
-                    this.initialGain = this.gainControl.getValue();
-                    this.gainControl.setValue(0.2F);
+                }
+
+                try {
+                    if (!this.clip.isControlSupported(Type.SAMPLE_RATE)) {
+                        this.sampleRateControl = null;
+                        this.initialSampleRate = 0.0F;
+                    } else {
+                        this.sampleRateControl = (FloatControl)this.clip.getControl(Type.SAMPLE_RATE);
+                        this.initialSampleRate = this.sampleRateControl.getValue();
+                    }
+                } catch (IllegalArgumentException var5) {
+                    this.sampleRateControl = null;
+                    this.initialSampleRate = 0.0F;
                 }
                 break;
             case 1:
-                if (this.errorCheck(!this.sourceDataLine.isControlSupported(Type.PAN), "Pan control not supported")) {
+                try {
+                    if (!this.sourceDataLine.isControlSupported(Type.PAN)) {
+                        this.panControl = null;
+                    } else {
+                        this.panControl = (FloatControl)this.sourceDataLine.getControl(Type.PAN);
+                    }
+                } catch (IllegalArgumentException var4) {
                     this.panControl = null;
-                } else {
-                    this.panControl = (FloatControl)this.sourceDataLine.getControl(Type.PAN);
                 }
 
-                if (this.errorCheck(!this.sourceDataLine.isControlSupported(Type.MASTER_GAIN), "Gain control not supported")) {
+                try {
+                    if (!this.sourceDataLine.isControlSupported(Type.MASTER_GAIN)) {
+                        this.gainControl = null;
+                        this.initialGain = 0.0F;
+                    } else {
+                        this.gainControl = (FloatControl)this.sourceDataLine.getControl(Type.MASTER_GAIN);
+                        this.initialGain = this.gainControl.getValue();
+                    }
+                } catch (IllegalArgumentException var3) {
                     this.gainControl = null;
                     this.initialGain = 0.0F;
-                } else {
-                    this.gainControl = (FloatControl)this.sourceDataLine.getControl(Type.MASTER_GAIN);
-                    this.initialGain = this.gainControl.getValue();
+                }
+
+                try {
+                    if (!this.sourceDataLine.isControlSupported(Type.SAMPLE_RATE)) {
+                        this.sampleRateControl = null;
+                        this.initialSampleRate = 0.0F;
+                    } else {
+                        this.sampleRateControl = (FloatControl)this.sourceDataLine.getControl(Type.SAMPLE_RATE);
+                        this.initialSampleRate = this.sampleRateControl.getValue();
+                    }
+                } catch (IllegalArgumentException var2) {
+                    this.sampleRateControl = null;
+                    this.initialSampleRate = 0.0F;
                 }
                 break;
             default:
                 this.errorMessage("Unrecognized channel type in method 'resetControls'");
                 this.panControl = null;
                 this.gainControl = null;
-        }
-
-        if (this.gainControl == null) {
-            SoundSystem.setException(new SoundSystemException("Gain control not supported on the selected Mixer", 15));
-        } else if (this.panControl == null) {
-            SoundSystem.setException(new SoundSystemException("Pan control not supported on the selected Mixer", 16));
+                this.sampleRateControl = null;
         }
     }
 
@@ -290,12 +328,24 @@ public class ChannelJavaSound extends Channel {
             double var7 = 0.5 * var5 - var3;
             double var9 = Math.log(10.0) / 20.0;
             float var11 = (float)(var3 + 1.0 / var9 * Math.log(1.0 + (Math.exp(var9 * var7) - 1.0) * var2));
-            this.lastGain = var11;
             this.gainControl.setValue(var11);
         }
     }
 
     public void setPitch(float var1) {
+        if (this.sampleRateControl != null) {
+            float var2 = var1;
+            if (var2 < 0.5F) {
+                var2 = 0.5F;
+            }
+
+            if (var2 > 2.0F) {
+                var2 = 2.0F;
+            }
+
+            var2 *= this.initialSampleRate;
+            this.sampleRateControl.setValue(var2);
+        }
     }
 
     @Override
@@ -448,14 +498,10 @@ public class ChannelJavaSound extends Channel {
                 if (this.clip != null) {
                     if (this.toLoop) {
                         this.clip.stop();
-                        this.gainControl.setValue(this.lastGain);
                         this.clip.loop(-1);
-                        this.gainControl.setValue(this.lastGain);
                     } else {
                         this.clip.stop();
-                        this.gainControl.setValue(this.lastGain);
                         this.clip.start();
-                        this.gainControl.setValue(this.lastGain);
                     }
                 }
                 break;
@@ -514,6 +560,26 @@ public class ChannelJavaSound extends Channel {
                     }
                 }
             case 1:
+        }
+    }
+
+    @Override
+    public float millisecondsPlayed() {
+        switch (this.channelType) {
+            case 0:
+                if (this.clip == null) {
+                    return -1.0F;
+                }
+
+                return (float)this.clip.getMicrosecondPosition() / 1000.0F;
+            case 1:
+                if (this.sourceDataLine == null) {
+                    return -1.0F;
+                }
+
+                return (float)this.sourceDataLine.getMicrosecondPosition() / 1000.0F;
+            default:
+                return -1.0F;
         }
     }
 

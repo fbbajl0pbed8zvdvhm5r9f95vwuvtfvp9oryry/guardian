@@ -23,6 +23,7 @@ public class Library {
     private int nextStreamingChannel = 0;
     private int nextNormalChannel = 0;
     protected StreamThread streamThread;
+    protected boolean reverseByteOrder = false;
 
     public Library() {
         this.logger = SoundSystemConfig.getLogger();
@@ -123,11 +124,42 @@ public class Library {
     }
 
     protected Channel createChannel(int var1) {
-        return null;
+        return new Channel(var1);
     }
 
     public boolean loadSound(FilenameURL var1) {
         return true;
+    }
+
+    public boolean loadSound(SoundBuffer var1, String var2) {
+        return true;
+    }
+
+    public LinkedList getAllLoadedFilenames() {
+        LinkedList var1 = new LinkedList();
+        Set var2 = this.bufferMap.keySet();
+        Iterator var3 = var2.iterator();
+
+        while (var3.hasNext()) {
+            var1.add(var3.next());
+        }
+
+        return var1;
+    }
+
+    public LinkedList getAllSourcenames() {
+        LinkedList var1 = new LinkedList();
+        Set var2 = this.sourceMap.keySet();
+        Iterator var3 = var2.iterator();
+        if (this.midiChannel != null) {
+            var1.add(this.midiChannel.getSourcename());
+        }
+
+        while (var3.hasNext()) {
+            var1.add(var3.next());
+        }
+
+        return var1;
     }
 
     public void unloadSound(String var1) {
@@ -188,6 +220,39 @@ public class Library {
         if (var3 != null) {
             var3.setDistOrRoll(var2);
         }
+    }
+
+    public void setVelocity(String var1, float var2, float var3, float var4) {
+        Source var5 = (Source)this.sourceMap.get(var1);
+        if (var5 != null) {
+            var5.setVelocity(var2, var3, var4);
+        }
+    }
+
+    public void setListenerVelocity(float var1, float var2, float var3) {
+        this.listener.setVelocity(var1, var2, var3);
+    }
+
+    public void dopplerChanged() {
+    }
+
+    public float millisecondsPlayed(String var1) {
+        if (var1 == null || var1.equals("")) {
+            this.errorMessage("Sourcename not specified in method 'millisecondsPlayed'");
+            return -1.0F;
+        }
+
+        if (this.midiSourcename(var1)) {
+            this.errorMessage("Unable to calculate milliseconds for MIDI source.");
+            return -1.0F;
+        }
+
+        Source var2 = (Source)this.sourceMap.get(var1);
+        if (var2 == null) {
+            this.errorMessage("Source '" + var1 + "' not found in " + "method 'millisecondsPlayed'");
+        }
+
+        return var2.millisecondsPlayed();
     }
 
     public int feedRawAudioData(String var1, byte[] var2) {
@@ -433,6 +498,13 @@ public class Library {
 
     public void turnListener(float var1) {
         this.setListenerAngle(this.listener.angle + var1);
+
+        for (String var4 : this.sourceMap.keySet()) {
+            Source var5 = (Source)this.sourceMap.get(var4);
+            if (var5 != null) {
+                var5.positionChanged();
+            }
+        }
     }
 
     public void setListenerAngle(float var1) {
@@ -660,8 +732,8 @@ public class Library {
             this.midiChannel.resetGain();
         }
 
-        for (Channel var4 : this.streamingChannels) {
-            Channel var1 = var4;
+        for (int var3 = 0; var3 < this.streamingChannels.size(); var3++) {
+            Channel var1 = (Channel)this.streamingChannels.get(var3);
             if (var1 != null) {
                 Source var2 = var1.attachedSource;
                 if (var2 != null) {
@@ -670,14 +742,14 @@ public class Library {
             }
         }
 
+        Object var4 = null;
         Object var5 = null;
-        Object var6 = null;
     }
 
     public void loadMidi(boolean var1, String var2, FilenameURL var3) {
         if (var3 == null) {
             this.errorMessage("Filename/URL not specified in method 'loadMidi'.");
-        } else if (!var3.getFilename().matches(".*[mM][iI][dD][iI]?$")) {
+        } else if (!var3.getFilename().matches(SoundSystemConfig.EXTENSION_MIDI)) {
             this.errorMessage("Filename/identifier doesn't end in '.mid' or'.midi' in method loadMidi.");
         } else {
             if (this.midiChannel == null) {
@@ -735,6 +807,10 @@ public class Library {
 
     public ListenerData getListenerData() {
         return this.listener;
+    }
+
+    public boolean reverseByteOrder() {
+        return this.reverseByteOrder;
     }
 
     public static String getTitle() {

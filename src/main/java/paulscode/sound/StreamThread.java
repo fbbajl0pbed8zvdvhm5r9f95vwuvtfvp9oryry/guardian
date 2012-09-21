@@ -25,33 +25,32 @@ public class StreamThread extends SimpleThread {
 
     @Override
     public void run() {
-        try {
-            this.snooze(3600000L);
+        this.snooze(3600000L);
 
-            while (!this.dying()) {
-                while (!this.dying() && !this.streamingSources.isEmpty()) {
-                    synchronized (this.listLock) {
-                        ListIterator var1 = this.streamingSources.listIterator();
+        while (!this.dying()) {
+            while (!this.dying() && !this.streamingSources.isEmpty()) {
+                synchronized (this.listLock) {
+                    ListIterator var1 = this.streamingSources.listIterator();
 
-                        while (!this.dying() && var1.hasNext()) {
-                            Source var2 = (Source)var1.next();
-                            if (var2 == null) {
+                    while (!this.dying() && var1.hasNext()) {
+                        Source var2 = (Source)var1.next();
+                        if (var2 == null) {
+                            var1.remove();
+                        } else if (var2.stopped()) {
+                            if (!var2.rawDataStream) {
                                 var1.remove();
-                            } else if (var2.stopped()) {
-                                if (!var2.rawDataStream) {
-                                    var1.remove();
-                                }
-                            } else if (!var2.active()) {
-                                if (var2.toLoop || var2.rawDataStream) {
-                                    var2.toPlay = true;
-                                }
-
-                                var1.remove();
-                            } else if (!var2.paused()) {
+                            }
+                        } else if (var2.active()) {
+                            if (!var2.paused()) {
                                 var2.checkFadeOut();
                                 if (!var2.stream() && !var2.rawDataStream && (var2.channel == null || !var2.channel.processBuffer())) {
+                                    if (var2.nextCodec == null) {
+                                        var2.readBuffersFromNextSoundInSequence();
+                                    }
+
                                     if (var2.toLoop) {
                                         if (!var2.playing()) {
+                                            SoundSystemConfig.notifyEOS(var2.sourcename, var2.getSoundSequenceQueueSize());
                                             if (var2.checkFadeOut()) {
                                                 var2.preLoad = true;
                                             } else {
@@ -59,30 +58,39 @@ public class StreamThread extends SimpleThread {
                                                 var2.preLoad = true;
                                             }
                                         }
-                                    } else if (!var2.playing() && !var2.checkFadeOut()) {
-                                        if (var2.incrementSoundSequence()) {
-                                            var2.preLoad = true;
-                                        } else {
-                                            var1.remove();
+                                    } else if (!var2.playing()) {
+                                        SoundSystemConfig.notifyEOS(var2.sourcename, var2.getSoundSequenceQueueSize());
+                                        if (!var2.checkFadeOut()) {
+                                            if (var2.incrementSoundSequence()) {
+                                                var2.preLoad = true;
+                                            } else {
+                                                var1.remove();
+                                            }
                                         }
                                     }
                                 }
                             }
+                        } else {
+                            if (var2.toLoop || var2.rawDataStream) {
+                                var2.toPlay = true;
+                            }
+
+                            var1.remove();
                         }
                     }
-
-                    if (!this.dying() && !this.streamingSources.isEmpty()) {
-                        this.snooze(20L);
-                    }
                 }
 
-                if (!this.dying() && this.streamingSources.isEmpty()) {
-                    this.snooze(3600000L);
+                if (!this.dying() && !this.streamingSources.isEmpty()) {
+                    this.snooze(20L);
                 }
             }
-        } finally {
-            this.cleanup();
+
+            if (!this.dying() && this.streamingSources.isEmpty()) {
+                this.snooze(3600000L);
+            }
         }
+
+        this.cleanup();
     }
 
     public void watch(Source var1) {

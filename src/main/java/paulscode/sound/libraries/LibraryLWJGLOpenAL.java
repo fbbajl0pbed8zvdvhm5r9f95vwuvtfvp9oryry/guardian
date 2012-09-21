@@ -1,5 +1,6 @@
 package paulscode.sound.libraries;
 
+import java.net.URL;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -21,7 +22,6 @@ import paulscode.sound.Library;
 import paulscode.sound.ListenerData;
 import paulscode.sound.SoundBuffer;
 import paulscode.sound.SoundSystemConfig;
-import paulscode.sound.SoundSystemException;
 import paulscode.sound.Source;
 
 @Environment(EnvType.CLIENT)
@@ -37,6 +37,7 @@ public class LibraryLWJGLOpenAL extends Library {
 
     public LibraryLWJGLOpenAL() {
         this.ALBufferMap = new HashMap();
+        this.reverseByteOrder = true;
     }
 
     @Override
@@ -49,7 +50,7 @@ public class LibraryLWJGLOpenAL extends Library {
         } catch (LWJGLException var5) {
             this.errorMessage("Unable to initialize OpenAL.  Probable cause: OpenAL not supported.");
             this.printStackTrace(var5);
-            throw new SoundSystemException(var5.getMessage(), 6);
+            throw new LibraryLWJGLOpenAL$Exception(var5.getMessage(), 101);
         }
 
         if (var1) {
@@ -74,9 +75,15 @@ public class LibraryLWJGLOpenAL extends Library {
         var1 = this.checkALError() || var1;
         AL10.alListener(4102, this.listenerVelocity);
         var1 = this.checkALError() || var1;
+        AL10.alDopplerFactor(SoundSystemConfig.getDopplerFactor());
+        var1 = this.checkALError() || var1;
+        AL10.alDopplerVelocity(SoundSystemConfig.getDopplerVelocity());
+        var1 = this.checkALError() || var1;
         if (var1) {
             this.importantMessage("OpenAL did not initialize properly!");
-            throw new SoundSystemException("Problem encountered while loading OpenAL or creating the listener.  Probably cause:  OpenAL not supported", 6);
+            throw new LibraryLWJGLOpenAL$Exception(
+                "Problem encountered while loading OpenAL or creating the listener.  Probable cause:  OpenAL not supported", 101
+            );
         }
 
         super.init();
@@ -86,13 +93,13 @@ public class LibraryLWJGLOpenAL extends Library {
             AL10.alSourcef(var2.ALSource.get(0), 4099, 1.0F);
             if (this.checkALError()) {
                 alPitchSupported(true, false);
-                throw new SoundSystemException("OpenAL: AL_PITCH not supported.", 13);
+                throw new LibraryLWJGLOpenAL$Exception("OpenAL: AL_PITCH not supported.", 108);
             }
 
             alPitchSupported(true, true);
         } catch (Exception var4) {
             alPitchSupported(true, false);
-            throw new SoundSystemException("OpenAL: AL_PITCH not supported.", 13);
+            throw new LibraryLWJGLOpenAL$Exception("OpenAL: AL_PITCH not supported.", 108);
         }
     }
 
@@ -175,63 +182,141 @@ public class LibraryLWJGLOpenAL extends Library {
             return false;
         }
 
-        var2.initialize(var1.getURL());
-        SoundBuffer var3 = var2.readAll();
-        var2.cleanup();
-        Object var8 = null;
-        if (this.errorCheck(var3 == null, "Sound buffer null in method 'loadSound'")) {
+        var2.reverseByteOrder(true);
+        URL var3 = var1.getURL();
+        if (this.errorCheck(var3 == null, "Unable to open file '" + var1.getFilename() + "' in method 'loadSound'")) {
             return false;
         }
 
-        this.bufferMap.put(var1.getFilename(), var3);
-        AudioFormat var4 = var3.audioFormat;
-        short var5 = 0;
-        if (var4.getChannels() == 1) {
-            if (var4.getSampleSizeInBits() == 8) {
-                var5 = 4352;
+        var2.initialize(var3);
+        SoundBuffer var4 = var2.readAll();
+        var2.cleanup();
+        Object var8 = null;
+        if (this.errorCheck(var4 == null, "Sound buffer null in method 'loadSound'")) {
+            return false;
+        }
+
+        this.bufferMap.put(var1.getFilename(), var4);
+        AudioFormat var5 = var4.audioFormat;
+        short var6 = 0;
+        if (var5.getChannels() == 1) {
+            if (var5.getSampleSizeInBits() == 8) {
+                var6 = 4352;
             } else {
-                if (var4.getSampleSizeInBits() != 16) {
+                if (var5.getSampleSizeInBits() != 16) {
                     this.errorMessage("Illegal sample size in method 'loadSound'");
                     return false;
                 }
 
-                var5 = 4353;
+                var6 = 4353;
             }
         } else {
-            if (var4.getChannels() != 2) {
+            if (var5.getChannels() != 2) {
                 this.errorMessage("File neither mono nor stereo in method 'loadSound'");
                 return false;
             }
 
-            if (var4.getSampleSizeInBits() == 8) {
-                var5 = 4354;
+            if (var5.getSampleSizeInBits() == 8) {
+                var6 = 4354;
             } else {
-                if (var4.getSampleSizeInBits() != 16) {
+                if (var5.getSampleSizeInBits() != 16) {
                     this.errorMessage("Illegal sample size in method 'loadSound'");
                     return false;
                 }
 
-                var5 = 4355;
+                var6 = 4355;
             }
         }
 
-        IntBuffer var6 = BufferUtils.createIntBuffer(1);
-        AL10.alGenBuffers(var6);
+        IntBuffer var7 = BufferUtils.createIntBuffer(1);
+        AL10.alGenBuffers(var7);
         if (this.errorCheck(AL10.alGetError() != 0, "alGenBuffers error when loading " + var1.getFilename())) {
             return false;
         }
 
-        ByteBuffer var7 = BufferUtils.createByteBuffer(var3.audioData.length);
-        ((Buffer)var7).clear();
-        var7.put(var3.audioData);
-        ((Buffer)var7).flip();
-        AL10.alBufferData(var6.get(0), var5, var7, (int)var4.getSampleRate());
+        AL10.alBufferData(
+            var7.get(0), var6, (ByteBuffer)((Buffer)BufferUtils.createByteBuffer(var4.audioData.length).put(var4.audioData)).flip(), (int)var5.getSampleRate()
+        );
         if (this.errorCheck(AL10.alGetError() != 0, "alBufferData error when loading " + var1.getFilename())
-            && this.errorCheck(var6 == null, "Sound buffer was not created for " + var1.getFilename())) {
+            && this.errorCheck(var7 == null, "Sound buffer was not created for " + var1.getFilename())) {
             return false;
         }
 
-        this.ALBufferMap.put(var1.getFilename(), var6);
+        this.ALBufferMap.put(var1.getFilename(), var7);
+        return true;
+    }
+
+    @Override
+    public boolean loadSound(SoundBuffer var1, String var2) {
+        if (this.bufferMap == null) {
+            this.bufferMap = new HashMap();
+            this.importantMessage("Buffer Map was null in method 'loadSound'");
+        }
+
+        if (this.ALBufferMap == null) {
+            this.ALBufferMap = new HashMap();
+            this.importantMessage("Open AL Buffer Map was null in method'loadSound'");
+        }
+
+        if (this.errorCheck(var2 == null, "Identifier not specified in method 'loadSound'")) {
+            return false;
+        }
+
+        if (this.bufferMap.get(var2) != null) {
+            return true;
+        }
+
+        if (this.errorCheck(var1 == null, "Sound buffer null in method 'loadSound'")) {
+            return false;
+        }
+
+        this.bufferMap.put(var2, var1);
+        AudioFormat var3 = var1.audioFormat;
+        short var4 = 0;
+        if (var3.getChannels() == 1) {
+            if (var3.getSampleSizeInBits() == 8) {
+                var4 = 4352;
+            } else {
+                if (var3.getSampleSizeInBits() != 16) {
+                    this.errorMessage("Illegal sample size in method 'loadSound'");
+                    return false;
+                }
+
+                var4 = 4353;
+            }
+        } else {
+            if (var3.getChannels() != 2) {
+                this.errorMessage("File neither mono nor stereo in method 'loadSound'");
+                return false;
+            }
+
+            if (var3.getSampleSizeInBits() == 8) {
+                var4 = 4354;
+            } else {
+                if (var3.getSampleSizeInBits() != 16) {
+                    this.errorMessage("Illegal sample size in method 'loadSound'");
+                    return false;
+                }
+
+                var4 = 4355;
+            }
+        }
+
+        IntBuffer var5 = BufferUtils.createIntBuffer(1);
+        AL10.alGenBuffers(var5);
+        if (this.errorCheck(AL10.alGetError() != 0, "alGenBuffers error when saving " + var2)) {
+            return false;
+        }
+
+        AL10.alBufferData(
+            var5.get(0), var4, (ByteBuffer)((Buffer)BufferUtils.createByteBuffer(var1.audioData.length).put(var1.audioData)).flip(), (int)var3.getSampleRate()
+        );
+        if (this.errorCheck(AL10.alGetError() != 0, "alBufferData error when saving " + var2)
+            && this.errorCheck(var5 == null, "Sound buffer was not created for " + var2)) {
+            return false;
+        }
+
+        this.ALBufferMap.put(var2, var5);
         return true;
     }
 
@@ -410,6 +495,7 @@ public class LibraryLWJGLOpenAL extends Library {
         this.listenerPositionAL.put(1, var1.position.y);
         this.listenerPositionAL.put(2, var1.position.z);
         AL10.alListener(4100, this.listenerPositionAL);
+        this.checkALError();
         this.listenerOrientation.put(0, var1.lookAt.x);
         this.listenerOrientation.put(1, var1.lookAt.y);
         this.listenerOrientation.put(2, var1.lookAt.z);
@@ -417,6 +503,29 @@ public class LibraryLWJGLOpenAL extends Library {
         this.listenerOrientation.put(4, var1.up.y);
         this.listenerOrientation.put(5, var1.up.z);
         AL10.alListener(4111, this.listenerOrientation);
+        this.checkALError();
+        this.listenerVelocity.put(0, var1.velocity.x);
+        this.listenerVelocity.put(1, var1.velocity.y);
+        this.listenerVelocity.put(2, var1.velocity.z);
+        AL10.alListener(4102, this.listenerVelocity);
+        this.checkALError();
+    }
+
+    @Override
+    public void setListenerVelocity(float var1, float var2, float var3) {
+        super.setListenerVelocity(var1, var2, var3);
+        this.listenerVelocity.put(0, this.listener.velocity.x);
+        this.listenerVelocity.put(1, this.listener.velocity.y);
+        this.listenerVelocity.put(2, this.listener.velocity.z);
+        AL10.alListener(4102, this.listenerVelocity);
+    }
+
+    @Override
+    public void dopplerChanged() {
+        super.dopplerChanged();
+        AL10.alDopplerFactor(SoundSystemConfig.getDopplerFactor());
+        this.checkALError();
+        AL10.alDopplerVelocity(SoundSystemConfig.getDopplerVelocity());
         this.checkALError();
     }
 
