@@ -98,7 +98,7 @@ public abstract class AbstractCommand implements Command {
                 String var7 = TargetSelector.getSelectionAsText(var0, var6);
                 if (var7 != null) {
                     var6 = var7;
-                } else if (TargetSelector.isValid(var7)) {
+                } else if (TargetSelector.isValid(var6)) {
                     throw new PlayerNotFoundException();
                 }
             }

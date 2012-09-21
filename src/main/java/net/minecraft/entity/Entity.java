@@ -1140,9 +1140,9 @@ public abstract class Entity {
 
     public void updateRiderPositon() {
         if (!(this.rider instanceof PlayerEntity) || !((PlayerEntity)this.rider).isClientPlayer()) {
-            this.rider.prevX = this.rider.x;
-            this.rider.prevY = this.rider.y;
-            this.rider.prevZ = this.rider.z;
+            this.rider.prevX = this.prevX;
+            this.rider.prevY = this.prevY + this.getMountHeight() + this.rider.getRideHeight();
+            this.rider.prevZ = this.prevZ;
         }
 
         this.rider.setPosition(this.x, this.y + this.getMountHeight() + this.rider.getRideHeight(), this.z);

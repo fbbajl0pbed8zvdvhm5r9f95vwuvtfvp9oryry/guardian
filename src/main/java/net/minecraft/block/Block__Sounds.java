@@ -1,8 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class Block__Sounds {
     public final String key;
     public final float volume;
@@ -22,7 +19,6 @@ public class Block__Sounds {
         return this.pitch;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getBreaking() {
         return "dig." + this.key;
     }

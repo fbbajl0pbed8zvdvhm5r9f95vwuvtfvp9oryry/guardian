@@ -22,6 +22,17 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WitchEntity extends MonsterEntity implements RangedAttackMob {
+    private static final int[] LOOT = new int[]{
+        Item.GLOWSTONE_DUST.id,
+        Item.SUGAR.id,
+        Item.REDSTONE.id,
+        Item.SPIDER_EYE.id,
+        Item.GLASS_BOTTLE.id,
+        Item.POTION.id,
+        Item.GUNPOWDER.id,
+        Item.STICK.id,
+        Item.STICK.id
+    };
     private int drinkTimeLeft = 0;
 
     public WitchEntity(World var1) {
@@ -89,6 +100,11 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     && !this.hasStatusEffect(StatusEffect.SPEED)
                     && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
                     var1 = 16274;
+                } else if (this.random.nextFloat() < 0.25F
+                    && this.getAttackTarget() != null
+                    && !this.hasStatusEffect(StatusEffect.SPEED)
+                    && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
+                    var1 = 16274;
                 }
 
                 if (var1 > -1) {
@@ -98,7 +114,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 }
             }
 
-            if (this.random.nextFloat() < 5.5E-4F) {
+            if (this.random.nextFloat() < 7.5E-4F) {
                 this.world.doEntityEvent(this, (byte)15);
             }
         }
@@ -130,8 +146,12 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected int damageAfterEffectsAndEnchantments(DamageSource var1, int var2) {
         var2 = super.damageAfterEffectsAndEnchantments(var1, var2);
+        if (var1.getAttacker() == this) {
+            var2 = 0;
+        }
+
         if (var1.getMagic()) {
-            var2 = (int)(var2 * 0.2);
+            var2 = (int)(var2 * 0.15);
         }
 
         return var2;
@@ -145,6 +165,23 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         }
 
         return var1;
+    }
+
+    @Override
+    protected void dropItems(boolean var1, int var2) {
+        int var3 = this.random.nextInt(3) + 1;
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            int var5 = this.random.nextInt(3);
+            int var6 = LOOT[this.random.nextInt(LOOT.length)];
+            if (var2 > 0) {
+                var5 += this.random.nextInt(var2 + 1);
+            }
+
+            for (int var7 = 0; var7 < var5; var7++) {
+                this.dropItem(var6, 1);
+            }
+        }
     }
 
     @Override

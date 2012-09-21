@@ -238,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w38a");
+        Display.setTitle("Minecraft Minecraft 12w38b");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -879,6 +879,9 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     public void pauseGame() {
         if (this.screen == null) {
             this.openScreen(new GameMenuScreen());
+            if (this.isSingleplayer() && !this.server.isPublished()) {
+                this.soundEngine.pause();
+            }
         }
     }
 
@@ -1298,6 +1301,10 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
 
     private void forceReload() {
         System.out.println("FORCING RELOAD!");
+        if (this.soundEngine != null) {
+            this.soundEngine.stop();
+        }
+
         this.soundEngine = new SoundEngine();
         this.soundEngine.load(this.options);
         this.resourceDownloader.forceReload();
@@ -1387,7 +1394,8 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             this.isIntegratedServerRunning = false;
         }
 
-        this.soundEngine.playRecord(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+        this.soundEngine.playRecord(null, 0.0F, 0.0F, 0.0F);
+        this.soundEngine.stop();
         this.world = var1;
         if (var1 != null) {
             if (this.worldRenderer != null) {

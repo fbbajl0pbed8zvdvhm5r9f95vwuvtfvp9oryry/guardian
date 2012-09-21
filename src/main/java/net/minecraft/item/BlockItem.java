@@ -72,7 +72,7 @@ public class BlockItem extends Item {
                 }
 
                 var3.playSound(
-                    var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, var12.sounds.getStepping(), (var12.sounds.getVolume() + 1.0F) / 2.0F, var12.sounds.getPitch() * 0.8F
+                    var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, var12.sounds.getBreaking(), (var12.sounds.getVolume() + 1.0F) / 2.0F, var12.sounds.getPitch() * 0.8F
                 );
                 var1.size--;
             }

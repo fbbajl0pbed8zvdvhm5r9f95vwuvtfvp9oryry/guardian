@@ -16,7 +16,7 @@ public class ChannelLWJGLOpenAL extends Channel {
     public IntBuffer ALSource;
     public int ALformat;
     public int sampleRate;
-    ByteBuffer bufferBuffer = BufferUtils.createByteBuffer(5242880);
+    public float millisPreviouslyPlayed = 0.0F;
 
     public ChannelLWJGLOpenAL(int var1, IntBuffer var2) {
         super(var1);
@@ -52,6 +52,10 @@ public class ChannelLWJGLOpenAL extends Channel {
         }
 
         AL10.alSourcei(this.ALSource.get(0), 4105, var1.get(0));
+        if (this.attachedSource != null && this.attachedSource.soundBuffer != null && this.attachedSource.soundBuffer.audioFormat != null) {
+            this.setAudioFormat(this.attachedSource.soundBuffer.audioFormat);
+        }
+
         return this.checkALError();
     }
 
@@ -131,22 +135,22 @@ public class ChannelLWJGLOpenAL extends Channel {
             this.checkALError();
         }
 
-        IntBuffer var9 = BufferUtils.createIntBuffer(var1.size());
-        AL10.alGenBuffers(var9);
+        IntBuffer var10 = BufferUtils.createIntBuffer(var1.size());
+        AL10.alGenBuffers(var10);
         if (this.errorCheck(this.checkALError(), "Error generating stream buffers in method 'preLoadBuffers'")) {
             return false;
         }
 
-        for (int var5 = 0; var5 < var1.size(); var5++) {
-            ((Buffer)this.bufferBuffer).clear();
-            this.bufferBuffer.put((byte[])var1.get(var5), 0, ((byte[])var1.get(var5)).length);
-            ((Buffer)this.bufferBuffer).flip();
+        ByteBuffer var5 = null;
+
+        for (int var6 = 0; var6 < var1.size(); var6++) {
+            var5 = (ByteBuffer)((Buffer)BufferUtils.createByteBuffer(((byte[])var1.get(var6)).length).put((byte[])var1.get(var6))).flip();
 
             try {
-                AL10.alBufferData(var9.get(var5), this.ALformat, this.bufferBuffer, this.sampleRate);
-            } catch (Exception var8) {
+                AL10.alBufferData(var10.get(var6), this.ALformat, var5, this.sampleRate);
+            } catch (Exception var9) {
                 this.errorMessage("Error creating buffers in method 'preLoadBuffers'");
-                this.printStackTrace(var8);
+                this.printStackTrace(var9);
                 return false;
             }
 
@@ -156,10 +160,10 @@ public class ChannelLWJGLOpenAL extends Channel {
         }
 
         try {
-            AL10.alSourceQueueBuffers(this.ALSource.get(0), var9);
-        } catch (Exception var7) {
+            AL10.alSourceQueueBuffers(this.ALSource.get(0), var10);
+        } catch (Exception var8) {
             this.errorMessage("Error queuing buffers in method 'preLoadBuffers'");
-            this.printStackTrace(var7);
+            this.printStackTrace(var8);
             return false;
         }
 
@@ -177,21 +181,24 @@ public class ChannelLWJGLOpenAL extends Channel {
             return false;
         }
 
-        ((Buffer)this.bufferBuffer).clear();
-        this.bufferBuffer.put(var1, 0, var1.length);
-        ((Buffer)this.bufferBuffer).flip();
-        IntBuffer var2 = BufferUtils.createIntBuffer(1);
-        AL10.alSourceUnqueueBuffers(this.ALSource.get(0), var2);
+        ByteBuffer var2 = (ByteBuffer)((Buffer)BufferUtils.createByteBuffer(var1.length).put(var1)).flip();
+        IntBuffer var3 = BufferUtils.createIntBuffer(1);
+        AL10.alSourceUnqueueBuffers(this.ALSource.get(0), var3);
         if (this.checkALError()) {
             return false;
         }
 
-        AL10.alBufferData(var2.get(0), this.ALformat, this.bufferBuffer, this.sampleRate);
+        if (AL10.alIsBuffer(var3.get(0))) {
+            this.millisPreviouslyPlayed = this.millisPreviouslyPlayed + this.millisInBuffer(var3.get(0));
+        }
+
+        this.checkALError();
+        AL10.alBufferData(var3.get(0), this.ALformat, var2, this.sampleRate);
         if (this.checkALError()) {
             return false;
         }
 
-        AL10.alSourceQueueBuffers(this.ALSource.get(0), var2);
+        AL10.alSourceQueueBuffers(this.ALSource.get(0), var3);
         return !this.checkALError();
     }
 
@@ -201,7 +208,7 @@ public class ChannelLWJGLOpenAL extends Channel {
             return -1;
         }
 
-        ByteBuffer var2 = ByteBuffer.wrap(var1, 0, var1.length);
+        ByteBuffer var2 = (ByteBuffer)((Buffer)BufferUtils.createByteBuffer(var1.length).put(var1)).flip();
         int var4 = AL10.alGetSourcei(this.ALSource.get(0), 4118);
         IntBuffer var3;
         if (var4 > 0) {
@@ -215,6 +222,12 @@ public class ChannelLWJGLOpenAL extends Channel {
             if (this.errorCheck(this.checkALError(), "Error unqueuing stream buffers in method 'feedRawAudioData'")) {
                 return -1;
             }
+
+            if (AL10.alIsBuffer(var3.get(0))) {
+                this.millisPreviouslyPlayed = this.millisPreviouslyPlayed + this.millisInBuffer(var3.get(0));
+            }
+
+            this.checkALError();
         } else {
             var3 = BufferUtils.createIntBuffer(1);
             AL10.alGenBuffers(var3);
@@ -239,6 +252,36 @@ public class ChannelLWJGLOpenAL extends Channel {
         }
 
         return var4;
+    }
+
+    public float millisInBuffer(int var1) {
+        return (float)AL10.alGetBufferi(var1, 8196) / AL10.alGetBufferi(var1, 8195) / (AL10.alGetBufferi(var1, 8194) / 8.0F) / this.sampleRate * 1000.0F;
+    }
+
+    @Override
+    public float millisecondsPlayed() {
+        float var1 = AL10.alGetSourcei(this.ALSource.get(0), 4134);
+        float var2 = 1.0F;
+        switch (this.ALformat) {
+            case 4352:
+                var2 = 1.0F;
+                break;
+            case 4353:
+                var2 = 2.0F;
+                break;
+            case 4354:
+                var2 = 2.0F;
+                break;
+            case 4355:
+                var2 = 4.0F;
+        }
+
+        var1 = var1 / var2 / this.sampleRate * 1000.0F;
+        if (this.channelType == 1) {
+            var1 += this.millisPreviouslyPlayed;
+        }
+
+        return var1;
     }
 
     @Override
@@ -271,6 +314,8 @@ public class ChannelLWJGLOpenAL extends Channel {
 
                     var1--;
                 }
+
+                this.millisPreviouslyPlayed = 0.0F;
             }
         }
     }
@@ -303,14 +348,18 @@ public class ChannelLWJGLOpenAL extends Channel {
     @Override
     public void stop() {
         AL10.alSourceStop(this.ALSource.get(0));
-        this.checkALError();
+        if (!this.checkALError()) {
+            this.millisPreviouslyPlayed = 0.0F;
+        }
     }
 
     @Override
     public void rewind() {
         if (this.channelType != 1) {
             AL10.alSourceRewind(this.ALSource.get(0));
-            this.checkALError();
+            if (!this.checkALError()) {
+                this.millisPreviouslyPlayed = 0.0F;
+            }
         }
     }
 

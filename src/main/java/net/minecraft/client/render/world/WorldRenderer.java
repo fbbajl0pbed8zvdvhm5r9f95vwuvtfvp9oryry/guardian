@@ -1458,7 +1458,7 @@ public class WorldRenderer implements WorldEventListener {
             this.minecraft.gui.setRecordPlayingOverlay("C418 - " + var1);
         }
 
-        this.minecraft.soundEngine.playRecord(var1, var2, var3, var4, 1.0F, 1.0F);
+        this.minecraft.soundEngine.playRecord(var1, var2, var3, var4);
     }
 
     @Override

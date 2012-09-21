@@ -57,11 +57,20 @@ public class Vector3D {
         return new Vector3D(this.x - var1.x, this.y - var1.y, this.z - var1.z);
     }
 
+    public float length() {
+        return (float)Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
+    }
+
     public void normalize() {
         double var1 = Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
         this.x = (float)(this.x / var1);
         this.y = (float)(this.y / var1);
         this.z = (float)(this.z / var1);
+    }
+
+    @Override
+    public String toString() {
+        return "Vector3D (" + this.x + ", " + this.y + ", " + this.z + ")";
     }
 }
 

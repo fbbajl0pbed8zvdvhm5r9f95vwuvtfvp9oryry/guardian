@@ -8,10 +8,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.sound.MinecartSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
@@ -186,6 +189,11 @@ public class ClientWorld extends World {
     @Override
     public void disconnect() {
         this.networkHandler.sendPacketAndDisconnect(new DisconnectPacket("Quitting"));
+    }
+
+    @Override
+    public Tickable createSoundInstance(MinecartEntity var1) {
+        return new MinecartSoundInstance(this.minecraft.soundEngine, var1, this.minecraft.player);
     }
 
     @Override

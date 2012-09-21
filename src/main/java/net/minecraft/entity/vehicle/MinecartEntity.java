@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -28,6 +29,7 @@ public class MinecartEntity extends Entity implements Inventory {
     public int type;
     public double pushX;
     public double pushZ;
+    private final Tickable sound;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{
         {{0, 0, -1}, {0, 0, 1}},
         {{-1, 0, 0}, {1, 0, 0}},
@@ -58,6 +60,7 @@ public class MinecartEntity extends Entity implements Inventory {
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.7F);
         this.eyeHeight = this.height / 2.0F;
+        this.sound = var1.createSoundInstance(this);
     }
 
     @Override
@@ -208,10 +211,17 @@ public class MinecartEntity extends Entity implements Inventory {
         }
 
         super.remove();
+        if (this.sound != null) {
+            this.sound.tick();
+        }
     }
 
     @Override
     public void tick() {
+        if (this.sound != null) {
+            this.sound.tick();
+        }
+
         if (this.getDamagedTimer() > 0) {
             this.setDamagedTimer(this.getDamagedTimer() - 1);
         }
