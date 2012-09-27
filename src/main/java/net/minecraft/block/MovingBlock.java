@@ -47,6 +47,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return -1;

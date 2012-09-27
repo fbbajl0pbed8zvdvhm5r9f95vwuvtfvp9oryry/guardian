@@ -47,33 +47,33 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5) {
+    protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5, String var6) {
         this.convertWorld(var1);
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
-        WorldStorage var6 = this.getWorldStorageSource().get(var1, true);
+        WorldStorage var7 = this.getWorldStorageSource().get(var1, true);
 
-        for (int var7 = 0; var7 < this.worlds.length; var7++) {
-            byte var8 = 0;
-            if (var7 == 1) {
-                var8 = -1;
+        for (int var8 = 0; var8 < this.worlds.length; var8++) {
+            byte var9 = 0;
+            if (var8 == 1) {
+                var9 = -1;
             }
 
-            if (var7 == 2) {
-                var8 = 1;
+            if (var8 == 2) {
+                var9 = 1;
             }
 
-            if (var7 == 0) {
+            if (var8 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var7] = new DemoServerWorld(this, var6, var2, var8, this.profiler);
+                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
                 } else {
-                    this.worlds[var7] = new ServerWorld(this, var6, var2, var8, this.settings, this.profiler);
+                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.settings, this.profiler);
                 }
             } else {
-                this.worlds[var7] = new ReadOnlyServerWorld(this, var6, var2, var8, this.settings, this.worlds[0], this.profiler);
+                this.worlds[var8] = new ReadOnlyServerWorld(this, var7, var2, var9, this.settings, this.worlds[0], this.profiler);
             }
 
-            this.worlds[var7].addEventListener(new ServerWorldEventListener(this, this.worlds[var7]));
+            this.worlds[var8].addEventListener(new ServerWorldEventListener(this, this.worlds[var8]));
             this.getPlayerManager().setWorld(this.worlds);
         }
 
@@ -83,7 +83,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 12w38b");
+        LOGGER.info("Starting integrated minecraft server version 12w39a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -91,7 +91,9 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightEnabled(true);
         LOGGER.info("Generating keypair");
         this.setKeyPair(EncryptionUtils.generateKeyPair());
-        this.loadWorld(this.getWorldSaveName(), this.getWorldName(), this.settings.getSeed(), this.settings.getGeneratorType());
+        this.loadWorld(
+            this.getWorldSaveName(), this.getWorldName(), this.settings.getSeed(), this.settings.getGeneratorType(), this.settings.getGeneratorOptions()
+        );
         this.setMotd(this.getUsername() + " - " + this.worlds[0].getData().getName());
         return true;
     }

@@ -437,37 +437,46 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public List getMatching(Vec3i var1, int var2, int var3, int var4) {
+    public List getMatching(Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7) {
         if (this.players.isEmpty()) {
             return null;
         }
 
-        List var5 = new ArrayList();
-        boolean var6 = var3 < 0;
-        int var7 = var2 * var2;
-        var3 = MathHelper.abs(var3);
+        List var8 = new ArrayList();
+        boolean var9 = var4 < 0;
+        int var10 = var2 * var2;
+        int var11 = var3 * var3;
+        var4 = MathHelper.abs(var4);
 
-        for (int var8 = 0; var8 < this.players.size(); var8++) {
-            ServerPlayerEntity var9 = (ServerPlayerEntity)this.players.get(var8);
-            if ((var1 == null || var2 <= 0 || !(var1.squaredDistanceTo(var9.getCommandSourceBlockPos()) > var7))
-                && (var4 == WorldSettings__GameMode.NOT_SET.getId() || var4 == var9.interactionManager.getGameMode().getId())) {
-                var5.add(var9);
+        for (int var12 = 0; var12 < this.players.size(); var12++) {
+            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
+            if (var1 != null && (var2 > 0 || var3 > 0)) {
+                float var14 = var1.squaredDistanceTo(var13.getCommandSourceBlockPos());
+                if (var2 > 0 && var14 < var10 || var3 > 0 && var14 > var11) {
+                    continue;
+                }
+            }
+
+            if ((var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var13.interactionManager.getGameMode().getId())
+                && (var6 <= 0 || var13.xpLevel >= var6)
+                && var13.xpLevel <= var7) {
+                var8.add(var13);
             }
         }
 
         if (var1 != null) {
-            Collections.sort(var5, new DistancePlayerSorter(var1));
+            Collections.sort(var8, new DistancePlayerSorter(var1));
         }
 
-        if (var6) {
-            Collections.reverse(var5);
+        if (var9) {
+            Collections.reverse(var8);
         }
 
-        if (var3 > 0) {
-            var5 = var5.subList(0, Math.min(var3, var5.size()));
+        if (var4 > 0) {
+            var8 = var8.subList(0, Math.min(var4, var8.size()));
         }
 
-        return var5;
+        return var8;
     }
 
     public void sendPacket(double var1, double var3, double var5, double var7, int var9, Packet var10) {

@@ -93,6 +93,7 @@ public class WheatBlock extends PlantBlock {
         return this.sprite + var2;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 6;

@@ -30,6 +30,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 22;

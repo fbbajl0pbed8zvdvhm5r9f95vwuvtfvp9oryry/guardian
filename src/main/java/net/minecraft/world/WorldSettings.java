@@ -37,7 +37,6 @@ public final class WorldSettings {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public WorldSettings setGeneratorOptions(String var1) {
         this.generatorOptions = var1;
         return this;

@@ -406,6 +406,7 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
 
         FallingBlock.fallImmediately = false;
+        this.getChunk(var2, var3).updateSkyLight();
     }
 
     @Override

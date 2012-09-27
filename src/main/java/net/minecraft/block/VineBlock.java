@@ -27,6 +27,7 @@ public class VineBlock extends Block {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 20;
@@ -161,6 +162,14 @@ public class VineBlock extends Block {
         return true;
     }
 
+    @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        if (!var1.isMultiplayer && !this.hasConnections(var1, var2, var3, var4)) {
+            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
+            var1.setBlock(var2, var3, var4, 0);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor() {
@@ -177,14 +186,6 @@ public class VineBlock extends Block {
     @Override
     public int getColor(WorldView var1, int var2, int var3, int var4) {
         return var1.getBiome(var2, var4).getFoliageColor();
-    }
-
-    @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isMultiplayer && !this.hasConnections(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
-        }
     }
 
     @Override

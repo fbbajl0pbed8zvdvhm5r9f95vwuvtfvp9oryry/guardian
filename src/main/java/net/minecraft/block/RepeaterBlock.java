@@ -69,6 +69,7 @@ public class RepeaterBlock extends HorizontalFacingBlock {
         return var5 != 0 && var5 != 1;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 15;

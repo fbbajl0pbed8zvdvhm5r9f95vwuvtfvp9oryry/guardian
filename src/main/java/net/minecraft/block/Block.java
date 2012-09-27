@@ -50,7 +50,6 @@ public class Block {
     public static final boolean[] IS_TRANSLUCENT = new boolean[4096];
     public static final int[] LIGHT = new int[4096];
     public static final boolean[] UPDATE_CLIENTS = new boolean[4096];
-    public static boolean[] USES_NEIGHBOR_LIGHT = new boolean[4096];
     public static final Block STONE = new StoneBlock(1, 1).setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stone");
     public static final GrassBlock GRASS = (GrassBlock)new GrassBlock(2).setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("grass");
     public static final Block DIRT = new DirtBlock(3, 2).setStrength(0.5F).setSounds(GRAVEL_SOUNDS).setKey("dirt");
@@ -450,7 +449,7 @@ public class Block {
         this.id = var1;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         IS_SOLID_RENDER[var1] = this.isSolidRender();
-        OPACITIES[var1] = this.isSolidRender() ? 255 : 0;
+        OPACITIES[var1] = this.isSolidRender() ? 15 : 0;
         IS_TRANSLUCENT[var1] = !var2.isOpaque();
     }
 
@@ -500,6 +499,7 @@ public class Block {
         return !this.material.blocksMovement();
     }
 
+    @Environment(EnvType.CLIENT)
     public int getRenderType() {
         return 0;
     }
@@ -544,6 +544,10 @@ public class Block {
         this.maxZ = var6;
     }
 
+    public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
+        return var1.getMaterial(var2, var3, var4).isSolid();
+    }
+
     @Environment(EnvType.CLIENT)
     public float getBrightness(WorldView var1, int var2, int var3, int var4) {
         return var1.getBrightness(var2, var3, var4, LIGHT[var1.getBlock(var2, var3, var4)]);
@@ -571,21 +575,22 @@ public class Block {
         }
     }
 
-    public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var1.getMaterial(var2, var3, var4).isSolid();
+    @Environment(EnvType.CLIENT)
+    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
+        return this.getSprite(var5, var1.getBlockMetadata(var2, var3, var4));
     }
 
     public int getSprite(int var1, int var2) {
         return this.getSprite(var1);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        return this.getSprite(var5, var1.getBlockMetadata(var2, var3, var4));
-    }
-
     public int getSprite(int var1) {
         return this.sprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
+        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
     }
 
     public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
@@ -593,11 +598,6 @@ public class Block {
         if (var8 != null && var5.intersects(var8)) {
             var6.add(var8);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
     }
 
     public Box getCollisionShape(World var1, int var2, int var3, int var4) {
@@ -619,11 +619,11 @@ public class Block {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
     }
 
-    public void onBroken(World var1, int var2, int var3, int var4, int var5) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+    }
+
+    public void onBroken(World var1, int var2, int var3, int var4, int var5) {
     }
 
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
@@ -811,13 +811,13 @@ public class Block {
     public void onExploded(World var1, int var2, int var3, int var4) {
     }
 
+    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
+        return this.canBePlaced(var1, var2, var3, var4);
+    }
+
     @Environment(EnvType.CLIENT)
     public int getRenderLayer() {
         return 0;
-    }
-
-    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        return this.canBePlaced(var1, var2, var3, var4);
     }
 
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
@@ -844,6 +844,10 @@ public class Block {
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
     }
 
+    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getColor() {
         return 16777215;
@@ -857,10 +861,6 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public int getColor(WorldView var1, int var2, int var3, int var4) {
         return 16777215;
-    }
-
-    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return false;
     }
 
     public boolean isSignalSource() {
@@ -944,21 +944,26 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight(WorldView var1, int var2, int var3, int var4) {
         return var1.isSolidBlock(var2, var3, var4) ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    @Environment(EnvType.CLIENT)
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return this.id;
     }
 
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return this.getDropItemMetadata(var1.getBlockMetadata(var2, var3, var4));
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return this.id;
+    public Block setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -971,11 +976,6 @@ public class Block {
         return this.creativeModeTab;
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
     }
 
@@ -985,9 +985,21 @@ public class Block {
     public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
     }
 
+    public boolean isDirectionallyOpaque(int var1, int var2, int var3) {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
+    }
+
+    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
+        return var6 && LIGHT[this.id] > 0 ? 0 : OPACITIES[this.id];
+    }
+
+    public boolean acceptsImmediateTicks() {
+        return true;
     }
 
     static {
@@ -1023,34 +1035,9 @@ public class Block {
         Item.BY_ID[COBBLESTONE_WALL.id] = new VariantBlockItem(COBBLESTONE_WALL.id - 256, COBBLESTONE_WALL, WallBlock.VARIANTS).setKey("cobbleWall");
 
         for (int var0 = 0; var0 < 256; var0++) {
-            if (BY_ID[var0] != null) {
-                if (Item.BY_ID[var0] == null) {
-                    Item.BY_ID[var0] = new BlockItem(var0 - 256);
-                    BY_ID[var0].init();
-                }
-
-                boolean var1 = false;
-                if (var0 > 0 && BY_ID[var0].getRenderType() == 10) {
-                    var1 = true;
-                }
-
-                if (var0 > 0 && BY_ID[var0] instanceof SlabBlock) {
-                    var1 = true;
-                }
-
-                if (var0 == FARMLAND.id) {
-                    var1 = true;
-                }
-
-                if (IS_TRANSLUCENT[var0]) {
-                    var1 = true;
-                }
-
-                if (OPACITIES[var0] == 0) {
-                    var1 = true;
-                }
-
-                USES_NEIGHBOR_LIGHT[var0] = var1;
+            if (BY_ID[var0] != null && Item.BY_ID[var0] == null) {
+                Item.BY_ID[var0] = new BlockItem(var0 - 256);
+                BY_ID[var0].init();
             }
         }
 

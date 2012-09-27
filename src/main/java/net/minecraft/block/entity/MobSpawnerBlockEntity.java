@@ -22,6 +22,8 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     private int spawnCount = 4;
     @Environment(EnvType.CLIENT)
     private Entity displayEntity;
+    private int maxNearbyEntities = 6;
+    private int requiredPlayerRange = 16;
 
     public MobSpawnerBlockEntity() {
         this.type = "Pig";
@@ -38,7 +40,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     public boolean isNearPlayer() {
-        return this.world.getNearestPlayer(this.x + 0.5, this.y + 0.5, this.z + 0.5, 16.0) != null;
+        return this.world.getNearestPlayer(this.x + 0.5, this.y + 0.5, this.z + 0.5, this.requiredPlayerRange) != null;
     }
 
     @Override
@@ -73,7 +75,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                             var2.getClass(), Box.getPool().create(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).grown(8.0, 4.0, 8.0)
                         )
                         .size();
-                    if (var12 >= 6) {
+                    if (var12 >= this.maxNearbyEntities) {
                         this.delay();
                         return;
                     }
@@ -137,6 +139,11 @@ public class MobSpawnerBlockEntity extends BlockEntity {
             this.maxSpawnDelay = var1.getShort("MaxSpawnDelay");
             this.spawnCount = var1.getShort("SpawnCount");
         }
+
+        if (var1.contains("MaxNearbyEntities")) {
+            this.maxNearbyEntities = var1.getShort("MaxNearbyEntities");
+            this.requiredPlayerRange = var1.getShort("RequiredPlayerRange");
+        }
     }
 
     @Override
@@ -147,6 +154,8 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         var1.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
         var1.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
         var1.putShort("SpawnCount", (short)this.spawnCount);
+        var1.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         if (this.spawnData != null) {
             var1.putCompound("SpawnData", this.spawnData);
         }

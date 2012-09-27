@@ -20,6 +20,7 @@ public class LilyPadBlock extends PlantBlock {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 23;

@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob.effect;
 
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 
 public class StatusEffectInstance {
     private int effect;
@@ -108,6 +109,20 @@ public class StatusEffectInstance {
 
         StatusEffectInstance var2 = (StatusEffectInstance)var1;
         return this.effect == var2.effect && this.amplifier == var2.amplifier && this.duration == var2.duration && this.splash == var2.splash;
+    }
+
+    public NbtCompound toNbt(NbtCompound var1) {
+        var1.putByte("Id", (byte)this.getId());
+        var1.putByte("Amplifier", (byte)this.getAmplifier());
+        var1.putInt("Duration", this.getDuration());
+        return var1;
+    }
+
+    public static StatusEffectInstance fromNbt(NbtCompound var0) {
+        byte var1 = var0.getByte("Id");
+        byte var2 = var0.getByte("Amplifier");
+        int var3 = var0.getInt("Duration");
+        return new StatusEffectInstance(var1, var3, var2);
     }
 }
 

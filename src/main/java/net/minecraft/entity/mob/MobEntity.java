@@ -1024,26 +1024,22 @@ public abstract class MobEntity extends Entity {
 
         var1.put("Equipment", var2);
         if (!this.statusEffects.isEmpty()) {
-            NbtList var7 = new NbtList();
+            NbtList var6 = new NbtList();
 
             for (StatusEffectInstance var5 : this.statusEffects.values()) {
-                NbtCompound var6 = new NbtCompound();
-                var6.putByte("Id", (byte)var5.getId());
-                var6.putByte("Amplifier", (byte)var5.getAmplifier());
-                var6.putInt("Duration", var5.getDuration());
-                var7.addElement(var6);
+                var6.addElement(var5.toNbt(new NbtCompound()));
             }
 
-            var1.put("ActiveEffects", var7);
+            var1.put("ActiveEffects", var6);
         }
 
-        NbtList var8 = new NbtList();
+        NbtList var7 = new NbtList();
 
-        for (int var10 = 0; var10 < this.equipmentDropChance.length; var10++) {
-            var8.addElement(new NbtFloat(var10 + "", this.equipmentDropChance[var10]));
+        for (int var9 = 0; var9 < this.equipmentDropChance.length; var9++) {
+            var7.addElement(new NbtFloat(var9 + "", this.equipmentDropChance[var9]));
         }
 
-        var1.put("DropChances", var8);
+        var1.put("DropChances", var7);
     }
 
     @Override
@@ -1070,22 +1066,20 @@ public abstract class MobEntity extends Entity {
         }
 
         if (var1.contains("ActiveEffects")) {
-            NbtList var8 = var1.getList("ActiveEffects");
+            NbtList var6 = var1.getList("ActiveEffects");
 
-            for (int var10 = 0; var10 < var8.size(); var10++) {
-                NbtCompound var4 = (NbtCompound)var8.get(var10);
-                byte var5 = var4.getByte("Id");
-                byte var6 = var4.getByte("Amplifier");
-                int var7 = var4.getInt("Duration");
-                this.statusEffects.put(Integer.valueOf(var5), new StatusEffectInstance(var5, var7, var6));
+            for (int var8 = 0; var8 < var6.size(); var8++) {
+                NbtCompound var4 = (NbtCompound)var6.get(var8);
+                StatusEffectInstance var5 = StatusEffectInstance.fromNbt(var4);
+                this.statusEffects.put(var5.getId(), var5);
             }
         }
 
         if (var1.contains("DropChances")) {
-            NbtList var9 = var1.getList("DropChances");
+            NbtList var7 = var1.getList("DropChances");
 
-            for (int var11 = 0; var11 < var9.size(); var11++) {
-                this.equipmentDropChance[var11] = ((NbtFloat)var9.get(var11)).value;
+            for (int var9 = 0; var9 < var7.size(); var9++) {
+                this.equipmentDropChance[var9] = ((NbtFloat)var7.get(var9)).value;
             }
         }
     }

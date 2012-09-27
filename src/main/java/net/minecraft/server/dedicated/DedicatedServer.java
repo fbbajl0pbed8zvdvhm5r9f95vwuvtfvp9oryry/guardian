@@ -46,7 +46,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         var1.setDaemon(true);
         var1.start();
         ServerLog.init();
-        LOGGER.info("Starting minecraft server version 12w38b");
+        LOGGER.info("Starting minecraft server version 12w39a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -85,9 +85,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         try {
             this.connection = new DedicatedConnectionListener(this, var3, this.getServerPort());
-        } catch (IOException var15) {
+        } catch (IOException var16) {
             LOGGER.warning("**** FAILED TO BIND TO PORT!");
-            LOGGER.log(Level.WARNING, "The exception was: " + var15.toString());
+            LOGGER.log(Level.WARNING, "The exception was: " + var16.toString());
             LOGGER.warning("Perhaps a server is already running on that port?");
             return false;
         }
@@ -109,21 +109,22 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         String var6 = this.properties.getString("level-seed", "");
         String var7 = this.properties.getString("level-type", "DEFAULT");
-        long var8 = new Random().nextLong();
+        String var8 = this.properties.getString("generator-settings", "");
+        long var9 = new Random().nextLong();
         if (var6.length() > 0) {
             try {
-                long var10 = Long.parseLong(var6);
-                if (var10 != 0L) {
-                    var8 = var10;
+                long var11 = Long.parseLong(var6);
+                if (var11 != 0L) {
+                    var9 = var11;
                 }
-            } catch (NumberFormatException var14) {
-                var8 = var6.hashCode();
+            } catch (NumberFormatException var15) {
+                var9 = var6.hashCode();
             }
         }
 
-        WorldGeneratorType var16 = WorldGeneratorType.byKey(var7);
-        if (var16 == null) {
-            var16 = WorldGeneratorType.DEFAULT;
+        WorldGeneratorType var17 = WorldGeneratorType.byKey(var7);
+        if (var17 == null) {
+            var17 = WorldGeneratorType.DEFAULT;
         }
 
         this.setWorldHeight(this.properties.getInt("max-build-height", 256));
@@ -131,10 +132,10 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
         this.properties.set("max-build-height", this.getWorldHeight());
         LOGGER.info("Preparing level \"" + this.getWorldSaveName() + "\"");
-        this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), var8, var16);
-        long var11 = System.nanoTime() - var4;
-        String var13 = String.format("%.3fs", var11 / 1.0E9);
-        LOGGER.info("Done (" + var13 + ")! For help, type \"help\" or \"?\"");
+        this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), var9, var17, var8);
+        long var12 = System.nanoTime() - var4;
+        String var14 = String.format("%.3fs", var12 / 1.0E9);
+        LOGGER.info("Done (" + var14 + ")! For help, type \"help\" or \"?\"");
         if (this.properties.getBoolean("enable-query", false)) {
             LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);

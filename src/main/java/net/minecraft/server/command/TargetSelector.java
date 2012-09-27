@@ -16,7 +16,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 public class TargetSelector {
     private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([parf])(?:\\[([\\w=,-]*)\\])?$");
     private static final Pattern VALUE_PATTERN = Pattern.compile("\\G(-?\\w*)(?:$|,)");
-    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w)=(-?\\w+)(?:$|,)");
+    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w{1,2})=(-?\\w+)(?:$|,)");
 
     public static ServerPlayerEntity selectFirstPlayer(CommandSource var0, String var1) {
         ServerPlayerEntity[] var2 = select(var0, var1);
@@ -40,53 +40,68 @@ public class TargetSelector {
 
     public static ServerPlayerEntity[] select(CommandSource var0, String var1) {
         Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var1);
-        if (!var2.matches()) {
+        if (var2.matches()) {
+            Map var3 = parseArgs(var2.group(2));
+            String var4 = var2.group(1);
+            int var5 = getMinRotation(var4);
+            int var6 = getMaxRotation(var4);
+            int var7 = getMinXp(var4);
+            int var8 = getMaxXp(var4);
+            int var9 = getTargetCount(var4);
+            int var10 = WorldSettings__GameMode.NOT_SET.getId();
+            Vec3i var11 = var0.getCommandSourceBlockPos();
+            if (var3.containsKey("rm")) {
+                var5 = MathHelper.parseInt((String)var3.get("rm"), var5);
+            }
+
+            if (var3.containsKey("r")) {
+                var6 = MathHelper.parseInt((String)var3.get("r"), var6);
+            }
+
+            if (var3.containsKey("lm")) {
+                var7 = MathHelper.parseInt((String)var3.get("lm"), var7);
+            }
+
+            if (var3.containsKey("l")) {
+                var8 = MathHelper.parseInt((String)var3.get("l"), var8);
+            }
+
+            if (var3.containsKey("x")) {
+                var11.x = MathHelper.parseInt((String)var3.get("x"), var11.x);
+            }
+
+            if (var3.containsKey("y")) {
+                var11.y = MathHelper.parseInt((String)var3.get("y"), var11.y);
+            }
+
+            if (var3.containsKey("z")) {
+                var11.z = MathHelper.parseInt((String)var3.get("z"), var11.z);
+            }
+
+            if (var3.containsKey("m")) {
+                var10 = MathHelper.parseInt((String)var3.get("m"), var10);
+            }
+
+            if (var3.containsKey("c")) {
+                var9 = MathHelper.parseInt((String)var3.get("c"), var9);
+            }
+
+            if (var4.equals("p") || var4.equals("a")) {
+                List var14 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, var9, var10, var7, var8);
+                return var14 != null && !var14.isEmpty() ? var14.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+            }
+
+            if (!var4.equals("r")) {
+                return null;
+            }
+
+            List var12 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, 0, var10, var7, var8);
+            Collections.shuffle(var12);
+            var12 = var12.subList(0, Math.min(var9, var12.size()));
+            return var12 != null && !var12.isEmpty() ? var12.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+        } else {
             return null;
         }
-
-        Map var3 = parseArgs(var2.group(2));
-        String var4 = var2.group(1);
-        int var5 = getMinRotation(var4);
-        int var6 = getTargetCount(var4);
-        int var7 = WorldSettings__GameMode.NOT_SET.getId();
-        Vec3i var8 = var0.getCommandSourceBlockPos();
-        if (var3.containsKey("r")) {
-            var5 = MathHelper.parseInt((String)var3.get("r"), var5);
-        }
-
-        if (var3.containsKey("x")) {
-            var8.x = MathHelper.parseInt((String)var3.get("x"), var8.x);
-        }
-
-        if (var3.containsKey("y")) {
-            var8.y = MathHelper.parseInt((String)var3.get("y"), var8.y);
-        }
-
-        if (var3.containsKey("z")) {
-            var8.z = MathHelper.parseInt((String)var3.get("z"), var8.z);
-        }
-
-        if (var3.containsKey("m")) {
-            var7 = MathHelper.parseInt((String)var3.get("m"), var7);
-        }
-
-        if (var3.containsKey("c")) {
-            var6 = MathHelper.parseInt((String)var3.get("c"), var6);
-        }
-
-        if (var4.equals("p") || var4.equals("a")) {
-            List var11 = MinecraftServer.getInstance().getPlayerManager().getMatching(var8, var5, var6, var7);
-            return var11 != null && !var11.isEmpty() ? var11.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
-        }
-
-        if (!var4.equals("r")) {
-            return null;
-        }
-
-        List var9 = MinecraftServer.getInstance().getPlayerManager().getMatching(var8, var5, 0, var7);
-        Collections.shuffle(var9);
-        var9 = var9.subList(0, Math.min(var6, var9.size()));
-        return var9 != null && !var9.isEmpty() ? var9.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
     }
 
     public static boolean matchesMultiple(String var0) {
@@ -120,6 +135,18 @@ public class TargetSelector {
     }
 
     private static final int getMinRotation(String var0) {
+        return 0;
+    }
+
+    private static final int getMaxRotation(String var0) {
+        return 0;
+    }
+
+    private static final int getMaxXp(String var0) {
+        return Integer.MAX_VALUE;
+    }
+
+    private static final int getMinXp(String var0) {
         return 0;
     }
 

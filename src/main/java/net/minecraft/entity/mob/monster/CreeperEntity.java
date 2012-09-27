@@ -51,7 +51,10 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     protected void takeFallDamage(float var1) {
         super.takeFallDamage(var1);
-        this.fuse = (int)(this.fuse + var1 * 1.3F);
+        this.fuse = (int)(this.fuse + var1 * 1.5F);
+        if (this.fuse > 25) {
+            this.fuse = 25;
+        }
     }
 
     @Override

@@ -28,6 +28,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 25;
@@ -70,15 +71,6 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
-        double var6 = var2 + 0.4F + var5.nextFloat() * 0.2F;
-        double var8 = var3 + 0.7F + var5.nextFloat() * 0.3F;
-        double var10 = var4 + 0.4F + var5.nextFloat() * 0.2F;
-        var1.addParticle("smoke", var6, var8, var10, 0.0, 0.0, 0.0);
-    }
-
     @Override
     public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
@@ -111,6 +103,15 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         }
 
         super.onRemoved(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+        double var6 = var2 + 0.4F + var5.nextFloat() * 0.2F;
+        double var8 = var3 + 0.7F + var5.nextFloat() * 0.3F;
+        double var10 = var4 + 0.4F + var5.nextFloat() * 0.2F;
+        var1.addParticle("smoke", var6, var8, var10, 0.0, 0.0, 0.0);
     }
 
     @Override

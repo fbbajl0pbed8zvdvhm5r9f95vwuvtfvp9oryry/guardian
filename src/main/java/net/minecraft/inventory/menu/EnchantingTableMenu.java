@@ -135,7 +135,7 @@ public class EnchantingTableMenu extends InventoryMenu {
             if (!this.world.isMultiplayer) {
                 List var4 = EnchantmentHelper.getEnchantmentEntries(this.random, var3, this.enchantingCosts[var2]);
                 if (var4 != null) {
-                    var1.addXp(this.enchantingCosts[var2]);
+                    var1.addXp(-this.enchantingCosts[var2]);
 
                     for (EnchantmentEntry var6 : var4) {
                         var3.addEnchantment(var6.enchantment, var6.level);

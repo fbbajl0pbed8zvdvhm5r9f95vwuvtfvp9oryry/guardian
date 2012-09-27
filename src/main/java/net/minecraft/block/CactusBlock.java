@@ -71,13 +71,14 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 13;
-    }
-
-    @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
         return !super.canBePlaced(var1, var2, var3, var4) ? false : this.canSurvive(var1, var2, var3, var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getRenderType() {
+        return 13;
     }
 
     @Override
