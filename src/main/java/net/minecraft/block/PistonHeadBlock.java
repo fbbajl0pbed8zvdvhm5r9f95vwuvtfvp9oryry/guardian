@@ -61,6 +61,7 @@ public class PistonHeadBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 17;

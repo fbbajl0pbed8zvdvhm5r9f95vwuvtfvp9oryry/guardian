@@ -57,6 +57,7 @@ public class FireBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 3;
@@ -162,6 +163,11 @@ public class FireBlock extends Block {
                 var1.setBlock(var2, var3, var4, 0);
             }
         }
+    }
+
+    @Override
+    public boolean acceptsImmediateTicks() {
+        return false;
     }
 
     private void burnNeighbor(World var1, int var2, int var3, int var4, int var5, Random var6, int var7) {

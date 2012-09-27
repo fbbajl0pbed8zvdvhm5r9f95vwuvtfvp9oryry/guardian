@@ -279,5 +279,10 @@ public class FlowingLiquidBlock extends LiquidBlock {
             var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
         }
     }
+
+    @Override
+    public boolean acceptsImmediateTicks() {
+        return false;
+    }
 }
 

@@ -40,6 +40,7 @@ public class TrapdoorBlock extends Block {
         return !isOpen(var1.getBlockMetadata(var2, var3, var4));
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 0;

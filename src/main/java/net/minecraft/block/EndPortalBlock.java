@@ -64,8 +64,12 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return -1;
+    public void onAdded(World var1, int var2, int var3, int var4) {
+        if (!forcePlace) {
+            if (var1.dimension.id != 0) {
+                var1.setBlock(var2, var3, var4, 0);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,13 +84,10 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         var1.addParticle("smoke", var6, var8, var10, var12, var14, var16);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        if (!forcePlace) {
-            if (var1.dimension.id != 0) {
-                var1.setBlock(var2, var3, var4, 0);
-            }
-        }
+    public int getRenderType() {
+        return -1;
     }
 
     @Environment(EnvType.CLIENT)

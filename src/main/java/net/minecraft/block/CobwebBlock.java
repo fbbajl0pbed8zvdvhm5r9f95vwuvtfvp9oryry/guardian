@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
@@ -29,6 +31,7 @@ public class CobwebBlock extends Block {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 1;

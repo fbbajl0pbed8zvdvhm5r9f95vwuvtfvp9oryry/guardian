@@ -46,6 +46,7 @@ public class TripwireBlock extends Block {
         return 1;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 30;
@@ -53,12 +54,6 @@ public class TripwireBlock extends Block {
 
     @Override
     public int getDropItem(int var1, Random var2, int var3) {
-        return Item.STRING.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.STRING.id;
     }
 
@@ -71,6 +66,12 @@ public class TripwireBlock extends Block {
             this.dropItems(var1, var2, var3, var4, var6, 0);
             var1.setBlock(var2, var3, var4, 0);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.STRING.id;
     }
 
     @Override

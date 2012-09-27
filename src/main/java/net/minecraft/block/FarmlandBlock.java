@@ -14,7 +14,7 @@ public class FarmlandBlock extends Block {
         this.sprite = 87;
         this.setTicksRandomly(true);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.9375F, 1.0F);
-        this.setOpacity(255);
+        this.setOpacity(15);
     }
 
     @Override

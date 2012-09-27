@@ -307,7 +307,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 12w38b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 12w39a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -320,11 +320,14 @@ public class GameGui extends GuiElement {
             this.drawString(var8, var60, var6 - var8.getWidth(var60) - 2, 2, 14737632);
             var60 = "Allocated memory: " + var46 * 100L / var37 + "% (" + var46 / 1024L / 1024L + "MB)";
             this.drawString(var8, var60, var6 - var8.getWidth(var60) - 2, 12, 14737632);
-            this.drawString(var8, String.format("x: %.5f", this.minecraft.player.x), 2, 64, 14737632);
+            int var66 = MathHelper.floor(this.minecraft.player.x);
+            int var69 = MathHelper.floor(this.minecraft.player.y);
+            int var72 = MathHelper.floor(this.minecraft.player.z);
+            this.drawString(var8, String.format("x: %.5f (%d) // c: %d (%d)", this.minecraft.player.x, var66, var66 >> 4, var66 & 15), 2, 64, 14737632);
             this.drawString(
                 var8, String.format("y: %.3f (feet pos, %.3f eyes pos)", this.minecraft.player.shape.minY, this.minecraft.player.y), 2, 72, 14737632
             );
-            this.drawString(var8, String.format("z: %.5f", this.minecraft.player.z), 2, 80, 14737632);
+            this.drawString(var8, String.format("z: %.5f (%d) // c: %d (%d)", this.minecraft.player.z, var72, var72 >> 4, var72 & 15), 2, 80, 14737632);
             this.drawString(
                 var8,
                 "f: " + (MathHelper.floor(this.minecraft.player.yaw * 4.0F / 360.0F + 0.5) & 3) + " / " + MathHelper.wrapDegrees(this.minecraft.player.yaw),
@@ -332,9 +335,6 @@ public class GameGui extends GuiElement {
                 88,
                 14737632
             );
-            int var66 = MathHelper.floor(this.minecraft.player.x);
-            int var69 = MathHelper.floor(this.minecraft.player.y);
-            int var72 = MathHelper.floor(this.minecraft.player.z);
             if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var66, var69, var72)) {
                 WorldChunk var74 = this.minecraft.world.getChunk(var66, var72);
                 this.drawString(
@@ -358,10 +358,11 @@ public class GameGui extends GuiElement {
             this.drawString(
                 var8,
                 String.format(
-                    "ws: %.3f, fs: %.3f, g: %b",
+                    "ws: %.3f, fs: %.3f, g: %b, fl: %d",
                     this.minecraft.player.abilities.getWalkSpeed(),
                     this.minecraft.player.abilities.getFlySpeed(),
-                    this.minecraft.player.onGround
+                    this.minecraft.player.onGround,
+                    this.minecraft.world.getHeight(var66, var72)
                 ),
                 2,
                 104,

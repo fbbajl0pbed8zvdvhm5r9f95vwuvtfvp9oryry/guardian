@@ -1238,14 +1238,18 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
         for (this.xp += var1; this.xpProgress >= 1.0F; this.xpProgress = this.xpProgress / this.getNextLevelExperience()) {
             this.xpProgress = (this.xpProgress - 1.0F) * this.getNextLevelExperience();
-            this.incrementXpLevel();
+            this.addXp(1);
         }
     }
 
     public void addXp(int var1) {
-        this.xpLevel -= var1;
+        this.xpLevel += var1;
         if (this.xpLevel < 0) {
             this.xpLevel = 0;
+        }
+
+        if (var1 > 0) {
+            this.world.playSound(this, "random.levelup", 0.75F, 1.0F);
         }
     }
 
@@ -1255,11 +1259,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         } else {
             return this.xpLevel >= 15 ? 17 + (this.xpLevel - 15) * 3 : 17;
         }
-    }
-
-    private void incrementXpLevel() {
-        this.xpLevel++;
-        this.world.playSound(this, "random.levelup", 1.0F, 1.0F);
     }
 
     public void addFatigue(float var1) {

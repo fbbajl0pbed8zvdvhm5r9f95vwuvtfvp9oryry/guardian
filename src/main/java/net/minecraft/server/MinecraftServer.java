@@ -119,47 +119,48 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
         return this.loadingStage;
     }
 
-    protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5) {
+    protected void loadWorld(String var1, String var2, long var3, WorldGeneratorType var5, String var6) {
         this.convertWorld(var1);
         this.setLoadingStage("menu.loadingLevel");
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
-        WorldStorage var6 = this.worldStorageSource.get(var1, true);
-        WorldData var8 = var6.loadData();
-        WorldSettings var7;
-        if (var8 == null) {
-            var7 = new WorldSettings(var3, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), var5);
+        WorldStorage var7 = this.worldStorageSource.get(var1, true);
+        WorldData var9 = var7.loadData();
+        WorldSettings var8;
+        if (var9 == null) {
+            var8 = new WorldSettings(var3, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), var5);
+            var8.setGeneratorOptions(var6);
         } else {
-            var7 = new WorldSettings(var8);
+            var8 = new WorldSettings(var9);
         }
 
         if (this.bonusChestEnabled) {
-            var7.enableBonusChest();
+            var8.enableBonusChest();
         }
 
-        for (int var9 = 0; var9 < this.worlds.length; var9++) {
-            byte var10 = 0;
-            if (var9 == 1) {
-                var10 = -1;
+        for (int var10 = 0; var10 < this.worlds.length; var10++) {
+            byte var11 = 0;
+            if (var10 == 1) {
+                var11 = -1;
             }
 
-            if (var9 == 2) {
-                var10 = 1;
+            if (var10 == 2) {
+                var11 = 1;
             }
 
-            if (var9 == 0) {
+            if (var10 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var9] = new DemoServerWorld(this, var6, var2, var10, this.profiler);
+                    this.worlds[var10] = new DemoServerWorld(this, var7, var2, var11, this.profiler);
                 } else {
-                    this.worlds[var9] = new ServerWorld(this, var6, var2, var10, var7, this.profiler);
+                    this.worlds[var10] = new ServerWorld(this, var7, var2, var11, var8, this.profiler);
                 }
             } else {
-                this.worlds[var9] = new ReadOnlyServerWorld(this, var6, var2, var10, var7, this.worlds[0], this.profiler);
+                this.worlds[var10] = new ReadOnlyServerWorld(this, var7, var2, var11, var8, this.worlds[0], this.profiler);
             }
 
-            this.worlds[var9].addEventListener(new ServerWorldEventListener(this, this.worlds[var9]));
+            this.worlds[var10].addEventListener(new ServerWorldEventListener(this, this.worlds[var10]));
             if (!this.isSingleplayer()) {
-                this.worlds[var9].getData().setDefaultGameMode(this.getDefaultGameMode());
+                this.worlds[var10].getData().setDefaultGameMode(this.getDefaultGameMode());
             }
 
             this.playerManager.setWorld(this.worlds);
@@ -579,7 +580,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "12w38b";
+        return "12w39a";
     }
 
     public int getPlayerCount() {

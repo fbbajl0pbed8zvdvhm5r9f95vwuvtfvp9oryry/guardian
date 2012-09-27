@@ -149,6 +149,7 @@ public class ServerChunkCache implements ChunkSource {
             var4.terrainPopulated = true;
             if (this.generator != null) {
                 this.generator.populateChunk(var1, var2, var3);
+                var4.doLighting = true;
                 var4.markDirty();
             }
         }

@@ -12,6 +12,8 @@ import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
@@ -27,7 +29,24 @@ public class PotionItem extends Item {
     }
 
     public List getPotionEffects(ItemStack var1) {
-        return this.getPotionEffects(var1.getMetadata());
+        List var2 = (List)this.potionEffectsByMetadataCache.get(var1.getMetadata());
+        boolean var3 = var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects");
+        if (var2 == null) {
+            var2 = PotionHelper.getStatusEffects(var1.getMetadata(), false);
+            this.potionEffectsByMetadataCache.put(var1.getMetadata(), var2);
+        }
+
+        if (var3) {
+            var2.clear();
+            NbtList var4 = var1.getNbt().getList("CustomPotionEffects");
+
+            for (int var5 = 0; var5 < var4.size(); var5++) {
+                NbtCompound var6 = (NbtCompound)var4.get(var5);
+                var2.add(StatusEffectInstance.fromNbt(var6));
+            }
+        }
+
+        return var2;
     }
 
     public List getPotionEffects(int var1) {
@@ -85,7 +104,7 @@ public class PotionItem extends Item {
 
             var2.playSound(var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
             if (!var2.isMultiplayer) {
-                var2.addEntity(new PotionEntity(var2, var3, var1.getMetadata()));
+                var2.addEntity(new PotionEntity(var2, var3, var1));
             }
 
             return var1;

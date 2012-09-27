@@ -131,5 +131,20 @@ public abstract class SlabBlock extends Block {
     }
 
     public abstract String getName(int i);
+
+    @Override
+    public boolean isDirectionallyOpaque(int var1, int var2, int var3) {
+        return !this.doubleSlab;
+    }
+
+    @Override
+    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
+        if (this.doubleSlab) {
+            return 255;
+        }
+
+        boolean var7 = (var5 & 8) == 8;
+        return (var4 != 1 || !var7) && (var4 != 0 || var7) ? 2 : 255;
+    }
 }
 

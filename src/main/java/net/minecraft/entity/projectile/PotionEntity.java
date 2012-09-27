@@ -5,24 +5,33 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class PotionEntity extends ThrownEntity {
-    private int statusEffect;
+    private ItemStack statusEffect;
 
     public PotionEntity(World var1) {
         super(var1);
     }
 
     public PotionEntity(World var1, MobEntity var2, int var3) {
+        this(var1, var2, new ItemStack(Item.POTION, 1, var3));
+    }
+
+    public PotionEntity(World var1, MobEntity var2, ItemStack var3) {
         super(var1, var2);
         this.statusEffect = var3;
     }
 
     public PotionEntity(World var1, double var2, double var4, double var6, int var8) {
+        this(var1, var2, var4, var6, new ItemStack(Item.POTION, 1, var8));
+    }
+
+    public PotionEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
         super(var1, var2, var4, var6);
         this.statusEffect = var8;
     }
@@ -43,11 +52,19 @@ public class PotionEntity extends ThrownEntity {
     }
 
     public void setPotionValue(int var1) {
-        this.statusEffect = var1;
+        if (this.statusEffect == null) {
+            this.statusEffect = new ItemStack(Item.POTION, 1, 0);
+        }
+
+        this.statusEffect.setDamage(var1);
     }
 
     public int getStatusEffect() {
-        return this.statusEffect;
+        if (this.statusEffect == null) {
+            this.statusEffect = new ItemStack(Item.POTION, 1, 0);
+        }
+
+        return this.statusEffect.getMetadata();
     }
 
     @Override
@@ -82,7 +99,7 @@ public class PotionEntity extends ThrownEntity {
                 }
             }
 
-            this.world.doEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), this.statusEffect);
+            this.world.doEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), this.getStatusEffect());
             this.remove();
         }
     }
@@ -90,13 +107,17 @@ public class PotionEntity extends ThrownEntity {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        this.statusEffect = var1.getInt("potionValue");
+        if (var1.contains("Potion")) {
+            this.statusEffect = ItemStack.fromNbt(var1.getCompound("Potion"));
+        } else {
+            this.setPotionValue(var1.getInt("potionValue"));
+        }
     }
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.putInt("potionValue", this.statusEffect);
+        var1.putCompound("Potion", this.statusEffect.writeNbt(new NbtCompound()));
     }
 }
 

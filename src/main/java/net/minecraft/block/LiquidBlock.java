@@ -129,13 +129,14 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return 4;
-    }
-
-    @Override
     public int getDropItem(int var1, Random var2, int var3) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getRenderType() {
+        return 4;
     }
 
     @Override
@@ -239,11 +240,6 @@ public abstract class LiquidBlock extends Block {
         } else {
             return this.material == Material.LAVA ? 30 : 0;
         }
-    }
-
-    @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        this.checkBlockCollisions(var1, var2, var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -393,6 +389,11 @@ public abstract class LiquidBlock extends Block {
         }
 
         return var5.x == 0.0 && var5.z == 0.0 ? -1000.0 : Math.atan2(var5.z, var5.x) - (Math.PI / 2);
+    }
+
+    @Override
+    public void onAdded(World var1, int var2, int var3, int var4) {
+        this.checkBlockCollisions(var1, var2, var3, var4);
     }
 
     @Override

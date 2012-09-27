@@ -233,8 +233,6 @@ public class ServerWorld extends World {
             this.profiler.push("getChunk");
             WorldChunk var7 = this.getChunkAt(var4.x, var4.z);
             this.tickAmbienceAndLight(var5, var6, var7);
-            this.profiler.swap("tickChunk");
-            var7.tick();
             this.profiler.swap("thunder");
             if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
@@ -303,23 +301,29 @@ public class ServerWorld extends World {
     public void scheduleTick(int var1, int var2, int var3, int var4, int var5) {
         ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
         byte var7 = 8;
-        if (this.doTicksImmediately) {
-            if (this.isAreaLoaded(var6.x - var7, var6.y - var7, var6.z - var7, var6.x + var7, var6.y + var7, var6.z + var7)) {
-                int var8 = this.getBlock(var6.x, var6.y, var6.z);
-                if (var8 == var6.block && var8 > 0) {
-                    Block.BY_ID[var8].tick(this, var6.x, var6.y, var6.z, this.random);
-                }
-            }
-        } else {
-            if (this.isAreaLoaded(var1 - var7, var2 - var7, var3 - var7, var1 + var7, var2 + var7, var3 + var7)) {
-                if (var4 > 0) {
-                    var6.setTime(var5 + this.data.getTime());
+        if (this.doTicksImmediately && var4 > 0) {
+            if (Block.BY_ID[var4].acceptsImmediateTicks()) {
+                if (this.isAreaLoaded(var6.x - var7, var6.y - var7, var6.z - var7, var6.x + var7, var6.y + var7, var6.z + var7)) {
+                    int var8 = this.getBlock(var6.x, var6.y, var6.z);
+                    if (var8 == var6.block && var8 > 0) {
+                        Block.BY_ID[var8].tick(this, var6.x, var6.y, var6.z, this.random);
+                    }
                 }
 
-                if (!this.scheduledTicks.contains(var6)) {
-                    this.scheduledTicks.add(var6);
-                    this.scheduledTicksInOrder.add(var6);
-                }
+                return;
+            }
+
+            var5 = 1;
+        }
+
+        if (this.isAreaLoaded(var1 - var7, var2 - var7, var3 - var7, var1 + var7, var2 + var7, var3 + var7)) {
+            if (var4 > 0) {
+                var6.setTime(var5 + this.data.getTime());
+            }
+
+            if (!this.scheduledTicks.contains(var6)) {
+                this.scheduledTicks.add(var6);
+                this.scheduledTicksInOrder.add(var6);
             }
         }
     }

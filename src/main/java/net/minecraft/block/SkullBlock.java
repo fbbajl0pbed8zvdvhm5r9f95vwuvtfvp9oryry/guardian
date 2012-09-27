@@ -23,6 +23,7 @@ public class SkullBlock extends BlockWithBlockEntity {
         this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return -1;

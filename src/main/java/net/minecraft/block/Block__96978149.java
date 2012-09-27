@@ -9,5 +9,10 @@ final class Block__96978149 extends Block__Sounds {
     public String getBreaking() {
         return "random.glass";
     }
+
+    @Override
+    public String getPlacing() {
+        return "step.stone";
+    }
 }
 

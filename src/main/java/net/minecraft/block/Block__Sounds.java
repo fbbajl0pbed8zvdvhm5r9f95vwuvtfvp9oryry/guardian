@@ -26,5 +26,9 @@ public class Block__Sounds {
     public String getStepping() {
         return "step." + this.key;
     }
+
+    public String getPlacing() {
+        return this.getBreaking();
+    }
 }
 
