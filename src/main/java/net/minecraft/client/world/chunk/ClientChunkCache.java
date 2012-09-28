@@ -46,6 +46,7 @@ public class ClientChunkCache implements ChunkSource {
         WorldChunk var3 = new WorldChunk(this.world, var1, var2);
         this.chunksByPos.put(ChunkPos.toLong(var1, var2), var3);
         var3.loaded = true;
+        var3.doLighting = true;
         return var3;
     }
 

@@ -24,6 +24,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerInfoPacket;
 import net.minecraft.network.packet.PlayerRespawnPacket;
+import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
@@ -237,9 +238,9 @@ public abstract class PlayerManager {
         }
 
         ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.name, var6);
+        var7.networkHandler = var1.networkHandler;
         var7.copyFrom(var1, var3);
         var7.networkId = var1.networkId;
-        var7.networkHandler = var1.networkHandler;
         ServerWorld var8 = this.server.getWorld(var1.dimension);
         this.copyGameMode(var7, var1, var8);
         if (var4 != null) {
@@ -271,6 +272,7 @@ public abstract class PlayerManager {
         Vec3i var10 = var8.getSpawnPoint();
         var7.networkHandler.teleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
         var7.networkHandler.sendPacket(new SpawnPointPacket(var10.x, var10.y, var10.z));
+        var7.networkHandler.sendPacket(new PlayerXpPacket(var7.xpProgress, var7.xp, var7.xpLevel));
         this.sendWorldInfo(var7, var8);
         var8.getChunkMap().addPlayer(var7);
         var8.addEntity(var7);

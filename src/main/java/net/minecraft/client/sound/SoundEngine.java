@@ -181,71 +181,83 @@ public class SoundEngine {
     }
 
     public boolean isPlaying(Entity var1) {
+        if (var1 == null) {
+            return false;
+        }
+
         String var2 = "entity_" + var1.networkId;
         return system.playing(var2);
     }
 
     public void stop(Entity var1) {
-        String var2 = "entity_" + var1.networkId;
-        if (this.movingEvents.contains(var2)) {
-            if (system.playing(var2)) {
-                system.stop(var2);
-            }
+        if (var1 != null) {
+            String var2 = "entity_" + var1.networkId;
+            if (this.movingEvents.contains(var2)) {
+                if (system.playing(var2)) {
+                    system.stop(var2);
+                }
 
-            this.movingEvents.remove(var2);
+                this.movingEvents.remove(var2);
+            }
         }
     }
 
     public void setVolume(Entity var1, float var2) {
-        if (started && this.options.soundVolume != 0.0F) {
-            String var3 = "entity_" + var1.networkId;
-            if (system.playing(var3)) {
-                system.setVolume(var3, var2);
+        if (var1 != null) {
+            if (started && this.options.soundVolume != 0.0F) {
+                String var3 = "entity_" + var1.networkId;
+                if (system.playing(var3)) {
+                    system.setVolume(var3, var2);
+                }
             }
         }
     }
 
     public void setPitch(Entity var1, float var2) {
-        if (started && this.options.soundVolume != 0.0F) {
-            String var3 = "entity_" + var1.networkId;
-            if (system.playing(var3)) {
-                system.setPitch(var3, var2);
+        if (var1 != null) {
+            if (started && this.options.soundVolume != 0.0F) {
+                String var3 = "entity_" + var1.networkId;
+                if (system.playing(var3)) {
+                    system.setPitch(var3, var2);
+                }
             }
         }
     }
 
     public void play(String var1, Entity var2, float var3, float var4, boolean var5) {
-        if (started && (this.options.soundVolume != 0.0F || var1 == null)) {
-            String var6 = "entity_" + var2.networkId;
-            if (this.movingEvents.contains(var6)) {
-                this.updatePositionAndVelocity(var2);
-            } else {
-                if (system.playing(var6)) {
-                    system.stop(var6);
-                }
-
-                if (var1 == null) {
-                    return;
-                }
-
-                Sound var7 = this.sounds.getRandom(var1);
-                if (var7 != null && var3 > 0.0F) {
-                    float var8 = 16.0F;
-                    if (var3 > 1.0F) {
-                        var8 *= var3;
+        if (var2 != null) {
+            if (started && (this.options.soundVolume != 0.0F || var1 == null)) {
+                String var6 = "entity_" + var2.networkId;
+                if (this.movingEvents.contains(var6)) {
+                    this.updatePositionAndVelocity(var2);
+                } else {
+                    if (system.playing(var6)) {
+                        system.stop(var6);
                     }
 
-                    system.newSource(var5, var6, var7.url, var7.path, false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
-                    system.setLooping(var6, true);
-                    system.setPitch(var6, var4);
-                    if (var3 > 1.0F) {
-                        var3 = 1.0F;
+                    if (var1 == null) {
+                        return;
                     }
 
-                    system.setVolume(var6, var3 * this.options.soundVolume);
-                    system.setVelocity(var6, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
-                    system.play(var6);
-                    this.movingEvents.add(var6);
+                    Sound var7 = this.sounds.getRandom(var1);
+                    if (var7 != null && var3 > 0.0F) {
+                        float var8 = 16.0F;
+                        if (var3 > 1.0F) {
+                            var8 *= var3;
+                        }
+
+                        system.newSource(var5, var6, var7.url, var7.path, false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
+                        system.setLooping(var6, true);
+                        system.setPitch(var6, var4);
+                        if (var3 > 1.0F) {
+                            var3 = 1.0F;
+                        }
+
+                        system.setVolume(var6, var3 * this.options.soundVolume);
+                        system.setVelocity(var6, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
+                        system.play(var6);
+                        this.movingEvents.add(var6);
+                    }
                 }
             }
         }

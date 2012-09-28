@@ -51,10 +51,5 @@ public class PlayerXpPacket extends Packet {
     public boolean is(Packet var1) {
         return true;
     }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return true;
-    }
 }
 

@@ -27,7 +27,7 @@ public class ChestBlock extends BlockWithBlockEntity {
         super(var1, Material.WOOD);
         this.sprite = 26;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.setOpacity(4);
+        this.setOpacity(2);
     }
 
     @Override
@@ -365,6 +365,11 @@ public class ChestBlock extends BlockWithBlockEntity {
         }
 
         return false;
+    }
+
+    @Override
+    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
+        return !var6 ? 1 : super.getOpacity(var1, var2, var3, var4, var5, var6);
     }
 }
 

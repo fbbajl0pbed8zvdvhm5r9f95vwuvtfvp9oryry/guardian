@@ -76,7 +76,7 @@ public class WitherSkullEntity extends ProjectileEntity {
                 }
             }
 
-            this.world.explode(this, this.x, this.y, this.z, 1.0F, false, true);
+            this.world.explode(this, this.x, this.y, this.z, 1.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
             this.remove();
         }
     }

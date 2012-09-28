@@ -209,7 +209,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         if (this.getInvulnerabilityTimer() > 0) {
             int var14 = this.getInvulnerabilityTimer() - 1;
             if (var14 <= 0) {
-                this.world.explode(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, true);
+                this.world.explode(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
             }
 
             this.setInvulnerabilityTimer(var14);

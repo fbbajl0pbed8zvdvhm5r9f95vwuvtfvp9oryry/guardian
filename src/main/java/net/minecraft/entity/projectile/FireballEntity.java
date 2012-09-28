@@ -28,7 +28,7 @@ public class FireballEntity extends ProjectileEntity {
                 var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 6);
             }
 
-            this.world.explode(null, this.x, this.y, this.z, 1.0F, true, true);
+            this.world.explode(null, this.x, this.y, this.z, 1.0F, true, this.world.getGameRules().getBoolean("mobGriefing"));
             this.remove();
         }
     }
