@@ -1318,6 +1318,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Override
     protected int getXpDrop(PlayerEntity var1) {
+        if (this.world.getGameRules().getBoolean("keepInventory")) {
+            return 0;
+        }
+
         int var2 = this.xpLevel * 7;
         return var2 > 100 ? 100 : var2;
     }
@@ -1344,6 +1348,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.facing = var1.facing;
         } else if (this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.copy(var1.inventory);
+            this.xpLevel = var1.xpLevel;
+            this.xp = var1.xp;
+            this.xpProgress = var1.xpProgress;
         }
 
         this.enderchest = var1.enderchest;

@@ -144,16 +144,10 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
         if (!this.lit) {
             return Block.LIT_PUMPKIN.getOpacity(var1, var2, var3, var4, var5, var6);
-        }
-
-        if (var6) {
-            if (var4 == 1) {
-                return 3;
-            } else {
-                return (var4 != 2 || var5 != 2) && (var4 != 5 || var5 != 3) && (var4 != 4 || var5 != 1) && (var4 != 3 || var5 != 0) ? 4 : 0;
-            }
-        } else {
+        } else if (!var6) {
             return super.getOpacity(var1, var2, var3, var4, var5, var6);
+        } else {
+            return var4 != 0 && (var4 != 2 || var5 != 2) && (var4 != 5 || var5 != 3) && (var4 != 4 || var5 != 1) && (var4 != 3 || var5 != 0) ? 3 : 1;
         }
     }
 }

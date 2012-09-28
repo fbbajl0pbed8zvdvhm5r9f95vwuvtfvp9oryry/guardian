@@ -451,9 +451,13 @@ public class StairsBlock extends Block {
         boolean var7 = (var5 & 4) == 4;
         int var8 = var5 & -5;
         if ((var4 != 1 || !var7) && (var4 != 0 || var7)) {
-            return (var4 != 5 || var8 != 0) && (var4 != 4 || var8 != 1) && (var4 != 2 || var8 != 3) && (var4 != 3 || var8 != 2) ? 4 : 255;
+            if ((var4 != 5 || var8 != 0) && (var4 != 4 || var8 != 1) && (var4 != 2 || var8 != 3) && (var4 != 3 || var8 != 2)) {
+                return var6 ? 3 : 1;
+            } else {
+                return 15;
+            }
         } else {
-            return 255;
+            return 15;
         }
     }
 }

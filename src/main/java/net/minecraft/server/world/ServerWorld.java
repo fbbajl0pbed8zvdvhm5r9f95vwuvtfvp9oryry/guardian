@@ -49,6 +49,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.LootEntry;
@@ -86,7 +87,13 @@ public class ServerWorld extends World {
         super(var2, var3, var5, Dimension.fromId(var4), var6);
         this.server = var1;
         this.entityMap = new EntityMap(this);
-        this.chunkMap = new ChunkMap(this, var1.getPlayerManager().getChunkViewDistance());
+        int var7 = var1.getPlayerManager().getChunkViewDistance();
+        if (this.dimension instanceof NetherDimension) {
+            var7 /= 2;
+            var7 = Math.max(var7, 3);
+        }
+
+        this.chunkMap = new ChunkMap(this, var7);
         if (this.entitiesById == null) {
             this.entitiesById = new Int2ObjectHashMap();
         }

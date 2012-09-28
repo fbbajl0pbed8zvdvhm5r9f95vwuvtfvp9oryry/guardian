@@ -539,6 +539,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public void copyFrom(PlayerEntity var1, boolean var2) {
+        super.copyFrom(var1, var2);
+        this.lastSentXp = -1;
+        this.lastHealth = -1;
+        this.lastHungerLevel = -1;
+    }
+
+    @Override
     protected void onStatusEffectApplied(StatusEffectInstance var1) {
         super.onStatusEffectApplied(var1);
         this.networkHandler.sendPacket(new EntityStatusEffectPacket(this.networkId, var1));
