@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
@@ -30,7 +28,6 @@ public class EndPortalFrameBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 26;

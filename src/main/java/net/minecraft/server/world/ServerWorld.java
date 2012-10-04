@@ -49,7 +49,6 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
-import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.LootEntry;
@@ -62,7 +61,6 @@ public class ServerWorld extends World {
     private Set scheduledTicks;
     private TreeSet scheduledTicksInOrder;
     public ServerChunkCache chunkCache;
-    public boolean bypassSpawnProtection = false;
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
     private int idleTimeout = 0;
@@ -87,13 +85,7 @@ public class ServerWorld extends World {
         super(var2, var3, var5, Dimension.fromId(var4), var6);
         this.server = var1;
         this.entityMap = new EntityMap(this);
-        int var7 = var1.getPlayerManager().getChunkViewDistance();
-        if (this.dimension instanceof NetherDimension) {
-            var7 /= 2;
-            var7 = Math.max(var7, 3);
-        }
-
-        this.chunkMap = new ChunkMap(this, var7);
+        this.chunkMap = new ChunkMap(this, var1.getPlayerManager().getChunkViewDistance());
         if (this.entitiesById == null) {
             this.entitiesById = new Int2ObjectHashMap();
         }
@@ -240,6 +232,8 @@ public class ServerWorld extends World {
             this.profiler.push("getChunk");
             WorldChunk var7 = this.getChunkAt(var4.x, var4.z);
             this.tickAmbienceAndLight(var5, var6, var7);
+            this.profiler.swap("tickChunk");
+            var7.tick();
             this.profiler.swap("thunder");
             if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;

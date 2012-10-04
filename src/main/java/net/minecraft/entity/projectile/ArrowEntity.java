@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
@@ -17,7 +18,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
-public class ArrowEntity extends Entity {
+public class ArrowEntity extends Entity implements Dispensable {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -64,7 +65,7 @@ public class ArrowEntity extends Entity {
             this.setPositionAndAngles(var2.x + var16, this.y, var2.z + var18, var14, var15);
             this.eyeHeight = 0.0F;
             float var20 = (float)var12 * 0.2F;
-            this.shoot(var6, var8 + var20, var10, var4, var5);
+            this.dispense(var6, var8 + var20, var10, var4, var5);
         }
     }
 
@@ -85,7 +86,7 @@ public class ArrowEntity extends Entity {
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI);
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI);
         this.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI);
-        this.shoot(this.velocityX, this.velocityY, this.velocityZ, var3 * 1.5F, 1.0F);
+        this.dispense(this.velocityX, this.velocityY, this.velocityZ, var3 * 1.5F, 1.0F);
     }
 
     @Override
@@ -93,7 +94,8 @@ public class ArrowEntity extends Entity {
         this.syncedData.register(16, (byte)0);
     }
 
-    public void shoot(double var1, double var3, double var5, float var7, float var8) {
+    @Override
+    public void dispense(double var1, double var3, double var5, float var7, float var8) {
         float var9 = MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5);
         var1 /= var9;
         var3 /= var9;

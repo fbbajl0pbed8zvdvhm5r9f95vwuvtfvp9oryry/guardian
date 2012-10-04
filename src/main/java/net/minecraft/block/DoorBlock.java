@@ -86,13 +86,6 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getCollisionShape(var1, var2, var3, var4);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getRenderType() {
         return 7;
     }
@@ -102,6 +95,12 @@ public class DoorBlock extends Block {
     public Box getOutlineShape(World var1, int var2, int var3, int var4) {
         this.updateShape(var1, var2, var3, var4);
         return super.getOutlineShape(var1, var2, var3, var4);
+    }
+
+    @Override
+    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+        this.updateShape(var1, var2, var3, var4);
+        return super.getCollisionShape(var1, var2, var3, var4);
     }
 
     @Override
@@ -168,7 +167,6 @@ public class DoorBlock extends Block {
 
     @Override
     public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.use(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

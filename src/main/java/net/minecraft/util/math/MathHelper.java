@@ -155,6 +155,47 @@ public class MathHelper {
         return var2;
     }
 
+    public static int parseInt(String var0, int var1, int var2) {
+        int var3 = var1;
+
+        try {
+            var3 = Integer.parseInt(var0);
+        } catch (Throwable var5) {
+        }
+
+        if (var3 < var2) {
+            var3 = var2;
+        }
+
+        return var3;
+    }
+
+    public static double parseDouble(String var0, double var1) {
+        double var3 = var1;
+
+        try {
+            var3 = Double.parseDouble(var0);
+        } catch (Throwable var6) {
+        }
+
+        return var3;
+    }
+
+    public static double parseDouble(String var0, double var1, double var3) {
+        double var5 = var1;
+
+        try {
+            var5 = Double.parseDouble(var0);
+        } catch (Throwable var8) {
+        }
+
+        if (var5 < var3) {
+            var5 = var3;
+        }
+
+        return var5;
+    }
+
     static {
         for (int var0 = 0; var0 < 65536; var0++) {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);

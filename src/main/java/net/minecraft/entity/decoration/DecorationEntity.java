@@ -141,7 +141,7 @@ public abstract class DecorationEntity extends Entity {
         for (int var6 = 0; var6 < var1; var6++) {
             for (int var7 = 0; var7 < var2; var7++) {
                 Material var8;
-                if (this.dir != 1 && this.dir != 3) {
+                if (this.dir != 2 && this.dir != 0) {
                     var8 = this.world.getMaterial(this.blockX, var4 + var7, var5 + var6);
                 } else {
                     var8 = this.world.getMaterial(var3 + var6, var4 + var7, this.blockZ);

@@ -212,19 +212,5 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
         super.onRemoved(var1, var2, var3, var4, var5, var6);
     }
-
-    @Override
-    public boolean isDirectionallyOpaque(int var1, int var2, int var3) {
-        return true;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        if (!this.lit) {
-            return Block.LIT_FURNACE.getOpacity(var1, var2, var3, var4, var5, var6);
-        } else {
-            return var5 == var4 ? 1 : 15;
-        }
-    }
 }
 

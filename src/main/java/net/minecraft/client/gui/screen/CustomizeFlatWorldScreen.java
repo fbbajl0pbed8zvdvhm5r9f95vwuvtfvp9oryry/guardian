@@ -56,12 +56,13 @@ public class CustomizeFlatWorldScreen extends Screen {
         this.buttons
             .add(
                 this.removeLayer = new ButtonWidget(
-                    4, this.width / 2 + 4 + 50, this.height - 52, 100, 20, I18n.translate("createWorld.customize.flat.removeLayer")
+                    4, this.width / 2 - 155, this.height - 52, 150, 20, I18n.translate("createWorld.customize.flat.removeLayer")
                 )
             );
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 154, this.height - 28, 100, 20, I18n.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(5, this.width / 2 - 50, this.height - 28, 100, 20, I18n.translate("createWorld.customize.presets")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 4 + 50, this.height - 28, 100, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(5, this.width / 2 + 5, this.height - 52, 150, 20, I18n.translate("createWorld.customize.presets")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.translate("gui.cancel")));
+        this.addLayer.visible = this.editLayer.visible = false;
         this.generator.processLayers();
         this.setActive();
     }

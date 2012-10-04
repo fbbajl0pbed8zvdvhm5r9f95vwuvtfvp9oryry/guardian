@@ -39,7 +39,7 @@ public class OverworldChunkGenerator implements ChunkSource {
     private double[] depthBuffer = new double[256];
     private Generator cave = new CaveWorldCarver();
     private StrongholdStructure stronghold = new StrongholdStructure();
-    private VillageStructure village = new VillageStructure(0);
+    private VillageStructure village = new VillageStructure();
     private MineshaftStructure mineshaft = new MineshaftStructure();
     private TempleStructure witchHut = new TempleStructure();
     private Generator ravine = new RavineWorldCarver();
@@ -406,7 +406,6 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
 
         FallingBlock.fallImmediately = false;
-        this.getChunk(var2, var3).updateSkyLight();
     }
 
     @Override
@@ -432,7 +431,13 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        if (var5 == null) {
+            return null;
+        } else {
+            return var5 == Biome.SWAMPLAND && var1 == MobCategory.MONSTER && this.witchHut.isInside(var2, var3, var4)
+                ? this.witchHut.getSpawnEntries()
+                : var5.getSpawnEntries(var1);
+        }
     }
 
     @Override

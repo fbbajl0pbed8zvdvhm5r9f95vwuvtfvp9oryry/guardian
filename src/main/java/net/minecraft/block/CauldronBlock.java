@@ -57,7 +57,6 @@ public class CauldronBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 24;

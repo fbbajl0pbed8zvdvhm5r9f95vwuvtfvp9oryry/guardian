@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -59,7 +57,6 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         return isOpen(var1.getBlockMetadata(var2, var3, var4));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 21;

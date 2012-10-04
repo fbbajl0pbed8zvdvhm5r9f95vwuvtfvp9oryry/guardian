@@ -65,14 +65,13 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getRenderType() {
         return -1;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
     }
 
     @Override

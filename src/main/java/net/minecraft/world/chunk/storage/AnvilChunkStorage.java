@@ -175,7 +175,6 @@ public class AnvilChunkStorage implements ChunkIoTask, ChunkStorage {
         var3.putLong("LastUpdate", var2.getTime());
         var3.putIntArray("HeightMap", var1.heightMap);
         var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
-        var3.putBoolean("DoLighting", var1.doLighting);
         WorldChunkSection[] var4 = var1.getSections();
         NbtList var5 = new NbtList("Sections");
 
@@ -245,7 +244,6 @@ public class AnvilChunkStorage implements ChunkIoTask, ChunkStorage {
         WorldChunk var5 = new WorldChunk(var1, var3, var4);
         var5.heightMap = var2.getIntArray("HeightMap");
         var5.terrainPopulated = var2.getBoolean("TerrainPopulated");
-        var5.doLighting = var2.contains("DoLighting") ? var2.getBoolean("DoLighting") : true;
         NbtList var6 = var2.getList("Sections");
         byte var7 = 16;
         WorldChunkSection[] var8 = new WorldChunkSection[var7];

@@ -89,6 +89,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     private int itemUseTimer;
     protected float speed = 0.1F;
     protected float flyingSpeed = 0.02F;
+    private int lastXpSoundTime = 0;
     public FishingBobberEntity fishingBobber = null;
 
     public PlayerEntity(World var1) {
@@ -1248,8 +1249,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.xpLevel = 0;
         }
 
-        if (var1 > 0) {
+        if (var1 > 0 && this.lastXpSoundTime < this.ticks - 100) {
             this.world.playSound(this, "random.levelup", 0.75F, 1.0F);
+            this.lastXpSoundTime = this.ticks;
         }
     }
 
@@ -1351,6 +1353,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.xpLevel = var1.xpLevel;
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
+            this.score = var1.score;
         }
 
         this.enderchest = var1.enderchest;

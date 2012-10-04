@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.screen;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -104,16 +106,26 @@ public class PresetsScreen extends Screen {
         return this.listWidget.selectedEntryIndex > -1 && this.listWidget.selectedEntryIndex < PRESETS.size() || this.customPresetField.getText().length() > 1;
     }
 
-    private static void addPreset(String var0, int var1, Biome var2, FlatWorldLayer... var3) {
-        FlatWorldGeneratorSettings var4 = new FlatWorldGeneratorSettings();
+    private static void addRedstonePreset(String var0, int var1, Biome var2, FlatWorldLayer... var3) {
+        addPreset(var0, var1, var2, null, var3);
+    }
 
-        for (int var5 = var3.length - 1; var5 >= 0; var5--) {
-            var4.getLayers().add(var3[var5]);
+    private static void addPreset(String var0, int var1, Biome var2, List var3, FlatWorldLayer... var4) {
+        FlatWorldGeneratorSettings var5 = new FlatWorldGeneratorSettings();
+
+        for (int var6 = var4.length - 1; var6 >= 0; var6--) {
+            var5.getLayers().add(var4[var6]);
         }
 
-        var4.setBiome(var2.id);
-        var4.processLayers();
-        PRESETS.add(new PresetsScreen__FlatWorldPreset(var1, var0, var4.toString()));
+        var5.setBiome(var2.id);
+        var5.processLayers();
+        if (var3 != null) {
+            for (String var7 : var3) {
+                var5.getFeatures().put(var7, new HashMap());
+            }
+        }
+
+        PRESETS.add(new PresetsScreen__FlatWorldPreset(var1, var0, var5.toString()));
     }
 
     static {
@@ -121,6 +133,7 @@ public class PresetsScreen extends Screen {
             "Classic Flat",
             Block.GRASS.id,
             Biome.PLAINS,
+            Arrays.asList("village"),
             new FlatWorldLayer(1, Block.GRASS.id),
             new FlatWorldLayer(2, Block.DIRT.id),
             new FlatWorldLayer(1, Block.BEDROCK.id)
@@ -129,6 +142,7 @@ public class PresetsScreen extends Screen {
             "Tunnelers' Dream",
             Block.STONE.id,
             Biome.EXTREME_HILLS,
+            Arrays.asList("biome_1", "dungeon", "decoration", "stronghold", "mineshaft"),
             new FlatWorldLayer(1, Block.GRASS.id),
             new FlatWorldLayer(5, Block.DIRT.id),
             new FlatWorldLayer(230, Block.STONE.id),
@@ -138,6 +152,7 @@ public class PresetsScreen extends Screen {
             "Water World",
             Block.FLOWING_WATER.id,
             Biome.PLAINS,
+            Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(90, Block.WATER.id),
             new FlatWorldLayer(5, Block.SAND.id),
             new FlatWorldLayer(5, Block.DIRT.id),
@@ -148,6 +163,7 @@ public class PresetsScreen extends Screen {
             "Overworld",
             Block.TALLGRASS.id,
             Biome.PLAINS,
+            Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
             new FlatWorldLayer(1, Block.GRASS.id),
             new FlatWorldLayer(3, Block.DIRT.id),
             new FlatWorldLayer(59, Block.STONE.id),
@@ -157,6 +173,7 @@ public class PresetsScreen extends Screen {
             "Snowy Kingdom",
             Block.SNOW_LAYER.id,
             Biome.ICE_PLAINS,
+            Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(1, Block.SNOW_LAYER.id),
             new FlatWorldLayer(1, Block.GRASS.id),
             new FlatWorldLayer(3, Block.DIRT.id),
@@ -167,15 +184,25 @@ public class PresetsScreen extends Screen {
             "Bottomless Pit",
             Item.FEATHER.id,
             Biome.PLAINS,
+            Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(1, Block.GRASS.id),
-            new FlatWorldLayer(2, Block.DIRT.id),
-            new FlatWorldLayer(1, Block.COBBLESTONE.id)
+            new FlatWorldLayer(3, Block.DIRT.id),
+            new FlatWorldLayer(2, Block.COBBLESTONE.id)
         );
         addPreset(
             "Desert",
             Block.SAND.id,
             Biome.DESERT,
+            Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon"),
             new FlatWorldLayer(8, Block.SAND.id),
+            new FlatWorldLayer(52, Block.SANDSTONE.id),
+            new FlatWorldLayer(3, Block.STONE.id),
+            new FlatWorldLayer(1, Block.BEDROCK.id)
+        );
+        addRedstonePreset(
+            "Redstone Ready",
+            Item.REDSTONE.id,
+            Biome.DESERT,
             new FlatWorldLayer(52, Block.SANDSTONE.id),
             new FlatWorldLayer(3, Block.STONE.id),
             new FlatWorldLayer(1, Block.BEDROCK.id)

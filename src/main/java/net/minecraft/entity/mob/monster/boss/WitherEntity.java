@@ -272,7 +272,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
-                if (this.blockBreakingCooldown == 0) {
+                if (this.blockBreakingCooldown == 0 && this.world.getGameRules().getBoolean("mobGriefing")) {
                     int var13 = MathHelper.floor(this.y);
                     int var16 = MathHelper.floor(this.x);
                     int var19 = MathHelper.floor(this.z);

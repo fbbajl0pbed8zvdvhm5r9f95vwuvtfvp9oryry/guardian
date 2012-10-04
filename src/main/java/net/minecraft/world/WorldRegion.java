@@ -85,8 +85,8 @@ public class WorldRegion implements WorldView {
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(int var1, int var2, int var3, int var4) {
-        int var5 = this.getLight(LightType.SKY, var1, var2, var3);
-        int var6 = this.getLight(LightType.BLOCK, var1, var2, var3);
+        int var5 = this.getBrightness(LightType.SKY, var1, var2, var3);
+        int var6 = this.getBrightness(LightType.BLOCK, var1, var2, var3);
         if (var6 < var4) {
             var6 = var4;
         }
@@ -102,25 +102,62 @@ public class WorldRegion implements WorldView {
 
     @Environment(EnvType.CLIENT)
     public int getRawBrightness(int var1, int var2, int var3) {
-        if (var1 < -30000000 || var3 < -30000000 || var1 >= 30000000 || var3 > 30000000) {
-            return 15;
-        }
+        return this.getRawBrightness(var1, var2, var3, true);
+    }
 
-        if (var2 < 0) {
-            return 0;
-        }
+    @Environment(EnvType.CLIENT)
+    public int getRawBrightness(int var1, int var2, int var3, boolean var4) {
+        if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 <= 30000000) {
+            if (var4) {
+                int var5 = this.getBlock(var1, var2, var3);
+                if (var5 == Block.STONE_SLAB.id
+                    || var5 == Block.WOODEN_SLAB.id
+                    || var5 == Block.FARMLAND.id
+                    || var5 == Block.OAK_STAIRS.id
+                    || var5 == Block.STONE_STAIRS.id) {
+                    int var13 = this.getRawBrightness(var1, var2 + 1, var3, false);
+                    int var7 = this.getRawBrightness(var1 + 1, var2, var3, false);
+                    int var8 = this.getRawBrightness(var1 - 1, var2, var3, false);
+                    int var9 = this.getRawBrightness(var1, var2, var3 + 1, false);
+                    int var10 = this.getRawBrightness(var1, var2, var3 - 1, false);
+                    if (var7 > var13) {
+                        var13 = var7;
+                    }
 
-        if (var2 >= 256) {
-            int var6 = 15 - this.world.ambientDarkness;
-            if (var6 < 0) {
-                var6 = 0;
+                    if (var8 > var13) {
+                        var13 = var8;
+                    }
+
+                    if (var9 > var13) {
+                        var13 = var9;
+                    }
+
+                    if (var10 > var13) {
+                        var13 = var10;
+                    }
+
+                    return var13;
+                }
             }
 
-            return var6;
+            if (var2 < 0) {
+                return 0;
+            }
+
+            if (var2 >= 256) {
+                int var12 = 15 - this.world.ambientDarkness;
+                if (var12 < 0) {
+                    var12 = 0;
+                }
+
+                return var12;
+            } else {
+                int var11 = (var1 >> 4) - this.chunkX;
+                int var6 = (var3 >> 4) - this.chunkZ;
+                return this.chunks[var11][var6].getActualLightAt(var1 & 15, var2, var3 & 15, this.world.ambientDarkness);
+            }
         } else {
-            int var4 = (var1 >> 4) - this.chunkX;
-            int var5 = (var3 >> 4) - this.chunkZ;
-            return this.chunks[var4][var5].getActualLightAt(var1 & 15, var2, var3 & 15, this.world.ambientDarkness);
+            return 15;
         }
     }
 
@@ -189,6 +226,50 @@ public class WorldRegion implements WorldView {
     public boolean isAir(int var1, int var2, int var3) {
         Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
         return var4 == null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getBrightness(LightType var1, int var2, int var3, int var4) {
+        if (var3 < 0) {
+            var3 = 0;
+        }
+
+        if (var3 >= 256) {
+            var3 = 255;
+        }
+
+        if (var3 >= 0 && var3 < 256 && var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 <= 30000000) {
+            if (Block.USES_NEIGHBOR_LIGHT[this.getBlock(var2, var3, var4)]) {
+                int var10 = this.getLight(var1, var2, var3 + 1, var4);
+                int var11 = this.getLight(var1, var2 + 1, var3, var4);
+                int var7 = this.getLight(var1, var2 - 1, var3, var4);
+                int var8 = this.getLight(var1, var2, var3, var4 + 1);
+                int var9 = this.getLight(var1, var2, var3, var4 - 1);
+                if (var11 > var10) {
+                    var10 = var11;
+                }
+
+                if (var7 > var10) {
+                    var10 = var7;
+                }
+
+                if (var8 > var10) {
+                    var10 = var8;
+                }
+
+                if (var9 > var10) {
+                    var10 = var9;
+                }
+
+                return var10;
+            } else {
+                int var5 = (var2 >> 4) - this.chunkX;
+                int var6 = (var4 >> 4) - this.chunkZ;
+                return this.chunks[var5][var6].getLightAt(var1, var2 & 15, var3, var4 & 15);
+            }
+        } else {
+            return var1.defaultValue;
+        }
     }
 
     @Environment(EnvType.CLIENT)

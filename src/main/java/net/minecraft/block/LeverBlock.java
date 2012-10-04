@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -30,7 +28,6 @@ public class LeverBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 12;
@@ -200,7 +197,6 @@ public class LeverBlock extends Block {
 
     @Override
     public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.use(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

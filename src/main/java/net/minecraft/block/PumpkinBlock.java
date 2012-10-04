@@ -134,21 +134,5 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
         var1.setBlockMetadata(var2, var3, var4, var6);
     }
-
-    @Override
-    public boolean isDirectionallyOpaque(int var1, int var2, int var3) {
-        return true;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        if (!this.lit) {
-            return Block.LIT_PUMPKIN.getOpacity(var1, var2, var3, var4, var5, var6);
-        } else if (!var6) {
-            return super.getOpacity(var1, var2, var3, var4, var5, var6);
-        } else {
-            return var4 != 0 && (var4 != 2 || var5 != 2) && (var4 != 5 || var5 != 3) && (var4 != 4 || var5 != 1) && (var4 != 3 || var5 != 0) ? 3 : 1;
-        }
-    }
 }
 

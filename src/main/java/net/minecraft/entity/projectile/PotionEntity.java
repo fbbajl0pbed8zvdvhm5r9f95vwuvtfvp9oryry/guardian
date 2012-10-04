@@ -112,12 +112,18 @@ public class PotionEntity extends ThrownEntity {
         } else {
             this.setPotionValue(var1.getInt("potionValue"));
         }
+
+        if (this.statusEffect == null) {
+            this.remove();
+        }
     }
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.putCompound("Potion", this.statusEffect.writeNbt(new NbtCompound()));
+        if (this.statusEffect != null) {
+            var1.putCompound("Potion", this.statusEffect.writeNbt(new NbtCompound()));
+        }
     }
 }
 

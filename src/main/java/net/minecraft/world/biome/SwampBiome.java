@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
+import net.minecraft.entity.mob.monster.SlimeEntity;
 import net.minecraft.world.gen.feature.Feature;
 
 public class SwampBiome extends Biome {
@@ -18,6 +19,7 @@ public class SwampBiome extends Biome {
         this.decorator.clayPatchAttempts = 1;
         this.decorator.lilyPadAttempts = 4;
         this.waterFogColor = 14745518;
+        this.monsterEntries.add(new Biome__SpawnEntry(SlimeEntity.class, 1, 1, 1));
     }
 
     @Override

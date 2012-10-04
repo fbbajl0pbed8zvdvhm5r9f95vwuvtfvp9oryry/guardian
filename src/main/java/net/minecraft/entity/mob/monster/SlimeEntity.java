@@ -7,6 +7,7 @@ import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 
@@ -204,14 +205,22 @@ public class SlimeEntity extends MobEntity implements Monster {
         WorldChunk var1 = this.world.getChunk(MathHelper.floor(this.x), MathHelper.floor(this.z));
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
-        } else {
-            return (this.getSize() == 1 || this.world.difficulty > 0)
-                    && this.random.nextInt(10) == 0
-                    && var1.getRandomForSlime(987234911L).nextInt(10) == 0
-                    && this.y < 40.0
-                ? super.canSpawn()
-                : false;
         }
+
+        if (this.getSize() == 1 || this.world.difficulty > 0) {
+            if (this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z)) == Biome.SWAMPLAND
+                && this.y > 50.0
+                && this.y < 70.0
+                && this.world.getRawBrightness(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) <= this.random.nextInt(8)) {
+                return super.canSpawn();
+            }
+
+            if (this.random.nextInt(10) == 0 && var1.getRandomForSlime(987234911L).nextInt(10) == 0 && this.y < 40.0) {
+                return super.canSpawn();
+            }
+        }
+
+        return false;
     }
 
     @Override
