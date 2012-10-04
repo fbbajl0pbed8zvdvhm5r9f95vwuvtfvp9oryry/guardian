@@ -5,6 +5,7 @@ import net.minecraft.world.World;
 
 public abstract class Feature {
     private final boolean notifyNeighbors;
+    private int f_90815573 = 1;
 
     public Feature() {
         this.notifyNeighbors = false;

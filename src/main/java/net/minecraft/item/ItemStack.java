@@ -14,6 +14,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
@@ -355,6 +356,19 @@ public final class ItemStack {
                     } else {
                         var3.add("§oDyed");
                     }
+                }
+
+                if (var11.contains("Lore")) {
+                    NbtList var12 = var11.getList("Lore");
+                    if (var12.size() > 0) {
+                        for (int var13 = 0; var13 < var12.size(); var13++) {
+                            var3.add("§5§o" + ((NbtString)var12.get(var13)).value);
+                        }
+                    }
+                }
+
+                if (var11.contains("Name")) {
+                    var3.set(0, var11.getString("Name"));
                 }
             }
         }

@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
@@ -92,7 +90,6 @@ public class FenceBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 11;

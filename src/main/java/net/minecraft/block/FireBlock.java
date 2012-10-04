@@ -57,7 +57,6 @@ public class FireBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 3;
@@ -129,10 +128,9 @@ public class FireBlock extends Block {
 
                                     int var14 = this.getSpreadChance(var1, var10, var12, var11);
                                     if (var14 > 0) {
-                                        int var15 = (var14 + 35) / (var7 + (31 - var1.difficulty * 10));
-                                        var15 += var1.difficulty;
+                                        int var15 = (var14 + 40 + var1.difficulty * 7) / (var7 + 30);
                                         if (var8) {
-                                            var15 /= 4;
+                                            var15 /= 2;
                                         }
 
                                         if (var15 > 0
@@ -142,11 +140,7 @@ public class FireBlock extends Block {
                                             && !var1.isRaining(var10 + 1, var12, var11)
                                             && !var1.isRaining(var10, var12, var11 - 1)
                                             && !var1.isRaining(var10, var12, var11 + 1)) {
-                                            int var16 = var7 + 1;
-                                            if (var16 >= 10 && var5.nextFloat() < (4 - var1.difficulty) * 0.15F) {
-                                                var16++;
-                                            }
-
+                                            int var16 = var7 + var5.nextInt(5) / 4;
                                             if (var16 > 15) {
                                                 var16 = 15;
                                             }

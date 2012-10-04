@@ -217,7 +217,7 @@ public class PathFinder {
 
                         Block var13 = Block.BY_ID[var12];
                         if (!var13.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
-                            if (var12 == Block.FENCE.id || var12 == Block.FENCE_GATE.id) {
+                            if (var12 == Block.FENCE.id || var12 == Block.FENCE_GATE.id || var12 == Block.COBBLESTONE_WALL.id) {
                                 return -3;
                             }
 

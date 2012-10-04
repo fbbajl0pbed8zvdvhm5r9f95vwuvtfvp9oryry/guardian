@@ -130,10 +130,6 @@ public class WolfModel extends Model {
         this.neck.rotationZ = var5.getShakeAngle(var4, -0.08F);
         this.body.rotationZ = var5.getShakeAngle(var4, -0.16F);
         this.tail.rotationZ = var5.getShakeAngle(var4, -0.2F);
-        if (var5.isWet()) {
-            float var6 = var5.getBrightness(var4) * var5.getShakeProgress(var4);
-            GL11.glColor3f(var6, var6, var6);
-        }
     }
 
     @Override

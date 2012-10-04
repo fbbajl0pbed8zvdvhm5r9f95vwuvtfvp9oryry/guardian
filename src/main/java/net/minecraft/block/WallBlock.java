@@ -26,7 +26,6 @@ public class WallBlock extends Block {
         return var2 == 1 ? Block.MOSSY_COBBLESTONE.sprite : super.getSprite(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 32;

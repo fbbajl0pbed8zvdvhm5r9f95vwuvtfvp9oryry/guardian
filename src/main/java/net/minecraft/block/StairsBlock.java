@@ -61,7 +61,6 @@ public class StairsBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 10;
@@ -439,26 +438,6 @@ public class StairsBlock extends Block {
         }
 
         return var22;
-    }
-
-    @Override
-    public boolean isDirectionallyOpaque(int var1, int var2, int var3) {
-        return true;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        boolean var7 = (var5 & 4) == 4;
-        int var8 = var5 & -5;
-        if ((var4 != 1 || !var7) && (var4 != 0 || var7)) {
-            if ((var4 != 5 || var8 != 0) && (var4 != 4 || var8 != 1) && (var4 != 2 || var8 != 3) && (var4 != 3 || var8 != 2)) {
-                return var6 ? 3 : 1;
-            } else {
-                return 15;
-            }
-        } else {
-            return 15;
-        }
     }
 }
 

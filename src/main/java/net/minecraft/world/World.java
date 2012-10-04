@@ -26,7 +26,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Directions;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3dPool;
@@ -78,7 +77,6 @@ public abstract class World implements WorldView {
     protected final VillageSiege villageSiege = new VillageSiege(this);
     public final Profiler profiler;
     private final Vec3dPool vec3dPool = new Vec3dPool(300, 2000);
-    private final Set scheduledLightUpdates = new HashSet();
     private ArrayList collisions = new ArrayList();
     private boolean isTickingBlockEntities;
     protected boolean spawnAnimals = true;
@@ -187,11 +185,6 @@ public abstract class World implements WorldView {
         this.setSpawnPoint(8, 64, 8);
     }
 
-    public Block getBlockForLighting(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        return var4 >= 0 && var4 < Block.BY_ID.length ? Block.BY_ID[var4] : null;
-    }
-
     @Override
     public int getBlock(int var1, int var2, int var3) {
         if (var1 < -30000000 || var3 < -30000000 || var1 >= 30000000 || var3 >= 30000000) {
@@ -200,6 +193,16 @@ public abstract class World implements WorldView {
             return 0;
         } else {
             return var2 >= 256 ? 0 : this.getChunkAt(var1 >> 4, var3 >> 4).getBlockAt(var1 & 15, var2, var3 & 15);
+        }
+    }
+
+    public int getOpacity(int var1, int var2, int var3) {
+        if (var1 < -30000000 || var3 < -30000000 || var1 >= 30000000 || var3 >= 30000000) {
+            return 0;
+        } else if (var2 < 0) {
+            return 0;
+        } else {
+            return var2 >= 256 ? 0 : this.getChunkAt(var1 >> 4, var3 >> 4).getOpacityAt(var1 & 15, var2, var3 & 15);
         }
     }
 
@@ -274,7 +277,7 @@ public abstract class World implements WorldView {
         WorldChunk var7 = this.getChunkAt(var1 >> 4, var3 >> 4);
         boolean var8 = var7.setBlockWithMetadataAt(var1 & 15, var2, var3 & 15, var4, var5);
         this.profiler.push("checkLight");
-        this.checkLightAround(var1, var2, var3);
+        this.checkLight(var1, var2, var3);
         this.profiler.pop();
         if (var6 && var8 && (this.isMultiplayer || var7.full)) {
             this.notifyBlockChanged(var1, var2, var3);
@@ -299,7 +302,7 @@ public abstract class World implements WorldView {
         WorldChunk var5 = this.getChunkAt(var1 >> 4, var3 >> 4);
         boolean var6 = var5.setBlockAt(var1 & 15, var2, var3 & 15, var4);
         this.profiler.push("checkLight");
-        this.checkLightAround(var1, var2, var3);
+        this.checkLight(var1, var2, var3);
         this.profiler.pop();
         if (var6 && (this.isMultiplayer || var5.full)) {
             this.notifyBlockChanged(var1, var2, var3);
@@ -357,15 +360,7 @@ public abstract class World implements WorldView {
         int var6 = var1 & 15;
         int var7 = var3 & 15;
         boolean var8 = var5.setBlockMetadataAt(var6, var2, var7, var4);
-        int var9 = var5.getBlockAt(var6, var2, var7) & 4095;
-        Block var10 = Block.BY_ID[var9];
-        this.profiler.push("checkLight");
-        if (var10 != null && var10.isDirectionallyOpaque(var1, var2, var3)) {
-            this.checkLightAround(var1, var2, var3);
-        }
-
-        this.profiler.pop();
-        if (var8 && (this.isMultiplayer || var5.full && Block.UPDATE_CLIENTS[var9])) {
+        if (var8 && (this.isMultiplayer || var5.full && Block.UPDATE_CLIENTS[var5.getBlockAt(var6, var2, var7) & 4095])) {
             this.notifyBlockChanged(var1, var2, var3);
         }
 
@@ -463,18 +458,58 @@ public abstract class World implements WorldView {
     }
 
     public int getRawBrightness(int var1, int var2, int var3) {
-        if (var2 < 0) {
-            return 0;
-        }
+        return this.getRawBrightness(var1, var2, var3, true);
+    }
 
-        if (var2 >= 256) {
-            var2 = 255;
-        }
+    public int getRawBrightness(int var1, int var2, int var3, boolean var4) {
+        if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 < 30000000) {
+            if (var4) {
+                int var5 = this.getBlock(var1, var2, var3);
+                if (var5 == Block.STONE_SLAB.id
+                    || var5 == Block.WOODEN_SLAB.id
+                    || var5 == Block.FARMLAND.id
+                    || var5 == Block.STONE_STAIRS.id
+                    || var5 == Block.OAK_STAIRS.id) {
+                    int var6 = this.getRawBrightness(var1, var2 + 1, var3, false);
+                    int var7 = this.getRawBrightness(var1 + 1, var2, var3, false);
+                    int var8 = this.getRawBrightness(var1 - 1, var2, var3, false);
+                    int var9 = this.getRawBrightness(var1, var2, var3 + 1, false);
+                    int var10 = this.getRawBrightness(var1, var2, var3 - 1, false);
+                    if (var7 > var6) {
+                        var6 = var7;
+                    }
 
-        WorldChunk var4 = this.getChunkAt(var1 >> 4, var3 >> 4);
-        var1 &= 15;
-        var3 &= 15;
-        return var4.getActualLightAt(var1, var2, var3, this.ambientDarkness);
+                    if (var8 > var6) {
+                        var6 = var8;
+                    }
+
+                    if (var9 > var6) {
+                        var6 = var9;
+                    }
+
+                    if (var10 > var6) {
+                        var6 = var10;
+                    }
+
+                    return var6;
+                }
+            }
+
+            if (var2 < 0) {
+                return 0;
+            }
+
+            if (var2 >= 256) {
+                var2 = 255;
+            }
+
+            WorldChunk var13 = this.getChunkAt(var1 >> 4, var3 >> 4);
+            var1 &= 15;
+            var3 &= 15;
+            return var13.getActualLightAt(var1, var2, var3, this.ambientDarkness);
+        } else {
+            return 15;
+        }
     }
 
     public int getHeight(int var1, int var2) {
@@ -487,6 +522,72 @@ public abstract class World implements WorldView {
             return var3.getHeight(var1 & 15, var2 & 15);
         } else {
             return 0;
+        }
+    }
+
+    public int getLowestHeight(int var1, int var2) {
+        if (var1 >= -30000000 && var2 >= -30000000 && var1 < 30000000 && var2 < 30000000) {
+            if (!this.isChunkLoadedAt(var1 >> 4, var2 >> 4)) {
+                return 0;
+            }
+
+            WorldChunk var3 = this.getChunkAt(var1 >> 4, var2 >> 4);
+            return var3.lowestHeight;
+        } else {
+            return 0;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getBrightness(LightType var1, int var2, int var3, int var4) {
+        if (this.dimension.noSky && var1 == LightType.SKY) {
+            return 0;
+        }
+
+        if (var3 < 0) {
+            var3 = 0;
+        }
+
+        if (var3 >= 256) {
+            return var1.defaultValue;
+        }
+
+        if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
+            int var5 = var2 >> 4;
+            int var6 = var4 >> 4;
+            if (!this.isChunkLoadedAt(var5, var6)) {
+                return var1.defaultValue;
+            }
+
+            if (Block.USES_NEIGHBOR_LIGHT[this.getBlock(var2, var3, var4)]) {
+                int var12 = this.getLight(var1, var2, var3 + 1, var4);
+                int var8 = this.getLight(var1, var2 + 1, var3, var4);
+                int var9 = this.getLight(var1, var2 - 1, var3, var4);
+                int var10 = this.getLight(var1, var2, var3, var4 + 1);
+                int var11 = this.getLight(var1, var2, var3, var4 - 1);
+                if (var8 > var12) {
+                    var12 = var8;
+                }
+
+                if (var9 > var12) {
+                    var12 = var9;
+                }
+
+                if (var10 > var12) {
+                    var12 = var10;
+                }
+
+                if (var11 > var12) {
+                    var12 = var11;
+                }
+
+                return var12;
+            } else {
+                WorldChunk var7 = this.getChunkAt(var5, var6);
+                return var7.getLightAt(var1, var2 & 15, var3, var4 & 15);
+            }
+        } else {
+            return var1.defaultValue;
         }
     }
 
@@ -524,8 +625,6 @@ public abstract class World implements WorldView {
                         for (WorldEventListener var8 : this.eventListeners) {
                             var8.notifyLightChanged(var2, var3, var4);
                         }
-
-                        this.scheduledLightUpdates.remove(new Vec3i(var2, var3, var4));
                     }
                 }
             }
@@ -546,8 +645,8 @@ public abstract class World implements WorldView {
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(int var1, int var2, int var3, int var4) {
-        int var5 = this.getLight(LightType.SKY, var1, var2, var3);
-        int var6 = this.getLight(LightType.BLOCK, var1, var2, var3);
+        int var5 = this.getBrightness(LightType.SKY, var1, var2, var3);
+        int var6 = this.getBrightness(LightType.BLOCK, var1, var2, var3);
         if (var6 < var4) {
             var6 = var4;
         }
@@ -1689,7 +1788,6 @@ public abstract class World implements WorldView {
 
     public void tick() {
         this.tickWeather();
-        this.tickLighting();
     }
 
     private void initWeather() {
@@ -1800,6 +1898,7 @@ public abstract class World implements WorldView {
             int var10 = MathHelper.floor(var9.x) + this.random.nextInt(11) - 5;
             int var11 = MathHelper.floor(var9.y) + this.random.nextInt(11) - 5;
             int var12 = MathHelper.floor(var9.z) + this.random.nextInt(11) - 5;
+            this.checkLight(var10, var11, var12);
         }
 
         this.profiler.pop();
@@ -1911,256 +2010,237 @@ public abstract class World implements WorldView {
         this.updateLight(LightType.BLOCK, var1, var2, var3);
     }
 
-    public void checkLightAround(int var1, int var2, int var3) {
-        boolean var4 = this.getChunk(var1, var3).doLighting;
-        this.checkLight(var1, var2, var3);
-        if (var4) {
-            this.checkLight(var1 + 1, var2, var3);
-            this.checkLight(var1 - 1, var2, var3);
-            this.checkLight(var1, var2 + 1, var3);
-            this.checkLight(var1, var2 - 1, var3);
-            this.checkLight(var1, var2, var3 + 1);
-            this.checkLight(var1, var2, var3 - 1);
-        }
-    }
-
-    private int findLight(int var1, int var2, int var3, LightType var4) {
-        if (var4 == LightType.SKY && this.hasSkyAccess(var1, var2, var3)) {
-            return 15;
-        }
-
-        int var5 = this.getBlock(var1, var2, var3);
-        Block var6 = var5 == 0 ? null : Block.BY_ID[var5];
-        int var7 = this.getMetadataForLighting(var6, var1, var2, var3);
-        int var8 = var4 == LightType.SKY ? 0 : Block.LIGHT[var5];
-        if (var8 >= 14) {
-            return var8;
-        }
-
-        for (int var9 = 0; var9 < 6; var9++) {
-            int var10 = var1 + Directions.X_OFFSET[var9];
-            int var11 = var2 + Directions.Y_OFFSET[var9];
-            int var12 = var3 + Directions.Z_OFFSET[var9];
-            int var13 = this.getOpacity(var1, var2, var3, var9, false, var6, var7);
-            int var14 = this.getOpacity(var10, var11, var12, Directions.OPPOSITE[var9], true);
-            int var15 = Math.max(var13, var14);
-            if (var15 < 1) {
-                var15 = 1;
-            }
-
-            if (var15 < 15) {
-                int var16 = this.getLight(var4, var10, var11, var12) - var15;
-                if (var16 > var8) {
-                    var8 = var16;
-                }
-
-                if (var8 >= 14) {
-                    return var8;
-                }
-            }
-        }
-
-        return var8;
-    }
-
-    public void updateLight(LightType var1, int var2, int var3, int var4) {
-        this.updateLight(var1, var2, var3, var4, true);
-    }
-
-    public void updateLight(LightType var1, int var2, int var3, int var4, boolean var5) {
-        if (!this.dimension.noSky || var1 != LightType.SKY) {
-            byte var6;
-            if (this.isAreaLoaded(var2, var3, var4, 17)) {
-                var6 = 17;
-            } else if (this.isAreaLoaded(var2, var3, var4, 8)) {
-                var6 = 8;
-            } else if (this.isAreaLoaded(var2, var3, var4, 3)) {
-                var6 = 3;
-            } else {
-                if (!this.isAreaLoaded(var2, var3, var4, 1)) {
-                    return;
-                }
-
+    private int findSkyLight(int var1, int var2, int var3, int var4, int var5, int var6) {
+        int var7 = 0;
+        if (this.hasSkyAccess(var2, var3, var4)) {
+            var7 = 15;
+        } else {
+            if (var6 == 0) {
                 var6 = 1;
             }
 
-            if (!this.getChunk(var2, var4).isEmpty()) {
-                int var7 = 0;
-                int var8 = 0;
-                this.profiler.push("getBrightness");
-                int var9 = this.getLight(var1, var2, var3, var4);
-                int var10 = this.findLight(var2, var3, var4, var1);
-                int[] var11 = new int[50];
-                int var12 = 0;
-                if (var10 > var9) {
-                    this.lightPropagation[var8++] = 133152;
-                } else if (var10 < var9) {
-                    if (var1 != LightType.BLOCK) {
-                    }
+            int var8 = this.getLight(LightType.SKY, var2 - 1, var3, var4) - var6;
+            int var9 = this.getLight(LightType.SKY, var2 + 1, var3, var4) - var6;
+            int var10 = this.getLight(LightType.SKY, var2, var3 - 1, var4) - var6;
+            int var11 = this.getLight(LightType.SKY, var2, var3 + 1, var4) - var6;
+            int var12 = this.getLight(LightType.SKY, var2, var3, var4 - 1) - var6;
+            int var13 = this.getLight(LightType.SKY, var2, var3, var4 + 1) - var6;
+            if (var8 > var7) {
+                var7 = var8;
+            }
 
-                    this.lightPropagation[var8++] = 133152 + (var9 << 18);
+            if (var9 > var7) {
+                var7 = var9;
+            }
 
-                    while (var7 < var8) {
-                        int var13 = this.lightPropagation[var7++];
-                        int var14 = (var13 & 63) - 32 + var2;
-                        int var15 = (var13 >> 6 & 63) - 32 + var3;
-                        int var16 = (var13 >> 12 & 63) - 32 + var4;
-                        int var17 = var13 >> 18 & 15;
-                        int var18 = this.getLight(var1, var14, var15, var16);
-                        if (var18 == var17) {
-                            this.setLight(var1, var14, var15, var16, 0);
-                            if (var17 > 0) {
-                                int var19 = var14 - var2;
-                                int var20 = var15 - var3;
-                                int var21 = var16 - var4;
-                                if (var19 < 0) {
-                                    var19 = -var19;
-                                }
+            if (var10 > var7) {
+                var7 = var10;
+            }
 
-                                if (var20 < 0) {
-                                    var20 = -var20;
-                                }
+            if (var11 > var7) {
+                var7 = var11;
+            }
 
-                                if (var21 < 0) {
-                                    var21 = -var21;
-                                }
+            if (var12 > var7) {
+                var7 = var12;
+            }
 
-                                if (var19 + var20 + var21 < var6) {
-                                    for (int var22 = 0; var22 < 6; var22++) {
-                                        int var23 = var14 + Directions.X_OFFSET[var22];
-                                        int var24 = var15 + Directions.Y_OFFSET[var22];
-                                        int var25 = var16 + Directions.Z_OFFSET[var22];
-                                        var18 = this.getLight(var1, var23, var24, var25);
-                                        int var26 = this.getOpacity(var23, var24, var25, Directions.OPPOSITE[var22], false);
-                                        if (var26 < 1) {
-                                            var26 = 1;
-                                        }
-
-                                        if (var18 <= var17 - var26) {
-                                            if (var8 < this.lightPropagation.length) {
-                                                this.lightPropagation[var8++] = var23
-                                                    - var2
-                                                    + 32
-                                                    + (var24 - var3 + 32 << 6)
-                                                    + (var25 - var4 + 32 << 12)
-                                                    + (var18 << 18);
-                                            } else {
-                                                this.scheduledLightUpdates.add(new Vec3i(var14, var15, var16));
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    var7 = 0;
-                }
-
-                this.profiler.pop();
-                this.profiler.push("checkedPosition < toCheckCount");
-
-                while (var7 < var8) {
-                    int var27 = this.lightPropagation[var7++];
-                    int var29 = (var27 & 63) - 32 + var2;
-                    int var31 = (var27 >> 6 & 63) - 32 + var3;
-                    int var33 = (var27 >> 12 & 63) - 32 + var4;
-                    int var35 = this.getLight(var1, var29, var31, var33);
-                    int var38 = this.findLight(var29, var31, var33, var1);
-                    if (var38 != var35) {
-                        if (var38 > var35) {
-                            int var39 = var29 - var2;
-                            int var40 = var31 - var3;
-                            int var41 = var33 - var4;
-                            if (var39 < 0) {
-                                var39 = -var39;
-                            }
-
-                            if (var40 < 0) {
-                                var40 = -var40;
-                            }
-
-                            if (var41 < 0) {
-                                var41 = -var41;
-                            }
-
-                            if (var39 + var40 + var41 < var6) {
-                                if (var8 + 6 < this.lightPropagation.length) {
-                                    this.setLight(var1, var29, var31, var33, var38);
-                                    Block var42 = this.getBlockForLighting(var29, var31, var33);
-                                    int var43 = this.getMetadataForLighting(var42, var29, var31, var33);
-                                    if (this.getLight(var1, var29 - 1, var31, var33) < var38 - this.getOpacity(var29, var31, var33, 4, true, var42, var43)) {
-                                        this.lightPropagation[var8++] = var29 - 1 - var2 + 32 + (var31 - var3 + 32 << 6) + (var33 - var4 + 32 << 12);
-                                    }
-
-                                    if (this.getLight(var1, var29 + 1, var31, var33) < var38 - this.getOpacity(var29, var31, var33, 5, true, var42, var43)) {
-                                        this.lightPropagation[var8++] = var29 + 1 - var2 + 32 + (var31 - var3 + 32 << 6) + (var33 - var4 + 32 << 12);
-                                    }
-
-                                    if (this.getLight(var1, var29, var31 - 1, var33) < var38 - this.getOpacity(var29, var31, var33, 0, true, var42, var43)) {
-                                        this.lightPropagation[var8++] = var29 - var2 + 32 + (var31 - 1 - var3 + 32 << 6) + (var33 - var4 + 32 << 12);
-                                    }
-
-                                    if (this.getLight(var1, var29, var31 + 1, var33) < var38 - this.getOpacity(var29, var31, var33, 1, true, var42, var43)) {
-                                        this.lightPropagation[var8++] = var29 - var2 + 32 + (var31 + 1 - var3 + 32 << 6) + (var33 - var4 + 32 << 12);
-                                    }
-
-                                    if (this.getLight(var1, var29, var31, var33 - 1) < var38 - this.getOpacity(var29, var31, var33, 2, true, var42, var43)) {
-                                        this.lightPropagation[var8++] = var29 - var2 + 32 + (var31 - var3 + 32 << 6) + (var33 - 1 - var4 + 32 << 12);
-                                    }
-
-                                    if (this.getLight(var1, var29, var31, var33 + 1) < var38 - this.getOpacity(var29, var31, var33, 3, true, var42, var43)) {
-                                        this.lightPropagation[var8++] = var29 - var2 + 32 + (var31 - var3 + 32 << 6) + (var33 + 1 - var4 + 32 << 12);
-                                    }
-                                } else if (!this.scheduledLightUpdates.add(new Vec3i(var29, var31, var33))) {
-                                    this.setLight(var1, var29, var31, var33, var38);
-                                }
-                            } else if (var12 + 1 < var11.length) {
-                                var11[var12++] = var27;
-                            } else {
-                                this.scheduledLightUpdates.add(new Vec3i(var29, var31, var33));
-                            }
-                        } else {
-                            this.setLight(var1, var29, var31, var33, var38);
-                        }
-                    }
-                }
-
-                this.profiler.pop();
-
-                for (int var28 = 0; var28 < var12; var28++) {
-                    int var30 = var11[var28];
-                    int var32 = (var30 & 63) - 32 + var2;
-                    int var34 = (var30 >> 6 & 63) - 32 + var3;
-                    int var36 = (var30 >> 12 & 63) - 32 + var4;
-                    if (var5) {
-                        this.updateLight(var1, var32, var34, var36, false);
-                    } else {
-                        this.scheduledLightUpdates.add(new Vec3i(var32, var34, var36));
-                    }
-                }
+            if (var13 > var7) {
+                var7 = var13;
             }
         }
+
+        return var7;
     }
 
-    private void tickLighting() {
-        if (!this.scheduledLightUpdates.isEmpty()) {
-            Iterator var1 = this.scheduledLightUpdates.iterator();
-            Vec3i[] var2 = new Vec3i[this.isMultiplayer ? 5 : 20];
-            int var3 = 0;
+    private int findBlockLight(int var1, int var2, int var3, int var4, int var5, int var6) {
+        int var7 = Block.LIGHT[var5];
+        int var8 = this.getLight(LightType.BLOCK, var2 - 1, var3, var4) - var6;
+        int var9 = this.getLight(LightType.BLOCK, var2 + 1, var3, var4) - var6;
+        int var10 = this.getLight(LightType.BLOCK, var2, var3 - 1, var4) - var6;
+        int var11 = this.getLight(LightType.BLOCK, var2, var3 + 1, var4) - var6;
+        int var12 = this.getLight(LightType.BLOCK, var2, var3, var4 - 1) - var6;
+        int var13 = this.getLight(LightType.BLOCK, var2, var3, var4 + 1) - var6;
+        if (var8 > var7) {
+            var7 = var8;
+        }
 
-            while (var1.hasNext() && var3++ < var2.length - 1) {
-                Vec3i var4 = (Vec3i)var1.next();
-                var1.remove();
-                var2[var3] = var4;
+        if (var9 > var7) {
+            var7 = var9;
+        }
+
+        if (var10 > var7) {
+            var7 = var10;
+        }
+
+        if (var11 > var7) {
+            var7 = var11;
+        }
+
+        if (var12 > var7) {
+            var7 = var12;
+        }
+
+        if (var13 > var7) {
+            var7 = var13;
+        }
+
+        return var7;
+    }
+
+    public void updateLight(LightType var1, int var2, int var3, int var4) {
+        if (this.isAreaLoaded(var2, var3, var4, 17)) {
+            int var5 = 0;
+            int var6 = 0;
+            this.profiler.push("getBrightness");
+            int var7 = this.getLight(var1, var2, var3, var4);
+            int var8 = 0;
+            int var9 = this.getBlock(var2, var3, var4);
+            int var10 = this.getOpacity(var2, var3, var4);
+            if (var10 == 0) {
+                var10 = 1;
             }
 
-            for (int var6 = 0; var6 < var3; var6++) {
-                if (var2[var6] != null) {
-                    Vec3i var5 = var2[var6];
-                    this.checkLight(var5.x, var5.y, var5.z);
+            int var11 = 0;
+            if (var1 == LightType.SKY) {
+                var11 = this.findSkyLight(var7, var2, var3, var4, var9, var10);
+            } else {
+                var11 = this.findBlockLight(var7, var2, var3, var4, var9, var10);
+            }
+
+            var8 = var11;
+            if (var8 > var7) {
+                this.lightPropagation[var6++] = 133152;
+            } else if (var8 < var7) {
+                if (var1 != LightType.BLOCK) {
+                }
+
+                this.lightPropagation[var6++] = 133152 + (var7 << 18);
+
+                while (var5 < var6) {
+                    var9 = this.lightPropagation[var5++];
+                    var10 = (var9 & 63) - 32 + var2;
+                    var11 = (var9 >> 6 & 63) - 32 + var3;
+                    int var12 = (var9 >> 12 & 63) - 32 + var4;
+                    int var13 = var9 >> 18 & 15;
+                    int var14 = this.getLight(var1, var10, var11, var12);
+                    if (var14 == var13) {
+                        this.setLight(var1, var10, var11, var12, 0);
+                        if (var13 > 0) {
+                            int var15 = var10 - var2;
+                            int var16 = var11 - var3;
+                            int var17 = var12 - var4;
+                            if (var15 < 0) {
+                                var15 = -var15;
+                            }
+
+                            if (var16 < 0) {
+                                var16 = -var16;
+                            }
+
+                            if (var17 < 0) {
+                                var17 = -var17;
+                            }
+
+                            if (var15 + var16 + var17 < 17) {
+                                for (int var18 = 0; var18 < 6; var18++) {
+                                    int var19 = var18 % 2 * 2 - 1;
+                                    int var20 = var10 + var18 / 2 % 3 / 2 * var19;
+                                    int var21 = var11 + (var18 / 2 + 1) % 3 / 2 * var19;
+                                    int var22 = var12 + (var18 / 2 + 2) % 3 / 2 * var19;
+                                    var14 = this.getLight(var1, var20, var21, var22);
+                                    int var23 = Block.OPACITIES[this.getBlock(var20, var21, var22)];
+                                    if (var23 == 0) {
+                                        var23 = 1;
+                                    }
+
+                                    if (var14 == var13 - var23 && var6 < this.lightPropagation.length) {
+                                        this.lightPropagation[var6++] = var20
+                                            - var2
+                                            + 32
+                                            + (var21 - var3 + 32 << 6)
+                                            + (var22 - var4 + 32 << 12)
+                                            + (var13 - var23 << 18);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                var5 = 0;
+            }
+
+            this.profiler.pop();
+            this.profiler.push("checkedPosition < toCheckCount");
+
+            while (var5 < var6) {
+                var9 = this.lightPropagation[var5++];
+                var10 = (var9 & 63) - 32 + var2;
+                var11 = (var9 >> 6 & 63) - 32 + var3;
+                int var32 = (var9 >> 12 & 63) - 32 + var4;
+                int var33 = this.getLight(var1, var10, var11, var32);
+                int var35 = this.getBlock(var10, var11, var32);
+                int var36 = Block.OPACITIES[var35];
+                if (var36 == 0) {
+                    var36 = 1;
+                }
+
+                int var37 = 0;
+                if (var1 == LightType.SKY) {
+                    var37 = this.findSkyLight(var33, var10, var11, var32, var35, var36);
+                } else {
+                    var37 = this.findBlockLight(var33, var10, var11, var32, var35, var36);
+                }
+
+                if (var37 != var33) {
+                    this.setLight(var1, var10, var11, var32, var37);
+                    if (var37 > var33) {
+                        int var39 = var10 - var2;
+                        int var40 = var11 - var3;
+                        int var41 = var32 - var4;
+                        if (var39 < 0) {
+                            var39 = -var39;
+                        }
+
+                        if (var40 < 0) {
+                            var40 = -var40;
+                        }
+
+                        if (var41 < 0) {
+                            var41 = -var41;
+                        }
+
+                        if (var39 + var40 + var41 < 17 && var6 < this.lightPropagation.length - 6) {
+                            if (this.getLight(var1, var10 - 1, var11, var32) < var37) {
+                                this.lightPropagation[var6++] = var10 - 1 - var2 + 32 + (var11 - var3 + 32 << 6) + (var32 - var4 + 32 << 12);
+                            }
+
+                            if (this.getLight(var1, var10 + 1, var11, var32) < var37) {
+                                this.lightPropagation[var6++] = var10 + 1 - var2 + 32 + (var11 - var3 + 32 << 6) + (var32 - var4 + 32 << 12);
+                            }
+
+                            if (this.getLight(var1, var10, var11 - 1, var32) < var37) {
+                                this.lightPropagation[var6++] = var10 - var2 + 32 + (var11 - 1 - var3 + 32 << 6) + (var32 - var4 + 32 << 12);
+                            }
+
+                            if (this.getLight(var1, var10, var11 + 1, var32) < var37) {
+                                this.lightPropagation[var6++] = var10 - var2 + 32 + (var11 + 1 - var3 + 32 << 6) + (var32 - var4 + 32 << 12);
+                            }
+
+                            if (this.getLight(var1, var10, var11, var32 - 1) < var37) {
+                                this.lightPropagation[var6++] = var10 - var2 + 32 + (var11 - var3 + 32 << 6) + (var32 - 1 - var4 + 32 << 12);
+                            }
+
+                            if (this.getLight(var1, var10, var11, var32 + 1) < var37) {
+                                this.lightPropagation[var6++] = var10 - var2 + 32 + (var11 - var3 + 32 << 6) + (var32 + 1 - var4 + 32 << 12);
+                            }
+                        }
+                    }
                 }
             }
+
+            this.profiler.pop();
         }
     }
 
@@ -2612,12 +2692,15 @@ public abstract class World implements WorldView {
         return this.random;
     }
 
-    public boolean doLightUpdates() {
-        return false;
-    }
-
     public BlockPos findNearestStructure(String var1, int var2, int var3, int var4) {
         return this.getChunkSource().findNearestStructure(this, var1, var2, var3, var4);
+    }
+
+    public CrashReport populateCrashReport(CrashReport var1) {
+        var1.add("World " + this.data.getName() + " Entities", new World__81161911(this));
+        var1.add("World " + this.data.getName() + " Players", new World__25258353(this));
+        var1.add("World " + this.data.getName() + " Chunk Stats", new World__76511190(this));
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2631,13 +2714,6 @@ public abstract class World implements WorldView {
         return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
-    public CrashReport populateCrashReport(CrashReport var1) {
-        var1.add("World " + this.data.getName() + " Entities", new World__81161911(this));
-        var1.add("World " + this.data.getName() + " Players", new World__25258353(this));
-        var1.add("World " + this.data.getName() + " Chunk Stats", new World__76511190(this));
-        return var1;
-    }
-
     public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {
         for (WorldEventListener var7 : this.eventListeners) {
             var7.updateBlockMiningProgress(var1, var2, var3, var4, var5);
@@ -2647,23 +2723,6 @@ public abstract class World implements WorldView {
     @Override
     public Vec3dPool getVec3dPool() {
         return this.vec3dPool;
-    }
-
-    public int getOpacity(int var1, int var2, int var3, int var4, boolean var5) {
-        Block var6 = this.getBlockForLighting(var1, var2, var3);
-        return this.getOpacity(var1, var2, var3, var4, var5, var6, this.getMetadataForLighting(var6, var1, var2, var3));
-    }
-
-    public int getOpacity(int var1, int var2, int var3, int var4, boolean var5, Block var6, int var7) {
-        return var6 == null ? 0 : var6.getOpacity(var1, var2, var3, var4, var7, var5);
-    }
-
-    public boolean isDirectionallyOpaque(Block var1, int var2, int var3, int var4) {
-        return var1 == null ? false : var1.isDirectionallyOpaque(var2, var3, var4);
-    }
-
-    public int getMetadataForLighting(Block var1, int var2, int var3, int var4) {
-        return !this.isDirectionallyOpaque(var1, var2, var3, var4) ? -1 : this.getBlockMetadata(var2, var3, var4);
     }
 }
 

@@ -113,7 +113,6 @@ public class BedBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 14;

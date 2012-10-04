@@ -27,7 +27,6 @@ public class ChestBlock extends BlockWithBlockEntity {
         super(var1, Material.WOOD);
         this.sprite = 26;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.setOpacity(2);
     }
 
     @Override
@@ -40,7 +39,6 @@ public class ChestBlock extends BlockWithBlockEntity {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 22;
@@ -194,14 +192,14 @@ public class ChestBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Override
-    public int getSprite(int var1) {
-        return 4;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
+        return 4;
+    }
+
+    @Override
+    public int getSprite(int var1) {
         return 4;
     }
 
@@ -365,11 +363,6 @@ public class ChestBlock extends BlockWithBlockEntity {
         }
 
         return false;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        return !var6 ? 1 : super.getOpacity(var1, var2, var3, var4, var5, var6);
     }
 }
 

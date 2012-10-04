@@ -248,6 +248,25 @@ public abstract class MobEntity extends Entity {
     public void eatGrass() {
     }
 
+    @Override
+    protected void checkFallDamage(double var1, boolean var3) {
+        if (var3 && this.fallDistance > 0.0F) {
+            int var4 = MathHelper.floor(this.x);
+            int var5 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+            int var6 = MathHelper.floor(this.z);
+            int var7 = this.world.getBlock(var4, var5, var6);
+            if (var7 == 0 && this.world.getBlock(var4, var5 - 1, var6) == Block.FENCE.id) {
+                var7 = this.world.getBlock(var4, var5 - 1, var6);
+            }
+
+            if (var7 > 0) {
+                Block.BY_ID[var7].onFallenOn(this.world, var4, var5, var6, this, this.fallDistance);
+            }
+        }
+
+        super.checkFallDamage(var1, var3);
+    }
+
     public boolean canReachHouse() {
         return this.canReachHouse(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
     }
@@ -296,15 +315,15 @@ public abstract class MobEntity extends Entity {
             == null;
     }
 
-    @Override
-    public boolean hasCollision() {
-        return !this.removed;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
         return this.texture;
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return !this.removed;
     }
 
     @Override
@@ -488,6 +507,18 @@ public abstract class MobEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
+        this.eyeHeight = 0.0F;
+        this.lerpX = var1;
+        this.lerpY = var3;
+        this.lerpZ = var5;
+        this.lerpYaw = var7;
+        this.lerpPitch = var8;
+        this.lerpSteps = var9;
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -598,18 +629,6 @@ public abstract class MobEntity extends Entity {
 
         this.world.profiler.pop();
         this.totalWalkDistance += var7;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
-        this.eyeHeight = 0.0F;
-        this.lerpX = var1;
-        this.lerpY = var3;
-        this.lerpZ = var5;
-        this.lerpYaw = var7;
-        this.lerpPitch = var8;
-        this.lerpSteps = var9;
     }
 
     public void heal(int var1) {
@@ -728,13 +747,6 @@ public abstract class MobEntity extends Entity {
             : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void animateDamage() {
-        this.damagedTimer = this.damagedTime = 10;
-        this.damagedSwingDir = 0.0F;
-    }
-
     public int getArmorProtection() {
         int var1 = 0;
 
@@ -746,6 +758,13 @@ public abstract class MobEntity extends Entity {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateDamage() {
+        this.damagedTimer = this.damagedTime = 10;
+        this.damagedSwingDir = 0.0F;
     }
 
     protected void damageArmor(int var1) {
@@ -1430,11 +1449,6 @@ public abstract class MobEntity extends Entity {
         this.takeDamage(DamageSource.OUT_OF_WORLD, 4);
     }
 
-    @Override
-    public Vec3d getLookVector() {
-        return this.getLookVector(1.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float var1) {
         float var2 = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1457,6 +1471,11 @@ public abstract class MobEntity extends Entity {
         return this.world.getVec3dPool().create(var2, var4, var6);
     }
 
+    @Override
+    public Vec3d getLookVector() {
+        return this.getLookVector(1.0F);
+    }
+
     public Vec3d getLookVector(float var1) {
         if (var1 == 1.0F) {
             float var8 = MathHelper.cos(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
@@ -1475,10 +1494,6 @@ public abstract class MobEntity extends Entity {
         }
     }
 
-    public int maxSpawnedPerChunk() {
-        return 4;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowSizeModifier() {
         return 1.0F;
@@ -1490,6 +1505,14 @@ public abstract class MobEntity extends Entity {
         Vec3d var5 = this.getLookVector(var3);
         Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
         return this.world.rayTrace(var4, var6);
+    }
+
+    public int maxSpawnedPerChunk() {
+        return 4;
+    }
+
+    public boolean isSleeping() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1511,8 +1534,9 @@ public abstract class MobEntity extends Entity {
         }
     }
 
-    public boolean isSleeping() {
-        return false;
+    @Environment(EnvType.CLIENT)
+    public int getItemSprite(ItemStack var1, int var2) {
+        return var1.getSprite();
     }
 
     protected void tickStatusEffects() {
@@ -1567,11 +1591,6 @@ public abstract class MobEntity extends Entity {
                     );
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getItemSprite(ItemStack var1, int var2) {
-        return var1.getSprite();
     }
 
     public void clearStatusEffects() {
@@ -1630,16 +1649,16 @@ public abstract class MobEntity extends Entity {
         return this.getMobType() == MobType.UNDEAD;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void removeEffect(int var1) {
-        this.statusEffects.remove(var1);
-    }
-
     public void removeStatusEffect(int var1) {
         StatusEffectInstance var2 = (StatusEffectInstance)this.statusEffects.remove(var1);
         if (var2 != null) {
             this.onStatusEffectRemoved(var2);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void removeEffect(int var1) {
+        this.statusEffects.remove(var1);
     }
 
     protected void onStatusEffectApplied(StatusEffectInstance var1) {

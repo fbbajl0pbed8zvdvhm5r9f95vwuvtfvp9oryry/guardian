@@ -8,13 +8,13 @@ import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.util.math.Directions;
 import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
     protected EnchantingTableBlock(int var1) {
         super(var1, 166, Material.STONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
+        this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -89,15 +89,6 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
 
         var5.openEnchantingTableMenu(var2, var3, var4);
         return true;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        if (Directions.Y_OFFSET[var4] == 0) {
-            return 0;
-        } else {
-            return var6 && var4 == 1 ? 0 : 15;
-        }
     }
 }
 

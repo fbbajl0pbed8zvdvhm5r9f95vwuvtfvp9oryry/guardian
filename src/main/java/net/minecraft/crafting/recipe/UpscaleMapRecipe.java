@@ -47,7 +47,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
         }
 
         SavedMapData var6 = Item.FILLED_MAP.getSavedMapData(var3, var2);
-        return var6.scale < 4;
+        return var6 == null ? false : var6.scale < 4;
     }
 
     @Override
@@ -62,6 +62,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
         }
 
         var2 = var2.copy();
+        var2.size = 1;
         if (var2.getNbt() == null) {
             var2.setNbt(new NbtCompound());
         }

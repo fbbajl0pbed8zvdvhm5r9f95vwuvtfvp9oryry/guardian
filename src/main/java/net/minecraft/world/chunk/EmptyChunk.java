@@ -2,6 +2,8 @@ package net.minecraft.world.chunk;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -24,6 +26,7 @@ public class EmptyChunk extends WorldChunk {
         return 0;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void populateHeightMapOnly() {
     }
@@ -35,6 +38,11 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public int getBlockAt(int var1, int var2, int var3) {
         return 0;
+    }
+
+    @Override
+    public int getOpacityAt(int var1, int var2, int var3) {
+        return 255;
     }
 
     @Override

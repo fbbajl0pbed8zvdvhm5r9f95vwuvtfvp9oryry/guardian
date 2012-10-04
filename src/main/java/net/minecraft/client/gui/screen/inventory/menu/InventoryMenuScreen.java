@@ -22,6 +22,7 @@ public abstract class InventoryMenuScreen extends Screen {
     public InventoryMenu menu;
     protected int x;
     protected int y;
+    private InventorySlot hoveredSlot;
 
     public InventoryMenuScreen(InventoryMenu var1) {
         this.menu = var1;
@@ -51,44 +52,44 @@ public abstract class InventoryMenuScreen extends Screen {
         GL11.glTranslatef(var4, var5, 0.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(32826);
-        InventorySlot var6 = null;
+        this.hoveredSlot = null;
+        short var6 = 240;
         short var7 = 240;
-        short var8 = 240;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var7 / 1.0F, var8 / 1.0F);
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var6 / 1.0F, var7 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var11 = 0; var11 < this.menu.slots.size(); var11++) {
-            InventorySlot var13 = (InventorySlot)this.menu.slots.get(var11);
-            this.renderSlot(var13);
-            if (this.isMouseOverSlot(var13, var1, var2)) {
-                var6 = var13;
+        for (int var10 = 0; var10 < this.menu.slots.size(); var10++) {
+            InventorySlot var12 = (InventorySlot)this.menu.slots.get(var10);
+            this.renderSlot(var12);
+            if (this.isMouseOverSlot(var12, var1, var2)) {
+                this.hoveredSlot = var12;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
-                int var9 = var13.x;
-                int var10 = var13.y;
-                this.fillGradient(var9, var10, var9 + 16, var10 + 16, -2130706433, -2130706433);
+                int var8 = var12.x;
+                int var9 = var12.y;
+                this.fillGradient(var8, var9, var8 + 16, var9 + 16, -2130706433, -2130706433);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
             }
         }
 
         this.renderLabels(var1, var2);
-        PlayerInventory var12 = this.minecraft.player.inventory;
-        if (var12.getCursorItem() != null) {
+        PlayerInventory var11 = this.minecraft.player.inventory;
+        if (var11.getCursorItem() != null) {
             GL11.glTranslatef(0.0F, 0.0F, 32.0F);
             this.drawOffset = 200.0F;
             itemRenderer.zOffset = 200.0F;
             itemRenderer.renderGuiItemWithEnchantmentGlint(
-                this.textRenderer, this.minecraft.textureManager, var12.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8
+                this.textRenderer, this.minecraft.textureManager, var11.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8
             );
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var12.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var11.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8);
             this.drawOffset = 0.0F;
             itemRenderer.zOffset = 0.0F;
         }
 
-        if (var12.getCursorItem() == null && var6 != null && var6.hasItem()) {
-            ItemStack var14 = var6.getItem();
-            this.renderTooltip(var14, var1 - var4, var2 - var5);
+        if (var11.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            ItemStack var13 = this.hoveredSlot.getItem();
+            this.renderTooltip(var13, var1 - var4, var2 - var5);
         }
 
         GL11.glPopMatrix();
@@ -233,23 +234,28 @@ public abstract class InventoryMenuScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        if (var3 == 0 || var3 == 1) {
-            InventorySlot var4 = this.getSlot(var1, var2);
-            int var5 = this.x;
-            int var6 = this.y;
-            boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
-            int var8 = -1;
-            if (var4 != null) {
-                var8 = var4.index;
+        boolean var4 = var3 == this.minecraft.options.pickItemKey.keyCode + 100;
+        if (var3 == 0 || var3 == 1 || var4) {
+            InventorySlot var5 = this.getSlot(var1, var2);
+            int var6 = this.x;
+            int var7 = this.y;
+            boolean var8 = var1 < var6 || var2 < var7 || var1 >= var6 + this.backgroundWidth || var2 >= var7 + this.backgroundHeight;
+            int var9 = -1;
+            if (var5 != null) {
+                var9 = var5.index;
             }
 
-            if (var7) {
-                var8 = -999;
+            if (var8) {
+                var9 = -999;
             }
 
-            if (var8 != -1) {
-                boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
-                this.clickSlot(var4, var8, var3, var9);
+            if (var9 != -1) {
+                if (var4) {
+                    this.clickSlot(var5, var9, var3, 3);
+                } else {
+                    boolean var10 = var9 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                    this.clickSlot(var5, var9, var3, var10 ? 1 : 0);
+                }
             }
         }
     }
@@ -266,7 +272,7 @@ public abstract class InventoryMenuScreen extends Screen {
         return var5 >= var1 - 1 && var5 < var1 + var3 + 1 && var6 >= var2 - 1 && var6 < var2 + var4 + 1;
     }
 
-    protected void clickSlot(InventorySlot var1, int var2, int var3, boolean var4) {
+    protected void clickSlot(InventorySlot var1, int var2, int var3, int var4) {
         if (var1 != null) {
             var2 = var1.index;
         }
@@ -279,6 +285,24 @@ public abstract class InventoryMenuScreen extends Screen {
         if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.keyCode) {
             this.minecraft.player.closeMenu();
         }
+
+        this.moveHoveredSlotToHotbar(var2);
+        if (var2 == this.minecraft.options.pickItemKey.keyCode && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, this.backgroundHeight, 3);
+        }
+    }
+
+    protected boolean moveHoveredSlotToHotbar(int var1) {
+        if (this.minecraft.player.inventory.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            for (int var2 = 0; var2 < 9; var2++) {
+                if (var1 == 2 + var2) {
+                    this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, var2, 2);
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     @Override

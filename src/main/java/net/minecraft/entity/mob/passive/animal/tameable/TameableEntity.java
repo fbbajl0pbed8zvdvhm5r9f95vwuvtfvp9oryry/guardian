@@ -44,6 +44,7 @@ public abstract class TameableEntity extends AnimalEntity {
         }
 
         this.sitGoal.setEnabledWithOwner(var1.getBoolean("Sitting"));
+        this.setSitting(var1.getBoolean("Sitting"));
     }
 
     protected void addTamingParticles(boolean var1) {

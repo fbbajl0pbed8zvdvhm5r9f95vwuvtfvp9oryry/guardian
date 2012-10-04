@@ -3,6 +3,7 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -12,6 +13,11 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.carver.NetherCaveCarver;
+import net.minecraft.world.gen.feature.FirePatchFeature;
+import net.minecraft.world.gen.feature.GlowstoneClusterFeature;
+import net.minecraft.world.gen.feature.LiquidPocketFeature;
+import net.minecraft.world.gen.feature.PlantFeature;
+import net.minecraft.world.gen.feature.UpsideDownGlowstoneClusterFeature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.structure.FortressStructure;
 
@@ -204,6 +210,7 @@ public class NetherChunkGenerator implements ChunkSource {
             var6[var7] = (byte)var5[var7].id;
         }
 
+        var4.resetBorderLightChecks();
         return var4;
     }
 
@@ -323,6 +330,58 @@ public class NetherChunkGenerator implements ChunkSource {
 
     @Override
     public void populateChunk(ChunkSource var1, int var2, int var3) {
+        FallingBlock.fallImmediately = true;
+        int var4 = var2 * 16;
+        int var5 = var3 * 16;
+        this.fortress.place(this.world, this.random, var2, var3);
+
+        for (int var6 = 0; var6 < 8; var6++) {
+            int var7 = var4 + this.random.nextInt(16) + 8;
+            int var8 = this.random.nextInt(120) + 4;
+            int var9 = var5 + this.random.nextInt(16) + 8;
+            new LiquidPocketFeature(Block.FLOWING_LAVA.id).place(this.world, this.random, var7, var8, var9);
+        }
+
+        int var11 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
+
+        for (int var13 = 0; var13 < var11; var13++) {
+            int var18 = var4 + this.random.nextInt(16) + 8;
+            int var23 = this.random.nextInt(120) + 4;
+            int var10 = var5 + this.random.nextInt(16) + 8;
+            new FirePatchFeature().place(this.world, this.random, var18, var23, var10);
+        }
+
+        var11 = this.random.nextInt(this.random.nextInt(10) + 1);
+
+        for (int var14 = 0; var14 < var11; var14++) {
+            int var19 = var4 + this.random.nextInt(16) + 8;
+            int var24 = this.random.nextInt(120) + 4;
+            int var28 = var5 + this.random.nextInt(16) + 8;
+            new UpsideDownGlowstoneClusterFeature().place(this.world, this.random, var19, var24, var28);
+        }
+
+        for (int var15 = 0; var15 < 10; var15++) {
+            int var20 = var4 + this.random.nextInt(16) + 8;
+            int var25 = this.random.nextInt(128);
+            int var29 = var5 + this.random.nextInt(16) + 8;
+            new GlowstoneClusterFeature().place(this.world, this.random, var20, var25, var29);
+        }
+
+        if (this.random.nextInt(1) == 0) {
+            int var16 = var4 + this.random.nextInt(16) + 8;
+            int var21 = this.random.nextInt(128);
+            int var26 = var5 + this.random.nextInt(16) + 8;
+            new PlantFeature(Block.BROWN_MUSHROOM.id).place(this.world, this.random, var16, var21, var26);
+        }
+
+        if (this.random.nextInt(1) == 0) {
+            int var17 = var4 + this.random.nextInt(16) + 8;
+            int var22 = this.random.nextInt(128);
+            int var27 = var5 + this.random.nextInt(16) + 8;
+            new PlantFeature(Block.RED_MUSHROOM.id).place(this.world, this.random, var17, var22, var27);
+        }
+
+        FallingBlock.fallImmediately = false;
     }
 
     @Override

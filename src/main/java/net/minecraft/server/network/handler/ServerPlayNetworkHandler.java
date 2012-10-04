@@ -322,7 +322,8 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         } else if (var1.action == 5) {
             this.player.stopUsingItem();
         } else {
-            boolean var3 = var2.bypassSpawnProtection = var2.dimension.id != 0
+            boolean var3 = var2.dimension.id != 0
+                || this.server.getPlayerManager().getOps().isEmpty()
                 || this.server.getPlayerManager().isOp(this.player.name)
                 || this.server.isSingleplayer();
             boolean var4 = false;
@@ -359,7 +360,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             }
 
             if (var1.action == 0) {
-                if (var20 <= 16 && !var3) {
+                if (var20 <= this.server.getSpawnProtectionRadius() && !var3) {
                     this.player.networkHandler.sendPacket(new BlockUpdatePacket(var5, var6, var7, var2));
                 } else {
                     this.player.interactionManager.startMiningBlock(var5, var6, var7, var1.face);
@@ -383,8 +384,6 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     this.player.networkHandler.sendPacket(new BlockUpdatePacket(var5, var6, var7, var2));
                 }
             }
-
-            var2.bypassSpawnProtection = false;
         }
     }
 
@@ -397,7 +396,8 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         int var6 = var1.getY();
         int var7 = var1.getZ();
         int var8 = var1.getFace();
-        boolean var9 = var2.bypassSpawnProtection = var2.dimension.id != 0
+        boolean var9 = var2.dimension.id != 0
+            || this.server.getPlayerManager().getOps().isEmpty()
             || this.server.getPlayerManager().isOp(this.player.name)
             || this.server.isSingleplayer();
         if (var1.getFace() == 255) {
@@ -414,7 +414,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 var12 = var11;
             }
 
-            if (this.teleported && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0 && (var12 > 16 || var9)) {
+            if (this.teleported
+                && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0
+                && (var12 > this.server.getSpawnProtectionRadius() || var9)) {
                 this.player.interactionManager.useBlock(this.player, var2, var3, var5, var6, var7, var8, var1.getFaceX(), var1.getFaceY(), var1.getFaceZ());
             }
 
@@ -469,8 +471,6 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 this.sendPacket(new InventoryMenuSlotContentPacket(this.player.menu.networkId, var14.index, this.player.inventory.getSelectedItem()));
             }
         }
-
-        var2.bypassSpawnProtection = false;
     }
 
     @Override
@@ -654,7 +654,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     @Override
     public void handleInventoryMenuClickSlot(InventoryMenuClickSlotPacket var1) {
         if (this.player.menu.networkId == var1.menuId && this.player.menu.isSynced(this.player)) {
-            ItemStack var2 = this.player.menu.onClickSlot(var1.slot, var1.clickData, var1.quickMove, this.player);
+            ItemStack var2 = this.player.menu.onClickSlot(var1.slot, var1.clickData, var1.action, this.player);
             if (ItemStack.matches(var1.item, var2)) {
                 this.player.networkHandler.sendPacket(new InventoryMenuConfirmPacket(var1.menuId, var1.interactionId, true));
                 this.player.useItemCooldown = true;

@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,24 +30,25 @@ public class PotionItem extends Item {
     }
 
     public List getPotionEffects(ItemStack var1) {
-        List var2 = (List)this.potionEffectsByMetadataCache.get(var1.getMetadata());
-        boolean var3 = var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects");
-        if (var2 == null) {
-            var2 = PotionHelper.getStatusEffects(var1.getMetadata(), false);
-            this.potionEffectsByMetadataCache.put(var1.getMetadata(), var2);
-        }
+        if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects")) {
+            ArrayList var6 = new ArrayList();
+            NbtList var3 = var1.getNbt().getList("CustomPotionEffects");
 
-        if (var3) {
-            var2.clear();
-            NbtList var4 = var1.getNbt().getList("CustomPotionEffects");
-
-            for (int var5 = 0; var5 < var4.size(); var5++) {
-                NbtCompound var6 = (NbtCompound)var4.get(var5);
-                var2.add(StatusEffectInstance.fromNbt(var6));
+            for (int var4 = 0; var4 < var3.size(); var4++) {
+                NbtCompound var5 = (NbtCompound)var3.get(var4);
+                var6.add(StatusEffectInstance.fromNbt(var5));
             }
-        }
 
-        return var2;
+            return var6;
+        } else {
+            List var2 = (List)this.potionEffectsByMetadataCache.get(var1.getMetadata());
+            if (var2 == null) {
+                var2 = PotionHelper.getStatusEffects(var1.getMetadata(), false);
+                this.potionEffectsByMetadataCache.put(var1.getMetadata(), var2);
+            }
+
+            return var2;
+        }
     }
 
     public List getPotionEffects(int var1) {

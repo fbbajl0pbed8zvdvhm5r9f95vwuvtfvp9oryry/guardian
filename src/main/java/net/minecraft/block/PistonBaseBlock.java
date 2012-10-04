@@ -53,14 +53,13 @@ public class PistonBaseBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getRenderType() {
         return 16;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
     }
 
     @Override
@@ -395,18 +394,6 @@ public class PistonBaseBlock extends Block {
         }
 
         return true;
-    }
-
-    @Override
-    public boolean isDirectionallyOpaque(int var1, int var2, int var3) {
-        return true;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        int var7 = getFacing(var5);
-        boolean var8 = isExtended(var5);
-        return var8 && var7 != var4 && var7 != Directions.OPPOSITE[var4] ? 4 : 15;
     }
 }
 

@@ -11,6 +11,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.DispenserBlock;
+import net.minecraft.item.Item;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldTimePacket;
@@ -98,6 +100,26 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
         this.gameDirectory = var1;
         this.commandHandler = new CommandManager();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
+        this.bootstrap();
+    }
+
+    private void bootstrap() {
+        DispenserBlock.BEHAVIORS.put(Item.ARROW, new MinecraftServer__10164769(this));
+        DispenserBlock.BEHAVIORS.put(Item.EGG, new MinecraftServer__14030265(this));
+        DispenserBlock.BEHAVIORS.put(Item.SNOWBALL, new MinecraftServer__91057592(this));
+        DispenserBlock.BEHAVIORS.put(Item.EXPERIENCE_BOTTLE, new MinecraftServer__29490797(this));
+        DispenserBlock.BEHAVIORS.put(Item.POTION, new MinecraftServer__45686073(this));
+        DispenserBlock.BEHAVIORS.put(Item.SPAWN_EGG, new MinecraftServer__61132505(this));
+        DispenserBlock.BEHAVIORS.put(Item.FIRE_CHARGE, new MinecraftServer__45763565(this));
+        MinecraftServer__78919150 var1 = new MinecraftServer__78919150(this);
+        DispenserBlock.BEHAVIORS.put(Item.MINECART, var1);
+        DispenserBlock.BEHAVIORS.put(Item.CHEST_MINECART, var1);
+        DispenserBlock.BEHAVIORS.put(Item.FURNACE_MINECART, var1);
+        DispenserBlock.BEHAVIORS.put(Item.BOAT, new MinecraftServer__44668523(this));
+        MinecraftServer__49887269 var2 = new MinecraftServer__49887269(this);
+        DispenserBlock.BEHAVIORS.put(Item.LAVA_BUCKET, var2);
+        DispenserBlock.BEHAVIORS.put(Item.WATER_BUCKET, var2);
+        DispenserBlock.BEHAVIORS.put(Item.BUCKET, new MinecraftServer__73665004(this));
     }
 
     protected abstract boolean init();
@@ -171,34 +193,24 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     protected void prepareWorlds() {
-        short var1 = 196;
-        long var2 = System.currentTimeMillis();
+        int var5 = 0;
         this.setLoadingStage("menu.generatingTerrain");
+        byte var6 = 0;
+        LOGGER.info("Preparing start region for level " + var6);
+        ServerWorld var7 = this.worlds[var6];
+        Vec3i var8 = var7.getSpawnPoint();
+        long var9 = System.currentTimeMillis();
 
-        for (int var4 = 0; var4 < 1; var4++) {
-            LOGGER.info("Preparing start region for level " + var4);
-            ServerWorld var5 = this.worlds[var4];
-            Vec3i var6 = var5.getSpawnPoint();
-
-            for (int var7 = -var1; var7 <= var1 && this.isRunning(); var7 += 16) {
-                for (int var8 = -var1; var8 <= var1 && this.isRunning(); var8 += 16) {
-                    long var9 = System.currentTimeMillis();
-                    if (var9 < var2) {
-                        var2 = var9;
-                    }
-
-                    if (var9 > var2 + 1000L) {
-                        int var11 = (var1 * 2 + 1) * (var1 * 2 + 1);
-                        int var12 = (var7 + var1) * (var1 * 2 + 1) + var8 + 1;
-                        this.logProgress("Preparing spawn area", var12 * 100 / var11);
-                        var2 = var9;
-                    }
-
-                    var5.chunkCache.loadChunk(var6.x + var7 >> 4, var6.z + var8 >> 4);
-
-                    while (var5.doLightUpdates() && this.isRunning()) {
-                    }
+        for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
+            for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
+                long var13 = System.currentTimeMillis();
+                if (var13 - var9 > 1000L) {
+                    var5++;
+                    this.logProgress("Preparing spawn area", var5 * 100 / 148225);
+                    var9 = var13;
                 }
+
+                var7.chunkCache.loadChunk(var8.x + var11 >> 4, var8.z + var12 >> 4);
             }
         }
 
@@ -427,12 +439,6 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
 
                 this.profiler.push("tick");
                 var4.tick();
-                this.profiler.swap("lights");
-
-                while (var4.doLightUpdates()) {
-                }
-
-                this.profiler.pop();
                 var4.tickEntities();
                 this.profiler.push("tracker");
                 var4.getEntityMap().tick();
@@ -580,7 +586,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "12w39b";
+        return "12w40a";
     }
 
     public int getPlayerCount() {
@@ -966,6 +972,10 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(0, 0, 0);
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 }
 

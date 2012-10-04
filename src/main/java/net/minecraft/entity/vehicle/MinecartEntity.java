@@ -30,6 +30,7 @@ public class MinecartEntity extends Entity implements Inventory {
     public double pushX;
     public double pushZ;
     private final Tickable sound;
+    private boolean dropContents = true;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{
         {{0, 0, -1}, {0, 0, 1}},
         {{-1, 0, 0}, {1, 0, 0}},
@@ -60,7 +61,7 @@ public class MinecartEntity extends Entity implements Inventory {
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.7F);
         this.eyeHeight = this.height / 2.0F;
-        this.sound = var1.createSoundInstance(this);
+        this.sound = var1 != null ? var1.createSoundInstance(this) : null;
     }
 
     @Override
@@ -182,30 +183,34 @@ public class MinecartEntity extends Entity implements Inventory {
 
     @Override
     public void remove() {
-        for (int var1 = 0; var1 < this.getSize(); var1++) {
-            ItemStack var2 = this.getItem(var1);
-            if (var2 != null) {
-                float var3 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var4 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var5 = this.random.nextFloat() * 0.8F + 0.1F;
+        if (this.dropContents) {
+            for (int var1 = 0; var1 < this.getSize(); var1++) {
+                ItemStack var2 = this.getItem(var1);
+                if (var2 != null) {
+                    float var3 = this.random.nextFloat() * 0.8F + 0.1F;
+                    float var4 = this.random.nextFloat() * 0.8F + 0.1F;
+                    float var5 = this.random.nextFloat() * 0.8F + 0.1F;
 
-                while (var2.size > 0) {
-                    int var6 = this.random.nextInt(21) + 10;
-                    if (var6 > var2.size) {
-                        var6 = var2.size;
+                    while (var2.size > 0) {
+                        int var6 = this.random.nextInt(21) + 10;
+                        if (var6 > var2.size) {
+                            var6 = var2.size;
+                        }
+
+                        var2.size -= var6;
+                        ItemEntity var7 = new ItemEntity(
+                            this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getMetadata())
+                        );
+                        if (var2.hasNbt()) {
+                            var7.item.setNbt((NbtCompound)var2.getNbt().copy());
+                        }
+
+                        float var8 = 0.05F;
+                        var7.velocityX = (float)this.random.nextGaussian() * var8;
+                        var7.velocityY = (float)this.random.nextGaussian() * var8 + 0.2F;
+                        var7.velocityZ = (float)this.random.nextGaussian() * var8;
+                        this.world.addEntity(var7);
                     }
-
-                    var2.size -= var6;
-                    ItemEntity var7 = new ItemEntity(this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getMetadata()));
-                    if (var2.hasNbt()) {
-                        var7.item.setNbt((NbtCompound)var2.getNbt().copy());
-                    }
-
-                    float var8 = 0.05F;
-                    var7.velocityX = (float)this.random.nextGaussian() * var8;
-                    var7.velocityY = (float)this.random.nextGaussian() * var8 + 0.2F;
-                    var7.velocityZ = (float)this.random.nextGaussian() * var8;
-                    this.world.addEntity(var7);
                 }
             }
         }
@@ -214,6 +219,12 @@ public class MinecartEntity extends Entity implements Inventory {
         if (this.sound != null) {
             this.sound.tick();
         }
+    }
+
+    @Override
+    public void changeDimension(int var1) {
+        this.dropContents = false;
+        super.changeDimension(var1);
     }
 
     @Override
@@ -555,6 +566,47 @@ public class MinecartEntity extends Entity implements Inventory {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3d snapPositionToRailWithOffset(double var1, double var3, double var5, double var7) {
+        int var9 = MathHelper.floor(var1);
+        int var10 = MathHelper.floor(var3);
+        int var11 = MathHelper.floor(var5);
+        if (RailBlock.isRail(this.world, var9, var10 - 1, var11)) {
+            var10--;
+        }
+
+        int var12 = this.world.getBlock(var9, var10, var11);
+        if (!RailBlock.isRail(var12)) {
+            return null;
+        }
+
+        int var13 = this.world.getBlockMetadata(var9, var10, var11);
+        if (((RailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
+            var13 &= 7;
+        }
+
+        var3 = var10;
+        if (var13 >= 2 && var13 <= 5) {
+            var3 = var10 + 1;
+        }
+
+        int[][] var14 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var13];
+        double var15 = var14[1][0] - var14[0][0];
+        double var17 = var14[1][2] - var14[0][2];
+        double var19 = Math.sqrt(var15 * var15 + var17 * var17);
+        var15 /= var19;
+        var17 /= var19;
+        var1 += var15 * var7;
+        var5 += var17 * var7;
+        if (var14[0][1] != 0 && MathHelper.floor(var1) - var9 == var14[0][0] && MathHelper.floor(var5) - var11 == var14[0][2]) {
+            var3 += var14[0][1];
+        } else if (var14[1][1] != 0 && MathHelper.floor(var1) - var9 == var14[1][0] && MathHelper.floor(var5) - var11 == var14[1][2]) {
+            var3 += var14[1][1];
+        }
+
+        return this.snapPositionToRail(var1, var3, var5);
+    }
+
     public Vec3d snapPositionToRail(double var1, double var3, double var5) {
         int var7 = MathHelper.floor(var1);
         int var8 = MathHelper.floor(var3);
@@ -615,47 +667,6 @@ public class MinecartEntity extends Entity implements Inventory {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d snapPositionToRailWithOffset(double var1, double var3, double var5, double var7) {
-        int var9 = MathHelper.floor(var1);
-        int var10 = MathHelper.floor(var3);
-        int var11 = MathHelper.floor(var5);
-        if (RailBlock.isRail(this.world, var9, var10 - 1, var11)) {
-            var10--;
-        }
-
-        int var12 = this.world.getBlock(var9, var10, var11);
-        if (!RailBlock.isRail(var12)) {
-            return null;
-        }
-
-        int var13 = this.world.getBlockMetadata(var9, var10, var11);
-        if (((RailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
-            var13 &= 7;
-        }
-
-        var3 = var10;
-        if (var13 >= 2 && var13 <= 5) {
-            var3 = var10 + 1;
-        }
-
-        int[][] var14 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var13];
-        double var15 = var14[1][0] - var14[0][0];
-        double var17 = var14[1][2] - var14[0][2];
-        double var19 = Math.sqrt(var15 * var15 + var17 * var17);
-        var15 /= var19;
-        var17 /= var19;
-        var1 += var15 * var7;
-        var5 += var17 * var7;
-        if (var14[0][1] != 0 && MathHelper.floor(var1) - var9 == var14[0][0] && MathHelper.floor(var5) - var11 == var14[0][2]) {
-            var3 += var14[0][1];
-        } else if (var14[1][1] != 0 && MathHelper.floor(var1) - var9 == var14[1][0] && MathHelper.floor(var5) - var11 == var14[1][2]) {
-            var3 += var14[1][1];
-        }
-
-        return this.snapPositionToRail(var1, var3, var5);
-    }
-
     @Override
     protected void writeCustomNbt(NbtCompound var1) {
         var1.putInt("Type", this.type);
@@ -698,12 +709,6 @@ public class MinecartEntity extends Entity implements Inventory {
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
     }
 
     @Override
@@ -784,6 +789,12 @@ public class MinecartEntity extends Entity implements Inventory {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getShadowHeightOffset() {
+        return 0.0F;
     }
 
     @Override
@@ -880,6 +891,11 @@ public class MinecartEntity extends Entity implements Inventory {
         return true;
     }
 
+    @Override
+    public boolean isValid(PlayerEntity var1) {
+        return this.removed ? false : !(var1.squaredDistanceTo(this) > 64.0);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
@@ -900,11 +916,6 @@ public class MinecartEntity extends Entity implements Inventory {
         this.lerpVelocityX = this.velocityX = var1;
         this.lerpVelocityY = this.velocityY = var3;
         this.lerpVelocityZ = this.velocityZ = var5;
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity var1) {
-        return this.removed ? false : !(var1.squaredDistanceTo(this) > 64.0);
     }
 
     protected boolean hasFuel() {

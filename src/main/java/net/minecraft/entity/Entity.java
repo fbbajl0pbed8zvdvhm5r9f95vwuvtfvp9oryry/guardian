@@ -695,20 +695,6 @@ public abstract class Entity {
     protected void checkFallDamage(double var1, boolean var3) {
         if (var3) {
             if (this.fallDistance > 0.0F) {
-                if (this instanceof MobEntity) {
-                    int var4 = MathHelper.floor(this.x);
-                    int var5 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
-                    int var6 = MathHelper.floor(this.z);
-                    int var7 = this.world.getBlock(var4, var5, var6);
-                    if (var7 == 0 && this.world.getBlock(var4, var5 - 1, var6) == Block.FENCE.id) {
-                        var7 = this.world.getBlock(var4, var5 - 1, var6);
-                    }
-
-                    if (var7 > 0) {
-                        Block.BY_ID[var7].onFallenOn(this.world, var4, var5, var6, this, this.fallDistance);
-                    }
-                }
-
                 this.takeFallDamage(this.fallDistance);
                 this.fallDistance = 0.0F;
             }

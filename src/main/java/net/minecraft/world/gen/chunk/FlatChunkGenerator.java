@@ -1,7 +1,10 @@
 package net.minecraft.world.gen.chunk;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.entity.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -10,27 +13,69 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
+import net.minecraft.world.gen.feature.DungeonFeature;
+import net.minecraft.world.gen.feature.LakeFeature;
+import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.StrongholdStructure;
+import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.structure.TempleStructure;
 import net.minecraft.world.gen.structure.VillageStructure;
 
 public class FlatChunkGenerator implements ChunkSource {
     private World world;
     private Random random;
-    private final boolean hasDecoration;
-    private VillageStructure village = new VillageStructure(1);
     private final byte[] blocks = new byte[256];
     private final byte[] blockMetadata = new byte[256];
     private final FlatWorldGeneratorSettings settings;
+    private final List structures = new ArrayList();
+    private final boolean hasDecoration;
+    private final boolean hasDungeons;
+    private LakeFeature waterLake;
+    private LakeFeature lavaLake;
 
     public FlatChunkGenerator(World var1, long var2, boolean var4, String var5) {
         this.world = var1;
-        this.hasDecoration = var4;
         this.random = new Random(var2);
         this.settings = FlatWorldGeneratorSettings.of(var5);
+        if (var4) {
+            Map var6 = this.settings.getFeatures();
+            if (var6.containsKey("village")) {
+                Map var7 = (Map)var6.get("village");
+                if (!var7.containsKey("size")) {
+                    var7.put("size", "1");
+                }
 
-        for (FlatWorldLayer var7 : this.settings.getLayers()) {
-            for (int var8 = var7.getY(); var8 < var7.getY() + var7.getSize(); var8++) {
-                this.blocks[var8] = (byte)(var7.getBlock() & 0xFF);
-                this.blockMetadata[var8] = (byte)var7.getBlockMetadata();
+                this.structures.add(new VillageStructure(var7));
+            }
+
+            if (var6.containsKey("biome_1")) {
+                this.structures.add(new TempleStructure((Map)var6.get("biome_1")));
+            }
+
+            if (var6.containsKey("mineshaft")) {
+                this.structures.add(new MineshaftStructure((Map)var6.get("mineshaft")));
+            }
+
+            if (var6.containsKey("stronghold")) {
+                this.structures.add(new StrongholdStructure((Map)var6.get("stronghold")));
+            }
+        }
+
+        this.hasDecoration = this.settings.getFeatures().containsKey("decoration");
+        if (this.settings.getFeatures().containsKey("lake")) {
+            this.waterLake = new LakeFeature(Block.WATER.id);
+        }
+
+        if (this.settings.getFeatures().containsKey("lava_lake")) {
+            this.lavaLake = new LakeFeature(Block.LAVA.id);
+        }
+
+        this.hasDungeons = this.settings.getFeatures().containsKey("dungeon");
+
+        for (FlatWorldLayer var10 : this.settings.getLayers()) {
+            for (int var8 = var10.getY(); var8 < var10.getY() + var10.getSize(); var8++) {
+                this.blocks[var8] = (byte)(var10.getBlock() & 0xFF);
+                this.blockMetadata[var8] = (byte)var10.getBlockMetadata();
             }
         }
     }
@@ -68,8 +113,8 @@ public class FlatChunkGenerator implements ChunkSource {
             var10[var11] = (byte)var9[var11].id;
         }
 
-        if (this.hasDecoration) {
-            this.village.place(this, this.world, var1, var2, null);
+        for (StructureFeature var13 : this.structures) {
+            var13.place(this, this.world, var1, var2, null);
         }
 
         var3.populateHeightMap();
@@ -83,12 +128,49 @@ public class FlatChunkGenerator implements ChunkSource {
 
     @Override
     public void populateChunk(ChunkSource var1, int var2, int var3) {
+        int var4 = var2 * 16;
+        int var5 = var3 * 16;
+        Biome var6 = this.world.getBiome(var4 + 16, var5 + 16);
+        boolean var7 = false;
         this.random.setSeed(this.world.getSeed());
-        long var4 = this.random.nextLong() / 2L * 2L + 1L;
-        long var6 = this.random.nextLong() / 2L * 2L + 1L;
-        this.random.setSeed(var2 * var4 + var3 * var6 ^ this.world.getSeed());
+        long var8 = this.random.nextLong() / 2L * 2L + 1L;
+        long var10 = this.random.nextLong() / 2L * 2L + 1L;
+        this.random.setSeed(var2 * var8 + var3 * var10 ^ this.world.getSeed());
+
+        for (StructureFeature var13 : this.structures) {
+            boolean var14 = var13.place(this.world, this.random, var2, var3);
+            if (var13 instanceof VillageStructure) {
+                var7 |= var14;
+            }
+        }
+
+        if (this.waterLake != null && !var7 && this.random.nextInt(4) == 0) {
+            int var16 = var4 + this.random.nextInt(16) + 8;
+            int var19 = this.random.nextInt(128);
+            int var22 = var5 + this.random.nextInt(16) + 8;
+            this.waterLake.place(this.world, this.random, var16, var19, var22);
+        }
+
+        if (this.lavaLake != null && !var7 && this.random.nextInt(8) == 0) {
+            int var17 = var4 + this.random.nextInt(16) + 8;
+            int var20 = this.random.nextInt(this.random.nextInt(120) + 8);
+            int var23 = var5 + this.random.nextInt(16) + 8;
+            if (var20 < 63 || this.random.nextInt(10) == 0) {
+                this.lavaLake.place(this.world, this.random, var17, var20, var23);
+            }
+        }
+
+        if (this.hasDungeons) {
+            for (int var18 = 0; var18 < 8; var18++) {
+                int var21 = var4 + this.random.nextInt(16) + 8;
+                int var24 = this.random.nextInt(128);
+                int var15 = var5 + this.random.nextInt(16) + 8;
+                new DungeonFeature().place(this.world, this.random, var21, var24, var15);
+            }
+        }
+
         if (this.hasDecoration) {
-            this.village.place(this.world, this.random, var2, var3);
+            var6.decorate(this.world, this.random, var4, var5);
         }
     }
 
@@ -120,6 +202,14 @@ public class FlatChunkGenerator implements ChunkSource {
 
     @Override
     public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
+        if ("Stronghold".equals(var2)) {
+            for (StructureFeature var7 : this.structures) {
+                if (var7 instanceof StrongholdStructure) {
+                    return var7.findNearestPosition(var1, var3, var4, var5);
+                }
+            }
+        }
+
         return null;
     }
 
@@ -130,8 +220,8 @@ public class FlatChunkGenerator implements ChunkSource {
 
     @Override
     public void placeStructures(int var1, int var2) {
-        if (this.hasDecoration) {
-            this.village.place(this, this.world, var1, var2, null);
+        for (StructureFeature var4 : this.structures) {
+            var4.place(this, this.world, var1, var2, null);
         }
     }
 }

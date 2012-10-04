@@ -14,7 +14,7 @@ public class FarmlandBlock extends Block {
         this.sprite = 87;
         this.setTicksRandomly(true);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.9375F, 1.0F);
-        this.setOpacity(15);
+        this.setOpacity(255);
     }
 
     @Override
@@ -109,11 +109,6 @@ public class FarmlandBlock extends Block {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Block.DIRT.id;
-    }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        return !var6 && var4 == 1 ? 1 : super.getOpacity(var1, var2, var3, var4, var5, var6);
     }
 }
 

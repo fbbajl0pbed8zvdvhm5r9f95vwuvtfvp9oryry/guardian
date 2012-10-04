@@ -157,28 +157,6 @@ public class StemBlock extends PlantBlock {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        if (!var1.isMultiplayer) {
-            Item var8 = null;
-            if (this.plant == Block.PUMPKIN) {
-                var8 = Item.PUMPKIN_SEEDS;
-            }
-
-            if (this.plant == Block.MELON_BLOCK) {
-                var8 = Item.MELON_SEEDS;
-            }
-
-            for (int var9 = 0; var9 < 3; var9++) {
-                if (var1.random.nextInt(15) <= var5) {
-                    this.dropItem(var1, var2, var3, var4, new ItemStack(var8));
-                }
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getRenderType() {
         return 19;
     }
@@ -196,6 +174,27 @@ public class StemBlock extends PlantBlock {
             return 2;
         } else {
             return var1.getBlock(var2, var3, var4 + 1) == this.plant.id ? 3 : -1;
+        }
+    }
+
+    @Override
+    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
+        if (!var1.isMultiplayer) {
+            Item var8 = null;
+            if (this.plant == Block.PUMPKIN) {
+                var8 = Item.PUMPKIN_SEEDS;
+            }
+
+            if (this.plant == Block.MELON_BLOCK) {
+                var8 = Item.MELON_SEEDS;
+            }
+
+            for (int var9 = 0; var9 < 3; var9++) {
+                if (var1.random.nextInt(15) <= var5) {
+                    this.dropItem(var1, var2, var3, var4, new ItemStack(var8));
+                }
+            }
         }
     }
 

@@ -158,6 +158,7 @@ public class HumanoidModel extends Model {
             this.rightLeg.y = 9.0F;
             this.leftLeg.y = 9.0F;
             this.head.y = 1.0F;
+            this.hat.y = 1.0F;
         } else {
             this.body.rotationX = 0.0F;
             this.rightLeg.z = 0.1F;
@@ -165,6 +166,7 @@ public class HumanoidModel extends Model {
             this.rightLeg.y = 12.0F;
             this.leftLeg.y = 12.0F;
             this.head.y = 0.0F;
+            this.hat.y = 0.0F;
         }
 
         this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);

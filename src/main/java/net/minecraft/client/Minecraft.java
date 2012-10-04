@@ -238,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w39b");
+        Display.setTitle("Minecraft Minecraft 12w40a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -599,11 +599,6 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             BlockRenderer.fancyGraphics = this.options.fancyGraphics;
             this.profiler.swap("sound");
             this.soundEngine.update(this.player, this.timer.partialTick);
-            this.profiler.swap("updatelights");
-            if (this.world != null) {
-                this.world.doLightUpdates();
-            }
-
             this.profiler.pop();
             this.profiler.push("render");
             this.profiler.push("display");
@@ -1701,6 +1696,8 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         var1.put("gl_caps[ARB_pixel_buffer_object]", var2.GL_ARB_pixel_buffer_object);
         var1.put("gl_caps[ARB_uniform_buffer_object]", var2.GL_ARB_uniform_buffer_object);
         var1.put("gl_caps[ARB_texture_non_power_of_two]", var2.GL_ARB_texture_non_power_of_two);
+        var1.put("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
+        var1.put("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
         var1.put("gl_max_texture_size", getMaxTextureSize());
     }
 

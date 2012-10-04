@@ -281,7 +281,7 @@ public class ClientPlayerInteractionManager {
         return var1.interact(var2);
     }
 
-    public ItemStack clickSlot(int var1, int var2, int var3, boolean var4, PlayerEntity var5) {
+    public ItemStack clickSlot(int var1, int var2, int var3, int var4, PlayerEntity var5) {
         short var6 = var5.menu.nextInteractionId(var5.inventory);
         ItemStack var7 = var5.menu.onClickSlot(var2, var3, var4, var5);
         this.networkHandler.sendPacket(new InventoryMenuClickSlotPacket(var1, var2, var3, var4, var7, var6));

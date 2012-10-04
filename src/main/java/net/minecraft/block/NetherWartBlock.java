@@ -45,7 +45,6 @@ public class NetherWartBlock extends PlantBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 6;

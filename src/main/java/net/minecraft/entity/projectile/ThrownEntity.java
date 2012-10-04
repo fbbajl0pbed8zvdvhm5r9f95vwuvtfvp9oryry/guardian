@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -14,7 +15,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
-public abstract class ThrownEntity extends Entity {
+public abstract class ThrownEntity extends Entity implements Dispensable {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -56,7 +57,7 @@ public abstract class ThrownEntity extends Entity {
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
         this.velocityY = -MathHelper.sin((this.pitch + this.getStartPitchOffset()) / 180.0F * (float) Math.PI) * var3;
-        this.thrown(this.velocityX, this.velocityY, this.velocityZ, this.getPower(), 1.0F);
+        this.dispense(this.velocityX, this.velocityY, this.velocityZ, this.getPower(), 1.0F);
     }
 
     public ThrownEntity(World var1, double var2, double var4, double var6) {
@@ -75,7 +76,8 @@ public abstract class ThrownEntity extends Entity {
         return 0.0F;
     }
 
-    public void thrown(double var1, double var3, double var5, float var7, float var8) {
+    @Override
+    public void dispense(double var1, double var3, double var5, float var7, float var8) {
         float var9 = MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5);
         var1 /= var9;
         var3 /= var9;

@@ -1,13 +1,17 @@
 package net.minecraft.world.gen.chunk;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 
 public class FlatWorldGeneratorSettings {
     private final List layers = new ArrayList();
+    private final Map features = new HashMap();
     private int biome = 0;
 
     public int getBiome() {
@@ -16,6 +20,10 @@ public class FlatWorldGeneratorSettings {
 
     public void setBiome(int var1) {
         this.biome = var1;
+    }
+
+    public Map getFeatures() {
+        return this.features;
     }
 
     public List getLayers() {
@@ -34,7 +42,7 @@ public class FlatWorldGeneratorSettings {
     @Override
     public String toString() {
         StringBuilder var1 = new StringBuilder();
-        var1.append(1);
+        var1.append(2);
         var1.append(";");
 
         for (int var2 = 0; var2 < this.layers.size(); var2++) {
@@ -47,6 +55,36 @@ public class FlatWorldGeneratorSettings {
 
         var1.append(";");
         var1.append(this.biome);
+        if (!this.features.isEmpty()) {
+            var1.append(";");
+            int var9 = 0;
+
+            for (Entry var4 : this.features.entrySet()) {
+                if (var9++ > 0) {
+                    var1.append(",");
+                }
+
+                var1.append(((String)var4.getKey()).toLowerCase());
+                Map var5 = (Map)var4.getValue();
+                if (!var5.isEmpty()) {
+                    var1.append("(");
+                    int var6 = 0;
+
+                    for (Entry var8 : var5.entrySet()) {
+                        if (var6++ > 0) {
+                            var1.append(" ");
+                        }
+
+                        var1.append((String)var8.getKey());
+                        var1.append("=");
+                        var1.append((String)var8.getValue());
+                    }
+
+                    var1.append(")");
+                }
+            }
+        }
+
         return var1.toString();
     }
 
@@ -124,7 +162,7 @@ public class FlatWorldGeneratorSettings {
 
         String[] var1 = var0.split(";");
         int var2 = var1.length == 1 ? 0 : MathHelper.parseInt(var1[0], 0);
-        if (var2 >= 0 && var2 <= 1) {
+        if (var2 >= 0 && var2 <= 2) {
             FlatWorldGeneratorSettings var3 = new FlatWorldGeneratorSettings();
             int var4 = var1.length == 1 ? 0 : 1;
             List var5 = getLayers(var1[var4++]);
@@ -137,6 +175,28 @@ public class FlatWorldGeneratorSettings {
                 }
 
                 var3.setBiome(var6);
+                if (var2 > 0 && var1.length > var4) {
+                    String[] var7 = var1[var4++].toLowerCase().split(",");
+
+                    for (String var11 : var7) {
+                        String[] var12 = var11.split("\\(", 2);
+                        HashMap var13 = new HashMap();
+                        var3.getFeatures().put(var12[0], var13);
+                        if (var12.length > 1 && var12[1].endsWith(")") && var12[1].length() > 1) {
+                            String[] var14 = var12[1].substring(0, var12[1].length() - 1).split(" ");
+
+                            for (int var15 = 0; var15 < var14.length; var15++) {
+                                String[] var16 = var14[var15].split("=", 2);
+                                if (var16.length == 2) {
+                                    var13.put(var16[0], var16[1]);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    var3.getFeatures().put("village", new HashMap());
+                }
+
                 return var3;
             } else {
                 return ofDefault();
@@ -153,6 +213,7 @@ public class FlatWorldGeneratorSettings {
         var0.getLayers().add(new FlatWorldLayer(2, Block.DIRT.id));
         var0.getLayers().add(new FlatWorldLayer(1, Block.GRASS.id));
         var0.processLayers();
+        var0.getFeatures().put("village", new HashMap());
         return var0;
     }
 }

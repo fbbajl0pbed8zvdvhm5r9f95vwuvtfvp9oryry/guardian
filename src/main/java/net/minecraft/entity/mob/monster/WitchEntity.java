@@ -23,15 +23,7 @@ import net.minecraft.world.World;
 
 public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final int[] LOOT = new int[]{
-        Item.GLOWSTONE_DUST.id,
-        Item.SUGAR.id,
-        Item.REDSTONE.id,
-        Item.SPIDER_EYE.id,
-        Item.GLASS_BOTTLE.id,
-        Item.POTION.id,
-        Item.GUNPOWDER.id,
-        Item.STICK.id,
-        Item.STICK.id
+        Item.GLOWSTONE_DUST.id, Item.SUGAR.id, Item.REDSTONE.id, Item.SPIDER_EYE.id, Item.GLASS_BOTTLE.id, Item.GUNPOWDER.id, Item.STICK.id, Item.STICK.id
     };
     private int drinkTimeLeft = 0;
 
@@ -201,7 +193,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 var2.setPotionValue(32696);
             }
 
-            var2.thrown(var3, var5 + var9 * 0.2F, var7, 0.75F, 8.0F);
+            var2.dispense(var3, var5 + var9 * 0.2F, var7, 0.75F, 8.0F);
             this.world.addEntity(var2);
         }
     }

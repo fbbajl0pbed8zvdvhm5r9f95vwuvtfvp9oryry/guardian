@@ -46,7 +46,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         var1.setDaemon(true);
         var1.start();
         ServerLog.init();
-        LOGGER.info("Starting minecraft server version 12w39b");
+        LOGGER.info("Starting minecraft server version 12w40a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -293,6 +293,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public boolean hasGui() {
         return this.hasGui;
+    }
+
+    @Override
+    public int getSpawnProtectionRadius() {
+        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
     }
 
     @Override

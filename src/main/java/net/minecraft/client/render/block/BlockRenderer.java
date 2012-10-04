@@ -4270,8 +4270,11 @@ public class BlockRenderer {
         this.setForcedSprite(Block.OBSIDIAN.sprite);
         var1.setShape(0.125F, 0.0F, 0.125F, 0.875F, var5, 0.875F);
         this.tesselateBlock(var1, var2, var3, var4);
-        this.setForcedSprite(41);
+        this.setForcedSprite(Block.GLASS.sprite);
         var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.tesselateBlock(var1, var2, var3, var4);
+        this.setForcedSprite(41);
+        var1.setShape(0.1875F, var5, 0.1875F, 0.8125F, 0.875F, 0.8125F);
         this.tesselateBlock(var1, var2, var3, var4);
         this.clearForcedSprite();
         return true;
@@ -5618,14 +5621,14 @@ public class BlockRenderer {
             } else if (var14 == 34) {
                 for (int var22 = 0; var22 < 3; var22++) {
                     if (var22 == 0) {
-                        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
+                        var1.setShape(0.125F, 0.0F, 0.125F, 0.875F, 0.1875F, 0.875F);
                         this.setForcedSprite(Block.OBSIDIAN.sprite);
                     } else if (var22 == 1) {
-                        var1.setShape(0.375F, 0.5F, 0.375F, 0.625F, 0.75F, 0.625F);
-                        this.setForcedSprite(Block.GOLD_BLOCK.sprite);
-                    } else if (var22 == 2) {
-                        var1.setShape(0.0F, 0.1875F, 0.0F, 1.0F, 1.0F, 1.0F);
+                        var1.setShape(0.1875F, 0.1875F, 0.1875F, 0.8125F, 0.875F, 0.8125F);
                         this.setForcedSprite(41);
+                    } else if (var22 == 2) {
+                        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                        this.setForcedSprite(Block.GLASS.sprite);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);

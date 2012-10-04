@@ -57,10 +57,5 @@ public class RedstoneLampBlock extends Block {
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Block.REDSTONE_LAMP.id;
     }
-
-    @Override
-    public int getOpacity(int var1, int var2, int var3, int var4, int var5, boolean var6) {
-        return !this.lit ? Block.LIT_REDSTONE_LAMP.getOpacity(var1, var2, var3, var4, var5, var6) : super.getOpacity(var1, var2, var3, var4, var5, var6);
-    }
 }
 

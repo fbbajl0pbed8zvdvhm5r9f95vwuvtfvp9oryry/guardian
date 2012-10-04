@@ -13,19 +13,19 @@ public class InventoryMenuClickSlotPacket extends Packet {
     public int clickData;
     public short interactionId;
     public ItemStack item;
-    public boolean quickMove;
+    public int action;
 
     public InventoryMenuClickSlotPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public InventoryMenuClickSlotPacket(int var1, int var2, int var3, boolean var4, ItemStack var5, short var6) {
+    public InventoryMenuClickSlotPacket(int var1, int var2, int var3, int var4, ItemStack var5, short var6) {
         this.menuId = var1;
         this.slot = var2;
         this.clickData = var3;
         this.item = var5;
         this.interactionId = var6;
-        this.quickMove = var4;
+        this.action = var4;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class InventoryMenuClickSlotPacket extends Packet {
         this.slot = var1.readShort();
         this.clickData = var1.readByte();
         this.interactionId = var1.readShort();
-        this.quickMove = var1.readBoolean();
+        this.action = var1.readByte();
         this.item = readItem(var1);
     }
 
@@ -49,7 +49,7 @@ public class InventoryMenuClickSlotPacket extends Packet {
         var1.writeShort(this.slot);
         var1.writeByte(this.clickData);
         var1.writeShort(this.interactionId);
-        var1.writeBoolean(this.quickMove);
+        var1.writeByte(this.action);
         writeItem(this.item, var1);
     }
 

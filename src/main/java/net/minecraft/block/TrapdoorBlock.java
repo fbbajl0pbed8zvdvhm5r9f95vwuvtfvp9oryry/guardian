@@ -40,7 +40,6 @@ public class TrapdoorBlock extends Block {
         return !isOpen(var1.getBlockMetadata(var2, var3, var4));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 0;
@@ -99,7 +98,6 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.use(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

@@ -42,7 +42,6 @@ public class CocoaBlock extends HorizontalFacingBlock {
         return var6 == Block.LOG.id && LogBlock.getLogAxis(var1.getBlockMetadata(var2, var3, var4)) == 3;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 28;
@@ -62,6 +61,13 @@ public class CocoaBlock extends HorizontalFacingBlock {
     public Box getCollisionShape(World var1, int var2, int var3, int var4) {
         this.updateShape(var1, var2, var3, var4);
         return super.getCollisionShape(var1, var2, var3, var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
+        this.updateShape(var1, var2, var3, var4);
+        return super.getOutlineShape(var1, var2, var3, var4);
     }
 
     @Override
@@ -85,13 +91,6 @@ public class CocoaBlock extends HorizontalFacingBlock {
             case 3:
                 this.setShape((15.0F - var8) / 16.0F, (12.0F - var9) / 16.0F, (8.0F - var10) / 16.0F, 0.9375F, 0.75F, (8.0F + var10) / 16.0F);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getOutlineShape(var1, var2, var3, var4);
     }
 
     @Override
@@ -135,15 +134,15 @@ public class CocoaBlock extends HorizontalFacingBlock {
         }
     }
 
-    @Override
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        return 3;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.DYE.id;
+    }
+
+    @Override
+    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
+        return 3;
     }
 }
 

@@ -18,7 +18,6 @@ public class LogBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int getRenderType() {
         return 31;
@@ -110,11 +109,6 @@ public class LogBlock extends Block {
         return var0 & 3;
     }
 
-    @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(this.id, 1, getLogAxis(var1));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
@@ -122,6 +116,11 @@ public class LogBlock extends Block {
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
+    }
+
+    @Override
+    protected ItemStack getSilkTouchDrop(int var1) {
+        return new ItemStack(this.id, 1, getLogAxis(var1));
     }
 }
 

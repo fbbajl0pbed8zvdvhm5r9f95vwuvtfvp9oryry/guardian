@@ -8,7 +8,6 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class TntBlock extends Block {
@@ -88,11 +87,6 @@ public class TntBlock extends Block {
                 var1.setBlock(var2, var3, var4, 0);
             }
         }
-    }
-
-    @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return null;
     }
 }
 
