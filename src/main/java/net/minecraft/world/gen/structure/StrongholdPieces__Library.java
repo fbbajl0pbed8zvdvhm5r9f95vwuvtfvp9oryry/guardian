@@ -10,7 +10,7 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
     private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
         new LootEntry(Item.BOOK.id, 0, 1, 3, 20),
         new LootEntry(Item.PAPER.id, 0, 2, 7, 20),
-        new LootEntry(Item.FILLED_MAP.id, 0, 1, 1, 1),
+        new LootEntry(Item.EMPTY_MAP.id, 0, 1, 1, 1),
         new LootEntry(Item.COMPASS.id, 0, 1, 1, 1)
     };
     protected final StrongholdPieces__StrongholdPiece__EntranceType entranceType;

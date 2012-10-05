@@ -18,7 +18,9 @@ public class BeaconRenderer extends BlockEntityRenderer {
             GL11.glTexParameterf(3553, 10243, 10497.0F);
             GL11.glDisable(2896);
             GL11.glDisable(2884);
+            GL11.glDisable(3042);
             GL11.glDepthMask(true);
+            GL11.glBlendFunc(770, 1);
             float var11 = (float)var1.getWorld().getTime() + var8;
             float var12 = -var11 * 0.2F - MathHelper.floor(-var11 * 0.1F);
             byte var13 = 1;

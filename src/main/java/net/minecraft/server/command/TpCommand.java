@@ -41,23 +41,44 @@ public class TpCommand extends AbstractCommand {
 
         if (var2.length != 3 && var2.length != 4) {
             if (var2.length == 1 || var2.length == 2) {
-                ServerPlayerEntity var12 = parsePlayer(var1, var2[var2.length - 1]);
-                if (var12 == null) {
+                ServerPlayerEntity var14 = parsePlayer(var1, var2[var2.length - 1]);
+                if (var14 == null) {
                     throw new PlayerNotFoundException();
                 }
 
-                var3.networkHandler.teleport(var12.x, var12.y, var12.z, var12.yaw, var12.pitch);
-                sendSuccess(var1, "commands.tp.success", var3.getName(), var12.getName());
+                var3.networkHandler.teleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
+                sendSuccess(var1, "commands.tp.success", var3.getName(), var14.getName());
             }
         } else if (var3.world != null) {
             int var4 = var2.length - 3;
-            int var5 = 30000000;
-            int var6 = parseInt(var1, var2[var4++], -var5, var5);
-            int var7 = parseInt(var1, var2[var4++], 0, 256);
-            int var8 = parseInt(var1, var2[var4++], -var5, var5);
-            var3.teleport(var6 + 0.5F, var7, var8 + 0.5F);
-            sendSuccess(var1, "commands.tp.coordinates", var3.getName(), var6, var7, var8);
+            double var5 = this.parseCoordinate(var1, var3.x, var2[var4++]);
+            double var7 = this.parseCoordinate(var1, var3.y, var2[var4++], 0, 256);
+            double var9 = this.parseCoordinate(var1, var3.z, var2[var4++]);
+            var3.teleport(var5, var7, var9);
+            sendSuccess(var1, "commands.tp.success.coordinates", var3.getName(), var5, var7, var9);
         }
+    }
+
+    private double parseCoordinate(CommandSource var1, double var2, String var4) {
+        return this.parseCoordinate(var1, var2, var4, -30000000, 30000000);
+    }
+
+    private double parseCoordinate(CommandSource var1, double var2, String var4, int var5, int var6) {
+        boolean var7 = var4.startsWith("~");
+        double var8 = var7 ? var2 : 0.0;
+        if (!var7 || var4.length() > 1) {
+            boolean var10 = var4.contains(".");
+            if (var7) {
+                var4 = var4.substring(1);
+            }
+
+            var8 += m_09637160(var1, var4, var5, var6);
+            if (!var10 && !var7) {
+                var8 += 0.5;
+            }
+        }
+
+        return var8;
     }
 
     @Override

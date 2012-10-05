@@ -19,6 +19,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.monster.Monster;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -128,6 +129,18 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     public boolean canExplode(Class var1) {
         return this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1) ? false : super.canExplode(var1);
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.putBoolean("PlayerCreated", this.isPlayerCreated());
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        this.setPlayerCreated(var1.getBoolean("PlayerCreated"));
     }
 
     @Override
