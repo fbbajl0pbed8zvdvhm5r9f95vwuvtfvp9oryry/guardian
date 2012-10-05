@@ -35,8 +35,8 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
         this.setBlockWithMetadata(var1, 0, 0, 5, 3, 4, var3);
         this.setBlockWithMetadata(var1, 0, 0, 5, 3, 5, var3);
         this.setBlockWithMetadata(var1, Block.FLOWER_POT.id, 7, 1, 3, 5, var3);
-        this.setBlockWithMetadata(var1, Block.CRAFTING_TABLE.id, 0, 3, 3, 6, var3);
-        this.setBlockWithMetadata(var1, Block.CAULDRON.id, 0, 4, 3, 6, var3);
+        this.setBlockWithMetadata(var1, Block.CRAFTING_TABLE.id, 0, 3, 2, 6, var3);
+        this.setBlockWithMetadata(var1, Block.CAULDRON.id, 0, 4, 2, 6, var3);
         this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 1, 2, 1, var3);
         this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 5, 2, 1, var3);
         int var4 = this.postProcessBlockMetadata(Block.OAK_STAIRS.id, 3);

@@ -99,10 +99,6 @@ public class ServerPlayerInteractionManager {
                     this.tryMineBlock(var1, var2, var3);
                 }
             } else {
-                if (this.isMiningBlock && (this.targetX != var1 || this.targetY != var2 || this.targetZ != var3)) {
-                    this.finishMiningBlock(this.targetX, this.targetY, this.targetZ);
-                }
-
                 this.world.extinguishFire(this.player, var1, var2, var3, var4);
                 this.miningStartTime = this.ticks;
                 float var5 = 1.0F;
