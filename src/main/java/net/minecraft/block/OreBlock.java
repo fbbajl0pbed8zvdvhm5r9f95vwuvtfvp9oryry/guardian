@@ -65,7 +65,7 @@ public class OreBlock extends Block {
     }
 
     @Override
-    protected int getDropItemMetadata(int var1) {
+    public int getDropItemMetadata(int var1) {
         return this.id == Block.LAPIS_ORE.id ? 4 : 0;
     }
 }

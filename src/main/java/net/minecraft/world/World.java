@@ -2373,7 +2373,9 @@ public abstract class World implements WorldView {
             var9 = null;
         }
 
-        return var1 > 0 && var9 == null && var10.canBePlaced(this, var2, var3, var4, var6);
+        return var9 != null && var9.material == Material.DECORATION && var10 == Block.ANVIL
+            ? true
+            : var1 > 0 && var9 == null && var10.canBePlaced(this, var2, var3, var4, var6);
     }
 
     public Path findPath(Entity var1, Entity var2, float var3, boolean var4, boolean var5, boolean var6, boolean var7) {

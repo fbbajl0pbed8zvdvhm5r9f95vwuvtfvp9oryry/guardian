@@ -1519,6 +1519,10 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("mobSpell")) {
                 var21 = new SpellParticle(this.world, var2, var4, var6, 0.0, 0.0, 0.0);
                 var21.setColor((float)var8, (float)var10, (float)var12);
+            } else if (var1.equals("mobSpellAmbient")) {
+                var21 = new SpellParticle(this.world, var2, var4, var6, 0.0, 0.0, 0.0);
+                var21.setAlpha(0.15F);
+                var21.setColor((float)var8, (float)var10, (float)var12);
             } else if (var1.equals("spell")) {
                 var21 = new SpellParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("instantSpell")) {

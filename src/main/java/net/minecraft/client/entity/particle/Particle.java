@@ -20,6 +20,7 @@ public class Particle extends Entity {
     protected float red;
     protected float green;
     protected float blue;
+    protected float alpha = 1.0F;
     public static double lerpCameraX;
     public static double lerpCameraY;
     public static double lerpCameraZ;
@@ -62,6 +63,10 @@ public class Particle extends Entity {
         this.red = var1;
         this.green = var2;
         this.blue = var3;
+    }
+
+    public void setAlpha(float var1) {
+        this.alpha = var1;
     }
 
     public float getRed() {
@@ -115,7 +120,7 @@ public class Particle extends Entity {
         float var14 = (float)(this.lastY + (this.y - this.lastY) * var2 - lerpCameraY);
         float var15 = (float)(this.lastZ + (this.z - this.lastZ) * var2 - lerpCameraZ);
         float var16 = 1.0F;
-        var1.color(this.red * var16, this.green * var16, this.blue * var16);
+        var1.color(this.red * var16, this.green * var16, this.blue * var16, this.alpha);
         var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var9, var11);
         var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var9, var10);
         var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var8, var10);

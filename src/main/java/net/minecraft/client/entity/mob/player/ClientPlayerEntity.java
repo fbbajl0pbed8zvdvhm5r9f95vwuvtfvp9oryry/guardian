@@ -15,6 +15,7 @@ import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
+import net.minecraft.client.gui.screen.inventory.menu.AnvilScreen;
 import net.minecraft.client.gui.screen.inventory.menu.BeaconScreen;
 import net.minecraft.client.gui.screen.inventory.menu.BrewingStandScreen;
 import net.minecraft.client.gui.screen.inventory.menu.ChestScreen;
@@ -299,6 +300,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void openEnchantingTableMenu(int var1, int var2, int var3) {
         this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, var1, var2, var3));
+    }
+
+    @Override
+    public void openAnvilMenu(int var1, int var2, int var3) {
+        this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world, var1, var2, var3));
     }
 
     @Override

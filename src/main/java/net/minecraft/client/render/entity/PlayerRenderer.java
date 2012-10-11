@@ -225,7 +225,7 @@ public class PlayerRenderer extends MobRenderer {
             }
         }
 
-        if (this.bindHttpTexture(var1.cape, null) && !var1.isInvisible()) {
+        if (this.bindHttpTexture(var1.cape, null) && !var1.isInvisible() && !var1.hidesCape()) {
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, 0.0F, 0.125F);
             double var22 = var1.lastCapeX + (var1.capeX - var1.lastCapeX) * var2 - (var1.lastX + (var1.x - var1.lastX) * var2);

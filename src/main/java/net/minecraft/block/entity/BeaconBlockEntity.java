@@ -48,12 +48,12 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
             List var5 = this.world.getEntitiesOfType(PlayerEntity.class, var4);
 
             for (PlayerEntity var7 : var5) {
-                var7.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, var3));
+                var7.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, var3, true));
             }
 
             if (this.levels >= 4 && this.primaryEffect != this.secondaryEffect && this.secondaryEffect > 0) {
                 for (PlayerEntity var9 : var5) {
-                    var9.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0));
+                    var9.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true));
                 }
             }
         }

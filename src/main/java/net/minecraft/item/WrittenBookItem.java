@@ -28,7 +28,6 @@ public class WrittenBookItem extends Item {
         return var1 == null || var1.length() > 16 ? false : var0.contains("author");
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getName(ItemStack var1) {
         if (var1.hasNbt()) {

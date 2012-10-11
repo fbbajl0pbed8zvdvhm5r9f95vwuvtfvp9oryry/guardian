@@ -238,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w40b");
+        Display.setTitle("Minecraft Minecraft 12w41a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -712,7 +712,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         if (Keyboard.isKeyDown(60)) {
             if (!this.screenshotKeyDown) {
                 this.screenshotKeyDown = true;
-                this.gui.getChat().addMessage(Screenshot.take(workingDirectory, this.width, this.height));
+                Screenshot.take(workingDirectory, this.width, this.height);
             }
         } else {
             this.screenshotKeyDown = false;
@@ -1155,7 +1155,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
 
                             if (Keyboard.getEventKey() == 61) {
                                 this.options.debugEnabled = !this.options.debugEnabled;
-                                this.options.debugProfilerEnabled = !Screen.isShiftDown();
+                                this.options.debugProfilerEnabled = Screen.isShiftDown();
                             }
 
                             if (Keyboard.getEventKey() == 63) {

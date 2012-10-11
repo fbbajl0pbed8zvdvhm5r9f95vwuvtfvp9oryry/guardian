@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -92,15 +93,27 @@ public class FallingBlockEntity extends Entity {
                             )
                             && !this.world.isMultiplayer
                             && this.dropping) {
-                            this.dropItem(new ItemStack(this.block, 1, this.metadata), 0.0F);
+                            this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isMultiplayer && (var2 < 1 || var2 > 256) || this.fallingTicks > 600) {
                     if (this.dropping) {
-                        this.dropItem(this.block, 1);
+                        this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
                     }
 
                     this.remove();
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void takeFallDamage(float var1) {
+        if (this.block == Block.ANVIL.id) {
+            int var2 = MathHelper.ceil(var1 - 1.0F);
+            if (var2 > 0) {
+                for (Entity var5 : this.world.getEntities(this, this.shape)) {
+                    var5.takeDamage(DamageSource.ANVIL, var2 * 3);
                 }
             }
         }

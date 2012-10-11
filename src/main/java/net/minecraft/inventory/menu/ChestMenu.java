@@ -38,28 +38,28 @@ public class ChestMenu extends InventoryMenu {
     }
 
     @Override
-    public ItemStack quickMoveItem(int var1) {
-        ItemStack var2 = null;
-        InventorySlot var3 = (InventorySlot)this.slots.get(var1);
-        if (var3 != null && var3.hasItem()) {
-            ItemStack var4 = var3.getItem();
-            var2 = var4.copy();
-            if (var1 < this.rows * 9) {
-                if (!this.moveItem(var4, this.rows * 9, this.slots.size(), true)) {
+    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
+        if (var4 != null && var4.hasItem()) {
+            ItemStack var5 = var4.getItem();
+            var3 = var5.copy();
+            if (var2 < this.rows * 9) {
+                if (!this.moveItem(var5, this.rows * 9, this.slots.size(), true)) {
                     return null;
                 }
-            } else if (!this.moveItem(var4, 0, this.rows * 9, false)) {
+            } else if (!this.moveItem(var5, 0, this.rows * 9, false)) {
                 return null;
             }
 
-            if (var4.size == 0) {
-                var3.setItem(null);
+            if (var5.size == 0) {
+                var4.setItem(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
         }
 
-        return var2;
+        return var3;
     }
 
     @Override

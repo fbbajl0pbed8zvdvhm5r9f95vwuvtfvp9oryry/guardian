@@ -274,16 +274,18 @@ public class TrackedEntity {
                         var1.networkHandler.sendPacket(new RideEntityPacket(this.entity, this.entity.vehicle));
                     }
 
-                    ItemStack[] var7 = this.entity.getEquipment();
-                    if (var7 != null) {
-                        for (int var8 = 0; var8 < var7.length; var8++) {
-                            var1.networkHandler.sendPacket(new EntityEquipmentPacket(this.entity.networkId, var8, var7[var8]));
+                    if (this.entity instanceof MobEntity) {
+                        for (int var7 = 0; var7 < 5; var7++) {
+                            ItemStack var8 = ((MobEntity)this.entity).getEquipment(var7);
+                            if (var8 != null) {
+                                var1.networkHandler.sendPacket(new EntityEquipmentPacket(this.entity.networkId, var7, var8));
+                            }
                         }
                     }
 
                     if (this.entity instanceof PlayerEntity) {
-                        PlayerEntity var11 = (PlayerEntity)this.entity;
-                        if (var11.isSleeping()) {
+                        PlayerEntity var10 = (PlayerEntity)this.entity;
+                        if (var10.isSleeping()) {
                             var1.networkHandler
                                 .sendPacket(
                                     new PlayerSleepPacket(
@@ -294,10 +296,10 @@ public class TrackedEntity {
                     }
 
                     if (this.entity instanceof MobEntity) {
-                        MobEntity var12 = (MobEntity)this.entity;
+                        MobEntity var11 = (MobEntity)this.entity;
 
-                        for (StatusEffectInstance var10 : var12.getStatusEffects()) {
-                            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(this.entity.networkId, var10));
+                        for (StatusEffectInstance var9 : var11.getStatusEffects()) {
+                            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(this.entity.networkId, var9));
                         }
                     }
                 }

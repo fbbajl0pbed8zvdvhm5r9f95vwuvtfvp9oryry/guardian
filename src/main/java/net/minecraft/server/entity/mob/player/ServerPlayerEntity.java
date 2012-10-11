@@ -20,6 +20,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.BrewingStandMenu;
 import net.minecraft.inventory.menu.ChestMenu;
@@ -366,6 +367,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public void openAnvilMenu(int var1, int var2, int var3) {
+        this.incrementSyncId();
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 8, "Repairing", 9));
+        this.menu = new AnvilMenu(this.inventory, this.world, var1, var2, var3);
+        this.menu.networkId = this.menuId;
+        this.menu.addListener(this);
+    }
+
+    @Override
     public void openChestMenu(Inventory var1) {
         if (this.menu != this.playerMenu) {
             this.closeMenu();
@@ -623,6 +633,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (this.server.isSingleplayer() && this.server.getUsername().equals(this.name)) {
             this.server.setDifficulty(var1.getDifficulty());
         }
+
+        this.setHidesCape(1, !var1.getShowCape());
     }
 
     @Override

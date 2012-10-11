@@ -63,11 +63,11 @@ class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
     }
 
     @Override
-    public ItemStack quickMoveItem(int var1) {
-        if (var1 >= this.slots.size() - 9 && var1 < this.slots.size()) {
-            InventorySlot var2 = (InventorySlot)this.slots.get(var1);
-            if (var2 != null && var2.hasItem()) {
-                var2.setItem(null);
+    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
+        if (var2 >= this.slots.size() - 9 && var2 < this.slots.size()) {
+            InventorySlot var3 = (InventorySlot)this.slots.get(var2);
+            if (var3 != null && var3.hasItem()) {
+                var3.setItem(null);
             }
         }
 

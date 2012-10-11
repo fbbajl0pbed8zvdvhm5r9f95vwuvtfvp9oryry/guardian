@@ -2,6 +2,7 @@ package net.minecraft.inventory.slot;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 
@@ -36,7 +37,7 @@ public class InventorySlot {
     protected void checkAchievements(ItemStack var1) {
     }
 
-    public void onItemRemoved(ItemStack var1) {
+    public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
         this.markDirty();
     }
 
@@ -76,6 +77,10 @@ public class InventorySlot {
 
     public boolean equals(Inventory var1, int var2) {
         return var1 == this.inventory && var2 == this.id;
+    }
+
+    public boolean canPickUp(PlayerEntity var1) {
+        return true;
     }
 }
 

@@ -313,11 +313,47 @@ public final class ItemStack {
         this.nbt = var1;
     }
 
+    public String getHoverName() {
+        String var1 = this.getItem().getName(this);
+        if (this.nbt != null && this.nbt.contains("display")) {
+            NbtCompound var2 = this.nbt.getCompound("display");
+            if (var2.contains("Name")) {
+                var1 = var2.getString("Name");
+            }
+        }
+
+        return var1;
+    }
+
+    public void setName(String var1) {
+        if (this.nbt == null) {
+            this.nbt = new NbtCompound();
+        }
+
+        if (!this.nbt.contains("display")) {
+            this.nbt.putCompound("display", new NbtCompound());
+        }
+
+        this.nbt.getCompound("display").putString("Name", var1);
+    }
+
+    public boolean hasCustomHoverName() {
+        if (this.nbt == null) {
+            return false;
+        } else {
+            return !this.nbt.contains("display") ? false : this.nbt.getCompound("display").contains("Name");
+        }
+    }
+
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
+    }
+
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = new ArrayList();
         Item var4 = Item.BY_ID[this.id];
-        String var5 = var4.getName(this);
+        String var5 = this.getHoverName();
         if (var2) {
             String var6 = "";
             if (var5.length() > 0) {
@@ -366,11 +402,11 @@ public final class ItemStack {
                         }
                     }
                 }
-
-                if (var11.contains("Name")) {
-                    var3.set(0, var11.getString("Name"));
-                }
             }
+        }
+
+        if (var2 && this.isDamaged()) {
+            var3.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
         }
 
         return var3;
@@ -384,10 +420,6 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
-    }
-
-    public boolean isEnchantable() {
-        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     public void addEnchantment(Enchantment var1, int var2) {
@@ -410,17 +442,16 @@ public final class ItemStack {
         return this.nbt != null && this.nbt.contains("ench");
     }
 
-    public boolean canUseOnBlockInAdventureMode() {
-        return this.getItem().canUseOnBlockInAdventureMode();
-    }
-
-    @Environment(EnvType.CLIENT)
     public void addToNbt(String var1, NbtElement var2) {
         if (this.nbt == null) {
             this.setNbt(new NbtCompound());
         }
 
         this.nbt.put(var1, var2);
+    }
+
+    public boolean canUseOnBlockInAdventureMode() {
+        return this.getItem().canUseOnBlockInAdventureMode();
     }
 
     public boolean isInItemFrame() {
@@ -433,6 +464,18 @@ public final class ItemStack {
 
     public ItemFrameEntity getItemFrame() {
         return this.itemFrame;
+    }
+
+    public int getRepairCost() {
+        return this.hasNbt() && this.nbt.contains("RepairCost") ? this.nbt.getInt("RepairCost") : 0;
+    }
+
+    public void setRepairCost(int var1) {
+        if (!this.hasNbt()) {
+            this.nbt = new NbtCompound();
+        }
+
+        this.nbt.putInt("RepairCost", var1);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.world.World;
 
@@ -88,6 +89,8 @@ public class AnimalBreedGoal extends Goal {
                         var8
                     );
             }
+
+            this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var2.nextInt(4) + 1));
         }
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
@@ -17,8 +18,8 @@ class CreativeInventoryScreen__CreativeInventorySlot extends InventorySlot {
     }
 
     @Override
-    public void onItemRemoved(ItemStack var1) {
-        this.slot.onItemRemoved(var1);
+    public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
+        this.slot.onItemRemoved(var1, var2);
     }
 
     @Override
