@@ -349,7 +349,6 @@ public class Item {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getDescription(ItemStack var1) {
         String var2 = this.getTranslationKey(var1);
         return var2 == null ? "" : I18n.translate(var2);
@@ -392,12 +391,12 @@ public class Item {
         return I18n.translate(this.getTranslationKey(var1) + ".name");
     }
 
-    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
-    }
-
     @Environment(EnvType.CLIENT)
     public int getDisplayColor(ItemStack var1, int var2) {
         return 16777215;
+    }
+
+    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
     }
 
     public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
@@ -431,13 +430,12 @@ public class Item {
         return this.potionIngredient != null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public String getName(ItemStack var1) {
+        return ("" + Language.getInstance().translateName(this.getDescription(var1))).trim();
     }
 
     @Environment(EnvType.CLIENT)
-    public String getName(ItemStack var1) {
-        return ("" + Language.getInstance().translateName(this.getDescription(var1))).trim();
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
     }
 
     @Environment(EnvType.CLIENT)

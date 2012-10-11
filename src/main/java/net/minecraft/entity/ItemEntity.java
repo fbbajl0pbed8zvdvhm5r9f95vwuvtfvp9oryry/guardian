@@ -107,23 +107,27 @@ public class ItemEntity extends Entity {
                 return false;
             }
 
-            if (var1.item.getItem().hasCustomData() && var1.item.getMetadata() != this.item.getMetadata()) {
+            if (!var1.item.hasNbt() && !this.item.hasNbt()) {
+                if (var1.item.getItem().hasCustomData() && var1.item.getMetadata() != this.item.getMetadata()) {
+                    return false;
+                }
+
+                if (var1.item.size < this.item.size) {
+                    return var1.mergeWith(this);
+                }
+
+                if (var1.item.size + this.item.size > var1.item.getMaxSize()) {
+                    return false;
+                }
+
+                var1.item.size = var1.item.size + this.item.size;
+                var1.pickUpDelay = Math.max(var1.pickUpDelay, this.pickUpDelay);
+                var1.age = Math.min(var1.age, this.age);
+                this.remove();
+                return true;
+            } else {
                 return false;
             }
-
-            if (var1.item.size < this.item.size) {
-                return var1.mergeWith(this);
-            }
-
-            if (var1.item.size + this.item.size > var1.item.getMaxSize()) {
-                return false;
-            }
-
-            var1.item.size = var1.item.size + this.item.size;
-            var1.pickUpDelay = Math.max(var1.pickUpDelay, this.pickUpDelay);
-            var1.age = Math.min(var1.age, this.age);
-            this.remove();
-            return true;
         } else {
             return false;
         }

@@ -12,17 +12,19 @@ public class ClientSettingsPacket extends Packet {
     private int chatVisibility;
     private boolean chatColors;
     private int difficulty;
+    private boolean showCape;
 
     public ClientSettingsPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public ClientSettingsPacket(String var1, int var2, int var3, boolean var4, int var5) {
+    public ClientSettingsPacket(String var1, int var2, int var3, boolean var4, int var5, boolean var6) {
         this.language = var1;
         this.viewDistance = var2;
         this.chatVisibility = var3;
         this.chatColors = var4;
         this.difficulty = var5;
+        this.showCape = var6;
     }
 
     @Override
@@ -33,6 +35,7 @@ public class ClientSettingsPacket extends Packet {
         this.chatVisibility = var2 & 7;
         this.chatColors = (var2 & 8) == 8;
         this.difficulty = var1.readByte();
+        this.showCape = var1.readBoolean();
     }
 
     @Override
@@ -41,6 +44,7 @@ public class ClientSettingsPacket extends Packet {
         var1.writeByte(this.viewDistance);
         var1.writeByte(this.chatVisibility | (this.chatColors ? 1 : 0) << 3);
         var1.writeByte(this.difficulty);
+        var1.writeBoolean(this.showCape);
     }
 
     @Override
@@ -50,7 +54,7 @@ public class ClientSettingsPacket extends Packet {
 
     @Override
     public int getSize() {
-        return 0;
+        return 7;
     }
 
     public String getLanguage() {
@@ -71,6 +75,10 @@ public class ClientSettingsPacket extends Packet {
 
     public int getDifficulty() {
         return this.difficulty;
+    }
+
+    public boolean getShowCape() {
+        return this.showCape;
     }
 
     @Override

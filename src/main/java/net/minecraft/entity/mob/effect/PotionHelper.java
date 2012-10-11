@@ -70,7 +70,6 @@ public class PotionHelper {
         return isFlagEnabled(var0, var1) ? 0 : 1;
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getPrefixIndex(int var0) {
         return buildPotionId(var0, 5, 4, 3, 2, 1);
     }
@@ -103,6 +102,36 @@ public class PotionHelper {
         }
     }
 
+    public static boolean isAllAmbient(Collection var0) {
+        for (StatusEffectInstance var2 : var0) {
+            if (!var2.isAmbient()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int getColor(int var0, boolean var1) {
+        if (!var1) {
+            if (COLOR_CACHE.containsKey(var0)) {
+                return (Integer)COLOR_CACHE.get(var0);
+            }
+
+            int var2 = getColor(getStatusEffects(var0, false));
+            COLOR_CACHE.put(var0, var2);
+            return var2;
+        } else {
+            return getColor(getStatusEffects(var0, var1));
+        }
+    }
+
+    public static String getPrefix(int var0) {
+        int var1 = getPrefixIndex(var0);
+        return PREFIXES[var1];
+    }
+
     private static int evaluateMetadata(boolean var0, boolean var1, boolean var2, int var3, int var4, int var5, int var6) {
         int var7 = 0;
         if (var0) {
@@ -128,27 +157,6 @@ public class PotionHelper {
         }
 
         return var7;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int getColor(int var0, boolean var1) {
-        if (!var1) {
-            if (COLOR_CACHE.containsKey(var0)) {
-                return (Integer)COLOR_CACHE.get(var0);
-            }
-
-            int var2 = getColor(getStatusEffects(var0, false));
-            COLOR_CACHE.put(var0, var2);
-            return var2;
-        } else {
-            return getColor(getStatusEffects(var0, var1));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static String getPrefix(int var0) {
-        int var1 = getPrefixIndex(var0);
-        return PREFIXES[var1];
     }
 
     private static int countSetFlags(int var0) {
@@ -418,6 +426,14 @@ public class PotionHelper {
         return var0 & 32767;
     }
 
+    public static int buildPotionId(int var0, int var1, int var2, int var3, int var4, int var5) {
+        return (isFlagEnabled(var0, var1) ? 16 : 0)
+            | (isFlagEnabled(var0, var2) ? 8 : 0)
+            | (isFlagEnabled(var0, var3) ? 4 : 0)
+            | (isFlagEnabled(var0, var4) ? 2 : 0)
+            | (isFlagEnabled(var0, var5) ? 1 : 0);
+    }
+
     static {
         DURATION_RECIPES.put(StatusEffect.REGENERATION.getId(), "0 & !1 & !2 & !3 & 0+6");
         DURATION_RECIPES.put(StatusEffect.SPEED.getId(), "!0 & 1 & !2 & !3 & 1+6");
@@ -438,15 +454,6 @@ public class PotionHelper {
         AMPLIFIER_RECIPES.put(StatusEffect.INSTANT_HEALTH.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.RESISTANCE.getId(), "5");
         AMPLIFIER_RECIPES.put(StatusEffect.POISON.getId(), "5");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int buildPotionId(int var0, int var1, int var2, int var3, int var4, int var5) {
-        return (isFlagEnabled(var0, var1) ? 16 : 0)
-            | (isFlagEnabled(var0, var2) ? 8 : 0)
-            | (isFlagEnabled(var0, var3) ? 4 : 0)
-            | (isFlagEnabled(var0, var4) ? 2 : 0)
-            | (isFlagEnabled(var0, var5) ? 1 : 0);
     }
 }
 

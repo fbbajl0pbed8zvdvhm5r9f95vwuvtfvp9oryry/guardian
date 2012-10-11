@@ -12,6 +12,7 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.AnvilItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -420,6 +421,7 @@ public class Block {
     public static final Block POTATOES = new PotatoesBlock(142).setKey("potatoes");
     public static final Block WOODEN_BUTTON;
     public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull").updateClients();
+    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setBlastResistance(2000.0F).setKey("anvil").updateClients();
     public int sprite;
     public final int id;
     protected float miningTime;
@@ -697,7 +699,7 @@ public class Block {
         }
     }
 
-    protected int getDropItemMetadata(int var1) {
+    public int getDropItemMetadata(int var1) {
         return 0;
     }
 
@@ -1025,6 +1027,7 @@ public class Block {
         Item.BY_ID[PISTON.id] = new PistonBlockItem(PISTON.id - 256);
         Item.BY_ID[STICKY_PISTON.id] = new PistonBlockItem(STICKY_PISTON.id - 256);
         Item.BY_ID[COBBLESTONE_WALL.id] = new VariantBlockItem(COBBLESTONE_WALL.id - 256, COBBLESTONE_WALL, WallBlock.VARIANTS).setKey("cobbleWall");
+        Item.BY_ID[ANVIL.id] = new AnvilItem(ANVIL).setKey("anvil");
 
         for (int var0 = 0; var0 < 256; var0++) {
             if (BY_ID[var0] != null) {

@@ -2,8 +2,6 @@ package net.minecraft;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class SharedConstants {
     public static final String VALID_CHAT_CHARACTERS = getValidChatCharString();
@@ -33,7 +31,6 @@ public class SharedConstants {
         return var0 != 167 && (VALID_CHAT_CHARACTERS.indexOf(var0) >= 0 || var0 > ' ');
     }
 
-    @Environment(EnvType.CLIENT)
     public static String stripInvalidChars(String var0) {
         StringBuilder var1 = new StringBuilder();
 

@@ -7,6 +7,7 @@ public class Material {
     public static final Material WOOD = new Material(MapColor.WOOD).setFlammable();
     public static final Material STONE = new Material(MapColor.STONE).setRequiresTool();
     public static final Material IRON = new Material(MapColor.IRON).setRequiresTool();
+    public static final Material ANVIL = new Material(MapColor.IRON).setRequiresTool().setBlocksPistonMove();
     public static final Material WATER = new LiquidMaterial(MapColor.WATER).setDestroyOnPistonMove();
     public static final Material LAVA = new LiquidMaterial(MapColor.LAVA).setDestroyOnPistonMove();
     public static final Material LEAVES = new Material(MapColor.FOLIAGE).setFlammable().setTranslucent().setDestroyOnPistonMove();

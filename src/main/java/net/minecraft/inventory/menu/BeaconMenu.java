@@ -75,48 +75,48 @@ public class BeaconMenu extends InventoryMenu {
     }
 
     @Override
-    public ItemStack quickMoveItem(int var1) {
-        ItemStack var2 = null;
-        InventorySlot var3 = (InventorySlot)this.slots.get(var1);
-        if (var3 != null && var3.hasItem()) {
-            ItemStack var4 = var3.getItem();
-            var2 = var4.copy();
-            if (var1 == 0) {
-                if (!this.moveItem(var4, 1, 37, true)) {
+    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
+        if (var4 != null && var4.hasItem()) {
+            ItemStack var5 = var4.getItem();
+            var3 = var5.copy();
+            if (var2 == 0) {
+                if (!this.moveItem(var5, 1, 37, true)) {
                     return null;
                 }
 
-                var3.onQuickMoved(var4, var2);
-            } else if (!this.paymentSlot.hasItem() && this.paymentSlot.isItemAllowed(var4) && var4.size == 1) {
-                if (!this.moveItem(var4, 0, 1, false)) {
+                var4.onQuickMoved(var5, var3);
+            } else if (!this.paymentSlot.hasItem() && this.paymentSlot.isItemAllowed(var5) && var5.size == 1) {
+                if (!this.moveItem(var5, 0, 1, false)) {
                     return null;
                 }
-            } else if (var1 >= 1 && var1 < 28) {
-                if (!this.moveItem(var4, 28, 37, false)) {
+            } else if (var2 >= 1 && var2 < 28) {
+                if (!this.moveItem(var5, 28, 37, false)) {
                     return null;
                 }
-            } else if (var1 >= 28 && var1 < 37) {
-                if (!this.moveItem(var4, 1, 28, false)) {
+            } else if (var2 >= 28 && var2 < 37) {
+                if (!this.moveItem(var5, 1, 28, false)) {
                     return null;
                 }
-            } else if (!this.moveItem(var4, 1, 37, false)) {
+            } else if (!this.moveItem(var5, 1, 37, false)) {
                 return null;
             }
 
-            if (var4.size == 0) {
-                var3.setItem(null);
+            if (var5.size == 0) {
+                var4.setItem(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.size == var2.size) {
+            if (var5.size == var3.size) {
                 return null;
             }
 
-            var3.onItemRemoved(var4);
+            var4.onItemRemoved(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

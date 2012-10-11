@@ -14,6 +14,10 @@ public class FallingBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    public FallingBlock(int var1, int var2, Material var3) {
+        super(var1, var2, var3);
+    }
+
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());

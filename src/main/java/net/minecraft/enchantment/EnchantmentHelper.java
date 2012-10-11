@@ -3,6 +3,7 @@ package net.minecraft.enchantment;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -38,6 +39,37 @@ public class EnchantmentHelper {
         }
 
         return 0;
+    }
+
+    public static Map getEnchantments(ItemStack var0) {
+        LinkedHashMap var1 = new LinkedHashMap();
+        NbtList var2 = var0.getEnchantments();
+        if (var2 != null) {
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                short var4 = ((NbtCompound)var2.get(var3)).getShort("id");
+                short var5 = ((NbtCompound)var2.get(var3)).getShort("lvl");
+                var1.put(Integer.valueOf(var4), Integer.valueOf(var5));
+            }
+        }
+
+        return var1;
+    }
+
+    public static void setEnchantments(Map var0, ItemStack var1) {
+        NbtList var2 = new NbtList();
+
+        for (int var4 : var0.keySet()) {
+            NbtCompound var5 = new NbtCompound();
+            var5.putShort("id", (short)var4);
+            var5.putShort("lvl", (short)((Integer)var0.get(var4)).intValue());
+            var2.addElement(var5);
+        }
+
+        if (var2.size() > 0) {
+            var1.addToNbt("ench", var2);
+        } else if (var1.hasNbt()) {
+            var1.getNbt().remove("ench");
+        }
     }
 
     private static int getHighestEnchantmentLevel(int var0, ItemStack[] var1) {

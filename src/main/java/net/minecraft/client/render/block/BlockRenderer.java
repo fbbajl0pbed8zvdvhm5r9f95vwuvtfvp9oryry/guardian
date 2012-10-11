@@ -2,6 +2,7 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.BeaconBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -221,6 +222,8 @@ public class BlockRenderer {
             return this.tesselateCauldron((CauldronBlock)var1, var2, var3, var4);
         } else if (var5 == 33) {
             return this.tesselateFlowerPot((FlowerPotBlock)var1, var2, var3, var4);
+        } else if (var5 == 35) {
+            return this.tesselateAnvil((AnvilBlock)var1, var2, var3, var4);
         } else if (var5 == 25) {
             return this.tesselateBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
         } else if (var5 == 26) {
@@ -593,6 +596,113 @@ public class BlockRenderer {
         }
 
         return true;
+    }
+
+    private boolean tesselateAnvil(AnvilBlock var1, int var2, int var3, int var4) {
+        Tesselator var5 = Tesselator.INSTANCE;
+        var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
+        float var6 = 1.0F;
+        int var7 = var1.getColor(this.world, var2, var3, var4);
+        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
+        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
+        float var10 = (var7 & 0xFF) / 255.0F;
+        if (GameRenderer.anaglyphEnabled) {
+            float var11 = (var8 * 30.0F + var9 * 59.0F + var10 * 11.0F) / 100.0F;
+            float var12 = (var8 * 30.0F + var9 * 70.0F) / 100.0F;
+            float var13 = (var8 * 30.0F + var10 * 70.0F) / 100.0F;
+            var8 = var11;
+            var9 = var12;
+            var10 = var13;
+        }
+
+        var5.color(var6 * var8, var6 * var9, var6 * var10);
+        return this.tesselateAnvil(var1, var2, var3, var4, this.world.getBlockMetadata(var2, var3, var4), false);
+    }
+
+    private boolean tesselateAnvil(AnvilBlock var1, int var2, int var3, int var4, int var5, boolean var6) {
+        int var7 = var6 ? 0 : var5 & 3;
+        boolean var8 = false;
+        float var9 = 0.0F;
+        switch (var7) {
+            case 0:
+                this.westFaceRotation = 2;
+                this.eastFaceRotation = 1;
+                this.topFaceRotation = 3;
+                this.bottomFaceRotation = 3;
+                break;
+            case 1:
+                this.northFaceRotation = 1;
+                this.southFaceRotation = 2;
+                this.topFaceRotation = 2;
+                this.bottomFaceRotation = 1;
+                var8 = true;
+                break;
+            case 2:
+                this.westFaceRotation = 1;
+                this.eastFaceRotation = 2;
+                break;
+            case 3:
+                this.northFaceRotation = 2;
+                this.southFaceRotation = 1;
+                this.topFaceRotation = 1;
+                this.bottomFaceRotation = 2;
+                var8 = true;
+        }
+
+        var9 = this.tesselateAnvilPart(var1, var2, var3, var4, 0, var9, 0.75F, 0.25F, 0.75F, var8, var6, var5);
+        var9 = this.tesselateAnvilPart(var1, var2, var3, var4, 1, var9, 0.5F, 0.0625F, 0.625F, var8, var6, var5);
+        var9 = this.tesselateAnvilPart(var1, var2, var3, var4, 2, var9, 0.25F, 0.3125F, 0.5F, var8, var6, var5);
+        var9 = this.tesselateAnvilPart(var1, var2, var3, var4, 3, var9, 0.625F, 0.375F, 1.0F, var8, var6, var5);
+        var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.northFaceRotation = 0;
+        this.southFaceRotation = 0;
+        this.westFaceRotation = 0;
+        this.eastFaceRotation = 0;
+        this.topFaceRotation = 0;
+        this.bottomFaceRotation = 0;
+        return true;
+    }
+
+    private float tesselateAnvilPart(
+        AnvilBlock var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, float var9, boolean var10, boolean var11, int var12
+    ) {
+        if (var10) {
+            float var13 = var7;
+            var7 = var9;
+            var9 = var13;
+        }
+
+        var7 /= 2.0F;
+        var9 /= 2.0F;
+        var1.currentRenderPart = var5;
+        var1.setShape(0.5F - var7, var6, 0.5F - var9, 0.5F + var7, var6 + var8, 0.5F + var9);
+        if (var11) {
+            Tesselator var16 = Tesselator.INSTANCE;
+            var16.begin();
+            var16.normal(0.0F, 1.0F, 0.0F);
+            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, var1.getSprite(1, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(0.0F, 0.0F, -1.0F);
+            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, var1.getSprite(2, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(0.0F, 0.0F, 1.0F);
+            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, var1.getSprite(3, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(-1.0F, 0.0F, 0.0F);
+            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, var1.getSprite(4, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(1.0F, 0.0F, 0.0F);
+            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, var1.getSprite(5, var12));
+            var16.end();
+        } else {
+            this.tesselateBlock(var1, var2, var3, var4);
+        }
+
+        return var6 + var8;
     }
 
     public boolean tesselateTorch(Block var1, int var2, int var3, int var4) {
@@ -5618,6 +5728,10 @@ public class BlockRenderer {
                 }
 
                 var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            } else if (var14 == 35) {
+                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                this.tesselateAnvil((AnvilBlock)var1, 0, 0, 0, var2, true);
+                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (var14 == 34) {
                 for (int var22 = 0; var22 < 3; var22++) {
                     if (var22 == 0) {
@@ -5731,8 +5845,10 @@ public class BlockRenderer {
             return true;
         } else if (var0 == 26) {
             return true;
+        } else if (var0 == 32) {
+            return true;
         } else {
-            return var0 == 32 ? true : var0 == 34;
+            return var0 == 34 ? true : var0 == 35;
         }
     }
 }

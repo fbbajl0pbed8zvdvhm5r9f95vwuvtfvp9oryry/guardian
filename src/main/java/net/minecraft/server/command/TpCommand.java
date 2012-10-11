@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
@@ -72,13 +73,19 @@ public class TpCommand extends AbstractCommand {
                 var4 = var4.substring(1);
             }
 
-            var8 += m_09637160(var1, var4, var5, var6);
+            var8 += parseDouble(var1, var4);
             if (!var10 && !var7) {
                 var8 += 0.5;
             }
         }
 
-        return var8;
+        if (var8 < var5) {
+            throw new InvalidNumberException("commands.generic.double.tooSmall", var8, var5);
+        } else if (var8 > var6) {
+            throw new InvalidNumberException("commands.generic.double.tooBig", var8, var6);
+        } else {
+            return var8;
+        }
     }
 
     @Override

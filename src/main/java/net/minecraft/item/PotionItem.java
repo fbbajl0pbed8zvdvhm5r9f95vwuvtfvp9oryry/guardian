@@ -137,6 +137,28 @@ public class PotionItem extends Item {
         return (var0 & 16384) != 0;
     }
 
+    @Override
+    public String getName(ItemStack var1) {
+        if (var1.getMetadata() == 0) {
+            return I18n.translate("item.emptyPotion.name").trim();
+        }
+
+        String var2 = "";
+        if (isSplashPotion(var1.getMetadata())) {
+            var2 = I18n.translate("potion.prefix.grenade").trim() + " ";
+        }
+
+        List var3 = Item.POTION.getPotionEffects(var1);
+        if (var3 != null && !var3.isEmpty()) {
+            String var5 = ((StatusEffectInstance)var3.get(0)).getName();
+            var5 = var5 + ".postfix";
+            return var2 + I18n.translate(var5).trim();
+        } else {
+            String var4 = PotionHelper.getPrefix(var1.getMetadata());
+            return I18n.translate(var4).trim() + " " + super.getName(var1);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public int getPotionColor(int var1) {
         return PotionHelper.getColor(var1, false);
@@ -167,29 +189,6 @@ public class PotionItem extends Item {
             return false;
         } else {
             return false;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getName(ItemStack var1) {
-        if (var1.getMetadata() == 0) {
-            return I18n.translate("item.emptyPotion.name").trim();
-        }
-
-        String var2 = "";
-        if (isSplashPotion(var1.getMetadata())) {
-            var2 = I18n.translate("potion.prefix.grenade").trim() + " ";
-        }
-
-        List var3 = Item.POTION.getPotionEffects(var1);
-        if (var3 != null && !var3.isEmpty()) {
-            String var5 = ((StatusEffectInstance)var3.get(0)).getName();
-            var5 = var5 + ".postfix";
-            return var2 + I18n.translate(var5).trim();
-        } else {
-            String var4 = PotionHelper.getPrefix(var1.getMetadata());
-            return I18n.translate(var4).trim() + " " + super.getName(var1);
         }
     }
 

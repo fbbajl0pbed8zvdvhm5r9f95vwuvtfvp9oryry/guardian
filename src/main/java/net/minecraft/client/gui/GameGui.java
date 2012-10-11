@@ -22,6 +22,7 @@ import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.WorldChunk;
@@ -137,11 +138,11 @@ public class GameGui extends GuiElement {
                         }
                     }
 
-                    byte var79 = 16;
+                    byte var80 = 16;
                     if (this.minecraft.player.hasStatusEffect(StatusEffect.POISON)) {
-                        var79 += 36;
+                        var80 += 36;
                     } else if (this.minecraft.player.hasStatusEffect(StatusEffect.WITHER)) {
-                        var79 += 72;
+                        var80 += 72;
                     }
 
                     byte var27 = 0;
@@ -167,74 +168,74 @@ public class GameGui extends GuiElement {
                     this.drawTexture(var28, var29, 16 + var27 * 9, 9 * var30, 9, 9);
                     if (var11) {
                         if (var25 * 2 + 1 < var13) {
-                            this.drawTexture(var28, var29, var79 + 54, 9 * var30, 9, 9);
+                            this.drawTexture(var28, var29, var80 + 54, 9 * var30, 9, 9);
                         }
 
                         if (var25 * 2 + 1 == var13) {
-                            this.drawTexture(var28, var29, var79 + 63, 9 * var30, 9, 9);
+                            this.drawTexture(var28, var29, var80 + 63, 9 * var30, 9, 9);
                         }
                     }
 
                     if (var25 * 2 + 1 < var12) {
-                        this.drawTexture(var28, var29, var79 + 36, 9 * var30, 9, 9);
+                        this.drawTexture(var28, var29, var80 + 36, 9 * var30, 9, 9);
                     }
 
                     if (var25 * 2 + 1 == var12) {
-                        this.drawTexture(var28, var29, var79 + 45, 9 * var30, 9, 9);
+                        this.drawTexture(var28, var29, var80 + 45, 9 * var30, 9, 9);
                     }
                 }
 
                 this.minecraft.profiler.swap("food");
 
                 for (int var77 = 0; var77 < 10; var77++) {
-                    int var80 = var65;
-                    byte var82 = 16;
-                    byte var84 = 0;
+                    int var81 = var65;
+                    byte var83 = 16;
+                    byte var85 = 0;
                     if (this.minecraft.player.hasStatusEffect(StatusEffect.HUNGER)) {
-                        var82 += 36;
-                        var84 = 13;
+                        var83 += 36;
+                        var85 = 13;
                     }
 
                     if (this.minecraft.player.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (var16 * 3 + 1) == 0) {
-                        var80 += this.random.nextInt(3) - 1;
+                        var81 += this.random.nextInt(3) - 1;
                     }
 
                     if (var14) {
-                        var84 = 1;
+                        var85 = 1;
                     }
 
-                    int var86 = var19 - var77 * 8 - 9;
-                    this.drawTexture(var86, var80, 16 + var84 * 9, 27, 9, 9);
+                    int var87 = var19 - var77 * 8 - 9;
+                    this.drawTexture(var87, var81, 16 + var85 * 9, 27, 9, 9);
                     if (var14) {
                         if (var77 * 2 + 1 < var17) {
-                            this.drawTexture(var86, var80, var82 + 54, 27, 9, 9);
+                            this.drawTexture(var87, var81, var83 + 54, 27, 9, 9);
                         }
 
                         if (var77 * 2 + 1 == var17) {
-                            this.drawTexture(var86, var80, var82 + 63, 27, 9, 9);
+                            this.drawTexture(var87, var81, var83 + 63, 27, 9, 9);
                         }
                     }
 
                     if (var77 * 2 + 1 < var16) {
-                        this.drawTexture(var86, var80, var82 + 36, 27, 9, 9);
+                        this.drawTexture(var87, var81, var83 + 36, 27, 9, 9);
                     }
 
                     if (var77 * 2 + 1 == var16) {
-                        this.drawTexture(var86, var80, var82 + 45, 27, 9, 9);
+                        this.drawTexture(var87, var81, var83 + 45, 27, 9, 9);
                     }
                 }
 
                 this.minecraft.profiler.swap("air");
                 if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
                     int var78 = this.minecraft.player.getBreath();
-                    int var81 = MathHelper.ceil((var78 - 2) * 10.0 / 300.0);
-                    int var83 = MathHelper.ceil(var78 * 10.0 / 300.0) - var81;
+                    int var82 = MathHelper.ceil((var78 - 2) * 10.0 / 300.0);
+                    int var84 = MathHelper.ceil(var78 * 10.0 / 300.0) - var82;
 
-                    for (int var85 = 0; var85 < var81 + var83; var85++) {
-                        if (var85 < var81) {
-                            this.drawTexture(var19 - var85 * 8 - 9, var68, 16, 18, 9, 9);
+                    for (int var86 = 0; var86 < var82 + var84; var86++) {
+                        if (var86 < var82) {
+                            this.drawTexture(var19 - var86 * 8 - 9, var68, 16, 18, 9, 9);
                         } else {
-                            this.drawTexture(var19 - var85 * 8 - 9, var68, 25, 18, 9, 9);
+                            this.drawTexture(var19 - var86 * 8 - 9, var68, 25, 18, 9, 9);
                         }
                     }
                 }
@@ -307,7 +308,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 12w40b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 12w41a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -328,27 +329,22 @@ public class GameGui extends GuiElement {
                 var8, String.format("y: %.3f (feet pos, %.3f eyes pos)", this.minecraft.player.shape.minY, this.minecraft.player.y), 2, 72, 14737632
             );
             this.drawString(var8, String.format("z: %.5f (%d) // c: %d (%d)", this.minecraft.player.z, var72, var72 >> 4, var72 & 15), 2, 80, 14737632);
-            this.drawString(
-                var8,
-                "f: " + (MathHelper.floor(this.minecraft.player.yaw * 4.0F / 360.0F + 0.5) & 3) + " / " + MathHelper.wrapDegrees(this.minecraft.player.yaw),
-                2,
-                88,
-                14737632
-            );
+            int var74 = MathHelper.floor(this.minecraft.player.yaw * 4.0F / 360.0F + 0.5) & 3;
+            this.drawString(var8, "f: " + var74 + " (" + Facings.NAMES[var74] + ") / " + MathHelper.wrapDegrees(this.minecraft.player.yaw), 2, 88, 14737632);
             if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var66, var69, var72)) {
-                WorldChunk var74 = this.minecraft.world.getChunk(var66, var72);
+                WorldChunk var79 = this.minecraft.world.getChunk(var66, var72);
                 this.drawString(
                     var8,
                     "lc: "
-                        + (var74.getHighestSectionOffset() + 15)
+                        + (var79.getHighestSectionOffset() + 15)
                         + " b: "
-                        + var74.getBiomeAt(var66 & 15, var72 & 15, this.minecraft.world.getBiomeSource()).name
+                        + var79.getBiomeAt(var66 & 15, var72 & 15, this.minecraft.world.getBiomeSource()).name
                         + " bl: "
-                        + var74.getLightAt(LightType.BLOCK, var66 & 15, var69, var72 & 15)
+                        + var79.getLightAt(LightType.BLOCK, var66 & 15, var69, var72 & 15)
                         + " sl: "
-                        + var74.getLightAt(LightType.SKY, var66 & 15, var69, var72 & 15)
+                        + var79.getLightAt(LightType.SKY, var66 & 15, var69, var72 & 15)
                         + " rl: "
-                        + var74.getActualLightAt(var66 & 15, var69, var72 & 15, 0),
+                        + var79.getActualLightAt(var66 & 15, var69, var72 & 15, 0),
                     2,
                     96,
                     14737632

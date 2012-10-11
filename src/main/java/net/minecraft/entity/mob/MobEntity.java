@@ -304,6 +304,7 @@ public abstract class MobEntity extends Entity {
     @Override
     protected void registerSyncedData() {
         this.syncedData.register(8, this.statusEffect);
+        this.syncedData.register(9, (byte)0);
     }
 
     public boolean canSee(Entity var1) {
@@ -668,6 +669,10 @@ public abstract class MobEntity extends Entity {
 
         if (var1.isFire() && this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
             return false;
+        }
+
+        if (var1 == DamageSource.ANVIL && this.getEquipment(4) != null) {
+            var2 = (int)(var2 * 0.3F);
         }
 
         this.walkAnimationSpeed = 1.5F;
@@ -1554,11 +1559,13 @@ public abstract class MobEntity extends Entity {
         if (this.hasStatusEffect) {
             if (!this.world.isMultiplayer) {
                 if (this.statusEffects.isEmpty()) {
+                    this.syncedData.update(9, (byte)0);
                     this.syncedData.update(8, 0);
                     this.setInvisible(false);
                 } else {
-                    int var10 = PotionHelper.getColor(this.statusEffects.values());
-                    this.syncedData.update(8, var10);
+                    int var11 = PotionHelper.getColor(this.statusEffects.values());
+                    this.syncedData.update(9, Byte.valueOf((byte)(PotionHelper.isAllAmbient(this.statusEffects.values()) ? 1 : 0)));
+                    this.syncedData.update(8, var11);
                     this.setInvisible(this.hasStatusEffect(StatusEffect.INVISIBILITY.id));
                 }
             }
@@ -1566,28 +1573,33 @@ public abstract class MobEntity extends Entity {
             this.hasStatusEffect = false;
         }
 
-        int var11 = this.syncedData.getInt(8);
-        if (var11 > 0) {
-            boolean var12 = false;
+        int var12 = this.syncedData.getInt(8);
+        boolean var13 = this.syncedData.getByte(9) > 0;
+        if (var12 > 0) {
+            boolean var4 = false;
             if (!this.isInvisible()) {
-                var12 = this.random.nextBoolean();
+                var4 = this.random.nextBoolean();
             } else {
-                var12 = this.random.nextInt(15) == 0;
+                var4 = this.random.nextInt(15) == 0;
             }
 
-            if (var12 && var11 > 0) {
-                double var4 = (var11 >> 16 & 0xFF) / 255.0;
-                double var6 = (var11 >> 8 & 0xFF) / 255.0;
-                double var8 = (var11 >> 0 & 0xFF) / 255.0;
+            if (var13) {
+                var4 &= this.random.nextInt(5) == 0;
+            }
+
+            if (var4 && var12 > 0) {
+                double var5 = (var12 >> 16 & 0xFF) / 255.0;
+                double var7 = (var12 >> 8 & 0xFF) / 255.0;
+                double var9 = (var12 >> 0 & 0xFF) / 255.0;
                 this.world
                     .addParticle(
-                        "mobSpell",
+                        var13 ? "mobSpellAmbient" : "mobSpell",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height - this.eyeHeight,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
-                        var4,
-                        var6,
-                        var8
+                        var5,
+                        var7,
+                        var9
                     );
             }
         }

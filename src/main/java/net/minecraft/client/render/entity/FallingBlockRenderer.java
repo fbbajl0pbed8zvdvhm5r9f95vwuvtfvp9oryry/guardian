@@ -25,7 +25,7 @@ public class FallingBlockRenderer extends EntityRenderer {
         Block var10 = Block.BY_ID[var1.block];
         World var11 = var1.getWorld();
         GL11.glDisable(2896);
-        if (var10 == Block.DRAGON_EGG) {
+        if (var10.getRenderType() != 0) {
             this.blockRenderer.world = var11;
             Tesselator var12 = Tesselator.INSTANCE;
             var12.begin();

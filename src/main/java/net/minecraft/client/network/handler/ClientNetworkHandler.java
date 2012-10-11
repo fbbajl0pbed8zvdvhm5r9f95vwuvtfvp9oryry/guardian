@@ -99,7 +99,6 @@ import net.minecraft.network.packet.BlockUpdatePacket;
 import net.minecraft.network.packet.BlocksUpdatePacket;
 import net.minecraft.network.packet.ChatMessagePacket;
 import net.minecraft.network.packet.ClientReplyPacket;
-import net.minecraft.network.packet.ClientSettingsPacket;
 import net.minecraft.network.packet.ClientStatusPacket;
 import net.minecraft.network.packet.CloseInventoryMenuPacket;
 import net.minecraft.network.packet.CommandSuggestionsPacket;
@@ -263,15 +262,7 @@ public class ClientNetworkHandler extends PacketHandler {
         this.minecraft.player.networkId = var1.gameVersion;
         this.maxPlayerCount = var1.maxPlayerCount;
         this.minecraft.interactionManager.setGameMode(var1.gameMode);
-        this.sendPacket(
-            new ClientSettingsPacket(
-                this.minecraft.options.language,
-                this.minecraft.options.viewDistance,
-                this.minecraft.options.chatVisibility,
-                this.minecraft.options.chatColors,
-                this.minecraft.options.difficulty
-            )
-        );
+        this.minecraft.options.syncClientSettings();
     }
 
     @Override
@@ -851,6 +842,10 @@ public class ClientNetworkHandler extends PacketHandler {
                 break;
             case 7:
                 var2.openBeaconMenu(new BeaconBlockEntity());
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 8:
+                var2.openAnvilMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
                 var2.menu.networkId = var1.menuId;
         }
     }

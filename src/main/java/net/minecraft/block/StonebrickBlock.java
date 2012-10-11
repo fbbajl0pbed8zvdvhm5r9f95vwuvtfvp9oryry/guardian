@@ -30,7 +30,7 @@ public class StonebrickBlock extends Block {
     }
 
     @Override
-    protected int getDropItemMetadata(int var1) {
+    public int getDropItemMetadata(int var1) {
         return var1;
     }
 

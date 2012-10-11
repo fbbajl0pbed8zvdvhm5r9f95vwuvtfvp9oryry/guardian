@@ -81,7 +81,7 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    protected int getDropItemMetadata(int var1) {
+    public int getDropItemMetadata(int var1) {
         return var1 & 7;
     }
 

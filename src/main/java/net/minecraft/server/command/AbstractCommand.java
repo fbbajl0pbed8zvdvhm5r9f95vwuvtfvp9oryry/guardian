@@ -67,17 +67,6 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static double m_09637160(CommandSource var0, String var1, double var2, double var4) {
-        double var6 = parseDouble(var0, var1);
-        if (var6 < var2) {
-            throw new InvalidNumberException("commands.generic.double.tooSmall", var6, var2);
-        } else if (var6 > var4) {
-            throw new InvalidNumberException("commands.generic.double.tooBig", var6, var4);
-        } else {
-            return var6;
-        }
-    }
-
     public static ServerPlayerEntity asPlayer(CommandSource var0) {
         if (var0 instanceof ServerPlayerEntity) {
             return (ServerPlayerEntity)var0;

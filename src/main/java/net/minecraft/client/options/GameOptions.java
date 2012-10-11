@@ -55,6 +55,7 @@ public class GameOptions {
     public boolean hideServerAddress = false;
     public boolean advancedItemTooltips = false;
     public boolean pauseOnUnfocus = true;
+    public boolean showCape = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -237,6 +238,10 @@ public class GameOptions {
             this.snooperEnabled = !this.snooperEnabled;
         }
 
+        if (var1 == GameOptions__Option.SHOW_CAPE) {
+            this.showCape = !this.showCape;
+        }
+
         if (var1 == GameOptions__Option.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
             if (this.minecraft.isFullscreen() != this.fullscreen) {
@@ -296,6 +301,8 @@ public class GameOptions {
                 return this.fullscreen;
             case ENABLE_VSYNC:
                 return this.vsync;
+            case SHOW_CAPE:
+                return this.showCape;
             default:
                 return false;
         }
@@ -500,6 +507,10 @@ public class GameOptions {
                         this.pauseOnUnfocus = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("showCape")) {
+                        this.showCape = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.name)) {
                             var7.keyCode = Integer.parseInt(var3[1]);
@@ -561,6 +572,7 @@ public class GameOptions {
             var1.println("hideServerAddress:" + this.hideServerAddress);
             var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
             var1.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
+            var1.println("showCape:" + this.showCape);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.name + ":" + var5.keyCode);
@@ -572,11 +584,15 @@ public class GameOptions {
             var6.printStackTrace();
         }
 
+        this.syncClientSettings();
+    }
+
+    public void syncClientSettings() {
         if (this.minecraft.player != null) {
             this.minecraft
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.difficulty));
+                .sendPacket(new ClientSettingsPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.difficulty, this.showCape));
         }
     }
 

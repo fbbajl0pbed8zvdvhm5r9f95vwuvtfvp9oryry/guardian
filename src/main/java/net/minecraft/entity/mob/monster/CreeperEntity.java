@@ -21,8 +21,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class CreeperEntity extends MonsterEntity {
-    int fuse;
-    int lastFuse;
+    private int lastFuse;
+    private int fuse;
+    private int fuseTime = 30;
+    private int explosionRadius = 3;
 
     public CreeperEntity(World var1) {
         super(var1);
@@ -52,8 +54,8 @@ public class CreeperEntity extends MonsterEntity {
     protected void takeFallDamage(float var1) {
         super.takeFallDamage(var1);
         this.fuse = (int)(this.fuse + var1 * 1.5F);
-        if (this.fuse > 25) {
-            this.fuse = 25;
+        if (this.fuse > this.fuseTime - 5) {
+            this.fuse = this.fuseTime - 5;
         }
     }
 
@@ -75,12 +77,22 @@ public class CreeperEntity extends MonsterEntity {
         if (this.syncedData.getByte(17) == 1) {
             var1.putBoolean("powered", true);
         }
+
+        var1.putShort("Fuse", (short)this.fuseTime);
+        var1.putByte("ExplosionRadius", (byte)this.explosionRadius);
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.syncedData.update(17, (byte)(var1.getBoolean("powered") ? 1 : 0));
+        if (var1.contains("Fuse")) {
+            this.fuseTime = var1.getShort("Fuse");
+        }
+
+        if (var1.contains("ExplosionRadius")) {
+            this.explosionRadius = var1.getByte("ExplosionRadius");
+        }
     }
 
     @Override
@@ -97,14 +109,14 @@ public class CreeperEntity extends MonsterEntity {
                 this.fuse = 0;
             }
 
-            if (this.fuse >= 30) {
-                this.fuse = 30;
+            if (this.fuse >= this.fuseTime) {
+                this.fuse = this.fuseTime;
                 if (!this.world.isMultiplayer) {
                     boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");
                     if (this.isCharged()) {
-                        this.world.explode(this, this.x, this.y, this.z, 6.0F, var2);
+                        this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * 2, var2);
                     } else {
-                        this.world.explode(this, this.x, this.y, this.z, 3.0F, var2);
+                        this.world.explode(this, this.x, this.y, this.z, this.explosionRadius, var2);
                     }
 
                     this.remove();
@@ -144,7 +156,7 @@ public class CreeperEntity extends MonsterEntity {
 
     @Environment(EnvType.CLIENT)
     public float getFuse(float var1) {
-        return (this.lastFuse + (this.fuse - this.lastFuse) * var1) / 28.0F;
+        return (this.lastFuse + (this.fuse - this.lastFuse) * var1) / (this.fuseTime - 2);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package net.minecraft.entity.projectile;
 
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
@@ -27,6 +29,7 @@ public class PotionEntity extends ThrownEntity {
         this.statusEffect = var3;
     }
 
+    @Environment(EnvType.CLIENT)
     public PotionEntity(World var1, double var2, double var4, double var6, int var8) {
         this(var1, var2, var4, var6, new ItemStack(Item.POTION, 1, var8));
     }

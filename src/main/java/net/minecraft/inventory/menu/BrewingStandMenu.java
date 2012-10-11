@@ -64,54 +64,54 @@ public class BrewingStandMenu extends InventoryMenu {
     }
 
     @Override
-    public ItemStack quickMoveItem(int var1) {
-        ItemStack var2 = null;
-        InventorySlot var3 = (InventorySlot)this.slots.get(var1);
-        if (var3 != null && var3.hasItem()) {
-            ItemStack var4 = var3.getItem();
-            var2 = var4.copy();
-            if ((var1 < 0 || var1 > 2) && var1 != 3) {
-                if (!this.ingredientSlot.hasItem() && this.ingredientSlot.isItemAllowed(var4)) {
-                    if (!this.moveItem(var4, 3, 4, false)) {
+    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
+        if (var4 != null && var4.hasItem()) {
+            ItemStack var5 = var4.getItem();
+            var3 = var5.copy();
+            if ((var2 < 0 || var2 > 2) && var2 != 3) {
+                if (!this.ingredientSlot.hasItem() && this.ingredientSlot.isItemAllowed(var5)) {
+                    if (!this.moveItem(var5, 3, 4, false)) {
                         return null;
                     }
-                } else if (BrewingStandMenu__PotionSlot.matches(var2)) {
-                    if (!this.moveItem(var4, 0, 3, false)) {
+                } else if (BrewingStandMenu__PotionSlot.matches(var3)) {
+                    if (!this.moveItem(var5, 0, 3, false)) {
                         return null;
                     }
-                } else if (var1 >= 4 && var1 < 31) {
-                    if (!this.moveItem(var4, 31, 40, false)) {
+                } else if (var2 >= 4 && var2 < 31) {
+                    if (!this.moveItem(var5, 31, 40, false)) {
                         return null;
                     }
-                } else if (var1 >= 31 && var1 < 40) {
-                    if (!this.moveItem(var4, 4, 31, false)) {
+                } else if (var2 >= 31 && var2 < 40) {
+                    if (!this.moveItem(var5, 4, 31, false)) {
                         return null;
                     }
-                } else if (!this.moveItem(var4, 4, 40, false)) {
+                } else if (!this.moveItem(var5, 4, 40, false)) {
                     return null;
                 }
             } else {
-                if (!this.moveItem(var4, 4, 40, true)) {
+                if (!this.moveItem(var5, 4, 40, true)) {
                     return null;
                 }
 
-                var3.onQuickMoved(var4, var2);
+                var4.onQuickMoved(var5, var3);
             }
 
-            if (var4.size == 0) {
-                var3.setItem(null);
+            if (var5.size == 0) {
+                var4.setItem(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.size == var2.size) {
+            if (var5.size == var3.size) {
                 return null;
             }
 
-            var3.onItemRemoved(var4);
+            var4.onItemRemoved(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

@@ -66,20 +66,20 @@ public class CraftingResultSlot extends InventorySlot {
     }
 
     @Override
-    public void onItemRemoved(ItemStack var1) {
-        this.checkAchievements(var1);
+    public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
+        this.checkAchievements(var2);
 
-        for (int var2 = 0; var2 < this.craftingInventory.getSize(); var2++) {
-            ItemStack var3 = this.craftingInventory.getItem(var2);
-            if (var3 != null) {
-                this.craftingInventory.removeItem(var2, 1);
-                if (var3.getItem().hasRecipeRemainder()) {
-                    ItemStack var4 = new ItemStack(var3.getItem().getRecipeRemainder());
-                    if (!var3.getItem().insertable(var3) || !this.player.inventory.addItem(var4)) {
-                        if (this.craftingInventory.getItem(var2) == null) {
-                            this.craftingInventory.setItem(var2, var4);
+        for (int var3 = 0; var3 < this.craftingInventory.getSize(); var3++) {
+            ItemStack var4 = this.craftingInventory.getItem(var3);
+            if (var4 != null) {
+                this.craftingInventory.removeItem(var3, 1);
+                if (var4.getItem().hasRecipeRemainder()) {
+                    ItemStack var5 = new ItemStack(var4.getItem().getRecipeRemainder());
+                    if (!var4.getItem().insertable(var4) || !this.player.inventory.addItem(var5)) {
+                        if (this.craftingInventory.getItem(var3) == null) {
+                            this.craftingInventory.setItem(var3, var5);
                         } else {
-                            this.player.dropItem(var4);
+                            this.player.dropItem(var5);
                         }
                     }
                 }

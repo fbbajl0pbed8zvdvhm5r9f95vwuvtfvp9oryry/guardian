@@ -15,7 +15,7 @@ class MinecraftServer__45686073__24985645 extends DispenseProjectileBehavior {
 
     @Override
     protected Dispensable createProjectile(World var1, IPosition var2) {
-        return new PotionEntity(var1, var2.getX(), var2.getY(), var2.getZ(), this.f_48558187.getMetadata());
+        return new PotionEntity(var1, var2.getX(), var2.getY(), var2.getZ(), this.f_48558187.copy());
     }
 
     @Override

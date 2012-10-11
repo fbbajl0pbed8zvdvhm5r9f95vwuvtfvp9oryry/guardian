@@ -572,6 +572,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void openEnchantingTableMenu(int var1, int var2, int var3) {
     }
 
+    public void openAnvilMenu(int var1, int var2, int var3) {
+    }
+
     public void openCraftingTableMenu(int var1, int var2, int var3) {
     }
 
@@ -864,10 +867,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void addEnchantedCritParticles(Entity var1) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public void remove() {
         super.remove();
@@ -875,6 +874,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         if (this.menu != null) {
             this.menu.close(this);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
     }
 
     @Override
@@ -1017,6 +1020,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1037,18 +1045,27 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return 0.0F;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     public boolean isSleepingLongEnough() {
         return this.sleeping && this.sleepingTime >= 100;
+    }
+
+    protected void setHidesCape(int var1, boolean var2) {
+        byte var3 = this.syncedData.getByte(16);
+        if (var2) {
+            this.syncedData.update(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected boolean hidesCape(int var1) {
+        return (this.syncedData.getByte(16) & 1 << var1) != 0;
     }
 
     public void addMessage(String var1) {
@@ -1249,8 +1266,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.xpLevel = 0;
         }
 
-        if (var1 > 0 && this.lastXpSoundTime < this.ticks - 100) {
-            this.world.playSound(this, "random.levelup", 0.75F, 1.0F);
+        if (var1 > 0 && this.xpLevel % 5 == 0 && this.lastXpSoundTime < this.ticks - 100.0F) {
+            float var2 = this.xpLevel > 30 ? 1.0F : this.xpLevel / 30.0F;
+            this.world.playSound(this, "random.levelup", var2 * 0.75F, 1.0F);
             this.lastXpSoundTime = this.ticks;
         }
     }
@@ -1406,6 +1424,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public ItemStack[] getEquipment() {
         return this.inventory.armor;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hidesCape() {
+        return this.hidesCape(1);
     }
 }
 

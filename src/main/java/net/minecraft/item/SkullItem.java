@@ -116,7 +116,6 @@ public class SkullItem extends Item {
         return super.getTranslationKey() + "." + SKULL_TYPES[var2];
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getName(ItemStack var1) {
         return var1.getMetadata() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner")

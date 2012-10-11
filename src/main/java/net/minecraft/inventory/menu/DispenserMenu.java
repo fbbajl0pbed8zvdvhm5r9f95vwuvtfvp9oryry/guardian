@@ -35,34 +35,34 @@ public class DispenserMenu extends InventoryMenu {
     }
 
     @Override
-    public ItemStack quickMoveItem(int var1) {
-        ItemStack var2 = null;
-        InventorySlot var3 = (InventorySlot)this.slots.get(var1);
-        if (var3 != null && var3.hasItem()) {
-            ItemStack var4 = var3.getItem();
-            var2 = var4.copy();
-            if (var1 < 9) {
-                if (!this.moveItem(var4, 9, 45, true)) {
+    public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
+        if (var4 != null && var4.hasItem()) {
+            ItemStack var5 = var4.getItem();
+            var3 = var5.copy();
+            if (var2 < 9) {
+                if (!this.moveItem(var5, 9, 45, true)) {
                     return null;
                 }
-            } else if (!this.moveItem(var4, 0, 9, false)) {
+            } else if (!this.moveItem(var5, 0, 9, false)) {
                 return null;
             }
 
-            if (var4.size == 0) {
-                var3.setItem(null);
+            if (var5.size == 0) {
+                var4.setItem(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.size == var2.size) {
+            if (var5.size == var3.size) {
                 return null;
             }
 
-            var3.onItemRemoved(var4);
+            var4.onItemRemoved(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

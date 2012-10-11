@@ -3,8 +3,6 @@ package net.minecraft.entity;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.mob.IronGolemEntity;
@@ -135,7 +133,6 @@ public class Entities {
         return (String)TYPE_TO_KEY.get(var0.getClass());
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getKey(int var0) {
         Class var1 = (Class)ID_TO_TYPE.get(var0);
         return var1 != null ? (String)TYPE_TO_KEY.get(var1) : null;

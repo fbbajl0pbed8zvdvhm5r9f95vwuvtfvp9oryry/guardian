@@ -20,7 +20,6 @@ public class SpawnEggItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getName(ItemStack var1) {
         String var2 = ("" + I18n.translate(this.getTranslationKey() + ".name")).trim();

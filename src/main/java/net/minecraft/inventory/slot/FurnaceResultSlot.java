@@ -33,9 +33,9 @@ public class FurnaceResultSlot extends InventorySlot {
     }
 
     @Override
-    public void onItemRemoved(ItemStack var1) {
-        this.checkAchievements(var1);
-        super.onItemRemoved(var1);
+    public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
+        this.checkAchievements(var2);
+        super.onItemRemoved(var1, var2);
     }
 
     @Override
