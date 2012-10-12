@@ -200,26 +200,28 @@ public abstract class InventoryMenu {
             }
         } else if (var3 == 2 && var2 >= 0 && var2 < 9) {
             InventorySlot var12 = (InventorySlot)this.slots.get(var1);
-            ItemStack var15 = var6.getItem(var2);
-            boolean var9 = var15 == null || var12.inventory == var6 && var12.isItemAllowed(var15);
-            int var10 = -1;
-            if (!var9) {
-                var10 = var6.getEmptySlot();
-                var9 |= var10 > -1;
-            }
+            if (var12.canPickUp(var4)) {
+                ItemStack var15 = var6.getItem(var2);
+                boolean var9 = var15 == null || var12.inventory == var6 && var12.isItemAllowed(var15);
+                int var10 = -1;
+                if (!var9) {
+                    var10 = var6.getEmptySlot();
+                    var9 |= var10 > -1;
+                }
 
-            if (var12 != null && var12.hasItem() && var9) {
-                ItemStack var11 = var12.getItem();
-                var6.setItem(var2, var11);
-                if ((var12.inventory != var6 || !var12.isItemAllowed(var15)) && var15 != null) {
-                    if (var10 > -1) {
-                        var6.addItem(var15);
-                        var12.setItem(null);
+                if (var12 != null && var12.hasItem() && var9) {
+                    ItemStack var11 = var12.getItem();
+                    var6.setItem(var2, var11);
+                    if ((var12.inventory != var6 || !var12.isItemAllowed(var15)) && var15 != null) {
+                        if (var10 > -1) {
+                            var6.addItem(var15);
+                            var12.setItem(null);
+                            var12.onItemRemoved(var4, var11);
+                        }
+                    } else {
+                        var12.setItem(var15);
                         var12.onItemRemoved(var4, var11);
                     }
-                } else {
-                    var12.setItem(var15);
-                    var12.onItemRemoved(var4, var11);
                 }
             }
         } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 > 0) {

@@ -546,6 +546,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.lastSentXp = -1;
         this.lastHealth = -1;
         this.lastHungerLevel = -1;
+        this.removedEntities.addAll(((ServerPlayerEntity)var1).removedEntities);
     }
 
     @Override

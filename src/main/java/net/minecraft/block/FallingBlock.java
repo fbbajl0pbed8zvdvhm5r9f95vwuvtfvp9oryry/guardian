@@ -52,7 +52,7 @@ public class FallingBlock extends Block {
                     var1.setBlock(var2, var3, var4, this.id);
                 }
             } else if (!var1.isMultiplayer) {
-                FallingBlockEntity var9 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id);
+                FallingBlockEntity var9 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id, var1.getBlockMetadata(var2, var3, var4));
                 var1.addEntity(var9);
             }
         }

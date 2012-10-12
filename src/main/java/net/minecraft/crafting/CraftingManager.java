@@ -233,7 +233,7 @@ public class CraftingManager {
             Item var12 = Item.BY_ID[var4.id];
             int var14 = var12.getMaxDamage() - var4.getDamage();
             int var8 = var12.getMaxDamage() - var5.getDamage();
-            int var9 = var14 + var8 + var12.getMaxDamage() * 10 / 100;
+            int var9 = var14 + var8 + var12.getMaxDamage() * 5 / 100;
             int var10 = var12.getMaxDamage() - var9;
             if (var10 < 0) {
                 var10 = 0;

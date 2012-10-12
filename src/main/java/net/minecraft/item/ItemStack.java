@@ -366,7 +366,7 @@ public final class ItemStack {
             } else {
                 var5 = var5 + String.format("#%04d%s", this.id, var6);
             }
-        } else if (this.id == Item.FILLED_MAP.id) {
+        } else if (!this.hasCustomHoverName() && this.id == Item.FILLED_MAP.id) {
             var5 = var5 + " #" + this.metadata;
         }
 

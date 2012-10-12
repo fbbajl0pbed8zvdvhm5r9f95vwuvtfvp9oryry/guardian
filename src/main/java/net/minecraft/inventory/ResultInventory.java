@@ -13,7 +13,7 @@ public class ResultInventory implements Inventory {
 
     @Override
     public ItemStack getItem(int var1) {
-        return this.items[var1];
+        return this.items[0];
     }
 
     @Override
@@ -23,9 +23,9 @@ public class ResultInventory implements Inventory {
 
     @Override
     public ItemStack removeItem(int var1, int var2) {
-        if (this.items[var1] != null) {
-            ItemStack var3 = this.items[var1];
-            this.items[var1] = null;
+        if (this.items[0] != null) {
+            ItemStack var3 = this.items[0];
+            this.items[0] = null;
             return var3;
         } else {
             return null;
@@ -34,9 +34,9 @@ public class ResultInventory implements Inventory {
 
     @Override
     public ItemStack removeItemQuietly(int var1) {
-        if (this.items[var1] != null) {
-            ItemStack var2 = this.items[var1];
-            this.items[var1] = null;
+        if (this.items[0] != null) {
+            ItemStack var2 = this.items[0];
+            this.items[0] = null;
             return var2;
         } else {
             return null;
@@ -45,7 +45,7 @@ public class ResultInventory implements Inventory {
 
     @Override
     public void setItem(int var1, ItemStack var2) {
-        this.items[var1] = var2;
+        this.items[0] = var2;
     }
 
     @Override

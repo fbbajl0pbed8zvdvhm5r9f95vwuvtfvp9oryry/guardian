@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
@@ -17,7 +18,7 @@ public class KillCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = asPlayer(var1);
-        var3.getDisplayItemInHand().setDamage(var3.getRandom().nextInt(1000));
+        var3.takeDamage(DamageSource.OUT_OF_WORLD, 1000);
         var1.sendMessage("Ouch. That looks like it hurt.");
     }
 }

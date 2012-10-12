@@ -824,10 +824,10 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack var22 = this.player.inventory.getSelectedItem();
-                if (var18 != null && var18.id == Item.WRITTEN_BOOK.id && var22.id == Item.BOOK_AND_QUILL.id) {
-                    var22.setNbt(var18.getNbt());
-                    var22.id = Item.WRITTEN_BOOK.id;
+                ItemStack var23 = this.player.inventory.getSelectedItem();
+                if (var18 != null && var18.id == Item.WRITTEN_BOOK.id && var23.id == Item.BOOK_AND_QUILL.id) {
+                    var23.setNbt(var18.getNbt());
+                    var23.id = Item.WRITTEN_BOOK.id;
                 }
             } catch (Exception var11) {
                 var11.printStackTrace();
@@ -836,9 +836,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             try {
                 DataInputStream var14 = new DataInputStream(new ByteArrayInputStream(var1.data));
                 int var19 = var14.readInt();
-                InventoryMenu var23 = this.player.menu;
-                if (var23 instanceof TraderMenu) {
-                    ((TraderMenu)var23).setRecipeIndex(var19);
+                InventoryMenu var24 = this.player.menu;
+                if (var24 instanceof TraderMenu) {
+                    ((TraderMenu)var24).setRecipeIndex(var19);
                 }
             } catch (Exception var10) {
                 var10.printStackTrace();
@@ -850,13 +850,13 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 try {
                     DataInputStream var15 = new DataInputStream(new ByteArrayInputStream(var1.data));
                     int var20 = var15.readInt();
-                    int var24 = var15.readInt();
+                    int var25 = var15.readInt();
                     int var5 = var15.readInt();
                     String var6 = Packet.readString(var15, 256);
-                    BlockEntity var7 = this.player.world.getBlockEntity(var20, var24, var5);
+                    BlockEntity var7 = this.player.world.getBlockEntity(var20, var25, var5);
                     if (var7 != null && var7 instanceof CommandBlockBlockEntity) {
                         ((CommandBlockBlockEntity)var7).setCommand(var6);
-                        this.player.world.notifyBlockChanged(var20, var24, var5);
+                        this.player.world.notifyBlockChanged(var20, var25, var5);
                         this.player.sendMessage("Command set: " + var6);
                     }
                 } catch (Exception var9) {
@@ -870,24 +870,29 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 try {
                     DataInputStream var16 = new DataInputStream(new ByteArrayInputStream(var1.data));
                     int var21 = var16.readInt();
-                    int var25 = var16.readInt();
-                    BeaconMenu var26 = (BeaconMenu)this.player.menu;
-                    InventorySlot var27 = var26.getSlot(0);
-                    if (var27.hasItem()) {
-                        var27.removeItem(1);
-                        BeaconBlockEntity var28 = var26.getBeacon();
-                        var28.setPrimaryEffect(var21);
-                        var28.setSecondaryEffect(var25);
-                        var28.markDirty();
+                    int var26 = var16.readInt();
+                    BeaconMenu var27 = (BeaconMenu)this.player.menu;
+                    InventorySlot var28 = var27.getSlot(0);
+                    if (var28.hasItem()) {
+                        var28.removeItem(1);
+                        BeaconBlockEntity var29 = var27.getBeacon();
+                        var29.setPrimaryEffect(var21);
+                        var29.setSecondaryEffect(var26);
+                        var29.markDirty();
                     }
                 } catch (Exception var8) {
                     var8.printStackTrace();
                 }
             }
         } else if ("MC|ItemName".equals(var1.channel) && this.player.menu instanceof AnvilMenu) {
-            String var17 = SharedConstants.stripInvalidChars(new String(var1.data));
-            if (var17.length() <= 30) {
-                ((AnvilMenu)this.player.menu).setItemName(var17);
+            AnvilMenu var17 = (AnvilMenu)this.player.menu;
+            if (var1.data != null && var1.data.length >= 1) {
+                String var22 = SharedConstants.stripInvalidChars(new String(var1.data));
+                if (var22.length() <= 30) {
+                    var17.setItemName(var22);
+                }
+            } else {
+                var17.setItemName("");
             }
         }
     }
