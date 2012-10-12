@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.world.World;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -28,6 +29,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     public void init() {
         super.init();
+        Keyboard.enableRepeatEvents(true);
         int var1 = (this.width - this.backgroundWidth) / 2;
         int var2 = (this.height - this.backgroundHeight) / 2;
         this.renameTextField = new TextFieldWidget(this.textRenderer, var1 + 62, var2 + 24, 103, 12);
@@ -41,6 +43,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     public void removed() {
         super.removed();
+        Keyboard.enableRepeatEvents(false);
         this.menu.removeListener(this);
     }
 
@@ -50,6 +53,10 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
         if (this.menu.repairCost > 0) {
             String var3 = this.menu.repairCost + " levels";
+            if (this.menu.repairCost >= 40) {
+                var3 = I18n.translate("container.repair.expensive");
+            }
+
             this.textRenderer.draw(var3, this.backgroundWidth - 5 - this.textRenderer.getWidth(var3), 67, 6307904);
         }
     }
@@ -90,12 +97,12 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     public void onMenuChanged(InventoryMenu var1, List var2) {
-        this.onSlotChanged(var1, 0, var1.getSlot(0).getItem());
+        this.onSlotChanged(var1, 2, var1.getSlot(0).getItem());
     }
 
     @Override
     public void onSlotChanged(InventoryMenu var1, int var2, ItemStack var3) {
-        if (var2 == 0) {
+        if (var2 == 2) {
             if (!this.f_3132266) {
                 this.renameTextField.setText(var3 == null ? "" : var3.getHoverName());
             }

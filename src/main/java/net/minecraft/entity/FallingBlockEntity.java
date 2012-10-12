@@ -15,6 +15,7 @@ public class FallingBlockEntity extends Entity {
     public int metadata;
     public int fallingTicks = 0;
     public boolean dropping = true;
+    private boolean brokeAnvil = false;
 
     public FallingBlockEntity(World var1) {
         super(var1);
@@ -80,7 +81,7 @@ public class FallingBlockEntity extends Entity {
                     }
                 }
 
-                if (this.onGround) {
+                if (this.onGround && !this.brokeAnvil) {
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
@@ -113,7 +114,17 @@ public class FallingBlockEntity extends Entity {
             int var2 = MathHelper.ceil(var1 - 1.0F);
             if (var2 > 0) {
                 for (Entity var5 : this.world.getEntities(this, this.shape)) {
-                    var5.takeDamage(DamageSource.ANVIL, var2 * 3);
+                    var5.takeDamage(DamageSource.ANVIL, Math.min(var2 * 2, 20));
+                }
+
+                if (this.random.nextFloat() < 0.05F + var2 * 0.05) {
+                    int var6 = this.metadata >> 2;
+                    int var8 = this.metadata & 3;
+                    if (++var6 > 2) {
+                        this.brokeAnvil = true;
+                    } else {
+                        this.metadata = var8 | var6 << 2;
+                    }
                 }
             }
         }

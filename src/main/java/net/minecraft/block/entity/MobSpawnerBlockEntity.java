@@ -24,6 +24,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     private Entity displayEntity;
     private int maxNearbyEntities = 6;
     private int requiredPlayerRange = 16;
+    private int spawnRange = 4;
 
     public MobSpawnerBlockEntity() {
         this.type = "Pig";
@@ -72,7 +73,10 @@ public class MobSpawnerBlockEntity extends BlockEntity {
 
                     int var12 = this.world
                         .getEntitiesOfType(
-                            var2.getClass(), Box.getPool().create(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).grown(8.0, 4.0, 8.0)
+                            var2.getClass(),
+                            Box.getPool()
+                                .create(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1)
+                                .grown(this.spawnRange * 2, 4.0, this.spawnRange * 2)
                         )
                         .size();
                     if (var12 >= this.maxNearbyEntities) {
@@ -81,9 +85,9 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                     }
 
                     if (var2 != null) {
-                        double var4 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * 4.0;
+                        double var4 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
                         double var6 = this.y + this.world.random.nextInt(3) - 1;
-                        double var8 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * 4.0;
+                        double var8 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
                         MobEntity var10 = var2 instanceof MobEntity ? (MobEntity)var2 : null;
                         var2.setPositionAndAngles(var4, var6, var8, this.world.random.nextFloat() * 360.0F, 0.0F);
                         if (var10 == null || var10.canSpawn()) {
@@ -144,6 +148,10 @@ public class MobSpawnerBlockEntity extends BlockEntity {
             this.maxNearbyEntities = var1.getShort("MaxNearbyEntities");
             this.requiredPlayerRange = var1.getShort("RequiredPlayerRange");
         }
+
+        if (var1.contains("SpawnRange")) {
+            this.spawnRange = var1.getShort("SpawnRange");
+        }
     }
 
     @Override
@@ -156,6 +164,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         var1.putShort("SpawnCount", (short)this.spawnCount);
         var1.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.spawnData != null) {
             var1.putCompound("SpawnData", this.spawnData);
         }

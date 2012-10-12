@@ -31,7 +31,7 @@ public class AnvilMenu extends InventoryMenu {
         this.z = var5;
         this.addSlot(new InventorySlot(this.repairInventory, 0, 25, 47));
         this.addSlot(new InventorySlot(this.repairInventory, 1, 80, 47));
-        this.addSlot(new AnvilMenu__1877533(this, this.resultInventory, 0, 152, 47, var2, var3, var4, var5));
+        this.addSlot(new AnvilMenu__1877533(this, this.resultInventory, 2, 152, 47, var2, var3, var4, var5));
 
         for (int var6 = 0; var6 < 3; var6++) {
             for (int var7 = 0; var7 < 9; var7++) {
@@ -64,7 +64,7 @@ public class AnvilMenu extends InventoryMenu {
             ItemStack var4 = var1.copy();
             ItemStack var5 = this.repairInventory.getItem(1);
             Map var6 = EnchantmentHelper.getEnchantments(var4);
-            var3 += var1.getRepairCost();
+            var3 += var1.getRepairCost() + (var5 == null ? 0 : var5.getRepairCost());
             if (var5 != null) {
                 if (var4.id != var5.id) {
                     this.resultInventory.setItem(0, null);
@@ -75,7 +75,7 @@ public class AnvilMenu extends InventoryMenu {
                 if (var4.isDamageable()) {
                     int var7 = var1.getMaxDamage() - var1.getDamage();
                     int var8 = var5.getMaxDamage() - var5.getDamage();
-                    int var9 = var8 + var4.getMaxDamage() * 10 / 100;
+                    int var9 = var8 + var4.getMaxDamage() * 12 / 100;
                     int var10 = var7 + var9;
                     int var11 = var4.getMaxDamage() - var10;
                     if (var11 < 0) {
@@ -138,8 +138,8 @@ public class AnvilMenu extends InventoryMenu {
                 }
             }
 
-            if (this.itemName != null && !this.itemName.equalsIgnoreCase(var1.getHoverName())) {
-                int var19 = var1.isDamageable() ? 15 : var1.size * 5;
+            if (this.itemName != null && !this.itemName.equalsIgnoreCase(var1.getHoverName()) && this.itemName.length() > 0) {
+                int var19 = var1.isDamageable() ? 7 : var1.size * 5;
                 var2 += var19;
                 if (var1.hasCustomHoverName()) {
                     var3 += var19 / 2;
@@ -239,22 +239,18 @@ public class AnvilMenu extends InventoryMenu {
         if (var4 != null && var4.hasItem()) {
             ItemStack var5 = var4.getItem();
             var3 = var5.copy();
-            if (var2 == 0) {
-                if (!this.moveItem(var5, 1, 37, true)) {
-                    return null;
-                }
-            } else {
-                if (((InventorySlot)this.slots.get(0)).hasItem() || !((InventorySlot)this.slots.get(0)).isItemAllowed(var5)) {
+            if (var2 == 2) {
+                if (!this.moveItem(var5, 3, 39, true)) {
                     return null;
                 }
 
-                if (var5.hasNbt() && var5.size == 1) {
-                    ((InventorySlot)this.slots.get(0)).setItem(var5.copy());
-                    var5.size = 0;
-                } else if (var5.size >= 1) {
-                    ((InventorySlot)this.slots.get(0)).setItem(new ItemStack(var5.id, 1, var5.getMetadata()));
-                    var5.size--;
+                var4.onQuickMoved(var5, var3);
+            } else if (var2 != 0 && var2 != 1) {
+                if (var2 >= 3 && var2 < 39 && !this.moveItem(var5, 0, 2, false)) {
+                    return null;
                 }
+            } else if (!this.moveItem(var5, 3, 39, false)) {
+                return null;
             }
 
             if (var5.size == 0) {

@@ -644,6 +644,7 @@ container.dispenser=Dispenser
 container.furnace=Furnace
 container.enchant=Enchant
 container.repair=Repair & Name
+container.repair.expensive=Too Expensive!
 container.creative=Item Selection
 container.brewing=Brewing Stand
 container.chest=Chest

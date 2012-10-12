@@ -245,6 +245,7 @@ public class TrackedEntity {
 
     public void removePlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
+            var1.removedEntities.add(this.entity.networkId);
             this.players.remove(var1);
         }
     }

@@ -122,6 +122,7 @@ public abstract class MobEntity extends Entity {
     public boolean armSwinging = false;
     public int armSwingingTicks = 0;
     protected boolean capPickUpLoot = false;
+    private boolean persistenceRequired = false;
     protected int lerpSteps;
     protected double lerpX;
     protected double lerpY;
@@ -1035,6 +1036,7 @@ public abstract class MobEntity extends Entity {
         var1.putShort("DeathTime", (short)this.deathTicks);
         var1.putShort("AttackTime", (short)this.attackTimer);
         var1.putBoolean("CanPickUpLoot", this.capPickUpLoot);
+        var1.putBoolean("PersistenceRequired", this.persistenceRequired);
         NbtList var2 = new NbtList();
 
         for (int var3 = 0; var3 < this.equipment.length; var3++) {
@@ -1081,6 +1083,7 @@ public abstract class MobEntity extends Entity {
         this.deathTicks = var1.getShort("DeathTime");
         this.attackTimer = var1.getShort("AttackTime");
         this.capPickUpLoot = var1.getBoolean("CanPickUpLoot");
+        this.persistenceRequired = var1.getBoolean("PersistenceRequired");
         if (var1.contains("Equipment")) {
             NbtList var2 = var1.getList("Equipment");
 
@@ -1306,20 +1309,22 @@ public abstract class MobEntity extends Entity {
     }
 
     protected void checkDespawn() {
-        PlayerEntity var1 = this.world.getNearestPlayer(this, -1.0);
-        if (var1 != null) {
-            double var2 = var1.x - this.x;
-            double var4 = var1.y - this.y;
-            double var6 = var1.z - this.z;
-            double var8 = var2 * var2 + var4 * var4 + var6 * var6;
-            if (this.canDespawn() && var8 > 16384.0) {
-                this.remove();
-            }
+        if (!this.persistenceRequired) {
+            PlayerEntity var1 = this.world.getNearestPlayer(this, -1.0);
+            if (var1 != null) {
+                double var2 = var1.x - this.x;
+                double var4 = var1.y - this.y;
+                double var6 = var1.z - this.z;
+                double var8 = var2 * var2 + var4 * var4 + var6 * var6;
+                if (this.canDespawn() && var8 > 16384.0) {
+                    this.remove();
+                }
 
-            if (this.farFromPlayerTicks > 600 && this.random.nextInt(800) == 0 && var8 > 1024.0 && this.canDespawn()) {
-                this.remove();
-            } else if (var8 < 1024.0) {
-                this.farFromPlayerTicks = 0;
+                if (this.farFromPlayerTicks > 600 && this.random.nextInt(800) == 0 && var8 > 1024.0 && this.canDespawn()) {
+                    this.remove();
+                } else if (var8 < 1024.0) {
+                    this.farFromPlayerTicks = 0;
+                }
             }
         }
     }
