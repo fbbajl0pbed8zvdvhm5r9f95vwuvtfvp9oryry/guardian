@@ -23,6 +23,7 @@ public class DamageSource {
     public static DamageSource MAGIC = new DamageSource("magic").setBypassesArmor().isMagic();
     public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     public static DamageSource ANVIL = new DamageSource("anvil");
+    public static DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
     private boolean bypassesArmor = false;
     private boolean outOfWorld = false;
     private float exhaustion = 0.3F;

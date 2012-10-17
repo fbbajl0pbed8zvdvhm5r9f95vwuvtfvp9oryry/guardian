@@ -10,8 +10,11 @@ import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
 public class MinecraftServer__78919150 extends DispenseItemBehavior {
+    private final DispenseItemBehavior fallback;
+
     public MinecraftServer__78919150(MinecraftServer var1) {
         this.f_97138700 = var1;
+        this.fallback = new DispenseItemBehavior();
     }
 
     @Override
@@ -30,7 +33,7 @@ public class MinecraftServer__78919150 extends DispenseItemBehavior {
             var15 = 0.0;
         } else {
             if (var14 != 0 || !RailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
-                return new DispenseItemBehavior().dispense(var1, var2);
+                return this.fallback.dispense(var1, var2);
             }
 
             var15 = -1.0;

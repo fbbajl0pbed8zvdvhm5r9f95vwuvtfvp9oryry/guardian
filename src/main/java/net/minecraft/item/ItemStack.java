@@ -11,6 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -366,8 +367,12 @@ public final class ItemStack {
             } else {
                 var5 = var5 + String.format("#%04d%s", this.id, var6);
             }
-        } else if (!this.hasCustomHoverName() && this.id == Item.FILLED_MAP.id) {
-            var5 = var5 + " #" + this.metadata;
+        } else if (!this.hasCustomHoverName()) {
+            if (this.id == Item.FILLED_MAP.id) {
+                var5 = var5 + " #" + this.metadata;
+            }
+        } else {
+            var5 = "§o" + var5;
         }
 
         var3.add(var5);
@@ -390,7 +395,7 @@ public final class ItemStack {
                     if (var2) {
                         var3.add("Color: #" + Integer.toHexString(var11.getInt("color")).toUpperCase());
                     } else {
-                        var3.add("§oDyed");
+                        var3.add("§o" + I18n.translate("item.dyed"));
                     }
                 }
 

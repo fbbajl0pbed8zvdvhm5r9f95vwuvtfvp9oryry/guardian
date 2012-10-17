@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -16,6 +17,9 @@ public class FallingBlockEntity extends Entity {
     public int fallingTicks = 0;
     public boolean dropping = true;
     private boolean brokeAnvil = false;
+    private boolean hurtingEntities = false;
+    private int maxFallHurt = 20;
+    private float fallHurtAmount = 2.0F;
 
     public FallingBlockEntity(World var1) {
         super(var1);
@@ -81,20 +85,16 @@ public class FallingBlockEntity extends Entity {
                     }
                 }
 
-                if (this.onGround && !this.brokeAnvil) {
+                if (this.onGround) {
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
                     if (this.world.getBlock(var1, var2, var3) != Block.MOVING_BLOCK.id) {
                         this.remove();
-                        if ((
-                                !this.world.canPlace(this.block, var1, var2, var3, true, 1, null)
-                                    || FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
-                                    || !this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata)
-                            )
-                            && !this.world.isMultiplayer
-                            && this.dropping) {
-                            this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
+                        if (!this.brokeAnvil
+                            && this.world.canPlace(this.block, var1, var2, var3, true, 1, null)
+                            && !FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
+                            && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata)) {
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isMultiplayer && (var2 < 1 || var2 > 256) || this.fallingTicks > 600) {
@@ -110,20 +110,23 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void takeFallDamage(float var1) {
-        if (this.block == Block.ANVIL.id) {
+        if (this.hurtingEntities) {
             int var2 = MathHelper.ceil(var1 - 1.0F);
             if (var2 > 0) {
-                for (Entity var5 : this.world.getEntities(this, this.shape)) {
-                    var5.takeDamage(DamageSource.ANVIL, Math.min(var2 * 2, 20));
+                ArrayList var3 = new ArrayList(this.world.getEntities(this, this.shape));
+                DamageSource var4 = this.block == Block.ANVIL.id ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
+
+                for (Entity var6 : var3) {
+                    var6.takeDamage(var4, Math.min(MathHelper.floor(var2 * this.fallHurtAmount), this.maxFallHurt));
                 }
 
-                if (this.random.nextFloat() < 0.05F + var2 * 0.05) {
-                    int var6 = this.metadata >> 2;
-                    int var8 = this.metadata & 3;
-                    if (++var6 > 2) {
+                if (this.block == Block.ANVIL.id && this.random.nextFloat() < 0.05F + var2 * 0.05) {
+                    int var7 = this.metadata >> 2;
+                    int var9 = this.metadata & 3;
+                    if (++var7 > 2) {
                         this.brokeAnvil = true;
                     } else {
-                        this.metadata = var8 | var6 << 2;
+                        this.metadata = var9 | var7 << 2;
                     }
                 }
             }
@@ -136,6 +139,9 @@ public class FallingBlockEntity extends Entity {
         var1.putByte("Data", (byte)this.metadata);
         var1.putByte("Time", (byte)this.fallingTicks);
         var1.putBoolean("DropItem", this.dropping);
+        var1.putBoolean("HurtEntities", this.hurtingEntities);
+        var1.putFloat("FallHurtAmount", this.fallHurtAmount);
+        var1.putInt("FallHurtMax", this.maxFallHurt);
     }
 
     @Override
@@ -143,6 +149,14 @@ public class FallingBlockEntity extends Entity {
         this.block = var1.getByte("Tile") & 255;
         this.metadata = var1.getByte("Data") & 255;
         this.fallingTicks = var1.getByte("Time") & 255;
+        if (var1.contains("HurtEntities")) {
+            this.hurtingEntities = var1.getBoolean("HurtEntities");
+            this.fallHurtAmount = var1.getFloat("FallHurtAmount");
+            this.maxFallHurt = var1.getInt("FallHurtMax");
+        } else if (this.block == Block.ANVIL.id) {
+            this.hurtingEntities = true;
+        }
+
         if (var1.contains("DropItem")) {
             this.dropping = var1.getBoolean("DropItem");
         }
@@ -161,6 +175,10 @@ public class FallingBlockEntity extends Entity {
     @Environment(EnvType.CLIENT)
     public World getWorld() {
         return this.world;
+    }
+
+    public void setHurtingEntities(boolean var1) {
+        this.hurtingEntities = var1;
     }
 }
 

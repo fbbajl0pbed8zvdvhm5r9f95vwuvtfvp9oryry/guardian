@@ -207,7 +207,7 @@ public class SoundEngine {
             if (started && this.options.soundVolume != 0.0F) {
                 String var3 = "entity_" + var1.networkId;
                 if (system.playing(var3)) {
-                    system.setVolume(var3, var2);
+                    system.setVolume(var3, var2 * this.options.soundVolume);
                 }
             }
         }

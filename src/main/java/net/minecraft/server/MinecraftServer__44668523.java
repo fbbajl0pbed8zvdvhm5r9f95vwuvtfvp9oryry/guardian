@@ -9,8 +9,11 @@ import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
 public class MinecraftServer__44668523 extends DispenseItemBehavior {
+    private final DispenseItemBehavior fallback;
+
     public MinecraftServer__44668523(MinecraftServer var1) {
         this.f_42317032 = var1;
+        this.fallback = new DispenseItemBehavior();
     }
 
     @Override
@@ -29,7 +32,7 @@ public class MinecraftServer__44668523 extends DispenseItemBehavior {
             var15 = 1.0;
         } else {
             if (!Material.AIR.equals(var14) || !Material.WATER.equals(var4.getMaterial(var11, var12 - 1, var13))) {
-                return new DispenseItemBehavior().dispense(var1, var2);
+                return this.fallback.dispense(var1, var2);
             }
 
             var15 = 0.0;

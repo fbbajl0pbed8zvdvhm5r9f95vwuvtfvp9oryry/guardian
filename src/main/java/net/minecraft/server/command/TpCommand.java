@@ -53,7 +53,7 @@ public class TpCommand extends AbstractCommand {
         } else if (var3.world != null) {
             int var4 = var2.length - 3;
             double var5 = this.parseCoordinate(var1, var3.x, var2[var4++]);
-            double var7 = this.parseCoordinate(var1, var3.y, var2[var4++], 0, 256);
+            double var7 = this.parseCoordinate(var1, var3.y, var2[var4++], 0, 0);
             double var9 = this.parseCoordinate(var1, var3.z, var2[var4++]);
             var3.teleport(var5, var7, var9);
             sendSuccess(var1, "commands.tp.success.coordinates", var3.getName(), var5, var7, var9);
@@ -79,13 +79,17 @@ public class TpCommand extends AbstractCommand {
             }
         }
 
-        if (var8 < var5) {
-            throw new InvalidNumberException("commands.generic.double.tooSmall", var8, var5);
-        } else if (var8 > var6) {
-            throw new InvalidNumberException("commands.generic.double.tooBig", var8, var6);
-        } else {
-            return var8;
+        if (var5 != 0 || var6 != 0) {
+            if (var8 < var5) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", var8, var5);
+            }
+
+            if (var8 > var6) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", var8, var6);
+            }
         }
+
+        return var8;
     }
 
     @Override

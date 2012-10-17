@@ -28,7 +28,7 @@ public class ButtonBlock extends Block {
 
     @Override
     public int getTickRate() {
-        return 25;
+        return this.wooden ? 30 : 20;
     }
 
     @Override
@@ -198,7 +198,7 @@ public class ButtonBlock extends Block {
     }
 
     @Override
-    public boolean hasDirectSignal(World var1, int var2, int var3, int var4, int var5) {
+    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         if ((var6 & 8) == 0) {
             return false;

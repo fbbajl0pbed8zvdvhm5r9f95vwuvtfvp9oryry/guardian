@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -102,6 +103,11 @@ public class AnvilBlock extends FallingBlock {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
+    }
+
+    @Override
+    protected void beforeStartFalling(FallingBlockEntity var1) {
+        var1.setHurtingEntities(true);
     }
 }
 

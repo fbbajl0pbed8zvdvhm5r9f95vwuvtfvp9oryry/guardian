@@ -14,6 +14,10 @@ public abstract class FlyingMobEntity extends MobEntity {
     }
 
     @Override
+    protected void checkFallDamage(double var1, boolean var3) {
+    }
+
+    @Override
     public void moveRelative(float var1, float var2) {
         if (this.isInWater()) {
             this.updateVelocity(var1, var2, 0.02F);

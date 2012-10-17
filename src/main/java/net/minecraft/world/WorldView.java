@@ -46,5 +46,7 @@ public interface WorldView {
 
     @Environment(EnvType.CLIENT)
     boolean hasSolidTop(int i, int j, int k);
+
+    boolean hasDirectSignal(int i, int j, int k, int l);
 }
 

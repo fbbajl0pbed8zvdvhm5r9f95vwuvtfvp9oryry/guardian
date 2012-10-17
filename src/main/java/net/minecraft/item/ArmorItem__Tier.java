@@ -28,5 +28,19 @@ public enum ArmorItem__Tier {
     public int getEnchantability() {
         return this.enchantability;
     }
+
+    public int getRepairIngredient() {
+        if (this == CLOTH) {
+            return Item.LEATHER.id;
+        } else if (this == CHAIN) {
+            return Item.IRON_INGOT.id;
+        } else if (this == GOLD) {
+            return Item.GOLD_INGOT.id;
+        } else if (this == IRON) {
+            return Item.IRON_INGOT.id;
+        } else {
+            return this == DIAMOND ? Item.DIAMOND.id : 0;
+        }
+    }
 }
 

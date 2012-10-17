@@ -139,7 +139,9 @@ public class MultiplayerScreen extends Screen {
             } else if (var1.id == 7) {
                 this.editServerDialogOpen = true;
                 ServerListEntry var9 = this.servers.get(this.selectedServer);
-                this.minecraft.openScreen(new AddServerScreen(this, this.newServer = new ServerListEntry(var9.name, var9.ip)));
+                this.newServer = new ServerListEntry(var9.name, var9.ip);
+                this.newServer.setHideAdress(var9.hideAddress());
+                this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 8) {
@@ -183,6 +185,7 @@ public class MultiplayerScreen extends Screen {
                 ServerListEntry var3 = this.servers.get(this.selectedServer);
                 var3.name = this.newServer.name;
                 var3.ip = this.newServer.ip;
+                var3.setHideAdress(this.newServer.hideAddress());
                 this.servers.save();
             }
 

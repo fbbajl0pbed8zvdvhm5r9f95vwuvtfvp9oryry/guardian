@@ -923,13 +923,13 @@ public class ClientNetworkHandler extends PacketHandler {
             BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
             if (var2 != null) {
                 if (var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
-                    ((MobSpawnerBlockEntity)var2).readNbt(var1.nbt);
+                    var2.readNbt(var1.nbt);
                 } else if (var1.type == 2 && var2 instanceof CommandBlockBlockEntity) {
-                    ((CommandBlockBlockEntity)var2).readNbt(var1.nbt);
+                    var2.readNbt(var1.nbt);
                 } else if (var1.type == 3 && var2 instanceof BeaconBlockEntity) {
-                    ((BeaconBlockEntity)var2).readNbt(var1.nbt);
+                    var2.readNbt(var1.nbt);
                 } else if (var1.type == 4 && var2 instanceof SkullBlockEntity) {
-                    ((SkullBlockEntity)var2).readNbt(var1.nbt);
+                    var2.readNbt(var1.nbt);
                 }
             }
         }

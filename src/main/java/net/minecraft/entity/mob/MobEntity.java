@@ -672,8 +672,8 @@ public abstract class MobEntity extends Entity {
             return false;
         }
 
-        if (var1 == DamageSource.ANVIL && this.getEquipment(4) != null) {
-            var2 = (int)(var2 * 0.3F);
+        if ((var1 == DamageSource.ANVIL || var1 == DamageSource.FALLING_BLOCK) && this.getEquipment(4) != null) {
+            var2 = (int)(var2 * 0.55F);
         }
 
         this.walkAnimationSpeed = 1.5F;

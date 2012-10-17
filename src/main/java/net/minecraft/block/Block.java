@@ -872,7 +872,7 @@ public class Block {
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
     }
 
-    public boolean hasDirectSignal(World var1, int var2, int var3, int var4, int var5) {
+    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         return false;
     }
 

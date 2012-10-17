@@ -9,11 +9,6 @@ class AnvilMenu__50220959 extends SimpleInventory {
     }
 
     @Override
-    public int getMaxStackSize() {
-        return 6;
-    }
-
-    @Override
     public void markDirty() {
         super.markDirty();
         this.f_09000684.onContentsChanged(this);

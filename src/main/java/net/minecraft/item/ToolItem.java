@@ -69,5 +69,10 @@ public class ToolItem extends Item {
     public String getTierName() {
         return this.tier.toString();
     }
+
+    @Override
+    public boolean isRepairable(ItemStack var1, ItemStack var2) {
+        return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+    }
 }
 

@@ -83,6 +83,7 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.HttpUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.Box;
@@ -238,7 +239,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w41b");
+        Display.setTitle("Minecraft Minecraft 12w42a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1502,17 +1503,23 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
 
         for (int var7 = 2; var7 < var0.length; var7++) {
             String var8 = var0[var7];
-            if (var7 == var0.length - 1) {
-                Object var10000 = null;
-            } else {
-                String var14 = var0[var7 + 1];
-            }
-
+            String var9 = var7 == var0.length - 1 ? null : var0[var7 + 1];
             boolean var10 = false;
             if (var8.equals("-demo") || var8.equals("--demo")) {
                 var2 = true;
             } else if (var8.equals("--applet")) {
                 var3 = false;
+            } else if (var8.equals("--password") && var9 != null) {
+                String[] var11 = HttpUtil.checkLogin(var5, var9);
+                if (var11 != null) {
+                    var5 = var11[0];
+                    var6 = var11[1];
+                    System.out.println("Logged in insecurely as " + var5 + " - sessionId is " + var6);
+                } else {
+                    System.out.println("Could not log in as " + var5 + " with given password");
+                }
+
+                var10 = true;
             }
 
             if (var10) {
@@ -1525,29 +1532,29 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         var1.put("username", var5);
         var1.put("fullscreen", "" + var4);
         var1.put("sessionid", var6);
-        Frame var11 = new Frame();
-        var11.setTitle("Minecraft");
-        var11.setBackground(Color.BLACK);
-        JPanel var12 = new JPanel();
-        var11.setLayout(new BorderLayout());
-        var12.setPreferredSize(new Dimension(854, 480));
-        var11.add(var12, "Center");
-        var11.pack();
-        var11.setLocationRelativeTo(null);
-        var11.setVisible(true);
-        var11.addWindowListener(new Minecraft__35989700());
-        Minecraft__1MinecraftAppletStub var9 = new Minecraft__1MinecraftAppletStub(var1);
-        MinecraftApplet var13 = new MinecraftApplet();
-        var13.setStub(var9);
-        var9.setLayout(new BorderLayout());
-        var9.add(var13, "Center");
-        var9.validate();
-        var11.removeAll();
-        var11.setLayout(new BorderLayout());
-        var11.add(var9, "Center");
-        var11.validate();
-        var13.init();
-        var13.start();
+        Frame var12 = new Frame();
+        var12.setTitle("Minecraft");
+        var12.setBackground(Color.BLACK);
+        JPanel var13 = new JPanel();
+        var12.setLayout(new BorderLayout());
+        var13.setPreferredSize(new Dimension(854, 480));
+        var12.add(var13, "Center");
+        var12.pack();
+        var12.setLocationRelativeTo(null);
+        var12.setVisible(true);
+        var12.addWindowListener(new Minecraft__35989700());
+        Minecraft__1MinecraftAppletStub var14 = new Minecraft__1MinecraftAppletStub(var1);
+        MinecraftApplet var15 = new MinecraftApplet();
+        var15.setStub(var14);
+        var14.setLayout(new BorderLayout());
+        var14.add(var15, "Center");
+        var14.validate();
+        var12.removeAll();
+        var12.setLayout(new BorderLayout());
+        var12.add(var14, "Center");
+        var12.validate();
+        var15.init();
+        var15.start();
         Runtime.getRuntime().addShutdownHook(new Minecraft__57888779());
     }
 

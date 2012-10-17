@@ -72,7 +72,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
         this.f_34870526.drawString(this.f_34870526.textRenderer, I18n.translate("lanServer.title"), var2 + 2, var3 + 1, 16777215);
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.getMotd(), var2 + 2, var3 + 12, 8421504);
         if (this.f_34870526.minecraft.options.hideServerAddress) {
-            this.f_34870526.drawString(this.f_34870526.textRenderer, "(Hidden)", var2 + 2, var3 + 12 + 11, 3158064);
+            this.f_34870526.drawString(this.f_34870526.textRenderer, I18n.translate("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
         } else {
             this.f_34870526.drawString(this.f_34870526.textRenderer, var6.getPort(), var2 + 2, var3 + 12 + 11, 3158064);
         }
@@ -114,10 +114,10 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.motd, var2 + 2, var3 + 12, 8421504);
         this.f_34870526
             .drawString(this.f_34870526.textRenderer, var6.status, var2 + 215 - this.f_34870526.textRenderer.getWidth(var6.status), var3 + 12, 8421504);
-        if (this.f_34870526.minecraft.options.hideServerAddress) {
-            this.f_34870526.drawString(this.f_34870526.textRenderer, "(Hidden)", var2 + 2, var3 + 12 + 11, 3158064);
-        } else {
+        if (!this.f_34870526.minecraft.options.hideServerAddress && !var6.hideAddress()) {
             this.f_34870526.drawString(this.f_34870526.textRenderer, var6.ip, var2 + 2, var3 + 12 + 11, 3158064);
+        } else {
+            this.f_34870526.drawString(this.f_34870526.textRenderer, I18n.translate("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

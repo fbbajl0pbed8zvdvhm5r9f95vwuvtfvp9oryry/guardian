@@ -100,7 +100,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.networkHandler.sendPacket(new PlayerMovePacket__Position(this.x, this.shape.minY, this.y, this.z, this.onGround));
         } else if (var14) {
             this.networkHandler.sendPacket(new PlayerMovePacket__Angles(this.yaw, this.pitch, this.onGround));
-        } else if (this.sentOnGround != this.onGround) {
+        } else {
             this.networkHandler.sendPacket(new PlayerMovePacket(this.onGround));
         }
 

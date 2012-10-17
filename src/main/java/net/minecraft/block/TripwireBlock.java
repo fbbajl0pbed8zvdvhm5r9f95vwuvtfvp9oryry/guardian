@@ -155,7 +155,12 @@ public class TripwireBlock extends Block {
             null, Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ)
         );
         if (!var8.isEmpty()) {
-            var7 = true;
+            for (Entity var10 : var8) {
+                if (!var10.canAvoidTraps()) {
+                    var7 = true;
+                    break;
+                }
+            }
         }
 
         if (var7 && !var6) {
