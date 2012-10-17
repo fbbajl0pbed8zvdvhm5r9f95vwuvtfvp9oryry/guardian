@@ -40,14 +40,17 @@ public class RepeaterBlock extends HorizontalFacingBlock {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
-        boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
-        if (this.powered && !var7) {
-            var1.setBlockWithMetadata(var2, var3, var4, Block.REPEATER.id, var6);
-        } else if (!this.powered) {
-            var1.setBlockWithMetadata(var2, var3, var4, Block.POWERED_REPEATER.id, var6);
-            if (!var7) {
-                int var8 = (var6 & 12) >> 2;
-                var1.scheduleTick(var2, var3, var4, Block.POWERED_REPEATER.id, DELAY_SETTINGS[var8] * 2);
+        boolean var7 = this.isLocked(var1, var2, var3, var4, var6);
+        if (!var7) {
+            boolean var8 = this.shouldBePowered(var1, var2, var3, var4, var6);
+            if (this.powered && !var8) {
+                var1.setBlockWithMetadata(var2, var3, var4, Block.REPEATER.id, var6);
+            } else if (!this.powered) {
+                var1.setBlockWithMetadata(var2, var3, var4, Block.POWERED_REPEATER.id, var6);
+                if (!var8) {
+                    int var9 = (var6 & 12) >> 2;
+                    var1.scheduleTick(var2, var3, var4, Block.POWERED_REPEATER.id, DELAY_SETTINGS[var9] * 2);
+                }
             }
         }
     }
@@ -80,7 +83,7 @@ public class RepeaterBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean hasDirectSignal(World var1, int var2, int var3, int var4, int var5) {
+    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         return this.hasSignal(var1, var2, var3, var4, var5);
     }
 
@@ -113,10 +116,13 @@ public class RepeaterBlock extends HorizontalFacingBlock {
             var1.updateNeighbors(var2, var3 + 1, var4, this.id);
         } else {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
-            boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
-            int var8 = (var6 & 12) >> 2;
-            if (this.powered && !var7 || !this.powered && var7) {
-                var1.scheduleTick(var2, var3, var4, this.id, DELAY_SETTINGS[var8] * 2);
+            boolean var7 = this.isLocked(var1, var2, var3, var4, var6);
+            if (!var7) {
+                boolean var8 = this.shouldBePowered(var1, var2, var3, var4, var6);
+                int var9 = (var6 & 12) >> 2;
+                if (this.powered && !var8 || !this.powered && var8) {
+                    var1.scheduleTick(var2, var3, var4, this.id, DELAY_SETTINGS[var9] * 2);
+                }
             }
         }
     }
@@ -136,6 +142,22 @@ public class RepeaterBlock extends HorizontalFacingBlock {
             case 3:
                 return var1.hasSignal(var2 + 1, var3, var4, 5)
                     || var1.getBlock(var2 + 1, var3, var4) == Block.REDSTONE_WIRE.id && var1.getBlockMetadata(var2 + 1, var3, var4) > 0;
+            default:
+                return false;
+        }
+    }
+
+    public boolean isLocked(WorldView var1, int var2, int var3, int var4, int var5) {
+        int var6 = getFacing(var5);
+        switch (var6) {
+            case 0:
+            case 2:
+                return var1.hasDirectSignal(var2 - 1, var3, var4, 4) && isRepeater(var1.getBlock(var2 - 1, var3, var4))
+                    || var1.hasDirectSignal(var2 + 1, var3, var4, 5) && isRepeater(var1.getBlock(var2 + 1, var3, var4));
+            case 1:
+            case 3:
+                return var1.hasDirectSignal(var2, var3, var4 + 1, 3) && isRepeater(var1.getBlock(var2, var3, var4 + 1))
+                    || var1.hasDirectSignal(var2, var3, var4 - 1, 2) && isRepeater(var1.getBlock(var2, var3, var4 - 1));
             default:
                 return false;
         }
@@ -249,6 +271,10 @@ public class RepeaterBlock extends HorizontalFacingBlock {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.REPEATER.id;
+    }
+
+    public static boolean isRepeater(int var0) {
+        return var0 == Block.POWERED_REPEATER.id || var0 == Block.REPEATER.id;
     }
 }
 

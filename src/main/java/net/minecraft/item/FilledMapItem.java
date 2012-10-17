@@ -253,8 +253,12 @@ public class FilledMapItem extends NetworkSyncedItem {
     public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         SavedMapData var5 = this.getSavedMapData(var1, var2.world);
         if (var4) {
-            var3.add("Scaling at 1:" + (1 << var5.scale));
-            var3.add("(Level " + var5.scale + "/" + 4 + ")");
+            if (var5 == null) {
+                var3.add("Unknown map");
+            } else {
+                var3.add("Scaling at 1:" + (1 << var5.scale));
+                var3.add("(Level " + var5.scale + "/" + 4 + ")");
+            }
         }
     }
 }

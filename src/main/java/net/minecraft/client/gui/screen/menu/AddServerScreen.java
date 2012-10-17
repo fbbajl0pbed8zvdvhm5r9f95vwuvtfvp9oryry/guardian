@@ -34,10 +34,19 @@ public class AddServerScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("addServer.add")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
-        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 76, 200, 20);
+        this.buttons
+            .add(
+                new ButtonWidget(
+                    2,
+                    this.width / 2 - 100,
+                    this.height / 4 + 72,
+                    var1.translate("addServer.hideAddress") + ": " + (this.server.hideAddress() ? var1.translate("gui.yes") : var1.translate("gui.no"))
+                )
+            );
+        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20);
+        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.ip);
         ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
@@ -59,6 +68,12 @@ public class AddServerScreen extends Screen {
                 this.server.name = this.serverNameField.getText();
                 this.server.ip = this.addressField.getText();
                 this.parent.confirmResult(true, 0);
+            } else if (var1.id == 2) {
+                Language var2 = Language.getInstance();
+                this.server.setHideAdress(!this.server.hideAddress());
+                ((ButtonWidget)this.buttons.get(2)).message = var2.translate("addServer.hideAddress")
+                    + ": "
+                    + (this.server.hideAddress() ? var2.translate("gui.yes") : var2.translate("gui.no"));
             }
         }
     }
@@ -105,8 +120,8 @@ public class AddServerScreen extends Screen {
         Language var4 = Language.getInstance();
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, var4.translate("addServer.title"), this.width / 2, this.height / 4 - 60 + 20, 16777215);
-        this.drawString(this.textRenderer, var4.translate("addServer.enterName"), this.width / 2 - 100, 63, 10526880);
-        this.drawString(this.textRenderer, var4.translate("addServer.enterIp"), this.width / 2 - 100, 104, 10526880);
+        this.drawString(this.textRenderer, var4.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
+        this.drawString(this.textRenderer, var4.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render();
         this.addressField.render();
         super.render(var1, var2, var3);

@@ -34,16 +34,28 @@ class AnvilMenu__1877533 extends InventorySlot {
         }
 
         AnvilMenu.m_9330164(this.f_6428412).setItem(0, null);
-        AnvilMenu.m_9330164(this.f_6428412).setItem(1, null);
+        if (AnvilMenu.m_3894875(this.f_6428412) > 0) {
+            ItemStack var3 = AnvilMenu.m_9330164(this.f_6428412).getItem(1);
+            if (var3 != null && var3.size > AnvilMenu.m_3894875(this.f_6428412)) {
+                var3.size = var3.size - AnvilMenu.m_3894875(this.f_6428412);
+                AnvilMenu.m_9330164(this.f_6428412).setItem(1, var3);
+            } else {
+                AnvilMenu.m_9330164(this.f_6428412).setItem(1, null);
+            }
+        } else {
+            AnvilMenu.m_9330164(this.f_6428412).setItem(1, null);
+        }
+
         this.f_6428412.repairCost = 0;
         if (!this.f_0403116.isMultiplayer
             && this.f_0403116.getBlock(this.f_1075101, this.f_2132896, this.f_8108910) == Block.ANVIL.id
             && var1.getRandom().nextFloat() < 0.12F) {
-            int var3 = this.f_0403116.getBlockMetadata(this.f_1075101, this.f_2132896, this.f_8108910);
-            int var4 = var3 & 3;
-            int var5 = var3 >> 2;
+            int var6 = this.f_0403116.getBlockMetadata(this.f_1075101, this.f_2132896, this.f_8108910);
+            int var4 = var6 & 3;
+            int var5 = var6 >> 2;
             if (++var5 > 2) {
                 this.f_0403116.setBlock(this.f_1075101, this.f_2132896, this.f_8108910, 0);
+                this.f_0403116.doEvent(1006, this.f_1075101, this.f_2132896, this.f_8108910, 0);
             } else {
                 this.f_0403116.setBlockMetadata(this.f_1075101, this.f_2132896, this.f_8108910, var4 | var5 << 2);
             }

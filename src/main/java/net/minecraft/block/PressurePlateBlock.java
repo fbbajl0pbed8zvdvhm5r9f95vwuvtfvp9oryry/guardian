@@ -104,7 +104,12 @@ public class PressurePlateBlock extends Block {
         }
 
         if (!var8.isEmpty()) {
-            var6 = true;
+            for (Entity var10 : var8) {
+                if (!var10.canAvoidTraps()) {
+                    var6 = true;
+                    break;
+                }
+            }
         }
 
         if (var6 && !var5) {
@@ -155,7 +160,7 @@ public class PressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean hasDirectSignal(World var1, int var2, int var3, int var4, int var5) {
+    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         return var1.getBlockMetadata(var2, var3, var4) == 0 ? false : var5 == 1;
     }
 

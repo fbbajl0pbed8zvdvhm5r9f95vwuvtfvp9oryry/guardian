@@ -14,6 +14,7 @@ public class ServerListEntry {
     public boolean loaded = false;
     private boolean mustAcceptTextures = true;
     private boolean acceptsTextures = false;
+    private boolean hideAddress = false;
 
     public ServerListEntry(String var1, String var2) {
         this.name = var1;
@@ -24,6 +25,7 @@ public class ServerListEntry {
         NbtCompound var1 = new NbtCompound();
         var1.putString("name", this.name);
         var1.putString("ip", this.ip);
+        var1.putBoolean("hideAddress", this.hideAddress);
         if (!this.mustAcceptTextures) {
             var1.putBoolean("acceptTextures", this.acceptsTextures);
         }
@@ -44,8 +46,17 @@ public class ServerListEntry {
         this.mustAcceptTextures = false;
     }
 
+    public boolean hideAddress() {
+        return this.hideAddress;
+    }
+
+    public void setHideAdress(boolean var1) {
+        this.hideAddress = var1;
+    }
+
     public static ServerListEntry fromNbt(NbtCompound var0) {
         ServerListEntry var1 = new ServerListEntry(var0.getString("name"), var0.getString("ip"));
+        var1.hideAddress = var0.getBoolean("hideAddress");
         if (var0.contains("acceptTextures")) {
             var1.setAcceptsTextures(var0.getBoolean("acceptTextures"));
         }

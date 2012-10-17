@@ -2,6 +2,9 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 
 public abstract class NbtElement {
     private String name;
@@ -42,8 +45,16 @@ public abstract class NbtElement {
 
         String var2 = var0.readUTF();
         NbtElement var3 = create(var1, var2);
-        var3.read(var0);
-        return var3;
+
+        try {
+            var3.read(var0);
+            return var3;
+        } catch (IOException var6) {
+            CrashReport var5 = new CrashReport("loading nbt data", var6);
+            var5.add("Tag name", var2);
+            var5.add("Tag type", var1);
+            throw new CrashException(var5);
+        }
     }
 
     public static void serialize(NbtElement var0, DataOutput var1) {

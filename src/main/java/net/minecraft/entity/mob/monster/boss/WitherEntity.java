@@ -55,7 +55,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.goals.addGoal(7, new LookAroundGoal(this));
         this.targetGoals.addGoal(1, new RevengeGoal(this, false));
         this.targetGoals.addGoal(2, new ActiveTargetGoal(this, MobEntity.class, 30.0F, 0, false, false, UNDEAD_FILTER));
-        this.xpDrop = 20;
+        this.xpDrop = 50;
     }
 
     @Override
@@ -389,6 +389,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (var1 == DamageSource.DROWN) {
+            return false;
+        }
+
         if (this.getInvulnerabilityTimer() > 0) {
             return false;
         }

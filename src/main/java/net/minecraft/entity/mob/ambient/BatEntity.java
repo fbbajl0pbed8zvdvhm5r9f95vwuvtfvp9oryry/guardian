@@ -110,6 +110,15 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
+    protected void checkFallDamage(double var1, boolean var3) {
+    }
+
+    @Override
+    public boolean canAvoidTraps() {
+        return true;
+    }
+
+    @Override
     public boolean takeDamage(DamageSource var1, int var2) {
         if (!this.world.isMultiplayer && this.isRoosting()) {
             this.setRoosting(false);

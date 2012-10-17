@@ -329,7 +329,13 @@ public abstract class PlayerManager {
                 var3.tickEntity(var1, false);
             }
         } else {
-            Vec3i var18 = var4.getForcedSpawnPoint();
+            Vec3i var18;
+            if (var2 == 1) {
+                var18 = var4.getSpawnPoint();
+            } else {
+                var18 = var4.getForcedSpawnPoint();
+            }
+
             var5 = var18.x;
             var1.y = var18.y;
             var7 = var18.z;

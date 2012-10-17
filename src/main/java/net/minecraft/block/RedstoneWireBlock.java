@@ -302,7 +302,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public boolean hasDirectSignal(World var1, int var2, int var3, int var4, int var5) {
+    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         return !this.shouldSignal ? false : this.hasSignal(var1, var2, var3, var4, var5);
     }
 

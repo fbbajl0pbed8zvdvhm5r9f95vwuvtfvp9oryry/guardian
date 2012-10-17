@@ -209,7 +209,7 @@ public abstract class InventoryMenu {
                     var9 |= var10 > -1;
                 }
 
-                if (var12 != null && var12.hasItem() && var9) {
+                if (var12.hasItem() && var9) {
                     ItemStack var11 = var12.getItem();
                     var6.setItem(var2, var11);
                     if ((var12.inventory != var6 || !var12.isItemAllowed(var15)) && var15 != null) {
@@ -222,6 +222,9 @@ public abstract class InventoryMenu {
                         var12.setItem(var15);
                         var12.onItemRemoved(var4, var11);
                     }
+                } else if (!var12.hasItem() && var15 != null) {
+                    var6.setItem(var2, null);
+                    var12.setItem(var15);
                 }
             }
         } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 > 0) {

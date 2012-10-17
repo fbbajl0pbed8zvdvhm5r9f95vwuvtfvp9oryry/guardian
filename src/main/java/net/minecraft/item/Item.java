@@ -505,6 +505,10 @@ public class Item {
         return true;
     }
 
+    public boolean isRepairable(ItemStack var1, ItemStack var2) {
+        return false;
+    }
+
     static {
         WHEAT_SEEDS = new WheatSeedsItem(39, Block.WHEAT.id, Block.FARMLAND.id).setSprite(9, 0).setKey("seeds");
         GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false)

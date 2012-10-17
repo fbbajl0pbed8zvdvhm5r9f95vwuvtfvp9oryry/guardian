@@ -851,7 +851,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
                     this.incrementStat(Stats.DAMAGE_DEALT, var2);
                     int var8 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
-                    if (var8 > 0) {
+                    if (var8 > 0 && var6) {
                         var1.setOnFireFor(var8 * 4);
                     }
                 }

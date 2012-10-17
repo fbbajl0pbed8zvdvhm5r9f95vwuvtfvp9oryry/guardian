@@ -8,8 +8,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
 
 public class MinecraftServer__5121935 extends DispenseItemBehavior {
+    private final DispenseItemBehavior fallback;
+
     public MinecraftServer__5121935(MinecraftServer var1) {
         this.f_5126452 = var1;
+        this.fallback = new DispenseItemBehavior();
     }
 
     @Override
@@ -24,7 +27,7 @@ public class MinecraftServer__5121935 extends DispenseItemBehavior {
             var2.size = 1;
             return var2;
         } else {
-            return super.dispense(var1, var2);
+            return this.fallback.dispense(var1, var2);
         }
     }
 }

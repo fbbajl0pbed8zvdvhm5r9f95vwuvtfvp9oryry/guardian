@@ -7,9 +7,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.ServerSocket;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.logging.Level;
@@ -109,6 +111,44 @@ public class HttpUtil {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String[] checkLogin(String var0, String var1) {
+        HashMap var2 = new HashMap();
+        var2.put("user", var0);
+        var2.put("password", var1);
+        var2.put("version", 13);
+
+        String var3;
+        try {
+            var3 = post(new URL("http://login.minecraft.net/"), var2, false);
+        } catch (MalformedURLException var5) {
+            var5.printStackTrace();
+            return null;
+        }
+
+        if (var3 == null || var3.length() == 0) {
+            System.out.println("Can't connect to minecraft.net");
+            return null;
+        }
+
+        if (!var3.contains(":")) {
+            if (var3.trim().equals("Bad login")) {
+                System.out.println("Login failed");
+            } else if (var3.trim().equals("Old version")) {
+                System.out.println("Outdated launcher");
+            } else if (var3.trim().equals("User not premium")) {
+                System.out.println(var3);
+            } else {
+                System.out.println(var3);
+            }
+
+            return null;
+        } else {
+            String[] var4 = var3.split(":");
+            return new String[]{var4[2], var4[3]};
+        }
     }
 }
 

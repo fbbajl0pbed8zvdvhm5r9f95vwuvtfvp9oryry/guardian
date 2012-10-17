@@ -2414,6 +2414,7 @@ public abstract class World implements WorldView {
         return var21;
     }
 
+    @Override
     public boolean hasDirectSignal(int var1, int var2, int var3, int var4) {
         int var5 = this.getBlock(var1, var2, var3);
         return var5 == 0 ? false : Block.BY_ID[var5].hasDirectSignal(this, var1, var2, var3, var4);

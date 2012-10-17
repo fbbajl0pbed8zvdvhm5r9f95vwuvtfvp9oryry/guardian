@@ -19,10 +19,11 @@ import org.lwjgl.opengl.GL11;
 public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuListener {
     private AnvilMenu menu;
     private TextFieldWidget renameTextField;
-    private boolean f_3132266 = false;
+    private PlayerInventory playerInventory;
 
     public AnvilScreen(PlayerInventory var1, World var2, int var3, int var4, int var5) {
         super(new AnvilMenu(var1, var2, var3, var4, var5));
+        this.playerInventory = var1;
         this.menu = (AnvilMenu)this.menu;
     }
 
@@ -37,6 +38,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
         this.renameTextField.setMaxLength(30);
+        this.menu.removeListener(this);
         this.menu.addListener(this);
     }
 
@@ -49,22 +51,38 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     protected void renderLabels(int var1, int var2) {
+        GL11.glDisable(2896);
         this.textRenderer.draw(I18n.translate("container.repair"), 60, 6, 4210752);
-        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
         if (this.menu.repairCost > 0) {
-            String var3 = this.menu.repairCost + " levels";
+            int var3 = 8453920;
+            boolean var4 = true;
+            String var5 = I18n.translate("container.repair.cost", this.menu.repairCost);
             if (this.menu.repairCost >= 40) {
-                var3 = I18n.translate("container.repair.expensive");
+                var5 = I18n.translate("container.repair.expensive");
+                var3 = 16736352;
+            } else if (!this.menu.getSlot(2).hasItem()) {
+                var4 = false;
+            } else if (!this.menu.getSlot(2).canPickUp(this.playerInventory.player)) {
+                var3 = 16736352;
             }
 
-            this.textRenderer.draw(var3, this.backgroundWidth - 5 - this.textRenderer.getWidth(var3), 67, 6307904);
+            if (var4) {
+                int var6 = (var3 & 16579836) >> 2 | var3 & 0xFF000000;
+                int var7 = this.backgroundWidth - 5 - this.textRenderer.getWidth(var5);
+                byte var8 = 67;
+                this.textRenderer.draw(var5, var7, var8 + 1, var6);
+                this.textRenderer.draw(var5, var7 + 1, var8, var6);
+                this.textRenderer.draw(var5, var7 + 1, var8 + 1, var6);
+                this.textRenderer.draw(var5, var7, var8, var3);
+            }
         }
+
+        GL11.glEnable(2896);
     }
 
     @Override
     protected void keyPressed(char var1, int var2) {
         if (this.renameTextField.keyPressed(var1, var2)) {
-            this.f_3132266 = true;
             this.menu.setItemName(this.renameTextField.getText());
             this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", this.renameTextField.getText().getBytes()));
         } else {
@@ -81,6 +99,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     public void render(int var1, int var2, float var3) {
         super.render(var1, var2, var3);
+        GL11.glDisable(2896);
         this.renameTextField.render();
     }
 
@@ -93,21 +112,25 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         int var6 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.drawTexture(var5 + 59, var6 + 20, 0, this.backgroundHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+        if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(2).hasItem()) {
+            this.drawTexture(var5 + 99, var6 + 45, this.backgroundWidth, 0, 28, 21);
+        }
     }
 
     @Override
     public void onMenuChanged(InventoryMenu var1, List var2) {
-        this.onSlotChanged(var1, 2, var1.getSlot(0).getItem());
+        this.onSlotChanged(var1, 0, var1.getSlot(0).getItem());
     }
 
     @Override
     public void onSlotChanged(InventoryMenu var1, int var2, ItemStack var3) {
-        if (var2 == 2) {
-            if (!this.f_3132266) {
-                this.renameTextField.setText(var3 == null ? "" : var3.getHoverName());
-            }
-
+        if (var2 == 0) {
+            this.renameTextField.setText(var3 == null ? "" : var3.getHoverName());
             this.renameTextField.setEditable(var3 != null);
+            if (var3 != null) {
+                this.menu.setItemName(this.renameTextField.getText());
+                this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", this.renameTextField.getText().getBytes()));
+            }
         }
     }
 

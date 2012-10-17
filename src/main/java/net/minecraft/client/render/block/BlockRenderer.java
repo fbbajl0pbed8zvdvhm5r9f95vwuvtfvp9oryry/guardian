@@ -737,68 +737,101 @@ public class BlockRenderer {
         var8.brightness(var1.getLightColor(this.world, var2, var3, var4));
         var8.color(1.0F, 1.0F, 1.0F);
         double var9 = -0.1875;
-        double var11 = 0.0;
-        double var13 = 0.0;
-        double var15 = 0.0;
-        double var17 = 0.0;
+        boolean var11 = ((RepeaterBlock)var1).isLocked(this.world, var2, var3, var4, var5);
+        double var12 = 0.0;
+        double var14 = 0.0;
+        double var16 = 0.0;
+        double var18 = 0.0;
         switch (var6) {
             case 0:
-                var17 = -0.3125;
-                var13 = RepeaterBlock.RANDOM_DISPLAY[var7];
+                var18 = -0.3125;
+                var14 = RepeaterBlock.RANDOM_DISPLAY[var7];
                 break;
             case 1:
-                var15 = 0.3125;
-                var11 = -RepeaterBlock.RANDOM_DISPLAY[var7];
+                var16 = 0.3125;
+                var12 = -RepeaterBlock.RANDOM_DISPLAY[var7];
                 break;
             case 2:
-                var17 = 0.3125;
-                var13 = -RepeaterBlock.RANDOM_DISPLAY[var7];
+                var18 = 0.3125;
+                var14 = -RepeaterBlock.RANDOM_DISPLAY[var7];
                 break;
             case 3:
-                var15 = -0.3125;
-                var11 = RepeaterBlock.RANDOM_DISPLAY[var7];
+                var16 = -0.3125;
+                var12 = RepeaterBlock.RANDOM_DISPLAY[var7];
         }
 
-        this.tesselateTorch(var1, var2 + var11, var3 + var9, var4 + var13, 0.0, 0.0);
-        this.tesselateTorch(var1, var2 + var15, var3 + var9, var4 + var17, 0.0, 0.0);
-        int var19 = var1.getSprite(1);
-        int var20 = (var19 & 15) << 4;
-        int var21 = var19 & 240;
-        double var22 = var20 / 256.0F;
-        double var24 = (var20 + 15.99F) / 256.0F;
-        double var26 = var21 / 256.0F;
-        double var28 = (var21 + 15.99F) / 256.0F;
-        double var30 = 0.125;
-        double var32 = var2 + 1;
-        double var34 = var2 + 1;
-        double var36 = var2 + 0;
-        double var38 = var2 + 0;
-        double var40 = var4 + 0;
-        double var42 = var4 + 1;
-        double var44 = var4 + 1;
-        double var46 = var4 + 0;
-        double var48 = var3 + var30;
+        if (!var11) {
+            this.tesselateTorch(var1, var2 + var12, var3 + var9, var4 + var14, 0.0, 0.0);
+        } else {
+            this.setForcedSprite(17);
+            byte var20 = 16;
+            byte var21 = 16;
+            float var22 = 2.0F;
+            float var23 = 14.0F;
+            float var24 = 7.0F;
+            float var25 = 9.0F;
+            switch (var6) {
+                case 1:
+                case 3:
+                    var22 = 7.0F;
+                    var23 = 9.0F;
+                    var24 = 2.0F;
+                    var25 = 14.0F;
+                case 0:
+                case 2:
+                default:
+                    var1.setShape(var22 / 16.0F, 0.125F, var24 / 16.0F, var23 / 16.0F, 0.25F, var25 / 16.0F);
+                    var8.vertex(var2 + var22 / 16.0F, var3 + 0.25F, var4 + var24 / 16.0F, (var20 + var22) / 256.0F, (var21 + var24) / 256.0F);
+                    var8.vertex(var2 + var22 / 16.0F, var3 + 0.25F, var4 + var25 / 16.0F, (var20 + var22) / 256.0F, (var21 + var25) / 256.0F);
+                    var8.vertex(var2 + var23 / 16.0F, var3 + 0.25F, var4 + var25 / 16.0F, (var20 + var23) / 256.0F, (var21 + var25) / 256.0F);
+                    var8.vertex(var2 + var23 / 16.0F, var3 + 0.25F, var4 + var24 / 16.0F, (var20 + var23) / 256.0F, (var21 + var24) / 256.0F);
+                    this.tesselateBlock(var1, var2, var3, var4);
+                    var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
+                    this.clearForcedSprite();
+            }
+        }
+
+        var8.brightness(var1.getLightColor(this.world, var2, var3, var4));
+        var8.color(1.0F, 1.0F, 1.0F);
+        this.tesselateTorch(var1, var2 + var16, var3 + var9, var4 + var18, 0.0, 0.0);
+        int var51 = var1.getSprite(1);
+        int var52 = (var51 & 15) << 4;
+        int var53 = var51 & 240;
+        double var54 = var52 / 256.0F;
+        double var55 = (var52 + 15.99F) / 256.0F;
+        double var27 = var53 / 256.0F;
+        double var29 = (var53 + 15.99F) / 256.0F;
+        double var31 = 0.125;
+        double var33 = var2 + 1;
+        double var35 = var2 + 1;
+        double var37 = var2 + 0;
+        double var39 = var2 + 0;
+        double var41 = var4 + 0;
+        double var43 = var4 + 1;
+        double var45 = var4 + 1;
+        double var47 = var4 + 0;
+        double var49 = var3 + var31;
         if (var6 == 2) {
-            var32 = var34 = var2 + 0;
-            var36 = var38 = var2 + 1;
-            var40 = var46 = var4 + 1;
-            var42 = var44 = var4 + 0;
+            var33 = var35 = var2 + 0;
+            var37 = var39 = var2 + 1;
+            var41 = var47 = var4 + 1;
+            var43 = var45 = var4 + 0;
         } else if (var6 == 3) {
-            var32 = var38 = var2 + 0;
-            var34 = var36 = var2 + 1;
-            var40 = var42 = var4 + 0;
-            var44 = var46 = var4 + 1;
+            var33 = var39 = var2 + 0;
+            var35 = var37 = var2 + 1;
+            var41 = var43 = var4 + 0;
+            var45 = var47 = var4 + 1;
         } else if (var6 == 1) {
-            var32 = var38 = var2 + 1;
-            var34 = var36 = var2 + 0;
-            var40 = var42 = var4 + 1;
-            var44 = var46 = var4 + 0;
+            var33 = var39 = var2 + 1;
+            var35 = var37 = var2 + 0;
+            var41 = var43 = var4 + 1;
+            var45 = var47 = var4 + 0;
         }
 
-        var8.vertex(var38, var48, var46, var22, var26);
-        var8.vertex(var36, var48, var44, var22, var28);
-        var8.vertex(var34, var48, var42, var24, var28);
-        var8.vertex(var32, var48, var40, var24, var26);
+        var8.vertex(var39, var49, var47, var54, var27);
+        var8.vertex(var37, var49, var45, var54, var29);
+        var8.vertex(var35, var49, var43, var55, var29);
+        var8.vertex(var33, var49, var41, var55, var27);
         return true;
     }
 

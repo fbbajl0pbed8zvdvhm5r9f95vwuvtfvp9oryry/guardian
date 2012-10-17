@@ -1650,6 +1650,9 @@ public class WorldRenderer implements WorldEventListener {
                     this.world.playRecordMusic(null, var3, var4, var5);
                 }
                 break;
+            case 1006:
+                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                break;
             case 1007:
                 this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.charge", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;

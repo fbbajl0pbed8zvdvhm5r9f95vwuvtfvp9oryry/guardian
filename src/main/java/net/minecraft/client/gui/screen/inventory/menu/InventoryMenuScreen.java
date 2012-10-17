@@ -293,7 +293,7 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     protected boolean moveHoveredSlotToHotbar(int var1) {
-        if (this.minecraft.player.inventory.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+        if (this.minecraft.player.inventory.getCursorItem() == null && this.hoveredSlot != null) {
             for (int var2 = 0; var2 < 9; var2++) {
                 if (var1 == 2 + var2) {
                     this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, var2, 2);

@@ -1246,7 +1246,7 @@ public abstract class Entity {
     }
 
     public int getPortalCooldown() {
-        return 40;
+        return 300;
     }
 
     public ItemStack[] getEquipment() {
@@ -1486,7 +1486,7 @@ public abstract class Entity {
     }
 
     public void changeDimension(int var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isMultiplayer && !this.removed) {
             MinecraftServer var2 = MinecraftServer.getInstance();
             int var3 = this.dimension;
             ServerWorld var4 = var2.getWorld(var3);
@@ -1517,6 +1517,10 @@ public abstract class Entity {
 
     public int getLastPortalFacing() {
         return this.facing;
+    }
+
+    public boolean canAvoidTraps() {
+        return false;
     }
 }
 

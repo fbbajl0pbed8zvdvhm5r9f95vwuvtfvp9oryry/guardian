@@ -207,6 +207,10 @@ public class TrackedEntity {
                     this.lastYaw = var2;
                     this.lastPitch = var3;
                 }
+
+                this.lastX = this.entity.size.roundCoordinate(this.entity.x);
+                this.lastY = MathHelper.floor(this.entity.y * 32.0);
+                this.lastZ = this.entity.size.roundCoordinate(this.entity.z);
             }
 
             int var24 = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);

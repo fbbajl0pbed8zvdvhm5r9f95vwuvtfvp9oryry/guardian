@@ -92,7 +92,7 @@ public class ItemEntity extends Entity {
         }
 
         this.age++;
-        if (this.age >= 6000) {
+        if (!this.world.isMultiplayer && this.age >= 6000) {
             this.remove();
         }
     }
