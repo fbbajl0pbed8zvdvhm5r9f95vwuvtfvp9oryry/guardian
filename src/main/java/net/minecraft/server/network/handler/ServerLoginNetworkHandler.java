@@ -19,6 +19,7 @@ import net.minecraft.network.packet.LoginPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerManager;
 import net.minecraft.server.dedicated.DedicatedConnectionListener;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.text.StringUtils;
@@ -72,8 +73,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 46) {
-                if (var1.getVersion() > 46) {
+            if (var1.getVersion() != 47) {
+                if (var1.getVersion() > 47) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -136,21 +137,36 @@ public class ServerLoginNetworkHandler extends PacketHandler {
     @Override
     public void handlePingHost(PingHostPacket var1) {
         try {
-            String var2 = this.server.getServerMotd() + "§" + this.server.getPlayerManager().getCount() + "§" + this.server.getPlayerManager().getMaxCount();
-            InetAddress var3 = null;
-            if (this.connection.getSocket() != null) {
-                var3 = this.connection.getSocket().getInetAddress();
+            PlayerManager var2 = this.server.getPlayerManager();
+            String var3 = null;
+            if (var1.ping == 1) {
+                for (Object var6 : Arrays.asList(1, 47, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                    if (var3 == null) {
+                        var3 = "§";
+                    } else {
+                        var3 = var3 + "\u0000";
+                    }
+
+                    var3 = var3 + var6.toString().replaceAll("\u0000", "");
+                }
+            } else {
+                var3 = this.server.getServerMotd() + "§" + var2.getCount() + "§" + var2.getMaxCount();
             }
 
-            this.connection.send(new DisconnectPacket(var2));
+            InetAddress var9 = null;
+            if (this.connection.getSocket() != null) {
+                var9 = this.connection.getSocket().getInetAddress();
+            }
+
+            this.connection.send(new DisconnectPacket(var3));
             this.connection.close();
-            if (var3 != null && this.server.getConnection() instanceof DedicatedConnectionListener) {
-                ((DedicatedConnectionListener)this.server.getConnection()).close(var3);
+            if (var9 != null && this.server.getConnection() instanceof DedicatedConnectionListener) {
+                ((DedicatedConnectionListener)this.server.getConnection()).close(var9);
             }
 
             this.disconnected = true;
-        } catch (Exception var4) {
-            var4.printStackTrace();
+        } catch (Exception var7) {
+            var7.printStackTrace();
         }
     }
 

@@ -162,7 +162,7 @@ demo.help.inventory=%1$sで所持品を確認できます
 demo.help.title=Minecraftのデモモード
 demo.help.fullWrapped=このデモでは、ゲーム内日数で5日（実時間で約1時間と40分）続きます。ヒントについては実績をチェック！楽しんでください！
 demo.help.buy=今すぐ買って！
-demo.help.later=再生を続ける!
+demo.help.later=プレイを続行!
 
 connect.connecting=サーバーに接続中...
 connect.authorizing=ログイン中...
@@ -988,7 +988,7 @@ commands.banlist.players=%d 人のプレイヤーがBANされています:
 commands.banlist.usage=/banlist [IPアドレス|プレーヤー名]
 commands.kick.success=ゲームから %s をキックした
 commands.kick.success.reason=ゲームから %s をキック: '%s'
-commands.kick.usage=/kick <プレーヤー> [理由...]
+commands.kick.usage=/kick <プレイヤー名> [理由...]
 commands.op.success=%s にオペレーター権を付与しました
 commands.op.usage=/op <プレーヤー>
 commands.deop.success=%s からオペレーター権を剥奪しました

@@ -160,7 +160,7 @@ public class FlatWorldGeneratorSettings {
             return ofDefault();
         }
 
-        String[] var1 = var0.split(";");
+        String[] var1 = var0.split(";", -1);
         int var2 = var1.length == 1 ? 0 : MathHelper.parseInt(var1[0], 0);
         if (var2 >= 0 && var2 <= 2) {
             FlatWorldGeneratorSettings var3 = new FlatWorldGeneratorSettings();
@@ -181,14 +181,16 @@ public class FlatWorldGeneratorSettings {
                     for (String var11 : var7) {
                         String[] var12 = var11.split("\\(", 2);
                         HashMap var13 = new HashMap();
-                        var3.getFeatures().put(var12[0], var13);
-                        if (var12.length > 1 && var12[1].endsWith(")") && var12[1].length() > 1) {
-                            String[] var14 = var12[1].substring(0, var12[1].length() - 1).split(" ");
+                        if (var12[0].length() > 0) {
+                            var3.getFeatures().put(var12[0], var13);
+                            if (var12.length > 1 && var12[1].endsWith(")") && var12[1].length() > 1) {
+                                String[] var14 = var12[1].substring(0, var12[1].length() - 1).split(" ");
 
-                            for (int var15 = 0; var15 < var14.length; var15++) {
-                                String[] var16 = var14[var15].split("=", 2);
-                                if (var16.length == 2) {
-                                    var13.put(var16[0], var16[1]);
+                                for (int var15 = 0; var15 < var14.length; var15++) {
+                                    String[] var16 = var14[var15].split("=", 2);
+                                    if (var16.length == 2) {
+                                        var13.put(var16[0], var16[1]);
+                                    }
                                 }
                             }
                         }

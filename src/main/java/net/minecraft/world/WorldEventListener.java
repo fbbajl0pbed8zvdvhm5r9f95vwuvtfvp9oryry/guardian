@@ -20,6 +20,8 @@ public interface WorldEventListener {
 
     void playRecordMusic(String string, int i, int j, int k);
 
+    void doGlobalEvent(int i, int j, int k, int l, int m);
+
     void doEvent(PlayerEntity playerEntity, int i, int j, int k, int l, int m);
 
     void updateBlockMiningProgress(int i, int j, int k, int l, int m);

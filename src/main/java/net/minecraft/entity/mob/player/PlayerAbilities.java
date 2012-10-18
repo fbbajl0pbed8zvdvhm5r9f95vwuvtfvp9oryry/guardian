@@ -55,5 +55,10 @@ public class PlayerAbilities {
     public float getWalkSpeed() {
         return this.walkSpeed;
     }
+
+    @Environment(EnvType.CLIENT)
+    public void setWalkSpeed(float var1) {
+        this.walkSpeed = var1;
+    }
 }
 

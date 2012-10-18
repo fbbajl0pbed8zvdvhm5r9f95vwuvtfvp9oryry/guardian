@@ -25,6 +25,7 @@ import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -251,72 +252,97 @@ public class MultiplayerScreen extends Screen {
         this.minecraft.openScreen(new ConnectScreen(this.minecraft, var1));
     }
 
-    private void poll(ServerListEntry var1) {
-        ServerAddress var2 = ServerAddress.parse(var1.ip);
-        Socket var3 = null;
-        DataInputStream var4 = null;
-        DataOutputStream var5 = null;
+    private static void poll(ServerListEntry var0) {
+        ServerAddress var1 = ServerAddress.parse(var0.ip);
+        Socket var2 = null;
+        DataInputStream var3 = null;
+        DataOutputStream var4 = null;
 
         try {
-            var3 = new Socket();
-            var3.setSoTimeout(3000);
-            var3.setTcpNoDelay(true);
-            var3.setTrafficClass(18);
-            var3.connect(new InetSocketAddress(var2.getAddress(), var2.getPort()), 3000);
-            var4 = new DataInputStream(var3.getInputStream());
-            var5 = new DataOutputStream(var3.getOutputStream());
-            var5.write(254);
-            if (var4.read() != 255) {
+            var2 = new Socket();
+            var2.setSoTimeout(3000);
+            var2.setTcpNoDelay(true);
+            var2.setTrafficClass(18);
+            var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
+            var3 = new DataInputStream(var2.getInputStream());
+            var4 = new DataOutputStream(var2.getOutputStream());
+            var4.write(254);
+            var4.write(1);
+            if (var3.read() != 255) {
                 throw new IOException("Bad message");
             }
 
-            String var6 = Packet.readString(var4, 256);
-            char[] var7 = var6.toCharArray();
+            String var5 = Packet.readString(var3, 256);
+            char[] var6 = var5.toCharArray();
 
-            for (int var8 = 0; var8 < var7.length; var8++) {
-                if (var7[var8] != 167 && SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var7[var8]) < 0) {
-                    var7[var8] = '?';
+            for (int var7 = 0; var7 < var6.length; var7++) {
+                if (var6[var7] != 167 && var6[var7] != 0 && SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var6[var7]) < 0) {
+                    var6[var7] = '?';
                 }
             }
 
-            var6 = new String(var7);
-            String[] var29 = var6.split("§");
-            var6 = var29[0];
-            int var9 = -1;
-            int var10 = -1;
-
-            try {
-                var9 = Integer.parseInt(var29[1]);
-                var10 = Integer.parseInt(var29[2]);
-            } catch (Exception var25) {
-            }
-
-            var1.motd = "§7" + var6;
-            if (var9 >= 0 && var10 > 0) {
-                var1.status = "§7" + var9 + "§8/§7" + var10;
+            var5 = new String(var6);
+            if (var5.startsWith("§") && var5.length() > 1) {
+                String[] var29 = var5.substring(1).split("\u0000");
+                if (MathHelper.parseInt(var29[0], 0) == 1) {
+                    var0.motd = var29[3];
+                    var0.protocol = MathHelper.parseInt(var29[1], var0.protocol);
+                    var0.version = var29[2];
+                    int var30 = MathHelper.parseInt(var29[4], 0);
+                    int var31 = MathHelper.parseInt(var29[5], 0);
+                    if (var30 >= 0 && var31 >= 0) {
+                        var0.status = "§7" + var30 + "§8/§7" + var31;
+                    } else {
+                        var0.status = "§8???";
+                    }
+                } else {
+                    var0.version = "???";
+                    var0.motd = "§8???";
+                    var0.protocol = 48;
+                    var0.status = "§8???";
+                }
             } else {
-                var1.status = "§8???";
+                String[] var28 = var5.split("§");
+                var5 = var28[0];
+                int var8 = -1;
+                int var9 = -1;
+
+                try {
+                    var8 = Integer.parseInt(var28[1]);
+                    var9 = Integer.parseInt(var28[2]);
+                } catch (Exception var24) {
+                }
+
+                var0.motd = "§7" + var5;
+                if (var8 >= 0 && var9 > 0) {
+                    var0.status = "§7" + var8 + "§8/§7" + var9;
+                } else {
+                    var0.status = "§8???";
+                }
+
+                var0.version = "1.3";
+                var0.protocol = 46;
             }
         } finally {
             try {
-                if (var4 != null) {
-                    var4.close();
-                }
-            } catch (Throwable var24) {
-            }
-
-            try {
-                if (var5 != null) {
-                    var5.close();
+                if (var3 != null) {
+                    var3.close();
                 }
             } catch (Throwable var23) {
             }
 
             try {
-                if (var3 != null) {
-                    var3.close();
+                if (var4 != null) {
+                    var4.close();
                 }
             } catch (Throwable var22) {
+            }
+
+            try {
+                if (var2 != null) {
+                    var2.close();
+                }
+            } catch (Throwable var21) {
             }
         }
     }

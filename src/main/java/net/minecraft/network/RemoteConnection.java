@@ -187,7 +187,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            Packet var2 = Packet.deserialize(this.input, this.listener.isServer());
+            Packet var2 = Packet.deserialize(this.input, this.listener.isServer(), this.socket);
             if (var2 != null) {
                 if (var2 instanceof ClientReplyPacket && !this.inputDecrypted) {
                     if (this.listener.isServer()) {

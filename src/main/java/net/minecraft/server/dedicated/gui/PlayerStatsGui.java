@@ -21,9 +21,9 @@ public class PlayerStatsGui extends JComponent {
 
     public PlayerStatsGui(MinecraftServer var1) {
         this.server = var1;
-        this.setPreferredSize(new Dimension(356, 246));
-        this.setMinimumSize(new Dimension(356, 246));
-        this.setMaximumSize(new Dimension(356, 246));
+        this.setPreferredSize(new Dimension(456, 246));
+        this.setMinimumSize(new Dimension(456, 246));
+        this.setMaximumSize(new Dimension(456, 246));
         new Timer(500, new PlayerStatsGui__4702006(this)).start();
         this.setBackground(Color.BLACK);
     }
@@ -51,6 +51,11 @@ public class PlayerStatsGui extends JComponent {
                 this.lines[5 + var3] = "Lvl " + var3 + " tick: " + AVG_TICK_FORMAT.format(this.average(this.server.worldTickTimes[var3]) * 1.0E-6) + " ms";
                 if (this.server.worlds[var3] != null && this.server.worlds[var3].chunkCache != null) {
                     this.lines[5 + var3] = this.lines[5 + var3] + ", " + this.server.worlds[var3].chunkCache.getDebugInfo();
+                    this.lines[5 + var3] = this.lines[5 + var3]
+                        + ", Vec3: "
+                        + this.server.worlds[var3].getVec3dPool().getSizeThisTick()
+                        + " / "
+                        + this.server.worlds[var3].getVec3dPool().getSize();
                 }
             }
         }
@@ -72,7 +77,7 @@ public class PlayerStatsGui extends JComponent {
     @Override
     public void paint(Graphics var1) {
         var1.setColor(new Color(16777215));
-        var1.fillRect(0, 0, 356, 246);
+        var1.fillRect(0, 0, 456, 246);
 
         for (int var2 = 0; var2 < 256; var2++) {
             int var3 = this.memoryUsePercentage[var2 + this.memoryUsage & 0xFF];

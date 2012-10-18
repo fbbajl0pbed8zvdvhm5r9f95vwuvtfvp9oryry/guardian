@@ -53,8 +53,12 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                 double var5 = this.z + this.world.random.nextFloat();
                 this.world.addParticle("smoke", var1, var3, var5, 0.0, 0.0, 0.0);
                 this.world.addParticle("flame", var1, var3, var5, 0.0, 0.0, 0.0);
-                this.lastRotation = this.rotation % 360.0;
-                this.rotation += 4.5454545F;
+                if (this.delay > 0) {
+                    this.delay--;
+                }
+
+                this.lastRotation = this.rotation;
+                this.rotation = (this.rotation + 1000.0F / (this.delay + 200.0F)) % 360.0;
             } else {
                 if (this.delay == -1) {
                     this.delay();
@@ -125,6 +129,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
 
     private void delay() {
         this.delay = this.minSpawnDelay + this.world.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
+        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, 0);
     }
 
     @Override
@@ -186,6 +191,13 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         }
 
         return this.displayEntity;
+    }
+
+    @Override
+    public void doEvent(int var1, int var2) {
+        if (var1 == 1) {
+            this.delay = this.minSpawnDelay;
+        }
     }
 }
 

@@ -55,9 +55,10 @@ class AnvilMenu__1877533 extends InventorySlot {
             int var5 = var6 >> 2;
             if (++var5 > 2) {
                 this.f_0403116.setBlock(this.f_1075101, this.f_2132896, this.f_8108910, 0);
-                this.f_0403116.doEvent(1006, this.f_1075101, this.f_2132896, this.f_8108910, 0);
+                this.f_0403116.doEvent(1020, this.f_1075101, this.f_2132896, this.f_8108910, 0);
             } else {
                 this.f_0403116.setBlockMetadata(this.f_1075101, this.f_2132896, this.f_8108910, var4 | var5 << 2);
+                this.f_0403116.doEvent(1021, this.f_1075101, this.f_2132896, this.f_8108910, 0);
             }
         }
     }

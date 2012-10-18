@@ -239,7 +239,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w42a");
+        Display.setTitle("Minecraft Minecraft 12w42b");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {

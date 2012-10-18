@@ -780,11 +780,13 @@ public class BlockRenderer {
                 case 0:
                 case 2:
                 default:
-                    var1.setShape(var22 / 16.0F, 0.125F, var24 / 16.0F, var23 / 16.0F, 0.25F, var25 / 16.0F);
-                    var8.vertex(var2 + var22 / 16.0F, var3 + 0.25F, var4 + var24 / 16.0F, (var20 + var22) / 256.0F, (var21 + var24) / 256.0F);
-                    var8.vertex(var2 + var22 / 16.0F, var3 + 0.25F, var4 + var25 / 16.0F, (var20 + var22) / 256.0F, (var21 + var25) / 256.0F);
-                    var8.vertex(var2 + var23 / 16.0F, var3 + 0.25F, var4 + var25 / 16.0F, (var20 + var23) / 256.0F, (var21 + var25) / 256.0F);
-                    var8.vertex(var2 + var23 / 16.0F, var3 + 0.25F, var4 + var24 / 16.0F, (var20 + var23) / 256.0F, (var21 + var24) / 256.0F);
+                    var1.setShape(
+                        var22 / 16.0F + (float)var12, 0.125F, var24 / 16.0F + (float)var14, var23 / 16.0F + (float)var12, 0.25F, var25 / 16.0F + (float)var14
+                    );
+                    var8.vertex(var2 + var22 / 16.0F + var12, var3 + 0.25F, var4 + var24 / 16.0F + var14, (var20 + var22) / 256.0F, (var21 + var24) / 256.0F);
+                    var8.vertex(var2 + var22 / 16.0F + var12, var3 + 0.25F, var4 + var25 / 16.0F + var14, (var20 + var22) / 256.0F, (var21 + var25) / 256.0F);
+                    var8.vertex(var2 + var23 / 16.0F + var12, var3 + 0.25F, var4 + var25 / 16.0F + var14, (var20 + var23) / 256.0F, (var21 + var25) / 256.0F);
+                    var8.vertex(var2 + var23 / 16.0F + var12, var3 + 0.25F, var4 + var24 / 16.0F + var14, (var20 + var23) / 256.0F, (var21 + var24) / 256.0F);
                     this.tesselateBlock(var1, var2, var3, var4);
                     var1.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
                     this.clearForcedSprite();
