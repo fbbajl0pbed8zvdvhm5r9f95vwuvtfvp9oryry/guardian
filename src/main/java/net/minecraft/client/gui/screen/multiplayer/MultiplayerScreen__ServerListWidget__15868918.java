@@ -20,7 +20,7 @@ class MultiplayerScreen__ServerListWidget__15868918 extends Thread {
         try {
             this.f_06237537.motd = "§8Polling..";
             long var1 = System.nanoTime();
-            MultiplayerScreen.m_90182106(this.f_11895985.f_34870526, this.f_06237537);
+            MultiplayerScreen.m_90182106(this.f_06237537);
             long var3 = System.nanoTime();
             this.f_06237537.ping = (var3 - var1) / 1000000L;
         } catch (UnknownHostException var28) {

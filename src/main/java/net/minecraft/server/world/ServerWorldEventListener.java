@@ -58,7 +58,14 @@ public class ServerWorldEventListener implements WorldEventListener {
 
     @Override
     public void doEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
-        this.server.getPlayerManager().sendPacket(var1, var3, var4, var5, 64.0, this.world.dimension.id, new WorldEventPacket(var2, var3, var4, var5, var6));
+        this.server
+            .getPlayerManager()
+            .sendPacket(var1, var3, var4, var5, 64.0, this.world.dimension.id, new WorldEventPacket(var2, var3, var4, var5, var6, false));
+    }
+
+    @Override
+    public void doGlobalEvent(int var1, int var2, int var3, int var4, int var5) {
+        this.server.getPlayerManager().sendPacket(new WorldEventPacket(var1, var2, var3, var4, var5, true));
     }
 
     @Override

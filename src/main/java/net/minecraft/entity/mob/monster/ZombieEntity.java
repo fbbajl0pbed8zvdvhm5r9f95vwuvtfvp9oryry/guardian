@@ -314,6 +314,20 @@ public class ZombieEntity extends MonsterEntity {
         this.getSyncedData().update(14, (byte)1);
         this.removeStatusEffect(StatusEffect.WEAKNESS.id);
         this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.difficulty - 1, 0)));
+        this.world.doEntityEvent(this, (byte)16);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte var1) {
+        if (var1 == 16) {
+            this.world
+                .playSound(
+                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.convert", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F
+                );
+        } else {
+            super.doEvent(var1);
+        }
     }
 
     public boolean isConverting() {

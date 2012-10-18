@@ -23,6 +23,21 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
+    protected String getAmbientSound() {
+        return "mob.bat.idle";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.bat.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.bat.death";
+    }
+
+    @Override
     public int getMaxHealth() {
         return 6;
     }

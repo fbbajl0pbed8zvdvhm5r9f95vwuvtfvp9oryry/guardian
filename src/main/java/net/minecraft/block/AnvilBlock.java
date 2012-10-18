@@ -109,5 +109,10 @@ public class AnvilBlock extends FallingBlock {
     protected void beforeStartFalling(FallingBlockEntity var1) {
         var1.setHurtingEntities(true);
     }
+
+    @Override
+    public void onTickFallingBlockEntity(World var1, int var2, int var3, int var4, int var5) {
+        var1.doEvent(1022, var2, var3, var4, 0);
+    }
 }
 

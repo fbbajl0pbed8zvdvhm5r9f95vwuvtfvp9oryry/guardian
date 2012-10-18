@@ -117,6 +117,11 @@ public class PlayerAbilitiesPacket extends Packet {
         this.walkSpeed = var1;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getWalkSpeed() {
+        return this.walkSpeed;
+    }
+
     @Override
     public boolean checkForDuplicates() {
         return true;

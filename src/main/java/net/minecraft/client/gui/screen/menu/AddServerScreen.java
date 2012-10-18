@@ -39,7 +39,7 @@ public class AddServerScreen extends Screen {
                 new ButtonWidget(
                     2,
                     this.width / 2 - 100,
-                    this.height / 4 + 72,
+                    142,
                     var1.translate("addServer.hideAddress") + ": " + (this.server.hideAddress() ? var1.translate("gui.yes") : var1.translate("gui.no"))
                 )
             );
@@ -119,7 +119,7 @@ public class AddServerScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("addServer.title"), this.width / 2, this.height / 4 - 60 + 20, 16777215);
+        this.drawCenteredString(this.textRenderer, var4.translate("addServer.title"), this.width / 2, 17, 16777215);
         this.drawString(this.textRenderer, var4.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
         this.drawString(this.textRenderer, var4.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render();

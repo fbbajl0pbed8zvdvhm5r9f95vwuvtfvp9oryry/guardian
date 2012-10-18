@@ -4,6 +4,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.net.Socket;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -77,37 +78,43 @@ public abstract class Packet {
         return (Integer)TYPE_TO_ID.get(this.getClass());
     }
 
-    public static Packet deserialize(DataInputStream var0, boolean var1) {
-        int var2 = 0;
-        Packet var3 = null;
+    public static Packet deserialize(DataInputStream var0, boolean var1, Socket var2) {
+        int var3 = 0;
+        Packet var4 = null;
+        int var5 = var2.getSoTimeout();
 
         try {
-            var2 = var0.read();
-            if (var2 == -1) {
+            var3 = var0.read();
+            if (var3 == -1) {
                 return null;
             }
 
-            if (var1 && !C2S.contains(var2) || !var1 && !S2C.contains(var2)) {
-                throw new IOException("Bad packet id " + var2);
+            if (var1 && !C2S.contains(var3) || !var1 && !S2C.contains(var3)) {
+                throw new IOException("Bad packet id " + var3);
             }
 
-            var3 = create(var2);
-            if (var3 == null) {
-                throw new IOException("Bad packet id " + var2);
+            var4 = create(var3);
+            if (var4 == null) {
+                throw new IOException("Bad packet id " + var3);
             }
 
-            var3.read(var0);
+            if (var4 instanceof PingHostPacket) {
+                var2.setSoTimeout(1500);
+            }
+
+            var4.read(var0);
             deserialized++;
-            deserializedSize = deserializedSize + var3.getSize();
-        } catch (EOFException var5) {
+            deserializedSize = deserializedSize + var4.getSize();
+        } catch (EOFException var7) {
             System.out.println("Reached end of stream");
             return null;
         }
 
-        PacketTracker.update(var2, var3.getSize());
+        PacketTracker.update(var3, var4.getSize());
         deserialized++;
-        deserializedSize = deserializedSize + var3.getSize();
-        return var3;
+        deserializedSize = deserializedSize + var4.getSize();
+        var2.setSoTimeout(var5);
+        return var4;
     }
 
     public static void serialize(Packet var0, DataOutputStream var1) {

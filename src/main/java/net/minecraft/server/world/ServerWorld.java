@@ -300,14 +300,19 @@ public class ServerWorld extends World {
 
     @Override
     public void scheduleTick(int var1, int var2, int var3, int var4, int var5) {
-        ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
-        byte var7 = 8;
+        this.scheduleTick(var1, var2, var3, var4, var5, 0);
+    }
+
+    @Override
+    public void scheduleTick(int var1, int var2, int var3, int var4, int var5, int var6) {
+        ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
+        byte var8 = 8;
         if (this.doTicksImmediately && var4 > 0) {
             if (Block.BY_ID[var4].acceptsImmediateTicks()) {
-                if (this.isAreaLoaded(var6.x - var7, var6.y - var7, var6.z - var7, var6.x + var7, var6.y + var7, var6.z + var7)) {
-                    int var8 = this.getBlock(var6.x, var6.y, var6.z);
-                    if (var8 == var6.block && var8 > 0) {
-                        Block.BY_ID[var8].tick(this, var6.x, var6.y, var6.z, this.random);
+                if (this.isAreaLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
+                    int var9 = this.getBlock(var7.x, var7.y, var7.z);
+                    if (var9 == var7.block && var9 > 0) {
+                        Block.BY_ID[var9].tick(this, var7.x, var7.y, var7.z, this.random);
                     }
                 }
 
@@ -317,14 +322,15 @@ public class ServerWorld extends World {
             var5 = 1;
         }
 
-        if (this.isAreaLoaded(var1 - var7, var2 - var7, var3 - var7, var1 + var7, var2 + var7, var3 + var7)) {
+        if (this.isAreaLoaded(var1 - var8, var2 - var8, var3 - var8, var1 + var8, var2 + var8, var3 + var8)) {
             if (var4 > 0) {
-                var6.setTime(var5 + this.data.getTime());
+                var7.setTime(var5 + this.data.getTime());
+                var7.setPriority(var6);
             }
 
-            if (!this.scheduledTicks.contains(var6)) {
-                this.scheduledTicks.add(var6);
-                this.scheduledTicksInOrder.add(var6);
+            if (!this.scheduledTicks.contains(var7)) {
+                this.scheduledTicks.add(var7);
+                this.scheduledTicksInOrder.add(var7);
             }
         }
     }

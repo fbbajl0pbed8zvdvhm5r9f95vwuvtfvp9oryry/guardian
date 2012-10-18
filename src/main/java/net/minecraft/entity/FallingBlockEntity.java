@@ -95,6 +95,11 @@ public class FallingBlockEntity extends Entity {
                             && this.world.canPlace(this.block, var1, var2, var3, true, 1, null)
                             && !FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
                             && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata)) {
+                            if (Block.BY_ID[this.block] instanceof FallingBlock) {
+                                ((FallingBlock)Block.BY_ID[this.block]).onTickFallingBlockEntity(this.world, var1, var2, var3, this.metadata);
+                            }
+                        } else if (this.dropping && !this.brokeAnvil) {
+                            this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isMultiplayer && (var2 < 1 || var2 > 256) || this.fallingTicks > 600) {

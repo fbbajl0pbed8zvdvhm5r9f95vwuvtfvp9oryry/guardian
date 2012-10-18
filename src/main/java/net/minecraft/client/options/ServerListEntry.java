@@ -11,6 +11,8 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
+    public int protocol = 47;
+    public String version = "12w42b";
     public boolean loaded = false;
     private boolean mustAcceptTextures = true;
     private boolean acceptsTextures = false;

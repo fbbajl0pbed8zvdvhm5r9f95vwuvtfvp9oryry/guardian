@@ -426,8 +426,6 @@ public class TextRenderer {
                 } else if (var5 == 'r' || var5 == 'R') {
                     var3 = false;
                 }
-
-                var6 = this.getWidth(var5);
             }
 
             var2 += var6;

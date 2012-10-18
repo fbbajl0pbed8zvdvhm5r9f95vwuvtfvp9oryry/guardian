@@ -113,7 +113,6 @@ public class BlockEntity {
         return 4096.0;
     }
 
-    @Environment(EnvType.CLIENT)
     public Block getBlock() {
         if (this.block == null) {
             this.block = Block.BY_ID[this.world.getBlock(this.x, this.y, this.z)];

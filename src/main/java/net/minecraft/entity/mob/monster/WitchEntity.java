@@ -46,6 +46,21 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         this.getSyncedData().register(21, (byte)0);
     }
 
+    @Override
+    protected String getAmbientSound() {
+        return "mob.witch.idle";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.witch.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.witch.death";
+    }
+
     public void setAgressive(boolean var1) {
         this.getSyncedData().update(21, Byte.valueOf((byte)(var1 ? 1 : 0)));
     }

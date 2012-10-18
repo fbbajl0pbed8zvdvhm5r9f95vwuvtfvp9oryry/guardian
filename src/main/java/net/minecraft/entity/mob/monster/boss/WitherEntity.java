@@ -87,11 +87,19 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         return this.height / 8.0F;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public String getTexture() {
-        int var1 = this.getInvulnerabilityTimer();
-        return var1 > 0 && (var1 > 80 || var1 / 5 % 2 != 1) ? "/mob/wither_invul.png" : "/mob/wither.png";
+    protected String getAmbientSound() {
+        return "mob.wither.idle";
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "mob.wither.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "mob.wither.death";
     }
 
     @Override
@@ -204,12 +212,20 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        int var1 = this.getInvulnerabilityTimer();
+        return var1 > 0 && (var1 > 80 || var1 / 5 % 2 != 1) ? "/mob/wither_invul.png" : "/mob/wither.png";
+    }
+
     @Override
     protected void serverTickAi() {
         if (this.getInvulnerabilityTimer() > 0) {
             int var14 = this.getInvulnerabilityTimer() - 1;
             if (var14 <= 0) {
                 this.world.explode(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
+                this.world.doGlobalEvent(1013, (int)this.x, (int)this.y, (int)this.z, 0);
             }
 
             this.setInvulnerabilityTimer(var14);
@@ -430,15 +446,15 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.farFromPlayerTicks = 0;
     }
 
-    @Override
-    public boolean hasCollision() {
-        return !this.removed;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightLevel(float var1) {
         return 15728880;
+    }
+
+    @Override
+    public boolean hasCollision() {
+        return !this.removed;
     }
 
     @Override
@@ -464,10 +480,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         return 300;
     }
 
-    public int getInvulnerabilityTimer() {
-        return this.syncedData.getInt(20);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHeadYaw(int var1) {
         return this.sideHeadYaws[var1];
@@ -476,6 +488,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int var1) {
         return this.sideHeadPitches[var1];
+    }
+
+    public int getInvulnerabilityTimer() {
+        return this.syncedData.getInt(20);
     }
 
     public void setInvulnerabilityTimer(int var1) {

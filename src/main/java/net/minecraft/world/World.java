@@ -1198,6 +1198,9 @@ public abstract class World implements WorldView {
         return var3 * var3 * 0.5F;
     }
 
+    public void scheduleTick(int var1, int var2, int var3, int var4, int var5, int var6) {
+    }
+
     public void loadScheduledTick(int var1, int var2, int var3, int var4, int var5) {
     }
 
@@ -1662,6 +1665,16 @@ public abstract class World implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public String getDebugInfo() {
+        return "All: " + this.entities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
+    }
+
     @Override
     public BlockEntity getBlockEntity(int var1, int var2, int var3) {
         if (var2 >= 256) {
@@ -1684,16 +1697,6 @@ public abstract class World implements WorldView {
         }
 
         return var5;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugInfo() {
-        return "All: " + this.entities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
     }
 
     public void setBlockEntity(int var1, int var2, int var3, BlockEntity var4) {
@@ -2312,15 +2315,15 @@ public abstract class World implements WorldView {
 
     public abstract Entity getEntity(int i);
 
+    @Environment(EnvType.CLIENT)
+    public List getEntities() {
+        return this.entities;
+    }
+
     public void notifyBlockEntityChanged(int var1, int var2, int var3, BlockEntity var4) {
         if (this.isChunkLoaded(var1, var2, var3)) {
             this.getChunk(var1, var3).markDirty();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public List getEntities() {
-        return this.entities;
     }
 
     public int getEntityCount(Class var1) {
@@ -2523,21 +2526,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void checkSessionLock() {
         this.storage.checkSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long var1) {
         this.data.setTime(var1);
-    }
-
-    public long getSeed() {
-        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2554,10 +2557,6 @@ public abstract class World implements WorldView {
 
     public Vec3i getSpawnPoint() {
         return new Vec3i(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
-    }
-
-    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2580,6 +2579,10 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(var1)) {
             this.entities.add(var1);
         }
+    }
+
+    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
+        return true;
     }
 
     public void doEntityEvent(Entity var1, byte var2) {
@@ -2618,14 +2621,14 @@ public abstract class World implements WorldView {
         return this.prevRain + (this.rain - this.prevRain) * var1;
     }
 
-    public boolean isThundering() {
-        return this.getThunder(1.0F) > 0.9;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRain(float var1) {
         this.prevRain = var1;
         this.rain = var1;
+    }
+
+    public boolean isThundering() {
+        return this.getThunder(1.0F) > 0.9;
     }
 
     public boolean isRaining() {
@@ -2664,6 +2667,12 @@ public abstract class World implements WorldView {
 
     public int getSavedDataCount(String var1) {
         return this.savedDataStorage.getNextCount(var1);
+    }
+
+    public void doGlobalEvent(int var1, int var2, int var3, int var4, int var5) {
+        for (int var6 = 0; var6 < this.eventListeners.size(); var6++) {
+            ((WorldEventListener)this.eventListeners.get(var6)).doGlobalEvent(var1, var2, var3, var4, var5);
+        }
     }
 
     public void doEvent(int var1, int var2, int var3, int var4, int var5) {

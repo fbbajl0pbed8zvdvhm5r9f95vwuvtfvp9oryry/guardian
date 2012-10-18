@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -121,7 +122,13 @@ public class RepeaterBlock extends HorizontalFacingBlock {
                 boolean var8 = this.shouldBePowered(var1, var2, var3, var4, var6);
                 int var9 = (var6 & 12) >> 2;
                 if (this.powered && !var8 || !this.powered && var8) {
-                    var1.scheduleTick(var2, var3, var4, this.id, DELAY_SETTINGS[var9] * 2);
+                    byte var10 = 0;
+                    int var11 = getFacing(var6);
+                    if (isRepeater(var1.getBlock(var2 - Facings.X_OFFSET[var11], var3, var4 - Facings.Z_OFFSET[var11]))) {
+                        var10 = -1;
+                    }
+
+                    var1.scheduleTick(var2, var3, var4, this.id, DELAY_SETTINGS[var9] * 2, var10);
                 }
             }
         }

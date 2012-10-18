@@ -80,5 +80,8 @@ public class FallingBlock extends Block {
         Material var5 = Block.BY_ID[var4].material;
         return var5 == Material.WATER ? true : var5 == Material.LAVA;
     }
+
+    public void onTickFallingBlockEntity(World var1, int var2, int var3, int var4, int var5) {
+    }
 }
 

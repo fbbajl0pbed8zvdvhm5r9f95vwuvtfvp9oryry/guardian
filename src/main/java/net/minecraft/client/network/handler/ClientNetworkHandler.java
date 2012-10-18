@@ -1048,7 +1048,11 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleWorldEvent(WorldEventPacket var1) {
-        this.minecraft.world.doEvent(var1.event, var1.x, var1.y, var1.z, var1.data);
+        if (var1.isGlobal()) {
+            this.minecraft.world.doGlobalEvent(var1.event, var1.x, var1.y, var1.z, var1.data);
+        } else {
+            this.minecraft.world.doEvent(var1.event, var1.x, var1.y, var1.z, var1.data);
+        }
     }
 
     @Override
@@ -1109,6 +1113,7 @@ public class ClientNetworkHandler extends PacketHandler {
         var2.abilities.invulnerable = var1.isInvulnerable();
         var2.abilities.canFly = var1.allowsFlying();
         var2.abilities.setFlySpeed(var1.getFlySpeed());
+        var2.abilities.setWalkSpeed(var1.getWalkSpeed());
     }
 
     @Override

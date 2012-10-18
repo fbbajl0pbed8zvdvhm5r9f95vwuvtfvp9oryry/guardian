@@ -1621,6 +1621,30 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     @Override
+    public void doGlobalEvent(int var1, int var2, int var3, int var4, int var5) {
+        Random var6 = this.world.random;
+        switch (var1) {
+            case 1013:
+                if (this.minecraft.camera != null) {
+                    double var7 = var2 - this.minecraft.camera.x;
+                    double var9 = var3 - this.minecraft.camera.y;
+                    double var11 = var4 - this.minecraft.camera.z;
+                    double var13 = Math.sqrt(var7 * var7 + var9 * var9 + var11 * var11);
+                    double var15 = this.minecraft.camera.x;
+                    double var17 = this.minecraft.camera.y;
+                    double var19 = this.minecraft.camera.z;
+                    if (var13 > 0.0) {
+                        var15 += var7 / var13 * 2.0;
+                        var17 += var9 / var13 * 2.0;
+                        var19 += var11 / var13 * 2.0;
+                    }
+
+                    this.world.doPlaySound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F);
+                }
+        }
+    }
+
+    @Override
     public void doEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
         Random var7 = this.world.random;
         switch (var2) {
@@ -1650,9 +1674,6 @@ public class WorldRenderer implements WorldEventListener {
                     this.world.playRecordMusic(null, var3, var4, var5);
                 }
                 break;
-            case 1006:
-                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
-                break;
             case 1007:
                 this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.charge", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;
@@ -1670,6 +1691,15 @@ public class WorldRenderer implements WorldEventListener {
                 break;
             case 1012:
                 this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1020:
+                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                break;
+            case 1021:
+                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                break;
+            case 1022:
+                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
                 break;
             case 2000:
                 int var34 = var6 % 3 - 1;
