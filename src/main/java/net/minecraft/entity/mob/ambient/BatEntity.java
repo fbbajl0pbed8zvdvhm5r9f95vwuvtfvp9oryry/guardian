@@ -23,6 +23,11 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
+    protected float getSoundVolume() {
+        return 0.1F;
+    }
+
+    @Override
     protected String getAmbientSound() {
         return "mob.bat.idle";
     }
@@ -77,6 +82,7 @@ public class BatEntity extends AmbientMobEntity {
         if (this.isRoosting()) {
             if (!this.world.isSolidBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z))) {
                 this.setRoosting(false);
+                this.world.doEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
             } else {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
@@ -84,6 +90,7 @@ public class BatEntity extends AmbientMobEntity {
 
                 if (this.world.getNearestPlayer(this, 4.0) != null) {
                     this.setRoosting(false);
+                    this.world.doEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
                 }
             }
         } else {

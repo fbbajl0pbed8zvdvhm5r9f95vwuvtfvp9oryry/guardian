@@ -25,24 +25,26 @@ public class AnvilMenu extends InventoryMenu {
     public int repairCost = 0;
     private int minRepairItemCount = 0;
     private String itemName;
+    private final PlayerEntity player;
 
-    public AnvilMenu(PlayerInventory var1, World var2, int var3, int var4, int var5) {
+    public AnvilMenu(PlayerInventory var1, World var2, int var3, int var4, int var5, PlayerEntity var6) {
         this.world = var2;
         this.x = var3;
         this.y = var4;
         this.z = var5;
+        this.player = var6;
         this.addSlot(new InventorySlot(this.repairInventory, 0, 27, 47));
         this.addSlot(new InventorySlot(this.repairInventory, 1, 76, 47));
         this.addSlot(new AnvilMenu__1877533(this, this.resultInventory, 2, 134, 47, var2, var3, var4, var5));
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            for (int var7 = 0; var7 < 9; var7++) {
-                this.addSlot(new InventorySlot(var1, var7 + var6 * 9 + 9, 8 + var7 * 18, 84 + var6 * 18));
+        for (int var7 = 0; var7 < 3; var7++) {
+            for (int var8 = 0; var8 < 9; var8++) {
+                this.addSlot(new InventorySlot(var1, var8 + var7 * 9 + 9, 8 + var8 * 18, 84 + var7 * 18));
             }
         }
 
-        for (int var8 = 0; var8 < 9; var8++) {
-            this.addSlot(new InventorySlot(var1, var8, 8 + var8 * 18, 142));
+        for (int var9 = 0; var9 < 9; var9++) {
+            this.addSlot(new InventorySlot(var1, var9, 8 + var9 * 18, 142));
         }
     }
 
@@ -206,7 +208,7 @@ public class AnvilMenu extends InventoryMenu {
                 var4 = null;
             }
 
-            if (this.repairCost >= 40) {
+            if (this.repairCost >= 40 && !this.player.abilities.creativeMode) {
                 var4 = null;
             }
 

@@ -239,7 +239,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 12w42b");
+        Display.setTitle("Minecraft Minecraft 1.4");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1653,6 +1653,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         var1.add("Type", new Minecraft__5969519(this));
         var1.add("Texture Pack", new Minecraft__6607485(this));
         var1.add("Profiler Position", new Minecraft__4024061(this));
+        var1.add("Vec3 Pool Size", new Minecraft__3903200(this));
         if (this.world != null) {
             this.world.populateCrashReport(var1);
         }

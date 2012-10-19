@@ -660,6 +660,10 @@ public class TextRenderer {
         this.unicode = var1;
     }
 
+    public boolean getUnicode() {
+        return this.unicode;
+    }
+
     public void setBidirectional(boolean var1) {
         this.bidirectional = var1;
     }

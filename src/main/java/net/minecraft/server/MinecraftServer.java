@@ -205,11 +205,11 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
             for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
                 long var13 = System.currentTimeMillis();
                 if (var13 - var9 > 1000L) {
-                    var5++;
-                    this.logProgress("Preparing spawn area", var5 * 100 / 148225);
+                    this.logProgress("Preparing spawn area", var5 * 100 / 625);
                     var9 = var13;
                 }
 
+                var5++;
                 var7.chunkCache.loadChunk(var8.x + var11 >> 4, var8.z + var12 >> 4);
             }
         }
@@ -587,7 +587,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "12w42b";
+        return "1.4";
     }
 
     public int getPlayerCount() {
@@ -633,6 +633,10 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     public CrashReport populateCrashReport(CrashReport var1) {
         var1.add("Is Modded", new MinecraftServer__4445819(this));
         var1.add("Profiler Position", new MinecraftServer__0780899(this));
+        if (this.worlds != null && this.worlds.length > 0 && this.worlds[0] != null) {
+            var1.add("Vec3 Pool Size", new MinecraftServer__7989828(this));
+        }
+
         if (this.playerManager != null) {
             var1.add("Player Count", new MinecraftServer__6199829(this));
         }

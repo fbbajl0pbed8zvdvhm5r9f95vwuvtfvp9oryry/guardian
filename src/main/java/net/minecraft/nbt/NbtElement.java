@@ -7,6 +7,9 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 
 public abstract class NbtElement {
+    public static final String[] TYPE_NAMES = new String[]{
+        "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]"
+    };
     private String name;
 
     abstract void write(DataOutput dataOutput);

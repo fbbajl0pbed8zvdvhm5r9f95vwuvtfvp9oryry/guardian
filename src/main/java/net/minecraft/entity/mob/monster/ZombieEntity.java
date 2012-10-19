@@ -265,6 +265,7 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             this.world.addEntity(var2);
+            this.world.doEvent(null, 1016, (int)this.x, (int)this.y, (int)this.z, 0);
         }
     }
 
@@ -322,8 +323,8 @@ public class ZombieEntity extends MonsterEntity {
     public void doEvent(byte var1) {
         if (var1 == 16) {
             this.world
-                .playSound(
-                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.convert", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F
+                .doPlaySound(
+                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.remedy", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F
                 );
         } else {
             super.doEvent(var1);
@@ -346,6 +347,7 @@ public class ZombieEntity extends MonsterEntity {
         this.world.removeEntity(this);
         this.world.addEntity(var1);
         var1.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
+        this.world.doEvent(null, 1017, (int)this.x, (int)this.y, (int)this.z, 0);
     }
 
     protected int getTicksUntilConversionDecrement() {

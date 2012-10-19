@@ -370,7 +370,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openAnvilMenu(int var1, int var2, int var3) {
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 8, "Repairing", 9));
-        this.menu = new AnvilMenu(this.inventory, this.world, var1, var2, var3);
+        this.menu = new AnvilMenu(this.inventory, this.world, var1, var2, var3, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }

@@ -380,7 +380,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     private void shootSkullAt(int var1, double var2, double var4, double var6, boolean var8) {
-        this.world.doEvent(null, 1009, (int)this.x, (int)this.y, (int)this.z, 0);
+        this.world.doEvent(null, 1014, (int)this.x, (int)this.y, (int)this.z, 0);
         double var9 = this.getHeadX(var1);
         double var11 = this.getHeadY(var1);
         double var13 = this.getHeadZ(var1);

@@ -45,6 +45,7 @@ public class Block {
     public static final Block__Sounds SAND_SOUNDS = new Block__Sounds("sand", 1.0F, 1.0F);
     public static final Block__Sounds SNOW_SOUNDS = new Block__Sounds("snow", 1.0F, 1.0F);
     public static final Block__Sounds LADDER_SOUNDS = new Block__9895803("ladder", 1.0F, 1.0F);
+    public static final Block__Sounds ANVIL_SOUNDS = new Block__6244094("anvil", 0.3F, 1.0F);
     public static final Block[] BY_ID = new Block[4096];
     public static final boolean[] IS_SOLID_RENDER = new boolean[4096];
     public static final int[] OPACITIES = new int[4096];
@@ -421,7 +422,7 @@ public class Block {
     public static final Block POTATOES = new PotatoesBlock(142).setKey("potatoes");
     public static final Block WOODEN_BUTTON;
     public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull").updateClients();
-    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setBlastResistance(2000.0F).setKey("anvil").updateClients();
+    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setSounds(ANVIL_SOUNDS).setBlastResistance(2000.0F).setKey("anvil").updateClients();
     public int sprite;
     public final int id;
     protected float miningTime;

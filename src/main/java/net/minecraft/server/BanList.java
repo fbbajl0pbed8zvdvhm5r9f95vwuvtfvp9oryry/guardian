@@ -102,7 +102,7 @@ public class BanList {
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.file, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "12w42b");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "1.4");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }

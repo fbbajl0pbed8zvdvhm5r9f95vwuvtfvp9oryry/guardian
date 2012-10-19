@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.menu.AnvilMenu;
@@ -22,7 +23,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     private PlayerInventory playerInventory;
 
     public AnvilScreen(PlayerInventory var1, World var2, int var3, int var4, int var5) {
-        super(new AnvilMenu(var1, var2, var3, var4, var5));
+        super(new AnvilMenu(var1, var2, var3, var4, var5, Minecraft.getInstance().player));
         this.playerInventory = var1;
         this.menu = (AnvilMenu)this.menu;
     }
@@ -57,7 +58,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
             int var3 = 8453920;
             boolean var4 = true;
             String var5 = I18n.translate("container.repair.cost", this.menu.repairCost);
-            if (this.menu.repairCost >= 40) {
+            if (this.menu.repairCost >= 40 && !this.minecraft.player.abilities.creativeMode) {
                 var5 = I18n.translate("container.repair.expensive");
                 var3 = 16736352;
             } else if (!this.menu.getSlot(2).hasItem()) {
@@ -67,12 +68,17 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
             }
 
             if (var4) {
-                int var6 = (var3 & 16579836) >> 2 | var3 & 0xFF000000;
+                int var6 = 0xFF000000 | (var3 & 16579836) >> 2 | var3 & 0xFF000000;
                 int var7 = this.backgroundWidth - 5 - this.textRenderer.getWidth(var5);
                 byte var8 = 67;
-                this.textRenderer.draw(var5, var7, var8 + 1, var6);
-                this.textRenderer.draw(var5, var7 + 1, var8, var6);
-                this.textRenderer.draw(var5, var7 + 1, var8 + 1, var6);
+                if (this.textRenderer.getUnicode()) {
+                    fill(var7 - 2, var8 - 1, this.backgroundWidth - 8, var8 + 9, -12895429);
+                } else {
+                    this.textRenderer.draw(var5, var7, var8 + 1, var6);
+                    this.textRenderer.draw(var5, var7 + 1, var8, var6);
+                    this.textRenderer.draw(var5, var7 + 1, var8 + 1, var6);
+                }
+
                 this.textRenderer.draw(var5, var7, var8, var3);
             }
         }

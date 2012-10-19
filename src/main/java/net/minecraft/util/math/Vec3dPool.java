@@ -65,18 +65,16 @@ public class Vec3dPool {
         }
     }
 
-    @Environment(EnvType.SERVER)
     public int getSize() {
         return this.vectors.size();
     }
 
-    private boolean shouldSkipTrimming() {
-        return this.trimSize < 0 || this.trimPeriod < 0;
-    }
-
-    @Environment(EnvType.SERVER)
     public int getSizeThisTick() {
         return this.sizeThisTick;
+    }
+
+    private boolean shouldSkipTrimming() {
+        return this.trimSize < 0 || this.trimPeriod < 0;
     }
 }
 
