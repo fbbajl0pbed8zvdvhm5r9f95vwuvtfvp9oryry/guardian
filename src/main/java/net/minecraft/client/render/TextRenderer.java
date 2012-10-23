@@ -426,6 +426,8 @@ public class TextRenderer {
                 } else if (var5 == 'r' || var5 == 'R') {
                     var3 = false;
                 }
+
+                var6 = 0;
             }
 
             var2 += var6;

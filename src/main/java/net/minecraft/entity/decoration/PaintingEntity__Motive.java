@@ -20,6 +20,7 @@ public enum PaintingEntity__Motive {
     STAGE("Stage", 32, 32, 64, 128),
     VOID("Void", 32, 32, 96, 128),
     SKULL_AND_ROSES("SkullAndRoses", 32, 32, 128, 128),
+    WTIHER("Wither", 32, 32, 160, 128),
     FIGHTERS("Fighters", 64, 32, 0, 96),
     POINTER("Pointer", 64, 64, 0, 192),
     PIGSCENE("Pigscene", 64, 64, 64, 192),

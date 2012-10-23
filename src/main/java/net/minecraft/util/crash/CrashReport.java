@@ -35,6 +35,7 @@ public class CrashReport {
         this.add("Java VM Version", new CrashReport__0350417(this));
         this.add("Memory", new CrashReport__6088749(this));
         this.add("JVM Flags", new CrashReport__1940754(this));
+        this.add("AABB Pool Size", new CrashReport__1341069(this));
     }
 
     public void add(String var1, Callable var2) {

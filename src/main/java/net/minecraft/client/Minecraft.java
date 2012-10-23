@@ -169,6 +169,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     private Connection connection;
     private boolean isIntegratedServerRunning;
     public final Profiler profiler = new Profiler();
+    private long f3CTime = -1L;
     private static File workingDirectory = null;
     public volatile boolean running = true;
     public String fpsDebugInfo = "";
@@ -239,7 +240,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.4");
+        Display.setTitle("Minecraft Minecraft 1.4.1");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1110,6 +1111,18 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                 KeyBinding.set(Keyboard.getEventKey(), Keyboard.getEventKeyState());
                 if (Keyboard.getEventKeyState()) {
                     KeyBinding.click(Keyboard.getEventKey());
+                }
+
+                if (this.f3CTime > 0L) {
+                    if (getTime() - this.f3CTime >= 6000L) {
+                        throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
+                    }
+
+                    if (!Keyboard.isKeyDown(46) || !Keyboard.isKeyDown(61)) {
+                        this.f3CTime = -1L;
+                    }
+                } else if (Keyboard.isKeyDown(46) && Keyboard.isKeyDown(61)) {
+                    this.f3CTime = getTime();
                 }
 
                 if (Keyboard.getEventKeyState()) {

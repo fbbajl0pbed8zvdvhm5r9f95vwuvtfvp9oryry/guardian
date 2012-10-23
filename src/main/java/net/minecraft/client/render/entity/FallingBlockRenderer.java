@@ -34,6 +34,7 @@ public class FallingBlockRenderer extends EntityRenderer {
             var12.offset(0.0, 0.0, 0.0);
             var12.end();
         } else if (var10 != null) {
+            this.blockRenderer.prepare(var10);
             this.blockRenderer.tesselateFallingBlock(var10, var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.metadata);
         }
 

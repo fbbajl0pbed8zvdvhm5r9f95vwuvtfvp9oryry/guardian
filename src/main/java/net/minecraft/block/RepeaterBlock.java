@@ -123,8 +123,7 @@ public class RepeaterBlock extends HorizontalFacingBlock {
                 int var9 = (var6 & 12) >> 2;
                 if (this.powered && !var8 || !this.powered && var8) {
                     byte var10 = 0;
-                    int var11 = getFacing(var6);
-                    if (isRepeater(var1.getBlock(var2 - Facings.X_OFFSET[var11], var3, var4 - Facings.Z_OFFSET[var11]))) {
+                    if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
                         var10 = -1;
                     }
 
@@ -282,6 +281,17 @@ public class RepeaterBlock extends HorizontalFacingBlock {
 
     public static boolean isRepeater(int var0) {
         return var0 == Block.POWERED_REPEATER.id || var0 == Block.REPEATER.id;
+    }
+
+    public boolean shouldPrioritize(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = getFacing(var5);
+        if (isRepeater(var1.getBlock(var2 - Facings.X_OFFSET[var6], var3, var4 - Facings.Z_OFFSET[var6]))) {
+            int var7 = var1.getBlockMetadata(var2 - Facings.X_OFFSET[var6], var3, var4 - Facings.Z_OFFSET[var6]);
+            int var8 = getFacing(var7);
+            return var8 != var6;
+        } else {
+            return false;
+        }
     }
 }
 

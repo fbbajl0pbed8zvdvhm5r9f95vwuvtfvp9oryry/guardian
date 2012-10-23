@@ -123,6 +123,7 @@ public abstract class MobEntity extends Entity {
     public int armSwingingTicks = 0;
     protected boolean capPickUpLoot = false;
     private boolean persistenceRequired = false;
+    protected boolean f_6776832 = false;
     protected int lerpSteps;
     protected double lerpX;
     protected double lerpY;
@@ -801,9 +802,11 @@ public abstract class MobEntity extends Entity {
     }
 
     protected void applyDamage(DamageSource var1, int var2) {
-        var2 = this.damageAfterArmorResistance(var1, var2);
-        var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
-        this.health -= var2;
+        if (!this.f_6776832) {
+            var2 = this.damageAfterArmorResistance(var1, var2);
+            var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
+            this.health -= var2;
+        }
     }
 
     protected float getSoundVolume() {
@@ -1037,6 +1040,7 @@ public abstract class MobEntity extends Entity {
         var1.putShort("AttackTime", (short)this.attackTimer);
         var1.putBoolean("CanPickUpLoot", this.capPickUpLoot);
         var1.putBoolean("PersistenceRequired", this.persistenceRequired);
+        var1.putBoolean("Invulnerable", this.f_6776832);
         NbtList var2 = new NbtList();
 
         for (int var3 = 0; var3 < this.equipment.length; var3++) {
@@ -1084,6 +1088,7 @@ public abstract class MobEntity extends Entity {
         this.attackTimer = var1.getShort("AttackTime");
         this.capPickUpLoot = var1.getBoolean("CanPickUpLoot");
         this.persistenceRequired = var1.getBoolean("PersistenceRequired");
+        this.f_6776832 = var1.getBoolean("Invulnerable");
         if (var1.contains("Equipment")) {
             NbtList var2 = var1.getList("Equipment");
 
@@ -1213,7 +1218,7 @@ public abstract class MobEntity extends Entity {
 
         this.world.profiler.pop();
         this.world.profiler.push("looting");
-        if (!this.world.isMultiplayer && this.capPickUpLoot) {
+        if (!this.world.isMultiplayer && this.capPickUpLoot && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity var15 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(1.0, 0.0, 1.0))) {
                 if (!var15.removed && var15.item != null) {
                     ItemStack var16 = var15.item;
@@ -1258,6 +1263,7 @@ public abstract class MobEntity extends Entity {
 
                             this.setEquipment(var6, var16);
                             this.equipmentDropChance[var6] = 2.0F;
+                            this.persistenceRequired = true;
                             this.sendPickup(var15, 1);
                             var15.remove();
                         }

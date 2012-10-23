@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -77,6 +78,7 @@ public abstract class World implements WorldView {
     protected final VillageSiege villageSiege = new VillageSiege(this);
     public final Profiler profiler;
     private final Vec3dPool vec3dPool = new Vec3dPool(300, 2000);
+    private final Calendar calendar = Calendar.getInstance();
     private ArrayList collisions = new ArrayList();
     private boolean isTickingBlockEntities;
     protected boolean spawnAnimals = true;
@@ -2734,6 +2736,11 @@ public abstract class World implements WorldView {
     @Override
     public Vec3dPool getVec3dPool() {
         return this.vec3dPool;
+    }
+
+    public Calendar getCalendar() {
+        this.calendar.setTimeInMillis(System.currentTimeMillis());
+        return this.calendar;
     }
 }
 

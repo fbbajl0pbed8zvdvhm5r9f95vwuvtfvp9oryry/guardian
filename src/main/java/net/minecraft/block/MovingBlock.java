@@ -128,12 +128,12 @@ public class MovingBlock extends BlockWithBlockEntity {
             }
 
             int var8 = var5.getFacing();
-            this.minX = var6.minX - Directions.X_OFFSET[var8] * var7;
-            this.minY = var6.minY - Directions.Y_OFFSET[var8] * var7;
-            this.minZ = var6.minZ - Directions.Z_OFFSET[var8] * var7;
-            this.maxX = var6.maxX - Directions.X_OFFSET[var8] * var7;
-            this.maxY = var6.maxY - Directions.Y_OFFSET[var8] * var7;
-            this.maxZ = var6.maxZ - Directions.Z_OFFSET[var8] * var7;
+            this.minX = var6.getMinX() - Directions.X_OFFSET[var8] * var7;
+            this.minY = var6.getMinY() - Directions.Y_OFFSET[var8] * var7;
+            this.minZ = var6.getMinZ() - Directions.Z_OFFSET[var8] * var7;
+            this.maxX = var6.getMaxX() - Directions.X_OFFSET[var8] * var7;
+            this.maxY = var6.getMaxY() - Directions.Y_OFFSET[var8] * var7;
+            this.maxZ = var6.getMaxZ() - Directions.Z_OFFSET[var8] * var7;
         }
     }
 

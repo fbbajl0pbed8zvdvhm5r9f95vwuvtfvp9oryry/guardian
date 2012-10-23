@@ -431,12 +431,12 @@ public class Block {
     protected boolean stats = true;
     protected boolean ticksRandomly;
     protected boolean hasBlockEntity;
-    public double minX;
-    public double minY;
-    public double minZ;
-    public double maxX;
-    public double maxY;
-    public double maxZ;
+    protected double minX;
+    protected double minY;
+    protected double minZ;
+    protected double maxX;
+    protected double maxY;
+    protected double maxZ;
     public Block__Sounds sounds = DEFAULT_SOUNDS;
     public float gravity = 1.0F;
     public final Material material;
@@ -538,7 +538,7 @@ public class Block {
         return this.hasBlockEntity;
     }
 
-    public void setShape(float var1, float var2, float var3, float var4, float var5, float var6) {
+    protected final void setShape(float var1, float var2, float var3, float var4, float var5, float var6) {
         this.minX = var1;
         this.minY = var2;
         this.minZ = var3;
@@ -845,6 +845,30 @@ public class Block {
     }
 
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    }
+
+    public final double getMinX() {
+        return this.minX;
+    }
+
+    public final double getMaxX() {
+        return this.maxX;
+    }
+
+    public final double getMinY() {
+        return this.minY;
+    }
+
+    public final double getMaxY() {
+        return this.maxY;
+    }
+
+    public final double getMinZ() {
+        return this.minZ;
+    }
+
+    public final double getMaxZ() {
+        return this.maxZ;
     }
 
     @Environment(EnvType.CLIENT)

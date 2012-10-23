@@ -69,9 +69,10 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
             if (var4) {
                 int var6 = 0xFF000000 | (var3 & 16579836) >> 2 | var3 & 0xFF000000;
-                int var7 = this.backgroundWidth - 5 - this.textRenderer.getWidth(var5);
+                int var7 = this.backgroundWidth - 8 - this.textRenderer.getWidth(var5);
                 byte var8 = 67;
                 if (this.textRenderer.getUnicode()) {
+                    fill(var7 - 3, var8 - 2, this.backgroundWidth - 7, var8 + 10, -16777216);
                     fill(var7 - 2, var8 - 1, this.backgroundWidth - 8, var8 + 9, -12895429);
                 } else {
                     this.textRenderer.draw(var5, var7, var8 + 1, var6);

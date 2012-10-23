@@ -180,11 +180,11 @@ public abstract class EntityRenderer {
                 }
 
                 var19.color(1.0F, 1.0F, 1.0F, (float)var20);
-                double var22 = var8 + var1.minX + var13;
-                double var24 = var8 + var1.maxX + var13;
-                double var26 = var9 + var1.minY + var15 + 0.015625;
-                double var28 = var10 + var1.minZ + var17;
-                double var30 = var10 + var1.maxZ + var17;
+                double var22 = var8 + var1.getMinX() + var13;
+                double var24 = var8 + var1.getMaxX() + var13;
+                double var26 = var9 + var1.getMinY() + var15 + 0.015625;
+                double var28 = var10 + var1.getMinZ() + var17;
+                double var30 = var10 + var1.getMaxZ() + var17;
                 float var32 = (float)((var2 - var22) / 2.0 / var12 + 0.5);
                 float var33 = (float)((var2 - var24) / 2.0 / var12 + 0.5);
                 float var34 = (float)((var6 - var28) / 2.0 / var12 + 0.5);

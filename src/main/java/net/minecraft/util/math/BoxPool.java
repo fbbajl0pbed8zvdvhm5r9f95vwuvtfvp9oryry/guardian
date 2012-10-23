@@ -56,5 +56,13 @@ public class BoxPool {
         this.sizeThisTick = 0;
         this.boxes.clear();
     }
+
+    public int getSize() {
+        return this.boxes.size();
+    }
+
+    public int getSizeThisTick() {
+        return this.sizeThisTick;
+    }
 }
 
