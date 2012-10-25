@@ -16,7 +16,7 @@ public class PlayerStatsGui extends JComponent {
     private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
     private int[] memoryUsePercentage = new int[256];
     private int memoryUsage = 0;
-    private String[] lines = new String[10];
+    private String[] lines = new String[11];
     private final MinecraftServer server;
 
     public PlayerStatsGui(MinecraftServer var1) {

@@ -587,7 +587,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "1.4.1";
+        return "1.4.2";
     }
 
     public int getPlayerCount() {

@@ -134,6 +134,7 @@ public class BiomeSource {
     }
 
     public boolean isBiomeWithin(int var1, int var2, int var3, List var4) {
+        IntCache.next();
         int var5 = var1 - var3 >> 2;
         int var6 = var2 - var3 >> 2;
         int var7 = var1 + var3 >> 2;
@@ -153,6 +154,7 @@ public class BiomeSource {
     }
 
     public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {
+        IntCache.next();
         int var6 = var1 - var3 >> 2;
         int var7 = var2 - var3 >> 2;
         int var8 = var1 + var3 >> 2;
