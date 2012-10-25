@@ -45,6 +45,7 @@ public class Block {
     public static final Block__Sounds SAND_SOUNDS = new Block__Sounds("sand", 1.0F, 1.0F);
     public static final Block__Sounds SNOW_SOUNDS = new Block__Sounds("snow", 1.0F, 1.0F);
     public static final Block__Sounds LADDER_SOUNDS = new Block__48198598("ladder", 1.0F, 1.0F);
+    public static final Block__Sounds ANVIL_SOUNDS = new Block__23487049("anvil", 0.3F, 1.0F);
     public static final Block[] BY_ID = new Block[4096];
     public static final boolean[] IS_SOLID_RENDER = new boolean[4096];
     public static final int[] OPACITIES = new int[4096];
@@ -421,7 +422,7 @@ public class Block {
     public static final Block POTATOES = new PotatoesBlock(142).setKey("potatoes");
     public static final Block WOODEN_BUTTON;
     public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull").updateClients();
-    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setBlastResistance(2000.0F).setKey("anvil").updateClients();
+    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setSounds(ANVIL_SOUNDS).setBlastResistance(2000.0F).setKey("anvil").updateClients();
     public int sprite;
     public final int id;
     protected float miningTime;
@@ -430,12 +431,12 @@ public class Block {
     protected boolean stats = true;
     protected boolean ticksRandomly;
     protected boolean hasBlockEntity;
-    public double minX;
-    public double minY;
-    public double minZ;
-    public double maxX;
-    public double maxY;
-    public double maxZ;
+    protected double minX;
+    protected double minY;
+    protected double minZ;
+    protected double maxX;
+    protected double maxY;
+    protected double maxZ;
     public Block__Sounds sounds = DEFAULT_SOUNDS;
     public float gravity = 1.0F;
     public final Material material;
@@ -537,7 +538,7 @@ public class Block {
         return this.hasBlockEntity;
     }
 
-    public void setShape(float var1, float var2, float var3, float var4, float var5, float var6) {
+    protected final void setShape(float var1, float var2, float var3, float var4, float var5, float var6) {
         this.minX = var1;
         this.minY = var2;
         this.minZ = var3;
@@ -844,6 +845,30 @@ public class Block {
     }
 
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    }
+
+    public final double getMinX() {
+        return this.minX;
+    }
+
+    public final double getMaxX() {
+        return this.maxX;
+    }
+
+    public final double getMinY() {
+        return this.minY;
+    }
+
+    public final double getMaxY() {
+        return this.maxY;
+    }
+
+    public final double getMinZ() {
+        return this.minZ;
+    }
+
+    public final double getMaxZ() {
+        return this.maxZ;
     }
 
     @Environment(EnvType.CLIENT)

@@ -10,6 +10,7 @@ public class BlockMiningProgress {
     private final int y;
     private final int z;
     private int progress;
+    private int lastUpdateTick;
 
     public BlockMiningProgress(int var1, int var2, int var3, int var4) {
         this.id = var1;
@@ -40,6 +41,14 @@ public class BlockMiningProgress {
 
     public int getProgress() {
         return this.progress;
+    }
+
+    public void setLastUpdateTick(int var1) {
+        this.lastUpdateTick = var1;
+    }
+
+    public int getLastUpdateTick() {
+        return this.lastUpdateTick;
     }
 }
 

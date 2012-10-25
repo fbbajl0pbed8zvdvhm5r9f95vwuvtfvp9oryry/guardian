@@ -23,7 +23,9 @@ class PlayerMenu__82076943 extends InventorySlot {
 
     @Override
     public boolean isItemAllowed(ItemStack var1) {
-        if (var1.getItem() instanceof ArmorItem) {
+        if (var1 == null) {
+            return false;
+        } else if (var1.getItem() instanceof ArmorItem) {
             return ((ArmorItem)var1.getItem()).slot == this.parentCurrentInt;
         } else {
             return var1.getItem().id != Block.PUMPKIN.id && var1.getItem().id != Item.SKULL.id ? false : this.parentCurrentInt == 0;

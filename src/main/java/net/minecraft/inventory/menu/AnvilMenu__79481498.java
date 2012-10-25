@@ -47,7 +47,8 @@ class AnvilMenu__79481498 extends InventorySlot {
         }
 
         this.f_55445974.repairCost = 0;
-        if (!this.f_05359163.isMultiplayer
+        if (!var1.abilities.creativeMode
+            && !this.f_05359163.isMultiplayer
             && this.f_05359163.getBlock(this.f_88983887, this.f_90750314, this.f_22608232) == Block.ANVIL.id
             && var1.getRandom().nextFloat() < 0.12F) {
             int var6 = this.f_05359163.getBlockMetadata(this.f_88983887, this.f_90750314, this.f_22608232);
@@ -60,6 +61,8 @@ class AnvilMenu__79481498 extends InventorySlot {
                 this.f_05359163.setBlockMetadata(this.f_88983887, this.f_90750314, this.f_22608232, var4 | var5 << 2);
                 this.f_05359163.doEvent(1021, this.f_88983887, this.f_90750314, this.f_22608232, 0);
             }
+        } else if (!this.f_05359163.isMultiplayer) {
+            this.f_05359163.doEvent(1021, this.f_88983887, this.f_90750314, this.f_22608232, 0);
         }
     }
 }

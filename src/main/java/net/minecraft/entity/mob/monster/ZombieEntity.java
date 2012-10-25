@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob.monster;
 
 import java.util.Calendar;
-import java.util.Date;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -265,6 +264,7 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             this.world.addEntity(var2);
+            this.world.doEvent(null, 1016, (int)this.x, (int)this.y, (int)this.z, 0);
         }
     }
 
@@ -278,8 +278,7 @@ public class ZombieEntity extends MonsterEntity {
         this.addRandomEquipment();
         this.enchantWeaponsAndArmor();
         if (this.getEquipment(4) == null) {
-            Calendar var1 = Calendar.getInstance();
-            var1.setTime(new Date());
+            Calendar var1 = this.world.getCalendar();
             if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.LIT_PUMPKIN : Block.PUMPKIN));
                 this.equipmentDropChance[4] = 0.0F;
@@ -322,8 +321,8 @@ public class ZombieEntity extends MonsterEntity {
     public void doEvent(byte var1) {
         if (var1 == 16) {
             this.world
-                .playSound(
-                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.convert", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F
+                .doPlaySound(
+                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.remedy", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F
                 );
         } else {
             super.doEvent(var1);
@@ -346,6 +345,7 @@ public class ZombieEntity extends MonsterEntity {
         this.world.removeEntity(this);
         this.world.addEntity(var1);
         var1.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
+        this.world.doEvent(null, 1017, (int)this.x, (int)this.y, (int)this.z, 0);
     }
 
     protected int getTicksUntilConversionDecrement() {

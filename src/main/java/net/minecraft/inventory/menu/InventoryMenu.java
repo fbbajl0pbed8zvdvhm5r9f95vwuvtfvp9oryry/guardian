@@ -222,7 +222,7 @@ public abstract class InventoryMenu {
                         var12.setItem(var15);
                         var12.onItemRemoved(var4, var11);
                     }
-                } else if (!var12.hasItem() && var15 != null) {
+                } else if (!var12.hasItem() && var15 != null && var12.isItemAllowed(var15)) {
                     var6.setItem(var2, null);
                     var12.setItem(var15);
                 }

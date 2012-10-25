@@ -1246,7 +1246,7 @@ public abstract class Entity {
     }
 
     public int getPortalCooldown() {
-        return 300;
+        return 500;
     }
 
     public ItemStack[] getEquipment() {

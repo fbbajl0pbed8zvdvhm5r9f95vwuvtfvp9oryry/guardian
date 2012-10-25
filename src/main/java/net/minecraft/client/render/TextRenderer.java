@@ -426,6 +426,8 @@ public class TextRenderer {
                 } else if (var5 == 'r' || var5 == 'R') {
                     var3 = false;
                 }
+
+                var6 = 0;
             }
 
             var2 += var6;
@@ -658,6 +660,10 @@ public class TextRenderer {
 
     public void setUnicode(boolean var1) {
         this.unicode = var1;
+    }
+
+    public boolean getUnicode() {
+        return this.unicode;
     }
 
     public void setBidirectional(boolean var1) {

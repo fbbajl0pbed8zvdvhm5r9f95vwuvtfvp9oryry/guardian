@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob.ambient;
 
+import java.util.Calendar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -20,6 +21,11 @@ public class BatEntity extends AmbientMobEntity {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(16, new Byte((byte)0));
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.1F;
     }
 
     @Override
@@ -77,6 +83,7 @@ public class BatEntity extends AmbientMobEntity {
         if (this.isRoosting()) {
             if (!this.world.isSolidBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z))) {
                 this.setRoosting(false);
+                this.world.doEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
             } else {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
@@ -84,6 +91,7 @@ public class BatEntity extends AmbientMobEntity {
 
                 if (this.world.getNearestPlayer(this, 4.0) != null) {
                     this.setRoosting(false);
+                    this.world.doEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
                 }
             }
         } else {
@@ -164,7 +172,17 @@ public class BatEntity extends AmbientMobEntity {
         int var2 = MathHelper.floor(this.x);
         int var3 = MathHelper.floor(this.z);
         int var4 = this.world.getRawBrightness(var2, var1, var3);
-        return var4 > this.random.nextInt(7) ? false : super.canSpawn();
+        byte var5 = 4;
+        Calendar var6 = this.world.getCalendar();
+        if ((var6.get(2) + 1 != 10 || var6.get(5) < 20) && (var6.get(2) + 1 != 11 || var6.get(5) > 3)) {
+            if (this.random.nextBoolean()) {
+                return false;
+            }
+        } else {
+            var5 = 7;
+        }
+
+        return var4 > this.random.nextInt(var5) ? false : super.canSpawn();
     }
 
     @Override

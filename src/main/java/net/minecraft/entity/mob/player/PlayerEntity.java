@@ -706,14 +706,16 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Override
     protected void applyDamage(DamageSource var1, int var2) {
-        if (!var1.bypassesArmor() && this.shouldShowNameTag()) {
-            var2 = 1 + var2 >> 1;
-        }
+        if (!this.f_87279407) {
+            if (!var1.bypassesArmor() && this.shouldShowNameTag()) {
+                var2 = 1 + var2 >> 1;
+            }
 
-        var2 = this.damageAfterArmorResistance(var1, var2);
-        var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
-        this.addFatigue(var1.getExhaustion());
-        this.health -= var2;
+            var2 = this.damageAfterArmorResistance(var1, var2);
+            var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
+            this.addFatigue(var1.getExhaustion());
+            this.health -= var2;
+        }
     }
 
     public void openFurnaceMenu(FurnaceBlockEntity var1) {

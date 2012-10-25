@@ -21,6 +21,7 @@ public class WolfRenderer extends MobRenderer {
     protected int bindTexture(WolfEntity var1, int var2, float var3) {
         if (var2 == 0 && var1.isWet()) {
             float var6 = var1.getBrightness(var3) * var1.getShakeProgress(var3);
+            this.bindTexture(var1.getTexture());
             GL11.glColor3f(var6, var6, var6);
             return 1;
         } else if (var2 == 1 && var1.isTamed()) {

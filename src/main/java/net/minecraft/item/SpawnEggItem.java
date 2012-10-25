@@ -69,16 +69,16 @@ public class SpawnEggItem extends Item {
             var12 = 0.5;
         }
 
-        if (spawnEntity(var3, var1.getMetadata(), var4 + 0.5, var5 + var12, var6 + 0.5) && !var2.abilities.creativeMode) {
+        if (spawnEntity(var3, var1.getMetadata(), var4 + 0.5, var5 + var12, var6 + 0.5) != null && !var2.abilities.creativeMode) {
             var1.size--;
         }
 
         return true;
     }
 
-    public static boolean spawnEntity(World var0, int var1, double var2, double var4, double var6) {
+    public static Entity spawnEntity(World var0, int var1, double var2, double var4, double var6) {
         if (!Entities.SPAWN_EGG_DATA.containsKey(var1)) {
-            return false;
+            return null;
         }
 
         Entity var8 = null;
@@ -93,7 +93,7 @@ public class SpawnEggItem extends Item {
             }
         }
 
-        return var8 != null;
+        return var8;
     }
 
     @Environment(EnvType.CLIENT)

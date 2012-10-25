@@ -5,6 +5,8 @@ import java.io.DataOutput;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 
 public class NbtCompound extends NbtElement {
     private Map elements = new HashMap();
@@ -102,47 +104,91 @@ public class NbtCompound extends NbtElement {
     }
 
     public byte getByte(String var1) {
-        return !this.elements.containsKey(var1) ? 0 : ((NbtByte)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? 0 : ((NbtByte)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 1, var3));
+        }
     }
 
     public short getShort(String var1) {
-        return !this.elements.containsKey(var1) ? 0 : ((NbtShort)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? 0 : ((NbtShort)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 2, var3));
+        }
     }
 
     public int getInt(String var1) {
-        return !this.elements.containsKey(var1) ? 0 : ((NbtInt)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? 0 : ((NbtInt)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 3, var3));
+        }
     }
 
     public long getLong(String var1) {
-        return !this.elements.containsKey(var1) ? 0L : ((NbtLong)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? 0L : ((NbtLong)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 4, var3));
+        }
     }
 
     public float getFloat(String var1) {
-        return !this.elements.containsKey(var1) ? 0.0F : ((NbtFloat)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? 0.0F : ((NbtFloat)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 5, var3));
+        }
     }
 
     public double getDouble(String var1) {
-        return !this.elements.containsKey(var1) ? 0.0 : ((NbtDouble)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? 0.0 : ((NbtDouble)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 6, var3));
+        }
     }
 
     public String getString(String var1) {
-        return !this.elements.containsKey(var1) ? "" : ((NbtString)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? "" : ((NbtString)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 8, var3));
+        }
     }
 
     public byte[] getByteArray(String var1) {
-        return !this.elements.containsKey(var1) ? new byte[0] : ((NbtByteArray)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? new byte[0] : ((NbtByteArray)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 7, var3));
+        }
     }
 
     public int[] getIntArray(String var1) {
-        return !this.elements.containsKey(var1) ? new int[0] : ((NbtIntArray)this.elements.get(var1)).value;
+        try {
+            return !this.elements.containsKey(var1) ? new int[0] : ((NbtIntArray)this.elements.get(var1)).value;
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 11, var3));
+        }
     }
 
     public NbtCompound getCompound(String var1) {
-        return !this.elements.containsKey(var1) ? new NbtCompound(var1) : (NbtCompound)this.elements.get(var1);
+        try {
+            return !this.elements.containsKey(var1) ? new NbtCompound(var1) : (NbtCompound)this.elements.get(var1);
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 10, var3));
+        }
     }
 
     public NbtList getList(String var1) {
-        return !this.elements.containsKey(var1) ? new NbtList(var1) : (NbtList)this.elements.get(var1);
+        try {
+            return !this.elements.containsKey(var1) ? new NbtList(var1) : (NbtList)this.elements.get(var1);
+        } catch (ClassCastException var3) {
+            throw new CrashException(this.createCrashReport(var1, 9, var3));
+        }
     }
 
     public boolean getBoolean(String var1) {
@@ -160,6 +206,14 @@ public class NbtCompound extends NbtElement {
 
     public boolean isEmpty() {
         return this.elements.isEmpty();
+    }
+
+    private CrashReport createCrashReport(String var1, int var2, ClassCastException var3) {
+        CrashReport var4 = new CrashReport("Reading NBT data", var3);
+        var4.add("Corrupt tag type found", new NbtCompound__65511822(this, var1));
+        var4.add("Corrupt tag type expected", new NbtCompound__78752861(this, var2));
+        var4.add("Corrupt tag name", var1);
+        return var4;
     }
 
     @Override

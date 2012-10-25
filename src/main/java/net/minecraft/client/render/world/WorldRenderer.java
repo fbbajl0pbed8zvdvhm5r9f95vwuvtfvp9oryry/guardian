@@ -684,6 +684,17 @@ public class WorldRenderer implements WorldEventListener {
 
     public void tick() {
         this.ticks++;
+        if (this.ticks % 20 == 0) {
+            Iterator var1 = this.miningProgress.values().iterator();
+
+            while (var1.hasNext()) {
+                BlockMiningProgress var2 = (BlockMiningProgress)var1.next();
+                int var3 = var2.getLastUpdateTick();
+                if (this.ticks - var3 > 400) {
+                    var1.remove();
+                }
+            }
+        }
     }
 
     public void renderSky(float var1) {
@@ -1625,6 +1636,7 @@ public class WorldRenderer implements WorldEventListener {
         Random var6 = this.world.random;
         switch (var1) {
             case 1013:
+            case 1018:
                 if (this.minecraft.camera != null) {
                     double var7 = var2 - this.minecraft.camera.x;
                     double var9 = var3 - this.minecraft.camera.y;
@@ -1639,7 +1651,11 @@ public class WorldRenderer implements WorldEventListener {
                         var19 += var11 / var13 * 2.0;
                     }
 
-                    this.world.doPlaySound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F);
+                    if (var1 == 1013) {
+                        this.world.doPlaySound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F);
+                    } else if (var1 == 1018) {
+                        this.world.doPlaySound(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F);
+                    }
                 }
         }
     }
@@ -1692,6 +1708,18 @@ public class WorldRenderer implements WorldEventListener {
             case 1012:
                 this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;
+            case 1014:
+                this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.wither.shoot", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1015:
+                this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.bat.takeoff", 0.05F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1016:
+                this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.infect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1017:
+                this.world.doPlaySound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.unfect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
             case 1020:
                 this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
                 break;
@@ -1699,7 +1727,7 @@ public class WorldRenderer implements WorldEventListener {
                 this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
                 break;
             case 1022:
-                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.doPlaySound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F);
                 break;
             case 2000:
                 int var34 = var6 % 3 - 1;
@@ -1812,6 +1840,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             var6.setProgress(var5);
+            var6.setLastUpdateTick(this.ticks);
         } else {
             this.miningProgress.remove(var1);
         }

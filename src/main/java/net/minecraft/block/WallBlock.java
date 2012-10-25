@@ -136,5 +136,11 @@ public class WallBlock extends Block {
     public int getDropItemMetadata(int var1) {
         return var1;
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
+        return var5 == 0 ? super.shouldRenderFace(var1, var2, var3, var4, var5) : true;
+    }
 }
 

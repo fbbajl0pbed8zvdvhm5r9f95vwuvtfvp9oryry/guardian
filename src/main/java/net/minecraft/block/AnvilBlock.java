@@ -11,6 +11,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
@@ -113,6 +114,12 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public void onTickFallingBlockEntity(World var1, int var2, int var3, int var4, int var5) {
         var1.doEvent(1022, var2, var3, var4, 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
+        return true;
     }
 }
 

@@ -195,7 +195,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
 
     @Override
     public void doEvent(int var1, int var2) {
-        if (var1 == 1) {
+        if (var1 == 1 && this.world.isMultiplayer) {
             this.delay = this.minSpawnDelay;
         }
     }
