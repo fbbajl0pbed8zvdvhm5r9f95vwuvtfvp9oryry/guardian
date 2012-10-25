@@ -12,6 +12,7 @@ public final class LevelInfo {
     private final LevelGeneratorType generatorType;
     private boolean commands;
     private boolean bonusChest;
+    private String generatorOptions = "";
 
     public LevelInfo(long var1, GameMode var3, boolean var4, boolean var5, LevelGeneratorType var6) {
         this.seed = var1;
@@ -33,6 +34,11 @@ public final class LevelInfo {
     @Environment(EnvType.CLIENT)
     public LevelInfo enableCommands() {
         this.commands = true;
+        return this;
+    }
+
+    public LevelInfo setGeneratorOptions(String var1) {
+        this.generatorOptions = var1;
         return this;
     }
 
@@ -66,6 +72,10 @@ public final class LevelInfo {
 
     public static GameMode method_3754(int var0) {
         return GameMode.setGameModeWithId(var0);
+    }
+
+    public String getGeneratorOptions() {
+        return this.generatorOptions;
     }
 }
 

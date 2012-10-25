@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.Tradable;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.FollowGolemGoal;
@@ -23,10 +24,12 @@ import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.VillagerMatingGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -50,7 +53,9 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     private int field_3956;
     private boolean field_3948;
     private int riches;
-    private TradeOffer field_3945;
+    private String field_5395;
+    private boolean field_5396;
+    private float field_5397;
     private static final Map field_3946 = new HashMap();
     private static final Map field_3947 = new HashMap();
 
@@ -97,7 +102,11 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                 this.method_2592();
             } else {
                 BlockPos var1 = this.field_3950.method_2812();
-                this.method_2625(var1.x, var1.y, var1.z, this.field_3950.getRadius());
+                this.method_2625(var1.x, var1.y, var1.z, (int)(this.field_3950.getRadius() * 0.6F));
+                if (this.field_5396) {
+                    this.field_5396 = false;
+                    this.field_3950.method_4507(5);
+                }
             }
         }
 
@@ -105,13 +114,20 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
             this.field_3956--;
             if (this.field_3956 <= 0) {
                 if (this.field_3948) {
+                    if (this.offers.size() > 1) {
+                        for (TradeOffer var2 : this.offers) {
+                            if (var2.isDisabled()) {
+                                var2.increaseSpecialPrice(this.random.nextInt(6) + this.random.nextInt(6) + 2);
+                            }
+                        }
+                    }
+
                     this.method_3111(1);
                     this.field_3948 = false;
-                }
-
-                if (this.field_3945 != null) {
-                    this.offers.remove(this.field_3945);
-                    this.field_3945 = null;
+                    if (this.field_3950 != null && this.field_5395 != null) {
+                        this.world.sendEntityStatus(this, (byte)14);
+                        this.field_3950.method_4505(this.field_5395, 1);
+                    }
                 }
 
                 this.method_2654(new StatusEffectInstance(StatusEffect.REGENERATION.id, 200, 0));
@@ -235,7 +251,39 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         super.method_2650(var1);
         if (this.field_3950 != null && var1 != null) {
             this.field_3950.method_2816(var1);
+            if (var1 instanceof PlayerEntity) {
+                byte var2 = -1;
+                if (this.method_2662()) {
+                    var2 = -3;
+                }
+
+                this.field_3950.method_4505(((PlayerEntity)var1).getUsername(), var2);
+                if (this.isAlive()) {
+                    this.world.sendEntityStatus(this, (byte)13);
+                }
+            }
         }
+    }
+
+    @Override
+    public void dropInventory(DamageSource var1) {
+        if (this.field_3950 != null) {
+            Entity var2 = var1.getAttacker();
+            if (var2 != null) {
+                if (var2 instanceof PlayerEntity) {
+                    this.field_3950.method_4505(((PlayerEntity)var2).getUsername(), -2);
+                } else if (var2 instanceof Monster) {
+                    this.field_3950.method_4511();
+                }
+            } else if (var2 == null) {
+                PlayerEntity var3 = this.world.getClosestPlayer(this, 16.0);
+                if (var3 != null) {
+                    this.field_3950.method_4511();
+                }
+            }
+        }
+
+        super.dropInventory(var1);
     }
 
     @Override
@@ -256,13 +304,12 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     public void trade(TradeOffer var1) {
         var1.use();
         if (var1.method_3549((TradeOffer)this.offers.get(this.offers.size() - 1))) {
-            this.field_3956 = 60;
+            this.field_3956 = 40;
             this.field_3948 = true;
-        } else if (this.offers.size() > 1) {
-            int var2 = this.random.nextInt(6) + this.random.nextInt(6) + 3;
-            if (var2 <= var1.method_3554()) {
-                this.field_3956 = 20;
-                this.field_3945 = var1;
+            if (this.customer != null) {
+                this.field_5395 = this.customer.getUsername();
+            } else {
+                this.field_5395 = null;
             }
         }
 
@@ -280,44 +327,55 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         return this.offers;
     }
 
+    private float method_4566(float var1) {
+        float var2 = var1 + this.field_5397;
+        return var2 > 0.9F ? 0.9F - (var2 - 0.9F) : var2;
+    }
+
     private void method_3111(int var1) {
+        if (this.offers != null) {
+            this.field_5397 = MathHelper.sqrt(this.offers.size()) * 0.2F;
+        } else {
+            this.field_5397 = 0.0F;
+        }
+
         TraderOfferList var2 = new TraderOfferList();
         switch (this.profession()) {
             case 0:
-                method_3107(var2, Item.WHEAT.id, this.random, 0.9F);
-                method_3107(var2, Block.WOOL.id, this.random, 0.5F);
-                method_3107(var2, Item.CHICKEN.id, this.random, 0.5F);
-                method_3107(var2, Item.FISH_COOKED.id, this.random, 0.4F);
-                method_3110(var2, Item.BREAD.id, this.random, 0.9F);
-                method_3110(var2, Item.MELON.id, this.random, 0.3F);
-                method_3110(var2, Item.APPLE.id, this.random, 0.3F);
-                method_3110(var2, Item.COOKIE.id, this.random, 0.3F);
-                method_3110(var2, Item.SHEARS.id, this.random, 0.3F);
-                method_3110(var2, Item.FLINT_AND_STEEL.id, this.random, 0.3F);
-                method_3110(var2, Item.CHICKEN_COOKED.id, this.random, 0.3F);
-                method_3110(var2, Item.ARROW.id, this.random, 0.5F);
-                if (this.random.nextFloat() < 0.5F) {
+                method_3107(var2, Item.WHEAT.id, this.random, this.method_4566(0.9F));
+                method_3107(var2, Block.WOOL.id, this.random, this.method_4566(0.5F));
+                method_3107(var2, Item.CHICKEN.id, this.random, this.method_4566(0.5F));
+                method_3107(var2, Item.FISH_COOKED.id, this.random, this.method_4566(0.4F));
+                method_3110(var2, Item.BREAD.id, this.random, this.method_4566(0.9F));
+                method_3110(var2, Item.MELON.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.APPLE.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.COOKIE.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.SHEARS.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.FLINT_AND_STEEL.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.CHICKEN_COOKED.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.ARROW.id, this.random, this.method_4566(0.5F));
+                if (this.random.nextFloat() < this.method_4566(0.5F)) {
                     var2.add(
                         new TradeOffer(
-                            new ItemStack(Block.GRAVEL_BLOCK, 10), new ItemStack(Item.EMERALD), new ItemStack(Item.FLINT.id, 2 + this.random.nextInt(2), 0)
+                            new ItemStack(Block.GRAVEL_BLOCK, 10), new ItemStack(Item.EMERALD), new ItemStack(Item.FLINT.id, 4 + this.random.nextInt(2), 0)
                         )
                     );
                 }
                 break;
             case 1:
-                method_3107(var2, Item.PAPER.id, this.random, 0.8F);
-                method_3107(var2, Item.BOOK.id, this.random, 0.8F);
-                method_3107(var2, Item.WRITTEN_BOOK.id, this.random, 0.3F);
-                method_3110(var2, Block.BOOKSHELF.id, this.random, 0.8F);
-                method_3110(var2, Block.GLASS_BLOCK.id, this.random, 0.2F);
-                method_3110(var2, Item.COMPASS.id, this.random, 0.2F);
-                method_3110(var2, Item.CLOCK.id, this.random, 0.2F);
+                method_3107(var2, Item.PAPER.id, this.random, this.method_4566(0.8F));
+                method_3107(var2, Item.BOOK.id, this.random, this.method_4566(0.8F));
+                method_3107(var2, Item.WRITTEN_BOOK.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Block.BOOKSHELF.id, this.random, this.method_4566(0.8F));
+                method_3110(var2, Block.GLASS_BLOCK.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.COMPASS.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.CLOCK.id, this.random, this.method_4566(0.2F));
                 break;
             case 2:
-                method_3110(var2, Item.EYE_OF_ENDER.id, this.random, 0.3F);
-                method_3110(var2, Item.XP_BOTTLE.id, this.random, 0.2F);
-                method_3110(var2, Item.REDSTONE.id, this.random, 0.4F);
-                method_3110(var2, Block.GLOWSTONE.id, this.random, 0.3F);
+                method_3110(var2, Item.EYE_OF_ENDER.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.XP_BOTTLE.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.REDSTONE.id, this.random, this.method_4566(0.4F));
+                method_3110(var2, Block.GLOWSTONE.id, this.random, this.method_4566(0.3F));
                 int[] var3 = new int[]{
                     Item.IRON_SWORD.id,
                     Item.DIAMOND_SWORD.id,
@@ -330,7 +388,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                 };
 
                 for (int var7 : var3) {
-                    if (this.random.nextFloat() < 0.1F) {
+                    if (this.random.nextFloat() < this.method_4566(0.05F)) {
                         var2.add(
                             new TradeOffer(
                                 new ItemStack(var7, 1, 0),
@@ -342,44 +400,44 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                 }
                 break;
             case 3:
-                method_3107(var2, Item.COAL.id, this.random, 0.7F);
-                method_3107(var2, Item.IRON_INGOT.id, this.random, 0.5F);
-                method_3107(var2, Item.GOLD_INGOT.id, this.random, 0.5F);
-                method_3107(var2, Item.DIAMOND.id, this.random, 0.5F);
-                method_3110(var2, Item.IRON_SWORD.id, this.random, 0.5F);
-                method_3110(var2, Item.DIAMOND_SWORD.id, this.random, 0.5F);
-                method_3110(var2, Item.IRON_AXE.id, this.random, 0.3F);
-                method_3110(var2, Item.DIAMOND_AXE.id, this.random, 0.3F);
-                method_3110(var2, Item.IRON_PICKAXE.id, this.random, 0.5F);
-                method_3110(var2, Item.DIAMOND_PICKAXE.id, this.random, 0.5F);
-                method_3110(var2, Item.IRON_SHOVEL.id, this.random, 0.2F);
-                method_3110(var2, Item.DIAMOND_SHOVEL.id, this.random, 0.2F);
-                method_3110(var2, Item.IRON_HOE.id, this.random, 0.2F);
-                method_3110(var2, Item.DIAMOND_HOE.id, this.random, 0.2F);
-                method_3110(var2, Item.BOOTS_IRON.id, this.random, 0.2F);
-                method_3110(var2, Item.BOOTS_DIAMOND.id, this.random, 0.2F);
-                method_3110(var2, Item.HELMET_IRON.id, this.random, 0.2F);
-                method_3110(var2, Item.HELMET_DIAMOND.id, this.random, 0.2F);
-                method_3110(var2, Item.CHESTPLATE_IRON.id, this.random, 0.2F);
-                method_3110(var2, Item.CHESTPLATE_DIAMOND.id, this.random, 0.2F);
-                method_3110(var2, Item.LEGGINGS_IRON.id, this.random, 0.2F);
-                method_3110(var2, Item.LEGGINGS_DIAMOND.id, this.random, 0.2F);
-                method_3110(var2, Item.BOOTS_CHAIN.id, this.random, 0.1F);
-                method_3110(var2, Item.HELMET_CHAIN.id, this.random, 0.1F);
-                method_3110(var2, Item.CHESTPLATE_CHAIN.id, this.random, 0.1F);
-                method_3110(var2, Item.LEGGINGS_CHAIN.id, this.random, 0.1F);
+                method_3107(var2, Item.COAL.id, this.random, this.method_4566(0.7F));
+                method_3107(var2, Item.IRON_INGOT.id, this.random, this.method_4566(0.5F));
+                method_3107(var2, Item.GOLD_INGOT.id, this.random, this.method_4566(0.5F));
+                method_3107(var2, Item.DIAMOND.id, this.random, this.method_4566(0.5F));
+                method_3110(var2, Item.IRON_SWORD.id, this.random, this.method_4566(0.5F));
+                method_3110(var2, Item.DIAMOND_SWORD.id, this.random, this.method_4566(0.5F));
+                method_3110(var2, Item.IRON_AXE.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.DIAMOND_AXE.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.IRON_PICKAXE.id, this.random, this.method_4566(0.5F));
+                method_3110(var2, Item.DIAMOND_PICKAXE.id, this.random, this.method_4566(0.5F));
+                method_3110(var2, Item.IRON_SHOVEL.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.DIAMOND_SHOVEL.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.IRON_HOE.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.DIAMOND_HOE.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.BOOTS_IRON.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.BOOTS_DIAMOND.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.HELMET_IRON.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.HELMET_DIAMOND.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.CHESTPLATE_IRON.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.CHESTPLATE_DIAMOND.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.LEGGINGS_IRON.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.LEGGINGS_DIAMOND.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.BOOTS_CHAIN.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.HELMET_CHAIN.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.CHESTPLATE_CHAIN.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.LEGGINGS_CHAIN.id, this.random, this.method_4566(0.1F));
                 break;
             case 4:
-                method_3107(var2, Item.COAL.id, this.random, 0.7F);
-                method_3107(var2, Item.PORKCHOP.id, this.random, 0.5F);
-                method_3107(var2, Item.MEAT.id, this.random, 0.5F);
-                method_3110(var2, Item.SADDLE.id, this.random, 0.1F);
-                method_3110(var2, Item.CHESTPLATE_CLOTH.id, this.random, 0.3F);
-                method_3110(var2, Item.BOOTS_CLOTH.id, this.random, 0.3F);
-                method_3110(var2, Item.HELMET_CLOTH.id, this.random, 0.3F);
-                method_3110(var2, Item.LEGGINGS_CLOTH.id, this.random, 0.3F);
-                method_3110(var2, Item.COOKED_PORKCHOP.id, this.random, 0.3F);
-                method_3110(var2, Item.STEAK.id, this.random, 0.3F);
+                method_3107(var2, Item.COAL.id, this.random, this.method_4566(0.7F));
+                method_3107(var2, Item.PORKCHOP.id, this.random, this.method_4566(0.5F));
+                method_3107(var2, Item.MEAT.id, this.random, this.method_4566(0.5F));
+                method_3110(var2, Item.SADDLE.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.CHESTPLATE_CLOTH.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.BOOTS_CLOTH.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.HELMET_CLOTH.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.LEGGINGS_CLOTH.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.COOKED_PORKCHOP.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.STEAK.id, this.random, this.method_4566(0.3F));
         }
 
         if (var2.isEmpty()) {
@@ -455,6 +513,10 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     public void handleStatus(byte var1) {
         if (var1 == 12) {
             this.method_3106("heart");
+        } else if (var1 == 13) {
+            this.method_3106("angryVillager");
+        } else if (var1 == 14) {
+            this.method_3106("happyVillager");
         } else {
             super.handleStatus(var1);
         }
@@ -479,13 +541,22 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         }
     }
 
+    @Override
+    public void method_4475() {
+        this.setProfession(this.world.random.nextInt(5));
+    }
+
+    public void method_4567() {
+        this.field_5396 = true;
+    }
+
     static {
         field_3946.put(Item.COAL.id, new Pair(16, 24));
         field_3946.put(Item.IRON_INGOT.id, new Pair(8, 10));
         field_3946.put(Item.GOLD_INGOT.id, new Pair(8, 10));
         field_3946.put(Item.DIAMOND.id, new Pair(4, 6));
-        field_3946.put(Item.PAPER.id, new Pair(19, 30));
-        field_3946.put(Item.BOOK.id, new Pair(12, 15));
+        field_3946.put(Item.PAPER.id, new Pair(24, 36));
+        field_3946.put(Item.BOOK.id, new Pair(11, 13));
         field_3946.put(Item.WRITTEN_BOOK.id, new Pair(1, 1));
         field_3946.put(Item.ENDER_PEARL.id, new Pair(3, 4));
         field_3946.put(Item.EYE_OF_ENDER.id, new Pair(2, 3));
@@ -543,7 +614,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         field_3947.put(Item.STEAK.id, new Pair(-7, -5));
         field_3947.put(Item.CHICKEN_COOKED.id, new Pair(-8, -6));
         field_3947.put(Item.EYE_OF_ENDER.id, new Pair(7, 11));
-        field_3947.put(Item.ARROW.id, new Pair(-5, -19));
+        field_3947.put(Item.ARROW.id, new Pair(-12, -8));
     }
 }
 

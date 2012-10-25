@@ -25,9 +25,17 @@ import paulscode.sound.Source;
 public class LibraryJavaSound extends Library {
     private static final boolean GET = false;
     private static final boolean SET = true;
+    private static final int XXX = 0;
     private final int maxClipSize = 1048576;
     private static Mixer myMixer = null;
+    private static LibraryJavaSound$class_1405 myMixerRanking = null;
     private static LibraryJavaSound instance = null;
+    private static int minSampleRate = 4000;
+    private static int maxSampleRate = 48000;
+    private static int lineCount = 32;
+    private static boolean useGainControl = true;
+    private static boolean usePanControl = true;
+    private static boolean useSampleRateControl = true;
 
     public LibraryJavaSound() {
         instance = this;
@@ -35,14 +43,53 @@ public class LibraryJavaSound extends Library {
 
     @Override
     public void init() {
+        LibraryJavaSound$class_1405 var1 = null;
         if (myMixer == null) {
-            myMixer = AudioSystem.getMixer(null);
-        }
+            for (Info var5 : AudioSystem.getMixerInfo()) {
+                if (var5.getName().equals("Java Sound Audio Engine")) {
+                    var1 = new LibraryJavaSound$class_1405();
 
-        if (myMixer == null) {
-            this.importantMessage("\"Java Sound Audio Engine\" was not found!");
-            super.init();
-            throw new SoundSystemException("\"Java Sound Audio Engine\" was not found in the list of available mixers.", 14);
+                    try {
+                        var1.rank(var5);
+                    } catch (LibraryJavaSound$class_1404 var10) {
+                        break;
+                    }
+
+                    if (var1.rank >= 14) {
+                        myMixer = AudioSystem.getMixer(var5);
+                        mixerRanking(true, var1);
+                    }
+                    break;
+                }
+            }
+
+            if (myMixer == null) {
+                LibraryJavaSound$class_1405 var12 = var1;
+
+                for (Info var6 : AudioSystem.getMixerInfo()) {
+                    var1 = new LibraryJavaSound$class_1405();
+
+                    try {
+                        var1.rank(var6);
+                    } catch (LibraryJavaSound$class_1404 var9) {
+                    }
+
+                    if (var12 == null || var1.rank > var12.rank) {
+                        var12 = var1;
+                    }
+                }
+
+                if (var12 == null) {
+                    throw new LibraryJavaSound$class_1404("No useable mixers found!", new LibraryJavaSound$class_1405());
+                }
+
+                try {
+                    myMixer = AudioSystem.getMixer(var12.mixerInfo);
+                    mixerRanking(true, var12);
+                } catch (Exception var8) {
+                    throw new LibraryJavaSound$class_1404("No useable mixers available!", new LibraryJavaSound$class_1405());
+                }
+            }
         }
 
         this.setMasterVolume(1.0F);
@@ -70,6 +117,7 @@ public class LibraryJavaSound extends Library {
         super.cleanup();
         instance = null;
         myMixer = null;
+        myMixerRanking = null;
     }
 
     @Override
@@ -103,6 +151,30 @@ public class LibraryJavaSound extends Library {
         Object var5 = null;
         if (var4 != null) {
             this.bufferMap.put(var1.getFilename(), var4);
+        } else {
+            this.errorMessage("Sound buffer null in method 'loadSound'");
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean loadSound(SoundBuffer var1, String var2) {
+        if (this.bufferMap == null) {
+            this.bufferMap = new HashMap();
+            this.importantMessage("Buffer Map was null in method 'loadSound'");
+        }
+
+        if (this.errorCheck(var2 == null, "Identifier not specified in method 'loadSound'")) {
+            return false;
+        }
+
+        if (this.bufferMap.get(var2) != null) {
+            return true;
+        }
+
+        if (var1 != null) {
+            this.bufferMap.put(var2, var1);
         } else {
             this.errorMessage("Sound buffer null in method 'loadSound'");
         }
@@ -211,6 +283,18 @@ public class LibraryJavaSound extends Library {
         }
     }
 
+    @Override
+    public void setListenerVelocity(float var1, float var2, float var3) {
+        super.setListenerVelocity(var1, var2, var3);
+        this.listenerMoved();
+    }
+
+    @Override
+    public void dopplerChanged() {
+        super.dopplerChanged();
+        this.listenerMoved();
+    }
+
     public static Mixer getMixer() {
         return mixer(false, null);
     }
@@ -226,23 +310,121 @@ public class LibraryJavaSound extends Library {
 
     private static synchronized Mixer mixer(boolean var0, Mixer var1) {
         if (var0) {
+            if (var1 == null) {
+                return myMixer;
+            }
+
+            LibraryJavaSound$class_1405 var2 = new LibraryJavaSound$class_1405();
+
+            try {
+                var2.rank(var1.getMixerInfo());
+            } catch (LibraryJavaSound$class_1404 var5) {
+                SoundSystemConfig.getLogger().printStackTrace(var5, 1);
+                SoundSystem.setException(var5);
+            }
+
             myMixer = var1;
+            mixerRanking(true, var2);
             if (instance != null) {
-                ListIterator var3 = instance.normalChannels.listIterator();
+                ListIterator var4 = instance.normalChannels.listIterator();
                 SoundSystem.setException(null);
 
-                while (var3.hasNext()) {
-                    ChannelJavaSound var2 = (ChannelJavaSound)var3.next();
-                    var2.newMixer(var1);
+                while (var4.hasNext()) {
+                    ChannelJavaSound var3 = (ChannelJavaSound)var4.next();
+                    var3.newMixer(var1);
                 }
 
-                for (ChannelJavaSound var4 : instance.streamingChannels) {
-                    var4.newMixer(var1);
+                for (ChannelJavaSound var6 : instance.streamingChannels) {
+                    var6.newMixer(var1);
                 }
             }
         }
 
         return myMixer;
+    }
+
+    public static LibraryJavaSound$class_1405 getMixerRanking() {
+        return mixerRanking(false, null);
+    }
+
+    private static synchronized LibraryJavaSound$class_1405 mixerRanking(boolean var0, LibraryJavaSound$class_1405 var1) {
+        if (var0) {
+            myMixerRanking = var1;
+        }
+
+        return myMixerRanking;
+    }
+
+    public static void setMinSampleRate(int var0) {
+        minSampleRate(true, var0);
+    }
+
+    private static synchronized int minSampleRate(boolean var0, int var1) {
+        if (var0) {
+            minSampleRate = var1;
+        }
+
+        return minSampleRate;
+    }
+
+    public static void setMaxSampleRate(int var0) {
+        maxSampleRate(true, var0);
+    }
+
+    private static synchronized int maxSampleRate(boolean var0, int var1) {
+        if (var0) {
+            maxSampleRate = var1;
+        }
+
+        return maxSampleRate;
+    }
+
+    public static void setLineCount(int var0) {
+        lineCount(true, var0);
+    }
+
+    private static synchronized int lineCount(boolean var0, int var1) {
+        if (var0) {
+            lineCount = var1;
+        }
+
+        return lineCount;
+    }
+
+    public static void useGainControl(boolean var0) {
+        useGainControl(true, var0);
+    }
+
+    private static synchronized boolean useGainControl(boolean var0, boolean var1) {
+        if (var0) {
+            useGainControl = var1;
+        }
+
+        return useGainControl;
+    }
+
+    public static void usePanControl(boolean var0) {
+        usePanControl(true, var0);
+    }
+
+    private static synchronized boolean usePanControl(boolean var0, boolean var1) {
+        if (var0) {
+            usePanControl = var1;
+        }
+
+        return usePanControl;
+    }
+
+    public static void useSampleRateControl(boolean var0) {
+        useSampleRateControl(true, var0);
+    }
+
+    private static synchronized boolean useSampleRateControl(boolean var0, boolean var1) {
+        if (var0) {
+            useSampleRateControl = var1;
+        }
+
+        return useSampleRateControl;
     }
 
     public static String getTitle() {

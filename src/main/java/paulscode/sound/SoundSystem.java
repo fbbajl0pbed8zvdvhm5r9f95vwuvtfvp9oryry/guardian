@@ -161,6 +161,11 @@ public class SoundSystem {
         this.commandThread.interrupt();
     }
 
+    public void loadSound(byte[] var1, AudioFormat var2, String var3) {
+        this.CommandQueue(new CommandObject(3, var3, new SoundBuffer(var1, var2)));
+        this.commandThread.interrupt();
+    }
+
     public void unloadSound(String var1) {
         this.CommandQueue(new CommandObject(4, var1));
         this.commandThread.interrupt();
@@ -218,13 +223,13 @@ public class SoundSystem {
 
     public void backgroundMusic(String var1, String var2, boolean var3) {
         this.CommandQueue(new CommandObject(12, true, true, var3, var1, new FilenameURL(var2), 0.0F, 0.0F, 0.0F, 0, 0.0F, false));
-        this.CommandQueue(new CommandObject(21, var1));
+        this.CommandQueue(new CommandObject(24, var1));
         this.commandThread.interrupt();
     }
 
     public void backgroundMusic(String var1, URL var2, String var3, boolean var4) {
         this.CommandQueue(new CommandObject(12, true, true, var4, var1, new FilenameURL(var2, var3), 0.0F, 0.0F, 0.0F, 0, 0.0F, false));
-        this.CommandQueue(new CommandObject(21, var1));
+        this.CommandQueue(new CommandObject(24, var1));
         this.commandThread.interrupt();
     }
 
@@ -256,7 +261,7 @@ public class SoundSystem {
     public String quickPlay(boolean var1, String var2, boolean var3, float var4, float var5, float var6, int var7, float var8) {
         String var9 = "Source_" + this.randomNumberGenerator.nextInt() + "_" + this.randomNumberGenerator.nextInt();
         this.CommandQueue(new CommandObject(12, var1, false, var3, var9, new FilenameURL(var2), var4, var5, var6, var7, var8, true));
-        this.CommandQueue(new CommandObject(21, var9));
+        this.CommandQueue(new CommandObject(24, var9));
         this.commandThread.interrupt();
         return var9;
     }
@@ -264,7 +269,7 @@ public class SoundSystem {
     public String quickPlay(boolean var1, URL var2, String var3, boolean var4, float var5, float var6, float var7, int var8, float var9) {
         String var10 = "Source_" + this.randomNumberGenerator.nextInt() + "_" + this.randomNumberGenerator.nextInt();
         this.CommandQueue(new CommandObject(12, var1, false, var4, var10, new FilenameURL(var2, var3), var5, var6, var7, var8, var9, true));
-        this.CommandQueue(new CommandObject(21, var10));
+        this.CommandQueue(new CommandObject(24, var10));
         this.commandThread.interrupt();
         return var10;
     }
@@ -272,7 +277,7 @@ public class SoundSystem {
     public String quickStream(boolean var1, String var2, boolean var3, float var4, float var5, float var6, int var7, float var8) {
         String var9 = "Source_" + this.randomNumberGenerator.nextInt() + "_" + this.randomNumberGenerator.nextInt();
         this.CommandQueue(new CommandObject(12, var1, true, var3, var9, new FilenameURL(var2), var4, var5, var6, var7, var8, true));
-        this.CommandQueue(new CommandObject(21, var9));
+        this.CommandQueue(new CommandObject(24, var9));
         this.commandThread.interrupt();
         return var9;
     }
@@ -280,7 +285,7 @@ public class SoundSystem {
     public String quickStream(boolean var1, URL var2, String var3, boolean var4, float var5, float var6, float var7, int var8, float var9) {
         String var10 = "Source_" + this.randomNumberGenerator.nextInt() + "_" + this.randomNumberGenerator.nextInt();
         this.CommandQueue(new CommandObject(12, var1, true, var4, var10, new FilenameURL(var2, var3), var5, var6, var7, var8, var9, true));
-        this.CommandQueue(new CommandObject(21, var10));
+        this.CommandQueue(new CommandObject(24, var10));
         this.commandThread.interrupt();
         return var10;
     }
@@ -330,83 +335,109 @@ public class SoundSystem {
         this.commandThread.interrupt();
     }
 
-    public void feedRawAudioData(String var1, byte[] var2) {
-        this.CommandQueue(new CommandObject(22, var1, var2));
+    public void changeDopplerFactor(float var1) {
+        this.CommandQueue(new CommandObject(20, var1));
         this.commandThread.interrupt();
     }
 
-    public void play(String var1) {
+    public void changeDopplerVelocity(float var1) {
         this.CommandQueue(new CommandObject(21, var1));
         this.commandThread.interrupt();
     }
 
-    public void pause(String var1) {
-        this.CommandQueue(new CommandObject(23, var1));
+    public void setVelocity(String var1, float var2, float var3, float var4) {
+        this.CommandQueue(new CommandObject(22, var1, var2, var3, var4));
         this.commandThread.interrupt();
     }
 
-    public void stop(String var1) {
+    public void setListenerVelocity(float var1, float var2, float var3) {
+        this.CommandQueue(new CommandObject(23, var1, var2, var3));
+        this.commandThread.interrupt();
+    }
+
+    public float millisecondsPlayed(String var1) {
+        synchronized (SoundSystemConfig.THREAD_SYNC) {
+            return this.soundLibrary.millisecondsPlayed(var1);
+        }
+    }
+
+    public void feedRawAudioData(String var1, byte[] var2) {
+        this.CommandQueue(new CommandObject(25, var1, var2));
+        this.commandThread.interrupt();
+    }
+
+    public void play(String var1) {
         this.CommandQueue(new CommandObject(24, var1));
         this.commandThread.interrupt();
     }
 
-    public void rewind(String var1) {
-        this.CommandQueue(new CommandObject(25, var1));
-        this.commandThread.interrupt();
-    }
-
-    public void flush(String var1) {
+    public void pause(String var1) {
         this.CommandQueue(new CommandObject(26, var1));
         this.commandThread.interrupt();
     }
 
-    public void cull(String var1) {
+    public void stop(String var1) {
         this.CommandQueue(new CommandObject(27, var1));
         this.commandThread.interrupt();
     }
 
-    public void activate(String var1) {
+    public void rewind(String var1) {
         this.CommandQueue(new CommandObject(28, var1));
         this.commandThread.interrupt();
     }
 
-    public void setTemporary(String var1, boolean var2) {
-        this.CommandQueue(new CommandObject(29, var1, var2));
+    public void flush(String var1) {
+        this.CommandQueue(new CommandObject(29, var1));
         this.commandThread.interrupt();
     }
 
-    public void removeSource(String var1) {
+    public void cull(String var1) {
         this.CommandQueue(new CommandObject(30, var1));
         this.commandThread.interrupt();
     }
 
-    public void moveListener(float var1, float var2, float var3) {
-        this.CommandQueue(new CommandObject(31, var1, var2, var3));
+    public void activate(String var1) {
+        this.CommandQueue(new CommandObject(31, var1));
         this.commandThread.interrupt();
     }
 
-    public void setListenerPosition(float var1, float var2, float var3) {
-        this.CommandQueue(new CommandObject(32, var1, var2, var3));
+    public void setTemporary(String var1, boolean var2) {
+        this.CommandQueue(new CommandObject(32, var1, var2));
         this.commandThread.interrupt();
     }
 
-    public void turnListener(float var1) {
+    public void removeSource(String var1) {
         this.CommandQueue(new CommandObject(33, var1));
         this.commandThread.interrupt();
     }
 
+    public void moveListener(float var1, float var2, float var3) {
+        this.CommandQueue(new CommandObject(34, var1, var2, var3));
+        this.commandThread.interrupt();
+    }
+
+    public void setListenerPosition(float var1, float var2, float var3) {
+        this.CommandQueue(new CommandObject(35, var1, var2, var3));
+        this.commandThread.interrupt();
+    }
+
+    public void turnListener(float var1) {
+        this.CommandQueue(new CommandObject(36, var1));
+        this.commandThread.interrupt();
+    }
+
     public void setListenerAngle(float var1) {
-        this.CommandQueue(new CommandObject(34, var1));
+        this.CommandQueue(new CommandObject(37, var1));
         this.commandThread.interrupt();
     }
 
     public void setListenerOrientation(float var1, float var2, float var3, float var4, float var5, float var6) {
-        this.CommandQueue(new CommandObject(35, var1, var2, var3, var4, var5, var6));
+        this.CommandQueue(new CommandObject(38, var1, var2, var3, var4, var5, var6));
         this.commandThread.interrupt();
     }
 
     public void setMasterVolume(float var1) {
-        this.CommandQueue(new CommandObject(36, var1));
+        this.CommandQueue(new CommandObject(39, var1));
         this.commandThread.interrupt();
     }
 
@@ -499,7 +530,7 @@ public class SoundSystem {
 
     public boolean newLibrary(Class var1) {
         initialized(true, false);
-        this.CommandQueue(new CommandObject(37, var1));
+        this.CommandQueue(new CommandObject(40, var1));
         this.commandThread.interrupt();
 
         for (int var2 = 0; !initialized(false, false) && var2 < 100; var2++) {
@@ -594,6 +625,14 @@ public class SoundSystem {
         }
     }
 
+    private void CommandLoadSound(SoundBuffer var1, String var2) {
+        if (this.soundLibrary != null) {
+            this.soundLibrary.loadSound(var1, var2);
+        } else {
+            this.errorMessage("Variable 'soundLibrary' null in method 'CommandLoadSound'", 0);
+        }
+    }
+
     private void CommandUnloadSound(String var1) {
         if (this.soundLibrary != null) {
             this.soundLibrary.unloadSound(var1);
@@ -646,7 +685,7 @@ public class SoundSystem {
         boolean var1, boolean var2, boolean var3, String var4, FilenameURL var5, float var6, float var7, float var8, int var9, float var10
     ) {
         if (this.soundLibrary != null) {
-            if (var5.getFilename().matches(".*[mM][iI][dD][iI]?$") && !SoundSystemConfig.midiCodec()) {
+            if (var5.getFilename().matches(SoundSystemConfig.EXTENSION_MIDI) && !SoundSystemConfig.midiCodec()) {
                 this.soundLibrary.loadMidi(var3, var4, var5);
             } else {
                 this.soundLibrary.newSource(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10);
@@ -668,7 +707,7 @@ public class SoundSystem {
         boolean var1, boolean var2, boolean var3, String var4, FilenameURL var5, float var6, float var7, float var8, int var9, float var10, boolean var11
     ) {
         if (this.soundLibrary != null) {
-            if (var5.getFilename().matches(".*[mM][iI][dD][iI]?$") && !SoundSystemConfig.midiCodec()) {
+            if (var5.getFilename().matches(SoundSystemConfig.EXTENSION_MIDI) && !SoundSystemConfig.midiCodec()) {
                 this.soundLibrary.loadMidi(var3, var4, var5);
             } else {
                 this.soundLibrary.quickPlay(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var11);
@@ -731,6 +770,40 @@ public class SoundSystem {
             this.soundLibrary.setDistOrRoll(var1, var2);
         } else {
             this.errorMessage("Variable 'soundLibrary' null in method 'CommandSetDistOrRoll'", 0);
+        }
+    }
+
+    private void CommandChangeDopplerFactor(float var1) {
+        if (this.soundLibrary != null) {
+            SoundSystemConfig.setDopplerFactor(var1);
+            this.soundLibrary.dopplerChanged();
+        } else {
+            this.errorMessage("Variable 'soundLibrary' null in method 'CommandSetDopplerFactor'", 0);
+        }
+    }
+
+    private void CommandChangeDopplerVelocity(float var1) {
+        if (this.soundLibrary != null) {
+            SoundSystemConfig.setDopplerVelocity(var1);
+            this.soundLibrary.dopplerChanged();
+        } else {
+            this.errorMessage("Variable 'soundLibrary' null in method 'CommandSetDopplerFactor'", 0);
+        }
+    }
+
+    private void CommandSetVelocity(String var1, float var2, float var3, float var4) {
+        if (this.soundLibrary != null) {
+            this.soundLibrary.setVelocity(var1, var2, var3, var4);
+        } else {
+            this.errorMessage("Variable 'soundLibrary' null in method 'CommandVelocity'", 0);
+        }
+    }
+
+    private void CommandSetListenerVelocity(float var1, float var2, float var3) {
+        if (this.soundLibrary != null) {
+            this.soundLibrary.setListenerVelocity(var1, var2, var3);
+        } else {
+            this.errorMessage("Variable 'soundLibrary' null in method 'CommandSetListenerVelocity'", 0);
         }
     }
 
@@ -886,9 +959,9 @@ public class SoundSystem {
                                 break;
                             case 2:
                                 this.CommandLoadSound((FilenameURL)var4.objectArgs[0]);
+                                break;
                             case 3:
-                            case 20:
-                            default:
+                                this.CommandLoadSound((SoundBuffer)var4.objectArgs[0], var4.stringArgs[0]);
                                 break;
                             case 4:
                                 this.CommandUnloadSound(var4.stringArgs[0]);
@@ -970,58 +1043,70 @@ public class SoundSystem {
                             case 19:
                                 this.CommandSetDistOrRoll(var4.stringArgs[0], var4.floatArgs[0]);
                                 break;
+                            case 20:
+                                this.CommandChangeDopplerFactor(var4.floatArgs[0]);
+                                break;
                             case 21:
-                                this.sourcePlayList.add(var4);
+                                this.CommandChangeDopplerVelocity(var4.floatArgs[0]);
                                 break;
                             case 22:
-                                this.sourcePlayList.add(var4);
+                                this.CommandSetVelocity(var4.stringArgs[0], var4.floatArgs[0], var4.floatArgs[1], var4.floatArgs[2]);
                                 break;
                             case 23:
-                                this.CommandPause(var4.stringArgs[0]);
+                                this.CommandSetListenerVelocity(var4.floatArgs[0], var4.floatArgs[1], var4.floatArgs[2]);
                                 break;
                             case 24:
-                                this.CommandStop(var4.stringArgs[0]);
+                                this.sourcePlayList.add(var4);
                                 break;
                             case 25:
-                                this.CommandRewind(var4.stringArgs[0]);
+                                this.sourcePlayList.add(var4);
                                 break;
                             case 26:
-                                this.CommandFlush(var4.stringArgs[0]);
+                                this.CommandPause(var4.stringArgs[0]);
                                 break;
                             case 27:
-                                this.CommandCull(var4.stringArgs[0]);
+                                this.CommandStop(var4.stringArgs[0]);
                                 break;
                             case 28:
+                                this.CommandRewind(var4.stringArgs[0]);
+                                break;
+                            case 29:
+                                this.CommandFlush(var4.stringArgs[0]);
+                                break;
+                            case 30:
+                                this.CommandCull(var4.stringArgs[0]);
+                                break;
+                            case 31:
                                 var3 = true;
                                 this.CommandActivate(var4.stringArgs[0]);
                                 break;
-                            case 29:
+                            case 32:
                                 this.CommandSetTemporary(var4.stringArgs[0], var4.boolArgs[0]);
                                 break;
-                            case 30:
+                            case 33:
                                 this.CommandRemoveSource(var4.stringArgs[0]);
                                 break;
-                            case 31:
+                            case 34:
                                 this.CommandMoveListener(var4.floatArgs[0], var4.floatArgs[1], var4.floatArgs[2]);
                                 break;
-                            case 32:
+                            case 35:
                                 this.CommandSetListenerPosition(var4.floatArgs[0], var4.floatArgs[1], var4.floatArgs[2]);
                                 break;
-                            case 33:
+                            case 36:
                                 this.CommandTurnListener(var4.floatArgs[0]);
                                 break;
-                            case 34:
+                            case 37:
                                 this.CommandSetListenerAngle(var4.floatArgs[0]);
                                 break;
-                            case 35:
+                            case 38:
                                 this.CommandSetListenerOrientation(
                                     var4.floatArgs[0], var4.floatArgs[1], var4.floatArgs[2], var4.floatArgs[3], var4.floatArgs[4], var4.floatArgs[5]
                                 );
                                 break;
-                            case 36:
+                            case 39:
                                 this.CommandSetMasterVolume(var4.floatArgs[0]);
                                 break;
-                            case 37:
+                            case 40:
                                 this.CommandNewLibrary(var4.classArgs[0]);
                         }
                     }
@@ -1035,10 +1120,10 @@ public class SoundSystem {
                     CommandObject var7 = (CommandObject)this.sourcePlayList.remove(0);
                     if (var7 != null) {
                         switch (var7.Command) {
-                            case 21:
+                            case 24:
                                 this.CommandPlay(var7.stringArgs[0]);
                                 break;
-                            case 22:
+                            case 25:
                                 this.CommandFeedRawAudioData(var7.stringArgs[0], var7.buffer);
                         }
                     }

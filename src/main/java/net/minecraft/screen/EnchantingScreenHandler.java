@@ -137,7 +137,7 @@ public class EnchantingScreenHandler extends ScreenHandler {
             if (!this.world.isClient) {
                 List var4 = EnchantmentHelper.getEnchantmentInfoEntries(this.random, var3, this.enchantmentId[var2]);
                 if (var4 != null) {
-                    var1.incrementXp(this.enchantmentId[var2]);
+                    var1.incrementXp(-this.enchantmentId[var2]);
 
                     for (EnchantmentLevelEntry var6 : var4) {
                         var3.addEnchantment(var6.enchantment, var6.level);
@@ -172,44 +172,44 @@ public class EnchantingScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        ItemStack var2 = null;
-        Slot var3 = (Slot)this.slots.get(var1);
-        if (var3 != null && var3.hasStack()) {
-            ItemStack var4 = var3.getStack();
-            var2 = var4.copy();
-            if (var1 == 0) {
-                if (!this.insertItem(var4, 1, 37, true)) {
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        Slot var4 = (Slot)this.slots.get(var2);
+        if (var4 != null && var4.hasStack()) {
+            ItemStack var5 = var4.getStack();
+            var3 = var5.copy();
+            if (var2 == 0) {
+                if (!this.insertItem(var5, 1, 37, true)) {
                     return null;
                 }
             } else {
-                if (((Slot)this.slots.get(0)).hasStack() || !((Slot)this.slots.get(0)).canInsert(var4)) {
+                if (((Slot)this.slots.get(0)).hasStack() || !((Slot)this.slots.get(0)).canInsert(var5)) {
                     return null;
                 }
 
-                if (var4.hasNbt() && var4.count == 1) {
-                    ((Slot)this.slots.get(0)).setStack(var4.copy());
-                    var4.count = 0;
-                } else if (var4.count >= 1) {
-                    ((Slot)this.slots.get(0)).setStack(new ItemStack(var4.id, 1, var4.getData()));
-                    var4.count--;
+                if (var5.hasNbt() && var5.count == 1) {
+                    ((Slot)this.slots.get(0)).setStack(var5.copy());
+                    var5.count = 0;
+                } else if (var5.count >= 1) {
+                    ((Slot)this.slots.get(0)).setStack(new ItemStack(var5.id, 1, var5.getData()));
+                    var5.count--;
                 }
             }
 
-            if (var4.count == 0) {
-                var3.setStack(null);
+            if (var5.count == 0) {
+                var4.setStack(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.count == var2.count) {
+            if (var5.count == var3.count) {
                 return null;
             }
 
-            var3.method_3298(var4);
+            var4.onTakeItem(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

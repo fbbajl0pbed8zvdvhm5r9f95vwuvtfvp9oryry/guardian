@@ -5,16 +5,16 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 class Floor1$class_681 {
-    long field_2512;
-    long field_2513;
-    long field_2514;
-    long field_2515;
+    long field_5268;
+    long field_5269;
+    long field_5270;
+    long field_5271;
     long x2a;
     long y2a;
     long xya;
-    long field_2510;
-    long field_2509;
-    long field_2511;
+    long field_5266;
+    long field_5265;
+    long field_5267;
     long edgey0;
     long edgey1;
 

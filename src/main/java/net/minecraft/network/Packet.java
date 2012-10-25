@@ -4,10 +4,12 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.net.Socket;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.class_5114;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
@@ -58,7 +60,6 @@ import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCollectS2CPacket;
-import net.minecraft.network.packet.s2c.play.ItemDropS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
@@ -143,37 +144,43 @@ public abstract class Packet {
         return (Integer)CLASS_TO_ID.get(this.getClass());
     }
 
-    public static Packet readPacket(DataInputStream var0, boolean var1) {
-        int var2 = 0;
-        Packet var3 = null;
+    public static Packet method_1834(DataInputStream var0, boolean var1, Socket var2) {
+        int var3 = 0;
+        Packet var4 = null;
+        int var5 = var2.getSoTimeout();
 
         try {
-            var2 = var0.read();
-            if (var2 == -1) {
+            var3 = var0.read();
+            if (var3 == -1) {
                 return null;
             }
 
-            if (var1 && !serverPacketIds.contains(var2) || !var1 && !clientPacketIds.contains(var2)) {
-                throw new IOException("Bad packet id " + var2);
+            if (var1 && !serverPacketIds.contains(var3) || !var1 && !clientPacketIds.contains(var3)) {
+                throw new IOException("Bad packet id " + var3);
             }
 
-            var3 = createPacketInstance(var2);
-            if (var3 == null) {
-                throw new IOException("Bad packet id " + var2);
+            var4 = createPacketInstance(var3);
+            if (var4 == null) {
+                throw new IOException("Bad packet id " + var3);
             }
 
-            var3.readFrom(var0);
+            if (var4 instanceof EmptyS2CPacket) {
+                var2.setSoTimeout(1500);
+            }
+
+            var4.readFrom(var0);
             totalPacketsReceived++;
-            totalBytesReceived = totalBytesReceived + var3.getSize();
-        } catch (EOFException var5) {
+            totalBytesReceived = totalBytesReceived + var4.getSize();
+        } catch (EOFException var7) {
             System.out.println("Reached end of stream");
             return null;
         }
 
-        PacketData.registerData(var2, var3.getSize());
+        PacketData.registerData(var3, var4.getSize());
         totalPacketsReceived++;
-        totalBytesReceived = totalBytesReceived + var3.getSize();
-        return var3;
+        totalBytesReceived = totalBytesReceived + var4.getSize();
+        var2.setSoTimeout(var5);
+        return var4;
     }
 
     public static void writePacket(Packet var0, DataOutputStream var1) {
@@ -314,7 +321,7 @@ public abstract class Packet {
         addPacketType(18, true, true, class_645.class);
         addPacketType(19, false, true, ClientCommandC2SPacket.class);
         addPacketType(20, true, false, PlayerSpawnS2CPacket.class);
-        addPacketType(21, true, false, ItemDropS2CPacket.class);
+        addPacketType(21, true, false, class_5114.class);
         addPacketType(22, true, false, ItemCollectS2CPacket.class);
         addPacketType(23, true, false, EntitySpawnS2CPacket.class);
         addPacketType(24, true, false, class_642.class);

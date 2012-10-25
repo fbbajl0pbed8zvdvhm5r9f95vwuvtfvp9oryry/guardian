@@ -214,7 +214,7 @@ public class TextRenderer {
         return Math.max(var5, this.method_957(var1, var2, var3, var4, false));
     }
 
-    public void method_964(String var1, int var2, int var3, int var4) {
+    public void method_4247(String var1, int var2, int var3, int var4) {
         this.resetState();
         if (this.rightToLeft) {
             var1 = this.method_970(var1);
@@ -427,7 +427,7 @@ public class TextRenderer {
                     var3 = false;
                 }
 
-                var6 = this.getCharWidth(var5);
+                var6 = 0;
             }
 
             var2 += var6;
@@ -525,10 +525,10 @@ public class TextRenderer {
         this.resetState();
         this.color = var5;
         var1 = this.trimEndNewlines(var1);
-        this.method_972(var1, var2, var3, var4, var5);
+        this.method_22522(var1, var2, var3, var4, var5);
     }
 
-    private void method_972(String var1, int var2, int var3, int var4, int var5) {
+    private void method_22522(String var1, int var2, int var3, int var4, int var5) {
         this.color = var5;
         this.drawTrimmed(var1, var2, var3, var4, false);
     }
@@ -660,6 +660,10 @@ public class TextRenderer {
 
     public void setUnicode(boolean var1) {
         this.unicode = var1;
+    }
+
+    public boolean isUnicode() {
+        return this.unicode;
     }
 
     public void setRightToLeft(boolean var1) {

@@ -15,6 +15,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.crash.provider.BoxPoolSizeProvider;
 import net.minecraft.util.crash.provider.JVMFlagsProvider;
 import net.minecraft.util.crash.provider.JavaVMVersionProvider;
 import net.minecraft.util.crash.provider.JavaVersionProvider;
@@ -25,7 +26,7 @@ import net.minecraft.util.crash.provider.OperatingSystemProvider;
 public class CrashReport {
     private final String message;
     private final Throwable cause;
-    private final Map sections = new LinkedHashMap();
+    private final Map field_23095 = new LinkedHashMap();
     private File file = null;
 
     public CrashReport(String var1, Throwable var2) {
@@ -35,28 +36,29 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.addSection("Minecraft Version", new MinecraftVersionProvider(this));
-        this.addSection("Operating System", new OperatingSystemProvider(this));
-        this.addSection("Java Version", new JavaVersionProvider(this));
-        this.addSection("Java VM Version", new JavaVMVersionProvider(this));
-        this.addSection("Memory", new MemoryProvider(this));
-        this.addSection("JVM Flags", new JVMFlagsProvider(this));
+        this.method_22519("Minecraft Version", new MinecraftVersionProvider(this));
+        this.method_22519("Operating System", new OperatingSystemProvider(this));
+        this.method_22519("Java Version", new JavaVersionProvider(this));
+        this.method_22519("Java VM Version", new JavaVMVersionProvider(this));
+        this.method_22519("Memory", new MemoryProvider(this));
+        this.method_22519("JVM Flags", new JVMFlagsProvider(this));
+        this.method_22519("AABB Pool Size", new BoxPoolSizeProvider(this));
     }
 
-    public void addSection(String var1, Callable var2) {
+    public void method_22519(String var1, Callable var2) {
         try {
-            this.addSection(var1, var2.call());
+            this.method_22517(var1, var2.call());
         } catch (Throwable var4) {
-            this.addSection(var1, var4);
+            this.method_22518(var1, var4);
         }
     }
 
-    public void addSection(String var1, Object var2) {
-        this.sections.put(var1, var2 == null ? "null" : var2.toString());
+    public void method_22517(String var1, Object var2) {
+        this.field_23095.put(var1, var2 == null ? "null" : var2.toString());
     }
 
-    public void addSection(String var1, Throwable var2) {
-        this.addSection(var1, "~ERROR~ " + var2.getClass().getSimpleName() + ": " + var2.getMessage());
+    public void method_22518(String var1, Throwable var2) {
+        this.method_22517(var1, "~ERROR~ " + var2.getClass().getSimpleName() + ": " + var2.getMessage());
     }
 
     public String getMessage() {
@@ -68,16 +70,16 @@ public class CrashReport {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getStackTrace() {
+    public String method_22521() {
         StringBuilder var1 = new StringBuilder();
-        this.addStackTrace(var1);
+        this.method_22520(var1);
         return var1.toString();
     }
 
-    public void addStackTrace(StringBuilder var1) {
+    public void method_22520(StringBuilder var1) {
         boolean var2 = true;
 
-        for (Entry var4 : this.sections.entrySet()) {
+        for (Entry var4 : this.field_23095.entrySet()) {
             if (!var2) {
                 var1.append("\n");
             }
@@ -132,7 +134,7 @@ public class CrashReport {
         var1.append("\n");
         var1.append("Relevant Details:");
         var1.append("\n");
-        this.addStackTrace(var1);
+        this.method_22520(var1);
         return var1.toString();
     }
 

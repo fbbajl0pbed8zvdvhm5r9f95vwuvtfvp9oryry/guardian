@@ -20,7 +20,7 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.util.LogFileWriter;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.provider.server.IsDedicatedServerModdedProvider;
+import net.minecraft.util.crash.provider.server.DedicatedServerTypeProvider;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.GameMode;
@@ -48,7 +48,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         var1.setDaemon(true);
         var1.start();
         LogFileWriter.method_1974();
-        field_3848.info("Starting minecraft server version 1.3.2");
+        field_3848.info("Starting minecraft server version 1.4.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             field_3848.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -87,9 +87,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         try {
             this.field_2737 = new class_774(this, var3, this.getServerPort());
-        } catch (IOException var15) {
+        } catch (IOException var16) {
             field_3848.warning("**** FAILED TO BIND TO PORT!");
-            field_3848.log(Level.WARNING, "The exception was: " + var15.toString());
+            field_3848.log(Level.WARNING, "The exception was: " + var16.toString());
             field_3848.warning("Perhaps a server is already running on that port?");
             return false;
         }
@@ -111,21 +111,22 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         String var6 = this.abstractPropertiesHandler.getOrDefault("level-seed", "");
         String var7 = this.abstractPropertiesHandler.getOrDefault("level-type", "DEFAULT");
-        long var8 = new Random().nextLong();
+        String var8 = this.abstractPropertiesHandler.getOrDefault("generator-settings", "");
+        long var9 = new Random().nextLong();
         if (var6.length() > 0) {
             try {
-                long var10 = Long.parseLong(var6);
-                if (var10 != 0L) {
-                    var8 = var10;
+                long var11 = Long.parseLong(var6);
+                if (var11 != 0L) {
+                    var9 = var11;
                 }
-            } catch (NumberFormatException var14) {
-                var8 = var6.hashCode();
+            } catch (NumberFormatException var15) {
+                var9 = var6.hashCode();
             }
         }
 
-        LevelGeneratorType var16 = LevelGeneratorType.getTypeFromName(var7);
-        if (var16 == null) {
-            var16 = LevelGeneratorType.DEFAULT;
+        LevelGeneratorType var17 = LevelGeneratorType.getTypeFromName(var7);
+        if (var17 == null) {
+            var17 = LevelGeneratorType.DEFAULT;
         }
 
         this.setWorldHeight(this.abstractPropertiesHandler.getIntOrDefault("max-build-height", 256));
@@ -133,10 +134,10 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
         this.abstractPropertiesHandler.set("max-build-height", this.getWorldHeight());
         field_3848.info("Preparing level \"" + this.getLevelName() + "\"");
-        this.method_2995(this.getLevelName(), this.getLevelName(), var8, var16);
-        long var11 = System.nanoTime() - var4;
-        String var13 = String.format("%.3fs", var11 / 1.0E9);
-        field_3848.info("Done (" + var13 + ")! For help, type \"help\" or \"?\"");
+        this.setupWorld(this.getLevelName(), this.getLevelName(), var9, var17, var8);
+        long var12 = System.nanoTime() - var4;
+        String var14 = String.format("%.3fs", var12 / 1.0E9);
+        field_3848.info("Done (" + var14 + ")! For help, type \"help\" or \"?\"");
         if (this.abstractPropertiesHandler.getBooleanOrDefault("enable-query", false)) {
             field_3848.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);
@@ -186,9 +187,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    protected CrashReport populateCrashReport(CrashReport var1) {
+    public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.addSection("Type", new IsDedicatedServerModdedProvider(this));
+        var1.method_22519("Type", new DedicatedServerTypeProvider(this));
         return var1;
     }
 
@@ -294,6 +295,16 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public boolean hasGui() {
         return this.hasGui;
+    }
+
+    @Override
+    public int getSpawnProtectionRadius() {
+        return this.abstractPropertiesHandler.getIntOrDefault("spawn-protection", super.getSpawnProtectionRadius());
+    }
+
+    @Override
+    public boolean areCommandBlocksEnabled() {
+        return this.abstractPropertiesHandler.getBooleanOrDefault("enable-command-block", false);
     }
 }
 

@@ -1,0 +1,58 @@
+package net.minecraft.server.command;
+
+import java.util.List;
+import java.util.Random;
+import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.level.LevelProperties;
+
+public class WeatherCommand extends AbstractCommand {
+    @Override
+    public String getCommandName() {
+        return "weather";
+    }
+
+    @Override
+    public int getPermissionLevel() {
+        return 2;
+    }
+
+    @Override
+    public void execute(CommandSource var1, String[] var2) {
+        if (var2.length < 1) {
+            throw new IncorrectUsageException("commands.weather.usage");
+        }
+
+        int var3 = (300 + new Random().nextInt(600)) * 20;
+        if (var2.length >= 2) {
+            var3 = getClampedInt(var1, var2[1], 1, 1000000) * 20;
+        }
+
+        ServerWorld var4 = MinecraftServer.getServer().worlds[0];
+        LevelProperties var5 = var4.getLevelProperties();
+        var5.setRainTime(var3);
+        var5.setThunderTime(var3);
+        if ("clear".equalsIgnoreCase(var2[0])) {
+            var5.setRaining(false);
+            var5.setThundering(false);
+            method_2890(var1, "commands.weather.clear");
+        } else if ("rain".equalsIgnoreCase(var2[0])) {
+            var5.setRaining(true);
+            var5.setThundering(false);
+            method_2890(var1, "commands.weather.rain");
+        } else if ("thunder".equalsIgnoreCase(var2[0])) {
+            var5.setRaining(true);
+            var5.setThundering(true);
+            method_2890(var1, "commands.weather.thunder");
+        }
+    }
+
+    @Override
+    public List method_3276(CommandSource var1, String[] var2) {
+        return var2.length == 1 ? method_2894(var2, "clear", "rain", "thunder") : null;
+    }
+}
+

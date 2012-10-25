@@ -17,6 +17,7 @@ import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.PigEntity;
@@ -143,6 +144,7 @@ public abstract class Biome {
     protected List monsterEntries;
     protected List passiveEntries;
     protected List waterEntries;
+    protected List flyingEntries;
     private boolean mutated;
     private boolean field_4635;
     public final int id;
@@ -163,6 +165,7 @@ public abstract class Biome {
         this.monsterEntries = new ArrayList();
         this.passiveEntries = new ArrayList();
         this.waterEntries = new ArrayList();
+        this.flyingEntries = new ArrayList();
         this.field_4635 = true;
         this.JUNGLE_TREE_FEATURE = new JungleTreeFeature(false);
         this.field_4631 = new BigTreeFeature(false);
@@ -182,6 +185,7 @@ public abstract class Biome {
         this.monsterEntries.add(new SpawnEntry(SlimeEntity.class, 10, 4, 4));
         this.monsterEntries.add(new SpawnEntry(EndermanEntity.class, 1, 1, 4));
         this.waterEntries.add(new SpawnEntry(SquidEntity.class, 10, 4, 4));
+        this.flyingEntries.add(new SpawnEntry(BatEntity.class, 10, 8, 8));
     }
 
     protected BiomeDecorator createBiomePopulator() {
@@ -256,8 +260,10 @@ public abstract class Biome {
             return this.monsterEntries;
         } else if (var1 == EntityCategory.CREATURE) {
             return this.passiveEntries;
+        } else if (var1 == EntityCategory.WATER_CREATURE) {
+            return this.waterEntries;
         } else {
-            return var1 == EntityCategory.WATER_CREATURE ? this.waterEntries : null;
+            return var1 == EntityCategory.AMBIENT ? this.flyingEntries : null;
         }
     }
 

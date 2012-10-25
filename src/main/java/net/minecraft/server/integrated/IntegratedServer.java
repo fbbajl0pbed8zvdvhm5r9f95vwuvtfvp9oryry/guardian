@@ -51,33 +51,33 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void method_2995(String var1, String var2, long var3, LevelGeneratorType var5) {
+    protected void setupWorld(String var1, String var2, long var3, LevelGeneratorType var5, String var6) {
         this.upgradeWorld(var1);
         this.worlds = new ServerWorld[3];
         this.field_3858 = new long[this.worlds.length][100];
-        SaveHandler var6 = this.getSaveStorage().createSaveHandler(var1, true);
+        SaveHandler var7 = this.getSaveStorage().createSaveHandler(var1, true);
 
-        for (int var7 = 0; var7 < this.worlds.length; var7++) {
-            byte var8 = 0;
-            if (var7 == 1) {
-                var8 = -1;
+        for (int var8 = 0; var8 < this.worlds.length; var8++) {
+            byte var9 = 0;
+            if (var8 == 1) {
+                var9 = -1;
             }
 
-            if (var7 == 2) {
-                var8 = 1;
+            if (var8 == 2) {
+                var9 = 1;
             }
 
-            if (var7 == 0) {
+            if (var8 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var7] = new DemoServerWorld(this, var6, var2, var8, this.profiler);
+                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
                 } else {
-                    this.worlds[var7] = new ServerWorld(this, var6, var2, var8, this.levelInfo, this.profiler);
+                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.levelInfo, this.profiler);
                 }
             } else {
-                this.worlds[var7] = new MultiServerWorld(this, var6, var2, var8, this.levelInfo, this.worlds[0], this.profiler);
+                this.worlds[var8] = new MultiServerWorld(this, var7, var2, var9, this.levelInfo, this.worlds[0], this.profiler);
             }
 
-            this.worlds[var7].addListener(new ServerWorldManager(this, this.worlds[var7]));
+            this.worlds[var8].addListener(new ServerWorldManager(this, this.worlds[var8]));
             this.getPlayerManager().setMainWorld(this.worlds);
         }
 
@@ -87,7 +87,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        field_3848.info("Starting integrated minecraft server version 1.3.2");
+        field_3848.info("Starting integrated minecraft server version 1.4.2");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -95,7 +95,9 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightEnabled(true);
         field_3848.info("Generating keypair");
         this.setKeyPair(NetworkEncryptionUtils.generateServerKeyPair());
-        this.method_2995(this.getLevelName(), this.getServerName(), this.levelInfo.getSeed(), this.levelInfo.getGeneratorType());
+        this.setupWorld(
+            this.getLevelName(), this.getServerName(), this.levelInfo.getSeed(), this.levelInfo.getGeneratorType(), this.levelInfo.getGeneratorOptions()
+        );
         this.setMotd(this.getUserName() + " - " + this.worlds[0].getLevelProperties().getLevelName());
         return true;
     }
@@ -155,10 +157,10 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected CrashReport populateCrashReport(CrashReport var1) {
+    public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.addSection("Type", new IntegratedServerTypeProvider(this));
-        var1.addSection("Is Modded", new IsIntegratedServerModdedProvider(this));
+        var1.method_22519("Type", new IntegratedServerTypeProvider(this));
+        var1.method_22519("Is Modded", new IsIntegratedServerModdedProvider(this));
         return var1;
     }
 
@@ -214,6 +216,11 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void method_2999(GameMode var1) {
         this.getPlayerManager().setGameMode(var1);
+    }
+
+    @Override
+    public boolean areCommandBlocksEnabled() {
+        return true;
     }
 }
 

@@ -64,11 +64,11 @@ class class_416 extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        if (var1 >= this.slots.size() - 9 && var1 < this.slots.size()) {
-            Slot var2 = (Slot)this.slots.get(var1);
-            if (var2 != null && var2.hasStack()) {
-                var2.setStack(null);
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        if (var2 >= this.slots.size() - 9 && var2 < this.slots.size()) {
+            Slot var3 = (Slot)this.slots.get(var2);
+            if (var3 != null && var3.hasStack()) {
+                var3.setStack(null);
             }
         }
 

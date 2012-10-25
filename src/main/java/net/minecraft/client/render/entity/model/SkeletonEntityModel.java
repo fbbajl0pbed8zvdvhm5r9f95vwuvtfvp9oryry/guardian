@@ -3,11 +3,18 @@ package net.minecraft.client.render.entity.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.SkeletonEntity;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonEntityModel extends AbstractZombieModel {
     public SkeletonEntityModel() {
-        float var1 = 0.0F;
+        this(0.0F);
+    }
+
+    public SkeletonEntityModel(float var1) {
+        super(var1, 0.0F, 64, 32);
         this.field_1476 = new ModelPart(this, 40, 16);
         this.field_1476.addCuboid(-1.0F, -2.0F, -1.0F, 2, 12, 2, var1);
         this.field_1476.setPivot(-5.0F, 2.0F, 0.0F);
@@ -25,9 +32,14 @@ public class SkeletonEntityModel extends AbstractZombieModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        this.aiming = true;
-        super.method_1173(var1, var2, var3, var4, var5, var6);
+    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+        this.aiming = ((SkeletonEntity)var1).getType() == 1;
+        super.method_1177(var1, var2, var3, var4);
+    }
+
+    @Override
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
     }
 }
 

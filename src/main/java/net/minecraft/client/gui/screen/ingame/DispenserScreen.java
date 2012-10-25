@@ -15,9 +15,9 @@ public class DispenserScreen extends HandledScreen {
     }
 
     @Override
-    protected void method_1135() {
-        this.textRenderer.method_964(CommonI18n.translate("container.dispenser"), 60, 6, 4210752);
-        this.textRenderer.method_964(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+    protected void drawForeground(int var1, int var2) {
+        this.textRenderer.method_4247(CommonI18n.translate("container.dispenser"), 60, 6, 4210752);
+        this.textRenderer.method_4247(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

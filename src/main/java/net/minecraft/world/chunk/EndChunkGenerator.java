@@ -311,5 +311,9 @@ public class EndChunkGenerator implements ChunkProvider {
     public int getLoadedChunksCount() {
         return 0;
     }
+
+    @Override
+    public void method_4702(int var1, int var2) {
+    }
 }
 

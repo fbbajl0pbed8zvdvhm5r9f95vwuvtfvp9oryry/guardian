@@ -38,8 +38,8 @@ public class MusicDiscItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void method_3352(ItemStack var1, List var2) {
-        var2.add("C418 - " + this.recordType);
+    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+        var3.add("C418 - " + this.recordType);
     }
 
     @Environment(EnvType.CLIENT)

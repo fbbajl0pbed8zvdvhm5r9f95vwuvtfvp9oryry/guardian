@@ -191,7 +191,7 @@ public class EntityNavigation {
     }
 
     private Vec3d getPos() {
-        return Vec3d.getVec3dPool().getOrCreate(this.mob.x, this.method_2793(), this.mob.z);
+        return this.world.getVectorPool().getOrCreate(this.mob.x, this.method_2793(), this.mob.z);
     }
 
     private int method_2793() {

@@ -69,7 +69,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean method_1223(int var1, int var2, int var3, int var4) {
-        if (this.gameMode.isAdventure()) {
+        if (this.gameMode.isAdventure() && !this.field_1646.playerEntity.method_4579(var1, var2, var3)) {
             return false;
         }
 
@@ -100,12 +100,16 @@ public class ClientPlayerInteractionManager {
     }
 
     public void method_1235(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.isAdventure()) {
+        if (!this.gameMode.isAdventure() || this.field_1646.playerEntity.method_4579(var1, var2, var3)) {
             if (this.gameMode.isCreative()) {
                 this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
                 method_1225(this.field_1646, this, var1, var2, var3, var4);
                 this.blockBreakingCooldown = 5;
             } else if (!this.breakingBlock || var1 != this.field_1648 || var2 != this.field_1649 || var3 != this.field_1650) {
+                if (this.breakingBlock) {
+                    this.field_1647.sendPacket(new PlayerActionC2SPacket(2, var1, var2, var3, var4));
+                }
+
                 this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
                 int var5 = this.field_1646.world.getBlock(var1, var2, var3);
                 if (var5 > 0 && this.currentBreakingProgress == 0.0F) {
@@ -282,9 +286,9 @@ public class ClientPlayerInteractionManager {
         return var1.method_3215(var2);
     }
 
-    public ItemStack method_1224(int var1, int var2, int var3, boolean var4, PlayerEntity var5) {
+    public ItemStack clickSlot(int var1, int var2, int var3, int var4, PlayerEntity var5) {
         short var6 = var5.openScreenHandler.getNextActionId(var5.inventory);
-        ItemStack var7 = var5.openScreenHandler.method_3252(var2, var3, var4, var5);
+        ItemStack var7 = var5.openScreenHandler.onSlotClick(var2, var3, var4, var5);
         this.field_1647.sendPacket(new ClickSlotC2SPacket(var1, var2, var3, var4, var7, var6));
         return var7;
     }

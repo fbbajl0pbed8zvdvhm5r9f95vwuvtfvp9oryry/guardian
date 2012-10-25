@@ -12,6 +12,11 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 4;
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         String var3 = MinecraftServer.getServer().openToLAN(GameMode.SURVIVAL, false);
         if (var3 != null) {

@@ -10,6 +10,7 @@ public class BlockBreakingInfo {
     private final int field_2774;
     private final int field_2775;
     private int stage;
+    private int lastUpdateTick;
 
     public BlockBreakingInfo(int var1, int var2, int var3, int var4) {
         this.actorNetworkId = var1;
@@ -40,6 +41,14 @@ public class BlockBreakingInfo {
 
     public int getStage() {
         return this.stage;
+    }
+
+    public void setLastUpdateTick(int var1) {
+        this.lastUpdateTick = var1;
+    }
+
+    public int getLastUpdateTick() {
+        return this.lastUpdateTick;
     }
 }
 

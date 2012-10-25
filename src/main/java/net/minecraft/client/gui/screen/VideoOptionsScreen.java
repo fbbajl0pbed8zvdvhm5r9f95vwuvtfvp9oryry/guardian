@@ -29,7 +29,9 @@ public class VideoOptionsScreen extends Screen {
         GameOption.GAMMA,
         GameOption.RENDER_CLOUDS,
         GameOption.PARTICLES,
-        GameOption.USE_SERVER_TEXTURES
+        GameOption.USE_SERVER_TEXTURES,
+        GameOption.USE_FULLSCREEN,
+        GameOption.ENABLE_VSYNC
     };
 
     public VideoOptionsScreen(Screen var1, GameOptions var2) {
@@ -41,47 +43,49 @@ public class VideoOptionsScreen extends Screen {
     public void init() {
         Language var1 = Language.getInstance();
         this.title = var1.translate("options.videoTitle");
-        int var2 = 0;
+        this.buttons.clear();
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
+        this.field_1297 = false;
+        String[] var2 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
 
-        for (GameOption var6 : field_1298) {
-            if (var6.method_879()) {
+        for (String var6 : var2) {
+            String var7 = System.getProperty(var6);
+            if (var7 != null && var7.contains("64")) {
+                this.field_1297 = true;
+                break;
+            }
+        }
+
+        int var9 = 0;
+        int var10 = this.field_1297 ? 0 : -15;
+
+        for (GameOption var8 : field_1298) {
+            if (var8.method_879()) {
                 this.buttons
                     .add(
                         new class_394(
-                            var6.method_882(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var6,
-                            this.field_1296.getStringOption(var6),
-                            this.field_1296.getFLoatOption(var6)
+                            var8.method_882(),
+                            this.width / 2 - 155 + var9 % 2 * 160,
+                            this.height / 7 + var10 + 24 * (var9 >> 1),
+                            var8,
+                            this.field_1296.getStringOption(var8),
+                            this.field_1296.getFLoatOption(var8)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var6.method_882(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var6,
-                            this.field_1296.getStringOption(var6)
+                            var8.method_882(),
+                            this.width / 2 - 155 + var9 % 2 * 160,
+                            this.height / 7 + var10 + 24 * (var9 >> 1),
+                            var8,
+                            this.field_1296.getStringOption(var8)
                         )
                     );
             }
 
-            var2++;
-        }
-
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
-        this.field_1297 = false;
-        String[] var9 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
-
-        for (String var7 : var9) {
-            String var8 = System.getProperty(var7);
-            if (var8 != null && var8.contains("64")) {
-                this.field_1297 = true;
-                break;
-            }
+            var9++;
         }
     }
 
@@ -111,10 +115,10 @@ public class VideoOptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, this.field_1297 ? 20 : 5, 16777215);
         if (!this.field_1297 && this.field_1296.renderDistance == 0) {
-            this.drawCenteredString(this.textRenderer, CommonI18n.translate("options.farWarning1"), this.width / 2, this.height / 6 + 144, 11468800);
-            this.drawCenteredString(this.textRenderer, CommonI18n.translate("options.farWarning2"), this.width / 2, this.height / 6 + 144 + 12, 11468800);
+            this.drawCenteredString(this.textRenderer, CommonI18n.translate("options.farWarning1"), this.width / 2, this.height / 6 + 144 + 1, 11468800);
+            this.drawCenteredString(this.textRenderer, CommonI18n.translate("options.farWarning2"), this.width / 2, this.height / 6 + 144 + 13, 11468800);
         }
 
         super.render(var1, var2, var3);

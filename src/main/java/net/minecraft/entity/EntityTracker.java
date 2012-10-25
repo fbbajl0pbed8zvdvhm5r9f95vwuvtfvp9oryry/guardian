@@ -3,8 +3,11 @@ package net.minecraft.entity;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
+import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.SquidEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -72,6 +75,10 @@ public class EntityTracker {
             this.startTracking(var1, 80, 3, true);
         } else if (var1 instanceof SquidEntity) {
             this.startTracking(var1, 64, 3, true);
+        } else if (var1 instanceof WitherEntity) {
+            this.startTracking(var1, 80, 3, false);
+        } else if (var1 instanceof BatEntity) {
+            this.startTracking(var1, 80, 3, false);
         } else if (var1 instanceof EntityCategoryProvider) {
             this.startTracking(var1, 80, 3, true);
         } else if (var1 instanceof EnderDragonEntity) {
@@ -86,6 +93,8 @@ public class EntityTracker {
             this.startTracking(var1, 160, 20, true);
         } else if (var1 instanceof EndCrystalEntity) {
             this.startTracking(var1, 256, Integer.MAX_VALUE, false);
+        } else if (var1 instanceof ItemFrameEntity) {
+            this.startTracking(var1, 160, Integer.MAX_VALUE, false);
         }
     }
 

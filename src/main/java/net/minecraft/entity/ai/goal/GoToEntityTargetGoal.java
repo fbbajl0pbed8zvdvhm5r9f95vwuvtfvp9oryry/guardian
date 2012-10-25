@@ -33,7 +33,7 @@ public class GoToEntityTargetGoal extends Goal {
         }
 
         Vec3d var1 = RandomVectorGenerator.method_2800(
-            this.mob, 16, 7, Vec3d.getVec3dPool().getOrCreate(this.field_3556.x, this.field_3556.y, this.field_3556.z)
+            this.mob, 16, 7, this.mob.world.getVectorPool().getOrCreate(this.field_3556.x, this.field_3556.y, this.field_3556.z)
         );
         if (var1 == null) {
             return false;

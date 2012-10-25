@@ -41,17 +41,22 @@ public class CowEntity extends AnimalEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.cow";
+        return "mob.cow.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.cowhurt";
+        return "mob.cow.hurt";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.cowhurt";
+        return "mob.cow.hurt";
+    }
+
+    @Override
+    protected void method_2494(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.cow.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -100,7 +105,7 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    public AnimalEntity method_2851(AnimalEntity var1) {
+    public AnimalEntity method_22516(AnimalEntity var1) {
         return new CowEntity(this.world);
     }
 }

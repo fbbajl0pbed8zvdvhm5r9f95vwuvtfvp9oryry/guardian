@@ -71,7 +71,12 @@ public class TrapdoorBlock extends Block {
 
     public void method_492(int var1) {
         float var2 = 0.1875F;
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var2, 1.0F);
+        if ((var1 & 8) != 0) {
+            this.setBoundingBox(0.0F, 1.0F - var2, 0.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var2, 1.0F);
+        }
+
         if (method_493(var1)) {
             if ((var1 & 3) == 0) {
                 this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
@@ -93,7 +98,6 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.onActivated(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -158,7 +162,7 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         byte var9 = 0;
         if (var5 == 2) {
             var9 = 0;
@@ -176,7 +180,12 @@ public class TrapdoorBlock extends Block {
             var9 = 3;
         }
 
-        var1.method_3672(var2, var3, var4, var9);
+        int var10 = Block.TRAPDOOR.id;
+        if (var5 != 1 && var5 != 0 && var7 > 0.5F) {
+            var9 |= 8;
+        }
+
+        var1.method_3683(var2, var3, var4, var10, var9);
     }
 
     @Override

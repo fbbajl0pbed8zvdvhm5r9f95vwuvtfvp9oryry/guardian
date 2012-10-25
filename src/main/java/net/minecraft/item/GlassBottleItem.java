@@ -28,7 +28,7 @@ public class GlassBottleItem extends Item {
                 return var1;
             }
 
-            if (!var3.method_3204(var5, var6, var7)) {
+            if (!var3.method_4570(var5, var6, var7, var4.side, var1)) {
                 return var1;
             }
 

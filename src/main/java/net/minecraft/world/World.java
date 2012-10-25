@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -9,6 +10,7 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5117;
 import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
@@ -19,16 +21,19 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.predicate.EntityPredicate;
+import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.ChunkStatProvider;
 import net.minecraft.util.crash.provider.PlayerProvider;
-import net.minecraft.util.crash.provider.world.SourceBlockTypeProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.village.VillageState;
@@ -60,8 +65,8 @@ public abstract class World implements BlockView {
     protected float rainGradient;
     protected float thunderGradientPrev;
     protected float thunderGradient;
-    protected int field_4553 = 0;
-    public int field_4554 = 0;
+    protected int field_23088 = 0;
+    public int field_4553 = 0;
     public boolean field_4555 = false;
     public int difficulty;
     public Random random = new Random();
@@ -72,9 +77,11 @@ public abstract class World implements BlockView {
     protected LevelProperties levelProperties;
     public boolean field_4523;
     public PersistentStateManager persistentStateManager;
-    public final VillageState villageState = new VillageState(this);
+    public final VillageState villageState;
     protected final ZombieSiegeManager zombieSiegeManager = new ZombieSiegeManager(this);
     public final Profiler profiler;
+    private final Vec3dPool vectorPool = new Vec3dPool(300, 2000);
+    private final Calendar calender = Calendar.getInstance();
     private ArrayList field_4539 = new ArrayList();
     private boolean iteratingTickingBlockEntities;
     protected boolean spawnAnimals = true;
@@ -108,6 +115,15 @@ public abstract class World implements BlockView {
         this.levelProperties = new LevelProperties(var4, var2);
         this.dimension = var3;
         this.persistentStateManager = new PersistentStateManager(var1);
+        VillageState var6 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, "villages");
+        if (var6 == null) {
+            this.villageState = new VillageState(this);
+            this.persistentStateManager.replace("villages", this.villageState);
+        } else {
+            this.villageState = var6;
+            this.villageState.setWorld(this);
+        }
+
         var3.copyFromWorld(this);
         this.chunkProvider = this.getChunkCache();
         this.calculateAmbientDarkness();
@@ -138,6 +154,15 @@ public abstract class World implements BlockView {
         if (!this.levelProperties.isInitialized()) {
             this.setPropertiesInitialized(var3);
             this.levelProperties.setInitialized(true);
+        }
+
+        VillageState var6 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, "villages");
+        if (var6 == null) {
+            this.villageState = new VillageState(this);
+            this.persistentStateManager.replace("villages", this.villageState);
+        } else {
+            this.villageState = var6;
+            this.villageState.setWorld(this);
         }
 
         this.calculateAmbientDarkness();
@@ -505,26 +530,16 @@ public abstract class World implements BlockView {
         }
     }
 
-    public int method_3667(LightType var1, int var2, int var3, int var4) {
-        if (var3 < 0) {
-            var3 = 0;
-        }
-
-        if (var3 >= 256) {
-            var3 = 255;
-        }
-
-        if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
-            int var5 = var2 >> 4;
-            int var6 = var4 >> 4;
-            if (!this.isChunkInsideSpawnChunks(var5, var6)) {
-                return var1.defaultValue;
+    public int getMinimumChunkHeightmap(int var1, int var2) {
+        if (var1 >= -30000000 && var2 >= -30000000 && var1 < 30000000 && var2 < 30000000) {
+            if (!this.isChunkInsideSpawnChunks(var1 >> 4, var2 >> 4)) {
+                return 0;
             }
 
-            Chunk var7 = this.getChunk(var5, var6);
-            return var7.method_3890(var1, var2 & 15, var3, var4 & 15);
+            Chunk var3 = this.getChunk(var1 >> 4, var2 >> 4);
+            return var3.minimumHeightmap;
         } else {
-            return var1.defaultValue;
+            return 0;
         }
     }
 
@@ -581,6 +596,29 @@ public abstract class World implements BlockView {
         }
     }
 
+    public int method_3667(LightType var1, int var2, int var3, int var4) {
+        if (var3 < 0) {
+            var3 = 0;
+        }
+
+        if (var3 >= 256) {
+            var3 = 255;
+        }
+
+        if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
+            int var5 = var2 >> 4;
+            int var6 = var4 >> 4;
+            if (!this.isChunkInsideSpawnChunks(var5, var6)) {
+                return var1.defaultValue;
+            }
+
+            Chunk var7 = this.getChunk(var5, var6);
+            return var7.method_3890(var1, var2 & 15, var3, var4 & 15);
+        } else {
+            return var1.defaultValue;
+        }
+    }
+
     public void method_3668(LightType var1, int var2, int var3, int var4, int var5) {
         if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
             if (var3 >= 0) {
@@ -604,6 +642,11 @@ public abstract class World implements BlockView {
         }
     }
 
+    @Override
+    public float getBrightness(int var1, int var2, int var3) {
+        return this.dimension.lightLevelToBrightness[this.method_3720(var1, var2, var3)];
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightmapCoordinates(int var1, int var2, int var3, int var4) {
@@ -625,11 +668,6 @@ public abstract class World implements BlockView {
         }
 
         return this.dimension.lightLevelToBrightness[var5];
-    }
-
-    @Override
-    public float getBrightness(int var1, int var2, int var3) {
-        return this.dimension.lightLevelToBrightness[this.method_3720(var1, var2, var3)];
     }
 
     public boolean isDay() {
@@ -758,7 +796,7 @@ public abstract class World implements BlockView {
                     var1.z = var19;
                 }
 
-                Vec3d var34 = Vec3d.getVec3dPool().getOrCreate(var1.x, var1.y, var1.z);
+                Vec3d var34 = this.getVectorPool().getOrCreate(var1.x, var1.y, var1.z);
                 var8 = (int)(var34.x = MathHelper.floor(var1.x));
                 if (var33 == 5) {
                     var8--;
@@ -810,14 +848,13 @@ public abstract class World implements BlockView {
         }
     }
 
+    public void method_3648(double var1, double var3, double var5, String var7, float var8, float var9) {
+    }
+
     public void playRecord(String var1, int var2, int var3, int var4) {
         for (WorldEventListener var6 : this.eventListeners) {
             var6.playRecord(var1, var2, var3, var4);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void method_3648(double var1, double var3, double var5, String var7, float var8, float var9) {
     }
 
     public void spawnParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
@@ -1054,8 +1091,8 @@ public abstract class World implements BlockView {
             var12 = var12 * var16 + var21 * (1.0F - var16);
         }
 
-        if (this.field_4554 > 0) {
-            float var22 = this.field_4554 - var2;
+        if (this.field_4553 > 0) {
+            float var22 = this.field_4553 - var2;
             if (var22 > 1.0F) {
                 var22 = 1.0F;
             }
@@ -1066,7 +1103,7 @@ public abstract class World implements BlockView {
             var12 = var12 * (1.0F - var22) + 1.0F * var22;
         }
 
-        return Vec3d.getVec3dPool().getOrCreate(var10, var11, var12);
+        return this.getVectorPool().getOrCreate(var10, var11, var12);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1116,7 +1153,7 @@ public abstract class World implements BlockView {
             var6 = var6 * var10 + var15 * (1.0F - var10);
         }
 
-        return Vec3d.getVec3dPool().getOrCreate(var4, var5, var6);
+        return this.getVectorPool().getOrCreate(var4, var5, var6);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1163,6 +1200,9 @@ public abstract class World implements BlockView {
     }
 
     public void method_3599(int var1, int var2, int var3, int var4, int var5) {
+    }
+
+    public void method_4682(int var1, int var2, int var3, int var4, int var5, int var6) {
     }
 
     public void method_3653(int var1, int var2, int var3, int var4, int var5) {
@@ -1477,7 +1517,7 @@ public abstract class World implements BlockView {
         }
 
         boolean var10 = false;
-        Vec3d var11 = Vec3d.getVec3dPool().getOrCreate(0.0, 0.0, 0.0);
+        Vec3d var11 = this.getVectorPool().getOrCreate(0.0, 0.0, 0.0);
 
         for (int var12 = var4; var12 < var5; var12++) {
             for (int var13 = var6; var13 < var7; var13++) {
@@ -1557,16 +1597,17 @@ public abstract class World implements BlockView {
         return false;
     }
 
-    public Explosion method_3629(Entity var1, double var2, double var4, double var6, float var8) {
-        return this.method_3630(var1, var2, var4, var6, var8, false);
+    public Explosion createExplosion(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
+        return this.createExplosion(var1, var2, var4, var6, var8, false, var9);
     }
 
-    public Explosion method_3630(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
-        Explosion var10 = new Explosion(this, var1, var2, var4, var6, var8);
-        var10.createFire = var9;
-        var10.collectBlocksAndDamageEntities();
-        var10.affectWorld(true);
-        return var10;
+    public Explosion createExplosion(Entity var1, double var2, double var4, double var6, float var8, boolean var9, boolean var10) {
+        Explosion var11 = new Explosion(this, var1, var2, var4, var6, var8);
+        var11.createFire = var9;
+        var11.destructive = var10;
+        var11.collectBlocksAndDamageEntities();
+        var11.affectWorld(true);
+        return var11;
     }
 
     public float method_3612(Vec3d var1, Box var2) {
@@ -1582,7 +1623,7 @@ public abstract class World implements BlockView {
                     double var14 = var2.minX + (var2.maxX - var2.minX) * var11;
                     double var16 = var2.minY + (var2.maxY - var2.minY) * var12;
                     double var18 = var2.minZ + (var2.maxZ - var2.minZ) * var13;
-                    if (this.rayTrace(Vec3d.getVec3dPool().getOrCreate(var14, var16, var18), var1) == null) {
+                    if (this.rayTrace(this.getVectorPool().getOrCreate(var14, var16, var18), var1) == null) {
                         var9++;
                     }
 
@@ -1628,16 +1669,6 @@ public abstract class World implements BlockView {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String addDetailsToCrashReport() {
-        return "All: " + this.loadedEntities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugString() {
-        return this.chunkProvider.getChunkProviderName();
-    }
-
     @Override
     public BlockEntity getBlockEntity(int var1, int var2, int var3) {
         if (var2 >= 256) {
@@ -1660,6 +1691,16 @@ public abstract class World implements BlockView {
         }
 
         return var5;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String addDetailsToCrashReport() {
+        return "All: " + this.loadedEntities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugString() {
+        return this.chunkProvider.getChunkProviderName();
     }
 
     public void method_3603(int var1, int var2, int var3, BlockEntity var4) {
@@ -1767,8 +1808,8 @@ public abstract class World implements BlockView {
 
     protected void tickWeather() {
         if (!this.dimension.hasNoSkylight) {
-            if (this.field_4553 > 0) {
-                this.field_4553--;
+            if (this.field_23088 > 0) {
+                this.field_23088--;
             }
 
             int var1 = this.levelProperties.getThunderTime();
@@ -1872,7 +1913,7 @@ public abstract class World implements BlockView {
 
     protected void method_3605(int var1, int var2, Chunk var3) {
         this.profiler.swap("moodSound");
-        if (this.field_4534 == 0) {
+        if (this.field_4534 == 0 && !this.isClient) {
             this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
             int var4 = this.lcgBlockSeed >> 2;
             int var5 = var4 & 15;
@@ -2138,7 +2179,7 @@ public abstract class World implements BlockView {
             }
 
             this.profiler.pop();
-            this.profiler.push("tcp < tcc");
+            this.profiler.push("checkedPosition < toCheckCount");
 
             while (var5 < var6) {
                 var9 = this.updateLightBlocks[var5++];
@@ -2237,21 +2278,25 @@ public abstract class World implements BlockView {
     }
 
     public List getEntitiesInBox(Class var1, Box var2) {
-        int var3 = MathHelper.floor((var2.minX - 2.0) / 16.0);
-        int var4 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
-        int var6 = MathHelper.floor((var2.maxZ + 2.0) / 16.0);
-        ArrayList var7 = new ArrayList();
+        return this.getEntitiesInBox(var1, var2, null);
+    }
 
-        for (int var8 = var3; var8 <= var4; var8++) {
-            for (int var9 = var5; var9 <= var6; var9++) {
-                if (this.isChunkInsideSpawnChunks(var8, var9)) {
-                    this.getChunk(var8, var9).method_3886(var1, var2, var7);
+    public List getEntitiesInBox(Class var1, Box var2, EntityPredicate var3) {
+        int var4 = MathHelper.floor((var2.minX - 2.0) / 16.0);
+        int var5 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
+        int var6 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
+        int var7 = MathHelper.floor((var2.maxZ + 2.0) / 16.0);
+        ArrayList var8 = new ArrayList();
+
+        for (int var9 = var4; var9 <= var5; var9++) {
+            for (int var10 = var6; var10 <= var7; var10++) {
+                if (this.isChunkInsideSpawnChunks(var9, var10)) {
+                    this.getChunk(var9, var10).getEntitiesInBox(var1, var2, var8, var3);
                 }
             }
         }
 
-        return var7;
+        return var8;
     }
 
     public Entity getEntitiesByClass(Class var1, Box var2, Entity var3) {
@@ -2272,15 +2317,17 @@ public abstract class World implements BlockView {
         return var5;
     }
 
-    @Environment(EnvType.CLIENT)
-    public List getLoadedEntities() {
-        return this.loadedEntities;
-    }
+    public abstract Entity getEntityById(int id);
 
     public void markDirty(int var1, int var2, int var3, BlockEntity var4) {
         if (this.isPosLoaded(var1, var2, var3)) {
             this.getChunkFromPos(var1, var3).setModified();
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List getLoadedEntities() {
+        return this.loadedEntities;
     }
 
     public int getPersistentEntityCount(Class var1) {
@@ -2333,7 +2380,9 @@ public abstract class World implements BlockView {
             var9 = null;
         }
 
-        return var1 > 0 && var9 == null && var10.method_428(this, var2, var3, var4, var6);
+        return var9 != null && var9.material == Material.DECORATION && var10 == Block.ANVIL_BLOCK
+            ? true
+            : var1 > 0 && var9 == null && var10.method_428(this, var2, var3, var4, var6);
     }
 
     public Path method_3635(Entity var1, Entity var2, float var3, boolean var4, boolean var5, boolean var6, boolean var7) {
@@ -2372,6 +2421,7 @@ public abstract class World implements BlockView {
         return var21;
     }
 
+    @Override
     public boolean method_3719(int var1, int var2, int var3, int var4) {
         int var5 = this.getBlock(var1, var2, var3);
         return var5 == 0 ? false : Block.BLOCKS[var5].method_444(this, var1, var2, var3, var4);
@@ -2446,7 +2496,21 @@ public abstract class World implements BlockView {
             PlayerEntity var13 = (PlayerEntity)this.playerEntities.get(var12);
             if (!var13.abilities.invulnerable) {
                 double var14 = var13.squaredDistanceTo(var1, var3, var5);
-                if ((var7 < 0.0 || var14 < var7 * var7) && (var9 == -1.0 || var14 < var9)) {
+                double var16 = var7;
+                if (var13.isSneaking()) {
+                    var16 *= 0.8F;
+                }
+
+                if (var13.isInvisible()) {
+                    float var18 = var13.method_4575();
+                    if (var18 < 0.1F) {
+                        var18 = 0.1F;
+                    }
+
+                    var16 *= 0.7F * var18;
+                }
+
+                if ((var7 < 0.0 || var14 < var16 * var16) && (var9 == -1.0 || var14 < var9)) {
                     var9 = var14;
                     var11 = var13;
                 }
@@ -2466,24 +2530,33 @@ public abstract class World implements BlockView {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void readSaveLock() {
         this.saveHandler.readSessionLock();
     }
 
-    public void setTimeOfDay(long var1) {
-        this.levelProperties.setDayTime(var1);
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setTime(long var1) {
+        this.levelProperties.setTime(var1);
     }
 
     public long getSeed() {
         return this.levelProperties.getSeed();
     }
 
+    public long getLastUpdateTime() {
+        return this.levelProperties.getTime();
+    }
+
     public long getTimeOfDay() {
         return this.levelProperties.getTimeOfDay();
+    }
+
+    public void setTimeOfDay(long var1) {
+        this.levelProperties.setDayTime(var1);
     }
 
     public BlockPos getWorldSpawnPos() {
@@ -2537,6 +2610,10 @@ public abstract class World implements BlockView {
         return this.levelProperties;
     }
 
+    public GameRuleManager getGameRules() {
+        return this.levelProperties.getGamerules();
+    }
+
     public void updateSleepingStatus() {
     }
 
@@ -2548,14 +2625,14 @@ public abstract class World implements BlockView {
         return this.rainGradientPrev + (this.rainGradient - this.rainGradientPrev) * var1;
     }
 
+    public boolean isThundering() {
+        return this.getThunderGradient(1.0F) > 0.9;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setRainGradient(float var1) {
         this.rainGradientPrev = var1;
         this.rainGradient = var1;
-    }
-
-    public boolean isThundering() {
-        return this.getThunderGradient(1.0F) > 0.9;
     }
 
     public boolean isRaining() {
@@ -2596,6 +2673,12 @@ public abstract class World implements BlockView {
         return this.persistentStateManager.getInt(var1);
     }
 
+    public void dispatchWorldEvent(int var1, int var2, int var3, int var4, int var5) {
+        for (int var6 = 0; var6 < this.eventListeners.size(); var6++) {
+            ((WorldEventListener)this.eventListeners.get(var6)).dispatchWorldEvent(var1, var2, var3, var4, var5);
+        }
+    }
+
     public void dispatchEvent(int var1, int var2, int var3, int var4, int var5) {
         this.dispatchEvent(null, var1, var2, var3, var4, var5);
     }
@@ -2615,14 +2698,14 @@ public abstract class World implements BlockView {
         return this.dimension.hasNoSkylight ? 128 : 256;
     }
 
+    public Tickable method_4686(AbstractMinecartEntity var1) {
+        return null;
+    }
+
     public Random getStructureRandom(int var1, int var2, int var3) {
         long var4 = var1 * 341873128712L + var2 * 132897987541L + this.getLevelProperties().getSeed() + var3;
         this.random.setSeed(var4);
         return this.random;
-    }
-
-    public boolean method_3592() {
-        return false;
     }
 
     public Vec3i getFeatureLocation(String var1, int var2, int var3, int var4) {
@@ -2640,10 +2723,10 @@ public abstract class World implements BlockView {
         return this.levelProperties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
-    public CrashReport addWorldDetailsToCrashReport(CrashReport var1) {
-        var1.addSection("World " + this.levelProperties.getLevelName() + " Entities", new SourceBlockTypeProvider(this));
-        var1.addSection("World " + this.levelProperties.getLevelName() + " Players", new PlayerProvider(this));
-        var1.addSection("World " + this.levelProperties.getLevelName() + " Chunk Stats", new ChunkStatProvider(this));
+    public CrashReport method_4684(CrashReport var1) {
+        var1.method_22519("World " + this.levelProperties.getLevelName() + " Entities", new PlayerProvider(this));
+        var1.method_22519("World " + this.levelProperties.getLevelName() + " Players", new class_5117(this));
+        var1.method_22519("World " + this.levelProperties.getLevelName() + " Chunk Stats", new ChunkStatProvider(this));
         return var1;
     }
 
@@ -2651,6 +2734,16 @@ public abstract class World implements BlockView {
         for (WorldEventListener var7 : this.eventListeners) {
             var7.method_3744(var1, var2, var3, var4, var5);
         }
+    }
+
+    @Override
+    public Vec3dPool getVectorPool() {
+        return this.vectorPool;
+    }
+
+    public Calendar getCalenderInstance() {
+        this.calender.setTimeInMillis(System.currentTimeMillis());
+        return this.calender;
     }
 }
 

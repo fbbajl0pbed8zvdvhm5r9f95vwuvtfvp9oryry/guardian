@@ -6,7 +6,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.logging.Logger;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -45,6 +47,8 @@ import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
+import net.minecraft.screen.AnvilScreenHandler;
+import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.VillagerScreenHandler;
 import net.minecraft.server.world.ServerWorld;
@@ -313,11 +317,12 @@ public class ServerPacketListener extends PacketListener {
     public void onPlayerAction(PlayerActionC2SPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         if (var1.action == 4) {
-            this.player.dropSelectedStack();
+            this.player.method_4580();
         } else if (var1.action == 5) {
             this.player.stopUsingItem();
         } else {
-            boolean var3 = var2.field_2821 = var2.dimension.dimensionType != 0
+            boolean var3 = var2.dimension.dimensionType != 0
+                || this.server.getPlayerManager().getAdmins().isEmpty()
                 || this.server.getPlayerManager().canCheat(this.player.username)
                 || this.server.isSinglePlayer();
             boolean var4 = false;
@@ -354,7 +359,7 @@ public class ServerPacketListener extends PacketListener {
             }
 
             if (var1.action == 0) {
-                if (var20 <= 16 && !var3) {
+                if (var20 <= this.server.getSpawnProtectionRadius() && !var3) {
                     this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
                 } else {
                     this.player.interactionManager.method_2167(var5, var6, var7, var1.side);
@@ -378,8 +383,6 @@ public class ServerPacketListener extends PacketListener {
                     this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
                 }
             }
-
-            var2.field_2821 = false;
         }
     }
 
@@ -392,7 +395,8 @@ public class ServerPacketListener extends PacketListener {
         int var6 = var1.getY();
         int var7 = var1.getZ();
         int var8 = var1.getSide();
-        boolean var9 = var2.field_2821 = var2.dimension.dimensionType != 0
+        boolean var9 = var2.dimension.dimensionType != 0
+            || this.server.getPlayerManager().getAdmins().isEmpty()
             || this.server.getPlayerManager().canCheat(this.player.username)
             || this.server.isSinglePlayer();
         if (var1.getSide() == 255) {
@@ -409,7 +413,9 @@ public class ServerPacketListener extends PacketListener {
                 var12 = var11;
             }
 
-            if (this.field_2910 && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0 && (var12 > 16 || var9)) {
+            if (this.field_2910
+                && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0
+                && (var12 > this.server.getSpawnProtectionRadius() || var9)) {
                 this.player
                     .interactionManager
                     .method_2170(this.player, var2, var3, var5, var6, var7, var8, var1.method_1949(), var1.method_1950(), var1.method_1951());
@@ -466,8 +472,6 @@ public class ServerPacketListener extends PacketListener {
                 this.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(this.player.openScreenHandler.syncId, var14.id, this.player.inventory.getMainHandStack()));
             }
         }
-
-        var2.field_2821 = false;
     }
 
     @Override
@@ -591,7 +595,7 @@ public class ServerPacketListener extends PacketListener {
     @Override
     public void onPlayerInteractEntity(PlayerInteractEntityC2SPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
-        Entity var3 = var2.method_2133(var1.targetId);
+        Entity var3 = var2.getEntityById(var1.targetId);
         if (var3 != null) {
             boolean var4 = this.player.method_2673(var3);
             double var5 = 36.0;
@@ -651,7 +655,7 @@ public class ServerPacketListener extends PacketListener {
     @Override
     public void onClickSlot(ClickSlotC2SPacket var1) {
         if (this.player.openScreenHandler.syncId == var1.syncId && this.player.openScreenHandler.isNotRestricted(this.player)) {
-            ItemStack var2 = this.player.openScreenHandler.method_3252(var1.slot, var1.clickData, var1.field_2438, this.player);
+            ItemStack var2 = this.player.openScreenHandler.onSlotClick(var1.slot, var1.clickData, var1.actionType, this.player);
             if (ItemStack.equalsAll(var1.stack, var2)) {
                 this.player.field_2823.sendPacket(new class_654(var1.syncId, var1.field_2436, true));
                 this.player.skipPacketSlotUpdates = true;
@@ -812,35 +816,86 @@ public class ServerPacketListener extends PacketListener {
                 if (var3 != null && var3.id == Item.WRITABLE_BOOK.id && var3.id == var4.id) {
                     var4.setNbt(var3.getNbt());
                 }
-            } catch (Exception var7) {
-                var7.printStackTrace();
+            } catch (Exception var12) {
+                var12.printStackTrace();
             }
         } else if ("MC|BSign".equals(var1.channel)) {
             try {
-                DataInputStream var8 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
-                ItemStack var10 = Packet.readItemStack(var8);
-                if (!WrittenBookItem.isValid(var10.getNbt())) {
+                DataInputStream var13 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
+                ItemStack var18 = Packet.readItemStack(var13);
+                if (!WrittenBookItem.isValid(var18.getNbt())) {
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack var12 = this.player.inventory.getMainHandStack();
-                if (var10 != null && var10.id == Item.WRITTEN_BOOK.id && var12.id == Item.WRITABLE_BOOK.id) {
-                    var12.setNbt(var10.getNbt());
-                    var12.id = Item.WRITTEN_BOOK.id;
+                ItemStack var23 = this.player.inventory.getMainHandStack();
+                if (var18 != null && var18.id == Item.WRITTEN_BOOK.id && var23.id == Item.WRITABLE_BOOK.id) {
+                    var23.setNbt(var18.getNbt());
+                    var23.id = Item.WRITTEN_BOOK.id;
                 }
-            } catch (Exception var6) {
-                var6.printStackTrace();
+            } catch (Exception var11) {
+                var11.printStackTrace();
             }
         } else if ("MC|TrSel".equals(var1.channel)) {
             try {
-                DataInputStream var9 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
-                int var11 = var9.readInt();
-                ScreenHandler var13 = this.player.openScreenHandler;
-                if (var13 instanceof VillagerScreenHandler) {
-                    ((VillagerScreenHandler)var13).setRecipeIndex(var11);
+                DataInputStream var14 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
+                int var19 = var14.readInt();
+                ScreenHandler var24 = this.player.openScreenHandler;
+                if (var24 instanceof VillagerScreenHandler) {
+                    ((VillagerScreenHandler)var24).setRecipeIndex(var19);
                 }
-            } catch (Exception var5) {
-                var5.printStackTrace();
+            } catch (Exception var10) {
+                var10.printStackTrace();
+            }
+        } else if ("MC|AdvCdm".equals(var1.channel)) {
+            if (!this.server.areCommandBlocksEnabled()) {
+                this.player.method_3331(this.player.translate("advMode.notEnabled"));
+            } else if (this.player.canUseCommand(2, "") && this.player.abilities.creativeMode) {
+                try {
+                    DataInputStream var15 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
+                    int var20 = var15.readInt();
+                    int var25 = var15.readInt();
+                    int var5 = var15.readInt();
+                    String var6 = Packet.getString(var15, 256);
+                    BlockEntity var7 = this.player.world.getBlockEntity(var20, var25, var5);
+                    if (var7 != null && var7 instanceof CommandBlockBlockEntity) {
+                        ((CommandBlockBlockEntity)var7).method_4207(var6);
+                        this.player.world.method_3709(var20, var25, var5);
+                        this.player.method_3331("Command set: " + var6);
+                    }
+                } catch (Exception var9) {
+                    var9.printStackTrace();
+                }
+            } else {
+                this.player.method_3331(this.player.translate("advMode.notAllowed"));
+            }
+        } else if ("MC|Beacon".equals(var1.channel)) {
+            if (this.player.openScreenHandler instanceof BeaconScreenHandler) {
+                try {
+                    DataInputStream var16 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
+                    int var21 = var16.readInt();
+                    int var26 = var16.readInt();
+                    BeaconScreenHandler var27 = (BeaconScreenHandler)this.player.openScreenHandler;
+                    Slot var28 = var27.getSlot(0);
+                    if (var28.hasStack()) {
+                        var28.takeStack(1);
+                        BeaconBlockEntity var29 = var27.method_4590();
+                        var29.setPrimary(var21);
+                        var29.setSecondary(var26);
+                        var29.markDirty();
+                    }
+                } catch (Exception var8) {
+                    var8.printStackTrace();
+                }
+            }
+        } else if ("MC|ItemName".equals(var1.channel) && this.player.openScreenHandler instanceof AnvilScreenHandler) {
+            AnvilScreenHandler var17 = (AnvilScreenHandler)this.player.openScreenHandler;
+            if (var1.field_2455 != null && var1.field_2455.length >= 1) {
+                String var22 = SharedConstants.stripInvalidChars(new String(var1.field_2455));
+                if (var22.length() <= 30) {
+                    var17.rename(var22);
+                }
+            } else {
+                var17.rename("");
             }
         }
     }

@@ -6,8 +6,15 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
 public class EmptyS2CPacket extends Packet {
+    public int field_5274 = 0;
+
     @Override
     public void readFrom(DataInputStream var1) {
+        try {
+            this.field_5274 = var1.readByte();
+        } catch (Throwable var3) {
+            this.field_5274 = 0;
+        }
     }
 
     @Override

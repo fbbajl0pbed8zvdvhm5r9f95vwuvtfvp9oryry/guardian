@@ -187,7 +187,7 @@ public class OutboundConnection implements Connection {
         boolean var1 = false;
 
         try {
-            Packet var2 = Packet.readPacket(this.input, this.packetListener.method_1846());
+            Packet var2 = Packet.method_1834(this.input, this.packetListener.method_1846(), this.socket);
             if (var2 != null) {
                 if (var2 instanceof LoginKeyC2SPacket && !this.decryptingInput) {
                     if (this.packetListener.method_1846()) {

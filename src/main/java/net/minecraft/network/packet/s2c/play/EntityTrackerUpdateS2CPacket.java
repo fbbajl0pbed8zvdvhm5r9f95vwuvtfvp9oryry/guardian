@@ -16,9 +16,13 @@ public class EntityTrackerUpdateS2CPacket extends Packet {
     public EntityTrackerUpdateS2CPacket() {
     }
 
-    public EntityTrackerUpdateS2CPacket(int var1, DataTracker var2) {
+    public EntityTrackerUpdateS2CPacket(int var1, DataTracker var2, boolean var3) {
         this.id = var1;
-        this.trackedValues = var2.getChangedEntries();
+        if (var3) {
+            this.trackedValues = var2.getEntries();
+        } else {
+            this.trackedValues = var2.getChangedEntries();
+        }
     }
 
     @Override
@@ -46,11 +50,6 @@ public class EntityTrackerUpdateS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public List getTrackedValues() {
         return this.trackedValues;
-    }
-
-    @Override
-    public boolean canApplyAsync() {
-        return true;
     }
 }
 

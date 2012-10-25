@@ -100,7 +100,7 @@ public class CocoaBlock extends FacingBlock {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         if (var5 == 1 || var5 == 0) {
             var5 = 2;
         }
@@ -140,7 +140,6 @@ public class CocoaBlock extends FacingBlock {
         return Item.DYES.id;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int method_463(World var1, int var2, int var3, int var4) {
         return 3;

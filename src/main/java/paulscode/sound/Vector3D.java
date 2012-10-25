@@ -65,11 +65,20 @@ public class Vector3D {
         return new Vector3D(this.field_4100 - var1.field_4100, this.field_4101 - var1.field_4101, this.field_4102 - var1.field_4102);
     }
 
+    public float length() {
+        return (float)Math.sqrt(this.field_4100 * this.field_4100 + this.field_4101 * this.field_4101 + this.field_4102 * this.field_4102);
+    }
+
     public void normalize() {
         double var1 = Math.sqrt(this.field_4100 * this.field_4100 + this.field_4101 * this.field_4101 + this.field_4102 * this.field_4102);
         this.field_4100 = (float)(this.field_4100 / var1);
         this.field_4101 = (float)(this.field_4101 / var1);
         this.field_4102 = (float)(this.field_4102 / var1);
+    }
+
+    @Override
+    public String toString() {
+        return "Vector3D (" + this.field_4100 + ", " + this.field_4101 + ", " + this.field_4102 + ")";
     }
 }
 

@@ -33,9 +33,9 @@ public class FurnaceOutputSlot extends Slot {
     }
 
     @Override
-    public void method_3298(ItemStack var1) {
-        this.onCrafted(var1);
-        super.method_3298(var1);
+    public void onTakeItem(PlayerEntity var1, ItemStack var2) {
+        this.onCrafted(var2);
+        super.onTakeItem(var1, var2);
     }
 
     @Override

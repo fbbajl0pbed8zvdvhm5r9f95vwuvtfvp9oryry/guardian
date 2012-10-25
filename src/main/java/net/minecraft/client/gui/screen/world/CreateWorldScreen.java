@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.world;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.CustomizeFlatLevelScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -13,6 +14,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
+import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorageAccess;
 import org.lwjgl.input.Keyboard;
 
@@ -36,11 +38,13 @@ public class CreateWorldScreen extends Screen {
     private ButtonWidget bonusChestButton;
     private ButtonWidget mapTypeSwitchButton;
     private ButtonWidget allowCommandsButton;
+    private ButtonWidget customizeButton;
     private String firstGameModeDescriptionLine;
     private String secondGameModeDescriptionLine;
     private String seed;
     private String levelName;
     private int generatorType = 0;
+    public String generatorOptions = "";
     private static final String[] ILLEGAL_FOLDER_NAMES = new String[]{
         "CON",
         "COM",
@@ -87,21 +91,24 @@ public class CreateWorldScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, var1.translate("selectWorld.create")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, var1.translate("gui.cancel")));
-        this.buttons.add(this.gameModeButton = new ButtonWidget(2, this.width / 2 - 75, 100, 150, 20, var1.translate("selectWorld.gameMode")));
-        this.buttons.add(this.moreWorldOptionsButton = new ButtonWidget(3, this.width / 2 - 75, 172, 150, 20, var1.translate("selectWorld.moreWorldOptions")));
+        this.buttons.add(this.gameModeButton = new ButtonWidget(2, this.width / 2 - 75, 115, 150, 20, var1.translate("selectWorld.gameMode")));
+        this.buttons.add(this.moreWorldOptionsButton = new ButtonWidget(3, this.width / 2 - 75, 187, 150, 20, var1.translate("selectWorld.moreWorldOptions")));
         this.buttons.add(this.generateStructuresButton = new ButtonWidget(4, this.width / 2 - 155, 100, 150, 20, var1.translate("selectWorld.mapFeatures")));
         this.generateStructuresButton.visible = false;
-        this.buttons.add(this.bonusChestButton = new ButtonWidget(7, this.width / 2 + 5, 136, 150, 20, var1.translate("selectWorld.bonusItems")));
+        this.buttons.add(this.bonusChestButton = new ButtonWidget(7, this.width / 2 + 5, 151, 150, 20, var1.translate("selectWorld.bonusItems")));
         this.bonusChestButton.visible = false;
         this.buttons.add(this.mapTypeSwitchButton = new ButtonWidget(5, this.width / 2 + 5, 100, 150, 20, var1.translate("selectWorld.mapType")));
         this.mapTypeSwitchButton.visible = false;
-        this.buttons.add(this.allowCommandsButton = new ButtonWidget(6, this.width / 2 - 155, 136, 150, 20, var1.translate("selectWorld.allowCommands")));
+        this.buttons.add(this.allowCommandsButton = new ButtonWidget(6, this.width / 2 - 155, 151, 150, 20, var1.translate("selectWorld.allowCommands")));
         this.allowCommandsButton.visible = false;
+        this.buttons.add(this.customizeButton = new ButtonWidget(8, this.width / 2 + 5, 120, 150, 20, var1.translate("selectWorld.customizeType")));
+        this.customizeButton.visible = false;
         this.levelNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.levelNameField.setFocused(true);
         this.levelNameField.setText(this.levelName);
         this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.seedField.setText(this.seed);
+        this.setMoreOptionsOpen(this.moreOptionsOpen);
         this.updateSaveFolderName();
         this.updateSettingsLabels();
     }
@@ -196,8 +203,9 @@ public class CreateWorldScreen extends Screen {
                     }
                 }
 
-                GameMode var10 = GameMode.setGameModeWithString(this.gamemodeName);
-                LevelInfo var6 = new LevelInfo(var2, var10, this.structures, this.hardcore, LevelGeneratorType.TYPES[this.generatorType]);
+                GameMode var8 = GameMode.setGameModeWithString(this.gamemodeName);
+                LevelInfo var6 = new LevelInfo(var2, var8, this.structures, this.hardcore, LevelGeneratorType.TYPES[this.generatorType]);
+                var6.setGeneratorOptions(this.generatorOptions);
                 if (this.bonusChest && !this.hardcore) {
                     var6.setBonusChest();
                 }
@@ -208,19 +216,7 @@ public class CreateWorldScreen extends Screen {
 
                 this.mc.method_2935(this.saveDirectoryName, this.levelNameField.getText().trim(), var6);
             } else if (var1.id == 3) {
-                this.moreOptionsOpen = !this.moreOptionsOpen;
-                this.gameModeButton.visible = !this.moreOptionsOpen;
-                this.generateStructuresButton.visible = this.moreOptionsOpen;
-                this.bonusChestButton.visible = this.moreOptionsOpen;
-                this.mapTypeSwitchButton.visible = this.moreOptionsOpen;
-                this.allowCommandsButton.visible = this.moreOptionsOpen;
-                if (this.moreOptionsOpen) {
-                    Language var8 = Language.getInstance();
-                    this.moreWorldOptionsButton.message = var8.translate("gui.done");
-                } else {
-                    Language var9 = Language.getInstance();
-                    this.moreWorldOptionsButton.message = var9.translate("selectWorld.moreWorldOptions");
-                }
+                this.toggleMoreOptions();
             } else if (var1.id == 2) {
                 if (this.gamemodeName.equals("survival")) {
                     if (!this.cheatsEnabled) {
@@ -276,12 +272,37 @@ public class CreateWorldScreen extends Screen {
                     }
                 }
 
+                this.generatorOptions = "";
                 this.updateSettingsLabels();
+                this.setMoreOptionsOpen(this.moreOptionsOpen);
             } else if (var1.id == 6) {
                 this.cheatsEnabled = true;
                 this.tweakedCheats = !this.tweakedCheats;
                 this.updateSettingsLabels();
+            } else if (var1.id == 8) {
+                this.mc.openScreen(new CustomizeFlatLevelScreen(this, this.generatorOptions));
             }
+        }
+    }
+
+    private void toggleMoreOptions() {
+        this.setMoreOptionsOpen(!this.moreOptionsOpen);
+    }
+
+    private void setMoreOptionsOpen(boolean var1) {
+        this.moreOptionsOpen = var1;
+        this.gameModeButton.visible = !this.moreOptionsOpen;
+        this.generateStructuresButton.visible = this.moreOptionsOpen;
+        this.bonusChestButton.visible = this.moreOptionsOpen;
+        this.mapTypeSwitchButton.visible = this.moreOptionsOpen;
+        this.allowCommandsButton.visible = this.moreOptionsOpen;
+        this.customizeButton.visible = this.moreOptionsOpen && LevelGeneratorType.TYPES[this.generatorType] == LevelGeneratorType.FLAT;
+        if (this.moreOptionsOpen) {
+            Language var2 = Language.getInstance();
+            this.moreWorldOptionsButton.message = var2.translate("gui.done");
+        } else {
+            Language var3 = Language.getInstance();
+            this.moreWorldOptionsButton.message = var3.translate("selectWorld.moreWorldOptions");
         }
     }
 
@@ -322,7 +343,7 @@ public class CreateWorldScreen extends Screen {
             this.drawWithShadow(this.textRenderer, var4.translate("selectWorld.enterSeed"), this.width / 2 - 100, 47, 10526880);
             this.drawWithShadow(this.textRenderer, var4.translate("selectWorld.seedInfo"), this.width / 2 - 100, 85, 10526880);
             this.drawWithShadow(this.textRenderer, var4.translate("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, 10526880);
-            this.drawWithShadow(this.textRenderer, var4.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 157, 10526880);
+            this.drawWithShadow(this.textRenderer, var4.translate("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, 10526880);
             this.seedField.render();
         } else {
             this.drawWithShadow(this.textRenderer, var4.translate("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
@@ -330,11 +351,27 @@ public class CreateWorldScreen extends Screen {
                 this.textRenderer, var4.translate("selectWorld.resultFolder") + " " + this.saveDirectoryName, this.width / 2 - 100, 85, 10526880
             );
             this.levelNameField.render();
-            this.drawWithShadow(this.textRenderer, this.firstGameModeDescriptionLine, this.width / 2 - 100, 122, 10526880);
-            this.drawWithShadow(this.textRenderer, this.secondGameModeDescriptionLine, this.width / 2 - 100, 134, 10526880);
+            this.drawWithShadow(this.textRenderer, this.firstGameModeDescriptionLine, this.width / 2 - 100, 137, 10526880);
+            this.drawWithShadow(this.textRenderer, this.secondGameModeDescriptionLine, this.width / 2 - 100, 149, 10526880);
         }
 
         super.render(var1, var2, var3);
+    }
+
+    public void copyWorld(LevelProperties var1) {
+        this.levelName = CommonI18n.translate("selectWorld.newWorld.copyOf", var1.getLevelName());
+        this.seed = var1.getSeed() + "";
+        this.generatorType = var1.getGeneratorType().getId();
+        this.generatorOptions = var1.getGeneratorOptions();
+        this.structures = var1.hasStructures();
+        this.tweakedCheats = var1.areCheatsEnabled();
+        if (var1.isHardcore()) {
+            this.gamemodeName = "hardcore";
+        } else if (var1.getGamemode().canBeDamaged()) {
+            this.gamemodeName = "survival";
+        } else if (var1.getGamemode().isCreative()) {
+            this.gamemodeName = "creative";
+        }
     }
 }
 

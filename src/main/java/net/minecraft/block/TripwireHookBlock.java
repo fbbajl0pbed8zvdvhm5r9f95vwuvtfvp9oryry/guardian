@@ -63,7 +63,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         byte var9 = 0;
         if (var5 == 2 && var1.method_3656(var2, var3, var4 + 1, true)) {
             var9 = 2;
@@ -282,7 +282,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) != 8) {
             return false;

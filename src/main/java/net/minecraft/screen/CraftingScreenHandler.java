@@ -48,7 +48,7 @@ public class CraftingScreenHandler extends ScreenHandler {
 
     @Override
     public void onContentChanged(Inventory var1) {
-        this.resultInv.setInvStack(0, RecipeDispatcher.getInstance().method_3494(this.craftingInv));
+        this.resultInv.setInvStack(0, RecipeDispatcher.getInstance().matches(this.craftingInv, this.world));
     }
 
     @Override
@@ -72,44 +72,44 @@ public class CraftingScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        ItemStack var2 = null;
-        Slot var3 = (Slot)this.slots.get(var1);
-        if (var3 != null && var3.hasStack()) {
-            ItemStack var4 = var3.getStack();
-            var2 = var4.copy();
-            if (var1 == 0) {
-                if (!this.insertItem(var4, 10, 46, true)) {
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        Slot var4 = (Slot)this.slots.get(var2);
+        if (var4 != null && var4.hasStack()) {
+            ItemStack var5 = var4.getStack();
+            var3 = var5.copy();
+            if (var2 == 0) {
+                if (!this.insertItem(var5, 10, 46, true)) {
                     return null;
                 }
 
-                var3.onStackChanged(var4, var2);
-            } else if (var1 >= 10 && var1 < 37) {
-                if (!this.insertItem(var4, 37, 46, false)) {
+                var4.onStackChanged(var5, var3);
+            } else if (var2 >= 10 && var2 < 37) {
+                if (!this.insertItem(var5, 37, 46, false)) {
                     return null;
                 }
-            } else if (var1 >= 37 && var1 < 46) {
-                if (!this.insertItem(var4, 10, 37, false)) {
+            } else if (var2 >= 37 && var2 < 46) {
+                if (!this.insertItem(var5, 10, 37, false)) {
                     return null;
                 }
-            } else if (!this.insertItem(var4, 10, 46, false)) {
+            } else if (!this.insertItem(var5, 10, 46, false)) {
                 return null;
             }
 
-            if (var4.count == 0) {
-                var3.setStack(null);
+            if (var5.count == 0) {
+                var4.setStack(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.count == var2.count) {
+            if (var5.count == var3.count) {
                 return null;
             }
 
-            var3.method_3298(var4);
+            var4.onTakeItem(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

@@ -28,5 +28,7 @@ public interface ChunkProvider {
     Vec3i getFeatureLocation(World world, String featureName, int startX, int startY, int startZ);
 
     int getLoadedChunksCount();
+
+    void method_4702(int i, int j);
 }
 

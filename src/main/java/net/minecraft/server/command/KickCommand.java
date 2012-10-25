@@ -15,6 +15,11 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.kick.usage");
     }
@@ -30,7 +35,7 @@ public class KickCommand extends AbstractCommand {
             }
 
             if (var2.length >= 2) {
-                var4 = method_2892(var2, 1);
+                var4 = method_4635(var1, var2, 1);
                 var5 = true;
             }
 

@@ -3,12 +3,12 @@ package net.minecraft.enchantment;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -39,6 +39,55 @@ public class EnchantmentHelper {
         }
 
         return 0;
+    }
+
+    /**
+     * Gets the enchantments on an item stack.
+     * 
+     * <p>For enchanted books, it retrieves from the item stack's stored than
+     * regular enchantments.
+     * 
+     * @see net.minecraft.item.ItemStack#getEnchantments()
+     * @see net.minecraft.item.EnchantedBookItem#getEnchantmentNbt(ItemStack)
+     */
+    public static Map get(ItemStack var0) {
+        LinkedHashMap var1 = new LinkedHashMap();
+        NbtList var2 = var0.getEnchantments();
+        if (var2 != null) {
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                short var4 = ((NbtCompound)var2.getItem(var3)).getShort("id");
+                short var5 = ((NbtCompound)var2.getItem(var3)).getShort("lvl");
+                var1.put(Integer.valueOf(var4), Integer.valueOf(var5));
+            }
+        }
+
+        return var1;
+    }
+
+    /**
+     * Sets the enchantments on an item stack.
+     * 
+     * <p>For enchanted books, it sets the enchantments to the item stack's
+     * stored enchantments than regular enchantments.
+     * 
+     * @see net.minecraft.item.ItemStack#getEnchantments()
+     * @see net.minecraft.item.EnchantedBookItem#getEnchantmentNbt(ItemStack)
+     */
+    public static void set(Map var0, ItemStack var1) {
+        NbtList var2 = new NbtList();
+
+        for (int var4 : var0.keySet()) {
+            NbtCompound var5 = new NbtCompound();
+            var5.putShort("id", (short)var4);
+            var5.putShort("lvl", (short)((Integer)var0.get(var4)).intValue());
+            var2.addItem(var5);
+        }
+
+        if (var2.size() > 0) {
+            var1.putSubNbt("ench", var2);
+        } else if (var1.hasNbt()) {
+            var1.getNbt().remove("ench");
+        }
     }
 
     private static int getLevel(int var0, ItemStack[] var1) {
@@ -75,10 +124,10 @@ public class EnchantmentHelper {
         }
     }
 
-    public static int method_3524(PlayerInventory var0, DamageSource var1) {
+    public static int method_3524(ItemStack[] var0, DamageSource var1) {
         field_4490.field_4494 = 0;
         field_4490.field_4495 = var1;
-        method_3527(field_4490, var0.armor);
+        method_3527(field_4490, var0);
         if (field_4490.field_4494 > 25) {
             field_4490.field_4494 = 25;
         }
@@ -86,47 +135,47 @@ public class EnchantmentHelper {
         return (field_4490.field_4494 + 1 >> 1) + RANDOM.nextInt((field_4490.field_4494 >> 1) + 1);
     }
 
-    public static int method_3525(PlayerInventory var0, MobEntity var1) {
+    public static int method_4647(MobEntity var0, MobEntity var1) {
         field_4491.field_4492 = 0;
         field_4491.field_4493 = var1;
-        method_3526(field_4491, var0.getMainHandStack());
+        method_3526(field_4491, var0.method_2640());
         return field_4491.field_4492 > 0 ? 1 + RANDOM.nextInt(field_4491.field_4492) : 0;
     }
 
-    public static int method_3531(PlayerInventory var0, MobEntity var1) {
-        return getLevel(Enchantment.KNOCK_BACK.id, var0.getMainHandStack());
+    public static int method_4651(MobEntity var0, MobEntity var1) {
+        return getLevel(Enchantment.KNOCK_BACK.id, var0.method_2640());
     }
 
-    public static int method_3533(PlayerInventory var0, MobEntity var1) {
-        return getLevel(Enchantment.FIRE_ASPECT.id, var0.getMainHandStack());
+    public static int method_4646(MobEntity var0, MobEntity var1) {
+        return getLevel(Enchantment.FIRE_ASPECT.id, var0.method_2640());
     }
 
-    public static int method_3523(PlayerInventory var0) {
-        return getLevel(Enchantment.RESPIRATION_.id, var0.armor);
+    public static int method_4650(MobEntity var0) {
+        return getLevel(Enchantment.RESPIRATION_.id, var0.getArmorStacks());
     }
 
-    public static int method_3530(PlayerInventory var0) {
-        return getLevel(Enchantment.EFFICIENCY.id, var0.getMainHandStack());
+    public static int method_4652(MobEntity var0) {
+        return getLevel(Enchantment.EFFICIENCY.id, var0.method_2640());
     }
 
-    public static int method_3532(PlayerInventory var0) {
-        return getLevel(Enchantment.UNBREAKING.id, var0.getMainHandStack());
+    public static int method_22507(MobEntity var0) {
+        return getLevel(Enchantment.UNBREAKING.id, var0.method_2640());
     }
 
-    public static boolean method_3534(PlayerInventory var0) {
-        return getLevel(Enchantment.SILK_TOUCH.id, var0.getMainHandStack()) > 0;
+    public static boolean method_4653(MobEntity var0) {
+        return getLevel(Enchantment.SILK_TOUCH.id, var0.method_2640()) > 0;
     }
 
-    public static int method_3535(PlayerInventory var0) {
-        return getLevel(Enchantment.FORTUNE.id, var0.getMainHandStack());
+    public static int method_4654(MobEntity var0) {
+        return getLevel(Enchantment.FORTUNE.id, var0.method_2640());
     }
 
-    public static int method_3536(PlayerInventory var0) {
-        return getLevel(Enchantment.LOOTING.id, var0.getMainHandStack());
+    public static int method_4655(MobEntity var0) {
+        return getLevel(Enchantment.LOOTING.id, var0.method_2640());
     }
 
-    public static boolean method_3537(PlayerInventory var0) {
-        return getLevel(Enchantment.AQUA_AFFINITY.id, var0.armor) > 0;
+    public static boolean method_4656(MobEntity var0) {
+        return getLevel(Enchantment.AQUA_AFFINITY.id, var0.getArmorStacks()) > 0;
     }
 
     /**

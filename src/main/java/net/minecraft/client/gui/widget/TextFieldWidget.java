@@ -406,6 +406,10 @@ public class TextFieldWidget extends DrawableHelper {
         this.editableColor = var1;
     }
 
+    public void setUneditableColor(int var1) {
+        this.uneditableColor = var1;
+    }
+
     public void setFocused(boolean var1) {
         if (var1 && !this.focused) {
             this.focusedTicks = 0;
@@ -416,6 +420,10 @@ public class TextFieldWidget extends DrawableHelper {
 
     public boolean isFocused() {
         return this.focused;
+    }
+
+    public void setEditable(boolean var1) {
+        this.editable = var1;
     }
 
     public int getSelectionEnd() {

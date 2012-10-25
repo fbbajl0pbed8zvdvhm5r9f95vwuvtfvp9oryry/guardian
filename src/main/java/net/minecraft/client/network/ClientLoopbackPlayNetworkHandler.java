@@ -19,12 +19,16 @@ import java.util.Random;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5114;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.class_482;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -51,6 +55,7 @@ import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.data.Merchant;
 import net.minecraft.entity.data.Trader;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.MobEntity;
@@ -58,9 +63,10 @@ import net.minecraft.entity.player.ControllablePlayerEntity;
 import net.minecraft.entity.player.OtherClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.thrown.EggEntity;
 import net.minecraft.entity.thrown.EnderPearlEntity;
 import net.minecraft.entity.thrown.ExperienceBottleEntity;
@@ -82,7 +88,6 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.class_640;
 import net.minecraft.network.class_642;
 import net.minecraft.network.class_645;
-import net.minecraft.network.class_651;
 import net.minecraft.network.class_654;
 import net.minecraft.network.class_691;
 import net.minecraft.network.class_716;
@@ -120,7 +125,6 @@ import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCollectS2CPacket;
-import net.minecraft.network.packet.s2c.play.ItemDropS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
@@ -256,30 +260,22 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         this.mc.playerEntity.id = var1.entityId;
         this.field_1619 = var1.maxPlayers;
         this.mc.interactionManager.setGameMode(var1.gameMode);
-        this.sendPacket(
-            new class_651(
-                this.mc.options.language,
-                this.mc.options.renderDistance,
-                this.mc.options.chatVisibility,
-                this.mc.options.chatColor,
-                this.mc.options.difficultyLevel
-            )
-        );
+        this.mc.options.onPlayerModelPartChange();
     }
 
     @Override
-    public void onItemDrop(ItemDropS2CPacket var1) {
-        double var2 = var1.x / 32.0;
-        double var4 = var1.y / 32.0;
-        double var6 = var1.z / 32.0;
-        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, new ItemStack(var1.itemId, var1.itemCount, var1.itemMeta));
-        var8.velocityX = var1.velocityX / 128.0;
-        var8.velocityY = var1.velocityY / 128.0;
-        var8.velocityZ = var1.velocityZ / 128.0;
-        var8.trackedX = var1.x;
-        var8.trackedY = var1.y;
-        var8.trackedZ = var1.z;
-        this.world.method_1253(var1.entityId, var8);
+    public void method_22510(class_5114 var1) {
+        double var2 = var1.field_23078 / 32.0;
+        double var4 = var1.field_23079 / 32.0;
+        double var6 = var1.field_23080 / 32.0;
+        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, var1.field_23084);
+        var8.velocityX = var1.field_23081 / 128.0;
+        var8.velocityY = var1.field_23082 / 128.0;
+        var8.velocityZ = var1.field_23083 / 128.0;
+        var8.trackedX = var1.field_23078;
+        var8.trackedY = var1.field_23079;
+        var8.trackedZ = var1.field_23080;
+        this.world.method_1253(var1.field_23077, var8);
     }
 
     @Override
@@ -288,6 +284,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         double var4 = var1.y / 32.0;
         double var6 = var1.z / 32.0;
         Entity var8 = null;
+        boolean var9 = true;
         if (var1.type == 10) {
             var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 0);
         } else if (var1.type == 11) {
@@ -295,9 +292,9 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         } else if (var1.type == 12) {
             var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 2);
         } else if (var1.type == 90) {
-            Entity var9 = this.getEntityById(var1.ownerId);
-            if (var9 instanceof PlayerEntity) {
-                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var9);
+            Entity var10 = this.getEntityById(var1.ownerId);
+            if (var10 instanceof PlayerEntity) {
+                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var10);
             }
 
             var1.ownerId = 0;
@@ -305,15 +302,22 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             var8 = new AbstractArrowEntity(this.world, var2, var4, var6);
         } else if (var1.type == 61) {
             var8 = new SnowballEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 71) {
+            var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.ownerId);
+            var1.ownerId = 0;
+            var9 = false;
         } else if (var1.type == 65) {
             var8 = new EnderPearlEntity(this.world, var2, var4, var6);
         } else if (var1.type == 72) {
             var8 = new EyeOfEnderEntity(this.world, var2, var4, var6);
         } else if (var1.type == 63) {
-            var8 = new ExplosiveProjectileEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+            var8 = new FireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
             var1.ownerId = 0;
         } else if (var1.type == 64) {
             var8 = new SmallFireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+            var1.ownerId = 0;
+        } else if (var1.type == 66) {
+            var8 = new WitherSkullEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
             var1.ownerId = 0;
         } else if (var1.type == 62) {
             var8 = new EggEntity(this.world, var2, var4, var6);
@@ -338,14 +342,17 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             var8.trackedX = var1.x;
             var8.trackedY = var1.y;
             var8.trackedZ = var1.z;
-            var8.yaw = 0.0F;
-            var8.pitch = 0.0F;
-            Entity[] var15 = var8.getParts();
-            if (var15 != null) {
-                int var10 = var1.id - var8.id;
+            if (var9) {
+                var8.yaw = 0.0F;
+                var8.pitch = 0.0F;
+            }
 
-                for (Entity var14 : var15) {
-                    var14.id += var10;
+            Entity[] var16 = var8.getParts();
+            if (var16 != null) {
+                int var11 = var1.id - var8.id;
+
+                for (Entity var15 : var16) {
+                    var15.id += var11;
                 }
             }
 
@@ -353,10 +360,10 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             this.world.method_1253(var1.id, var8);
             if (var1.ownerId > 0) {
                 if (var1.type == 60) {
-                    Entity var16 = this.getEntityById(var1.ownerId);
-                    if (var16 instanceof MobEntity) {
-                        AbstractArrowEntity var17 = (AbstractArrowEntity)var8;
-                        var17.owner = var16;
+                    Entity var17 = this.getEntityById(var1.ownerId);
+                    if (var17 instanceof MobEntity) {
+                        AbstractArrowEntity var18 = (AbstractArrowEntity)var8;
+                        var18.owner = var17;
                     }
                 }
 
@@ -650,7 +657,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         Entity var2 = this.getEntityById(var1.id);
         if (var2 != null) {
             if (var1.animationId == 1) {
-                PlayerEntity var3 = (PlayerEntity)var2;
+                MobEntity var3 = (MobEntity)var2;
                 var3.method_3207();
             } else if (var1.animationId == 2) {
                 var2.animateDamage();
@@ -721,12 +728,13 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
 
     @Override
     public void onWorldTimeUpdate(WorldTimeUpdateS2CPacket var1) {
+        this.mc.world.setTime(var1.tome);
         this.mc.world.setTimeOfDay(var1.timeOfDay);
     }
 
     @Override
     public void onPlayerSpawnPosition(PlayerSpawnPositionChangeS2CPacket var1) {
-        this.mc.playerEntity.method_3161(new BlockPos(var1.x, var1.y, var1.z));
+        this.mc.playerEntity.method_4573(new BlockPos(var1.x, var1.y, var1.z), true);
         this.mc.world.getLevelProperties().setSpawnPos(var1.x, var1.y, var1.z);
     }
 
@@ -757,7 +765,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
     }
 
     private Entity getEntityById(int var1) {
-        return var1 == this.mc.playerEntity.id ? this.mc.playerEntity : this.world.method_1250(var1);
+        return var1 == this.mc.playerEntity.id ? this.mc.playerEntity : this.world.getEntityById(var1);
     }
 
     @Override
@@ -834,6 +842,14 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             case 6:
                 var2.openTradingScreen(new Merchant(var2));
                 var2.openScreenHandler.syncId = var1.syncId;
+                break;
+            case 7:
+                var2.method_4571(new BeaconBlockEntity());
+                var2.openScreenHandler.syncId = var1.syncId;
+                break;
+            case 8:
+                var2.method_4578(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.openScreenHandler.syncId = var1.syncId;
         }
     }
 
@@ -908,8 +924,16 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
     public void onBlockEntityUpdate(BlockEntityUpdateS2CPacket var1) {
         if (this.mc.world.isPosLoaded(var1.x, var1.y, var1.z)) {
             BlockEntity var2 = this.mc.world.getBlockEntity(var1.x, var1.y, var1.z);
-            if (var2 != null && var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
-                ((MobSpawnerBlockEntity)var2).fromNbt(var1.nbt);
+            if (var2 != null) {
+                if (var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
+                    var2.fromNbt(var1.nbt);
+                } else if (var1.type == 2 && var2 instanceof CommandBlockBlockEntity) {
+                    var2.fromNbt(var1.nbt);
+                } else if (var1.type == 3 && var2 instanceof BeaconBlockEntity) {
+                    var2.fromNbt(var1.nbt);
+                } else if (var1.type == 4 && var2 instanceof SkullBlockEntity) {
+                    var2.fromNbt(var1.nbt);
+                }
             }
         }
     }
@@ -1027,7 +1051,11 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
 
     @Override
     public void onWorldEvent(WorldEventS2CPacket var1) {
-        this.mc.world.dispatchEvent(var1.eventId, var1.x, var1.y, var1.z, var1.data);
+        if (var1.isGlobal()) {
+            this.mc.world.dispatchWorldEvent(var1.eventId, var1.x, var1.y, var1.z, var1.data);
+        } else {
+            this.mc.world.dispatchEvent(var1.eventId, var1.x, var1.y, var1.z, var1.data);
+        }
     }
 
     @Override
@@ -1088,6 +1116,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         var2.abilities.invulnerable = var1.isInvulnerable();
         var2.abilities.allowFlying = var1.allowFlying();
         var2.abilities.setFlySpeed(var1.getFlySpeed());
+        var2.abilities.setWalkSpeed(var1.getWalkSpeed());
     }
 
     @Override

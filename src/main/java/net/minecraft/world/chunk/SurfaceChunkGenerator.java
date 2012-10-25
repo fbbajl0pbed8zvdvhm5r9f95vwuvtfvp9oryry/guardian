@@ -37,7 +37,7 @@ public class SurfaceChunkGenerator implements ChunkProvider {
     private double[] field_4839 = new double[256];
     private Carver caveCarver = new CaveCarver();
     private StrongholdStructure strongholdGenerator = new StrongholdStructure();
-    private VillageStructure village = new VillageStructure(0);
+    private VillageStructure village = new VillageStructure();
     private MineshaftStructure mineshaft = new MineshaftStructure();
     private TempleStructure witchHut = new TempleStructure();
     private Carver ravineCarver = new RavineCarver();
@@ -426,7 +426,13 @@ public class SurfaceChunkGenerator implements ChunkProvider {
     @Override
     public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        if (var5 == null) {
+            return null;
+        } else {
+            return var5 == Biome.SWAMPLAND && var1 == EntityCategory.MONSTER && this.witchHut.method_46(var2, var3, var4)
+                ? this.witchHut.getMonsterSpawns()
+                : var5.getSpawnEntries(var1);
+        }
     }
 
     @Override
@@ -437,6 +443,16 @@ public class SurfaceChunkGenerator implements ChunkProvider {
     @Override
     public int getLoadedChunksCount() {
         return 0;
+    }
+
+    @Override
+    public void method_4702(int var1, int var2) {
+        if (this.hasStructures) {
+            this.mineshaft.method_4004(this, this.world, var1, var2, null);
+            this.village.method_4004(this, this.world, var1, var2, null);
+            this.strongholdGenerator.method_4004(this, this.world, var1, var2, null);
+            this.witchHut.method_4004(this, this.world, var1, var2, null);
+        }
     }
 }
 

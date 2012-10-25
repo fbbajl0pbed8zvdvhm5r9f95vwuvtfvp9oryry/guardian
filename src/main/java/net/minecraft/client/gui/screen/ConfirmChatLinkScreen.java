@@ -29,14 +29,14 @@ public abstract class ConfirmChatLinkScreen extends ConfirmScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 2) {
-            this.copyToClipboard();
+            this.method_22508();
             super.buttonClicked((ButtonWidget)this.buttons.get(1));
         } else {
             super.buttonClicked(var1);
         }
     }
 
-    public abstract void copyToClipboard();
+    public abstract void method_22508();
 
     @Override
     public void render(int var1, int var2, float var3) {

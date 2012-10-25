@@ -12,6 +12,7 @@ public class EndBiome extends Biome {
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();
+        this.flyingEntries.clear();
         this.monsterEntries.add(new SpawnEntry(EndermanEntity.class, 10, 4, 4));
         this.field_4617 = (byte)Block.DIRT.id;
         this.field_4618 = (byte)Block.DIRT.id;

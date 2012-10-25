@@ -297,6 +297,10 @@ public class TextureManager {
         }
     }
 
+    public boolean method_4310(String var1) {
+        return this.playerSkins.containsKey(var1);
+    }
+
     public PlayerSkinTexture addPlayerSkin(String var1, BufferedImageSkinProvider var2) {
         PlayerSkinTexture var3 = (PlayerSkinTexture)this.playerSkins.get(var1);
         if (var3 == null) {
@@ -333,22 +337,26 @@ public class TextureManager {
         for (Sprite var3 : this.field_1978) {
             var3.field_2154 = this.options.anaglyph3d;
             var3.method_1613();
-            ((Buffer)this.field_1977).clear();
-            this.field_1977.put(var3.field_2152);
-            ((Buffer)this.field_1977).position(0).limit(var3.field_2152.length);
-            if (var3.field_2153 != var1) {
-                var3.bind(this);
-                var1 = var3.field_2153;
-            }
+            var1 = this.method_4309(var3, var1);
+        }
+    }
 
-            for (int var4 = 0; var4 < var3.field_2156; var4++) {
-                for (int var5 = 0; var5 < var3.field_2156; var5++) {
-                    GL11.glTexSubImage2D(
-                        3553, 0, var3.field_2153 % 16 * 16 + var4 * 16, var3.field_2153 / 16 * 16 + var5 * 16, 16, 16, 6408, 5121, this.field_1977
-                    );
-                }
+    public int method_4309(Sprite var1, int var2) {
+        ((Buffer)this.field_1977).clear();
+        this.field_1977.put(var1.field_2152);
+        ((Buffer)this.field_1977).position(0).limit(var1.field_2152.length);
+        if (var1.field_2153 != var2) {
+            var1.bind(this);
+            var2 = var1.field_2153;
+        }
+
+        for (int var3 = 0; var3 < var1.field_2156; var3++) {
+            for (int var4 = 0; var4 < var1.field_2156; var4++) {
+                GL11.glTexSubImage2D(3553, 0, var1.field_2153 % 16 * 16 + var3 * 16, var1.field_2153 / 16 * 16 + var4 * 16, 16, 16, 6408, 5121, this.field_1977);
             }
         }
+
+        return var2;
     }
 
     public void updateAnaglyph3D() {

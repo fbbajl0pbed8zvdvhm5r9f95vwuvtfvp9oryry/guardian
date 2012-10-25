@@ -290,7 +290,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         byte var9 = 0;
         switch (var5) {
             case 2:

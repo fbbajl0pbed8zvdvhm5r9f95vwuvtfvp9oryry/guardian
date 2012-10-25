@@ -17,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class AbstractArrowEntity extends Entity {
+public class AbstractArrowEntity extends Entity implements Projectile {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -64,7 +64,7 @@ public class AbstractArrowEntity extends Entity {
             this.refreshPositionAndAngles(var2.x + var16, this.y, var2.z + var18, var14, var15);
             this.heightOffset = 0.0F;
             float var20 = (float)var12 * 0.2F;
-            this.method_3224(var6, var8 + var20, var10, var4, var5);
+            this.setVelocity(var6, var8 + var20, var10, var4, var5);
         }
     }
 
@@ -85,7 +85,7 @@ public class AbstractArrowEntity extends Entity {
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI);
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI);
         this.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI);
-        this.method_3224(this.velocityX, this.velocityY, this.velocityZ, var3 * 1.5F, 1.0F);
+        this.setVelocity(this.velocityX, this.velocityY, this.velocityZ, var3 * 1.5F, 1.0F);
     }
 
     @Override
@@ -93,7 +93,8 @@ public class AbstractArrowEntity extends Entity {
         this.dataTracker.track(16, (byte)0);
     }
 
-    public void method_3224(double var1, double var3, double var5, float var7, float var8) {
+    @Override
+    public void setVelocity(double var1, double var3, double var5, float var7, float var8) {
         float var9 = MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5);
         var1 /= var9;
         var3 /= var9;
@@ -150,7 +151,7 @@ public class AbstractArrowEntity extends Entity {
         if (var16 > 0) {
             Block.BLOCKS[var16].onRender(this.world, this.blockX, this.blockY, this.blockZ);
             Box var2 = Block.BLOCKS[var16].getBoundingBox(this.world, this.blockX, this.blockY, this.blockZ);
-            if (var2 != null && var2.contains(Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z))) {
+            if (var2 != null && var2.contains(this.world.getVectorPool().getOrCreate(this.x, this.y, this.z))) {
                 this.inGround = true;
             }
         }
@@ -177,13 +178,13 @@ public class AbstractArrowEntity extends Entity {
             }
         } else {
             this.field_4022++;
-            Vec3d var17 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-            Vec3d var3 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var17 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+            Vec3d var3 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             BlockHitResult var4 = this.world.rayTrace(var17, var3, false, true);
-            var17 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-            var3 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var17 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+            var3 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var4 != null) {
-                var3 = Vec3d.getVec3dPool().getOrCreate(var4.pos.x, var4.pos.y, var4.pos.z);
+                var3 = this.world.getVectorPool().getOrCreate(var4.pos.x, var4.pos.y, var4.pos.z);
             }
 
             Entity var5 = null;
@@ -230,7 +231,7 @@ public class AbstractArrowEntity extends Entity {
 
                     if (var4.entity.damage(var28, var26)) {
                         if (var4.entity instanceof MobEntity) {
-                            ((MobEntity)var4.entity).field_3333++;
+                            ((MobEntity)var4.entity).field_23096++;
                             if (this.punch > 0) {
                                 float var31 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
                                 if (var31 > 0.0F) {
@@ -387,14 +388,19 @@ public class AbstractArrowEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public float method_2475() {
-        return 0.0F;
+    protected boolean canClimb() {
+        return false;
     }
 
     public void setDamage(double var1) {
         this.damage = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float method_2475() {
+        return 0.0F;
     }
 
     public double getDamage() {

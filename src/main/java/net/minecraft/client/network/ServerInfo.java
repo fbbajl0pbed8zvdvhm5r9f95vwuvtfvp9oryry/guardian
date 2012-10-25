@@ -11,9 +11,12 @@ public class ServerInfo {
     public String playerCountLabel;
     public String label;
     public long ping;
+    public int protocolVersion = 47;
+    public String version = "1.4.2";
     public boolean online = false;
     private boolean field_1692 = true;
     private boolean field_1693 = false;
+    private boolean local = false;
 
     public ServerInfo(String var1, String var2) {
         this.name = var1;
@@ -24,6 +27,7 @@ public class ServerInfo {
         NbtCompound var1 = new NbtCompound();
         var1.putString("name", this.name);
         var1.putString("ip", this.address);
+        var1.putBoolean("hideAddress", this.local);
         if (!this.field_1692) {
             var1.putBoolean("acceptTextures", this.field_1693);
         }
@@ -44,8 +48,17 @@ public class ServerInfo {
         this.field_1692 = false;
     }
 
+    public boolean isLocal() {
+        return this.local;
+    }
+
+    public void method_4280(boolean var1) {
+        this.local = var1;
+    }
+
     public static ServerInfo method_1269(NbtCompound var0) {
         ServerInfo var1 = new ServerInfo(var0.getString("name"), var0.getString("ip"));
+        var1.local = var0.getBoolean("hideAddress");
         if (var0.contains("acceptTextures")) {
             var1.method_1270(var0.getBoolean("acceptTextures"));
         }

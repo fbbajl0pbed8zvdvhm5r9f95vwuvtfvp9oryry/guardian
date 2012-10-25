@@ -90,13 +90,7 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
         boolean var13 = var3 * var3 + var5 * var5 + var7 * var7 > 9.0E-4 || this.field_1676 >= 20;
         boolean var14 = var9 != 0.0 || var11 != 0.0;
         if (this.vehicle != null) {
-            if (var14) {
-                this.field_1667.sendPacket(new PlayerPositionC2SPacket(this.velocityX, -999.0, -999.0, this.velocityZ, this.onGround));
-            } else {
-                this.field_1667
-                    .sendPacket(new PlayerPositionLookC2SPacket(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
-            }
-
+            this.field_1667.sendPacket(new PlayerPositionLookC2SPacket(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
             var13 = false;
         } else if (var13 && var14) {
             this.field_1667.sendPacket(new PlayerPositionLookC2SPacket(this.x, this.boundingBox.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
@@ -104,7 +98,7 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
             this.field_1667.sendPacket(new PlayerPositionC2SPacket(this.x, this.boundingBox.minY, this.y, this.z, this.onGround));
         } else if (var14) {
             this.field_1667.sendPacket(new PlayerLookC2SPacket(this.yaw, this.pitch, this.onGround));
-        } else if (this.field_1673 != this.onGround) {
+        } else {
             this.field_1667.sendPacket(new PlayerMoveC2SPacket(this.onGround));
         }
 
@@ -125,7 +119,7 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public ItemEntity dropSelectedStack() {
+    public ItemEntity method_4580() {
         this.field_1667.sendPacket(new PlayerActionC2SPacket(4, 0, 0, 0, 0));
         return null;
     }
@@ -151,7 +145,9 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
 
     @Override
     protected void method_2653(DamageSource var1, int var2) {
-        this.method_2668(this.method_2600() - var2);
+        if (!this.field_23097) {
+            this.method_2668(this.method_2600() - var2);
+        }
     }
 
     @Override

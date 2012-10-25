@@ -65,7 +65,7 @@ public class OreBlock extends Block {
     }
 
     @Override
-    protected int method_431(int var1) {
+    public int method_431(int var1) {
         return this.id == Block.LAPIS_ORE.id ? 4 : 0;
     }
 }

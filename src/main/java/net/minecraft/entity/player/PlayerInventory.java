@@ -125,22 +125,26 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void method_3128(Item var1, int var2) {
-        if (var1 != null) {
-            int var3 = this.method_3135(var1.id, var2);
-            if (var3 >= 0) {
-                this.main[var3] = this.main[this.selectedSlot];
-            }
+    public int method_4569(int var1, int var2) {
+        int var3 = 0;
 
-            if (this.field_3969 != null
-                && this.field_3969.isEnchantable()
-                && this.method_3135(this.field_3969.id, this.field_3969.getDamage()) == this.selectedSlot) {
-                return;
+        for (int var4 = 0; var4 < this.main.length; var4++) {
+            ItemStack var5 = this.main[var4];
+            if (var5 != null && (var1 <= -1 || var5.id == var1) && (var2 <= -1 || var5.getData() == var2)) {
+                var3 += var5.count;
+                this.main[var4] = null;
             }
-
-            this.main[this.selectedSlot] = new ItemStack(Item.ITEMS[var1.id], 1, var2);
         }
+
+        for (int var6 = 0; var6 < this.armor.length; var6++) {
+            ItemStack var7 = this.armor[var6];
+            if (var7 != null && (var1 <= -1 || var7.id == var1) && (var2 <= -1 || var7.getData() == var2)) {
+                var3 += var7.count;
+                this.armor[var6] = null;
+            }
+        }
+
+        return var3;
     }
 
     private int method_3140(ItemStack var1) {
@@ -191,6 +195,24 @@ public class PlayerInventory implements Inventory {
             this.main[var4].count += var5;
             this.main[var4].pickupTick = 5;
             return var3;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void method_3128(Item var1, int var2) {
+        if (var1 != null) {
+            int var3 = this.method_3135(var1.id, var2);
+            if (var3 >= 0) {
+                this.main[var3] = this.main[this.selectedSlot];
+            }
+
+            if (this.field_3969 != null
+                && this.field_3969.isEnchantable()
+                && this.method_3135(this.field_3969.id, this.field_3969.getDamage()) == this.selectedSlot) {
+                return;
+            }
+
+            this.main[this.selectedSlot] = new ItemStack(Item.ITEMS[var1.id], 1, var2);
         }
     }
 
@@ -395,6 +417,10 @@ public class PlayerInventory implements Inventory {
         return var2 != null ? var2.isEffectiveOn(var1) : false;
     }
 
+    public ItemStack getArmor(int var1) {
+        return this.armor[var1];
+    }
+
     public int getArmorProtectionValue() {
         int var1 = 0;
 
@@ -406,11 +432,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int var1) {
-        return this.armor[var1];
     }
 
     public void method_3143(int var1) {
@@ -465,13 +486,13 @@ public class PlayerInventory implements Inventory {
 
     public boolean contains(ItemStack var1) {
         for (ItemStack var5 : this.armor) {
-            if (var5 != null && var5.method_3431(var1)) {
+            if (var5 != null && var5.equalsIgnoreNbt(var1)) {
                 return true;
             }
         }
 
         for (ItemStack var9 : this.main) {
-            if (var9 != null && var9.method_3431(var1)) {
+            if (var9 != null && var9.equalsIgnoreNbt(var1)) {
                 return true;
             }
         }

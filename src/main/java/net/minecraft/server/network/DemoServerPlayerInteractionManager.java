@@ -19,7 +19,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     public void tick() {
         super.tick();
         this.tick++;
-        long var1 = this.world.getTimeOfDay();
+        long var1 = this.world.getLastUpdateTime();
         long var3 = var1 / 24000L + 1L;
         if (!this.sentHelp && this.tick > 20) {
             this.sentHelp = true;

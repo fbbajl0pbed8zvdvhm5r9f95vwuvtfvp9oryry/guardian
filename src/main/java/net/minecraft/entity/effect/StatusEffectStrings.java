@@ -19,6 +19,7 @@ public class StatusEffectStrings {
     public static final String REDSTONE = "-5+6-7";
     public static final String GLOWSTONE = "+5-6-7";
     public static final String GUNPOWDER = "+14&13-13";
+    public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
     private static final HashMap field_4424 = new HashMap();
     private static final HashMap field_4425 = new HashMap();
     private static final HashMap field_4426 = new HashMap();
@@ -69,7 +70,6 @@ public class StatusEffectStrings {
         return method_3469(var0, var1) ? 0 : 1;
     }
 
-    @Environment(EnvType.CLIENT)
     public static int method_3468(int var0) {
         return method_3470(var0, 5, 4, 3, 2, 1);
     }
@@ -102,6 +102,36 @@ public class StatusEffectStrings {
         }
     }
 
+    public static boolean method_4633(Collection var0) {
+        for (StatusEffectInstance var2 : var0) {
+            if (!var2.isAmbient()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int getColor(int var0, boolean var1) {
+        if (!var1) {
+            if (field_4426.containsKey(var0)) {
+                return (Integer)field_4426.get(var0);
+            }
+
+            int var2 = method_3475(getPotionEffects(var0, false));
+            field_4426.put(var0, var2);
+            return var2;
+        } else {
+            return method_3475(getPotionEffects(var0, var1));
+        }
+    }
+
+    public static String method_3478(int var0) {
+        int var1 = method_3468(var0);
+        return field_4427[var1];
+    }
+
     private static int method_3476(boolean var0, boolean var1, boolean var2, int var3, int var4, int var5, int var6) {
         int var7 = 0;
         if (var0) {
@@ -127,27 +157,6 @@ public class StatusEffectStrings {
         }
 
         return var7;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int getColor(int var0, boolean var1) {
-        if (!var1) {
-            if (field_4426.containsKey(var0)) {
-                return (Integer)field_4426.get(var0);
-            }
-
-            int var2 = method_3475(getPotionEffects(var0, false));
-            field_4426.put(var0, var2);
-            return var2;
-        } else {
-            return method_3475(getPotionEffects(var0, var1));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static String method_3478(int var0) {
-        int var1 = method_3468(var0);
-        return field_4427[var1];
     }
 
     private static int method_3481(int var0) {
@@ -316,7 +325,12 @@ public class StatusEffectStrings {
                             var2 = new ArrayList();
                         }
 
-                        var2.add(new StatusEffectInstance(var6.getId(), var8, var9));
+                        StatusEffectInstance var11 = new StatusEffectInstance(var6.getId(), var8, var9);
+                        if ((var0 & 16384) != 0) {
+                            var11.setSplash(true);
+                        }
+
+                        var2.add(var11);
                     }
                 }
             }
@@ -412,6 +426,14 @@ public class StatusEffectStrings {
         return var0 & 32767;
     }
 
+    public static int method_3470(int var0, int var1, int var2, int var3, int var4, int var5) {
+        return (method_3469(var0, var1) ? 16 : 0)
+            | (method_3469(var0, var2) ? 8 : 0)
+            | (method_3469(var0, var3) ? 4 : 0)
+            | (method_3469(var0, var4) ? 2 : 0)
+            | (method_3469(var0, var5) ? 1 : 0);
+    }
+
     static {
         field_4424.put(StatusEffect.REGENERATION.getId(), "0 & !1 & !2 & !3 & 0+6");
         field_4424.put(StatusEffect.SPEED.getId(), "!0 & 1 & !2 & !3 & 1+6");
@@ -422,6 +444,8 @@ public class StatusEffectStrings {
         field_4424.put(StatusEffect.INSTANT_DAMAGE.getId(), "!0 & !1 & 2 & 3");
         field_4424.put(StatusEffect.SLOWNESS.getId(), "!0 & 1 & !2 & 3 & 3+6");
         field_4424.put(StatusEffect.STRENGTH.getId(), "0 & !1 & !2 & 3 & 3+6");
+        field_4424.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
+        field_4424.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
         field_4425.put(StatusEffect.SPEED.getId(), "5");
         field_4425.put(StatusEffect.HASTE.getId(), "5");
         field_4425.put(StatusEffect.STRENGTH.getId(), "5");
@@ -430,15 +454,6 @@ public class StatusEffectStrings {
         field_4425.put(StatusEffect.INSTANT_HEALTH.getId(), "5");
         field_4425.put(StatusEffect.RESISTANCE.getId(), "5");
         field_4425.put(StatusEffect.POISON.getId(), "5");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int method_3470(int var0, int var1, int var2, int var3, int var4, int var5) {
-        return (method_3469(var0, var1) ? 16 : 0)
-            | (method_3469(var0, var2) ? 8 : 0)
-            | (method_3469(var0, var3) ? 4 : 0)
-            | (method_3469(var0, var4) ? 2 : 0)
-            | (method_3469(var0, var5) ? 1 : 0);
     }
 }
 

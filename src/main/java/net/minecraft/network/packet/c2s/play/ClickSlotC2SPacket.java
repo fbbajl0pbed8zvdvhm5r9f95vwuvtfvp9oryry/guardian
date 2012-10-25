@@ -14,19 +14,19 @@ public class ClickSlotC2SPacket extends Packet {
     public int clickData;
     public short field_2436;
     public ItemStack stack;
-    public boolean field_2438;
+    public int actionType;
 
     public ClickSlotC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public ClickSlotC2SPacket(int var1, int var2, int var3, boolean var4, ItemStack var5, short var6) {
+    public ClickSlotC2SPacket(int var1, int var2, int var3, int var4, ItemStack var5, short var6) {
         this.syncId = var1;
         this.slot = var2;
         this.clickData = var3;
         this.stack = var5;
         this.field_2436 = var6;
-        this.field_2438 = var4;
+        this.actionType = var4;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class ClickSlotC2SPacket extends Packet {
         this.slot = var1.readShort();
         this.clickData = var1.readByte();
         this.field_2436 = var1.readShort();
-        this.field_2438 = var1.readBoolean();
+        this.actionType = var1.readByte();
         this.stack = readItemStack(var1);
     }
 
@@ -50,7 +50,7 @@ public class ClickSlotC2SPacket extends Packet {
         var1.writeShort(this.slot);
         var1.writeByte(this.clickData);
         var1.writeShort(this.field_2436);
-        var1.writeBoolean(this.field_2438);
+        var1.writeByte(this.actionType);
         writeItemStack(this.stack, var1);
     }
 

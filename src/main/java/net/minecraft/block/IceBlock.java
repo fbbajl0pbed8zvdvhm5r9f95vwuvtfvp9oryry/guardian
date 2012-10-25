@@ -37,7 +37,7 @@ public class IceBlock extends TransparentBlock {
     public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
         var2.addExhaustion(0.025F);
-        if (this.requiresSilkTouch() && EnchantmentHelper.method_3534(var2.inventory)) {
+        if (this.requiresSilkTouch() && EnchantmentHelper.method_4653(var2)) {
             ItemStack var9 = this.method_448(var6);
             if (var9 != null) {
                 this.method_422(var1, var3, var4, var5, var9);
@@ -48,7 +48,7 @@ public class IceBlock extends TransparentBlock {
                 return;
             }
 
-            int var7 = EnchantmentHelper.method_3535(var2.inventory);
+            int var7 = EnchantmentHelper.method_4654(var2);
             this.canStayPlaced(var1, var3, var4, var5, var6, var7);
             Material var8 = var1.getMaterial(var3, var4 - 1, var5);
             if (var8.blocksMovement() || var8.isFluid()) {

@@ -144,7 +144,7 @@ public abstract class AbstractFluidBlock extends Block {
     }
 
     private Vec3d method_333(BlockView var1, int var2, int var3, int var4) {
-        Vec3d var5 = Vec3d.getVec3dPool().getOrCreate(0.0, 0.0, 0.0);
+        Vec3d var5 = var1.getVectorPool().getOrCreate(0.0, 0.0, 0.0);
         int var6 = this.method_331(var1, var2, var3, var4);
 
         for (int var7 = 0; var7 < 4; var7++) {

@@ -40,7 +40,7 @@ public class BucketItem extends Item {
             }
 
             if (this.field_4170 == 0) {
-                if (!var3.method_3204(var13, var14, var15)) {
+                if (!var3.method_4570(var13, var14, var15, var12.side, var1)) {
                     return var1;
                 }
 
@@ -106,7 +106,7 @@ public class BucketItem extends Item {
                     var13++;
                 }
 
-                if (!var3.method_3204(var13, var14, var15)) {
+                if (!var3.method_4570(var13, var14, var15, var12.side, var1)) {
                     return var1;
                 }
 

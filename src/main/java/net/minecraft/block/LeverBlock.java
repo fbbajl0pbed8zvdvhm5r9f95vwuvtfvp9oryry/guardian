@@ -64,7 +64,7 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         int var9 = var1.getBlockData(var2, var3, var4);
         int var10 = var9 & 8;
         var9 &= 7;
@@ -197,7 +197,6 @@ public class LeverBlock extends Block {
 
     @Override
     public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.onActivated(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -259,7 +258,7 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) == 0) {
             return false;

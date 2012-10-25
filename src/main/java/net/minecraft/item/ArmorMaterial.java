@@ -28,5 +28,19 @@ public enum ArmorMaterial {
     public int method_3305() {
         return this.field_4168;
     }
+
+    public int getRepairMaterial() {
+        if (this == CLOTH) {
+            return Item.LEATHER.id;
+        } else if (this == CHAIN) {
+            return Item.IRON_INGOT.id;
+        } else if (this == GOLD) {
+            return Item.GOLD_INGOT.id;
+        } else if (this == IRON) {
+            return Item.IRON_INGOT.id;
+        } else {
+            return this == DIAMOND ? Item.DIAMOND.id : 0;
+        }
+    }
 }
 

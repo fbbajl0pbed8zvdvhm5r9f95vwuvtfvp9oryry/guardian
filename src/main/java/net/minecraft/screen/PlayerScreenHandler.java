@@ -16,34 +16,32 @@ public class PlayerScreenHandler extends ScreenHandler {
     public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
     public Inventory craftingResultInventory = new CraftingResultInventory();
     public boolean onServer = false;
+    private final PlayerEntity owner;
 
-    public PlayerScreenHandler(PlayerInventory var1) {
-        this(var1, true);
-    }
-
-    public PlayerScreenHandler(PlayerInventory var1, boolean var2) {
+    public PlayerScreenHandler(PlayerInventory var1, boolean var2, PlayerEntity var3) {
         this.onServer = var2;
+        this.owner = var3;
         this.addSlot(new CraftingResultSlot(var1.player, this.craftingInventory, this.craftingResultInventory, 0, 144, 36));
 
-        for (int var3 = 0; var3 < 2; var3++) {
-            for (int var4 = 0; var4 < 2; var4++) {
-                this.addSlot(new Slot(this.craftingInventory, var4 + var3 * 2, 88 + var4 * 18, 26 + var3 * 18));
+        for (int var4 = 0; var4 < 2; var4++) {
+            for (int var5 = 0; var5 < 2; var5++) {
+                this.addSlot(new Slot(this.craftingInventory, var5 + var4 * 2, 88 + var5 * 18, 26 + var4 * 18));
             }
         }
 
-        for (int var5 = 0; var5 < 4; var5++) {
-            int var8 = var5;
-            this.addSlot(new class_1019(this, var1, var1.getInvSize() - 1 - var5, 8, 8 + var5 * 18, var8));
+        for (int var6 = 0; var6 < 4; var6++) {
+            int var9 = var6;
+            this.addSlot(new class_1019(this, var1, var1.getInvSize() - 1 - var6, 8, 8 + var6 * 18, var9));
         }
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            for (int var9 = 0; var9 < 9; var9++) {
-                this.addSlot(new Slot(var1, var9 + (var6 + 1) * 9, 8 + var9 * 18, 84 + var6 * 18));
+        for (int var7 = 0; var7 < 3; var7++) {
+            for (int var10 = 0; var10 < 9; var10++) {
+                this.addSlot(new Slot(var1, var10 + (var7 + 1) * 9, 8 + var10 * 18, 84 + var7 * 18));
             }
         }
 
-        for (int var7 = 0; var7 < 9; var7++) {
-            this.addSlot(new Slot(var1, var7, 8 + var7 * 18, 142));
+        for (int var8 = 0; var8 < 9; var8++) {
+            this.addSlot(new Slot(var1, var8, 8 + var8 * 18, 142));
         }
 
         this.onContentChanged(this.craftingInventory);
@@ -51,7 +49,7 @@ public class PlayerScreenHandler extends ScreenHandler {
 
     @Override
     public void onContentChanged(Inventory var1) {
-        this.craftingResultInventory.setInvStack(0, RecipeDispatcher.getInstance().method_3494(this.craftingInventory));
+        this.craftingResultInventory.setInvStack(0, RecipeDispatcher.getInstance().matches(this.craftingInventory, this.owner.world));
     }
 
     @Override
@@ -74,57 +72,57 @@ public class PlayerScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        ItemStack var2 = null;
-        Slot var3 = (Slot)this.slots.get(var1);
-        if (var3 != null && var3.hasStack()) {
-            ItemStack var4 = var3.getStack();
-            var2 = var4.copy();
-            if (var1 == 0) {
-                if (!this.insertItem(var4, 9, 45, true)) {
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        Slot var4 = (Slot)this.slots.get(var2);
+        if (var4 != null && var4.hasStack()) {
+            ItemStack var5 = var4.getStack();
+            var3 = var5.copy();
+            if (var2 == 0) {
+                if (!this.insertItem(var5, 9, 45, true)) {
                     return null;
                 }
 
-                var3.onStackChanged(var4, var2);
-            } else if (var1 >= 1 && var1 < 5) {
-                if (!this.insertItem(var4, 9, 45, false)) {
+                var4.onStackChanged(var5, var3);
+            } else if (var2 >= 1 && var2 < 5) {
+                if (!this.insertItem(var5, 9, 45, false)) {
                     return null;
                 }
-            } else if (var1 >= 5 && var1 < 9) {
-                if (!this.insertItem(var4, 9, 45, false)) {
+            } else if (var2 >= 5 && var2 < 9) {
+                if (!this.insertItem(var5, 9, 45, false)) {
                     return null;
                 }
-            } else if (var2.getItem() instanceof ArmorItem && !((Slot)this.slots.get(5 + ((ArmorItem)var2.getItem()).slot)).hasStack()) {
-                int var5 = 5 + ((ArmorItem)var2.getItem()).slot;
-                if (!this.insertItem(var4, var5, var5 + 1, false)) {
+            } else if (var3.getItem() instanceof ArmorItem && !((Slot)this.slots.get(5 + ((ArmorItem)var3.getItem()).slot)).hasStack()) {
+                int var6 = 5 + ((ArmorItem)var3.getItem()).slot;
+                if (!this.insertItem(var5, var6, var6 + 1, false)) {
                     return null;
                 }
-            } else if (var1 >= 9 && var1 < 36) {
-                if (!this.insertItem(var4, 36, 45, false)) {
+            } else if (var2 >= 9 && var2 < 36) {
+                if (!this.insertItem(var5, 36, 45, false)) {
                     return null;
                 }
-            } else if (var1 >= 36 && var1 < 45) {
-                if (!this.insertItem(var4, 9, 36, false)) {
+            } else if (var2 >= 36 && var2 < 45) {
+                if (!this.insertItem(var5, 9, 36, false)) {
                     return null;
                 }
-            } else if (!this.insertItem(var4, 9, 45, false)) {
+            } else if (!this.insertItem(var5, 9, 45, false)) {
                 return null;
             }
 
-            if (var4.count == 0) {
-                var3.setStack(null);
+            if (var5.count == 0) {
+                var4.setStack(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.count == var2.count) {
+            if (var5.count == var3.count) {
                 return null;
             }
 
-            var3.method_3298(var4);
+            var4.onTakeItem(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

@@ -13,11 +13,13 @@ import net.minecraft.world.biome.SingletonBiomeSource;
 import net.minecraft.world.chunk.ChunkProvider;
 import net.minecraft.world.chunk.FlatChunkGenerator;
 import net.minecraft.world.chunk.SurfaceChunkGenerator;
+import net.minecraft.world.gen.FlatWorldHelper;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public abstract class Dimension {
     public World world;
     public LevelGeneratorType generatorType;
+    public String generatorOptions;
     public LayeredBiomeSource biomeSource;
     public boolean waterVaporizes = false;
     public boolean hasNoSkylight = false;
@@ -28,6 +30,7 @@ public abstract class Dimension {
     public final void copyFromWorld(World var1) {
         this.world = var1;
         this.generatorType = var1.getLevelProperties().getGeneratorType();
+        this.generatorOptions = var1.getLevelProperties().getGeneratorOptions();
         this.init();
         this.initializeLightLevelToBrightness();
     }
@@ -43,7 +46,8 @@ public abstract class Dimension {
 
     protected void init() {
         if (this.world.getLevelProperties().getGeneratorType() == LevelGeneratorType.FLAT) {
-            this.biomeSource = new SingletonBiomeSource(Biome.PLAINS, 0.5F, 0.5F);
+            FlatWorldHelper var1 = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
+            this.biomeSource = new SingletonBiomeSource(Biome.BIOMES[var1.getBiomeId()], 0.5F, 0.5F);
         } else {
             this.biomeSource = new LayeredBiomeSource(this.world);
         }
@@ -51,7 +55,7 @@ public abstract class Dimension {
 
     public ChunkProvider createChunkGenerator() {
         return this.generatorType == LevelGeneratorType.FLAT
-            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures())
+            ? new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures(), this.generatorOptions)
             : new SurfaceChunkGenerator(this.world, this.world.getSeed(), this.world.getLevelProperties().hasStructures());
     }
 
@@ -125,7 +129,7 @@ public abstract class Dimension {
         var4 *= var3 * 0.94F + 0.06F;
         var5 *= var3 * 0.94F + 0.06F;
         var6 *= var3 * 0.91F + 0.09F;
-        return Vec3d.getVec3dPool().getOrCreate(var4, var5, var6);
+        return this.world.getVectorPool().getOrCreate(var4, var5, var6);
     }
 
     public static Dimension getById(int var0) {

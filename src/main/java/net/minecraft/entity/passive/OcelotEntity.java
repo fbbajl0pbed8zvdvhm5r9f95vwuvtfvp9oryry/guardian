@@ -204,7 +204,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public AnimalEntity method_2851(AnimalEntity var1) {
+    public AnimalEntity method_22516(AnimalEntity var1) {
         OcelotEntity var2 = new OcelotEntity(this.world);
         if (this.isTamed()) {
             var2.method_2713(this.method_2719());
@@ -274,6 +274,18 @@ public class OcelotEntity extends TameableEntity {
     @Override
     public String getTranslationKey() {
         return this.isTamed() ? "entity.Cat.name" : super.getTranslationKey();
+    }
+
+    @Override
+    public void method_4475() {
+        if (this.world.random.nextInt(7) == 0) {
+            for (int var1 = 0; var1 < 2; var1++) {
+                OcelotEntity var2 = new OcelotEntity(this.world);
+                var2.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                var2.setAge(-24000);
+                this.world.spawnEntity(var2);
+            }
+        }
     }
 }
 

@@ -46,7 +46,7 @@ public class MoveControl {
             if (!(var8 < 2.5000003E-7F)) {
                 float var10 = (float)(Math.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
                 this.entity.yaw = this.wrapDegrees(this.entity.yaw, var10, 30.0F);
-                this.entity.method_2656(this.field_3444);
+                this.entity.method_2656(this.field_3444 * this.entity.getSpeed());
                 if (var6 > 0.0 && var2 * var2 + var4 * var4 < 1.0) {
                     this.entity.getJumpControl().setActive();
                 }

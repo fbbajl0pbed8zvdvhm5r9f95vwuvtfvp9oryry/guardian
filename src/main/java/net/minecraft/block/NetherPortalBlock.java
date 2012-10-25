@@ -27,7 +27,10 @@ public class NetherPortalBlock extends TransparentBlock {
             }
 
             if (var6 > 0 && !var1.isBlockSolid(var2, var6 + 1, var4)) {
-                SpawnEggItem.method_3456(var1, 57, var2 + 0.5, var6 + 1.1, var4 + 0.5);
+                Entity var7 = SpawnEggItem.spawnEntity(var1, 57, var2 + 0.5, var6 + 1.1, var4 + 0.5);
+                if (var7 != null) {
+                    var7.netherPortalCooldown = var7.getDefaultNetherPortalCooldown();
+                }
             }
         }
     }

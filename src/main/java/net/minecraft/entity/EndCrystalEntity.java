@@ -78,7 +78,7 @@ public class EndCrystalEntity extends Entity {
             if (this.field_3738 <= 0) {
                 this.remove();
                 if (!this.world.isClient) {
-                    this.world.method_3629(null, this.x, this.y, this.z, 6.0F);
+                    this.world.createExplosion(null, this.x, this.y, this.z, 6.0F, true);
                 }
             }
         }

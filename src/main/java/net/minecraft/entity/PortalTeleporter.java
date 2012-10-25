@@ -2,105 +2,171 @@ package net.minecraft.entity;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class PortalTeleporter {
     private Random random = new Random();
 
-    public void method_3801(World var1, Entity var2) {
+    public void method_4699(World var1, Entity var2, double var3, double var5, double var7, float var9) {
         if (var1.dimension.dimensionType != 1) {
-            if (!this.method_3802(var1, var2)) {
+            if (!this.method_4700(var1, var2, var3, var5, var7, var9)) {
                 this.method_3803(var1, var2);
-                this.method_3802(var1, var2);
+                this.method_4700(var1, var2, var3, var5, var7, var9);
             }
         } else {
-            int var3 = MathHelper.floor(var2.x);
-            int var4 = MathHelper.floor(var2.y) - 1;
-            int var5 = MathHelper.floor(var2.z);
-            byte var6 = 1;
-            byte var7 = 0;
+            int var10 = MathHelper.floor(var2.x);
+            int var11 = MathHelper.floor(var2.y) - 1;
+            int var12 = MathHelper.floor(var2.z);
+            byte var13 = 1;
+            byte var14 = 0;
 
-            for (int var8 = -2; var8 <= 2; var8++) {
-                for (int var9 = -2; var9 <= 2; var9++) {
-                    for (int var10 = -1; var10 < 3; var10++) {
-                        int var11 = var3 + var9 * var6 + var8 * var7;
-                        int var12 = var4 + var10;
-                        int var13 = var5 + var9 * var7 - var8 * var6;
-                        boolean var14 = var10 < 0;
-                        var1.method_3690(var11, var12, var13, var14 ? Block.OBSIDIAN.id : 0);
+            for (int var15 = -2; var15 <= 2; var15++) {
+                for (int var16 = -2; var16 <= 2; var16++) {
+                    for (int var17 = -1; var17 < 3; var17++) {
+                        int var18 = var10 + var16 * var13 + var15 * var14;
+                        int var19 = var11 + var17;
+                        int var20 = var12 + var16 * var14 - var15 * var13;
+                        boolean var21 = var17 < 0;
+                        var1.method_3690(var18, var19, var20, var21 ? Block.OBSIDIAN.id : 0);
                     }
                 }
             }
 
-            var2.refreshPositionAndAngles(var3, var4, var5, var2.yaw, 0.0F);
+            var2.refreshPositionAndAngles(var10, var11, var12, var2.yaw, 0.0F);
             var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
         }
     }
 
-    public boolean method_3802(World var1, Entity var2) {
-        short var3 = 128;
-        double var4 = -1.0;
-        int var6 = 0;
-        int var7 = 0;
-        int var8 = 0;
-        int var9 = MathHelper.floor(var2.x);
-        int var10 = MathHelper.floor(var2.z);
+    public boolean method_4700(World var1, Entity var2, double var3, double var5, double var7, float var9) {
+        short var10 = 128;
+        double var11 = -1.0;
+        int var13 = 0;
+        int var14 = 0;
+        int var15 = 0;
+        int var16 = MathHelper.floor(var2.x);
+        int var17 = MathHelper.floor(var2.z);
 
-        for (int var11 = var9 - var3; var11 <= var9 + var3; var11++) {
-            double var12 = var11 + 0.5 - var2.x;
+        for (int var18 = var16 - var10; var18 <= var16 + var10; var18++) {
+            double var19 = var18 + 0.5 - var2.x;
 
-            for (int var14 = var10 - var3; var14 <= var10 + var3; var14++) {
-                double var15 = var14 + 0.5 - var2.z;
+            for (int var21 = var17 - var10; var21 <= var17 + var10; var21++) {
+                double var22 = var21 + 0.5 - var2.z;
 
-                for (int var17 = var1.getEffectiveHeight() - 1; var17 >= 0; var17--) {
-                    if (var1.getBlock(var11, var17, var14) == Block.NETHER_PORTAL.id) {
-                        while (var1.getBlock(var11, var17 - 1, var14) == Block.NETHER_PORTAL.id) {
-                            var17--;
+                for (int var24 = var1.getEffectiveHeight() - 1; var24 >= 0; var24--) {
+                    if (var1.getBlock(var18, var24, var21) == Block.NETHER_PORTAL.id) {
+                        while (var1.getBlock(var18, var24 - 1, var21) == Block.NETHER_PORTAL.id) {
+                            var24--;
                         }
 
-                        double var18 = var17 + 0.5 - var2.y;
-                        double var20 = var12 * var12 + var18 * var18 + var15 * var15;
-                        if (var4 < 0.0 || var20 < var4) {
-                            var4 = var20;
-                            var6 = var11;
-                            var7 = var17;
-                            var8 = var14;
+                        double var25 = var24 + 0.5 - var2.y;
+                        double var27 = var19 * var19 + var25 * var25 + var22 * var22;
+                        if (var11 < 0.0 || var27 < var11) {
+                            var11 = var27;
+                            var13 = var18;
+                            var14 = var24;
+                            var15 = var21;
                         }
                     }
                 }
             }
         }
 
-        if (var4 >= 0.0) {
-            int var22 = var6;
-            int var23 = var7;
-            int var13 = var8;
-            double var24 = var22 + 0.5;
-            double var16 = var23 + 0.5;
-            double var25 = var13 + 0.5;
-            if (var1.getBlock(var22 - 1, var23, var13) == Block.NETHER_PORTAL.id) {
-                var24 -= 0.5;
-            }
-
-            if (var1.getBlock(var22 + 1, var23, var13) == Block.NETHER_PORTAL.id) {
-                var24 += 0.5;
-            }
-
-            if (var1.getBlock(var22, var23, var13 - 1) == Block.NETHER_PORTAL.id) {
-                var25 -= 0.5;
-            }
-
-            if (var1.getBlock(var22, var23, var13 + 1) == Block.NETHER_PORTAL.id) {
-                var25 += 0.5;
-            }
-
-            var2.refreshPositionAndAngles(var24, var16, var25, var2.yaw, 0.0F);
-            var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
-            return true;
-        } else {
+        if (!(var11 >= 0.0)) {
             return false;
         }
+
+        int var46 = var13;
+        int var48 = var14;
+        int var20 = var15;
+        double var50 = var46 + 0.5;
+        double var23 = var48 + 0.5;
+        double var51 = var20 + 0.5;
+        int var52 = -1;
+        if (var1.getBlock(var46 - 1, var48, var20) == Block.NETHER_PORTAL.id) {
+            var52 = 2;
+        }
+
+        if (var1.getBlock(var46 + 1, var48, var20) == Block.NETHER_PORTAL.id) {
+            var52 = 0;
+        }
+
+        if (var1.getBlock(var46, var48, var20 - 1) == Block.NETHER_PORTAL.id) {
+            var52 = 3;
+        }
+
+        if (var1.getBlock(var46, var48, var20 + 1) == Block.NETHER_PORTAL.id) {
+            var52 = 1;
+        }
+
+        int var28 = var2.getLastNetherPortalAxis();
+        if (var52 > -1) {
+            int var29 = Axis.ROTATE_COUNTER_CLOCKWISE[var52];
+            int var30 = Axis.OFFSET_X[var52];
+            int var31 = Axis.OFFSET_Z[var52];
+            int var32 = Axis.OFFSET_X[var29];
+            int var33 = Axis.OFFSET_Z[var29];
+            boolean var34 = !var1.isAir(var46 + var30 + var32, var48, var20 + var31 + var33)
+                || !var1.isAir(var46 + var30 + var32, var48 + 1, var20 + var31 + var33);
+            boolean var35 = !var1.isAir(var46 + var30, var48, var20 + var31) || !var1.isAir(var46 + var30, var48 + 1, var20 + var31);
+            if (var34 && var35) {
+                var52 = Axis.OPPOSITE[var52];
+                var29 = Axis.OPPOSITE[var29];
+                var30 = Axis.OFFSET_X[var52];
+                var31 = Axis.OFFSET_Z[var52];
+                var32 = Axis.OFFSET_X[var29];
+                var33 = Axis.OFFSET_Z[var29];
+                var46 -= var32;
+                var50 -= var32;
+                var20 -= var33;
+                var51 -= var33;
+                var34 = !var1.isAir(var46 + var30 + var32, var48, var20 + var31 + var33)
+                    || !var1.isAir(var46 + var30 + var32, var48 + 1, var20 + var31 + var33);
+                var35 = !var1.isAir(var46 + var30, var48, var20 + var31) || !var1.isAir(var46 + var30, var48 + 1, var20 + var31);
+            }
+
+            float var36 = 0.5F;
+            float var37 = 0.5F;
+            if (!var34 && var35) {
+                var36 = 1.0F;
+            } else if (var34 && !var35) {
+                var36 = 0.0F;
+            } else if (var34 && var35) {
+                var37 = 0.0F;
+            }
+
+            var50 += var32 * var36 + var37 * var30;
+            var51 += var33 * var36 + var37 * var31;
+            float var38 = 0.0F;
+            float var39 = 0.0F;
+            float var40 = 0.0F;
+            float var41 = 0.0F;
+            if (var52 == var28) {
+                var38 = 1.0F;
+                var39 = 1.0F;
+            } else if (var52 == Axis.OPPOSITE[var28]) {
+                var38 = -1.0F;
+                var39 = -1.0F;
+            } else if (var52 == Axis.ROTATE_CLOCKWISE[var28]) {
+                var40 = 1.0F;
+                var41 = -1.0F;
+            } else {
+                var40 = -1.0F;
+                var41 = 1.0F;
+            }
+
+            double var42 = var2.velocityX;
+            double var44 = var2.velocityZ;
+            var2.velocityX = var42 * var38 + var44 * var41;
+            var2.velocityZ = var42 * var40 + var44 * var39;
+            var2.yaw = var9 - var28 * 90 + var52 * 90;
+        } else {
+            var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
+        }
+
+        var2.refreshPositionAndAngles(var50, var23, var51, var2.yaw, var2.pitch);
+        return true;
     }
 
     public boolean method_3803(World var1, Entity var2) {

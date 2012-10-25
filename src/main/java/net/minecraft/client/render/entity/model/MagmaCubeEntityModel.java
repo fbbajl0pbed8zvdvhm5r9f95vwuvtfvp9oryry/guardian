@@ -51,7 +51,7 @@ public class MagmaCubeEntityModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.field_1487.render(var7);
 
         for (ModelPart var11 : this.field_1486) {

@@ -30,7 +30,7 @@ public class CrashReportPanel extends Panel {
         try {
             var5 = var5 + "Generated " + new SimpleDateFormat().format(new Date()) + "\n";
             var5 = var5 + "\n";
-            var5 = var5 + var1.getStackTrace();
+            var5 = var5 + var1.method_22521();
             var4 = GL11.glGetString(7936);
         } catch (Throwable var8) {
             var5 = var5 + "[failed to get system properties (" + var8 + ")]\n";

@@ -14,6 +14,11 @@ public class MeCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 0;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.me.usage");
     }
@@ -21,7 +26,7 @@ public class MeCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length > 0) {
-            String var3 = method_2892(var2, 0);
+            String var3 = method_4635(var1, var2, 0);
             MinecraftServer.getServer().getPlayerManager().sendToAll(new ChatMessageS2CPacket("* " + var1.getUsername() + " " + var3));
         } else {
             throw new IncorrectUsageException("commands.me.usage");

@@ -16,6 +16,10 @@ public class SlimeEntityRenderer extends MobEntityRenderer {
     }
 
     protected int method_1594(SlimeEntity var1, int var2, float var3) {
+        if (var1.isInvisible()) {
+            return 0;
+        }
+
         if (var2 == 0) {
             this.method_1556(this.field_2137);
             GL11.glEnable(2977);

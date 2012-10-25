@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -10,8 +11,6 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class HostileEntity extends PathAwareEntity implements Monster {
-    protected int field_3930 = 2;
-
     public HostileEntity(World var1) {
         super(var1);
         this.experiencePoints = 5;
@@ -19,6 +18,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     public void method_2651() {
+        this.method_4479();
         float var1 = this.getBrightnessAtEyes(1.0F);
         if (var1 > 0.5F) {
             this.mobTicks += 2;
@@ -61,7 +61,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     public boolean method_2671(Entity var1) {
-        int var2 = this.field_3930;
+        int var2 = this.method_4551(var1);
         if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
             var2 += 3 << this.getStatusEffect(StatusEffect.STRENGTH).getAmplifier();
         }
@@ -70,7 +70,29 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
             var2 -= 2 << this.getStatusEffect(StatusEffect.WEAKNESS).getAmplifier();
         }
 
-        return var1.damage(DamageSource.mob(this), var2);
+        int var3 = 0;
+        if (var1 instanceof MobEntity) {
+            var2 += EnchantmentHelper.method_4647(this, (MobEntity)var1);
+            var3 += EnchantmentHelper.method_4651(this, (MobEntity)var1);
+        }
+
+        boolean var4 = var1.damage(DamageSource.mob(this), var2);
+        if (var4) {
+            if (var3 > 0) {
+                var1.addVelocity(
+                    -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F, 0.1, MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F
+                );
+                this.velocityX *= 0.6;
+                this.velocityZ *= 0.6;
+            }
+
+            int var5 = EnchantmentHelper.method_4646(this, (MobEntity)var1);
+            if (var5 > 0) {
+                var1.setOnFireFor(var5 * 4);
+            }
+        }
+
+        return var4;
     }
 
     @Override
@@ -108,6 +130,10 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     @Override
     public boolean canSpawn() {
         return this.method_3087() && super.canSpawn();
+    }
+
+    public int method_4551(Entity var1) {
+        return 2;
     }
 }
 

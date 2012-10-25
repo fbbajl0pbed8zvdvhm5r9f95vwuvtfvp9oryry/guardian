@@ -66,7 +66,7 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         if (!this.field_283) {
             if (var5 == 0 || var5 != 1 && var7 > 0.5) {
                 int var9 = var1.getBlockData(var2, var3, var4) & 7;
@@ -81,7 +81,7 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    protected int method_431(int var1) {
+    public int method_431(int var1) {
         return var1 & 7;
     }
 

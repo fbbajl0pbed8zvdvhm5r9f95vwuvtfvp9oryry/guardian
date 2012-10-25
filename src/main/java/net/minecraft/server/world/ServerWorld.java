@@ -63,7 +63,6 @@ public class ServerWorld extends World {
     private Set field_2811;
     private TreeSet scheduledTicks;
     public ServerChunkProvider chunkCache;
-    public boolean field_2821 = false;
     public boolean savingDisabled;
     private boolean ready;
     private int idleTimeout = 0;
@@ -121,7 +120,10 @@ public class ServerWorld extends World {
         }
 
         this.profiler.push("mobSpawner");
-        MobSpawnerHelper.method_3796(this, this.spawnAnimals, this.spawnMonsters && this.levelProperties.getTimeOfDay() % 400L == 0L);
+        if (this.getGameRules().getBoolean("doMobSpawning")) {
+            MobSpawnerHelper.tickSpawners(this, this.spawnAnimals, this.spawnMonsters, this.levelProperties.getTime() % 400L == 0L);
+        }
+
         this.profiler.swap("chunkSource");
         this.chunkProvider.tickChunks();
         int var4 = this.method_3597(1.0F);
@@ -130,6 +132,7 @@ public class ServerWorld extends World {
         }
 
         this.method_2131();
+        this.levelProperties.setTime(this.levelProperties.getTime() + 1L);
         this.levelProperties.setDayTime(this.levelProperties.getTimeOfDay() + 1L);
         this.profiler.swap("tickPending");
         this.method_3644(false);
@@ -240,7 +243,7 @@ public class ServerWorld extends World {
                 int var11 = this.getSurfaceY(var9, var10);
                 if (this.isBeingRainedOn(var9, var11, var10)) {
                     this.addEntity(new LightningBoltEntity(this, var9, var11, var10));
-                    this.field_4553 = 2;
+                    this.field_23088 = 2;
                 }
             }
 
@@ -297,25 +300,37 @@ public class ServerWorld extends World {
 
     @Override
     public void method_3599(int var1, int var2, int var3, int var4, int var5) {
-        ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
-        byte var7 = 8;
-        if (this.immediateUpdates) {
-            if (this.isRegionLoaded(var6.x - var7, var6.y - var7, var6.z - var7, var6.x + var7, var6.y + var7, var6.z + var7)) {
-                int var8 = this.getBlock(var6.x, var6.y, var6.z);
-                if (var8 == var6.blockId && var8 > 0) {
-                    Block.BLOCKS[var8].onTick(this, var6.x, var6.y, var6.z, this.random);
-                }
-            }
-        } else {
-            if (this.isRegionLoaded(var1 - var7, var2 - var7, var3 - var7, var1 + var7, var2 + var7, var3 + var7)) {
-                if (var4 > 0) {
-                    var6.setTime(var5 + this.levelProperties.getTimeOfDay());
+        this.method_4682(var1, var2, var3, var4, var5, 0);
+    }
+
+    @Override
+    public void method_4682(int var1, int var2, int var3, int var4, int var5, int var6) {
+        ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
+        byte var8 = 8;
+        if (this.immediateUpdates && var4 > 0) {
+            if (Block.BLOCKS[var4].doImmediateUpdates()) {
+                if (this.isRegionLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
+                    int var9 = this.getBlock(var7.x, var7.y, var7.z);
+                    if (var9 == var7.blockId && var9 > 0) {
+                        Block.BLOCKS[var9].onTick(this, var7.x, var7.y, var7.z, this.random);
+                    }
                 }
 
-                if (!this.field_2811.contains(var6)) {
-                    this.field_2811.add(var6);
-                    this.scheduledTicks.add(var6);
-                }
+                return;
+            }
+
+            var5 = 1;
+        }
+
+        if (this.isRegionLoaded(var1 - var8, var2 - var8, var3 - var8, var1 + var8, var2 + var8, var3 + var8)) {
+            if (var4 > 0) {
+                var7.setTime(var5 + this.levelProperties.getTime());
+                var7.setPriority(var6);
+            }
+
+            if (!this.field_2811.contains(var7)) {
+                this.field_2811.add(var7);
+                this.scheduledTicks.add(var7);
             }
         }
     }
@@ -324,7 +339,7 @@ public class ServerWorld extends World {
     public void method_3653(int var1, int var2, int var3, int var4, int var5) {
         ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
         if (var4 > 0) {
-            var6.setTime(var5 + this.levelProperties.getTimeOfDay());
+            var6.setTime(var5 + this.levelProperties.getTime());
         }
 
         if (!this.field_2811.contains(var6)) {
@@ -336,14 +351,18 @@ public class ServerWorld extends World {
     @Override
     public void tickEntities() {
         if (this.playerEntities.isEmpty()) {
-            if (this.idleTimeout++ >= 60) {
+            if (this.idleTimeout++ >= 1200) {
                 return;
             }
         } else {
-            this.idleTimeout = 0;
+            this.resetIdleTimeout();
         }
 
         super.tickEntities();
+    }
+
+    public void resetIdleTimeout() {
+        this.idleTimeout = 0;
     }
 
     @Override
@@ -359,7 +378,7 @@ public class ServerWorld extends World {
 
         for (int var3 = 0; var3 < var2; var3++) {
             ScheduledTick var4 = (ScheduledTick)this.scheduledTicks.first();
-            if (!var1 && var4.time > this.levelProperties.getTimeOfDay()) {
+            if (!var1 && var4.time > this.levelProperties.getTime()) {
                 break;
             }
 
@@ -572,7 +591,8 @@ public class ServerWorld extends World {
         }
     }
 
-    public Entity method_2133(int var1) {
+    @Override
+    public Entity getEntityById(int var1) {
         return (Entity)this.field_2818.get(var1);
     }
 
@@ -593,21 +613,25 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public Explosion method_3630(Entity var1, double var2, double var4, double var6, float var8, boolean var9) {
-        Explosion var10 = new Explosion(this, var1, var2, var4, var6, var8);
-        var10.createFire = var9;
-        var10.collectBlocksAndDamageEntities();
-        var10.affectWorld(false);
+    public Explosion createExplosion(Entity var1, double var2, double var4, double var6, float var8, boolean var9, boolean var10) {
+        Explosion var11 = new Explosion(this, var1, var2, var4, var6, var8);
+        var11.createFire = var9;
+        var11.destructive = var10;
+        var11.collectBlocksAndDamageEntities();
+        var11.affectWorld(false);
+        if (!var10) {
+            var11.affectedBlocks.clear();
+        }
 
-        for (PlayerEntity var12 : this.playerEntities) {
-            if (var12.squaredDistanceTo(var2, var4, var6) < 4096.0) {
-                ((ServerPlayerEntity)var12)
+        for (PlayerEntity var13 : this.playerEntities) {
+            if (var13.squaredDistanceTo(var2, var4, var6) < 4096.0) {
+                ((ServerPlayerEntity)var13)
                     .field_2823
-                    .sendPacket(new ExplosionS2CPacket(var2, var4, var6, var8, var10.affectedBlocks, (Vec3d)var10.getAffectedPlayers().get(var12)));
+                    .sendPacket(new ExplosionS2CPacket(var2, var4, var6, var8, var11.affectedBlocks, (Vec3d)var11.getAffectedPlayers().get(var13)));
             }
         }
 
-        return var10;
+        return var11;
     }
 
     @Override
@@ -682,22 +706,6 @@ public class ServerWorld extends World {
 
     public EntityTracker getEntityTracker() {
         return this.entityTracker;
-    }
-
-    public void method_2135(long var1) {
-        long var3 = var1 - this.levelProperties.getTimeOfDay();
-
-        for (ScheduledTick var6 : this.field_2811) {
-            var6.time += var3;
-        }
-
-        for (Block var8 : Block.BLOCKS) {
-            if (var8 != null) {
-                var8.method_423(this, var3, var1);
-            }
-        }
-
-        this.setTimeOfDay(var1);
     }
 
     public PlayerWorldManager getPlayerWorldManager() {

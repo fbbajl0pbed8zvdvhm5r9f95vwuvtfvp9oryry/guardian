@@ -12,7 +12,9 @@ import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
+import net.minecraft.entity.EntityTracker;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.control.JumpControl;
 import net.minecraft.entity.ai.control.LookControl;
@@ -25,9 +27,18 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.network.class_645;
+import net.minecraft.network.packet.s2c.play.EntityEquipmentUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ItemCollectS2CPacket;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -36,6 +47,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends Entity {
+    private static final float[] field_5338 = new float[]{0.0F, 0.0F, 0.005F, 0.01F};
+    private static final float[] field_5343 = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
+    private static final float[] field_5344 = new float[]{0.0F, 0.0F, 0.005F, 0.02F};
+    public static final float[] field_5334 = new float[]{0.0F, 0.01F, 0.07F, 0.2F};
     public int field_3310 = 20;
     public float field_3311;
     public float field_3312;
@@ -62,7 +77,7 @@ public abstract class MobEntity extends Entity {
     protected int health;
     public int field_3295;
     protected int field_3296;
-    private int ambientSoundChance;
+    public int ambientSoundChance;
     public int hurtTime;
     public int field_3298;
     public float field_3299 = 0.0F;
@@ -82,7 +97,7 @@ public abstract class MobEntity extends Entity {
     private MobEntity field_3329 = null;
     private int field_3356 = 0;
     private MobEntity field_3357 = null;
-    public int field_3333 = 0;
+    public int field_23096 = 0;
     public int field_3334 = 0;
     protected HashMap effects = new HashMap();
     private boolean field_3358 = true;
@@ -99,6 +114,14 @@ public abstract class MobEntity extends Entity {
     private float field_3324;
     private BlockPos field_3325 = new BlockPos(0, 0, 0);
     private float field_3326 = -1.0F;
+    private ItemStack[] armorInventory = new ItemStack[5];
+    protected float[] armorDropChances = new float[5];
+    private ItemStack[] field_5336 = new ItemStack[5];
+    public boolean field_5340 = false;
+    public int field_5341 = 0;
+    protected boolean pickUpLoot = false;
+    private boolean persistent = false;
+    protected boolean field_23097 = false;
     protected int field_3338;
     protected double field_3339;
     protected double field_3340;
@@ -135,6 +158,11 @@ public abstract class MobEntity extends Entity {
         this.field_3311 = (float)Math.random() * 12398.0F;
         this.yaw = (float)(Math.random() * (float) Math.PI * 2.0);
         this.field_3315 = this.yaw;
+
+        for (int var2 = 0; var2 < this.armorDropChances.length; var2++) {
+            this.armorDropChances[var2] = 0.05F;
+        }
+
         this.stepHeight = 0.5F;
     }
 
@@ -220,6 +248,25 @@ public abstract class MobEntity extends Entity {
     public void onEatingGrass() {
     }
 
+    @Override
+    protected void method_2489(double var1, boolean var3) {
+        if (var3 && this.fallDistance > 0.0F) {
+            int var4 = MathHelper.floor(this.x);
+            int var5 = MathHelper.floor(this.y - 0.2F - this.heightOffset);
+            int var6 = MathHelper.floor(this.z);
+            int var7 = this.world.getBlock(var4, var5, var6);
+            if (var7 == 0 && this.world.getBlock(var4, var5 - 1, var6) == Block.WOODEN_FENCE.id) {
+                var7 = this.world.getBlock(var4, var5 - 1, var6);
+            }
+
+            if (var7 > 0) {
+                Block.BLOCKS[var7].method_417(this.world, var4, var5, var6, this, this.fallDistance);
+            }
+        }
+
+        super.method_2489(var1, var3);
+    }
+
     public boolean method_2589() {
         return this.method_2652(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
     }
@@ -257,26 +304,27 @@ public abstract class MobEntity extends Entity {
     @Override
     protected void initDataTracker() {
         this.dataTracker.track(8, this.field_3359);
+        this.dataTracker.track(9, (byte)0);
     }
 
     public boolean method_2673(Entity var1) {
         return this.world
                 .rayTrace(
-                    Vec3d.getVec3dPool().getOrCreate(this.x, this.y + this.getEyeHeight(), this.z),
-                    Vec3d.getVec3dPool().getOrCreate(var1.x, var1.y + var1.getEyeHeight(), var1.z)
+                    this.world.getVectorPool().getOrCreate(this.x, this.y + this.getEyeHeight(), this.z),
+                    this.world.getVectorPool().getOrCreate(var1.x, var1.y + var1.getEyeHeight(), var1.z)
                 )
             == null;
-    }
-
-    @Override
-    public boolean collides() {
-        return !this.removed;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
         return this.texture;
+    }
+
+    @Override
+    public boolean collides() {
+        return !this.removed;
     }
 
     @Override
@@ -418,7 +466,8 @@ public abstract class MobEntity extends Entity {
     }
 
     protected int method_2664(int var1) {
-        return var1 - 1;
+        int var2 = EnchantmentHelper.method_4650(this);
+        return var2 > 0 && this.random.nextInt(var2 + 1) > 0 ? var1 : var1 - 1;
     }
 
     protected int method_2585(PlayerEntity var1) {
@@ -456,24 +505,46 @@ public abstract class MobEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void method_2488(double var1, double var3, double var5, float var7, float var8, int var9) {
+        this.heightOffset = 0.0F;
+        this.field_3339 = var1;
+        this.field_3340 = var3;
+        this.field_3341 = var5;
+        this.field_3342 = var7;
+        this.field_3343 = var8;
+        this.field_3338 = var9;
+    }
+
     @Override
     public void tick() {
         super.tick();
-        if (this.field_3333 > 0) {
+        if (!this.world.isClient) {
+            for (int var1 = 0; var1 < 5; var1++) {
+                ItemStack var2 = this.method_4484(var1);
+                if (!ItemStack.equalsAll(var2, this.field_5336[var1])) {
+                    ((ServerWorld)this.world).getEntityTracker().sendToOtherTrackingEntities(this, new EntityEquipmentUpdateS2CPacket(this.id, var1, var2));
+                    this.field_5336[var1] = var2 == null ? null : var2.copy();
+                }
+            }
+        }
+
+        if (this.field_23096 > 0) {
             if (this.field_3334 <= 0) {
                 this.field_3334 = 60;
             }
 
             this.field_3334--;
             if (this.field_3334 <= 0) {
-                this.field_3333--;
+                this.field_23096--;
             }
         }
 
         this.method_2651();
-        double var1 = this.x - this.prevX;
+        double var12 = this.x - this.prevX;
         double var3 = this.z - this.prevZ;
-        float var5 = (float)(var1 * var1 + var3 * var3);
+        float var5 = (float)(var12 * var12 + var3 * var3);
         float var6 = this.field_3313;
         float var7 = 0.0F;
         this.field_3317 = this.field_3318;
@@ -481,7 +552,7 @@ public abstract class MobEntity extends Entity {
         if (!(var5 <= 0.0025000002F)) {
             var8 = 1.0F;
             var7 = (float)Math.sqrt(var5) * 3.0F;
-            var6 = (float)Math.atan2(var3, var1) * 180.0F / (float) Math.PI - 90.0F;
+            var6 = (float)Math.atan2(var3, var12) * 180.0F / (float) Math.PI - 90.0F;
         }
 
         if (this.field_3293 > 0.0F) {
@@ -558,18 +629,6 @@ public abstract class MobEntity extends Entity {
         this.field_3319 += var7;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void method_2488(double var1, double var3, double var5, float var7, float var8, int var9) {
-        this.heightOffset = 0.0F;
-        this.field_3339 = var1;
-        this.field_3340 = var3;
-        this.field_3341 = var5;
-        this.field_3342 = var7;
-        this.field_3343 = var8;
-        this.field_3338 = var9;
-    }
-
     public void method_2667(int var1) {
         if (this.health > 0) {
             this.health += var1;
@@ -607,6 +666,10 @@ public abstract class MobEntity extends Entity {
 
         if (var1.isFire() && this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
             return false;
+        }
+
+        if ((var1 == DamageSource.ANVIL || var1 == DamageSource.FALLING_BLOCK) && this.method_4484(4) != null) {
+            var2 = (int)(var2 * 0.55F);
         }
 
         this.field_3309 = 1.5F;
@@ -686,15 +749,24 @@ public abstract class MobEntity extends Entity {
             : (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
     }
 
+    public int method_2601() {
+        int var1 = 0;
+
+        for (ItemStack var5 : this.getArmorStacks()) {
+            if (var5 != null && var5.getItem() instanceof ArmorItem) {
+                int var6 = ((ArmorItem)var5.getItem()).protection;
+                var1 += var6;
+            }
+        }
+
+        return var1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void animateDamage() {
         this.hurtTime = this.field_3298 = 10;
         this.field_3299 = 0.0F;
-    }
-
-    public int method_2601() {
-        return 0;
     }
 
     protected void method_2670(int var1) {
@@ -725,9 +797,11 @@ public abstract class MobEntity extends Entity {
     }
 
     protected void method_2653(DamageSource var1, int var2) {
-        var2 = this.method_2626(var1, var2);
-        var2 = this.method_2648(var1, var2);
-        this.health -= var2;
+        if (!this.field_23097) {
+            var2 = this.method_2626(var1, var2);
+            var2 = this.method_2648(var1, var2);
+            this.health -= var2;
+        }
     }
 
     protected float method_2602() {
@@ -739,11 +813,11 @@ public abstract class MobEntity extends Entity {
     }
 
     protected String getHurtSound() {
-        return "damage.hurtflesh";
+        return "damage.hit";
     }
 
     protected String getDeathSound() {
-        return "damage.hurtflesh";
+        return "damage.hit";
     }
 
     public void method_2584(Entity var1, int var2, double var3, double var5) {
@@ -775,11 +849,12 @@ public abstract class MobEntity extends Entity {
         if (!this.world.isClient) {
             int var3 = 0;
             if (var2 instanceof PlayerEntity) {
-                var3 = EnchantmentHelper.method_3536(((PlayerEntity)var2).inventory);
+                var3 = EnchantmentHelper.method_4655((MobEntity)var2);
             }
 
-            if (!this.method_2662()) {
+            if (!this.method_2662() && this.world.getGameRules().getBoolean("doMobLoot")) {
                 this.method_2587(this.field_3332 > 0, var3);
+                this.method_4472(this.field_3332 > 0, var3);
                 if (this.field_3332 > 0) {
                     int var4 = this.random.nextInt(200) - var3;
                     if (var4 < 5) {
@@ -958,19 +1033,38 @@ public abstract class MobEntity extends Entity {
         var1.putShort("HurtTime", (short)this.hurtTime);
         var1.putShort("DeathTime", (short)this.deathTime);
         var1.putShort("AttackTime", (short)this.attackTime);
-        if (!this.effects.isEmpty()) {
-            NbtList var2 = new NbtList();
+        var1.putBoolean("CanPickUpLoot", this.pickUpLoot);
+        var1.putBoolean("PersistenceRequired", this.persistent);
+        var1.putBoolean("Invulnerable", this.field_23097);
+        NbtList var2 = new NbtList();
 
-            for (StatusEffectInstance var4 : this.effects.values()) {
-                NbtCompound var5 = new NbtCompound();
-                var5.putByte("Id", (byte)var4.getEffectId());
-                var5.putByte("Amplifier", (byte)var4.getAmplifier());
-                var5.putInt("Duration", var4.getDuration());
-                var2.addItem(var5);
+        for (int var3 = 0; var3 < this.armorInventory.length; var3++) {
+            NbtCompound var4 = new NbtCompound();
+            if (this.armorInventory[var3] != null) {
+                this.armorInventory[var3].toNbt(var4);
             }
 
-            var1.put("ActiveEffects", var2);
+            var2.addItem(var4);
         }
+
+        var1.put("Equipment", var2);
+        if (!this.effects.isEmpty()) {
+            NbtList var6 = new NbtList();
+
+            for (StatusEffectInstance var5 : this.effects.values()) {
+                var6.addItem(var5.toNbt(new NbtCompound()));
+            }
+
+            var1.put("ActiveEffects", var6);
+        }
+
+        NbtList var7 = new NbtList();
+
+        for (int var9 = 0; var9 < this.armorDropChances.length; var9++) {
+            var7.addItem(new NbtFloat(var9 + "", this.armorDropChances[var9]));
+        }
+
+        var1.put("DropChances", var7);
     }
 
     @Override
@@ -987,15 +1081,32 @@ public abstract class MobEntity extends Entity {
         this.hurtTime = var1.getShort("HurtTime");
         this.deathTime = var1.getShort("DeathTime");
         this.attackTime = var1.getShort("AttackTime");
-        if (var1.contains("ActiveEffects")) {
-            NbtList var2 = var1.getList("ActiveEffects");
+        this.pickUpLoot = var1.getBoolean("CanPickUpLoot");
+        this.persistent = var1.getBoolean("PersistenceRequired");
+        this.field_23097 = var1.getBoolean("Invulnerable");
+        if (var1.contains("Equipment")) {
+            NbtList var2 = var1.getList("Equipment");
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                NbtCompound var4 = (NbtCompound)var2.getItem(var3);
-                byte var5 = var4.getByte("Id");
-                byte var6 = var4.getByte("Amplifier");
-                int var7 = var4.getInt("Duration");
-                this.effects.put(Integer.valueOf(var5), new StatusEffectInstance(var5, var7, var6));
+            for (int var3 = 0; var3 < this.armorInventory.length; var3++) {
+                this.armorInventory[var3] = ItemStack.fromNbt((NbtCompound)var2.getItem(var3));
+            }
+        }
+
+        if (var1.contains("ActiveEffects")) {
+            NbtList var6 = var1.getList("ActiveEffects");
+
+            for (int var8 = 0; var8 < var6.size(); var8++) {
+                NbtCompound var4 = (NbtCompound)var6.getItem(var8);
+                StatusEffectInstance var5 = StatusEffectInstance.fromNbt(var4);
+                this.effects.put(var5.getEffectId(), var5);
+            }
+        }
+
+        if (var1.contains("DropChances")) {
+            NbtList var7 = var1.getList("DropChances");
+
+            for (int var9 = 0; var9 < var7.size(); var9++) {
+                this.armorDropChances[var9] = ((NbtFloat)var7.getItem(var9)).value;
             }
         }
     }
@@ -1083,10 +1194,10 @@ public abstract class MobEntity extends Entity {
         this.field_3347 *= 0.98F;
         this.field_3348 *= 0.98F;
         this.field_3349 *= 0.9F;
-        float var9 = this.field_3289;
+        float var11 = this.field_3289;
         this.field_3289 = this.field_3289 * this.getSpeed();
         this.method_2657(this.field_3347, this.field_3348);
-        this.field_3289 = var9;
+        this.field_3289 = var11;
         this.world.profiler.pop();
         this.world.profiler.push("push");
         if (!this.world.isClient) {
@@ -1094,13 +1205,73 @@ public abstract class MobEntity extends Entity {
             if (var2 != null && !var2.isEmpty()) {
                 for (Entity var4 : var2) {
                     if (var4.isPushable()) {
-                        var4.pushAwayFrom(this);
+                        this.method_4483(var4);
                     }
                 }
             }
         }
 
         this.world.profiler.pop();
+        this.world.profiler.push("looting");
+        if (!this.world.isClient && this.pickUpLoot && this.world.getGameRules().getBoolean("mobGriefing")) {
+            for (ItemEntity var15 : this.world.getEntitiesInBox(ItemEntity.class, this.boundingBox.expand(1.0, 0.0, 1.0))) {
+                if (!var15.removed && var15.field_23087 != null) {
+                    ItemStack var16 = var15.field_23087;
+                    int var6 = method_4471(var16);
+                    if (var6 > -1) {
+                        boolean var17 = true;
+                        ItemStack var8 = this.method_4484(var6);
+                        if (var8 != null) {
+                            if (var6 == 0) {
+                                if (var16.getItem() instanceof SwordItem && !(var8.getItem() instanceof SwordItem)) {
+                                    var17 = true;
+                                } else if (var16.getItem() instanceof SwordItem && var8.getItem() instanceof SwordItem) {
+                                    SwordItem var9 = (SwordItem)var16.getItem();
+                                    SwordItem var10 = (SwordItem)var8.getItem();
+                                    if (var9.method_4632() == var10.method_4632()) {
+                                        var17 = var16.getData() > var8.getData() || var16.hasNbt() && !var8.hasNbt();
+                                    } else {
+                                        var17 = var9.method_4632() > var10.method_4632();
+                                    }
+                                } else {
+                                    var17 = false;
+                                }
+                            } else if (var16.getItem() instanceof ArmorItem && !(var8.getItem() instanceof ArmorItem)) {
+                                var17 = true;
+                            } else if (var16.getItem() instanceof ArmorItem && var8.getItem() instanceof ArmorItem) {
+                                ArmorItem var18 = (ArmorItem)var16.getItem();
+                                ArmorItem var19 = (ArmorItem)var8.getItem();
+                                if (var18.protection == var19.protection) {
+                                    var17 = var16.getData() > var8.getData() || var16.hasNbt() && !var8.hasNbt();
+                                } else {
+                                    var17 = var18.protection > var19.protection;
+                                }
+                            } else {
+                                var17 = false;
+                            }
+                        }
+
+                        if (var17) {
+                            if (var8 != null && this.random.nextFloat() - 0.1F < this.armorDropChances[var6]) {
+                                this.dropItem(var8, 0.0F);
+                            }
+
+                            this.setArmorSlot(var6, var16);
+                            this.armorDropChances[var6] = 2.0F;
+                            this.persistent = true;
+                            this.method_3162(var15, 1);
+                            var15.remove();
+                        }
+                    }
+                }
+            }
+        }
+
+        this.world.profiler.pop();
+    }
+
+    protected void method_4483(Entity var1) {
+        var1.pushAwayFrom(this);
     }
 
     protected boolean method_2608() {
@@ -1139,20 +1310,22 @@ public abstract class MobEntity extends Entity {
     }
 
     protected void checkDespawn() {
-        PlayerEntity var1 = this.world.getClosestPlayer(this, -1.0);
-        if (var1 != null) {
-            double var2 = var1.x - this.x;
-            double var4 = var1.y - this.y;
-            double var6 = var1.z - this.z;
-            double var8 = var2 * var2 + var4 * var4 + var6 * var6;
-            if (this.canImmediatelyDespawn() && var8 > 16384.0) {
-                this.remove();
-            }
+        if (!this.persistent) {
+            PlayerEntity var1 = this.world.getClosestPlayer(this, -1.0);
+            if (var1 != null) {
+                double var2 = var1.x - this.x;
+                double var4 = var1.y - this.y;
+                double var6 = var1.z - this.z;
+                double var8 = var2 * var2 + var4 * var4 + var6 * var6;
+                if (this.canImmediatelyDespawn() && var8 > 16384.0) {
+                    this.remove();
+                }
 
-            if (this.mobTicks > 600 && this.random.nextInt(800) == 0 && var8 > 1024.0 && this.canImmediatelyDespawn()) {
-                this.remove();
-            } else if (var8 < 1024.0) {
-                this.mobTicks = 0;
+                if (this.mobTicks > 600 && this.random.nextInt(800) == 0 && var8 > 1024.0 && this.canImmediatelyDespawn()) {
+                    this.remove();
+                } else if (var8 < 1024.0) {
+                    this.mobTicks = 0;
+                }
             }
         }
     }
@@ -1228,6 +1401,21 @@ public abstract class MobEntity extends Entity {
         }
     }
 
+    protected void method_4479() {
+        int var1 = this.method_4480();
+        if (this.field_5340) {
+            this.field_5341++;
+            if (this.field_5341 >= var1) {
+                this.field_5341 = 0;
+                this.field_5340 = false;
+            }
+        } else {
+            this.field_5341 = 0;
+        }
+
+        this.field_3293 = (float)this.field_5341 / var1;
+    }
+
     public int getLookPitchSpeed() {
         return 40;
     }
@@ -1274,11 +1462,6 @@ public abstract class MobEntity extends Entity {
         this.damage(DamageSource.OUT_OF_WORLD, 4);
     }
 
-    @Override
-    public Vec3d getRotation() {
-        return this.method_2666(1.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float method_2661(float var1) {
         float var2 = this.field_3293 - this.field_3292;
@@ -1292,13 +1475,18 @@ public abstract class MobEntity extends Entity {
     @Environment(EnvType.CLIENT)
     public Vec3d method_2663(float var1) {
         if (var1 == 1.0F) {
-            return Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
+            return this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
         }
 
         double var2 = this.prevX + (this.x - this.prevX) * var1;
         double var4 = this.prevY + (this.y - this.prevY) * var1;
         double var6 = this.prevZ + (this.z - this.prevZ) * var1;
-        return Vec3d.getVec3dPool().getOrCreate(var2, var4, var6);
+        return this.world.getVectorPool().getOrCreate(var2, var4, var6);
+    }
+
+    @Override
+    public Vec3d getRotation() {
+        return this.method_2666(1.0F);
     }
 
     public Vec3d method_2666(float var1) {
@@ -1307,7 +1495,7 @@ public abstract class MobEntity extends Entity {
             float var9 = MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
             float var10 = -MathHelper.cos(-this.pitch * (float) (Math.PI / 180.0));
             float var11 = MathHelper.sin(-this.pitch * (float) (Math.PI / 180.0));
-            return Vec3d.getVec3dPool().getOrCreate(var9 * var10, var11, var8 * var10);
+            return this.world.getVectorPool().getOrCreate(var9 * var10, var11, var8 * var10);
         } else {
             float var2 = this.prevPitch + (this.pitch - this.prevPitch) * var1;
             float var3 = this.prevYaw + (this.yaw - this.prevYaw) * var1;
@@ -1315,12 +1503,8 @@ public abstract class MobEntity extends Entity {
             float var5 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
             float var6 = -MathHelper.cos(-var2 * (float) (Math.PI / 180.0));
             float var7 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0));
-            return Vec3d.getVec3dPool().getOrCreate(var5 * var6, var7, var4 * var6);
+            return this.world.getVectorPool().getOrCreate(var5 * var6, var7, var4 * var6);
         }
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1336,9 +1520,12 @@ public abstract class MobEntity extends Entity {
         return this.world.rayTrace(var4, var6);
     }
 
-    @Environment(EnvType.CLIENT)
-    public ItemStack method_2640() {
-        return null;
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
+    public boolean method_2641() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1360,8 +1547,9 @@ public abstract class MobEntity extends Entity {
         }
     }
 
-    public boolean method_2641() {
-        return false;
+    @Environment(EnvType.CLIENT)
+    public int method_2630(ItemStack var1, int var2) {
+        return var1.method_3429();
     }
 
     protected void method_2642() {
@@ -1379,39 +1567,50 @@ public abstract class MobEntity extends Entity {
         if (this.field_3358) {
             if (!this.world.isClient) {
                 if (this.effects.isEmpty()) {
+                    this.dataTracker.setProperty(9, (byte)0);
                     this.dataTracker.setProperty(8, 0);
+                    this.setInvisible(false);
                 } else {
-                    int var9 = StatusEffectStrings.method_3475(this.effects.values());
-                    this.dataTracker.setProperty(8, var9);
+                    int var11 = StatusEffectStrings.method_3475(this.effects.values());
+                    this.dataTracker.setProperty(9, Byte.valueOf((byte)(StatusEffectStrings.method_4633(this.effects.values()) ? 1 : 0)));
+                    this.dataTracker.setProperty(8, var11);
+                    this.setInvisible(this.method_4481(StatusEffect.INVISIBILITY.id));
                 }
             }
 
             this.field_3358 = false;
         }
 
-        if (this.random.nextBoolean()) {
-            int var10 = this.dataTracker.getInt(8);
-            if (var10 > 0) {
-                double var11 = (var10 >> 16 & 0xFF) / 255.0;
-                double var5 = (var10 >> 8 & 0xFF) / 255.0;
-                double var7 = (var10 >> 0 & 0xFF) / 255.0;
+        int var12 = this.dataTracker.getInt(8);
+        boolean var13 = this.dataTracker.getByte(9) > 0;
+        if (var12 > 0) {
+            boolean var4 = false;
+            if (!this.isInvisible()) {
+                var4 = this.random.nextBoolean();
+            } else {
+                var4 = this.random.nextInt(15) == 0;
+            }
+
+            if (var13) {
+                var4 &= this.random.nextInt(5) == 0;
+            }
+
+            if (var4 && var12 > 0) {
+                double var5 = (var12 >> 16 & 0xFF) / 255.0;
+                double var7 = (var12 >> 8 & 0xFF) / 255.0;
+                double var9 = (var12 >> 0 & 0xFF) / 255.0;
                 this.world
                     .spawnParticle(
-                        "mobSpell",
+                        var13 ? "mobSpellAmbient" : "mobSpell",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height - this.heightOffset,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
-                        var11,
                         var5,
-                        var7
+                        var7,
+                        var9
                     );
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_2630(ItemStack var1, int var2) {
-        return var1.method_3429();
     }
 
     public void method_2643() {
@@ -1429,6 +1628,10 @@ public abstract class MobEntity extends Entity {
 
     public Collection getEffects() {
         return this.effects.values();
+    }
+
+    public boolean method_4481(int var1) {
+        return this.effects.containsKey(var1);
     }
 
     public boolean hasStatusEffect(StatusEffect var1) {
@@ -1470,13 +1673,20 @@ public abstract class MobEntity extends Entity {
         return this.getEntityGroup() == EntityGroup.UNDEAD;
     }
 
-    protected void method_2582(StatusEffectInstance var1) {
-        this.field_3358 = true;
+    public void method_4482(int var1) {
+        StatusEffectInstance var2 = (StatusEffectInstance)this.effects.remove(var1);
+        if (var2 != null) {
+            this.method_2649(var2);
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public void removeEffect(int var1) {
         this.effects.remove(var1);
+    }
+
+    protected void method_2582(StatusEffectInstance var1) {
+        this.field_3358 = true;
     }
 
     protected void method_2628(StatusEffectInstance var1) {
@@ -1487,7 +1697,7 @@ public abstract class MobEntity extends Entity {
         this.field_3358 = true;
     }
 
-    protected float getSpeed() {
+    public float getSpeed() {
         float var1 = 1.0F;
         if (this.hasStatusEffect(StatusEffect.SPEED)) {
             var1 *= 1.0F + 0.2F * (this.getStatusEffect(StatusEffect.SPEED).getAmplifier() + 1);
@@ -1516,15 +1726,239 @@ public abstract class MobEntity extends Entity {
         this.world.playSound(this, "random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
 
         for (int var2 = 0; var2 < 5; var2++) {
-            Vec3d var3 = Vec3d.getVec3dPool().getOrCreate((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            Vec3d var3 = this.world.getVectorPool().getOrCreate((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
             var3.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var3.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-            Vec3d var4 = Vec3d.getVec3dPool().getOrCreate((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+            Vec3d var4 = this.world.getVectorPool().getOrCreate((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
             var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
             var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
             var4 = var4.offset(this.x, this.y + this.getEyeHeight(), this.z);
             this.world.spawnParticle("iconcrack_" + var1.getItem().id, var4.x, var4.y, var4.z, var3.x, var3.y + 0.05, var3.z);
         }
+    }
+
+    @Override
+    public int getSafeFallDistance() {
+        if (this.method_2623() == null) {
+            return 3;
+        }
+
+        int var1 = (int)(this.health - this.method_2599() * 0.33F);
+        var1 -= (3 - this.world.difficulty) * 4;
+        if (var1 < 0) {
+            var1 = 0;
+        }
+
+        return var1 + 3;
+    }
+
+    public ItemStack method_2640() {
+        return this.armorInventory[0];
+    }
+
+    public ItemStack method_4484(int var1) {
+        return this.armorInventory[var1];
+    }
+
+    public ItemStack method_4485(int var1) {
+        return this.armorInventory[var1 + 1];
+    }
+
+    @Override
+    public void setArmorSlot(int var1, ItemStack var2) {
+        this.armorInventory[var1] = var2;
+    }
+
+    @Override
+    public ItemStack[] getArmorStacks() {
+        return this.armorInventory;
+    }
+
+    protected void method_4472(boolean var1, int var2) {
+        for (int var3 = 0; var3 < this.getArmorStacks().length; var3++) {
+            ItemStack var4 = this.method_4484(var3);
+            boolean var5 = this.armorDropChances[var3] > 1.0F;
+            if (var4 != null && (var1 || var5) && this.random.nextFloat() - var2 * 0.01F < this.armorDropChances[var3]) {
+                if (!var5 && var4.isDamageable()) {
+                    int var6 = Math.max(var4.getMaxDamage() - 25, 1);
+                    int var7 = var4.getMaxDamage() - this.random.nextInt(this.random.nextInt(var6) + 1);
+                    if (var7 > var6) {
+                        var7 = var6;
+                    }
+
+                    if (var7 < 1) {
+                        var7 = 1;
+                    }
+
+                    var4.setDamage(var7);
+                }
+
+                this.dropItem(var4, 0.0F);
+            }
+        }
+    }
+
+    protected void method_4473() {
+        if (this.random.nextFloat() < field_5344[this.world.difficulty]) {
+            int var1 = this.random.nextInt(2);
+            float var2 = this.world.difficulty == 3 ? 0.1F : 0.25F;
+            if (this.random.nextFloat() < 0.07F) {
+                var1++;
+            }
+
+            if (this.random.nextFloat() < 0.07F) {
+                var1++;
+            }
+
+            if (this.random.nextFloat() < 0.07F) {
+                var1++;
+            }
+
+            for (int var3 = 3; var3 >= 0; var3--) {
+                ItemStack var4 = this.method_4485(var3);
+                if (var3 < 3 && this.random.nextFloat() < var2) {
+                    break;
+                }
+
+                if (var4 == null) {
+                    Item var5 = getArmorItem(var3 + 1, var1);
+                    if (var5 != null) {
+                        this.setArmorSlot(var3 + 1, new ItemStack(var5));
+                    }
+                }
+            }
+        }
+    }
+
+    public void method_3162(Entity var1, int var2) {
+        if (!var1.removed && !this.world.isClient) {
+            EntityTracker var3 = ((ServerWorld)this.world).getEntityTracker();
+            if (var1 instanceof ItemEntity) {
+                var3.sendToOtherTrackingEntities(var1, new ItemCollectS2CPacket(var1.id, this.id));
+            }
+
+            if (var1 instanceof AbstractArrowEntity) {
+                var3.sendToOtherTrackingEntities(var1, new ItemCollectS2CPacket(var1.id, this.id));
+            }
+
+            if (var1 instanceof ExperienceOrbEntity) {
+                var3.sendToOtherTrackingEntities(var1, new ItemCollectS2CPacket(var1.id, this.id));
+            }
+        }
+    }
+
+    public static int method_4471(ItemStack var0) {
+        if (var0.id == Block.PUMPKIN.id || var0.id == Item.SKULL.id) {
+            return 4;
+        }
+
+        if (var0.getItem() instanceof ArmorItem) {
+            switch (((ArmorItem)var0.getItem()).slot) {
+                case 0:
+                    return 4;
+                case 1:
+                    return 3;
+                case 2:
+                    return 2;
+                case 3:
+                    return 1;
+            }
+        }
+
+        return 0;
+    }
+
+    public static Item getArmorItem(int var0, int var1) {
+        switch (var0) {
+            case 4:
+                if (var1 == 0) {
+                    return Item.HELMET_CLOTH;
+                } else if (var1 == 1) {
+                    return Item.HELMET_GOLD;
+                } else if (var1 == 2) {
+                    return Item.HELMET_CHAIN;
+                } else if (var1 == 3) {
+                    return Item.HELMET_IRON;
+                } else if (var1 == 4) {
+                    return Item.HELMET_DIAMOND;
+                }
+            case 3:
+                if (var1 == 0) {
+                    return Item.CHESTPLATE_CLOTH;
+                } else if (var1 == 1) {
+                    return Item.CHESTPLATE_GOLD;
+                } else if (var1 == 2) {
+                    return Item.CHESTPLATE_CHAIN;
+                } else if (var1 == 3) {
+                    return Item.CHESTPLATE_IRON;
+                } else if (var1 == 4) {
+                    return Item.CHESTPLATE_DIAMOND;
+                }
+            case 2:
+                if (var1 == 0) {
+                    return Item.LEGGINGS_CLOTH;
+                } else if (var1 == 1) {
+                    return Item.LEGGINGS_GOLD;
+                } else if (var1 == 2) {
+                    return Item.LEGGINGS_CHAIN;
+                } else if (var1 == 3) {
+                    return Item.LEGGINGS_IRON;
+                } else if (var1 == 4) {
+                    return Item.LEGGINGS_DIAMOND;
+                }
+            case 1:
+                if (var1 == 0) {
+                    return Item.BOOTS_CLOTH;
+                } else if (var1 == 1) {
+                    return Item.BOOTS_GOLD;
+                } else if (var1 == 2) {
+                    return Item.BOOTS_CHAIN;
+                } else if (var1 == 3) {
+                    return Item.BOOTS_IRON;
+                } else if (var1 == 4) {
+                    return Item.BOOTS_DIAMOND;
+                }
+            default:
+                return null;
+        }
+    }
+
+    protected void method_4474() {
+        if (this.method_2640() != null && this.random.nextFloat() < field_5338[this.world.difficulty]) {
+            EnchantmentHelper.method_3522(this.random, this.method_2640(), 5);
+        }
+
+        for (int var1 = 0; var1 < 4; var1++) {
+            ItemStack var2 = this.method_4485(var1);
+            if (var2 != null && this.random.nextFloat() < field_5343[this.world.difficulty]) {
+                EnchantmentHelper.method_3522(this.random, var2, 5);
+            }
+        }
+    }
+
+    public void method_4475() {
+    }
+
+    private int method_4480() {
+        if (this.hasStatusEffect(StatusEffect.HASTE)) {
+            return 6 - (1 + this.getStatusEffect(StatusEffect.HASTE).getAmplifier()) * 1;
+        } else {
+            return this.hasStatusEffect(StatusEffect.MINING_FATIGUE) ? 6 + (1 + this.getStatusEffect(StatusEffect.MINING_FATIGUE).getAmplifier()) * 2 : 6;
+        }
+    }
+
+    public void method_3207() {
+        if (!this.field_5340 || this.field_5341 >= this.method_4480() / 2 || this.field_5341 < 0) {
+            this.field_5341 = -1;
+            this.field_5340 = true;
+            if (this.world instanceof ServerWorld) {
+                ((ServerWorld)this.world).getEntityTracker().sendToOtherTrackingEntities(this, new class_645(this, 1));
+            }
+        }
+    }
+
+    public boolean canBeControlledByRider() {
+        return false;
     }
 }
 

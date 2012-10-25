@@ -12,6 +12,11 @@ public class SaveOnCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 4;
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         MinecraftServer var3 = MinecraftServer.getServer();
 

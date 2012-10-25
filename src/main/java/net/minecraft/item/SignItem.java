@@ -44,7 +44,7 @@ public class SignItem extends Item {
             var4++;
         }
 
-        if (!var2.method_3204(var4, var5, var6)) {
+        if (!var2.method_4570(var4, var5, var6, var7, var1)) {
             return false;
         }
 
@@ -62,7 +62,7 @@ public class SignItem extends Item {
         var1.count--;
         SignBlockEntity var12 = (SignBlockEntity)var3.getBlockEntity(var4, var5, var6);
         if (var12 != null) {
-            var2.method_3157(var12);
+            var2.method_4572(var12);
         }
 
         return true;

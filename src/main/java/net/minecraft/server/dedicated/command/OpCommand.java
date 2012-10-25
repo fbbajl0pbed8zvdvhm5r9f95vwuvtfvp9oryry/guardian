@@ -14,6 +14,11 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.op.usage");
     }

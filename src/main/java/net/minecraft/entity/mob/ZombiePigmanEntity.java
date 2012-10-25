@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,13 +13,11 @@ import net.minecraft.world.World;
 public class ZombiePigmanEntity extends ZombieEntity {
     private int anger = 0;
     private int angrySoundDelay = 0;
-    private static final ItemStack field_3933 = new ItemStack(Item.GOLD_SWORD, 1);
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
         this.texture = "/mob/pigzombie.png";
         this.field_3352 = 0.5F;
-        this.field_3930 = 5;
         this.isFireImmune = true;
     }
 
@@ -40,6 +37,12 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         super.tick();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getTexture() {
+        return "/mob/pigzombie.png";
     }
 
     @Override
@@ -121,21 +124,13 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
+    public boolean method_2537(PlayerEntity var1) {
+        return false;
+    }
+
+    @Override
     protected void dropRandomItem(int var1) {
-        if (var1 > 0) {
-            ItemStack var2 = new ItemStack(Item.GOLD_SWORD);
-            EnchantmentHelper.method_3522(this.random, var2, 5);
-            this.dropItem(var2, 0.0F);
-        } else {
-            int var3 = this.random.nextInt(3);
-            if (var3 == 0) {
-                this.method_2526(Item.GOLD_INGOT.id, 1);
-            } else if (var3 == 1) {
-                this.method_2526(Item.GOLD_SWORD.id, 1);
-            } else if (var3 == 2) {
-                this.method_2526(Item.HELMET_GOLD.id, 1);
-            }
-        }
+        this.method_2526(Item.GOLD_INGOT.id, 1);
     }
 
     @Override
@@ -143,10 +138,26 @@ public class ZombiePigmanEntity extends ZombieEntity {
         return Item.ROTTEN_FLESH.id;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public ItemStack method_2640() {
-        return field_3933;
+    protected void method_4473() {
+        this.setArmorSlot(0, new ItemStack(Item.GOLD_SWORD));
+    }
+
+    @Override
+    public void method_4475() {
+        super.method_4475();
+        this.setVillager(false);
+    }
+
+    @Override
+    public int method_4551(Entity var1) {
+        ItemStack var2 = this.method_2640();
+        int var3 = 5;
+        if (var2 != null) {
+            var3 += var2.method_3410(this);
+        }
+
+        return var3;
     }
 }
 

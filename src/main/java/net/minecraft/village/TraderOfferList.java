@@ -20,15 +20,17 @@ public class TraderOfferList extends ArrayList {
 
     public TradeOffer getValidRecipe(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
-            TradeOffer var4 = (TradeOffer)this.get(var3);
-            if (var1.id == var4.getFirstStack().id
-                && (var2 == null && !var4.hasSecondStack() || var4.hasSecondStack() && var2 != null && var4.getSecondStack().id == var2.id)) {
-                return var1.count < var4.getFirstStack().count || var4.hasSecondStack() && var2.count < var4.getSecondStack().count ? null : var4;
-            }
+            TradeOffer var6 = (TradeOffer)this.get(var3);
+            return var1.id != var6.getFirstStack().id
+                    || (var2 != null || var6.hasSecondStack()) && (!var6.hasSecondStack() || var2 == null || var6.getSecondStack().id != var2.id)
+                    || var1.count < var6.getFirstStack().count
+                    || var6.hasSecondStack() && var2.count < var6.getSecondStack().count
+                ? null
+                : var6;
         }
 
-        for (int var6 = 0; var6 < this.size(); var6++) {
-            TradeOffer var5 = (TradeOffer)this.get(var6);
+        for (int var4 = 0; var4 < this.size(); var4++) {
+            TradeOffer var5 = (TradeOffer)this.get(var4);
             if (var1.id == var5.getFirstStack().id
                 && var1.count >= var5.getFirstStack().count
                 && (
@@ -69,6 +71,8 @@ public class TraderOfferList extends ArrayList {
             if (var4 != null) {
                 Packet.writeItemStack(var4, var1);
             }
+
+            var1.writeBoolean(var3.isDisabled());
         }
     }
 
@@ -85,7 +89,13 @@ public class TraderOfferList extends ArrayList {
                 var6 = Packet.readItemStack(var0);
             }
 
-            var1.add(new TradeOffer(var4, var6, var5));
+            boolean var7 = var0.readBoolean();
+            TradeOffer var8 = new TradeOffer(var4, var6, var5);
+            if (var7) {
+                var8.clearUses();
+            }
+
+            var1.add(var8);
         }
 
         return var1;

@@ -2,10 +2,16 @@ package net.minecraft.command;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.PlayerSelector;
 
 public abstract class AbstractCommand implements Command {
     private static CommandProvider commandProvider = null;
+
+    public int getPermissionLevel() {
+        return 4;
+    }
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
@@ -19,7 +25,7 @@ public abstract class AbstractCommand implements Command {
 
     @Override
     public boolean isAccessible(CommandSource var1) {
-        return var1.method_3333(this.getCommandName());
+        return var1.canUseCommand(this.getPermissionLevel(), this.getCommandName());
     }
 
     @Override
@@ -50,26 +56,62 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static PlayerEntity method_2895(CommandSource var0) {
-        if (var0 instanceof PlayerEntity) {
-            return (PlayerEntity)var0;
+    public static double getDouble(CommandSource var0, String var1) {
+        try {
+            return Double.parseDouble(var1);
+        } catch (NumberFormatException var3) {
+            throw new InvalidNumberException("commands.generic.double.invalid", var1);
+        }
+    }
+
+    public static ServerPlayerEntity getAsPlayer(CommandSource var0) {
+        if (var0 instanceof ServerPlayerEntity) {
+            return (ServerPlayerEntity)var0;
         } else {
             throw new PlayerNotFoundException("You must specify which player you wish to perform this action on.");
         }
     }
 
-    public static String method_2892(String[] var0, int var1) {
-        StringBuilder var2 = new StringBuilder();
+    public static ServerPlayerEntity getPlayer(CommandSource var0, String var1) {
+        ServerPlayerEntity var2 = PlayerSelector.selectPlayer(var0, var1);
+        if (var2 != null) {
+            return var2;
+        } else {
+            var2 = MinecraftServer.getServer().getPlayerManager().getPlayer(var1);
+            if (var2 == null) {
+                throw new PlayerNotFoundException();
+            } else {
+                return var2;
+            }
+        }
+    }
 
-        for (int var3 = var1; var3 < var0.length; var3++) {
-            if (var3 > var1) {
-                var2.append(" ");
+    public static String method_4635(CommandSource var0, String[] var1, int var2) {
+        return method_4636(var0, var1, var2, false);
+    }
+
+    public static String method_4636(CommandSource var0, String[] var1, int var2, boolean var3) {
+        StringBuilder var4 = new StringBuilder();
+
+        for (int var5 = var2; var5 < var1.length; var5++) {
+            if (var5 > var2) {
+                var4.append(" ");
             }
 
-            var2.append(var0[var3]);
+            String var6 = var1[var5];
+            if (var3) {
+                String var7 = PlayerSelector.method_4090(var0, var6);
+                if (var7 != null) {
+                    var6 = var7;
+                } else if (PlayerSelector.method_4091(var6)) {
+                    throw new PlayerNotFoundException();
+                }
+            }
+
+            var4.append(var6);
         }
 
-        return var2.toString();
+        return var4.toString();
     }
 
     public static String concat(Object[] var0) {
@@ -119,6 +161,11 @@ public abstract class AbstractCommand implements Command {
         }
 
         return var3;
+    }
+
+    @Override
+    public boolean method_4674(int var1) {
+        return false;
     }
 
     public static void method_2890(CommandSource var0, String var1, Object... var2) {

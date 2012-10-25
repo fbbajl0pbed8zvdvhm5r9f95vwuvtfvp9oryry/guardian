@@ -127,6 +127,8 @@ public class ZombieSiegeManager {
         ZombieEntity var2;
         try {
             var2 = new ZombieEntity(this.world);
+            var2.method_4475();
+            var2.setVillager(false);
         } catch (Exception var4) {
             var4.printStackTrace();
             return false;
@@ -145,7 +147,7 @@ public class ZombieSiegeManager {
             int var6 = var2 + this.world.random.nextInt(6) - 3;
             int var7 = var3 + this.world.random.nextInt(16) - 8;
             if (this.village.method_2814(var5, var6, var7) && MobSpawnerHelper.canSpawnAt(EntityCategory.MONSTER, this.world, var5, var6, var7)) {
-                return Vec3d.getVec3dPool().getOrCreate(var5, var6, var7);
+                this.world.getVectorPool().getOrCreate(var5, var6, var7);
             }
         }
 

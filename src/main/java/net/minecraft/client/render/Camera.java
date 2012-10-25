@@ -58,7 +58,7 @@ public class Camera {
         double var9 = var3 + field_887 * 1.0F;
         double var11 = var5 + field_888 * 1.0F;
         double var13 = var7 + field_889 * 1.0F;
-        return Vec3d.getVec3dPool().getOrCreate(var9, var11, var13);
+        return var0.world.getVectorPool().getOrCreate(var9, var11, var13);
     }
 
     public static int method_805(World var0, MobEntity var1, float var2) {

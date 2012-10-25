@@ -9,11 +9,30 @@ import net.minecraft.world.World;
 
 public class class_41 extends class_53 {
     private int field_75 = -1;
+    private int field_4974;
+    private int field_4975;
+    private int field_4976;
+    private int field_4977;
 
     public class_41(class_50 var1, int var2, Random var3, BlockBox var4, int var5) {
         super(var1, var2);
         this.field_65 = var5;
         this.boundingBox = var4;
+        this.field_4974 = this.method_4119(var3);
+        this.field_4975 = this.method_4119(var3);
+        this.field_4976 = this.method_4119(var3);
+        this.field_4977 = this.method_4119(var3);
+    }
+
+    private int method_4119(Random var1) {
+        switch (var1.nextInt(5)) {
+            case 0:
+                return Block.CARROTS.id;
+            case 1:
+                return Block.POTATOES.id;
+            default:
+                return Block.WHEAT.id;
+        }
     }
 
     public static class_41 method_95(class_50 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
@@ -46,14 +65,14 @@ public class class_41 extends class_53 {
         this.method_62(var1, var3, 9, 0, 1, 9, 0, 7, Block.field_334.id, Block.field_334.id, false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 7, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 8, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 10, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 11, 1, var4, var3);
+            this.method_56(var1, this.field_4974, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
+            this.method_56(var1, this.field_4974, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
+            this.method_56(var1, this.field_4975, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
+            this.method_56(var1, this.field_4975, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
+            this.method_56(var1, this.field_4976, MathHelper.nextInt(var2, 2, 7), 7, 1, var4, var3);
+            this.method_56(var1, this.field_4976, MathHelper.nextInt(var2, 2, 7), 8, 1, var4, var3);
+            this.method_56(var1, this.field_4977, MathHelper.nextInt(var2, 2, 7), 10, 1, var4, var3);
+            this.method_56(var1, this.field_4977, MathHelper.nextInt(var2, 2, 7), 11, 1, var4, var3);
         }
 
         for (int var6 = 0; var6 < 9; var6++) {

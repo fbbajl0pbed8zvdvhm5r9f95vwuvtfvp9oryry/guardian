@@ -12,12 +12,14 @@ public class EnderCrystalEntityModel extends EntityModel {
     private ModelPart frame = new ModelPart(this, "glass");
     private ModelPart bottom;
 
-    public EnderCrystalEntityModel(float var1) {
+    public EnderCrystalEntityModel(float var1, boolean var2) {
         this.frame.setTextureOffset(0, 0).addCuboid(-4.0F, -4.0F, -4.0F, 8, 8, 8);
         this.core = new ModelPart(this, "cube");
         this.core.setTextureOffset(32, 0).addCuboid(-4.0F, -4.0F, -4.0F, 8, 8, 8);
-        this.bottom = new ModelPart(this, "base");
-        this.bottom.setTextureOffset(0, 16).addCuboid(-6.0F, 0.0F, -6.0F, 12, 4, 12);
+        if (var2) {
+            this.bottom = new ModelPart(this, "base");
+            this.bottom.setTextureOffset(0, 16).addCuboid(-6.0F, 0.0F, -6.0F, 12, 4, 12);
+        }
     }
 
     @Override
@@ -25,7 +27,10 @@ public class EnderCrystalEntityModel extends EntityModel {
         GL11.glPushMatrix();
         GL11.glScalef(2.0F, 2.0F, 2.0F);
         GL11.glTranslatef(0.0F, -0.5F, 0.0F);
-        this.bottom.render(var7);
+        if (this.bottom != null) {
+            this.bottom.render(var7);
+        }
+
         GL11.glRotatef(var3, 0.0F, 1.0F, 0.0F);
         GL11.glTranslatef(0.0F, 0.8F + var4, 0.0F);
         GL11.glRotatef(60.0F, 0.7071F, 0.0F, 0.7071F);

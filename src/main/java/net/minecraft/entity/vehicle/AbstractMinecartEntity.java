@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -28,6 +29,8 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
     public int field_3897;
     public double field_3904;
     public double field_3905;
+    private final Tickable field_5383;
+    private boolean field_5384 = true;
     private static final int[][][] ADJACENT_RAIL_POSITIONS = new int[][][]{
         {{0, 0, -1}, {0, 0, 1}},
         {{-1, 0, 0}, {1, 0, 0}},
@@ -58,6 +61,7 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
         this.inanimate = true;
         this.setBounds(0.98F, 0.7F);
         this.heightOffset = this.height / 2.0F;
+        this.field_5383 = var1 != null ? var1.method_4686(this) : null;
     }
 
     @Override
@@ -179,39 +183,54 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
 
     @Override
     public void remove() {
-        for (int var1 = 0; var1 < this.getInvSize(); var1++) {
-            ItemStack var2 = this.getInvStack(var1);
-            if (var2 != null) {
-                float var3 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var4 = this.random.nextFloat() * 0.8F + 0.1F;
-                float var5 = this.random.nextFloat() * 0.8F + 0.1F;
+        if (this.field_5384) {
+            for (int var1 = 0; var1 < this.getInvSize(); var1++) {
+                ItemStack var2 = this.getInvStack(var1);
+                if (var2 != null) {
+                    float var3 = this.random.nextFloat() * 0.8F + 0.1F;
+                    float var4 = this.random.nextFloat() * 0.8F + 0.1F;
+                    float var5 = this.random.nextFloat() * 0.8F + 0.1F;
 
-                while (var2.count > 0) {
-                    int var6 = this.random.nextInt(21) + 10;
-                    if (var6 > var2.count) {
-                        var6 = var2.count;
+                    while (var2.count > 0) {
+                        int var6 = this.random.nextInt(21) + 10;
+                        if (var6 > var2.count) {
+                            var6 = var2.count;
+                        }
+
+                        var2.count -= var6;
+                        ItemEntity var7 = new ItemEntity(this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getData()));
+                        if (var2.hasNbt()) {
+                            var7.field_23087.setNbt((NbtCompound)var2.getNbt().copy());
+                        }
+
+                        float var8 = 0.05F;
+                        var7.velocityX = (float)this.random.nextGaussian() * var8;
+                        var7.velocityY = (float)this.random.nextGaussian() * var8 + 0.2F;
+                        var7.velocityZ = (float)this.random.nextGaussian() * var8;
+                        this.world.spawnEntity(var7);
                     }
-
-                    var2.count -= var6;
-                    ItemEntity var7 = new ItemEntity(this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getData()));
-                    if (var2.hasNbt()) {
-                        var7.stack.setNbt((NbtCompound)var2.getNbt().copy());
-                    }
-
-                    float var8 = 0.05F;
-                    var7.velocityX = (float)this.random.nextGaussian() * var8;
-                    var7.velocityY = (float)this.random.nextGaussian() * var8 + 0.2F;
-                    var7.velocityZ = (float)this.random.nextGaussian() * var8;
-                    this.world.spawnEntity(var7);
                 }
             }
         }
 
         super.remove();
+        if (this.field_5383 != null) {
+            this.field_5383.tick();
+        }
+    }
+
+    @Override
+    public void teleportToDimension(int var1) {
+        this.field_5384 = false;
+        super.teleportToDimension(var1);
     }
 
     @Override
     public void tick() {
+        if (this.field_5383 != null) {
+            this.field_5383.tick();
+        }
+
         if (this.getDamageWobbleTicks() > 0) {
             this.setDamageWobbleTicks(this.getDamageWobbleTicks() - 1);
         }
@@ -466,8 +485,6 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                         }
                     }
                 }
-
-                this.checkBlockCollision();
             } else {
                 if (this.velocityX < -var4) {
                     this.velocityX = -var4;
@@ -499,6 +516,7 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                 }
             }
 
+            this.checkBlockCollision();
             this.pitch = 0.0F;
             double var47 = this.prevX - this.x;
             double var48 = this.prevZ - this.z;
@@ -544,6 +562,47 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
 
             this.method_3062(this.field_3907 > 0);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d snapPositionToRailWithOffset(double var1, double var3, double var5, double var7) {
+        int var9 = MathHelper.floor(var1);
+        int var10 = MathHelper.floor(var3);
+        int var11 = MathHelper.floor(var5);
+        if (RailBlock.method_355(this.world, var9, var10 - 1, var11)) {
+            var10--;
+        }
+
+        int var12 = this.world.getBlock(var9, var10, var11);
+        if (!RailBlock.method_354(var12)) {
+            return null;
+        }
+
+        int var13 = this.world.getBlockData(var9, var10, var11);
+        if (((RailBlock)Block.BLOCKS[var12]).method_356()) {
+            var13 &= 7;
+        }
+
+        var3 = var10;
+        if (var13 >= 2 && var13 <= 5) {
+            var3 = var10 + 1;
+        }
+
+        int[][] var14 = ADJACENT_RAIL_POSITIONS[var13];
+        double var15 = var14[1][0] - var14[0][0];
+        double var17 = var14[1][2] - var14[0][2];
+        double var19 = Math.sqrt(var15 * var15 + var17 * var17);
+        var15 /= var19;
+        var17 /= var19;
+        var1 += var15 * var7;
+        var5 += var17 * var7;
+        if (var14[0][1] != 0 && MathHelper.floor(var1) - var9 == var14[0][0] && MathHelper.floor(var5) - var11 == var14[0][2]) {
+            var3 += var14[0][1];
+        } else if (var14[1][1] != 0 && MathHelper.floor(var1) - var9 == var14[1][0] && MathHelper.floor(var5) - var11 == var14[1][2]) {
+            var3 += var14[1][1];
+        }
+
+        return this.snapPositionToRail(var1, var3, var5);
     }
 
     public Vec3d snapPositionToRail(double var1, double var3, double var5) {
@@ -600,51 +659,10 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                 var3 += 0.5;
             }
 
-            return Vec3d.getVec3dPool().getOrCreate(var1, var3, var5);
+            return this.world.getVectorPool().getOrCreate(var1, var3, var5);
         } else {
             return null;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d snapPositionToRailWithOffset(double var1, double var3, double var5, double var7) {
-        int var9 = MathHelper.floor(var1);
-        int var10 = MathHelper.floor(var3);
-        int var11 = MathHelper.floor(var5);
-        if (RailBlock.method_355(this.world, var9, var10 - 1, var11)) {
-            var10--;
-        }
-
-        int var12 = this.world.getBlock(var9, var10, var11);
-        if (!RailBlock.method_354(var12)) {
-            return null;
-        }
-
-        int var13 = this.world.getBlockData(var9, var10, var11);
-        if (((RailBlock)Block.BLOCKS[var12]).method_356()) {
-            var13 &= 7;
-        }
-
-        var3 = var10;
-        if (var13 >= 2 && var13 <= 5) {
-            var3 = var10 + 1;
-        }
-
-        int[][] var14 = ADJACENT_RAIL_POSITIONS[var13];
-        double var15 = var14[1][0] - var14[0][0];
-        double var17 = var14[1][2] - var14[0][2];
-        double var19 = Math.sqrt(var15 * var15 + var17 * var17);
-        var15 /= var19;
-        var17 /= var19;
-        var1 += var15 * var7;
-        var5 += var17 * var7;
-        if (var14[0][1] != 0 && MathHelper.floor(var1) - var9 == var14[0][0] && MathHelper.floor(var5) - var11 == var14[0][2]) {
-            var3 += var14[0][1];
-        } else if (var14[1][1] != 0 && MathHelper.floor(var1) - var9 == var14[1][0] && MathHelper.floor(var5) - var11 == var14[1][2]) {
-            var3 += var14[1][1];
-        }
-
-        return this.snapPositionToRail(var1, var3, var5);
     }
 
     @Override
@@ -691,12 +709,6 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_2475() {
-        return 0.0F;
-    }
-
     @Override
     public void pushAwayFrom(Entity var1) {
         if (!this.world.isClient) {
@@ -734,8 +746,9 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                     if (var1 instanceof AbstractMinecartEntity) {
                         double var10 = var1.x - this.x;
                         double var12 = var1.z - this.z;
-                        Vec3d var14 = Vec3d.getVec3dPool().getOrCreate(var10, 0.0, var12).normalize();
-                        Vec3d var15 = Vec3d.getVec3dPool()
+                        Vec3d var14 = this.world.getVectorPool().getOrCreate(var10, 0.0, var12).normalize();
+                        Vec3d var15 = this.world
+                            .getVectorPool()
                             .getOrCreate(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
                             .normalize();
                         double var16 = Math.abs(var14.dotProduct(var15));
@@ -774,6 +787,12 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float method_2475() {
+        return 0.0F;
     }
 
     @Override
@@ -870,6 +889,11 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
         return true;
     }
 
+    @Override
+    public boolean canPlayerUseInv(PlayerEntity var1) {
+        return this.removed ? false : !(var1.squaredDistanceTo(this) > 64.0);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void method_2488(double var1, double var3, double var5, float var7, float var8, int var9) {
@@ -890,11 +914,6 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
         this.clientXVelocity = this.velocityX = var1;
         this.clientYVelocity = this.velocityY = var3;
         this.clientZVelocity = this.velocityZ = var5;
-    }
-
-    @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
-        return this.removed ? false : !(var1.squaredDistanceTo(this) > 64.0);
     }
 
     protected boolean method_3063() {

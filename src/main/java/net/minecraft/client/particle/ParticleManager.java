@@ -150,31 +150,31 @@ public class ParticleManager {
         if (var5 != 0) {
             Block var6 = Block.BLOCKS[var5];
             float var7 = 0.1F;
-            double var8 = var1 + this.random.nextDouble() * (var6.boundingBoxMaxX - var6.boundingBoxMinX - var7 * 2.0F) + var7 + var6.boundingBoxMinX;
-            double var10 = var2 + this.random.nextDouble() * (var6.boundingBoxMaxY - var6.boundingBoxMinY - var7 * 2.0F) + var7 + var6.boundingBoxMinY;
-            double var12 = var3 + this.random.nextDouble() * (var6.boundingBoxMaxZ - var6.boundingBoxMinZ - var7 * 2.0F) + var7 + var6.boundingBoxMinZ;
+            double var8 = var1 + this.random.nextDouble() * (var6.getMaxX() - var6.getMinX() - var7 * 2.0F) + var7 + var6.getMinX();
+            double var10 = var2 + this.random.nextDouble() * (var6.getMaxY() - var6.getMinY() - var7 * 2.0F) + var7 + var6.getMinY();
+            double var12 = var3 + this.random.nextDouble() * (var6.getMaxZ() - var6.getMinZ() - var7 * 2.0F) + var7 + var6.getMinZ();
             if (var4 == 0) {
-                var10 = var2 + var6.boundingBoxMinY - var7;
+                var10 = var2 + var6.getMinY() - var7;
             }
 
             if (var4 == 1) {
-                var10 = var2 + var6.boundingBoxMaxY + var7;
+                var10 = var2 + var6.getMaxY() + var7;
             }
 
             if (var4 == 2) {
-                var12 = var3 + var6.boundingBoxMinZ - var7;
+                var12 = var3 + var6.getMinZ() - var7;
             }
 
             if (var4 == 3) {
-                var12 = var3 + var6.boundingBoxMaxZ + var7;
+                var12 = var3 + var6.getMaxZ() + var7;
             }
 
             if (var4 == 4) {
-                var8 = var1 + var6.boundingBoxMinX - var7;
+                var8 = var1 + var6.getMinX() - var7;
             }
 
             if (var4 == 5) {
-                var8 = var1 + var6.boundingBoxMaxX + var7;
+                var8 = var1 + var6.getMaxX() + var7;
             }
 
             this.addParticle(

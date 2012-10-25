@@ -12,6 +12,7 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.AnvilItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.GrassBlockItem;
 import net.minecraft.item.Item;
@@ -22,12 +23,8 @@ import net.minecraft.item.StickyPistonBlockItem;
 import net.minecraft.item.StoneSlabItem;
 import net.minecraft.item.VariantBlockItem;
 import net.minecraft.item.WoolItem;
-import net.minecraft.item.class_1085;
-import net.minecraft.item.class_1086;
-import net.minecraft.item.class_1092;
-import net.minecraft.item.class_1094;
-import net.minecraft.item.class_1098;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.sound.AnvilSoundGroup;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.GlassSoundGroup;
 import net.minecraft.sound.LadderSoundGroup;
@@ -55,7 +52,10 @@ public class Block {
     public static final BlockSoundGroup METAL_SOUND_GROUP = new BlockSoundGroup("stone", 1.0F, 1.5F);
     public static final BlockSoundGroup GLASS_SOUND_GROUP = new GlassSoundGroup("stone", 1.0F, 1.0F);
     public static final BlockSoundGroup CLOTH_SOUND_GROUP = new BlockSoundGroup("cloth", 1.0F, 1.0F);
-    public static final BlockSoundGroup SAND_SOUND_GROUP = new LadderSoundGroup("sand", 1.0F, 1.0F);
+    public static final BlockSoundGroup SAND_SOUND_GROUP = new BlockSoundGroup("sand", 1.0F, 1.0F);
+    public static final BlockSoundGroup SNOW_SOUND_GROUP = new BlockSoundGroup("snow", 1.0F, 1.0F);
+    public static final BlockSoundGroup LADDER_SOUND_GROUP = new LadderSoundGroup("ladder", 1.0F, 1.0F);
+    public static final BlockSoundGroup ANVIL_SOUND_GROUP = new AnvilSoundGroup("anvil", 0.3F, 1.0F);
     public static final Block[] BLOCKS = new Block[4096];
     public static final boolean[] field_493 = new boolean[4096];
     public static final int[] field_494 = new int[4096];
@@ -291,12 +291,7 @@ public class Block {
         .setBlockSoundGroup(METAL_SOUND_GROUP)
         .setTranslationKey("blockDiamond");
     public static final Block CRAFTING_TABLE = new CraftingTableBlock(58).setStrength(2.5F).setBlockSoundGroup(WOOD_SOUND_GROUP).setTranslationKey("workbench");
-    public static final Block WHEAT = new CropBlock(59, 88)
-        .setStrength(0.0F)
-        .setBlockSoundGroup(GRASS_SOUND_GROUP)
-        .setTranslationKey("crops")
-        .disableStats()
-        .method_472();
+    public static final Block WHEAT = new CropBlock(59, 88).setTranslationKey("crops");
     public static final Block FARMLAND = new FarmlandBlock(60)
         .setStrength(0.6F)
         .setBlockSoundGroup(GRAVEL_SOUND_GROUP)
@@ -328,7 +323,7 @@ public class Block {
         .method_472();
     public static final Block LADDER_BLOCK = new LadderBlock(65, 83)
         .setStrength(0.4F)
-        .setBlockSoundGroup(WOOD_SOUND_GROUP)
+        .setBlockSoundGroup(LADDER_SOUND_GROUP)
         .setTranslationKey("ladder")
         .method_472();
     public static final Block RAIL_BLOCK = new RailBlock(66, 128, false)
@@ -381,12 +376,12 @@ public class Block {
     public static final Block STONE_BUTTON;
     public static final Block SNOW_LAYER = new SnowLayerBlock(78, 66)
         .setStrength(0.1F)
-        .setBlockSoundGroup(CLOTH_SOUND_GROUP)
+        .setBlockSoundGroup(SNOW_SOUND_GROUP)
         .setTranslationKey("snow")
         .method_472()
         .method_462(0);
     public static final Block ICE = new IceBlock(79, 67).setStrength(0.5F).method_462(3).setBlockSoundGroup(GLASS_SOUND_GROUP).setTranslationKey("ice");
-    public static final Block SNOW_BLOCK = new SnowBlock(80, 66).setStrength(0.2F).setBlockSoundGroup(CLOTH_SOUND_GROUP).setTranslationKey("snow");
+    public static final Block SNOW_BLOCK = new SnowBlock(80, 66).setStrength(0.2F).setBlockSoundGroup(SNOW_SOUND_GROUP).setTranslationKey("snow");
     public static final Block CACTUS = new CactusBlock(81, 70).setStrength(0.4F).setBlockSoundGroup(CLOTH_SOUND_GROUP).setTranslationKey("cactus");
     public static final Block CLAY = new ClayBlock(82, 72).setStrength(0.6F).setBlockSoundGroup(GRAVEL_SOUND_GROUP).setTranslationKey("clay");
     public static final Block SUGARCANE = new SugarCaneBlock(83, 73)
@@ -595,6 +590,20 @@ public class Block {
     public static final Block SPRUCE_STAIRS = new StairsBlock(134, PLANKS, 1).setTranslationKey("stairsWoodSpruce").method_472();
     public static final Block BIRCH_STAIRS = new StairsBlock(135, PLANKS, 2).setTranslationKey("stairsWoodBirch").method_472();
     public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setTranslationKey("stairsWoodJungle").method_472();
+    public static final Block COMMAND_BLOCK = new CommandBlock(137).setTranslationKey("commandBlock");
+    public static final Block field_5005 = new BeaconBlock(138).setTranslationKey("beacon").method_393(1.0F);
+    public static final Block COBBLESTONE_WALL = new WallBlock(139, STONE_BRICKS).setTranslationKey("cobbleWall");
+    public static final Block FLOWER_POT = new FlowerPotBlock(140).setStrength(0.0F).setBlockSoundGroup(UNKNOWN_SOUND_GROUP).setTranslationKey("flowerPot");
+    public static final Block CARROTS = new CarrotsBlock(141).setTranslationKey("carrots");
+    public static final Block POTATOES = new PotatoesBlock(142).setTranslationKey("potatoes");
+    public static final Block WOODEN_BUTTON;
+    public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setBlockSoundGroup(STONE_SOUND_GROUP).setTranslationKey("skull").method_472();
+    public static final Block ANVIL_BLOCK = new AnvilBlock(145)
+        .setStrength(5.0F)
+        .setBlockSoundGroup(ANVIL_SOUND_GROUP)
+        .setResistance(2000.0F)
+        .setTranslationKey("anvil")
+        .method_472();
     public int field_439;
     public final int id;
     /**
@@ -621,27 +630,27 @@ public class Block {
     /**
      * Stores the Minimum value on the X axis for the voxel shape
      */
-    public double boundingBoxMinX;
+    protected double boundingBoxMinX;
     /**
      * Stores the Minimum value on the Y axis for the voxel shape
      */
-    public double boundingBoxMinY;
+    protected double boundingBoxMinY;
     /**
      * Stores the Minimum value on the Z axis for the voxel shape
      */
-    public double boundingBoxMinZ;
+    protected double boundingBoxMinZ;
     /**
      * Stores the Maximum value on the X axis for the voxel shape
      */
-    public double boundingBoxMaxX;
+    protected double boundingBoxMaxX;
     /**
      * Stores the Maximum value on the Y axis for the voxel shape
      */
-    public double boundingBoxMaxY;
+    protected double boundingBoxMaxY;
     /**
      * Stores the Maximum value on the Z axis for the voxel shape
      */
-    public double boundingBoxMaxZ;
+    protected double boundingBoxMaxZ;
     public BlockSoundGroup soundGroup = UNKNOWN_SOUND_GROUP;
     /**
      * Stores the current block's particles' gravity
@@ -802,7 +811,7 @@ public class Block {
      * @param maxY maximum Y value
      * @param maxZ maximum Z value
      */
-    public void setBoundingBox(float var1, float var2, float var3, float var4, float var5, float var6) {
+    protected final void setBoundingBox(float var1, float var2, float var3, float var4, float var5, float var6) {
         this.boundingBoxMinX = var1;
         this.boundingBoxMinY = var2;
         this.boundingBoxMinZ = var3;
@@ -969,7 +978,7 @@ public class Block {
     }
 
     protected void method_422(World var1, int var2, int var3, int var4, ItemStack var5) {
-        if (!var1.isClient) {
+        if (!var1.isClient && var1.getGameRules().getBoolean("doTileDrops")) {
             float var6 = 0.7F;
             double var7 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
             double var9 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
@@ -990,7 +999,7 @@ public class Block {
         }
     }
 
-    protected int method_431(int var1) {
+    public int method_431(int var1) {
         return 0;
     }
 
@@ -1137,7 +1146,7 @@ public class Block {
     public void method_437(World var1, int var2, int var3, int var4, Entity var5) {
     }
 
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
     }
 
     public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
@@ -1147,6 +1156,54 @@ public class Block {
     }
 
     public void onRender(BlockView var1, int var2, int var3, int var4) {
+    }
+
+    /**
+     * Returns the block's bounding box' minimum X value
+     * @return Minimum X value
+     */
+    public final double getMinX() {
+        return this.boundingBoxMinX;
+    }
+
+    /**
+     * Returns the block's bounding box' minimum Y value
+     * @return Minimum Y value
+     */
+    public final double getMaxX() {
+        return this.boundingBoxMaxX;
+    }
+
+    /**
+     * Returns the block's bounding box' minimum Z value
+     * @return Minimum Z value
+     */
+    public final double getMinY() {
+        return this.boundingBoxMinY;
+    }
+
+    /**
+     * Returns the block's bounding box' maximum X value
+     * @return Maximum X value
+     */
+    public final double getMaxY() {
+        return this.boundingBoxMaxY;
+    }
+
+    /**
+     * Returns the block's bounding box' maximum Y value
+     * @return Maximum Y value
+     */
+    public final double getMinZ() {
+        return this.boundingBoxMinZ;
+    }
+
+    /**
+     * Returns the block's bounding box' maximum Z value
+     * @return Maximum Z value
+     */
+    public final double getMaxZ() {
+        return this.boundingBoxMaxZ;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1180,7 +1237,7 @@ public class Block {
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
     }
 
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         return false;
     }
 
@@ -1193,13 +1250,13 @@ public class Block {
     public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
         var2.addExhaustion(0.025F);
-        if (this.requiresSilkTouch() && EnchantmentHelper.method_3534(var2.inventory)) {
+        if (this.requiresSilkTouch() && EnchantmentHelper.method_4653(var2)) {
             ItemStack var8 = this.method_448(var6);
             if (var8 != null) {
                 this.method_422(var1, var3, var4, var5, var8);
             }
         } else {
-            int var7 = EnchantmentHelper.method_3535(var2.inventory);
+            int var7 = EnchantmentHelper.method_4654(var2);
             this.canStayPlaced(var1, var3, var4, var5, var6, var7);
         }
     }
@@ -1298,25 +1355,13 @@ public class Block {
     public void method_417(World var1, int var2, int var3, int var4, Entity var5, float var6) {
     }
 
-    /**
-     * Sets the block's ItemGroup. Used in registering blocks.
-     * @return The current block
-     * 
-     * @param group the itemgroup that the block must be added to
-     */
-    public Block setItemGroup(ItemGroup var1) {
-        this.itemGroup = var1;
-        return this;
+    public int method_463(World var1, int var2, int var3, int var4) {
+        return this.method_431(var1.getBlockData(var2, var3, var4));
     }
 
     @Environment(EnvType.CLIENT)
     public int method_407(World var1, int var2, int var3, int var4) {
         return this.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_463(World var1, int var2, int var3, int var4) {
-        return this.method_431(var1.getBlockData(var2, var3, var4));
     }
 
     /**
@@ -1338,6 +1383,17 @@ public class Block {
         return this.itemGroup;
     }
 
+    /**
+     * Sets the block's ItemGroup. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param group the itemgroup that the block must be added to
+     */
+    public Block setItemGroup(ItemGroup var1) {
+        this.itemGroup = var1;
+        return this;
+    }
+
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
     }
 
@@ -1347,7 +1403,17 @@ public class Block {
     public void method_457(World var1, int var2, int var3, int var4) {
     }
 
-    public void method_423(World var1, long var2, long var4) {
+    @Environment(EnvType.CLIENT)
+    public boolean isFlowerPot() {
+        return false;
+    }
+
+    /**
+     * Returns whether the block's onScheduledTick should be called directly if ServerWorld.immediateUpdates is true, or to schedule it and call it later.
+     * Used by Fire (with false) for some reason.
+     */
+    public boolean doImmediateUpdates() {
+        return true;
     }
 
     static {
@@ -1361,28 +1427,35 @@ public class Block {
             .setBlockSoundGroup(WOOD_SOUND_GROUP)
             .setTranslationKey("pressurePlate")
             .method_472();
-        STONE_BUTTON = new AbstractButtonBlock(77, STONE_BLOCK.field_439)
+        STONE_BUTTON = new AbstractButtonBlock(77, STONE_BLOCK.field_439, false)
             .setStrength(0.5F)
             .setBlockSoundGroup(STONE_SOUND_GROUP)
             .setTranslationKey("button")
             .method_472();
+        WOODEN_BUTTON = new AbstractButtonBlock(143, PLANKS.field_439, true)
+            .setStrength(0.5F)
+            .setBlockSoundGroup(WOOD_SOUND_GROUP)
+            .setTranslationKey("button")
+            .method_472();
         Item.ITEMS[WOOL.id] = new WoolItem(WOOL.id - 256).setName("cloth");
-        Item.ITEMS[LOG.id] = new class_1098(LOG.id - 256, LOG).setName("log");
-        Item.ITEMS[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS).setName("wood");
-        Item.ITEMS[MONSTER_EGG.id] = new class_1094(MONSTER_EGG.id - 256).setName("monsterStoneEgg");
-        Item.ITEMS[STONE_BRICK.id] = new class_1092(STONE_BRICK.id - 256, STONE_BRICK).setName("stonebricksmooth");
-        Item.ITEMS[SANDSTONE.id] = new class_1085(SANDSTONE.id - 256, SANDSTONE).setName("sandStone");
+        Item.ITEMS[LOG.id] = new VariantBlockItem(LOG.id - 256, LOG, LogBlock.field_510).setName("log");
+        Item.ITEMS[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS, PlanksBlock.field_512).setName("wood");
+        Item.ITEMS[MONSTER_EGG.id] = new VariantBlockItem(MONSTER_EGG.id - 256, MONSTER_EGG, InfestedBlock.field_329).setName("monsterStoneEgg");
+        Item.ITEMS[STONE_BRICK.id] = new VariantBlockItem(STONE_BRICK.id - 256, STONE_BRICK, StoneBrickBlock.field_322).setName("stonebricksmooth");
+        Item.ITEMS[SANDSTONE.id] = new VariantBlockItem(SANDSTONE.id - 256, SANDSTONE, SandstoneBlock.field_317).setName("sandStone");
         Item.ITEMS[STONE_SLAB.id] = new StoneSlabItem(STONE_SLAB.id - 256, STONE_SLAB, DOUBLE_STONE_SLAB, false).setName("stoneSlab");
         Item.ITEMS[DOUBLE_STONE_SLAB.id] = new StoneSlabItem(DOUBLE_STONE_SLAB.id - 256, STONE_SLAB, DOUBLE_STONE_SLAB, true).setName("stoneSlab");
         Item.ITEMS[WOODEN_SLAB.id] = new StoneSlabItem(WOODEN_SLAB.id - 256, WOODEN_SLAB, DOUBLE_WOODEN_SLAB, false).setName("woodSlab");
         Item.ITEMS[DOUBLE_WOODEN_SLAB.id] = new StoneSlabItem(DOUBLE_WOODEN_SLAB.id - 256, WOODEN_SLAB, DOUBLE_WOODEN_SLAB, true).setName("woodSlab");
-        Item.ITEMS[SAPLING.id] = new class_1086(SAPLING.id - 256).setName("sapling");
+        Item.ITEMS[SAPLING.id] = new VariantBlockItem(SAPLING.id - 256, SAPLING, SaplingBlock.field_319).setName("sapling");
         Item.ITEMS[LEAVES.id] = new LeavesItem(LEAVES.id - 256).setName("leaves");
         Item.ITEMS[VINE.id] = new GrassBlockItem(VINE.id - 256, false);
         Item.ITEMS[TALLGRASS.id] = new GrassBlockItem(TALLGRASS.id - 256, true).setNamed(new String[]{"shrub", "grass", "fern"});
         Item.ITEMS[LILY_PAD.id] = new LilyPadItem(LILY_PAD.id - 256);
         Item.ITEMS[field_359.id] = new StickyPistonBlockItem(field_359.id - 256);
         Item.ITEMS[field_355.id] = new StickyPistonBlockItem(field_355.id - 256);
+        Item.ITEMS[COBBLESTONE_WALL.id] = new VariantBlockItem(COBBLESTONE_WALL.id - 256, COBBLESTONE_WALL, WallBlock.field_5016).setName("cobbleWall");
+        Item.ITEMS[ANVIL_BLOCK.id] = new AnvilItem(ANVIL_BLOCK).setName("anvil");
 
         for (int var0 = 0; var0 < 256; var0++) {
             if (BLOCKS[var0] != null) {

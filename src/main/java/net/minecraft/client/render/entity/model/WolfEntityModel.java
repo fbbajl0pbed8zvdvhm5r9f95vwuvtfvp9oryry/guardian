@@ -55,7 +55,7 @@ public class WolfEntityModel extends EntityModel {
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         super.render(var1, var2, var3, var4, var5, var6, var7);
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         if (this.child) {
             float var8 = 2.0F;
             GL11.glPushMatrix();
@@ -129,15 +129,11 @@ public class WolfEntityModel extends EntityModel {
         this.field_1569.posZ = var5.method_2876(var4, -0.08F);
         this.field_1563.posZ = var5.method_2876(var4, -0.16F);
         this.field_1568.posZ = var5.method_2876(var4, -0.2F);
-        if (var5.method_2881()) {
-            float var6 = var5.getBrightnessAtEyes(var4) * var5.method_2879(var4);
-            GL11.glColor3f(var6, var6, var6);
-        }
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        super.method_1173(var1, var2, var3, var4, var5, var6);
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
         this.field_1562.posX = var5 / (180.0F / (float)Math.PI);
         this.field_1562.posY = var4 / (180.0F / (float)Math.PI);
         this.field_1568.posX = var3;

@@ -118,6 +118,11 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         this.walkSpeed = var1;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getWalkSpeed() {
+        return this.walkSpeed;
+    }
+
     @Override
     public boolean targetsEntity() {
         return true;

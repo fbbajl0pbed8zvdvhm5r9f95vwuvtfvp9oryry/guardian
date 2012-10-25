@@ -15,6 +15,11 @@ public class BanCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.ban.usage");
     }
@@ -31,7 +36,7 @@ public class BanCommand extends AbstractCommand {
             BanEntry var4 = new BanEntry(var2[0]);
             var4.setSource(var1.getUsername());
             if (var2.length >= 2) {
-                var4.setReason(method_2892(var2, 1));
+                var4.setReason(method_4635(var1, var2, 1));
             }
 
             MinecraftServer.getServer().getPlayerManager().getBannedIps().add(var4);

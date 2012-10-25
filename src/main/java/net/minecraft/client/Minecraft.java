@@ -56,12 +56,14 @@ import net.minecraft.client.texture.CompassSprite;
 import net.minecraft.client.texture.TexturePackManager;
 import net.minecraft.client.util.AnError;
 import net.minecraft.client.util.GlAllocationUtils;
+import net.minecraft.client.util.NetworkUtils;
 import net.minecraft.client.util.OperatingSystem;
 import net.minecraft.client.util.ScreenshotUtils;
 import net.minecraft.client.util.Session;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.ControllablePlayerEntity;
@@ -84,12 +86,12 @@ import net.minecraft.util.crash.provider.client.CurrentLanguageProvider;
 import net.minecraft.util.crash.provider.client.IsClientModdedProvider;
 import net.minecraft.util.crash.provider.client.LWJGLProvider;
 import net.minecraft.util.crash.provider.client.OpenGLProvider;
+import net.minecraft.util.crash.provider.client.ProfilerPositionProvider;
 import net.minecraft.util.crash.provider.client.ResourcePackProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.class_840;
 import net.minecraft.util.snooper.Snoopable;
@@ -172,6 +174,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
     private Connection connection;
     private boolean isIntegratedServerRunning;
     public final Profiler profiler = new Profiler();
+    private long f3CTime = -1L;
     private static File gameFolder = null;
     public volatile boolean running = true;
     public String fpsDebugString = "";
@@ -242,7 +245,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.3.2");
+        Display.setTitle("Minecraft Minecraft 1.4.2");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -573,7 +576,10 @@ public abstract class Minecraft implements Runnable, Snoopable {
             this.running = false;
         } else {
             Box.getLocalPool().tick();
-            Vec3d.getVec3dPool().tick();
+            if (this.world != null) {
+                this.world.getVectorPool().tick();
+            }
+
             this.profiler.push("root");
             if (this.canvas == null && Display.isCloseRequested()) {
                 this.scheduleStop();
@@ -600,11 +606,6 @@ public abstract class Minecraft implements Runnable, Snoopable {
             BlockRenderer.field_2047 = this.options.fancyGraphics;
             this.profiler.swap("sound");
             this.soundSystem.updateListener(this.playerEntity, this.ticker.tickDelta);
-            this.profiler.swap("updatelights");
-            if (this.world != null) {
-                this.world.method_3592();
-            }
-
             this.profiler.pop();
             this.profiler.push("render");
             this.profiler.push("display");
@@ -701,7 +702,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         try {
             System.gc();
             Box.getLocalPool().clear();
-            Vec3d.getVec3dPool().clear();
+            this.world.getVectorPool().clear();
         } catch (Throwable var3) {
         }
 
@@ -878,6 +879,9 @@ public abstract class Minecraft implements Runnable, Snoopable {
     public void openGameMenuScreen() {
         if (this.currentScreen == null) {
             this.openScreen(new GameMenuScreen());
+            if (this.isInSingleplayer() && !this.server.isPublished()) {
+                this.soundSystem.method_4375();
+            }
         }
     }
 
@@ -892,7 +896,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
                 int var4 = this.result.y;
                 int var5 = this.result.z;
                 this.interactionManager.method_1239(var3, var4, var5, this.result.side);
-                if (this.playerEntity.method_3204(var3, var4, var5)) {
+                if (this.playerEntity.method_4579(var3, var4, var5)) {
                     this.particleManager.method_1293(var3, var4, var5, this.result.side);
                     this.playerEntity.method_3207();
                 }
@@ -1112,6 +1116,18 @@ public abstract class Minecraft implements Runnable, Snoopable {
                     KeyBinding.onKeyPressed(Keyboard.getEventKey());
                 }
 
+                if (this.f3CTime > 0L) {
+                    if (getTime() - this.f3CTime >= 6000L) {
+                        throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
+                    }
+
+                    if (!Keyboard.isKeyDown(46) || !Keyboard.isKeyDown(61)) {
+                        this.f3CTime = -1L;
+                    }
+                } else if (Keyboard.isKeyDown(46) && Keyboard.isKeyDown(61)) {
+                    this.f3CTime = getTime();
+                }
+
                 if (Keyboard.getEventKeyState()) {
                     if (Keyboard.getEventKey() == 87) {
                         this.toggleFullscreen();
@@ -1140,13 +1156,23 @@ public abstract class Minecraft implements Runnable, Snoopable {
                                 this.worldRenderer.reload();
                             }
 
+                            if (Keyboard.getEventKey() == 35 && Keyboard.isKeyDown(61)) {
+                                this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
+                                this.options.save();
+                            }
+
+                            if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
+                                this.options.pauseOnLostFocus = !this.options.pauseOnLostFocus;
+                                this.options.save();
+                            }
+
                             if (Keyboard.getEventKey() == 59) {
                                 this.options.hudHidden = !this.options.hudHidden;
                             }
 
                             if (Keyboard.getEventKey() == 61) {
                                 this.options.debugEnabled = !this.options.debugEnabled;
-                                this.options.debugProfilerEnabled = !Screen.hasShiftDown();
+                                this.options.debugProfilerEnabled = Screen.hasShiftDown();
                             }
 
                             if (Keyboard.getEventKey() == 63) {
@@ -1189,7 +1215,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             }
 
             while (this.options.dropKey.wasPressed()) {
-                this.playerEntity.dropSelectedStack();
+                this.playerEntity.method_4580();
             }
 
             while (this.options.chatKey.wasPressed() && var7) {
@@ -1255,8 +1281,8 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
             this.profiler.swap("level");
             if (!this.paused) {
-                if (this.world.field_4554 > 0) {
-                    this.world.field_4554--;
+                if (this.world.field_4553 > 0) {
+                    this.world.field_4553--;
                 }
 
                 this.world.tickEntities();
@@ -1288,6 +1314,10 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
     private void forceReload() {
         System.out.println("FORCING RELOAD!");
+        if (this.soundSystem != null) {
+            this.soundSystem.stopAll();
+        }
+
         this.soundSystem = new SoundSystem();
         this.soundSystem.reload(this.options);
         this.resourceDownloadThread.reload();
@@ -1377,7 +1407,8 @@ public abstract class Minecraft implements Runnable, Snoopable {
             this.isIntegratedServerRunning = false;
         }
 
-        this.soundSystem.playBackgroundMusic(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+        this.soundSystem.method_1711(null, 0.0F, 0.0F, 0.0F);
+        this.soundSystem.stopAll();
         this.world = var1;
         if (var1 != null) {
             if (this.worldRenderer != null) {
@@ -1411,7 +1442,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         int var3 = var1.indexOf("/");
         String var4 = var1.substring(0, var3);
         var1 = var1.substring(var3 + 1);
-        if (var4.equalsIgnoreCase("sound") || var4.equalsIgnoreCase("newsound")) {
+        if (var4.equalsIgnoreCase("sound3")) {
             this.soundSystem.getSound(var1, var2);
         } else if (var4.equalsIgnoreCase("streaming")) {
             this.soundSystem.getBackgroundMusic(var1, var2);
@@ -1489,17 +1520,23 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
         for (int var7 = 2; var7 < var0.length; var7++) {
             String var8 = var0[var7];
-            if (var7 == var0.length - 1) {
-                Object var10000 = null;
-            } else {
-                String var14 = var0[var7 + 1];
-            }
-
+            String var9 = var7 == var0.length - 1 ? null : var0[var7 + 1];
             boolean var10 = false;
             if (var8.equals("-demo") || var8.equals("--demo")) {
                 var2 = true;
             } else if (var8.equals("--applet")) {
                 var3 = false;
+            } else if (var8.equals("--password") && var9 != null) {
+                String[] var11 = NetworkUtils.method_4414(var5, var9);
+                if (var11 != null) {
+                    var5 = var11[0];
+                    var6 = var11[1];
+                    System.out.println("Logged in insecurely as " + var5 + " - sessionId is " + var6);
+                } else {
+                    System.out.println("Could not log in as " + var5 + " with given password");
+                }
+
+                var10 = true;
             }
 
             if (var10) {
@@ -1512,29 +1549,29 @@ public abstract class Minecraft implements Runnable, Snoopable {
         var1.put("username", var5);
         var1.put("fullscreen", "" + var4);
         var1.put("sessionid", var6);
-        Frame var11 = new Frame();
-        var11.setTitle("Minecraft");
-        var11.setBackground(Color.BLACK);
-        JPanel var12 = new JPanel();
-        var11.setLayout(new BorderLayout());
-        var12.setPreferredSize(new Dimension(854, 480));
-        var11.add(var12, "Center");
-        var11.pack();
-        var11.setLocationRelativeTo(null);
-        var11.setVisible(true);
-        var11.addWindowListener(new MinecraftWindowEventListener());
-        MinecraftAppletStub var9 = new MinecraftAppletStub(var1);
-        MinecraftApplet var13 = new MinecraftApplet();
-        var13.setStub(var9);
-        var9.setLayout(new BorderLayout());
-        var9.add(var13, "Center");
-        var9.validate();
-        var11.removeAll();
-        var11.setLayout(new BorderLayout());
-        var11.add(var9, "Center");
-        var11.validate();
-        var13.init();
-        var13.start();
+        Frame var12 = new Frame();
+        var12.setTitle("Minecraft");
+        var12.setBackground(Color.BLACK);
+        JPanel var13 = new JPanel();
+        var12.setLayout(new BorderLayout());
+        var13.setPreferredSize(new Dimension(854, 480));
+        var12.add(var13, "Center");
+        var12.pack();
+        var12.setLocationRelativeTo(null);
+        var12.setVisible(true);
+        var12.addWindowListener(new MinecraftWindowEventListener());
+        MinecraftAppletStub var14 = new MinecraftAppletStub(var1);
+        MinecraftApplet var15 = new MinecraftApplet();
+        var15.setStub(var14);
+        var14.setLayout(new BorderLayout());
+        var14.add(var15, "Center");
+        var14.validate();
+        var12.removeAll();
+        var12.setLayout(new BorderLayout());
+        var12.add(var14, "Center");
+        var12.validate();
+        var15.init();
+        var15.start();
         Runtime.getRuntime().addShutdownHook(new MinecraftShutdownHook());
     }
 
@@ -1579,7 +1616,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
                 }
 
                 var4 = Item.ITEMS[var2].isUnbreakable();
-                int var9 = var2 >= 256 ? var8.id : var2;
+                int var9 = var2 < 256 && !Block.BLOCKS[var8.id].isFlowerPot() ? var2 : var8.id;
                 var3 = Block.BLOCKS[var9].method_463(this.world, var5, var6, var7);
             } else {
                 if (this.result.hitResult != HitResultType.ENTITY || this.result.entity == null || !var1) {
@@ -1588,11 +1625,20 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
                 if (this.result.entity instanceof PaintingEntity) {
                     var2 = Item.PAINTING.id;
+                } else if (this.result.entity instanceof ItemFrameEntity) {
+                    ItemFrameEntity var10 = (ItemFrameEntity)this.result.entity;
+                    if (var10.getHeldItemStack() == null) {
+                        var2 = Item.ITEM_FRAME.id;
+                    } else {
+                        var2 = var10.getHeldItemStack().id;
+                        var3 = var10.getHeldItemStack().getData();
+                        var4 = true;
+                    }
                 } else if (this.result.entity instanceof AbstractMinecartEntity) {
-                    AbstractMinecartEntity var10 = (AbstractMinecartEntity)this.result.entity;
-                    if (var10.field_3897 == 2) {
+                    AbstractMinecartEntity var11 = (AbstractMinecartEntity)this.result.entity;
+                    if (var11.field_3897 == 2) {
                         var2 = Item.MINECART_FURNACE.id;
-                    } else if (var10.field_3897 == 1) {
+                    } else if (var11.field_3897 == 1) {
                         var2 = Item.MINECART_CHEST.id;
                     } else {
                         var2 = Item.MINECART.id;
@@ -1611,21 +1657,22 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
             this.playerEntity.inventory.method_3124(var2, var3, var4, var1);
             if (var1) {
-                int var11 = this.playerEntity.playerScreenHandler.slots.size() - 9 + this.playerEntity.inventory.selectedSlot;
-                this.interactionManager.clickCreativeStack(this.playerEntity.inventory.getInvStack(this.playerEntity.inventory.selectedSlot), var11);
+                int var12 = this.playerEntity.playerScreenHandler.slots.size() - 9 + this.playerEntity.inventory.selectedSlot;
+                this.interactionManager.clickCreativeStack(this.playerEntity.inventory.getInvStack(this.playerEntity.inventory.selectedSlot), var12);
             }
         }
     }
 
     public CrashReport addSystemDetailsToCrashReport(CrashReport var1) {
-        var1.addSection("LWJGL", new LWJGLProvider(this));
-        var1.addSection("OpenGL", new OpenGLProvider(this));
-        var1.addSection("Is Modded", new IsClientModdedProvider(this));
-        var1.addSection("Type", new ClientTypeProvider(this));
-        var1.addSection("Texture Pack", new ResourcePackProvider(this));
-        var1.addSection("Profiler Position", new CurrentLanguageProvider(this));
+        var1.method_22519("LWJGL", new LWJGLProvider(this));
+        var1.method_22519("OpenGL", new OpenGLProvider(this));
+        var1.method_22519("Is Modded", new IsClientModdedProvider(this));
+        var1.method_22519("Type", new ClientTypeProvider(this));
+        var1.method_22519("Texture Pack", new ResourcePackProvider(this));
+        var1.method_22519("Profiler Position", new CurrentLanguageProvider(this));
+        var1.method_22519("Vec3 Pool Size", new ProfilerPositionProvider(this));
         if (this.world != null) {
-            this.world.addWorldDetailsToCrashReport(var1);
+            this.world.method_4684(var1);
         }
 
         return var1;
@@ -1674,6 +1721,8 @@ public abstract class Minecraft implements Runnable, Snoopable {
         var1.addSnooper("gl_caps[ARB_pixel_buffer_object]", var2.GL_ARB_pixel_buffer_object);
         var1.addSnooper("gl_caps[ARB_uniform_buffer_object]", var2.GL_ARB_uniform_buffer_object);
         var1.addSnooper("gl_caps[ARB_texture_non_power_of_two]", var2.GL_ARB_texture_non_power_of_two);
+        var1.addSnooper("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
+        var1.addSnooper("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
         var1.addSnooper("gl_max_texture_size", getMaxTextureSize());
     }
 

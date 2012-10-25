@@ -1,0 +1,163 @@
+package net.minecraft.client.gui.screen.ingame;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.client.class_1324;
+import net.minecraft.client.class_1325;
+import net.minecraft.client.class_1326;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.screen.BeaconScreenHandler;
+import net.minecraft.util.CommonI18n;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class BeaconScreen extends HandledScreen {
+    private BeaconBlockEntity field_5106;
+    private class_1325 field_5107;
+    private boolean consumeGem;
+
+    public BeaconScreen(PlayerInventory var1, BeaconBlockEntity var2) {
+        super(new BeaconScreenHandler(var1, var2));
+        this.field_5106 = var2;
+        this.backgroundWidth = 230;
+        this.backgroundHeight = 219;
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        this.buttons.add(this.field_5107 = new class_1325(this, -1, this.x + 164, this.y + 107));
+        this.buttons.add(new class_1324(this, -2, this.x + 190, this.y + 107));
+        this.consumeGem = true;
+        this.field_5107.active = false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.consumeGem && this.field_5106.getLevels() >= 0) {
+            this.consumeGem = false;
+
+            for (int var1 = 0; var1 <= 2; var1++) {
+                int var2 = BeaconBlockEntity.EFFECTS[var1].length;
+                int var3 = var2 * 22 + (var2 - 1) * 2;
+
+                for (int var4 = 0; var4 < var2; var4++) {
+                    int var5 = BeaconBlockEntity.EFFECTS[var1][var4].id;
+                    class_1326 var6 = new class_1326(this, var1 << 8 | var5, this.x + 76 + var4 * 24 - var3 / 2, this.y + 22 + var1 * 25, var5, var1);
+                    this.buttons.add(var6);
+                    if (var1 >= this.field_5106.getLevels()) {
+                        var6.active = false;
+                    } else if (var5 == this.field_5106.getPrimary()) {
+                        var6.method_4266(true);
+                    }
+                }
+            }
+
+            byte var7 = 3;
+            int var8 = BeaconBlockEntity.EFFECTS[var7].length + 1;
+            int var9 = var8 * 22 + (var8 - 1) * 2;
+
+            for (int var10 = 0; var10 < var8 - 1; var10++) {
+                int var12 = BeaconBlockEntity.EFFECTS[var7][var10].id;
+                class_1326 var13 = new class_1326(this, var7 << 8 | var12, this.x + 167 + var10 * 24 - var9 / 2, this.y + 47, var12, var7);
+                this.buttons.add(var13);
+                if (var7 >= this.field_5106.getLevels()) {
+                    var13.active = false;
+                } else if (var12 == this.field_5106.getSecondary()) {
+                    var13.method_4266(true);
+                }
+            }
+
+            if (this.field_5106.getPrimary() > 0) {
+                class_1326 var11 = new class_1326(
+                    this, var7 << 8 | this.field_5106.getPrimary(), this.x + 167 + (var8 - 1) * 24 - var9 / 2, this.y + 47, this.field_5106.getPrimary(), var7
+                );
+                this.buttons.add(var11);
+                if (var7 >= this.field_5106.getLevels()) {
+                    var11.active = false;
+                } else if (this.field_5106.getPrimary() == this.field_5106.getSecondary()) {
+                    var11.method_4266(true);
+                }
+            }
+        }
+
+        this.field_5107.active = this.field_5106.getInvStack(0) != null && this.field_5106.getPrimary() > 0;
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.id == -2) {
+            this.mc.openScreen(null);
+        } else if (var1.id == -1) {
+            String var2 = "MC|Beacon";
+            ByteArrayOutputStream var3 = new ByteArrayOutputStream();
+            DataOutputStream var4 = new DataOutputStream(var3);
+
+            try {
+                var4.writeInt(this.field_5106.getPrimary());
+                var4.writeInt(this.field_5106.getSecondary());
+                this.mc.method_2960().sendPacket(new CustomPayloadC2SPacket(var2, var3.toByteArray()));
+            } catch (Exception var6) {
+                var6.printStackTrace();
+            }
+
+            this.mc.openScreen(null);
+        } else if (var1 instanceof class_1326) {
+            if (((class_1326)var1).method_4265()) {
+                return;
+            }
+
+            int var7 = var1.id;
+            int var8 = var7 & 0xFF;
+            int var9 = var7 >> 8;
+            if (var9 < 3) {
+                this.field_5106.setPrimary(var8);
+            } else {
+                this.field_5106.setSecondary(var8);
+            }
+
+            this.buttons.clear();
+            this.init();
+            this.tick();
+        }
+    }
+
+    @Override
+    protected void drawForeground(int var1, int var2) {
+        DiffuseLighting.disable();
+        this.drawCenteredString(this.textRenderer, CommonI18n.translate("tile.beacon.primary"), 62, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, CommonI18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
+
+        for (ButtonWidget var4 : this.buttons) {
+            if (var4.isHovered()) {
+                var4.renderToolTip(var1 - this.x, var2 - this.y);
+                break;
+            }
+        }
+    }
+
+    @Override
+    protected void drawBackground(float var1, int var2, int var3) {
+        int var4 = this.mc.textureManager.getTextureFromPath("/gui/beacon.png");
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.mc.textureManager.bindTexture(var4);
+        int var5 = (this.width - this.backgroundWidth) / 2;
+        int var6 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        field_1346.zOffset = 100.0F;
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.EMERALD), var5 + 42, var6 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.DIAMOND), var5 + 42 + 22, var6 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.GOLD_INGOT), var5 + 42 + 44, var6 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.IRON_INGOT), var5 + 42 + 66, var6 + 109);
+    }
+}
+

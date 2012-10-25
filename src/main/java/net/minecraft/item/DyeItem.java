@@ -48,7 +48,7 @@ public class DyeItem extends Item {
 
     @Override
     public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var2.method_3204(var4, var5, var6)) {
+        if (!var2.method_4570(var4, var5, var6, var7, var1)) {
             return false;
         }
 
@@ -65,13 +65,13 @@ public class DyeItem extends Item {
 
             if (var17 != Block.BROWN_MUSHROOM.id && var17 != Block.RED_MUSHROOM.id) {
                 if (var17 != Block.MELON_STEM.id && var17 != Block.PUMPKIN_STEM.id) {
-                    if (var17 == Block.WHEAT.id) {
+                    if (var17 > 0 && Block.BLOCKS[var17] instanceof CropBlock) {
                         if (var3.getBlockData(var4, var5, var6) == 7) {
                             return false;
                         }
 
                         if (!var3.isClient) {
-                            ((CropBlock)Block.WHEAT).method_293(var3, var4, var5, var6);
+                            ((CropBlock)Block.BLOCKS[var17]).method_293(var3, var4, var5, var6);
                             var1.count--;
                         }
 
@@ -91,7 +91,7 @@ public class DyeItem extends Item {
                         if (!var3.isClient) {
                             var1.count--;
 
-                            label135:
+                            label137:
                             for (int var18 = 0; var18 < 128; var18++) {
                                 int var13 = var4;
                                 int var14 = var5 + 1;
@@ -102,7 +102,7 @@ public class DyeItem extends Item {
                                     var14 += (RANDOM.nextInt(3) - 1) * RANDOM.nextInt(3) / 2;
                                     var15 += RANDOM.nextInt(3) - 1;
                                     if (var3.getBlock(var13, var14 - 1, var15) != Block.GRASS_BLOCK.id || var3.isBlockSolid(var13, var14, var15)) {
-                                        continue label135;
+                                        continue label137;
                                     }
                                 }
 
@@ -176,7 +176,7 @@ public class DyeItem extends Item {
                 if (var3.isAir(var4, var5, var6)) {
                     var3.method_3690(var4, var5, var6, Block.COCOA.id);
                     if (var3.getBlock(var4, var5, var6) == Block.COCOA.id) {
-                        Block.BLOCKS[Block.COCOA.id].method_409(var3, var4, var5, var6, var7, var8, var9, var10);
+                        Block.BLOCKS[Block.COCOA.id].method_4185(var3, var4, var5, var6, var7, var8, var9, var10);
                     }
 
                     if (!var2.abilities.creativeMode) {

@@ -16,9 +16,11 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.village.Village;
@@ -45,7 +47,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goals.add(8, new LookAroundGoal(this));
         this.attackGoals.add(1, new TrackIronGolemTargetGoal(this));
         this.attackGoals.add(2, new RevengeGoal(this, false));
-        this.attackGoals.add(3, new FollowTargetGoal(this, HostileEntity.class, 16.0F, 0, false, true));
+        this.attackGoals.add(3, new FollowTargetGoal(this, MobEntity.class, 16.0F, 0, false, true, Monster.field_5388));
     }
 
     @Override
@@ -68,7 +70,7 @@ public class IronGolemEntity extends GolemEntity {
                 this.method_2592();
             } else {
                 BlockPos var1 = this.village.method_2812();
-                this.method_2625(var1.x, var1.y, var1.z, this.village.getRadius());
+                this.method_2625(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
             }
         }
 
@@ -83,6 +85,15 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     protected int method_2664(int var1) {
         return var1;
+    }
+
+    @Override
+    protected void method_4483(Entity var1) {
+        if (var1 instanceof Monster && this.method_2618().nextInt(20) == 0) {
+            this.method_2629((MobEntity)var1);
+        }
+
+        super.method_4483(var1);
     }
 
     @Override
@@ -119,6 +130,18 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     public boolean canAttackEntity(Class var1) {
         return this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1) ? false : super.canAttackEntity(var1);
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        var1.putBoolean("PlayerCreated", this.isPlayerCreated());
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        this.setPlayerCreated(var1.getBoolean("PlayerCreated"));
     }
 
     @Override
@@ -211,6 +234,15 @@ public class IronGolemEntity extends GolemEntity {
         } else {
             this.dataTracker.setProperty(16, (byte)(var2 & -2));
         }
+    }
+
+    @Override
+    public void dropInventory(DamageSource var1) {
+        if (!this.isPlayerCreated() && this.field_3331 != null && this.village != null) {
+            this.village.method_4505(this.field_3331.getUsername(), -5);
+        }
+
+        super.dropInventory(var1);
     }
 }
 

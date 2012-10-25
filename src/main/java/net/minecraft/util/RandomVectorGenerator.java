@@ -63,7 +63,7 @@ public class RandomVectorGenerator {
             }
         }
 
-        return var5 ? Vec3d.getVec3dPool().getOrCreate(var6, var7, var8) : null;
+        return var5 ? var0.world.getVectorPool().getOrCreate(var6, var7, var8) : null;
     }
 }
 

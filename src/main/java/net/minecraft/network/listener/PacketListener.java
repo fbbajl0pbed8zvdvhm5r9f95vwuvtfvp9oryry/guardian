@@ -1,5 +1,6 @@
 package net.minecraft.network.listener;
 
+import net.minecraft.class_5114;
 import net.minecraft.network.Packet;
 import net.minecraft.network.class_640;
 import net.minecraft.network.class_642;
@@ -51,7 +52,6 @@ import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCollectS2CPacket;
-import net.minecraft.network.packet.s2c.play.ItemDropS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
@@ -131,7 +131,7 @@ public abstract class PacketListener {
         this.onPacketError(var1);
     }
 
-    public void onItemDrop(ItemDropS2CPacket var1) {
+    public void method_22510(class_5114 var1) {
         this.onPacketError(var1);
     }
 

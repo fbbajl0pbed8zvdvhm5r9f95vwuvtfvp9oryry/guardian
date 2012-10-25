@@ -9,6 +9,7 @@ public class LevelGeneratorType {
     public static final LevelGeneratorType FLAT = new LevelGeneratorType(1, "flat");
     public static final LevelGeneratorType LARGE_BIOMES = new LevelGeneratorType(2, "largeBiomes");
     public static final LevelGeneratorType DEFAULT_1_1 = new LevelGeneratorType(8, "default_1_1", 0).setVisible(false);
+    private final int id;
     private final String name;
     private final int version;
     private boolean visible;
@@ -22,6 +23,7 @@ public class LevelGeneratorType {
         this.name = var2;
         this.version = var3;
         this.visible = true;
+        this.id = var1;
         TYPES[var1] = this;
     }
 
@@ -69,6 +71,11 @@ public class LevelGeneratorType {
         }
 
         return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
     }
 }
 

@@ -23,7 +23,7 @@ public abstract class EntityModel {
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
     }
 
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
     }
 
     public void method_1177(MobEntity var1, float var2, float var3, float var4) {

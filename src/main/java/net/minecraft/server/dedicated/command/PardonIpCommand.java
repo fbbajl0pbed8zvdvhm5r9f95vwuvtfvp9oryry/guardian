@@ -15,6 +15,11 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public boolean isAccessible(CommandSource var1) {
         return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
     }

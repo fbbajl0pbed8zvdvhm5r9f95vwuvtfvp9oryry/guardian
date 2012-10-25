@@ -43,11 +43,6 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
-    }
-
-    @Override
     protected Entity method_2689() {
         float var1 = this.getBrightnessAtEyes(1.0F);
         if (var1 < 0.5F) {
@@ -60,17 +55,22 @@ public class SpiderEntity extends HostileEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.spider";
+        return "mob.spider.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.spider";
+        return "mob.spider.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.spiderdeath";
+        return "mob.spider.death";
+    }
+
+    @Override
+    protected void method_2494(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.spider.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -142,6 +142,17 @@ public class SpiderEntity extends HostileEntity {
         }
 
         this.dataTracker.setProperty(16, var2);
+    }
+
+    @Override
+    public void method_4475() {
+        if (this.world.random.nextInt(100) == 0) {
+            SkeletonEntity var1 = new SkeletonEntity(this.world);
+            var1.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            var1.method_4475();
+            this.world.spawnEntity(var1);
+            var1.startRiding(this);
+        }
     }
 }
 

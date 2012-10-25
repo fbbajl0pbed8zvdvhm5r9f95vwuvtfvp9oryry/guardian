@@ -9,11 +9,26 @@ import net.minecraft.world.World;
 
 public class class_42 extends class_53 {
     private int field_76 = -1;
+    private int field_4978;
+    private int field_4979;
 
     public class_42(class_50 var1, int var2, Random var3, BlockBox var4, int var5) {
         super(var1, var2);
         this.field_65 = var5;
         this.boundingBox = var4;
+        this.field_4978 = this.method_4120(var3);
+        this.field_4979 = this.method_4120(var3);
+    }
+
+    private int method_4120(Random var1) {
+        switch (var1.nextInt(5)) {
+            case 0:
+                return Block.CARROTS.id;
+            case 1:
+                return Block.POTATOES.id;
+            default:
+                return Block.WHEAT.id;
+        }
     }
 
     public static class_42 method_96(class_50 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
@@ -42,10 +57,10 @@ public class class_42 extends class_53 {
         this.method_62(var1, var3, 3, 0, 1, 3, 0, 7, Block.field_334.id, Block.field_334.id, false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
-            this.method_56(var1, Block.WHEAT.id, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
+            this.method_56(var1, this.field_4978, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
+            this.method_56(var1, this.field_4978, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
+            this.method_56(var1, this.field_4979, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
+            this.method_56(var1, this.field_4979, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
         }
 
         for (int var6 = 0; var6 < 9; var6++) {

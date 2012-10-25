@@ -114,7 +114,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     }
 
     private void method_2854(AnimalEntity var1) {
-        AnimalEntity var2 = this.method_2851(var1);
+        AnimalEntity var2 = this.method_22516(var1);
         if (var2 != null) {
             this.setAge(6000);
             var1.setAge(6000);
@@ -147,7 +147,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
         }
     }
 
-    public abstract AnimalEntity method_2851(AnimalEntity animalEntity);
+    public abstract AnimalEntity method_22516(AnimalEntity animalEntity);
 
     @Override
     public boolean damage(DamageSource var1, int var2) {

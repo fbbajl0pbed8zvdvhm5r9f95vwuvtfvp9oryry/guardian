@@ -56,7 +56,7 @@ class SoundSystemConfig$class_1010 {
     }
 
     private void instantiationErrorMessage() {
-        SoundSystemConfig.access$000(
+        SoundSystemConfig.access$200(
             "Unrecognized ICodec implementation in method 'getInstance'.  Ensure that the implementing class has one public, parameterless constructor."
         );
     }

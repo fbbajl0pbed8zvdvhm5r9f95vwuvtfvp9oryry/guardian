@@ -20,6 +20,8 @@ public interface WorldEventListener {
 
     void playRecord(String recordName, int x, int y, int z);
 
+    void dispatchWorldEvent(int eventId, int x, int y, int z, int data);
+
     void dispatchEvent(PlayerEntity player, int type, int x, int y, int z, int data);
 
     void method_3744(int i, int j, int k, int l, int m);

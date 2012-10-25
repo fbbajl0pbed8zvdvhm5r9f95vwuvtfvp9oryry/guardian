@@ -296,12 +296,12 @@ public class BookEditScreen extends Screen {
 
             String var8 = CommonI18n.translate("book.editTitle");
             int var9 = this.textRenderer.getStringWidth(var8);
-            this.textRenderer.method_964(var8, var5 + 36 + (116 - var9) / 2, var6 + 16 + 16, 0);
+            this.textRenderer.method_4247(var8, var5 + 36 + (116 - var9) / 2, var6 + 16 + 16, 0);
             int var10 = this.textRenderer.getStringWidth(var7);
-            this.textRenderer.method_964(var7, var5 + 36 + (116 - var10) / 2, var6 + 48, 0);
+            this.textRenderer.method_4247(var7, var5 + 36 + (116 - var10) / 2, var6 + 48, 0);
             String var11 = String.format(CommonI18n.translate("book.byAuthor"), this.reader.username);
             int var12 = this.textRenderer.getStringWidth(var11);
-            this.textRenderer.method_964("§8" + var11, var5 + 36 + (116 - var12) / 2, var6 + 48 + 10, 0);
+            this.textRenderer.method_4247("§8" + var11, var5 + 36 + (116 - var12) / 2, var6 + 48 + 10, 0);
             String var13 = CommonI18n.translate("book.finalizeWarning");
             this.textRenderer.drawTrimmed(var13, var5 + 36, var6 + 80, 116, 0);
         } else {
@@ -323,7 +323,7 @@ public class BookEditScreen extends Screen {
             }
 
             int var17 = this.textRenderer.getStringWidth(var14);
-            this.textRenderer.method_964(var14, var5 - var17 + this.pageWidth - 44, var6 + 16, 0);
+            this.textRenderer.method_4247(var14, var5 - var17 + this.pageWidth - 44, var6 + 16, 0);
             this.textRenderer.drawTrimmed(var15, var5 + 36, var6 + 16 + 16, 116, 0);
         }
 

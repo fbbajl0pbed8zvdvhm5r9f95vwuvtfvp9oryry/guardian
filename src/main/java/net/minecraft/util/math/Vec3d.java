@@ -4,35 +4,33 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Vec3d {
-    private static final ThreadLocal threads = new Vec3dPoolThread();
+    public static final Vec3dPool POOL = new Vec3dPool(-1, -1);
+    public final Vec3dPool pool;
     public double x;
     public double y;
     public double z;
 
     public static Vec3d fromXYZ(double var0, double var2, double var4) {
-        return new Vec3d(var0, var2, var4);
+        return new Vec3d(POOL, var0, var2, var4);
     }
 
-    public static Vec3dPool getVec3dPool() {
-        return (Vec3dPool)threads.get();
-    }
-
-    protected Vec3d(double var1, double var3, double var5) {
-        if (var1 == -0.0) {
-            var1 = 0.0;
+    protected Vec3d(Vec3dPool var1, double var2, double var4, double var6) {
+        if (var2 == -0.0) {
+            var2 = 0.0;
         }
 
-        if (var3 == -0.0) {
-            var3 = 0.0;
+        if (var4 == -0.0) {
+            var4 = 0.0;
         }
 
-        if (var5 == -0.0) {
-            var5 = 0.0;
+        if (var6 == -0.0) {
+            var6 = 0.0;
         }
 
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
+        this.x = var2;
+        this.y = var4;
+        this.z = var6;
+        this.pool = var1;
     }
 
     protected Vec3d set(double var1, double var3, double var5) {
@@ -44,12 +42,12 @@ public class Vec3d {
 
     @Environment(EnvType.CLIENT)
     public Vec3d copyOther(Vec3d var1) {
-        return getVec3dPool().getOrCreate(var1.x - this.x, var1.y - this.y, var1.z - this.z);
+        return this.pool.getOrCreate(var1.x - this.x, var1.y - this.y, var1.z - this.z);
     }
 
     public Vec3d normalize() {
         double var1 = MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-        return var1 < 1.0E-4 ? getVec3dPool().getOrCreate(0.0, 0.0, 0.0) : getVec3dPool().getOrCreate(this.x / var1, this.y / var1, this.z / var1);
+        return var1 < 1.0E-4 ? this.pool.getOrCreate(0.0, 0.0, 0.0) : this.pool.getOrCreate(this.x / var1, this.y / var1, this.z / var1);
     }
 
     public double dotProduct(Vec3d var1) {
@@ -58,11 +56,11 @@ public class Vec3d {
 
     @Environment(EnvType.CLIENT)
     public Vec3d multiply(Vec3d var1) {
-        return getVec3dPool().getOrCreate(this.y * var1.z - this.z * var1.y, this.z * var1.x - this.x * var1.z, this.x * var1.y - this.y * var1.x);
+        return this.pool.getOrCreate(this.y * var1.z - this.z * var1.y, this.z * var1.x - this.x * var1.z, this.x * var1.y - this.y * var1.x);
     }
 
     public Vec3d offset(double var1, double var3, double var5) {
-        return getVec3dPool().getOrCreate(this.x + var1, this.y + var3, this.z + var5);
+        return this.pool.getOrCreate(this.x + var1, this.y + var3, this.z + var5);
     }
 
     public double distanceTo(Vec3d var1) {
@@ -99,7 +97,7 @@ public class Vec3d {
         }
 
         double var10 = (var2 - this.x) / var4;
-        return !(var10 < 0.0) && !(var10 > 1.0) ? getVec3dPool().getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
+        return !(var10 < 0.0) && !(var10 > 1.0) ? this.pool.getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
     }
 
     public Vec3d lerpForY(Vec3d var1, double var2) {
@@ -111,7 +109,7 @@ public class Vec3d {
         }
 
         double var10 = (var2 - this.y) / var6;
-        return !(var10 < 0.0) && !(var10 > 1.0) ? getVec3dPool().getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
+        return !(var10 < 0.0) && !(var10 > 1.0) ? this.pool.getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
     }
 
     public Vec3d lerpForZ(Vec3d var1, double var2) {
@@ -123,7 +121,7 @@ public class Vec3d {
         }
 
         double var10 = (var2 - this.z) / var8;
-        return !(var10 < 0.0) && !(var10 > 1.0) ? getVec3dPool().getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
+        return !(var10 < 0.0) && !(var10 > 1.0) ? this.pool.getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
     }
 
     @Override

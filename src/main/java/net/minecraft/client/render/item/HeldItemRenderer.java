@@ -30,7 +30,7 @@ public class HeldItemRenderer {
     private float equipProgress = 0.0F;
     private float lastEquipProgress = 0.0F;
     private BlockRenderer blockRenderer = new BlockRenderer();
-    private MapRenderer mapRenderer;
+    public final MapRenderer mapRenderer;
     private int selectedSlot = -1;
 
     public HeldItemRenderer(Minecraft var1) {
@@ -66,7 +66,7 @@ public class HeldItemRenderer {
             GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
-            this.method_1356(var5, var8, var9, var7, var10);
+            this.method_4306(var5, var8, var9, var7, var10);
             if (var2 != null && var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
@@ -82,14 +82,14 @@ public class HeldItemRenderer {
                 float var16 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
                 GL11.glTranslatef(var16, 0.0F, 0.0F);
                 GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                this.method_1356(var5, 0.0F, 0.0F, 1.0F, 1.0F);
+                this.method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F);
                 GL11.glPopMatrix();
                 GL11.glPushMatrix();
                 GL11.glScalef(var15, var15, var15);
                 var16 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
                 GL11.glTranslatef(-var16, 0.0F, 0.0F);
                 GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                this.method_1356(var5, 0.0F, 0.0F, 1.0F, 1.0F);
+                this.method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F);
                 GL11.glPopMatrix();
                 GL11.glMatrixMode(5888);
                 GL11.glDisable(3042);
@@ -103,7 +103,7 @@ public class HeldItemRenderer {
         GL11.glPopMatrix();
     }
 
-    private void method_1356(Tessellator var1, float var2, float var3, float var4, float var5) {
+    private void method_4306(Tessellator var1, float var2, float var3, float var4, float var5) {
         float var6 = 1.0F;
         float var7 = 0.0625F;
         var1.begin();
@@ -204,7 +204,7 @@ public class HeldItemRenderer {
         GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var8 / 1.0F, var9 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (var17 != null) {
-            var20 = Item.ITEMS[var17.id].method_3344(var17.getData(), 0);
+            var20 = Item.ITEMS[var17.id].getDisplayColor(var17, 0);
             float var25 = (var20 >> 16 & 0xFF) / 255.0F;
             float var34 = (var20 >> 8 & 0xFF) / 255.0F;
             float var10 = (var20 & 0xFF) / 255.0F;
@@ -248,7 +248,7 @@ public class HeldItemRenderer {
                 PlayerEntityRenderer var61 = (PlayerEntityRenderer)var56;
                 float var65 = 1.0F;
                 GL11.glScalef(var65, var65, var65);
-                var61.method_1585();
+                var61.method_4339(this.client.playerEntity);
                 GL11.glPopMatrix();
             }
 
@@ -276,7 +276,10 @@ public class HeldItemRenderer {
             var69.vertex(0 - var71, 0 - var71, 0.0, 0.0, 0.0);
             var69.end();
             MapState var16 = Item.MAP.getMapState(var17, this.client.world);
-            this.mapRenderer.method_1023(this.client.playerEntity, this.client.textureManager, var16);
+            if (var16 != null) {
+                this.mapRenderer.method_1023(this.client.playerEntity, this.client.textureManager, var16);
+            }
+
             GL11.glPopMatrix();
         } else if (var17 != null) {
             GL11.glPushMatrix();
@@ -356,7 +359,7 @@ public class HeldItemRenderer {
 
             if (var17.getItem().method_3397()) {
                 this.method_1357(var3, var17, 0);
-                int var59 = Item.ITEMS[var17.id].method_3344(var17.getData(), 1);
+                int var59 = Item.ITEMS[var17.id].getDisplayColor(var17, 1);
                 float var63 = (var59 >> 16 & 0xFF) / 255.0F;
                 float var68 = (var59 >> 8 & 0xFF) / 255.0F;
                 float var70 = (var59 & 0xFF) / 255.0F;
@@ -367,7 +370,7 @@ public class HeldItemRenderer {
             }
 
             GL11.glPopMatrix();
-        } else {
+        } else if (!var3.isInvisible()) {
             GL11.glPushMatrix();
             float var23 = 0.8F;
             float var29 = var3.method_2661(var1);
@@ -393,7 +396,7 @@ public class HeldItemRenderer {
             PlayerEntityRenderer var60 = (PlayerEntityRenderer)var55;
             float var64 = 1.0F;
             GL11.glScalef(var64, var64, var64);
-            var60.method_1585();
+            var60.method_4339(this.client.playerEntity);
             GL11.glPopMatrix();
         }
 

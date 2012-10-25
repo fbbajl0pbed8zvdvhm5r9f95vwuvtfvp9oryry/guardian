@@ -50,7 +50,7 @@ public class DetectorRailBlock extends RailBlock {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         return (var1.getBlockData(var2, var3, var4) & 8) == 0 ? false : var5 == 1;
     }
 

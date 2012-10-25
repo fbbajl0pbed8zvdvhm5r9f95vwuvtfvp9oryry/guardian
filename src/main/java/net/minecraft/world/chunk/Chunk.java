@@ -13,6 +13,7 @@ import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -44,6 +45,7 @@ public class Chunk {
     public boolean containsEntities = false;
     public long lastSaveTime = 0L;
     public boolean field_4738 = false;
+    public int minimumHeightmap = 0;
     private int field_4743 = 4096;
     boolean field_4739 = false;
 
@@ -128,6 +130,7 @@ public class Chunk {
 
     public void calculateSkyLight() {
         int var1 = this.getHighestNonEmptySectionYOffset();
+        this.minimumHeightmap = Integer.MAX_VALUE;
 
         for (int var2 = 0; var2 < 16; var2++) {
             for (int var3 = 0; var3 < 16; var3++) {
@@ -136,6 +139,9 @@ public class Chunk {
                 for (int var4 = var1 + 16 - 1; var4 > 0; var4--) {
                     if (this.getBlockOpacity(var2, var4 - 1, var3) != 0) {
                         this.heightmap[var3 << 4 | var2] = var4;
+                        if (var4 < this.minimumHeightmap) {
+                            this.minimumHeightmap = var4;
+                        }
                         break;
                     }
                 }
@@ -186,10 +192,10 @@ public class Chunk {
                         int var3 = this.getHighestBlockY(var1, var2);
                         int var4 = this.chunkX * 16 + var1;
                         int var5 = this.chunkZ * 16 + var2;
-                        int var6 = this.world.getHighestBlockY(var4 - 1, var5);
-                        int var7 = this.world.getHighestBlockY(var4 + 1, var5);
-                        int var8 = this.world.getHighestBlockY(var4, var5 - 1);
-                        int var9 = this.world.getHighestBlockY(var4, var5 + 1);
+                        int var6 = this.world.getMinimumChunkHeightmap(var4 - 1, var5);
+                        int var7 = this.world.getMinimumChunkHeightmap(var4 + 1, var5);
+                        int var8 = this.world.getMinimumChunkHeightmap(var4, var5 - 1);
+                        int var9 = this.world.getMinimumChunkHeightmap(var4, var5 + 1);
                         if (var7 < var6) {
                             var6 = var7;
                         }
@@ -298,6 +304,10 @@ public class Chunk {
                 int var11 = var17;
                 var17 = var18;
                 var18 = var11;
+            }
+
+            if (var14 < this.minimumHeightmap) {
+                this.minimumHeightmap = var14;
             }
 
             if (!this.world.dimension.hasNoSkylight) {
@@ -652,25 +662,25 @@ public class Chunk {
         }
     }
 
-    public void method_3886(Class var1, Box var2, List var3) {
-        int var4 = MathHelper.floor((var2.minY - 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
-        if (var4 < 0) {
-            var4 = 0;
-        } else if (var4 >= this.entities.length) {
-            var4 = this.entities.length - 1;
-        }
-
-        if (var5 >= this.entities.length) {
-            var5 = this.entities.length - 1;
-        } else if (var5 < 0) {
+    public void getEntitiesInBox(Class var1, Box var2, List var3, EntityPredicate var4) {
+        int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
+        int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
+        if (var5 < 0) {
             var5 = 0;
+        } else if (var5 >= this.entities.length) {
+            var5 = this.entities.length - 1;
         }
 
-        for (int var6 = var4; var6 <= var5; var6++) {
-            for (Entity var9 : this.entities[var6]) {
-                if (var1.isAssignableFrom(var9.getClass()) && var9.boundingBox.intersects(var2)) {
-                    var3.add(var9);
+        if (var6 >= this.entities.length) {
+            var6 = this.entities.length - 1;
+        } else if (var6 < 0) {
+            var6 = 0;
+        }
+
+        for (int var7 = var5; var7 <= var6; var7++) {
+            for (Entity var10 : this.entities[var7]) {
+                if (var1.isAssignableFrom(var10.getClass()) && var10.boundingBox.intersects(var2) && (var4 == null || var4.test(var10))) {
+                    var3.add(var10);
                 }
             }
         }
@@ -678,10 +688,10 @@ public class Chunk {
 
     public boolean shouldSave(boolean var1) {
         if (var1) {
-            if (this.containsEntities && this.world.getTimeOfDay() != this.lastSaveTime) {
+            if (this.containsEntities && this.world.getLastUpdateTime() != this.lastSaveTime) {
                 return true;
             }
-        } else if (this.containsEntities && this.world.getTimeOfDay() >= this.lastSaveTime + 600L) {
+        } else if (this.containsEntities && this.world.getLastUpdateTime() >= this.lastSaveTime + 600L) {
             return true;
         }
 

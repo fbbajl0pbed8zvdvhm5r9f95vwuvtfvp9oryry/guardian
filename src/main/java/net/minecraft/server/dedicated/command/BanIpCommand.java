@@ -22,6 +22,11 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 3;
+    }
+
+    @Override
     public boolean isAccessible(CommandSource var1) {
         return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
     }
@@ -37,7 +42,7 @@ public class BanIpCommand extends AbstractCommand {
             Matcher var3 = field_2725.matcher(var2[0]);
             String var4 = null;
             if (var2.length >= 2) {
-                var4 = method_2892(var2, 1);
+                var4 = method_4635(var1, var2, 1);
             }
 
             if (var3.matches()) {

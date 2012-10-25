@@ -28,7 +28,7 @@ public class BookModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.leftCover.render(var7);
         this.rightCover.render(var7);
         this.spine.render(var7);
@@ -39,18 +39,18 @@ public class BookModel extends EntityModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        float var7 = (MathHelper.sin(var1 * 0.02F) * 0.1F + 1.25F) * var4;
-        this.leftCover.posY = (float) Math.PI + var7;
-        this.rightCover.posY = -var7;
-        this.leftBlock.posY = var7;
-        this.rightBlock.posY = -var7;
-        this.leftPage.posY = var7 - var7 * 2.0F * var2;
-        this.rightPage.posY = var7 - var7 * 2.0F * var3;
-        this.leftBlock.pivotX = MathHelper.sin(var7);
-        this.rightBlock.pivotX = MathHelper.sin(var7);
-        this.leftPage.pivotX = MathHelper.sin(var7);
-        this.rightPage.pivotX = MathHelper.sin(var7);
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        float var8 = (MathHelper.sin(var1 * 0.02F) * 0.1F + 1.25F) * var4;
+        this.leftCover.posY = (float) Math.PI + var8;
+        this.rightCover.posY = -var8;
+        this.leftBlock.posY = var8;
+        this.rightBlock.posY = -var8;
+        this.leftPage.posY = var8 - var8 * 2.0F * var2;
+        this.rightPage.posY = var8 - var8 * 2.0F * var3;
+        this.leftBlock.pivotX = MathHelper.sin(var8);
+        this.rightBlock.pivotX = MathHelper.sin(var8);
+        this.leftPage.pivotX = MathHelper.sin(var8);
+        this.rightPage.pivotX = MathHelper.sin(var8);
     }
 }
 

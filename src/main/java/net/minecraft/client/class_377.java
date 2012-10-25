@@ -28,14 +28,17 @@ class class_377 extends ListWidget {
         if (var1 < MultiplayerScreen.method_999(this.field_1200).size() + MultiplayerScreen.method_1005(this.field_1200).size()) {
             int var3 = MultiplayerScreen.method_1008(this.field_1200);
             MultiplayerScreen.method_1000(this.field_1200, var1);
-            boolean var4 = MultiplayerScreen.method_1008(this.field_1200) >= 0 && MultiplayerScreen.method_1008(this.field_1200) < this.getEntryCount();
-            boolean var5 = MultiplayerScreen.method_1008(this.field_1200) < MultiplayerScreen.method_999(this.field_1200).size();
-            MultiplayerScreen.method_1009(this.field_1200).active = var4;
-            MultiplayerScreen.method_1010(this.field_1200).active = var5;
-            MultiplayerScreen.method_1011(this.field_1200).active = var5;
-            if (var2 && var4) {
+            ServerInfo var4 = MultiplayerScreen.method_999(this.field_1200).size() > var1 ? MultiplayerScreen.method_999(this.field_1200).get(var1) : null;
+            boolean var5 = MultiplayerScreen.method_1008(this.field_1200) >= 0
+                && MultiplayerScreen.method_1008(this.field_1200) < this.getEntryCount()
+                && (var4 == null || var4.protocolVersion == 47);
+            boolean var6 = MultiplayerScreen.method_1008(this.field_1200) < MultiplayerScreen.method_999(this.field_1200).size();
+            MultiplayerScreen.method_1009(this.field_1200).active = var5;
+            MultiplayerScreen.method_1010(this.field_1200).active = var6;
+            MultiplayerScreen.method_1011(this.field_1200).active = var6;
+            if (var2 && var5) {
                 MultiplayerScreen.method_1006(this.field_1200, var1);
-            } else if (var5 && Screen.hasShiftDown() && var3 >= 0 && var3 < MultiplayerScreen.method_999(this.field_1200).size()) {
+            } else if (var6 && Screen.hasShiftDown() && var3 >= 0 && var3 < MultiplayerScreen.method_999(this.field_1200).size()) {
                 MultiplayerScreen.method_999(this.field_1200).swapEntries(var3, MultiplayerScreen.method_1008(this.field_1200));
             }
         }
@@ -72,7 +75,7 @@ class class_377 extends ListWidget {
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("lanServer.title"), var2 + 2, var3 + 1, 16777215);
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getName(), var2 + 2, var3 + 12, 8421504);
         if (this.field_1200.mc.options.hideServerAddress) {
-            this.field_1200.drawWithShadow(this.field_1200.textRenderer, "(Hidden)", var2 + 2, var3 + 12 + 11, 3158064);
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
         } else {
             this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getAddress(), var2 + 2, var3 + 12 + 11, 3158064);
         }
@@ -111,6 +114,9 @@ class class_377 extends ListWidget {
             }
         }
 
+        boolean var7 = var6.protocolVersion > 47;
+        boolean var8 = var6.protocolVersion < 47;
+        boolean var9 = var7 || var8;
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.label, var2 + 2, var3 + 12, 8421504);
         this.field_1200
@@ -121,56 +127,63 @@ class class_377 extends ListWidget {
                 var3 + 12,
                 8421504
             );
-        if (this.field_1200.mc.options.hideServerAddress) {
-            this.field_1200.drawWithShadow(this.field_1200.textRenderer, "(Hidden)", var2 + 2, var3 + 12 + 11, 3158064);
-        } else {
+        if (var9) {
+            String var10 = "§4" + var6.version;
+            this.field_1200
+                .drawWithShadow(this.field_1200.textRenderer, var10, var2 + 200 - this.field_1200.textRenderer.getStringWidth(var10), var3 + 1, 8421504);
+        }
+
+        if (!this.field_1200.mc.options.hideServerAddress && !var6.isLocal()) {
             this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.address, var2 + 2, var3 + 12 + 11, 3158064);
+        } else {
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.field_1200.mc.textureManager.bindTexture(this.field_1200.mc.textureManager.getTextureFromPath("/gui/icons.png"));
-        String var9 = "";
-        byte var7;
-        int var8;
-        if (var6.online && var6.ping != -2L) {
-            var7 = 0;
-            boolean var12 = false;
+        byte var15 = 0;
+        int var11 = 0;
+        String var12 = "";
+        if (var9) {
+            var12 = var7 ? "Client out of date!" : "Server out of date!";
+            var11 = 5;
+        } else if (var6.online && var6.ping != -2L) {
             if (var6.ping < 0L) {
-                var8 = 5;
+                var11 = 5;
             } else if (var6.ping < 150L) {
-                var8 = 0;
+                var11 = 0;
             } else if (var6.ping < 300L) {
-                var8 = 1;
+                var11 = 1;
             } else if (var6.ping < 600L) {
-                var8 = 2;
+                var11 = 2;
             } else if (var6.ping < 1000L) {
-                var8 = 3;
+                var11 = 3;
             } else {
-                var8 = 4;
+                var11 = 4;
             }
 
             if (var6.ping < 0L) {
-                var9 = "(no connection)";
+                var12 = "(no connection)";
             } else {
-                var9 = var6.ping + "ms";
+                var12 = var6.ping + "ms";
             }
         } else {
-            var7 = 1;
-            var8 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
-            if (var8 > 4) {
-                var8 = 8 - var8;
+            var15 = 1;
+            var11 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
+            if (var11 > 4) {
+                var11 = 8 - var11;
             }
 
-            var9 = "Polling..";
+            var12 = "Polling..";
         }
 
-        this.field_1200.drawTexture(var2 + 205, var3, 0 + var7 * 10, 176 + var8 * 8, 10, 8);
-        byte var10 = 4;
-        if (this.lastMouseX >= var2 + 205 - var10
-            && this.lastMouseY >= var3 - var10
-            && this.lastMouseX <= var2 + 205 + 10 + var10
-            && this.lastMouseY <= var3 + 8 + var10) {
-            MultiplayerScreen.method_1002(this.field_1200, var9);
+        this.field_1200.drawTexture(var2 + 205, var3, 0 + var15 * 10, 176 + var11 * 8, 10, 8);
+        byte var13 = 4;
+        if (this.lastMouseX >= var2 + 205 - var13
+            && this.lastMouseY >= var3 - var13
+            && this.lastMouseX <= var2 + 205 + 10 + var13
+            && this.lastMouseY <= var3 + 8 + var13) {
+            MultiplayerScreen.method_1002(this.field_1200, var12);
         }
     }
 }

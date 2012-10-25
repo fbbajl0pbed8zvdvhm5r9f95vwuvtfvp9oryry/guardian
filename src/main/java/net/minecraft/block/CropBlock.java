@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -16,6 +15,10 @@ public class CropBlock extends FlowerBlock {
         float var3 = 0.5F;
         this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.25F, 0.5F + var3);
         this.setItemGroup(null);
+        this.setStrength(0.0F);
+        this.setBlockSoundGroup(GRASS_SOUND_GROUP);
+        this.disableStats();
+        this.method_472();
     }
 
     @Override
@@ -95,21 +98,25 @@ public class CropBlock extends FlowerBlock {
         return 6;
     }
 
+    protected int method_4164() {
+        return Item.WHEAT_SEEDS.id;
+    }
+
+    protected int method_4165() {
+        return Item.WHEAT.id;
+    }
+
     @Override
     public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         super.method_410(var1, var2, var3, var4, var5, var6, 0);
         if (!var1.isClient) {
-            int var8 = 3 + var7;
+            if (var5 >= 7) {
+                int var8 = 3 + var7;
 
-            for (int var9 = 0; var9 < var8; var9++) {
-                if (var1.random.nextInt(15) <= var5) {
-                    float var10 = 0.7F;
-                    float var11 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    float var12 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    float var13 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    ItemEntity var14 = new ItemEntity(var1, var2 + var11, var3 + var12, var4 + var13, new ItemStack(Item.WHEAT_SEEDS));
-                    var14.pickupDelay = 10;
-                    var1.spawnEntity(var14);
+                for (int var9 = 0; var9 < var8; var9++) {
+                    if (var1.random.nextInt(15) <= var5) {
+                        this.method_422(var1, var2, var3, var4, new ItemStack(this.method_4164(), 1, 0));
+                    }
                 }
             }
         }
@@ -117,7 +124,7 @@ public class CropBlock extends FlowerBlock {
 
     @Override
     public int method_398(int var1, Random var2, int var3) {
-        return var1 == 7 ? Item.WHEAT.id : -1;
+        return var1 == 7 ? this.method_4165() : this.method_4164();
     }
 
     @Override
@@ -128,7 +135,7 @@ public class CropBlock extends FlowerBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.WHEAT_SEEDS.id;
+        return this.method_4164();
     }
 }
 

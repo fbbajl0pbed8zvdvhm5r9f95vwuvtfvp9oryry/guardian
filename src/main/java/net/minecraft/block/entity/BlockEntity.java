@@ -108,6 +108,10 @@ public class BlockEntity {
     }
 
     @Environment(EnvType.CLIENT)
+    public double getSquaredRenderDistance() {
+        return 4096.0;
+    }
+
     public Block getBlock() {
         if (this.block == null) {
             this.block = Block.BLOCKS[this.world.getBlock(this.x, this.y, this.z)];
@@ -153,6 +157,9 @@ public class BlockEntity {
         registerBlockEntity(BrewingStandBlockEntity.class, "Cauldron");
         registerBlockEntity(EnchantingTableBlockEntity.class, "EnchantTable");
         registerBlockEntity(EndPortalBlockEntity.class, "Airportal");
+        registerBlockEntity(CommandBlockBlockEntity.class, "Control");
+        registerBlockEntity(BeaconBlockEntity.class, "Beacon");
+        registerBlockEntity(SkullBlockEntity.class, "Skull");
     }
 }
 

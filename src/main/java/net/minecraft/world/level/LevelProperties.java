@@ -4,13 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRuleManager;
 
 public class LevelProperties {
     private long seed;
     private LevelGeneratorType levelGeneratorType = LevelGeneratorType.DEFAULT;
+    private String generatorOptions = "";
     private int spawnX;
     private int spawnY;
     private int spawnZ;
+    private long time;
     private long timeOfDay;
     private long lastPlayed;
     private long sizeOnDisk;
@@ -27,6 +30,7 @@ public class LevelProperties {
     private boolean hardcore;
     private boolean allowCommands;
     private boolean initialized;
+    private GameRuleManager gameRules = new GameRuleManager();
 
     protected LevelProperties() {
     }
@@ -46,6 +50,10 @@ public class LevelProperties {
 
                 this.levelGeneratorType = this.levelGeneratorType.getTypeForVersion(var3);
             }
+
+            if (var1.contains("generatorOptions")) {
+                this.generatorOptions = var1.getString("generatorOptions");
+            }
         }
 
         this.gameMode = GameMode.setGameModeWithId(var1.getInt("GameType"));
@@ -58,7 +66,13 @@ public class LevelProperties {
         this.spawnX = var1.getInt("SpawnX");
         this.spawnY = var1.getInt("SpawnY");
         this.spawnZ = var1.getInt("SpawnZ");
-        this.timeOfDay = var1.getLong("Time");
+        this.time = var1.getLong("Time");
+        if (var1.contains("DayTime")) {
+            this.timeOfDay = var1.getLong("DayTime");
+        } else {
+            this.timeOfDay = this.time;
+        }
+
         this.lastPlayed = var1.getLong("LastPlayed");
         this.sizeOnDisk = var1.getLong("SizeOnDisk");
         this.levelName = var1.getString("LevelName");
@@ -84,6 +98,10 @@ public class LevelProperties {
             this.playerNbt = var1.getCompound("Player");
             this.dimension = this.playerNbt.getInt("Dimension");
         }
+
+        if (var1.contains("GameRules")) {
+            this.gameRules.setNbt(var1.getCompound("GameRules"));
+        }
     }
 
     public LevelProperties(LevelInfo var1, String var2) {
@@ -93,6 +111,7 @@ public class LevelProperties {
         this.levelName = var2;
         this.hardcore = var1.isHardcore();
         this.levelGeneratorType = var1.getGeneratorType();
+        this.generatorOptions = var1.getGeneratorOptions();
         this.allowCommands = var1.allowCommands();
         this.initialized = false;
     }
@@ -100,11 +119,13 @@ public class LevelProperties {
     public LevelProperties(LevelProperties var1) {
         this.seed = var1.seed;
         this.levelGeneratorType = var1.levelGeneratorType;
+        this.generatorOptions = var1.generatorOptions;
         this.gameMode = var1.gameMode;
         this.structures = var1.structures;
         this.spawnX = var1.spawnX;
         this.spawnY = var1.spawnY;
         this.spawnZ = var1.spawnZ;
+        this.time = var1.time;
         this.timeOfDay = var1.timeOfDay;
         this.lastPlayed = var1.lastPlayed;
         this.sizeOnDisk = var1.sizeOnDisk;
@@ -119,6 +140,7 @@ public class LevelProperties {
         this.hardcore = var1.hardcore;
         this.allowCommands = var1.allowCommands;
         this.initialized = var1.initialized;
+        this.gameRules = var1.gameRules;
     }
 
     public NbtCompound toNbt() {
@@ -137,12 +159,14 @@ public class LevelProperties {
         var1.putLong("RandomSeed", this.seed);
         var1.putString("generatorName", this.levelGeneratorType.getName());
         var1.putInt("generatorVersion", this.levelGeneratorType.getVersion());
+        var1.putString("generatorOptions", this.generatorOptions);
         var1.putInt("GameType", this.gameMode.getGameModeId());
         var1.putBoolean("MapFeatures", this.structures);
         var1.putInt("SpawnX", this.spawnX);
         var1.putInt("SpawnY", this.spawnY);
         var1.putInt("SpawnZ", this.spawnZ);
-        var1.putLong("Time", this.timeOfDay);
+        var1.putLong("Time", this.time);
+        var1.putLong("DayTime", this.timeOfDay);
         var1.putLong("SizeOnDisk", this.sizeOnDisk);
         var1.putLong("LastPlayed", System.currentTimeMillis());
         var1.putString("LevelName", this.levelName);
@@ -154,6 +178,7 @@ public class LevelProperties {
         var1.putBoolean("hardcore", this.hardcore);
         var1.putBoolean("allowCommands", this.allowCommands);
         var1.putBoolean("initialized", this.initialized);
+        var1.put("GameRules", this.gameRules.getNbt());
         if (var2 != null) {
             var1.put("Player", var2);
         }
@@ -173,6 +198,10 @@ public class LevelProperties {
 
     public int getSpawnZ() {
         return this.spawnZ;
+    }
+
+    public long getTime() {
+        return this.time;
     }
 
     public long getTimeOfDay() {
@@ -207,6 +236,10 @@ public class LevelProperties {
         this.spawnZ = var1;
     }
 
+    public void setTime(long var1) {
+        this.time = var1;
+    }
+
     public void setDayTime(long var1) {
         this.timeOfDay = var1;
     }
@@ -233,13 +266,13 @@ public class LevelProperties {
         this.version = var1;
     }
 
+    public boolean isThundering() {
+        return this.thundering;
+    }
+
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
-    }
-
-    public boolean isThundering() {
-        return this.thundering;
     }
 
     public void setThundering(boolean var1) {
@@ -294,6 +327,10 @@ public class LevelProperties {
         this.levelGeneratorType = var1;
     }
 
+    public String getGeneratorOptions() {
+        return this.generatorOptions;
+    }
+
     public boolean areCheatsEnabled() {
         return this.allowCommands;
     }
@@ -304,6 +341,10 @@ public class LevelProperties {
 
     public void setInitialized(boolean var1) {
         this.initialized = var1;
+    }
+
+    public GameRuleManager getGamerules() {
+        return this.gameRules;
     }
 }
 

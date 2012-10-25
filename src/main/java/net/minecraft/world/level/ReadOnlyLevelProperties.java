@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRuleManager;
 
 public class ReadOnlyLevelProperties extends LevelProperties {
     private final LevelProperties levelProperties;
@@ -40,6 +41,11 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     @Override
     public int getSpawnZ() {
         return this.levelProperties.getSpawnZ();
+    }
+
+    @Override
+    public long getTime() {
+        return this.levelProperties.getTime();
     }
 
     @Override
@@ -105,7 +111,7 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public void setDayTime(long var1) {
+    public void setTime(long var1) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -121,6 +127,10 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     @Environment(EnvType.CLIENT)
     @Override
     public void setSpawnZ(int var1) {
+    }
+
+    @Override
+    public void setDayTime(long var1) {
     }
 
     @Override
@@ -182,6 +192,11 @@ public class ReadOnlyLevelProperties extends LevelProperties {
 
     @Override
     public void setInitialized(boolean var1) {
+    }
+
+    @Override
+    public GameRuleManager getGamerules() {
+        return this.levelProperties.getGamerules();
     }
 }
 

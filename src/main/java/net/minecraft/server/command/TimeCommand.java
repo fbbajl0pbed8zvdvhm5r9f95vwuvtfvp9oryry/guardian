@@ -14,6 +14,11 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 2;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.time.usage");
     }
@@ -58,14 +63,14 @@ public class TimeCommand extends AbstractCommand {
 
     protected void method_14(CommandSource var1, int var2) {
         for (int var3 = 0; var3 < MinecraftServer.getServer().worlds.length; var3++) {
-            MinecraftServer.getServer().worlds[var3].method_2135(var2);
+            MinecraftServer.getServer().worlds[var3].setTimeOfDay(var2);
         }
     }
 
     protected void method_15(CommandSource var1, int var2) {
         for (int var3 = 0; var3 < MinecraftServer.getServer().worlds.length; var3++) {
             ServerWorld var4 = MinecraftServer.getServer().worlds[var3];
-            var4.method_2135(var4.getTimeOfDay() + var2);
+            var4.setTimeOfDay(var4.getTimeOfDay() + var2);
         }
     }
 }

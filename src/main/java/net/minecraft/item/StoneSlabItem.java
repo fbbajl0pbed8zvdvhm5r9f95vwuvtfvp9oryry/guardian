@@ -47,7 +47,7 @@ public class StoneSlabItem extends BlockItem {
             return false;
         }
 
-        if (!var2.method_3204(var4, var5, var6)) {
+        if (!var2.method_4570(var4, var5, var6, var7, var1)) {
             return false;
         }
 

@@ -46,24 +46,24 @@ public class TradeOutputSlot extends Slot {
     }
 
     @Override
-    public void method_3298(ItemStack var1) {
-        this.onCrafted(var1);
-        TradeOffer var2 = this.traderInventory.getTradeOffer();
-        if (var2 != null) {
-            ItemStack var3 = this.traderInventory.getInvStack(0);
-            ItemStack var4 = this.traderInventory.getInvStack(1);
-            if (this.depleteBuyItems(var2, var3, var4) || this.depleteBuyItems(var2, var4, var3)) {
-                if (var3 != null && var3.count <= 0) {
-                    var3 = null;
-                }
-
+    public void onTakeItem(PlayerEntity var1, ItemStack var2) {
+        this.onCrafted(var2);
+        TradeOffer var3 = this.traderInventory.getTradeOffer();
+        if (var3 != null) {
+            ItemStack var4 = this.traderInventory.getInvStack(0);
+            ItemStack var5 = this.traderInventory.getInvStack(1);
+            if (this.depleteBuyItems(var3, var4, var5) || this.depleteBuyItems(var3, var5, var4)) {
                 if (var4 != null && var4.count <= 0) {
                     var4 = null;
                 }
 
-                this.traderInventory.setInvStack(0, var3);
-                this.traderInventory.setInvStack(1, var4);
-                this.trader.trade(var2);
+                if (var5 != null && var5.count <= 0) {
+                    var5 = null;
+                }
+
+                this.traderInventory.setInvStack(0, var4);
+                this.traderInventory.setInvStack(1, var5);
+                this.trader.trade(var3);
             }
         }
     }

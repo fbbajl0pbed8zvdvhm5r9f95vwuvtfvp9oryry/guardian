@@ -18,8 +18,8 @@ public class GrassBlockItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3344(int var1, int var2) {
-        return this.coloredBlock.method_459(var1);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return this.coloredBlock.method_459(var1.getData());
     }
 
     @Environment(EnvType.CLIENT)

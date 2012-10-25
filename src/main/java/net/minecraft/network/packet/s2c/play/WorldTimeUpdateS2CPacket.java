@@ -6,22 +6,26 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
 public class WorldTimeUpdateS2CPacket extends Packet {
+    public long tome;
     public long timeOfDay;
 
     public WorldTimeUpdateS2CPacket() {
     }
 
-    public WorldTimeUpdateS2CPacket(long var1) {
-        this.timeOfDay = var1;
+    public WorldTimeUpdateS2CPacket(long var1, long var3) {
+        this.tome = var1;
+        this.timeOfDay = var3;
     }
 
     @Override
     public void readFrom(DataInputStream var1) {
+        this.tome = var1.readLong();
         this.timeOfDay = var1.readLong();
     }
 
     @Override
     public void writeTo(DataOutputStream var1) {
+        var1.writeLong(this.tome);
         var1.writeLong(this.timeOfDay);
     }
 
@@ -32,7 +36,7 @@ public class WorldTimeUpdateS2CPacket extends Packet {
 
     @Override
     public int getSize() {
-        return 8;
+        return 16;
     }
 
     @Override

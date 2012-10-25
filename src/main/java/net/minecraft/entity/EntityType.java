@@ -3,9 +3,9 @@ package net.minecraft.entity;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.CaveSpiderEntity;
@@ -20,8 +20,10 @@ import net.minecraft.entity.mob.SilverfishEntity;
 import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.mob.ZombiePigmanEntity;
+import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -34,8 +36,9 @@ import net.minecraft.entity.passive.SquidEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.thrown.EnderPearlEntity;
 import net.minecraft.entity.thrown.ExperienceBottleEntity;
 import net.minecraft.entity.thrown.EyeOfEnderEntity;
@@ -131,7 +134,6 @@ public class EntityType {
         return (String)CLASS_NAME_MAP.get(var0.getClass());
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getEntityName(int var0) {
         Class var1 = (Class)ID_CLASS_MAP.get(var0);
         return var1 != null ? (String)CLASS_NAME_MAP.get(var1) : null;
@@ -143,12 +145,14 @@ public class EntityType {
         registerEntity(PaintingEntity.class, "Painting", 9);
         registerEntity(AbstractArrowEntity.class, "Arrow", 10);
         registerEntity(SnowballEntity.class, "Snowball", 11);
-        registerEntity(ExplosiveProjectileEntity.class, "Fireball", 12);
+        registerEntity(FireballEntity.class, "Fireball", 12);
         registerEntity(SmallFireballEntity.class, "SmallFireball", 13);
         registerEntity(EnderPearlEntity.class, "ThrownEnderpearl", 14);
         registerEntity(EyeOfEnderEntity.class, "EyeOfEnderSignal", 15);
         registerEntity(PotionEntity.class, "ThrownPotion", 16);
         registerEntity(ExperienceBottleEntity.class, "ThrownExpBottle", 17);
+        registerEntity(ItemFrameEntity.class, "ItemFrame", 18);
+        registerEntity(WitherSkullEntity.class, "WitherSkull", 19);
         registerEntity(TntEntity.class, "PrimedTnt", 20);
         registerEntity(FallingBlockEntity.class, "FallingSand", 21);
         registerEntity(AbstractMinecartEntity.class, "Minecart", 40);
@@ -169,6 +173,9 @@ public class EntityType {
         registerEntity(BlazeEntity.class, "Blaze", 61, 16167425, 16775294);
         registerEntity(MagmaCubeEntity.class, "LavaSlime", 62, 3407872, 16579584);
         registerEntity(EnderDragonEntity.class, "EnderDragon", 63);
+        registerEntity(WitherEntity.class, "WitherBoss", 64);
+        registerEntity(BatEntity.class, "Bat", 65, 4996656, 986895);
+        registerEntity(WitchEntity.class, "Witch", 66, 3407872, 5349438);
         registerEntity(PigEntity.class, "Pig", 90, 15771042, 14377823);
         registerEntity(SheepEntity.class, "Sheep", 91, 15198183, 16758197);
         registerEntity(CowEntity.class, "Cow", 92, 4470310, 10592673);

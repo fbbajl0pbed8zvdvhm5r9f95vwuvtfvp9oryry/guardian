@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
@@ -13,6 +14,7 @@ import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.TextureManager;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.entity.mob.MobEntity;
@@ -44,6 +46,8 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(EnderChestBlockEntity.class, new EnderChestBlockEntityRenderer());
         this.renderers.put(EnchantingTableBlockEntity.class, new EnchantingTableBlockEntityRenderer());
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalBlockEntityRenderer());
+        this.renderers.put(BeaconBlockEntity.class, new BeaconBlockEntityRenderer());
+        this.renderers.put(SkullBlockEntity.class, new SkullBlockEntityRenderer());
 
         for (BlockEntityRenderer var2 : this.renderers.values()) {
             var2.setDispatcher(this);
@@ -84,7 +88,7 @@ public class BlockEntityRenderDispatcher {
     }
 
     public void render(BlockEntity var1, float var2) {
-        if (var1.getSquaredDistance(this.cameraX, this.cameraY, this.cameraZ) < 4096.0) {
+        if (var1.getSquaredDistance(this.cameraX, this.cameraY, this.cameraZ) < var1.getSquaredRenderDistance()) {
             int var3 = this.world.getLightmapCoordinates(var1.x, var1.y, var1.z, 0);
             int var4 = var3 % 65536;
             int var5 = var3 / 65536;

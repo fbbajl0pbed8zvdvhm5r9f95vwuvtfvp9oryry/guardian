@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BiPedModel extends EntityModel {
@@ -27,10 +28,12 @@ public class BiPedModel extends EntityModel {
     }
 
     public BiPedModel(float var1) {
-        this(var1, 0.0F);
+        this(var1, 0.0F, 64, 32);
     }
 
-    public BiPedModel(float var1, float var2) {
+    public BiPedModel(float var1, float var2, int var3, int var4) {
+        this.textureWidth = var3;
+        this.textureHeight = var4;
         this.field_1481 = new ModelPart(this, 0, 0);
         this.field_1481.addCuboid(-5.0F, 0.0F, -1.0F, 10, 16, 1, var1);
         this.field_1480 = new ModelPart(this, 24, 0);
@@ -53,27 +56,46 @@ public class BiPedModel extends EntityModel {
         this.field_1477.setPivot(5.0F, 2.0F + var2, 0.0F);
         this.field_1478 = new ModelPart(this, 0, 16);
         this.field_1478.addCuboid(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
-        this.field_1478.setPivot(-2.0F, 12.0F + var2, 0.0F);
+        this.field_1478.setPivot(-1.9F, 12.0F + var2, 0.0F);
         this.field_1479 = new ModelPart(this, 0, 16);
         this.field_1479.mirror = true;
         this.field_1479.addCuboid(-2.0F, 0.0F, -2.0F, 4, 12, 4, var1);
-        this.field_1479.setPivot(2.0F, 12.0F + var2, 0.0F);
+        this.field_1479.setPivot(1.9F, 12.0F + var2, 0.0F);
     }
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
-        this.head.render(var7);
-        this.body.render(var7);
-        this.field_1476.render(var7);
-        this.field_1477.render(var7);
-        this.field_1478.render(var7);
-        this.field_1479.render(var7);
-        this.hat.render(var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
+        if (this.child) {
+            float var8 = 2.0F;
+            GL11.glPushMatrix();
+            GL11.glScalef(1.5F / var8, 1.5F / var8, 1.5F / var8);
+            GL11.glTranslatef(0.0F, 16.0F * var7, 0.0F);
+            this.head.render(var7);
+            GL11.glPopMatrix();
+            GL11.glPushMatrix();
+            GL11.glScalef(1.0F / var8, 1.0F / var8, 1.0F / var8);
+            GL11.glTranslatef(0.0F, 24.0F * var7, 0.0F);
+            this.body.render(var7);
+            this.field_1476.render(var7);
+            this.field_1477.render(var7);
+            this.field_1478.render(var7);
+            this.field_1479.render(var7);
+            this.hat.render(var7);
+            GL11.glPopMatrix();
+        } else {
+            this.head.render(var7);
+            this.body.render(var7);
+            this.field_1476.render(var7);
+            this.field_1477.render(var7);
+            this.field_1478.render(var7);
+            this.field_1479.render(var7);
+            this.hat.render(var7);
+        }
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.posY = var4 / (180.0F / (float)Math.PI);
         this.head.posX = var5 / (180.0F / (float)Math.PI);
         this.hat.posY = this.head.posY;
@@ -106,8 +128,8 @@ public class BiPedModel extends EntityModel {
         this.field_1476.posY = 0.0F;
         this.field_1477.posY = 0.0F;
         if (this.handSwingProgress > -9990.0F) {
-            float var7 = this.handSwingProgress;
-            this.body.posY = MathHelper.sin(MathHelper.sqrt(var7) * (float) Math.PI * 2.0F) * 0.2F;
+            float var8 = this.handSwingProgress;
+            this.body.posY = MathHelper.sin(MathHelper.sqrt(var8) * (float) Math.PI * 2.0F) * 0.2F;
             this.field_1476.pivotZ = MathHelper.sin(this.body.posY) * 5.0F;
             this.field_1476.pivotX = -MathHelper.cos(this.body.posY) * 5.0F;
             this.field_1477.pivotZ = -MathHelper.sin(this.body.posY) * 5.0F;
@@ -115,13 +137,13 @@ public class BiPedModel extends EntityModel {
             this.field_1476.posY = this.field_1476.posY + this.body.posY;
             this.field_1477.posY = this.field_1477.posY + this.body.posY;
             this.field_1477.posX = this.field_1477.posX + this.body.posY;
-            var7 = 1.0F - this.handSwingProgress;
-            var7 *= var7;
-            var7 *= var7;
-            var7 = 1.0F - var7;
-            float var8 = MathHelper.sin(var7 * (float) Math.PI);
-            float var9 = MathHelper.sin(this.handSwingProgress * (float) Math.PI) * -(this.head.posX - 0.7F) * 0.75F;
-            this.field_1476.posX = (float)(this.field_1476.posX - (var8 * 1.2 + var9));
+            var8 = 1.0F - this.handSwingProgress;
+            var8 *= var8;
+            var8 *= var8;
+            var8 = 1.0F - var8;
+            float var9 = MathHelper.sin(var8 * (float) Math.PI);
+            float var10 = MathHelper.sin(this.handSwingProgress * (float) Math.PI) * -(this.head.posX - 0.7F) * 0.75F;
+            this.field_1476.posX = (float)(this.field_1476.posX - (var9 * 1.2 + var10));
             this.field_1476.posY = this.field_1476.posY + this.body.posY * 2.0F;
             this.field_1476.posZ = MathHelper.sin(this.handSwingProgress * (float) Math.PI) * -0.4F;
         }
@@ -135,13 +157,15 @@ public class BiPedModel extends EntityModel {
             this.field_1478.pivotY = 9.0F;
             this.field_1479.pivotY = 9.0F;
             this.head.pivotY = 1.0F;
+            this.hat.pivotY = 1.0F;
         } else {
             this.body.posX = 0.0F;
-            this.field_1478.pivotZ = 0.0F;
-            this.field_1479.pivotZ = 0.0F;
+            this.field_1478.pivotZ = 0.1F;
+            this.field_1479.pivotZ = 0.1F;
             this.field_1478.pivotY = 12.0F;
             this.field_1479.pivotY = 12.0F;
             this.head.pivotY = 0.0F;
+            this.hat.pivotY = 0.0F;
         }
 
         this.field_1476.posZ = this.field_1476.posZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
@@ -149,16 +173,16 @@ public class BiPedModel extends EntityModel {
         this.field_1476.posX = this.field_1476.posX + MathHelper.sin(var3 * 0.067F) * 0.05F;
         this.field_1477.posX = this.field_1477.posX - MathHelper.sin(var3 * 0.067F) * 0.05F;
         if (this.aiming) {
-            float var14 = 0.0F;
             float var15 = 0.0F;
+            float var16 = 0.0F;
             this.field_1476.posZ = 0.0F;
             this.field_1477.posZ = 0.0F;
-            this.field_1476.posY = -(0.1F - var14 * 0.6F) + this.head.posY;
-            this.field_1477.posY = 0.1F - var14 * 0.6F + this.head.posY + 0.4F;
+            this.field_1476.posY = -(0.1F - var15 * 0.6F) + this.head.posY;
+            this.field_1477.posY = 0.1F - var15 * 0.6F + this.head.posY + 0.4F;
             this.field_1476.posX = (float) (-Math.PI / 2) + this.head.posX;
             this.field_1477.posX = (float) (-Math.PI / 2) + this.head.posX;
-            this.field_1476.posX -= var14 * 1.2F - var15 * 0.4F;
-            this.field_1477.posX -= var14 * 1.2F - var15 * 0.4F;
+            this.field_1476.posX -= var15 * 1.2F - var16 * 0.4F;
+            this.field_1477.posX -= var15 * 1.2F - var16 * 0.4F;
             this.field_1476.posZ = this.field_1476.posZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
             this.field_1477.posZ = this.field_1477.posZ - (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
             this.field_1476.posX = this.field_1476.posX + MathHelper.sin(var3 * 0.067F) * 0.05F;

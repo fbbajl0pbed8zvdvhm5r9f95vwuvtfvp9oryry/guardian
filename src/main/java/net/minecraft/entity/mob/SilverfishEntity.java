@@ -19,7 +19,6 @@ public class SilverfishEntity extends HostileEntity {
         this.texture = "/mob/silverfish.png";
         this.setBounds(0.3F, 0.7F);
         this.field_3352 = 0.6F;
-        this.field_3930 = 1;
     }
 
     @Override
@@ -66,13 +65,13 @@ public class SilverfishEntity extends HostileEntity {
     protected void method_2685(Entity var1, float var2) {
         if (this.attackTime <= 0 && var2 < 1.2F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
             this.attackTime = 20;
-            var1.damage(DamageSource.mob(this), this.field_3930);
+            var1.damage(DamageSource.mob(this), this.method_4551(var1));
         }
     }
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.silverfish.step", 1.0F, 1.0F);
+        this.world.playSound(this, "mob.silverfish.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -168,6 +167,11 @@ public class SilverfishEntity extends HostileEntity {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public int method_4551(Entity var1) {
+        return 1;
     }
 
     @Override

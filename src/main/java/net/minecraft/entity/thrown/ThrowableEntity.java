@@ -3,16 +3,19 @@ package net.minecraft.entity.thrown;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.projectile.Projectile;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResultType;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public abstract class ThrowableEntity extends Entity {
+public abstract class ThrowableEntity extends Entity implements Projectile {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -54,7 +57,7 @@ public abstract class ThrowableEntity extends Entity {
         this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
         this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var3;
         this.velocityY = -MathHelper.sin((this.pitch + this.method_3235()) / 180.0F * (float) Math.PI) * var3;
-        this.method_3233(this.velocityX, this.velocityY, this.velocityZ, this.method_3234(), 1.0F);
+        this.setVelocity(this.velocityX, this.velocityY, this.velocityZ, this.method_3234(), 1.0F);
     }
 
     public ThrowableEntity(World var1, double var2, double var4, double var6) {
@@ -73,7 +76,8 @@ public abstract class ThrowableEntity extends Entity {
         return 0.0F;
     }
 
-    public void method_3233(double var1, double var3, double var5, float var7, float var8) {
+    @Override
+    public void setVelocity(double var1, double var3, double var5, float var7, float var8) {
         float var9 = MathHelper.sqrt(var1 * var1 + var3 * var3 + var5 * var5);
         var1 /= var9;
         var3 /= var9;
@@ -124,13 +128,13 @@ public abstract class ThrowableEntity extends Entity {
             this.field_4079++;
         }
 
-        Vec3d var15 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-        Vec3d var2 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        Vec3d var15 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+        Vec3d var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         BlockHitResult var3 = this.world.rayTrace(var15, var2);
-        var15 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-        var2 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        var15 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+        var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
-            var2 = Vec3d.getVec3dPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
+            var2 = this.world.getVectorPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
         }
 
         if (!this.world.isClient) {
@@ -159,7 +163,11 @@ public abstract class ThrowableEntity extends Entity {
         }
 
         if (var3 != null) {
-            this.onCollision(var3);
+            if (var3.hitResult == HitResultType.TILE && this.world.getBlock(var3.x, var3.y, var3.z) == Block.NETHER_PORTAL.id) {
+                this.enterNetherPortal();
+            } else {
+                this.onCollision(var3);
+            }
         }
 
         this.x = this.x + this.velocityX;

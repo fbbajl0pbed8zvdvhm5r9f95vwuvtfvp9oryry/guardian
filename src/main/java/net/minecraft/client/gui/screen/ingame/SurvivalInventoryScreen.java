@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
+import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
@@ -42,8 +43,8 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void method_1135() {
-        this.textRenderer.method_964(CommonI18n.translate("container.crafting"), 86, 16, 4210752);
+    protected void drawForeground(int var1, int var2) {
+        this.textRenderer.method_4247(CommonI18n.translate("container.crafting"), 86, 16, 4210752);
     }
 
     @Override
@@ -90,6 +91,9 @@ public class SurvivalInventoryScreen extends InventoryScreen {
         GL11.glPopMatrix();
         DiffuseLighting.disable();
         GL11.glDisable(32826);
+        GLX.gl13ActiveTexture(GLX.lightmapTextureUnit);
+        GL11.glDisable(3553);
+        GLX.gl13ActiveTexture(GLX.textureUnit);
     }
 
     @Override

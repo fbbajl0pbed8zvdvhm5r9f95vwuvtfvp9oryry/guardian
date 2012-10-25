@@ -25,7 +25,7 @@ public class GoToWalkTargetGoal extends Goal {
         }
 
         BlockPos var1 = this.mob.method_2590();
-        Vec3d var2 = RandomVectorGenerator.method_2800(this.mob, 16, 7, Vec3d.getVec3dPool().getOrCreate(var1.x, var1.y, var1.z));
+        Vec3d var2 = RandomVectorGenerator.method_2800(this.mob, 16, 7, this.mob.world.getVectorPool().getOrCreate(var1.x, var1.y, var1.z));
         if (var2 == null) {
             return false;
         }

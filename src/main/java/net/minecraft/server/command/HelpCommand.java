@@ -20,6 +20,11 @@ public class HelpCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 0;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.help.usage");
     }

@@ -9,6 +9,7 @@ public class Material {
     public static final Material WOOD = new Material(MaterialColor.WOOD).setFlammable();
     public static final Material STONE = new Material(MaterialColor.STONE).requiresTool();
     public static final Material IRON = new Material(MaterialColor.IRON).requiresTool();
+    public static final Material ANVIL = new Material(MaterialColor.IRON).requiresTool().setImmovable();
     public static final Material WATER = new FluidMaterial(MaterialColor.WATER).setNoPushing();
     public static final Material LAVA = new FluidMaterial(MaterialColor.LAVA).setNoPushing();
     public static final Material FOLIAGE = new Material(MaterialColor.FOLIAGE).setFlammable().requiresSilkTouch().setNoPushing();

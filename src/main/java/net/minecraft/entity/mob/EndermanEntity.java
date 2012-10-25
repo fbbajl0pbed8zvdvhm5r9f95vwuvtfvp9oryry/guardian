@@ -1,7 +1,5 @@
 package net.minecraft.entity.mob;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -23,7 +21,6 @@ public class EndermanEntity extends HostileEntity {
         super(var1);
         this.texture = "/mob/enderman.png";
         this.field_3352 = 0.2F;
-        this.field_3930 = 7;
         this.setBounds(0.6F, 2.9F);
         this.stepHeight = 1.0F;
     }
@@ -60,6 +57,10 @@ public class EndermanEntity extends HostileEntity {
         PlayerEntity var1 = this.world.getClosestVisiblePlayer(this, 64.0);
         if (var1 != null) {
             if (this.isPlayerStaring(var1)) {
+                if (this.field_3921 == 0) {
+                    this.world.playSound(var1, "mob.endermen.stare", 1.0F, 1.0F);
+                }
+
                 if (this.field_3921++ == 5) {
                     this.field_3921 = 0;
                     this.method_3080(true);
@@ -80,7 +81,8 @@ public class EndermanEntity extends HostileEntity {
         }
 
         Vec3d var3 = var1.method_2666(1.0F).normalize();
-        Vec3d var4 = Vec3d.getVec3dPool()
+        Vec3d var4 = this.world
+            .getVectorPool()
             .getOrCreate(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
@@ -95,7 +97,7 @@ public class EndermanEntity extends HostileEntity {
         }
 
         this.field_3352 = this.field_3415 != null ? 6.5F : 0.3F;
-        if (!this.world.isClient) {
+        if (!this.world.isClient && this.world.getGameRules().getBoolean("mobGriefing")) {
             if (this.method_3083() == 0) {
                 if (this.random.nextInt(20) == 0) {
                     int var1 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
@@ -186,7 +188,8 @@ public class EndermanEntity extends HostileEntity {
     }
 
     protected boolean teleportTo(Entity var1) {
-        Vec3d var2 = Vec3d.getVec3dPool()
+        Vec3d var2 = this.world
+            .getVectorPool()
             .getOrCreate(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
         var2 = var2.normalize();
         double var3 = 16.0;
@@ -253,7 +256,7 @@ public class EndermanEntity extends HostileEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.endermen.idle";
+        return this.isAngry() ? "mob.endermen.scream" : "mob.endermen.idle";
     }
 
     @Override
@@ -318,13 +321,17 @@ public class EndermanEntity extends HostileEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isAngry() {
         return this.dataTracker.getByte(18) > 0;
     }
 
     public void method_3080(boolean var1) {
         this.dataTracker.setProperty(18, (byte)(var1 ? 1 : 0));
+    }
+
+    @Override
+    public int method_4551(Entity var1) {
+        return 7;
     }
 
     static {

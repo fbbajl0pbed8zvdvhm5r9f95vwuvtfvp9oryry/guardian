@@ -51,10 +51,5 @@ public class class_716 extends Packet {
     public boolean targetsSameEntity(Packet var1) {
         return true;
     }
-
-    @Override
-    public boolean canApplyAsync() {
-        return true;
-    }
 }
 

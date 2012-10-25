@@ -1,5 +1,7 @@
 package net.minecraft.item;
 
+import net.minecraft.block.Block;
+
 public enum ToolMaterial {
     WOOD(0, 59, 2.0F, 0, 15),
     STONE(1, 131, 4.0F, 1, 5),
@@ -39,6 +41,20 @@ public enum ToolMaterial {
 
     public int method_3403() {
         return this.field_4374;
+    }
+
+    public int method_4617() {
+        if (this == WOOD) {
+            return Block.PLANKS.id;
+        } else if (this == STONE) {
+            return Block.STONE_BRICKS.id;
+        } else if (this == GOLD) {
+            return Item.GOLD_INGOT.id;
+        } else if (this == IRON) {
+            return Item.IRON_INGOT.id;
+        } else {
+            return this == DIAMOND ? Item.DIAMOND.id : 0;
+        }
     }
 }
 

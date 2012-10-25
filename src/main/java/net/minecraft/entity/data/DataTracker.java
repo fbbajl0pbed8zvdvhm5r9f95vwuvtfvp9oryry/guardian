@@ -42,6 +42,13 @@ public class DataTracker {
         this.lock.writeLock().unlock();
     }
 
+    public void addEntry(int var1, int var2) {
+        class_879 var3 = new class_879(var2, var1, null);
+        this.lock.writeLock().lock();
+        this.entries.put(var1, var3);
+        this.lock.writeLock().unlock();
+    }
+
     public byte getByte(int var1) {
         return (Byte)this.method_2706(var1).method_2710();
     }
@@ -58,6 +65,10 @@ public class DataTracker {
         return (String)this.method_2706(var1).method_2710();
     }
 
+    public ItemStack getStack(int var1) {
+        return (ItemStack)this.method_2706(var1).method_2710();
+    }
+
     private class_879 method_2706(int var1) {
         this.lock.readLock().lock();
 
@@ -66,7 +77,7 @@ public class DataTracker {
             var2 = (class_879)this.entries.get(var1);
         } catch (Throwable var5) {
             CrashReport var4 = new CrashReport("getting synched entity data", var5);
-            var4.addSection("EntityData ID", var1);
+            var4.method_22517("EntityData ID", var1);
             throw new CrashException(var4);
         }
 
@@ -81,6 +92,11 @@ public class DataTracker {
             var3.method_2709(true);
             this.dirty = true;
         }
+    }
+
+    public void markDirty(int var1) {
+        class_879.method_4492(this.method_2706(var1), true);
+        this.dirty = true;
     }
 
     public boolean isDirty() {
@@ -131,7 +147,6 @@ public class DataTracker {
         var1.writeByte(127);
     }
 
-    @Environment(EnvType.CLIENT)
     public List getEntries() {
         ArrayList var1 = null;
         this.lock.readLock().lock();
@@ -169,9 +184,13 @@ public class DataTracker {
                 break;
             case 5:
                 ItemStack var4 = (ItemStack)var1.method_2710();
-                var0.writeShort(var4.getItem().id);
-                var0.writeByte(var4.count);
-                var0.writeShort(var4.getData());
+                if (var4 == null) {
+                    var0.writeShort(-1);
+                } else {
+                    var0.writeShort(var4.getItem().id);
+                    var0.writeByte(var4.count);
+                    var0.writeShort(var4.getData());
+                }
                 break;
             case 6:
                 BlockPos var3 = (BlockPos)var1.method_2710();
@@ -210,15 +229,19 @@ public class DataTracker {
                     break;
                 case 5:
                     short var6 = var0.readShort();
-                    byte var7 = var0.readByte();
-                    short var8 = var0.readShort();
-                    var5 = new class_879(var3, var4, new ItemStack(var6, var7, var8));
+                    if (var6 > -1) {
+                        byte var10 = var0.readByte();
+                        short var11 = var0.readShort();
+                        var5 = new class_879(var3, var4, new ItemStack(var6, var10, var11));
+                    } else {
+                        var5 = new class_879(var3, var4, null);
+                    }
                     break;
                 case 6:
+                    int var7 = var0.readInt();
+                    int var8 = var0.readInt();
                     int var9 = var0.readInt();
-                    int var10 = var0.readInt();
-                    int var11 = var0.readInt();
-                    var5 = new class_879(var3, var4, new BlockPos(var9, var10, var11));
+                    var5 = new class_879(var3, var4, new BlockPos(var7, var8, var9));
             }
 
             var1.add(var5);

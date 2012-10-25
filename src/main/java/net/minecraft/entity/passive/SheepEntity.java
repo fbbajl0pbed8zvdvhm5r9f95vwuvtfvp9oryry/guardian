@@ -151,6 +151,7 @@ public class SheepEntity extends AnimalEntity {
             }
 
             var2.method_3406(1, var1);
+            this.world.playSound(this, "mob.sheep.shear", 1.0F, 1.0F);
         }
 
         return super.method_2537(var1);
@@ -172,17 +173,22 @@ public class SheepEntity extends AnimalEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.sheep";
+        return "mob.sheep.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.sheep";
+        return "mob.sheep.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.sheep";
+        return "mob.sheep.say";
+    }
+
+    @Override
+    protected void method_2494(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.sheep.step", 0.15F, 1.0F);
     }
 
     public int method_2866() {
@@ -223,7 +229,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public AnimalEntity method_2851(AnimalEntity var1) {
+    public AnimalEntity method_22516(AnimalEntity var1) {
         SheepEntity var2 = (SheepEntity)var1;
         SheepEntity var3 = new SheepEntity(this.world);
         if (this.random.nextBoolean()) {
@@ -246,6 +252,11 @@ public class SheepEntity extends AnimalEntity {
 
             this.setAge(var1);
         }
+    }
+
+    @Override
+    public void method_4475() {
+        this.method_2862(method_2861(this.world.random));
     }
 }
 

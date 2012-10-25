@@ -2,6 +2,7 @@ package net.minecraft.entity.passive;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.WoolBlockOld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
 import net.minecraft.entity.ai.goal.BreedGoal;
@@ -85,11 +86,12 @@ public class WolfEntity extends TameableEntity {
         super.initDataTracker();
         this.dataTracker.track(18, new Integer(this.method_2600()));
         this.dataTracker.track(19, new Byte((byte)0));
+        this.dataTracker.track(20, new Byte((byte)WoolBlockOld.method_291(1)));
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
+    protected void method_2494(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.wolf.step", 0.15F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -106,12 +108,16 @@ public class WolfEntity extends TameableEntity {
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
         var1.putBoolean("Angry", this.isAngry());
+        var1.putByte("CollarColor", (byte)this.method_4528());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
         this.updateAnger(var1.getBoolean("Angry"));
+        if (var1.contains("CollarColor")) {
+            this.method_4529(var1.getByte("CollarColor"));
+        }
     }
 
     @Override
@@ -265,19 +271,31 @@ public class WolfEntity extends TameableEntity {
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
         if (this.isTamed()) {
-            if (var2 != null && Item.ITEMS[var2.id] instanceof FoodItem) {
-                FoodItem var3 = (FoodItem)Item.ITEMS[var2.id];
-                if (var3.isMeat() && this.dataTracker.getInt(18) < 20) {
-                    if (!var1.abilities.creativeMode) {
-                        var2.count--;
-                    }
+            if (var2 != null) {
+                if (Item.ITEMS[var2.id] instanceof FoodItem) {
+                    FoodItem var3 = (FoodItem)Item.ITEMS[var2.id];
+                    if (var3.isMeat() && this.dataTracker.getInt(18) < 20) {
+                        if (!var1.abilities.creativeMode) {
+                            var2.count--;
+                        }
 
-                    this.method_2667(var3.method_3337());
-                    if (var2.count <= 0) {
-                        var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
-                    }
+                        this.method_2667(var3.method_3337());
+                        if (var2.count <= 0) {
+                            var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                        }
 
-                    return true;
+                        return true;
+                    }
+                } else if (var2.id == Item.DYES.id) {
+                    int var4 = WoolBlockOld.method_291(var2.getData());
+                    if (var4 != this.method_4528()) {
+                        this.method_4529(var4);
+                        if (!var1.abilities.creativeMode && var2.count-- <= 0) {
+                            var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                        }
+
+                        return true;
+                    }
                 }
             }
 
@@ -365,8 +383,16 @@ public class WolfEntity extends TameableEntity {
         }
     }
 
+    public int method_4528() {
+        return this.dataTracker.getByte(20) & 15;
+    }
+
+    public void method_4529(int var1) {
+        this.dataTracker.setProperty(20, (byte)(var1 & 15));
+    }
+
     @Override
-    public AnimalEntity method_2851(AnimalEntity var1) {
+    public AnimalEntity method_22516(AnimalEntity var1) {
         WolfEntity var2 = new WolfEntity(this.world);
         var2.method_2713(this.method_2719());
         var2.setTamed(true);

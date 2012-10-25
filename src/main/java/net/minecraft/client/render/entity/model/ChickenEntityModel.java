@@ -48,7 +48,7 @@ public class ChickenEntityModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         if (this.child) {
             float var8 = 2.0F;
             GL11.glPushMatrix();
@@ -79,7 +79,7 @@ public class ChickenEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.posX = -(var5 / (180.0F / (float)Math.PI));
         this.head.posY = var4 / (180.0F / (float)Math.PI);
         this.beak.posX = this.head.posX;

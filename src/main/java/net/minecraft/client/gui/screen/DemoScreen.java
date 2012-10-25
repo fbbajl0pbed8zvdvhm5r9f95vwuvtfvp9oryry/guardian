@@ -28,7 +28,7 @@ public class DemoScreen extends Screen {
                 try {
                     Class var2 = Class.forName("java.awt.Desktop");
                     Object var3 = var2.getMethod("getDesktop").invoke(null);
-                    var2.getMethod("browse", URI.class).invoke(var3, new URI("http://www.minecraft.net/"));
+                    var2.getMethod("browse", URI.class).invoke(var3, new URI("http://www.minecraft.net/store?source=demo"));
                 } catch (Throwable var4) {
                     var4.printStackTrace();
                 }
@@ -59,7 +59,7 @@ public class DemoScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         int var4 = (this.width - 248) / 2 + 10;
-        this.textRenderer.method_964(CommonI18n.translate("demo.help.title"), var4, 44, 2039583);
+        this.textRenderer.method_4247(CommonI18n.translate("demo.help.title"), var4, 44, 2039583);
         GameOptions var6 = this.mc.options;
         byte var7 = 60;
         String var5 = CommonI18n.translate("demo.help.movementShort");
@@ -70,15 +70,15 @@ public class DemoScreen extends Screen {
             Keyboard.getKeyName(var6.backKey.code),
             Keyboard.getKeyName(var6.rightKey.code)
         );
-        this.textRenderer.method_964(var5, var4, var7, 5197647);
+        this.textRenderer.method_4247(var5, var4, var7, 5197647);
         var5 = CommonI18n.translate("demo.help.movementMouse");
-        this.textRenderer.method_964(var5, var4, var7 + 12, 5197647);
+        this.textRenderer.method_4247(var5, var4, var7 + 12, 5197647);
         var5 = CommonI18n.translate("demo.help.jump");
         var5 = String.format(var5, Keyboard.getKeyName(var6.jumpKey.code));
-        this.textRenderer.method_964(var5, var4, var7 + 24, 5197647);
+        this.textRenderer.method_4247(var5, var4, var7 + 24, 5197647);
         var5 = CommonI18n.translate("demo.help.inventory");
         var5 = String.format(var5, Keyboard.getKeyName(var6.inventoryKey.code));
-        this.textRenderer.method_964(var5, var4, var7 + 36, 5197647);
+        this.textRenderer.method_4247(var5, var4, var7 + 36, 5197647);
         this.textRenderer.drawTrimmed(CommonI18n.translate("demo.help.fullWrapped"), var4, var7 + 68, 218, 2039583);
         super.render(var1, var2, var3);
     }

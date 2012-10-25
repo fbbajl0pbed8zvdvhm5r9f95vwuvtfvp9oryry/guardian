@@ -15,7 +15,7 @@ public interface LevelStorageAccess {
 
     void clearAll();
 
-    void method_255(String string);
+    boolean deleteLevel(String name);
 
     @Environment(EnvType.CLIENT)
     LevelProperties getLevelProperties(String name);

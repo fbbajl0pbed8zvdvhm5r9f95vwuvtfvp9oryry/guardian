@@ -1,8 +1,5 @@
 package net.minecraft.sound;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class BlockSoundGroup {
     public final String id;
     public final float volume;
@@ -22,13 +19,16 @@ public class BlockSoundGroup {
         return this.pitch;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getHitId() {
-        return "step." + this.id;
+        return "dig." + this.id;
     }
 
     public String getStepId() {
         return "step." + this.id;
+    }
+
+    public String getPlaceId() {
+        return this.getHitId();
     }
 }
 

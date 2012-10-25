@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.util.math.MathHelper;
@@ -11,9 +10,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ExperienceOrbEntityRenderer extends EntityRenderer {
-    private BlockRenderer field_2117 = new BlockRenderer();
-    public boolean field_2116 = true;
-
     public ExperienceOrbEntityRenderer() {
         this.shadowSize = 0.15F;
         this.shadowDarkness = 0.75F;

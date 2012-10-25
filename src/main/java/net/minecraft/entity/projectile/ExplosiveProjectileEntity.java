@@ -15,7 +15,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class ExplosiveProjectileEntity extends Entity {
+public abstract class ExplosiveProjectileEntity extends Entity {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -99,13 +99,13 @@ public class ExplosiveProjectileEntity extends Entity {
                 this.field_4041++;
             }
 
-            Vec3d var15 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-            Vec3d var2 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var15 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+            Vec3d var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             BlockHitResult var3 = this.world.rayTrace(var15, var2);
-            var15 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-            var2 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var15 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+            var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = Vec3d.getVec3dPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
+                var2 = this.world.getVectorPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
             }
 
             Entity var4 = null;
@@ -139,8 +139,8 @@ public class ExplosiveProjectileEntity extends Entity {
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
             float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.pitch = (float)(Math.atan2(this.velocityY, var18) * 180.0 / (float) Math.PI);
+            this.yaw = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
+            this.pitch = (float)(Math.atan2(var18, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
 
             while (this.pitch - this.prevPitch < -180.0F) {
                 this.prevPitch -= 360.0F;
@@ -160,7 +160,7 @@ public class ExplosiveProjectileEntity extends Entity {
 
             this.pitch = this.prevPitch + (this.pitch - this.prevPitch) * 0.2F;
             this.yaw = this.prevYaw + (this.yaw - this.prevYaw) * 0.2F;
-            float var19 = 0.95F;
+            float var19 = this.getDrag();
             if (this.isTouchingWater()) {
                 for (int var20 = 0; var20 < 4; var20++) {
                     float var21 = 0.25F;
@@ -192,16 +192,11 @@ public class ExplosiveProjectileEntity extends Entity {
         }
     }
 
-    protected void onEntityHit(BlockHitResult var1) {
-        if (!this.world.isClient) {
-            if (var1.entity != null) {
-                var1.entity.damage(DamageSource.fire(this, this.field_4040), 6);
-            }
-
-            this.world.method_3630(null, this.x, this.y, this.z, 1.0F, true);
-            this.remove();
-        }
+    protected float getDrag() {
+        return 0.95F;
     }
+
+    protected abstract void onEntityHit(BlockHitResult hitResult);
 
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
@@ -264,15 +259,15 @@ public class ExplosiveProjectileEntity extends Entity {
         }
     }
 
-    @Override
-    public float getBrightnessAtEyes(float var1) {
-        return 1.0F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public float method_2475() {
         return 0.0F;
+    }
+
+    @Override
+    public float getBrightnessAtEyes(float var1) {
+        return 1.0F;
     }
 
     @Environment(EnvType.CLIENT)

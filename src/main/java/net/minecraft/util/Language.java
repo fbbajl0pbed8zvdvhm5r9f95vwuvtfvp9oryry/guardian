@@ -129,7 +129,6 @@ public class Language {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public String getTranslatedName(String var1) {
         return this.translations.getProperty(var1 + ".name", "");
     }

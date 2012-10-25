@@ -102,6 +102,8 @@ public class TitleScreen extends Screen {
             this.splashText = "Merry X-mas!";
         } else if (var1.get(2) + 1 == 1 && var1.get(5) == 1) {
             this.splashText = "Happy new year!";
+        } else if (var1.get(2) + 1 == 10 && var1.get(5) == 31) {
+            this.splashText = "OOoooOOOoooo! Spooky!";
         }
 
         Language var2 = Language.getInstance();
@@ -183,7 +185,7 @@ public class TitleScreen extends Screen {
         if (var1 && var2 == 12) {
             LevelStorageAccess var3 = this.mc.getCurrentSave();
             var3.clearAll();
-            var3.method_255("Demo_World");
+            var3.deleteLevel("Demo_World");
             this.mc.openScreen(this);
         }
     }
@@ -352,7 +354,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.3.2";
+        String var9 = "Minecraft 1.4.2";
         if (this.mc.isDemo()) {
             var9 = var9 + " Demo";
         }

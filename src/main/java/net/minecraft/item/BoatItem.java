@@ -27,7 +27,7 @@ public class BoatItem extends Item {
         double var7 = var3.prevX + (var3.x - var3.prevX) * var4;
         double var9 = var3.prevY + (var3.y - var3.prevY) * var4 + 1.62 - var3.heightOffset;
         double var11 = var3.prevZ + (var3.z - var3.prevZ) * var4;
-        Vec3d var13 = Vec3d.getVec3dPool().getOrCreate(var7, var9, var11);
+        Vec3d var13 = var2.getVectorPool().getOrCreate(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));

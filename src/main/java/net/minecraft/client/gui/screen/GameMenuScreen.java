@@ -49,6 +49,7 @@ public class GameMenuScreen extends Screen {
             case 4:
                 this.mc.openScreen(null);
                 this.mc.closeScreen();
+                this.mc.soundSystem.method_4376();
                 break;
             case 5:
                 this.mc.openScreen(new AchievementsScreen(this.mc.statHandler));

@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class EndermanEntityModel extends BiPedModel {
@@ -10,7 +11,7 @@ public class EndermanEntityModel extends BiPedModel {
     public boolean angry = false;
 
     public EndermanEntityModel() {
-        super(0.0F, -14.0F);
+        super(0.0F, -14.0F, 64, 32);
         float var1 = -14.0F;
         float var2 = 0.0F;
         this.hat = new ModelPart(this, 0, 16);
@@ -36,12 +37,12 @@ public class EndermanEntityModel extends BiPedModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        super.method_1173(var1, var2, var3, var4, var5, var6);
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
         this.head.visible = true;
-        float var7 = -14.0F;
+        float var8 = -14.0F;
         this.body.posX = 0.0F;
-        this.body.pivotY = var7;
+        this.body.pivotY = var8;
         this.body.pivotZ = -0.0F;
         this.field_1478.posX -= 0.0F;
         this.field_1479.posX -= 0.0F;
@@ -49,37 +50,37 @@ public class EndermanEntityModel extends BiPedModel {
         this.field_1477.posX = (float)(this.field_1477.posX * 0.5);
         this.field_1478.posX = (float)(this.field_1478.posX * 0.5);
         this.field_1479.posX = (float)(this.field_1479.posX * 0.5);
-        float var8 = 0.4F;
-        if (this.field_1476.posX > var8) {
-            this.field_1476.posX = var8;
+        float var9 = 0.4F;
+        if (this.field_1476.posX > var9) {
+            this.field_1476.posX = var9;
         }
 
-        if (this.field_1477.posX > var8) {
-            this.field_1477.posX = var8;
+        if (this.field_1477.posX > var9) {
+            this.field_1477.posX = var9;
         }
 
-        if (this.field_1476.posX < -var8) {
-            this.field_1476.posX = -var8;
+        if (this.field_1476.posX < -var9) {
+            this.field_1476.posX = -var9;
         }
 
-        if (this.field_1477.posX < -var8) {
-            this.field_1477.posX = -var8;
+        if (this.field_1477.posX < -var9) {
+            this.field_1477.posX = -var9;
         }
 
-        if (this.field_1478.posX > var8) {
-            this.field_1478.posX = var8;
+        if (this.field_1478.posX > var9) {
+            this.field_1478.posX = var9;
         }
 
-        if (this.field_1479.posX > var8) {
-            this.field_1479.posX = var8;
+        if (this.field_1479.posX > var9) {
+            this.field_1479.posX = var9;
         }
 
-        if (this.field_1478.posX < -var8) {
-            this.field_1478.posX = -var8;
+        if (this.field_1478.posX < -var9) {
+            this.field_1478.posX = -var9;
         }
 
-        if (this.field_1479.posX < -var8) {
-            this.field_1479.posX = -var8;
+        if (this.field_1479.posX < -var9) {
+            this.field_1479.posX = -var9;
         }
 
         if (this.carryingBlock) {
@@ -93,10 +94,10 @@ public class EndermanEntityModel extends BiPedModel {
         this.field_1477.pivotZ = 0.0F;
         this.field_1478.pivotZ = 0.0F;
         this.field_1479.pivotZ = 0.0F;
-        this.field_1478.pivotY = 9.0F + var7;
-        this.field_1479.pivotY = 9.0F + var7;
+        this.field_1478.pivotY = 9.0F + var8;
+        this.field_1479.pivotY = 9.0F + var8;
         this.head.pivotZ = -0.0F;
-        this.head.pivotY = var7 + 1.0F;
+        this.head.pivotY = var8 + 1.0F;
         this.hat.pivotX = this.head.pivotX;
         this.hat.pivotY = this.head.pivotY;
         this.hat.pivotZ = this.head.pivotZ;
@@ -104,8 +105,8 @@ public class EndermanEntityModel extends BiPedModel {
         this.hat.posY = this.head.posY;
         this.hat.posZ = this.head.posZ;
         if (this.angry) {
-            float var9 = 1.0F;
-            this.head.pivotY -= var9 * 5.0F;
+            float var10 = 1.0F;
+            this.head.pivotY -= var10 * 5.0F;
         }
     }
 }

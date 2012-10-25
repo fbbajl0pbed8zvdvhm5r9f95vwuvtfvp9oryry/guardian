@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 
 public class Explosion {
     public boolean createFire = false;
+    public boolean destructive = true;
     private int field_4516 = 16;
     private Random random = new Random();
     private World world;
@@ -64,7 +65,11 @@ public class Explosion {
                             int var24 = MathHelper.floor(var19);
                             int var25 = this.world.getBlock(var22, var23, var24);
                             if (var25 > 0) {
-                                var14 -= (Block.BLOCKS[var25].getBlastResistance(this.causingEntity) + 0.3F) * var21;
+                                Block var26 = Block.BLOCKS[var25];
+                                float var27 = this.causingEntity != null
+                                    ? this.causingEntity.method_4444(this, var26, var22, var23, var24)
+                                    : var26.getBlastResistance(this.causingEntity);
+                                var14 -= (var27 + 0.3F) * var21;
                             }
 
                             if (var14 > 0.0F) {
@@ -82,35 +87,35 @@ public class Explosion {
 
         this.affectedBlocks.addAll(var2);
         this.power *= 2.0F;
-        int var27 = MathHelper.floor(this.x - this.power - 1.0);
-        int var28 = MathHelper.floor(this.x + this.power + 1.0);
-        int var29 = MathHelper.floor(this.y - this.power - 1.0);
-        int var31 = MathHelper.floor(this.y + this.power + 1.0);
+        int var28 = MathHelper.floor(this.x - this.power - 1.0);
+        int var29 = MathHelper.floor(this.x + this.power + 1.0);
+        int var30 = MathHelper.floor(this.y - this.power - 1.0);
+        int var32 = MathHelper.floor(this.y + this.power + 1.0);
         int var7 = MathHelper.floor(this.z - this.power - 1.0);
-        int var33 = MathHelper.floor(this.z + this.power + 1.0);
-        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.getLocalPool().getOrCreate(var27, var29, var7, var28, var31, var33));
-        Vec3d var35 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
+        int var34 = MathHelper.floor(this.z + this.power + 1.0);
+        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.getLocalPool().getOrCreate(var28, var30, var7, var29, var32, var34));
+        Vec3d var36 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
 
         for (int var11 = 0; var11 < var9.size(); var11++) {
-            Entity var36 = (Entity)var9.get(var11);
-            double var13 = var36.distanceTo(this.x, this.y, this.z) / this.power;
+            Entity var37 = (Entity)var9.get(var11);
+            double var13 = var37.distanceTo(this.x, this.y, this.z) / this.power;
             if (var13 <= 1.0) {
-                double var37 = var36.x - this.x;
-                double var39 = var36.y + var36.getEyeHeight() - this.y;
-                double var41 = var36.z - this.z;
-                double var43 = MathHelper.sqrt(var37 * var37 + var39 * var39 + var41 * var41);
-                if (var43 != 0.0) {
-                    var37 /= var43;
-                    var39 /= var43;
-                    var41 /= var43;
-                    double var44 = this.world.method_3612(var35, var36.boundingBox);
-                    double var45 = (1.0 - var13) * var44;
-                    var36.damage(DamageSource.field_3138, (int)((var45 * var45 + var45) / 2.0 * 8.0 * this.power + 1.0));
-                    var36.velocityX += var37 * var45;
-                    var36.velocityY += var39 * var45;
-                    var36.velocityZ += var41 * var45;
-                    if (var36 instanceof PlayerEntity) {
-                        this.affectedPlayers.put((PlayerEntity)var36, Vec3d.getVec3dPool().getOrCreate(var37 * var45, var39 * var45, var41 * var45));
+                double var38 = var37.x - this.x;
+                double var40 = var37.y + var37.getEyeHeight() - this.y;
+                double var42 = var37.z - this.z;
+                double var44 = MathHelper.sqrt(var38 * var38 + var40 * var40 + var42 * var42);
+                if (var44 != 0.0) {
+                    var38 /= var44;
+                    var40 /= var44;
+                    var42 /= var44;
+                    double var45 = this.world.method_3612(var36, var37.boundingBox);
+                    double var46 = (1.0 - var13) * var45;
+                    var37.damage(DamageSource.field_3138, (int)((var46 * var46 + var46) / 2.0 * 8.0 * this.power + 1.0));
+                    var37.velocityX += var38 * var46;
+                    var37.velocityY += var40 * var46;
+                    var37.velocityZ += var42 * var46;
+                    if (var37 instanceof PlayerEntity) {
+                        this.affectedPlayers.put((PlayerEntity)var37, this.world.getVectorPool().getOrCreate(var38 * var46, var40 * var46, var42 * var46));
                     }
                 }
             }
@@ -122,41 +127,47 @@ public class Explosion {
     public void affectWorld(boolean var1) {
         this.world
             .playSound(this.x, this.y, this.z, "random.explode", 4.0F, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F);
-        this.world.spawnParticle("hugeexplosion", this.x, this.y, this.z, 0.0, 0.0, 0.0);
+        if (!(this.power < 2.0F) && this.destructive) {
+            this.world.spawnParticle("hugeexplosion", this.x, this.y, this.z, 1.0, 0.0, 0.0);
+        } else {
+            this.world.spawnParticle("largeexplode", this.x, this.y, this.z, 1.0, 0.0, 0.0);
+        }
 
-        for (Vec3i var3 : this.affectedBlocks) {
-            int var4 = var3.x;
-            int var5 = var3.y;
-            int var6 = var3.z;
-            int var7 = this.world.getBlock(var4, var5, var6);
-            if (var1) {
-                double var8 = var4 + this.world.random.nextFloat();
-                double var10 = var5 + this.world.random.nextFloat();
-                double var12 = var6 + this.world.random.nextFloat();
-                double var14 = var8 - this.x;
-                double var16 = var10 - this.y;
-                double var18 = var12 - this.z;
-                double var20 = MathHelper.sqrt(var14 * var14 + var16 * var16 + var18 * var18);
-                var14 /= var20;
-                var16 /= var20;
-                var18 /= var20;
-                double var22 = 0.5 / (var20 / this.power + 0.1);
-                var22 *= this.world.random.nextFloat() * this.world.random.nextFloat() + 0.3F;
-                var14 *= var22;
-                var16 *= var22;
-                var18 *= var22;
-                this.world
-                    .spawnParticle("explode", (var8 + this.x * 1.0) / 2.0, (var10 + this.y * 1.0) / 2.0, (var12 + this.z * 1.0) / 2.0, var14, var16, var18);
-                this.world.spawnParticle("smoke", var8, var10, var12, var14, var16, var18);
-            }
-
-            if (var7 > 0) {
-                Block.BLOCKS[var7].method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 0.3F, 0);
-                if (this.world.method_3601(var4, var5, var6, 0, 0, this.world.isClient)) {
-                    this.world.updateNeighbors(var4, var5, var6, 0);
+        if (this.destructive) {
+            for (Vec3i var3 : this.affectedBlocks) {
+                int var4 = var3.x;
+                int var5 = var3.y;
+                int var6 = var3.z;
+                int var7 = this.world.getBlock(var4, var5, var6);
+                if (var1) {
+                    double var8 = var4 + this.world.random.nextFloat();
+                    double var10 = var5 + this.world.random.nextFloat();
+                    double var12 = var6 + this.world.random.nextFloat();
+                    double var14 = var8 - this.x;
+                    double var16 = var10 - this.y;
+                    double var18 = var12 - this.z;
+                    double var20 = MathHelper.sqrt(var14 * var14 + var16 * var16 + var18 * var18);
+                    var14 /= var20;
+                    var16 /= var20;
+                    var18 /= var20;
+                    double var22 = 0.5 / (var20 / this.power + 0.1);
+                    var22 *= this.world.random.nextFloat() * this.world.random.nextFloat() + 0.3F;
+                    var14 *= var22;
+                    var16 *= var22;
+                    var18 *= var22;
+                    this.world
+                        .spawnParticle("explode", (var8 + this.x * 1.0) / 2.0, (var10 + this.y * 1.0) / 2.0, (var12 + this.z * 1.0) / 2.0, var14, var16, var18);
+                    this.world.spawnParticle("smoke", var8, var10, var12, var14, var16, var18);
                 }
 
-                Block.BLOCKS[var7].method_468(this.world, var4, var5, var6);
+                if (var7 > 0) {
+                    Block.BLOCKS[var7].method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 0.3F, 0);
+                    if (this.world.method_3601(var4, var5, var6, 0, 0, this.world.isClient)) {
+                        this.world.updateNeighbors(var4, var5, var6, 0);
+                    }
+
+                    Block.BLOCKS[var7].method_468(this.world, var4, var5, var6);
+                }
             }
         }
 

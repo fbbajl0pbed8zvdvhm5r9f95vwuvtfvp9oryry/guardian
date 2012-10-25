@@ -90,5 +90,9 @@ public class ClientChunkProvider implements ChunkProvider {
     public int getLoadedChunksCount() {
         return this.chunks.size();
     }
+
+    @Override
+    public void method_4702(int var1, int var2) {
+    }
 }
 

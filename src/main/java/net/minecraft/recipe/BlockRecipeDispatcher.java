@@ -17,6 +17,7 @@ public class BlockRecipeDispatcher {
         var1.method_3495(new ItemStack(Block.IRON_BARS, 16), "###", "###", '#', Item.IRON_INGOT);
         var1.method_3495(new ItemStack(Block.GLASS_PANE, 16), "###", "###", '#', Block.GLASS_BLOCK);
         var1.method_3495(new ItemStack(Block.REDSTONE_LAMP, 1), " R ", "RGR", " R ", 'R', Item.REDSTONE, 'G', Block.GLOWSTONE);
+        var1.method_3495(new ItemStack(Block.field_5005, 1), "GGG", "GSG", "OOO", 'G', Block.GLASS_BLOCK, 'S', Item.NETHER_STAR, 'O', Block.OBSIDIAN);
     }
 }
 

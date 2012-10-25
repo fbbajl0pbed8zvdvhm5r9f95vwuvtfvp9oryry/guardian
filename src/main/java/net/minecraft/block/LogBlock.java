@@ -5,8 +5,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
@@ -57,25 +55,24 @@ public class LogBlock extends Block {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = var1.getBlockData(var2, var3, var4) & 3;
-        int var7 = PistonBlock.method_555(var1, var2, var3, var4, (PlayerEntity)var5);
-        byte var8 = 0;
-        switch (var7) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+        int var9 = var1.getBlockData(var2, var3, var4) & 3;
+        byte var10 = 0;
+        switch (var5) {
             case 0:
             case 1:
-                var8 = 0;
+                var10 = 0;
                 break;
             case 2:
             case 3:
-                var8 = 8;
+                var10 = 8;
                 break;
             case 4:
             case 5:
-                var8 = 4;
+                var10 = 4;
         }
 
-        var1.method_3672(var2, var3, var4, var6 | var8);
+        var1.method_3672(var2, var3, var4, var9 | var10);
     }
 
     @Override
@@ -104,7 +101,7 @@ public class LogBlock extends Block {
     }
 
     @Override
-    protected int method_431(int var1) {
+    public int method_431(int var1) {
         return var1 & 3;
     }
 

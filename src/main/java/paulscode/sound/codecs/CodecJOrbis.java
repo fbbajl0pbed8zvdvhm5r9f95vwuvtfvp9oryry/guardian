@@ -13,7 +13,6 @@ import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.UnknownServiceException;
-import java.nio.ByteOrder;
 import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -38,6 +37,7 @@ public class CodecJOrbis implements ICodec {
     private int count = 0;
     private int index = 0;
     private int convertedBufferSize;
+    private byte[] convertedBuffer = null;
     private float[][][] pcmInfo;
     private int[] pcmIndex;
     private Packet joggPacket = new Packet();
@@ -49,7 +49,6 @@ public class CodecJOrbis implements ICodec {
     private Comment jorbisComment = new Comment();
     private Info jorbisInfo = new Info();
     private SoundSystemLogger logger = SoundSystemConfig.getLogger();
-    private static final boolean LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
 
     @Override
     public void reverseByteOrder(boolean var1) {
@@ -86,7 +85,7 @@ public class CodecJOrbis implements ICodec {
         }
 
         this.url = var1;
-        this.bufferSize = SoundSystemConfig.getStreamingBufferSize() / 2;
+        this.bufferSize = 8192;
         this.buffer = null;
         this.count = 0;
         this.index = 0;
@@ -159,22 +158,32 @@ public class CodecJOrbis implements ICodec {
 
     @Override
     public SoundBuffer read() {
-        byte[] var1 = this.readBytes();
+        byte[] var1 = null;
+
+        while (!this.endOfStream(false, false) && (var1 == null || var1.length < SoundSystemConfig.getStreamingBufferSize())) {
+            if (var1 == null) {
+                var1 = this.readBytes();
+            } else {
+                var1 = appendByteArrays(var1, this.readBytes());
+            }
+        }
+
         return var1 == null ? null : new SoundBuffer(var1, this.audioFormat);
     }
 
     @Override
     public SoundBuffer readAll() {
-        byte[] var1 = this.readBytes();
+        byte[] var1 = null;
 
         while (!this.endOfStream(false, false)) {
-            var1 = appendByteArrays(var1, this.readBytes());
-            if (var1 != null && var1.length >= SoundSystemConfig.getMaxFileSize()) {
-                break;
+            if (var1 == null) {
+                var1 = this.readBytes();
+            } else {
+                var1 = appendByteArrays(var1, this.readBytes());
             }
         }
 
-        return new SoundBuffer(var1, this.audioFormat);
+        return var1 == null ? null : new SoundBuffer(var1, this.audioFormat);
     }
 
     @Override
@@ -301,109 +310,93 @@ public class CodecJOrbis implements ICodec {
             return null;
         }
 
+        if (this.convertedBuffer == null) {
+            this.convertedBuffer = new byte[this.convertedBufferSize];
+        }
+
         byte[] var1 = null;
         switch (this.joggSyncState.pageout(this.joggPage)) {
-            case -1:
-            case 0:
-                this.endOfStream(true, true);
-                break;
-            case 1:
+            default:
                 this.joggStreamState.pagein(this.joggPage);
                 if (this.joggPage.granulepos() == 0L) {
                     this.endOfStream(true, true);
+                    return null;
                 } else {
-                    label45:
+                    label96:
                     while (true) {
                         switch (this.joggStreamState.packetout(this.joggPacket)) {
                             case -1:
+                                continue;
                             case 0:
                                 if (this.joggPage.eos() != 0) {
                                     this.endOfStream(true, true);
                                 }
-                                break label45;
-                            case 1:
-                                var1 = appendByteArrays(var1, this.decodeCurrentPacket());
+                                break label96;
+                        }
+
+                        if (this.jorbisBlock.synthesis(this.joggPacket) == 0) {
+                            this.jorbisDspState.synthesis_blockin(this.jorbisBlock);
+                        }
+
+                        int var3;
+                        while ((var3 = this.jorbisDspState.synthesis_pcmout(this.pcmInfo, this.pcmIndex)) > 0) {
+                            float[][] var2 = this.pcmInfo[0];
+                            int var4 = var3 < this.convertedBufferSize ? var3 : this.convertedBufferSize;
+
+                            for (int var8 = 0; var8 < this.jorbisInfo.channels; var8++) {
+                                int var5 = var8 * 2;
+                                int var6 = this.pcmIndex[var8];
+
+                                for (int var9 = 0; var9 < var4; var9++) {
+                                    int var7 = (int)(var2[var8][var6 + var9] * 32767.0);
+                                    if (var7 > 32767) {
+                                        var7 = 32767;
+                                    }
+
+                                    if (var7 < -32768) {
+                                        var7 = -32768;
+                                    }
+
+                                    if (var7 < 0) {
+                                        var7 |= 32768;
+                                    }
+
+                                    this.convertedBuffer[var5] = (byte)var7;
+                                    this.convertedBuffer[var5 + 1] = (byte)(var7 >>> 8);
+                                    var5 += 2 * this.jorbisInfo.channels;
+                                }
+                            }
+
+                            this.jorbisDspState.synthesis_read(var4);
+                            var1 = appendByteArrays(var1, this.convertedBuffer, 2 * this.jorbisInfo.channels * var4);
                         }
                     }
                 }
-        }
+            case -1:
+            case 0:
+                if (!this.endOfStream(false, false)) {
+                    this.index = this.joggSyncState.buffer(this.bufferSize);
+                    this.buffer = this.joggSyncState.data;
 
-        if (!this.endOfStream(false, false)) {
-            this.index = this.joggSyncState.buffer(this.bufferSize);
-            if (this.index == -1) {
-                this.endOfStream(true, true);
-            } else {
-                this.buffer = this.joggSyncState.data;
+                    try {
+                        this.count = this.inputStream.read(this.buffer, this.index, this.bufferSize);
+                    } catch (Exception var11) {
+                        this.printStackTrace(var11);
+                        return null;
+                    }
 
-                try {
-                    this.count = this.inputStream.read(this.buffer, this.index, this.bufferSize);
-                } catch (Exception var3) {
-                    this.printStackTrace(var3);
-                    return var1;
+                    if (this.count == -1) {
+                        return var1;
+                    }
+
+                    this.joggSyncState.wrote(this.count);
+                    if (this.count == 0) {
+                        this.endOfStream(true, true);
+                    }
                 }
 
-                this.joggSyncState.wrote(this.count);
-                if (this.count == 0) {
-                    this.endOfStream(true, true);
-                }
-            }
+                return var1;
         }
-
-        return var1;
-    }
-
-    private byte[] decodeCurrentPacket() {
-        byte[] var1 = new byte[this.convertedBufferSize];
-        if (this.jorbisBlock.synthesis(this.joggPacket) == 0) {
-            this.jorbisDspState.synthesis_blockin(this.jorbisBlock);
-        }
-
-        int var4 = this.convertedBufferSize / (this.jorbisInfo.channels * 2);
-        int var5 = 0;
-
-        int var2;
-        while (var5 < this.convertedBufferSize && (var2 = this.jorbisDspState.synthesis_pcmout(this.pcmInfo, this.pcmIndex)) > 0) {
-            int var3;
-            if (var2 < var4) {
-                var3 = var2;
-            } else {
-                var3 = var4;
-            }
-
-            for (int var6 = 0; var6 < this.jorbisInfo.channels; var6++) {
-                int var7 = var6 * 2;
-
-                for (int var8 = 0; var8 < var3; var8++) {
-                    int var9 = (int)(this.pcmInfo[0][var6][this.pcmIndex[var6] + var8] * 32767.0F);
-                    if (var9 > 32767) {
-                        var9 = 32767;
-                    }
-
-                    if (var9 < -32768) {
-                        var9 = -32768;
-                    }
-
-                    if (var9 < 0) {
-                        var9 |= 32768;
-                    }
-
-                    if (LITTLE_ENDIAN) {
-                        var1[var5 + var7] = (byte)var9;
-                        var1[var5 + var7 + 1] = (byte)(var9 >>> 8);
-                    } else {
-                        var1[var5 + var7 + 1] = (byte)var9;
-                        var1[var5 + var7] = (byte)(var9 >>> 8);
-                    }
-
-                    var7 += 2 * this.jorbisInfo.channels;
-                }
-            }
-
-            var5 += var3 * this.jorbisInfo.channels * 2;
-            this.jorbisDspState.synthesis_read(var3);
-        }
-
-        return trimArray(var1, var5);
     }
 
     private synchronized boolean initialized(boolean var1, boolean var2) {
@@ -430,6 +423,40 @@ public class CodecJOrbis implements ICodec {
         }
 
         return var2;
+    }
+
+    private static byte[] appendByteArrays(byte[] var0, byte[] var1, int var2) {
+        int var4 = var2;
+        if (var1 != null && var1.length != 0) {
+            if (var1.length < var2) {
+                var4 = var1.length;
+            }
+        } else {
+            var4 = 0;
+        }
+
+        if (var0 != null || var1 != null && var4 > 0) {
+            byte[] var3;
+            if (var0 == null) {
+                var3 = new byte[var4];
+                System.arraycopy(var1, 0, var3, 0, var4);
+                Object var7 = null;
+            } else if (var1 != null && var4 > 0) {
+                var3 = new byte[var0.length + var4];
+                System.arraycopy(var0, 0, var3, 0, var0.length);
+                System.arraycopy(var1, 0, var3, var0.length, var4);
+                Object var6 = null;
+                Object var8 = null;
+            } else {
+                var3 = new byte[var0.length];
+                System.arraycopy(var0, 0, var3, 0, var0.length);
+                Object var5 = null;
+            }
+
+            return var3;
+        } else {
+            return null;
+        }
     }
 
     private static byte[] appendByteArrays(byte[] var0, byte[] var1) {

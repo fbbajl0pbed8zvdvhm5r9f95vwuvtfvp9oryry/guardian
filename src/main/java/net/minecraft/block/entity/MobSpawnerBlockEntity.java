@@ -14,14 +14,17 @@ import net.minecraft.util.math.Box;
 public class MobSpawnerBlockEntity extends BlockEntity {
     public int field_549 = -1;
     private String field_552;
-    private NbtCompound field_553 = null;
+    private NbtCompound field_23089 = null;
     public double field_550;
     public double field_551 = 0.0;
     private int field_554 = 200;
     private int field_555 = 800;
     private int field_556 = 4;
     @Environment(EnvType.CLIENT)
-    private Entity field_557;
+    private Entity field_23090;
+    private int field_5028 = 6;
+    private int field_5029 = 16;
+    private int field_5030 = 4;
 
     public MobSpawnerBlockEntity() {
         this.field_552 = "Pig";
@@ -38,7 +41,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     public boolean method_529() {
-        return this.world.getClosestPlayer(this.x + 0.5, this.y + 0.5, this.z + 0.5, 16.0) != null;
+        return this.world.getClosestPlayer(this.x + 0.5, this.y + 0.5, this.z + 0.5, this.field_5029) != null;
     }
 
     @Override
@@ -50,8 +53,12 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                 double var5 = this.z + this.world.random.nextFloat();
                 this.world.spawnParticle("smoke", var1, var3, var5, 0.0, 0.0, 0.0);
                 this.world.spawnParticle("flame", var1, var3, var5, 0.0, 0.0, 0.0);
-                this.field_551 = this.field_550 % 360.0;
-                this.field_550 += 4.5454545F;
+                if (this.field_549 > 0) {
+                    this.field_549--;
+                }
+
+                this.field_551 = this.field_550;
+                this.field_550 = (this.field_550 + 1000.0F / (this.field_549 + 200.0F)) % 360.0;
             } else {
                 if (this.field_549 == -1) {
                     this.method_531();
@@ -70,18 +77,21 @@ public class MobSpawnerBlockEntity extends BlockEntity {
 
                     int var12 = this.world
                         .getEntitiesInBox(
-                            var2.getClass(), Box.getLocalPool().getOrCreate(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).expand(8.0, 4.0, 8.0)
+                            var2.getClass(),
+                            Box.getLocalPool()
+                                .getOrCreate(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1)
+                                .expand(this.field_5030 * 2, 4.0, this.field_5030 * 2)
                         )
                         .size();
-                    if (var12 >= 6) {
+                    if (var12 >= this.field_5028) {
                         this.method_531();
                         return;
                     }
 
                     if (var2 != null) {
-                        double var4 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * 4.0;
+                        double var4 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.field_5030;
                         double var6 = this.y + this.world.random.nextInt(3) - 1;
-                        double var8 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * 4.0;
+                        double var8 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.field_5030;
                         MobEntity var10 = var2 instanceof MobEntity ? (MobEntity)var2 : null;
                         var2.refreshPositionAndAngles(var4, var6, var8, this.world.random.nextFloat() * 360.0F, 0.0F);
                         if (var10 == null || var10.canSpawn()) {
@@ -103,20 +113,23 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     public void method_528(Entity var1) {
-        if (this.field_553 != null) {
+        if (this.field_23089 != null) {
             NbtCompound var2 = new NbtCompound();
             var1.saveToNbt(var2);
 
-            for (NbtElement var4 : this.field_553.values()) {
+            for (NbtElement var4 : this.field_23089.values()) {
                 var2.put(var4.getName(), var4.copy());
             }
 
             var1.fromNbt(var2);
+        } else if (var1 instanceof MobEntity && var1.world != null) {
+            ((MobEntity)var1).method_4475();
         }
     }
 
     private void method_531() {
         this.field_549 = this.field_554 + this.world.random.nextInt(this.field_555 - this.field_554);
+        this.world.method_3654(this.x, this.y, this.z, this.getBlock().id, 1, 0);
     }
 
     @Override
@@ -125,15 +138,24 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         this.field_552 = var1.getString("EntityId");
         this.field_549 = var1.getShort("Delay");
         if (var1.contains("SpawnData")) {
-            this.field_553 = var1.getCompound("SpawnData");
+            this.field_23089 = var1.getCompound("SpawnData");
         } else {
-            this.field_553 = null;
+            this.field_23089 = null;
         }
 
         if (var1.contains("MinSpawnDelay")) {
             this.field_554 = var1.getShort("MinSpawnDelay");
             this.field_555 = var1.getShort("MaxSpawnDelay");
             this.field_556 = var1.getShort("SpawnCount");
+        }
+
+        if (var1.contains("MaxNearbyEntities")) {
+            this.field_5028 = var1.getShort("MaxNearbyEntities");
+            this.field_5029 = var1.getShort("RequiredPlayerRange");
+        }
+
+        if (var1.contains("SpawnRange")) {
+            this.field_5030 = var1.getShort("SpawnRange");
         }
     }
 
@@ -145,8 +167,11 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         var1.putShort("MinSpawnDelay", (short)this.field_554);
         var1.putShort("MaxSpawnDelay", (short)this.field_555);
         var1.putShort("SpawnCount", (short)this.field_556);
-        if (this.field_553 != null) {
-            var1.put("SpawnData", this.field_553);
+        var1.putShort("MaxNearbyEntities", (short)this.field_5028);
+        var1.putShort("RequiredPlayerRange", (short)this.field_5029);
+        var1.putShort("SpawnRange", (short)this.field_5030);
+        if (this.field_23089 != null) {
+            var1.put("SpawnData", this.field_23089);
         }
     }
 
@@ -159,13 +184,20 @@ public class MobSpawnerBlockEntity extends BlockEntity {
 
     @Environment(EnvType.CLIENT)
     public Entity method_530() {
-        if (this.field_557 == null) {
+        if (this.field_23090 == null) {
             Entity var1 = EntityType.createInstanceFromName(this.method_526(), null);
             this.method_528(var1);
-            this.field_557 = var1;
+            this.field_23090 = var1;
         }
 
-        return this.field_557;
+        return this.field_23090;
+    }
+
+    @Override
+    public void method_540(int var1, int var2) {
+        if (var1 == 1 && this.world.isClient) {
+            this.field_549 = this.field_554;
+        }
     }
 }
 

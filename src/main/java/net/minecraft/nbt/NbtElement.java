@@ -2,8 +2,14 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 
 public abstract class NbtElement {
+    public static final String[] TYPES = new String[]{
+        "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]"
+    };
     private String name;
 
     abstract void write(DataOutput output);
@@ -42,8 +48,16 @@ public abstract class NbtElement {
 
         String var2 = var0.readUTF();
         NbtElement var3 = createByTypeId(var1, var2);
-        var3.read(var0);
-        return var3;
+
+        try {
+            var3.read(var0);
+            return var3;
+        } catch (IOException var6) {
+            CrashReport var5 = new CrashReport("loading nbt data", var6);
+            var5.method_22517("Tag name", var2);
+            var5.method_22517("Tag type", var1);
+            throw new CrashException(var5);
+        }
     }
 
     public static void writeNbt(NbtElement var0, DataOutput var1) {

@@ -88,7 +88,7 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         int var9 = var1.getBlockData(var2, var3, var4);
         if ((var9 == 0 || var5 == 2) && var1.isBlockSolid(var2, var3, var4 + 1)) {
             var9 = 2;

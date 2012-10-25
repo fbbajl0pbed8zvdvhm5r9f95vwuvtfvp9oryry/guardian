@@ -51,7 +51,7 @@ public class MooshroomEntity extends CowEntity {
     }
 
     @Override
-    public AnimalEntity method_2851(AnimalEntity var1) {
+    public AnimalEntity method_22516(AnimalEntity var1) {
         return new MooshroomEntity(this.world);
     }
 }

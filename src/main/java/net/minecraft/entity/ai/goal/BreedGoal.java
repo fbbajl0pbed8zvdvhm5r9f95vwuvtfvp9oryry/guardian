@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.world.World;
 
@@ -62,7 +63,7 @@ public class BreedGoal extends Goal {
     }
 
     private void breed() {
-        AnimalEntity var1 = this.animal.method_2851(this.mate);
+        AnimalEntity var1 = this.animal.method_22516(this.mate);
         if (var1 != null) {
             this.animal.setAge(6000);
             this.mate.setAge(6000);
@@ -88,6 +89,8 @@ public class BreedGoal extends Goal {
                         var8
                     );
             }
+
+            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var2.nextInt(4) + 1));
         }
     }
 }

@@ -15,9 +15,12 @@ public class ChatOptionsScreen extends Screen {
     private static final GameOption[] field_1062 = new GameOption[]{
         GameOption.CHAT_VISIBILITY, GameOption.CHAT_COLOR, GameOption.CHAT_LINKS, GameOption.CHAT_OPACITY, GameOption.CHAT_LINKS_PROMPT
     };
+    private static final GameOption[] field_5057 = new GameOption[]{GameOption.SHOW_CAPE};
     private final Screen parent;
     private final GameOptions options;
     private String title;
+    private String field_5058;
+    private int field_5059 = 0;
 
     public ChatOptionsScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
@@ -29,6 +32,7 @@ public class ChatOptionsScreen extends Screen {
         Language var1 = Language.getInstance();
         int var2 = 0;
         this.title = var1.translate("options.chat.title");
+        this.field_5058 = var1.translate("options.multiplayer.title");
 
         for (GameOption var6 : field_1062) {
             if (var6.method_879()) {
@@ -59,6 +63,42 @@ public class ChatOptionsScreen extends Screen {
             var2++;
         }
 
+        if (var2 % 2 == 1) {
+            var2++;
+        }
+
+        this.field_5059 = this.height / 6 + 24 * (var2 >> 1);
+        var2 += 2;
+
+        for (GameOption var11 : field_5057) {
+            if (var11.method_879()) {
+                this.buttons
+                    .add(
+                        new class_394(
+                            var11.method_882(),
+                            this.width / 2 - 155 + var2 % 2 * 160,
+                            this.height / 6 + 24 * (var2 >> 1),
+                            var11,
+                            this.options.getStringOption(var11),
+                            this.options.getFLoatOption(var11)
+                        )
+                    );
+            } else {
+                this.buttons
+                    .add(
+                        new OptionButtonWidget(
+                            var11.method_882(),
+                            this.width / 2 - 155 + var2 % 2 * 160,
+                            this.height / 6 + 24 * (var2 >> 1),
+                            var11,
+                            this.options.getStringOption(var11)
+                        )
+                    );
+            }
+
+            var2++;
+        }
+
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
     }
 
@@ -81,6 +121,7 @@ public class ChatOptionsScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.field_5058, this.width / 2, this.field_5059 + 7, 16777215);
         super.render(var1, var2, var3);
     }
 }

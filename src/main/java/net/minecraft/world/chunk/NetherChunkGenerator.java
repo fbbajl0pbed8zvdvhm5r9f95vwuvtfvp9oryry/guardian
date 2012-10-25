@@ -418,5 +418,10 @@ public class NetherChunkGenerator implements ChunkProvider {
     public int getLoadedChunksCount() {
         return 0;
     }
+
+    @Override
+    public void method_4702(int var1, int var2) {
+        this.fortressFeature.method_4004(this, this.world, var1, var2, null);
+    }
 }
 

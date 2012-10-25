@@ -9,7 +9,13 @@ public class ServerVec3dPoolSizeProvider implements Callable {
     }
 
     public String call() {
-        return this.server.profiler.enabled ? this.server.profiler.getCurrentLocation() : "N/A (disabled)";
+        int var1 = this.server.worlds[0].getVectorPool().size();
+        int var2 = 56 * var1;
+        int var3 = var2 / 1024 / 1024;
+        int var4 = this.server.worlds[0].getVectorPool().getIndex();
+        int var5 = 56 * var4;
+        int var6 = var5 / 1024 / 1024;
+        return var1 + " (" + var2 + " bytes; " + var3 + " MB) allocated, " + var4 + " (" + var5 + " bytes; " + var6 + " MB) used";
     }
 }
 

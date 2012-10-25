@@ -22,6 +22,7 @@ public class ItemRenderer extends EntityRenderer {
     private Random field_2126 = new Random();
     public boolean field_2123 = true;
     public float zOffset = 0.0F;
+    public static boolean field_5197 = false;
 
     public ItemRenderer() {
         this.shadowSize = 0.15F;
@@ -30,20 +31,20 @@ public class ItemRenderer extends EntityRenderer {
 
     public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
         this.field_2126.setSeed(187L);
-        ItemStack var10 = var1.stack;
+        ItemStack var10 = var1.field_23087;
         GL11.glPushMatrix();
         float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.hoverHeight) * 0.1F + 0.1F;
         float var12 = ((var1.age + var9) / 20.0F + var1.hoverHeight) * (180.0F / (float)Math.PI);
         byte var13 = 1;
-        if (var1.stack.count > 1) {
+        if (var1.field_23087.count > 1) {
             var13 = 2;
         }
 
-        if (var1.stack.count > 5) {
+        if (var1.field_23087.count > 5) {
             var13 = 3;
         }
 
-        if (var1.stack.count > 20) {
+        if (var1.field_23087.count > 20) {
             var13 = 4;
         }
 
@@ -52,6 +53,12 @@ public class ItemRenderer extends EntityRenderer {
         Block var14 = Block.BLOCKS[var10.id];
         if (var14 != null && BlockRenderer.method_1455(var14.getBlockType())) {
             GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
+            if (field_5197) {
+                GL11.glScalef(1.25F, 1.25F, 1.25F);
+                GL11.glTranslatef(0.0F, 0.05F, 0.0F);
+                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+            }
+
             this.method_1529("/terrain.png");
             float var23 = 0.25F;
             int var25 = var14.getBlockType();
@@ -75,24 +82,38 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glPopMatrix();
             }
         } else if (var10.getItem().method_3397()) {
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            if (field_5197) {
+                GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                GL11.glDisable(2896);
+            } else {
+                GL11.glScalef(0.5F, 0.5F, 0.5F);
+            }
+
             this.method_1529("/gui/items.png");
 
             for (int var15 = 0; var15 <= 1; var15++) {
                 int var16 = var10.getItem().method_3369(var10.getData(), var15);
                 float var17 = 1.0F;
                 if (this.field_2123) {
-                    int var18 = Item.ITEMS[var10.id].method_3344(var10.getData(), var15);
+                    int var18 = Item.ITEMS[var10.id].getDisplayColor(var10, var15);
                     float var19 = (var18 >> 16 & 0xFF) / 255.0F;
                     float var20 = (var18 >> 8 & 0xFF) / 255.0F;
                     float var21 = (var18 & 0xFF) / 255.0F;
                     GL11.glColor4f(var19 * var17, var20 * var17, var21 * var17, 1.0F);
                 }
 
-                this.method_1542(var16, var13);
+                this.method_22509(var16, var13);
             }
         } else {
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            if (field_5197) {
+                GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                GL11.glDisable(2896);
+            } else {
+                GL11.glScalef(0.5F, 0.5F, 0.5F);
+            }
+
             int var22 = var10.method_3429();
             if (var14 != null) {
                 this.method_1529("/terrain.png");
@@ -101,7 +122,7 @@ public class ItemRenderer extends EntityRenderer {
             }
 
             if (this.field_2123) {
-                int var24 = Item.ITEMS[var10.id].method_3344(var10.getData(), 0);
+                int var24 = Item.ITEMS[var10.id].getDisplayColor(var10, 0);
                 float var26 = (var24 >> 16 & 0xFF) / 255.0F;
                 float var28 = (var24 >> 8 & 0xFF) / 255.0F;
                 float var31 = (var24 & 0xFF) / 255.0F;
@@ -109,14 +130,14 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glColor4f(var26 * var33, var28 * var33, var31 * var33, 1.0F);
             }
 
-            this.method_1542(var22, var13);
+            this.method_22509(var22, var13);
         }
 
         GL11.glDisable(32826);
         GL11.glPopMatrix();
     }
 
-    private void method_1542(int var1, int var2) {
+    private void method_22509(int var1, int var2) {
         Tessellator var3 = Tessellator.INSTANCE;
         float var4 = (var1 % 16 * 16 + 0) / 256.0F;
         float var5 = (var1 % 16 * 16 + 16) / 256.0F;
@@ -147,74 +168,77 @@ public class ItemRenderer extends EntityRenderer {
         }
     }
 
-    public void method_1545(TextRenderer var1, TextureManager var2, int var3, int var4, int var5, int var6, int var7) {
-        if (var3 < 256 && BlockRenderer.method_1455(Block.BLOCKS[var3].getBlockType())) {
+    public void renderGlint(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
+        int var6 = var3.id;
+        int var7 = var3.getData();
+        int var8 = var3.method_3429();
+        if (var6 < 256 && BlockRenderer.method_1455(Block.BLOCKS[var6].getBlockType())) {
             var2.bindTexture(var2.getTextureFromPath("/terrain.png"));
-            Block var15 = Block.BLOCKS[var3];
+            Block var16 = Block.BLOCKS[var6];
             GL11.glPushMatrix();
-            GL11.glTranslatef(var6 - 2, var7 + 3, -3.0F + this.zOffset);
+            GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
             GL11.glScalef(10.0F, 10.0F, 10.0F);
             GL11.glTranslatef(1.0F, 0.5F, 1.0F);
             GL11.glScalef(1.0F, 1.0F, -1.0F);
             GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            int var17 = Item.ITEMS[var3].method_3344(var4, 0);
-            float var19 = (var17 >> 16 & 0xFF) / 255.0F;
-            float var21 = (var17 >> 8 & 0xFF) / 255.0F;
-            float var22 = (var17 & 0xFF) / 255.0F;
+            int var18 = Item.ITEMS[var6].getDisplayColor(var3, 0);
+            float var20 = (var18 >> 16 & 0xFF) / 255.0F;
+            float var22 = (var18 >> 8 & 0xFF) / 255.0F;
+            float var23 = (var18 & 0xFF) / 255.0F;
             if (this.field_2123) {
-                GL11.glColor4f(var19, var21, var22, 1.0F);
+                GL11.glColor4f(var20, var22, var23, 1.0F);
             }
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             this.field_2125.field_2048 = this.field_2123;
-            this.field_2125.method_1447(var15, var4, 1.0F);
+            this.field_2125.method_1447(var16, var7, 1.0F);
             this.field_2125.field_2048 = true;
             GL11.glPopMatrix();
-        } else if (Item.ITEMS[var3].method_3397()) {
+        } else if (Item.ITEMS[var6].method_3397()) {
             GL11.glDisable(2896);
             var2.bindTexture(var2.getTextureFromPath("/gui/items.png"));
 
-            for (int var8 = 0; var8 <= 1; var8++) {
-                int var9 = Item.ITEMS[var3].method_3369(var4, var8);
-                int var10 = Item.ITEMS[var3].method_3344(var4, var8);
-                float var11 = (var10 >> 16 & 0xFF) / 255.0F;
-                float var12 = (var10 >> 8 & 0xFF) / 255.0F;
-                float var13 = (var10 & 0xFF) / 255.0F;
+            for (int var9 = 0; var9 <= 1; var9++) {
+                int var10 = Item.ITEMS[var6].method_3369(var7, var9);
+                int var11 = Item.ITEMS[var6].getDisplayColor(var3, var9);
+                float var12 = (var11 >> 16 & 0xFF) / 255.0F;
+                float var13 = (var11 >> 8 & 0xFF) / 255.0F;
+                float var14 = (var11 & 0xFF) / 255.0F;
                 if (this.field_2123) {
-                    GL11.glColor4f(var11, var12, var13, 1.0F);
+                    GL11.glColor4f(var12, var13, var14, 1.0F);
                 }
 
-                this.method_1544(var6, var7, var9 % 16 * 16, var9 / 16 * 16, 16, 16);
+                this.method_1544(var4, var5, var10 % 16 * 16, var10 / 16 * 16, 16, 16);
             }
 
             GL11.glEnable(2896);
-        } else if (var5 >= 0) {
+        } else if (var8 >= 0) {
             GL11.glDisable(2896);
-            if (var3 < 256) {
+            if (var6 < 256) {
                 var2.bindTexture(var2.getTextureFromPath("/terrain.png"));
             } else {
                 var2.bindTexture(var2.getTextureFromPath("/gui/items.png"));
             }
 
-            int var14 = Item.ITEMS[var3].method_3344(var4, 0);
-            float var16 = (var14 >> 16 & 0xFF) / 255.0F;
-            float var18 = (var14 >> 8 & 0xFF) / 255.0F;
-            float var20 = (var14 & 0xFF) / 255.0F;
+            int var15 = Item.ITEMS[var6].getDisplayColor(var3, 0);
+            float var17 = (var15 >> 16 & 0xFF) / 255.0F;
+            float var19 = (var15 >> 8 & 0xFF) / 255.0F;
+            float var21 = (var15 & 0xFF) / 255.0F;
             if (this.field_2123) {
-                GL11.glColor4f(var16, var18, var20, 1.0F);
+                GL11.glColor4f(var17, var19, var21, 1.0F);
             }
 
-            this.method_1544(var6, var7, var5 % 16 * 16, var5 / 16 * 16, 16, 16);
+            this.method_1544(var4, var5, var8 % 16 * 16, var8 / 16 * 16, 16, 16);
             GL11.glEnable(2896);
         }
 
         GL11.glEnable(2884);
     }
 
-    public void renderGlint(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
+    public void method_4336(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         if (var3 != null) {
-            this.method_1545(var1, var2, var3.id, var3.getData(), var3.method_3429(), var4, var5);
+            this.renderGlint(var1, var2, var3, var4, var5);
             if (var3 != null && var3.hasEnchantmentGlint()) {
                 GL11.glDepthFunc(516);
                 GL11.glDisable(2896);

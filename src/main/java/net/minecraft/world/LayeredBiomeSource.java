@@ -133,6 +133,7 @@ public class LayeredBiomeSource {
     }
 
     public boolean isValid(int var1, int var2, int var3, List var4) {
+        IntArrayCache.clear();
         int var5 = var1 - var3 >> 2;
         int var6 = var2 - var3 >> 2;
         int var7 = var1 + var3 >> 2;
@@ -152,6 +153,7 @@ public class LayeredBiomeSource {
     }
 
     public Vec3i method_3855(int var1, int var2, int var3, List var4, Random var5) {
+        IntArrayCache.clear();
         int var6 = var1 - var3 >> 2;
         int var7 = var2 - var3 >> 2;
         int var8 = var1 + var3 >> 2;

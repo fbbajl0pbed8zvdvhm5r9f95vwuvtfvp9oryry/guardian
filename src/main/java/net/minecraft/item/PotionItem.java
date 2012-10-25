@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,6 +13,8 @@ import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.thrown.PotionEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
@@ -29,7 +32,25 @@ public class PotionItem extends Item {
     }
 
     public List getCustomPotionEffects(ItemStack var1) {
-        return this.getPotionEffects(var1.getData());
+        if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects")) {
+            ArrayList var6 = new ArrayList();
+            NbtList var3 = var1.getNbt().getList("CustomPotionEffects");
+
+            for (int var4 = 0; var4 < var3.size(); var4++) {
+                NbtCompound var5 = (NbtCompound)var3.getItem(var4);
+                var6.add(StatusEffectInstance.fromNbt(var5));
+            }
+
+            return var6;
+        } else {
+            List var2 = (List)this.field_4383.get(var1.getData());
+            if (var2 == null) {
+                var2 = StatusEffectStrings.getPotionEffects(var1.getData(), false);
+                this.field_4383.put(var1.getData(), var2);
+            }
+
+            return var2;
+        }
     }
 
     public List getPotionEffects(int var1) {
@@ -87,7 +108,7 @@ public class PotionItem extends Item {
 
             var2.playSound(var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
             if (!var2.isClient) {
-                var2.spawnEntity(new PotionEntity(var2, var3, var1.getData()));
+                var2.spawnEntity(new PotionEntity(var2, var3, var1));
             }
 
             return var1;
@@ -118,10 +139,37 @@ public class PotionItem extends Item {
         return (var0 & 16384) != 0;
     }
 
+    @Override
+    public String getDisplayName(ItemStack var1) {
+        if (var1.getData() == 0) {
+            return CommonI18n.translate("item.emptyPotion.name").trim();
+        }
+
+        String var2 = "";
+        if (isThrowable(var1.getData())) {
+            var2 = CommonI18n.translate("potion.prefix.grenade").trim() + " ";
+        }
+
+        List var3 = Item.POTION.getCustomPotionEffects(var1);
+        if (var3 != null && !var3.isEmpty()) {
+            String var5 = ((StatusEffectInstance)var3.get(0)).getTranslationKey();
+            var5 = var5 + ".postfix";
+            return var2 + CommonI18n.translate(var5).trim();
+        } else {
+            String var4 = StatusEffectStrings.method_3478(var1.getData());
+            return CommonI18n.translate(var4).trim() + " " + super.getDisplayName(var1);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getColor(int var1) {
+        return StatusEffectStrings.getColor(var1, false);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3344(int var1, int var2) {
-        return var2 > 0 ? 16777215 : StatusEffectStrings.getColor(var1, false);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return var2 > 0 ? 16777215 : this.getColor(var1.getData());
     }
 
     @Environment(EnvType.CLIENT)
@@ -148,52 +196,29 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public String getDisplayName(ItemStack var1) {
-        if (var1.getData() == 0) {
-            return CommonI18n.translate("item.emptyPotion.name").trim();
-        }
-
-        String var2 = "";
-        if (isThrowable(var1.getData())) {
-            var2 = CommonI18n.translate("potion.prefix.grenade").trim() + " ";
-        }
-
-        List var3 = Item.POTION.getCustomPotionEffects(var1);
-        if (var3 != null && !var3.isEmpty()) {
-            String var5 = ((StatusEffectInstance)var3.get(0)).getTranslationKey();
-            var5 = var5 + ".postfix";
-            return var2 + CommonI18n.translate(var5).trim();
-        } else {
-            String var4 = StatusEffectStrings.method_3478(var1.getData());
-            return CommonI18n.translate(var4).trim() + " " + super.getDisplayName(var1);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void method_3352(ItemStack var1, List var2) {
+    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.getData() != 0) {
-            List var3 = Item.POTION.getCustomPotionEffects(var1);
-            if (var3 != null && !var3.isEmpty()) {
-                for (StatusEffectInstance var5 : var3) {
-                    String var6 = CommonI18n.translate(var5.getTranslationKey()).trim();
-                    if (var5.getAmplifier() > 0) {
-                        var6 = var6 + " " + CommonI18n.translate("potion.potency." + var5.getAmplifier()).trim();
+            List var5 = Item.POTION.getCustomPotionEffects(var1);
+            if (var5 != null && !var5.isEmpty()) {
+                for (StatusEffectInstance var7 : var5) {
+                    String var8 = CommonI18n.translate(var7.getTranslationKey()).trim();
+                    if (var7.getAmplifier() > 0) {
+                        var8 = var8 + " " + CommonI18n.translate("potion.potency." + var7.getAmplifier()).trim();
                     }
 
-                    if (var5.getDuration() > 20) {
-                        var6 = var6 + " (" + StatusEffect.getFormattedDuration(var5) + ")";
+                    if (var7.getDuration() > 20) {
+                        var8 = var8 + " (" + StatusEffect.getFormattedDuration(var7) + ")";
                     }
 
-                    if (StatusEffect.STATUS_EFFECTS[var5.getEffectId()].isNegative()) {
-                        var2.add("§c" + var6);
+                    if (StatusEffect.STATUS_EFFECTS[var7.getEffectId()].isNegative()) {
+                        var3.add("§c" + var8);
                     } else {
-                        var2.add("§7" + var6);
+                        var3.add("§7" + var8);
                     }
                 }
             } else {
-                String var4 = CommonI18n.translate("potion.empty").trim();
-                var2.add("§7" + var4);
+                String var6 = CommonI18n.translate("potion.empty").trim();
+                var3.add("§7" + var6);
             }
         }
     }

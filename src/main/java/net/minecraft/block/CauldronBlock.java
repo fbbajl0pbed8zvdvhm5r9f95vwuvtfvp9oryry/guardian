@@ -9,6 +9,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
@@ -88,20 +90,27 @@ public class CauldronBlock extends Block {
 
             return true;
         } else {
-            if (var10.id == Item.GLASS_BOTTLE.id && var11 > 0) {
-                ItemStack var12 = new ItemStack(Item.POTION, 1, 0);
-                if (!var5.inventory.insertStack(var12)) {
-                    var1.spawnEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var12));
-                } else if (var5 instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)var5).refreshScreenHandler(var5.playerScreenHandler);
-                }
+            if (var10.id == Item.GLASS_BOTTLE.id) {
+                if (var11 > 0) {
+                    ItemStack var12 = new ItemStack(Item.POTION, 1, 0);
+                    if (!var5.inventory.insertStack(var12)) {
+                        var1.spawnEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var12));
+                    } else if (var5 instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)var5).refreshScreenHandler(var5.playerScreenHandler);
+                    }
 
-                var10.count--;
-                if (var10.count <= 0) {
-                    var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
-                }
+                    var10.count--;
+                    if (var10.count <= 0) {
+                        var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
+                    }
 
+                    var1.method_3672(var2, var3, var4, var11 - 1);
+                }
+            } else if (var11 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).method_4602() == ArmorMaterial.CLOTH) {
+                ArmorItem var13 = (ArmorItem)var10.getItem();
+                var13.removeColor(var10);
                 var1.method_3672(var2, var3, var4, var11 - 1);
+                return true;
             }
 
             return true;

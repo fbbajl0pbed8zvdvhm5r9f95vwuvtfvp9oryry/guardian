@@ -1,0 +1,107 @@
+package net.minecraft.entity.projectile;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
+
+public class WitherSkullEntity extends ExplosiveProjectileEntity {
+    public WitherSkullEntity(World var1) {
+        super(var1);
+        this.setBounds(0.3125F, 0.3125F);
+    }
+
+    public WitherSkullEntity(World var1, MobEntity var2, double var3, double var5, double var7) {
+        super(var1, var2, var3, var5, var7);
+        this.setBounds(0.3125F, 0.3125F);
+    }
+
+    @Override
+    protected float getDrag() {
+        return this.isCharged() ? 0.73F : super.getDrag();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public WitherSkullEntity(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+        super(var1, var2, var4, var6, var8, var10, var12);
+        this.setBounds(0.3125F, 0.3125F);
+    }
+
+    @Override
+    public boolean isOnFire() {
+        return false;
+    }
+
+    @Override
+    public float method_4444(Explosion var1, Block var2, int var3, int var4, int var5) {
+        float var6 = super.method_4444(var1, var2, var3, var4, var5);
+        if (this.isCharged() && var2 != Block.BEDROCK) {
+            var6 = Math.min(0.8F, var6);
+        }
+
+        return var6;
+    }
+
+    @Override
+    protected void onEntityHit(BlockHitResult var1) {
+        if (!this.world.isClient) {
+            if (var1.entity != null) {
+                if (this.field_4040 != null) {
+                    if (var1.entity.damage(DamageSource.mob(this.field_4040), 8) && !var1.entity.isAlive()) {
+                        this.field_4040.method_2667(5);
+                    }
+                } else {
+                    var1.entity.damage(DamageSource.MAGIC, 5);
+                }
+
+                if (var1.entity instanceof MobEntity) {
+                    byte var2 = 0;
+                    if (this.world.difficulty > 1) {
+                        if (this.world.difficulty == 2) {
+                            var2 = 10;
+                        } else if (this.world.difficulty == 3) {
+                            var2 = 40;
+                        }
+                    }
+
+                    if (var2 > 0) {
+                        ((MobEntity)var1.entity).method_2654(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * var2, 1));
+                    }
+                }
+            }
+
+            this.world.createExplosion(this, this.x, this.y, this.z, 1.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
+            this.remove();
+        }
+    }
+
+    @Override
+    public boolean collides() {
+        return false;
+    }
+
+    @Override
+    public boolean damage(DamageSource var1, int var2) {
+        return false;
+    }
+
+    @Override
+    protected void initDataTracker() {
+        this.dataTracker.track(10, (byte)0);
+    }
+
+    public boolean isCharged() {
+        return this.dataTracker.getByte(10) == 1;
+    }
+
+    public void setCharged(boolean var1) {
+        this.dataTracker.setProperty(10, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    }
+}
+

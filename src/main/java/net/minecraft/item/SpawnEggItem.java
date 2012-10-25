@@ -8,7 +8,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.class_868;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.CommonI18n;
@@ -22,7 +21,6 @@ public class SpawnEggItem extends Item {
         this.setItemGroup(ItemGroup.MISC);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getDisplayName(ItemStack var1) {
         String var2 = ("" + CommonI18n.translate(this.getTranslationKey() + ".name")).trim();
@@ -36,8 +34,8 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3344(int var1, int var2) {
-        class_868 var3 = (class_868)EntityType.field_3267.get(var1);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        class_868 var3 = (class_868)EntityType.field_3267.get(var1.getData());
         if (var3 != null) {
             return var2 == 0 ? var3.field_3274 : var3.field_3275;
         } else {
@@ -72,33 +70,31 @@ public class SpawnEggItem extends Item {
             var12 = 0.5;
         }
 
-        if (method_3456(var3, var1.getData(), var4 + 0.5, var5 + var12, var6 + 0.5) && !var2.abilities.creativeMode) {
+        if (spawnEntity(var3, var1.getData(), var4 + 0.5, var5 + var12, var6 + 0.5) != null && !var2.abilities.creativeMode) {
             var1.count--;
         }
 
         return true;
     }
 
-    public static boolean method_3456(World var0, int var1, double var2, double var4, double var6) {
+    public static Entity spawnEntity(World var0, int var1, double var2, double var4, double var6) {
         if (!EntityType.field_3267.containsKey(var1)) {
-            return false;
+            return null;
         }
 
-        Entity var8 = EntityType.createInstanceFromRawId(var1, var0);
-        if (var8 != null) {
-            var8.refreshPositionAndAngles(var2, var4, var6, var0.random.nextFloat() * 360.0F, 0.0F);
-            if (var8 instanceof VillagerEntity) {
-                VillagerEntity var9 = (VillagerEntity)var8;
-                var9.setProfession(var9.method_2618().nextInt(5));
-                var0.spawnEntity(var9);
-                return true;
+        Entity var8 = null;
+
+        for (int var9 = 0; var9 < 1; var9++) {
+            var8 = EntityType.createInstanceFromRawId(var1, var0);
+            if (var8 != null) {
+                var8.refreshPositionAndAngles(var2, var4, var6, var0.random.nextFloat() * 360.0F, 0.0F);
+                ((MobEntity)var8).method_4475();
+                var0.spawnEntity(var8);
+                ((MobEntity)var8).playAmbientSound();
             }
-
-            var0.spawnEntity(var8);
-            ((MobEntity)var8).playAmbientSound();
         }
 
-        return var8 != null;
+        return var8;
     }
 
     @Environment(EnvType.CLIENT)

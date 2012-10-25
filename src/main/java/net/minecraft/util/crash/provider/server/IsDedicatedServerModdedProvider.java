@@ -1,15 +1,16 @@
 package net.minecraft.util.crash.provider.server;
 
 import java.util.concurrent.Callable;
-import net.minecraft.server.dedicated.MinecraftDedicatedServer;
+import net.minecraft.server.MinecraftServer;
 
-class IsDedicatedServerModdedProvider implements Callable {
-    IsDedicatedServerModdedProvider(MinecraftDedicatedServer var1) {
-        this.server = var1;
+public class IsDedicatedServerModdedProvider implements Callable {
+    public IsDedicatedServerModdedProvider(MinecraftServer var1) {
+        this.field_2741 = var1;
     }
 
     public String call() {
-        return "Dedicated Server";
+        String var1 = this.field_2741.getServerModName();
+        return !var1.equals("vanilla") ? "Definitely; '" + var1 + "'" : "Unknown (can't tell)";
     }
 }
 

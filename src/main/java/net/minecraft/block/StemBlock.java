@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.BlockView;
@@ -193,13 +192,7 @@ public class StemBlock extends FlowerBlock {
 
             for (int var9 = 0; var9 < 3; var9++) {
                 if (var1.random.nextInt(15) <= var5) {
-                    float var10 = 0.7F;
-                    float var11 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    float var12 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    float var13 = var1.random.nextFloat() * var10 + (1.0F - var10) * 0.5F;
-                    ItemEntity var14 = new ItemEntity(var1, var2 + var11, var3 + var12, var4 + var13, new ItemStack(var8));
-                    var14.pickupDelay = 10;
-                    var1.spawnEntity(var14);
+                    this.method_422(var1, var2, var3, var4, new ItemStack(var8));
                 }
             }
         }

@@ -74,7 +74,9 @@ public class Stats {
             HashSet var0 = new HashSet();
 
             for (RecipeType var2 : RecipeDispatcher.getInstance().getAllRecipes()) {
-                var0.add(var2.getOutput().id);
+                if (var2.getOutput() != null) {
+                    var0.add(var2.getOutput().id);
+                }
             }
 
             for (ItemStack var6 : SmeltingRecipeRegistry.getInstance().getRecipeMap().values()) {

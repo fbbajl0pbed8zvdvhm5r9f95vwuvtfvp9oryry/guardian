@@ -26,16 +26,13 @@ public class StatusEffect {
     public static final StatusEffect RESISTANCE = new StatusEffect(11, false, 10044730).setTranslationKey("potion.resistance").method_2440(6, 1);
     public static final StatusEffect FIRE_RESISTANCE = new StatusEffect(12, false, 14981690).setTranslationKey("potion.fireResistance").method_2440(7, 1);
     public static final StatusEffect WATER_BREATHING = new StatusEffect(13, false, 3035801).setTranslationKey("potion.waterBreathing").method_2440(0, 2);
-    public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754)
-        .setTranslationKey("potion.invisibility")
-        .method_2440(0, 1)
-        .method_2447();
+    public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754).setTranslationKey("potion.invisibility").method_2440(0, 1);
     public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setTranslationKey("potion.blindness").method_2440(5, 1).method_2434(0.25);
-    public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setTranslationKey("potion.nightVision").method_2440(4, 1).method_2447();
+    public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setTranslationKey("potion.nightVision").method_2440(4, 1);
     public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setTranslationKey("potion.hunger").method_2440(1, 1);
     public static final StatusEffect WEAKNESS = new StatusEffect(18, true, 4738376).setTranslationKey("potion.weakness").method_2440(5, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setTranslationKey("potion.poison").method_2440(6, 0).method_2434(0.25);
-    public static final StatusEffect field_3185 = null;
+    public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setTranslationKey("potion.wither").method_2440(1, 2).method_2434(0.25);
     public static final StatusEffect HEALTH_BOOST = null;
     public static final StatusEffect ABSORPTION = null;
     public static final StatusEffect SATURATION = null;
@@ -86,6 +83,8 @@ public class StatusEffect {
             if (var1.method_2600() > 1) {
                 var1.damage(DamageSource.MAGIC, 1);
             }
+        } else if (this.id == WITHER.id) {
+            var1.damage(DamageSource.WITHER, 1);
         } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
             ((PlayerEntity)var1).addExhaustion(0.025F * (var2 + 1));
         } else if ((this.id != INSTANT_HEALTH.id || var1.isUndeadGroup()) && (this.id != INSTANT_DAMAGE.id || !var1.isUndeadGroup())) {
@@ -119,7 +118,10 @@ public class StatusEffect {
 
     public boolean canApplyUpdateEffect(int var1, int var2) {
         if (this.id == REGENERATION.id || this.id == POISON.id) {
-            int var3 = 25 >> var2;
+            int var4 = 25 >> var2;
+            return var4 > 0 ? var1 % var4 == 0 : true;
+        } else if (this.id == WITHER.id) {
+            int var3 = 40 >> var2;
             return var3 > 0 ? var1 % var3 == 0 : true;
         } else {
             return this.id == HUNGER.id;
@@ -163,11 +165,6 @@ public class StatusEffect {
 
     public double method_2446() {
         return this.field_3161;
-    }
-
-    public StatusEffect method_2447() {
-        this.field_3162 = true;
-        return this;
     }
 
     public boolean method_2448() {

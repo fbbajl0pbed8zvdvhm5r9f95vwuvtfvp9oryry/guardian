@@ -2,9 +2,10 @@ package net.minecraft.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
 public interface RecipeType {
-    boolean method_3500(CraftingInventory craftingInventory);
+    boolean matches(CraftingInventory inventory, World world);
 
     ItemStack getResult(CraftingInventory inventory);
 

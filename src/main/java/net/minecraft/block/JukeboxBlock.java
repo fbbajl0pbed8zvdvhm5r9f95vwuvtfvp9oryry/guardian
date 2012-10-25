@@ -34,7 +34,7 @@ public class JukeboxBlock extends BlockWithEntity {
         if (!var1.isClient) {
             JukeboxBlockEntity var6 = (JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var6 != null) {
-                var6.field_312 = var5;
+                var6.field_5001 = var5;
                 var6.markDirty();
                 var1.method_3672(var2, var3, var4, 1);
             }
@@ -45,11 +45,11 @@ public class JukeboxBlock extends BlockWithEntity {
         if (!var1.isClient) {
             JukeboxBlockEntity var5 = (JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var5 != null) {
-                int var6 = var5.field_312;
+                int var6 = var5.field_5001;
                 if (var6 != 0) {
                     var1.dispatchEvent(1005, var2, var3, var4, 0);
                     var1.playRecord(null, var2, var3, var4);
-                    var5.field_312 = 0;
+                    var5.field_5001 = 0;
                     var5.markDirty();
                     var1.method_3672(var2, var3, var4, 0);
                     float var7 = 0.7F;

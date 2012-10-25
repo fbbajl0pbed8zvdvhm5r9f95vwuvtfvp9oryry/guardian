@@ -13,7 +13,7 @@ public class CraftingResultInventory implements Inventory {
 
     @Override
     public ItemStack getInvStack(int var1) {
-        return this.stacks[var1];
+        return this.stacks[0];
     }
 
     @Override
@@ -23,9 +23,9 @@ public class CraftingResultInventory implements Inventory {
 
     @Override
     public ItemStack takeInvStack(int var1, int var2) {
-        if (this.stacks[var1] != null) {
-            ItemStack var3 = this.stacks[var1];
-            this.stacks[var1] = null;
+        if (this.stacks[0] != null) {
+            ItemStack var3 = this.stacks[0];
+            this.stacks[0] = null;
             return var3;
         } else {
             return null;
@@ -34,9 +34,9 @@ public class CraftingResultInventory implements Inventory {
 
     @Override
     public ItemStack removeInvStack(int var1) {
-        if (this.stacks[var1] != null) {
-            ItemStack var2 = this.stacks[var1];
-            this.stacks[var1] = null;
+        if (this.stacks[0] != null) {
+            ItemStack var2 = this.stacks[0];
+            this.stacks[0] = null;
             return var2;
         } else {
             return null;
@@ -45,7 +45,7 @@ public class CraftingResultInventory implements Inventory {
 
     @Override
     public void setInvStack(int var1, ItemStack var2) {
-        this.stacks[var1] = var2;
+        this.stacks[0] = var2;
     }
 
     @Override

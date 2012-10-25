@@ -170,7 +170,7 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
     private void putChunk(Chunk var1, World var2, NbtCompound var3) {
         var3.putInt("xPos", var1.chunkX);
         var3.putInt("zPos", var1.chunkZ);
-        var3.putLong("LastUpdate", var2.getTimeOfDay());
+        var3.putLong("LastUpdate", var2.getLastUpdateTime());
         var3.putIntArray("HeightMap", var1.heightmap);
         var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
         ChunkSection[] var4 = var1.getBlockStorage();
@@ -219,7 +219,7 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
         var3.put("TileEntities", var17);
         List var20 = var2.getScheduledTicks(var1, false);
         if (var20 != null) {
-            long var23 = var2.getTimeOfDay();
+            long var23 = var2.getLastUpdateTime();
             NbtList var11 = new NbtList();
 
             for (ScheduledTick var13 : var20) {

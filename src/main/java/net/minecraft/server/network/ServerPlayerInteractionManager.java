@@ -93,7 +93,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public void method_2167(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.isAdventure()) {
+        if (!this.gameMode.isAdventure() || this.player.method_4579(var1, var2, var3)) {
             if (this.isCreative()) {
                 if (!this.world.method_3638(null, var1, var2, var3, var4)) {
                     this.method_2173(var1, var2, var3);
@@ -167,7 +167,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean method_2173(int var1, int var2, int var3) {
-        if (this.gameMode.isAdventure()) {
+        if (this.gameMode.isAdventure() && !this.player.method_4579(var1, var2, var3)) {
             return false;
         }
 
@@ -199,15 +199,21 @@ public class ServerPlayerInteractionManager {
         int var4 = var3.count;
         int var5 = var3.getData();
         ItemStack var6 = var3.onStartUse(var2, var1);
-        if (var6 != var3 || var6 != null && var6.count != var4 || var6 != null && var6.getMaxUseTime() > 0) {
+        if (var6 != var3 || var6 != null && (var6.count != var4 || var6.getMaxUseTime() > 0 || var6.getData() != var5)) {
             var1.inventory.main[var1.inventory.selectedSlot] = var6;
             if (this.isCreative()) {
                 var6.count = var4;
-                var6.setDamage(var5);
+                if (var6.isDamageable()) {
+                    var6.setDamage(var5);
+                }
             }
 
             if (var6.count == 0) {
                 var1.inventory.main[var1.inventory.selectedSlot] = null;
+            }
+
+            if (!var1.isUsingItem()) {
+                ((ServerPlayerEntity)var1).refreshScreenHandler(var1.playerScreenHandler);
             }
 
             return true;

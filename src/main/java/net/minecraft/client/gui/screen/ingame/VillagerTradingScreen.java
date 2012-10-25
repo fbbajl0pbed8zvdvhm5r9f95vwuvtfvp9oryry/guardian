@@ -42,9 +42,9 @@ public class VillagerTradingScreen extends HandledScreen {
     }
 
     @Override
-    protected void method_1135() {
-        this.textRenderer.method_964(CommonI18n.translate("entity.Villager.name"), 56, 6, 4210752);
-        this.textRenderer.method_964(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+    protected void drawForeground(int var1, int var2) {
+        this.textRenderer.method_4247(CommonI18n.translate("entity.Villager.name"), 56, 6, 4210752);
+        this.textRenderer.method_4247(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -99,9 +99,17 @@ public class VillagerTradingScreen extends HandledScreen {
         if (var4 != null && !var4.isEmpty()) {
             int var5 = (this.width - this.backgroundWidth) / 2;
             int var6 = (this.height - this.backgroundHeight) / 2;
-            GL11.glPushMatrix();
             int var7 = this.page;
             TradeOffer var8 = (TradeOffer)var4.get(var7);
+            if (var8.isDisabled()) {
+                GL11.glBindTexture(3553, this.mc.textureManager.getTextureFromPath("/gui/trading.png"));
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glDisable(2896);
+                this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
+                this.drawTexture(this.x + 83, this.y + 51, 212, 0, 28, 21);
+            }
+
+            GL11.glPushMatrix();
             ItemStack var9 = var8.getFirstStack();
             ItemStack var10 = var8.getSecondStack();
             ItemStack var11 = var8.getResult();
@@ -111,14 +119,14 @@ public class VillagerTradingScreen extends HandledScreen {
             GL11.glEnable(2903);
             GL11.glEnable(2896);
             field_1346.zOffset = 100.0F;
-            field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
+            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
             field_1346.renderItem(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
             if (var10 != null) {
-                field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
+                field_1346.method_4336(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
                 field_1346.renderItem(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
             }
 
-            field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
+            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
             field_1346.renderItem(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
             field_1346.zOffset = 0.0F;
             GL11.glDisable(2896);

@@ -13,7 +13,7 @@ public class class_19 extends class_31 {
     private static final WeightedRandomChestContent[] field_38 = new WeightedRandomChestContent[]{
         new WeightedRandomChestContent(Item.BOOK.id, 0, 1, 3, 20),
         new WeightedRandomChestContent(Item.PAPER.id, 0, 2, 7, 20),
-        new WeightedRandomChestContent(Item.MAP.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.EMPTY_MAP.id, 0, 1, 1, 1),
         new WeightedRandomChestContent(Item.COMPASS.id, 0, 1, 1, 1)
     };
     protected final class_32 field_37;

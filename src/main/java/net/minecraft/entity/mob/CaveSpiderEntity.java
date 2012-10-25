@@ -48,5 +48,9 @@ public class CaveSpiderEntity extends SpiderEntity {
             return false;
         }
     }
+
+    @Override
+    public void method_4475() {
+    }
 }
 

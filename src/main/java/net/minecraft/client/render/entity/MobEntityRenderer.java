@@ -88,7 +88,12 @@ public class MobEntityRenderer extends EntityRenderer {
                 if (var18 > 0) {
                     this.field_2131.method_1177(var1, var16, var15, var9);
                     this.field_2131.render(var1, var16, var15, var13, var11 - var10, var12, var14);
-                    if (var18 == 15) {
+                    if ((var18 & 240) == 16) {
+                        this.method_4337(var1, var17, var9);
+                        this.field_2131.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    }
+
+                    if ((var18 & 15) == 15) {
                         float var19 = var1.ticksAlive + var9;
                         this.method_1529("%blur%/misc/glint.png");
                         GL11.glEnable(3042);
@@ -128,6 +133,7 @@ public class MobEntityRenderer extends EntityRenderer {
                 }
             }
 
+            GL11.glDepthMask(true);
             this.method_1569(var1, var9);
             float var26 = var1.getBrightnessAtEyes(var9);
             int var27 = this.method_1561(var1, var26, var9);
@@ -188,8 +194,10 @@ public class MobEntityRenderer extends EntityRenderer {
     }
 
     protected void method_1563(MobEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1530(var1.skinUrl, var1.getTexture());
-        this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
+        if (!var1.isInvisible()) {
+            this.method_1530(var1.skinUrl, var1.getTexture());
+            this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
+        }
     }
 
     protected void method_1558(MobEntity var1, double var2, double var4, double var6) {
@@ -226,6 +234,9 @@ public class MobEntityRenderer extends EntityRenderer {
 
     protected int method_1564(MobEntity var1, int var2, float var3) {
         return -1;
+    }
+
+    protected void method_4337(MobEntity var1, int var2, float var3) {
     }
 
     protected float method_1557(MobEntity var1) {
@@ -277,10 +288,10 @@ public class MobEntityRenderer extends EntityRenderer {
             var15.vertex(var17 + 1, -1 + var16, 0.0);
             var15.end();
             GL11.glEnable(3553);
-            var12.method_964(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
+            var12.method_4247(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
             GL11.glEnable(2929);
             GL11.glDepthMask(true);
-            var12.method_964(var2, -var12.getStringWidth(var2) / 2, var16, -1);
+            var12.method_4247(var2, -var12.getStringWidth(var2) / 2, var16, -1);
             GL11.glEnable(2896);
             GL11.glDisable(3042);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

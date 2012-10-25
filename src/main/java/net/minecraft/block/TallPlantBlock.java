@@ -74,7 +74,6 @@ public class TallPlantBlock extends FlowerBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public int method_463(World var1, int var2, int var3, int var4) {
         return var1.getBlockData(var2, var3, var4);

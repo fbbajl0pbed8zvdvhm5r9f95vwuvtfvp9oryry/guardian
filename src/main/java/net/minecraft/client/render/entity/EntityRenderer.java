@@ -11,7 +11,6 @@ import net.minecraft.client.render.entity.model.BiPedModel;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -115,11 +114,8 @@ public abstract class EntityRenderer {
         if (var1 instanceof MobEntity) {
             MobEntity var13 = (MobEntity)var1;
             var12 *= var13.method_2638();
-            if (var13 instanceof AnimalEntity) {
-                AnimalEntity var14 = (AnimalEntity)var13;
-                if (var14.method_2662()) {
-                    var12 *= 0.5F;
-                }
+            if (var13.method_2662()) {
+                var12 *= 0.5F;
             }
         }
 
@@ -184,11 +180,11 @@ public abstract class EntityRenderer {
                 }
 
                 var19.color(1.0F, 1.0F, 1.0F, (float)var20);
-                double var22 = var8 + var1.boundingBoxMinX + var13;
-                double var24 = var8 + var1.boundingBoxMaxX + var13;
-                double var26 = var9 + var1.boundingBoxMinY + var15 + 0.015625;
-                double var28 = var10 + var1.boundingBoxMinZ + var17;
-                double var30 = var10 + var1.boundingBoxMaxZ + var17;
+                double var22 = var8 + var1.getMinX() + var13;
+                double var24 = var8 + var1.getMaxX() + var13;
+                double var26 = var9 + var1.getMinY() + var15 + 0.015625;
+                double var28 = var10 + var1.getMinZ() + var17;
+                double var30 = var10 + var1.getMaxZ() + var17;
                 float var32 = (float)((var2 - var22) / 2.0 / var12 + 0.5);
                 float var33 = (float)((var2 - var24) / 2.0 / var12 + 0.5);
                 float var34 = (float)((var6 - var28) / 2.0 / var12 + 0.5);
@@ -277,7 +273,7 @@ public abstract class EntityRenderer {
     }
 
     public void postRender(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F) {
+        if (this.dispatcher.options.fancyGraphics && this.shadowSize > 0.0F && !var1.isInvisible()) {
             double var10 = this.dispatcher.squaredDistanceToCamera(var1.x, var1.y, var1.z);
             float var12 = (float)((1.0 - var10 / 256.0) * this.shadowDarkness);
             if (var12 > 0.0F) {

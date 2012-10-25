@@ -84,6 +84,10 @@ public class MeleeAttackGoal extends Goal {
         if (!(this.field_3532.squaredDistanceTo(this.field_3533.x, this.field_3533.boundingBox.minY, this.field_3533.z) > var1)) {
             if (this.field_3534 <= 0) {
                 this.field_3534 = 20;
+                if (this.field_3532.method_2640() != null) {
+                    this.field_3532.method_3207();
+                }
+
                 this.field_3532.method_2671(this.field_3533);
             }
         }

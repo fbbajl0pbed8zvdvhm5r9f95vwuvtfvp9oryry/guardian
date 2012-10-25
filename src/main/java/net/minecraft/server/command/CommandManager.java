@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandProvider;
 import net.minecraft.command.CommandSource;
@@ -22,9 +23,11 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
     public CommandManager() {
         this.registerCommand(new TimeCommand());
         this.registerCommand(new GameModeCommand());
+        this.registerCommand(new DifficultyCommand());
         this.registerCommand(new DefaultGameModeCommand());
         this.registerCommand(new KillCommand());
         this.registerCommand(new ToggleDownfallCommand());
+        this.registerCommand(new WeatherCommand());
         this.registerCommand(new ExperienceCommand());
         this.registerCommand(new TeleportCommand());
         this.registerCommand(new GiveCommand());
@@ -33,6 +36,10 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new HelpCommand());
         this.registerCommand(new DebugCommand());
         this.registerCommand(new MessageCommand());
+        this.registerCommand(new SayCommand());
+        this.registerCommand(new SpawnPointCommand());
+        this.registerCommand(new GameRuleCommand());
+        this.registerCommand(new ClearCommand());
         if (MinecraftServer.getServer().isDedicated()) {
             this.registerCommand(new OpCommand());
             this.registerCommand(new DeOpCommand());
@@ -47,7 +54,6 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
             this.registerCommand(new PardonCommand());
             this.registerCommand(new KickCommand());
             this.registerCommand(new ListCommand());
-            this.registerCommand(new SayCommand());
             this.registerCommand(new WhitelistCommand());
         } else {
             this.registerCommand(new PublishCommand());
@@ -58,9 +64,16 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
 
     @Override
     public void method_2767(CommandSource var1, int var2, String var3, Object... var4) {
-        for (ServerPlayerEntity var6 : MinecraftServer.getServer().getPlayerManager().players) {
-            if (var6 != var1 && MinecraftServer.getServer().getPlayerManager().canCheat(var6.username)) {
-                var6.method_3331("§7§o[" + var1.getUsername() + ": " + var6.translate(var3, var4) + "]");
+        boolean var5 = true;
+        if (var1 instanceof CommandBlockBlockEntity && !MinecraftServer.getServer().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+            var5 = false;
+        }
+
+        if (var5) {
+            for (ServerPlayerEntity var7 : MinecraftServer.getServer().getPlayerManager().players) {
+                if (var7 != var1 && MinecraftServer.getServer().getPlayerManager().canCheat(var7.username)) {
+                    var7.method_3331("§7§o[" + var1.getUsername() + ": " + var7.translate(var3, var4) + "]");
+                }
             }
         }
 

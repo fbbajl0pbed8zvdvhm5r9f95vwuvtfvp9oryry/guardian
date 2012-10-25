@@ -32,6 +32,9 @@ public class ModelPart {
     public List modelList;
     public final String name;
     private EntityModel renderer;
+    public float offsetX;
+    public float offsetY;
+    public float offsetZ;
 
     public ModelPart(EntityModel var1, String var2) {
         this.renderer = var1;
@@ -93,6 +96,7 @@ public class ModelPart {
                     this.compileList(var1);
                 }
 
+                GL11.glTranslatef(this.offsetX, this.offsetY, this.offsetZ);
                 if (this.posX != 0.0F || this.posY != 0.0F || this.posZ != 0.0F) {
                     GL11.glPushMatrix();
                     GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
@@ -134,6 +138,8 @@ public class ModelPart {
 
                     GL11.glTranslatef(-this.pivotX * var1, -this.pivotY * var1, -this.pivotZ * var1);
                 }
+
+                GL11.glTranslatef(-this.offsetX, -this.offsetY, -this.offsetZ);
             }
         }
     }

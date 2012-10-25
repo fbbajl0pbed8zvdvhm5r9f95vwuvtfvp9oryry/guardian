@@ -167,7 +167,6 @@ public class DoorBlock extends Block {
 
     @Override
     public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.onActivated(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

@@ -25,12 +25,12 @@ class class_1005 extends Slot {
     }
 
     @Override
-    public void method_3298(ItemStack var1) {
-        if (var1.id == Item.POTION.id && var1.getData() > 0) {
+    public void onTakeItem(PlayerEntity var1, ItemStack var2) {
+        if (var2.id == Item.POTION.id && var2.getData() > 0) {
             this.field_4096.incrementStat(AchievementsAndCriterions.POTION, 1);
         }
 
-        super.method_3298(var1);
+        super.onTakeItem(var1, var2);
     }
 
     public static boolean method_3270(ItemStack var0) {

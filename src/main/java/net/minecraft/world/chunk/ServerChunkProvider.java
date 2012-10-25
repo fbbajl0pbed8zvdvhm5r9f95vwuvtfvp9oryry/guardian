@@ -102,7 +102,10 @@ public class ServerChunkProvider implements ChunkProvider {
         try {
             Chunk var3 = this.chunkWriter.loadChunk(this.world, var1, var2);
             if (var3 != null) {
-                var3.lastSaveTime = this.world.getTimeOfDay();
+                var3.lastSaveTime = this.world.getLastUpdateTime();
+                if (this.chunkGenerator != null) {
+                    this.chunkGenerator.method_4702(var1, var2);
+                }
             }
 
             return var3;
@@ -125,7 +128,7 @@ public class ServerChunkProvider implements ChunkProvider {
     private void method_2128(Chunk var1) {
         if (this.chunkWriter != null) {
             try {
-                var1.lastSaveTime = this.world.getTimeOfDay();
+                var1.lastSaveTime = this.world.getLastUpdateTime();
                 this.chunkWriter.writeChunk(this.world, var1);
             } catch (IOException var3) {
                 var3.printStackTrace();
@@ -223,6 +226,10 @@ public class ServerChunkProvider implements ChunkProvider {
     @Override
     public int getLoadedChunksCount() {
         return this.chunkStorage.getUsedEntriesCount();
+    }
+
+    @Override
+    public void method_4702(int var1, int var2) {
     }
 }
 

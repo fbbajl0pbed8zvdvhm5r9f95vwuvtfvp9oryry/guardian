@@ -20,6 +20,13 @@ public abstract class BlockEntityRenderer {
         }
     }
 
+    protected void method_4365(String var1, String var2) {
+        TextureManager var3 = this.dispatcher.textureManager;
+        if (var3 != null) {
+            var3.bindTexture(var3.method_1423(var1, var2));
+        }
+    }
+
     public void setDispatcher(BlockEntityRenderDispatcher var1) {
         this.dispatcher = var1;
     }

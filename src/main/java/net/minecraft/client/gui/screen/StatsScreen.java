@@ -10,7 +10,7 @@ import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.stat.StatHandler;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Language;
@@ -90,7 +90,7 @@ public class StatsScreen extends Screen {
         this.renderIcon(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         DiffuseLighting.enable();
-        field_1327.method_1545(this.textRenderer, this.mc.textureManager, var3, 0, Item.ITEMS[var3].method_3343(0), var1 + 2, var2 + 2);
+        field_1327.renderGlint(this.textRenderer, this.mc.textureManager, new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         DiffuseLighting.disable();
         GL11.glDisable(32826);
     }

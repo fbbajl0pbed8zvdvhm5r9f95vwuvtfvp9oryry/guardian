@@ -1,0 +1,78 @@
+package net.minecraft.client;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.SuperflatPresetScreen;
+import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.item.ItemStack;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+class class_1322 extends ListWidget {
+    public int field_5088;
+
+    public class_1322(SuperflatPresetScreen var1) {
+        super(var1.mc, var1.width, var1.height, 80, var1.height - 37, 24);
+        this.field_5089 = var1;
+        this.field_5088 = -1;
+    }
+
+    private void method_4256(int var1, int var2, int var3) {
+        this.method_4258(var1 + 1, var2 + 1);
+        GL11.glEnable(32826);
+        DiffuseLighting.enable();
+        SuperflatPresetScreen.method_4253()
+            .renderGlint(this.field_5089.textRenderer, this.field_5089.mc.textureManager, new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+        DiffuseLighting.disable();
+        GL11.glDisable(32826);
+    }
+
+    private void method_4258(int var1, int var2) {
+        this.method_4257(var1, var2, 0, 0);
+    }
+
+    private void method_4257(int var1, int var2, int var3, int var4) {
+        int var5 = this.field_5089.mc.textureManager.getTextureFromPath("/gui/slot.png");
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.field_5089.mc.textureManager.bindTexture(var5);
+        Tessellator var10 = Tessellator.INSTANCE;
+        var10.begin();
+        var10.vertex(var1 + 0, var2 + 18, this.field_5089.zOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var10.vertex(var1 + 18, var2 + 18, this.field_5089.zOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var10.vertex(var1 + 18, var2 + 0, this.field_5089.zOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var10.vertex(var1 + 0, var2 + 0, this.field_5089.zOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var10.end();
+    }
+
+    @Override
+    protected int getEntryCount() {
+        return SuperflatPresetScreen.method_4254().size();
+    }
+
+    @Override
+    protected void method_1057(int var1, boolean var2) {
+        this.field_5088 = var1;
+        this.field_5089.updateSelectButton();
+        SuperflatPresetScreen.method_4251(this.field_5089)
+            .setText(((class_1321)SuperflatPresetScreen.method_4254().get(SuperflatPresetScreen.method_4248(this.field_5089).field_5088)).field_5087);
+    }
+
+    @Override
+    protected boolean isEntrySelected(int var1) {
+        return var1 == this.field_5088;
+    }
+
+    @Override
+    protected void renderBackground() {
+    }
+
+    @Override
+    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5) {
+        class_1321 var6 = (class_1321)SuperflatPresetScreen.method_4254().get(var1);
+        this.method_4256(var2, var3, var6.field_5085);
+        this.field_5089.textRenderer.method_4247(var6.field_5086, var2 + 18 + 5, var3 + 6, 16777215);
+    }
+}
+

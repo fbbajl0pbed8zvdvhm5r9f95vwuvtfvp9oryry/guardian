@@ -38,28 +38,28 @@ public class ChestScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        ItemStack var2 = null;
-        Slot var3 = (Slot)this.slots.get(var1);
-        if (var3 != null && var3.hasStack()) {
-            ItemStack var4 = var3.getStack();
-            var2 = var4.copy();
-            if (var1 < this.height * 9) {
-                if (!this.insertItem(var4, this.height * 9, this.slots.size(), true)) {
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        Slot var4 = (Slot)this.slots.get(var2);
+        if (var4 != null && var4.hasStack()) {
+            ItemStack var5 = var4.getStack();
+            var3 = var5.copy();
+            if (var2 < this.height * 9) {
+                if (!this.insertItem(var5, this.height * 9, this.slots.size(), true)) {
                     return null;
                 }
-            } else if (!this.insertItem(var4, 0, this.height * 9, false)) {
+            } else if (!this.insertItem(var5, 0, this.height * 9, false)) {
                 return null;
             }
 
-            if (var4.count == 0) {
-                var3.setStack(null);
+            if (var5.count == 0) {
+                var4.setStack(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
         }
 
-        return var2;
+        return var3;
     }
 
     @Override

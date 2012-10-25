@@ -40,7 +40,6 @@ public class SourceLWJGLOpenAL extends Source {
         boolean var14
     ) {
         super(var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, var14);
-        this.reverseByteOrder = true;
         if (this.codec != null) {
             this.codec.reverseByteOrder(true);
         }
@@ -54,7 +53,6 @@ public class SourceLWJGLOpenAL extends Source {
 
     public SourceLWJGLOpenAL(FloatBuffer var1, IntBuffer var2, Source var3, SoundBuffer var4) {
         super(var3, var4);
-        this.reverseByteOrder = true;
         if (this.codec != null) {
             this.codec.reverseByteOrder(true);
         }
@@ -68,7 +66,6 @@ public class SourceLWJGLOpenAL extends Source {
 
     public SourceLWJGLOpenAL(FloatBuffer var1, AudioFormat var2, boolean var3, String var4, float var5, float var6, float var7, int var8, float var9) {
         super(var2, var3, var4, var5, var6, var7, var8, var9);
-        this.reverseByteOrder = true;
         this.listenerPosition = var1;
         this.libraryType = LibraryLWJGLOpenAL.class;
         this.pitch = 1.0F;
@@ -97,7 +94,6 @@ public class SourceLWJGLOpenAL extends Source {
         boolean var14
     ) {
         super.changeSource(var3, var4, var5, var6, var7, var8, var9, var10, var11, var12, var13, var14);
-        this.reverseByteOrder = true;
         this.listenerPosition = var1;
         this.myBuffer = var2;
         this.pitch = 1.0F;
@@ -261,6 +257,17 @@ public class SourceLWJGLOpenAL extends Source {
     }
 
     @Override
+    public void setVelocity(float var1, float var2, float var3) {
+        super.setVelocity(var1, var2, var3);
+        this.sourceVelocity = BufferUtils.createFloatBuffer(3).put(new float[]{var1, var2, var3});
+        ((Buffer)this.sourceVelocity).flip();
+        if (this.channel != null && this.channel.attachedSource == this && this.channelOpenAL != null && this.channelOpenAL.ALSource != null) {
+            AL10.alSource(this.channelOpenAL.ALSource.get(0), 4102, this.sourceVelocity);
+            this.checkALError();
+        }
+    }
+
+    @Override
     public void setPitch(float var1) {
         super.setPitch(var1);
         this.checkPitch();
@@ -407,7 +414,7 @@ public class SourceLWJGLOpenAL extends Source {
 
     private void resetALInformation() {
         this.sourcePosition = BufferUtils.createFloatBuffer(3).put(new float[]{this.position.field_4100, this.position.field_4101, this.position.field_4102});
-        this.sourceVelocity = BufferUtils.createFloatBuffer(3).put(new float[]{0.0F, 0.0F, 0.0F});
+        this.sourceVelocity = BufferUtils.createFloatBuffer(3).put(new float[]{this.velocity.field_4100, this.velocity.field_4101, this.velocity.field_4102});
         ((Buffer)this.sourcePosition).flip();
         ((Buffer)this.sourceVelocity).flip();
         this.positionChanged();

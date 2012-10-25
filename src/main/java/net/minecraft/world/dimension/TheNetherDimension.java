@@ -20,7 +20,7 @@ public class TheNetherDimension extends Dimension {
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3d getFogColor(float var1, float var2) {
-        return Vec3d.getVec3dPool().getOrCreate(0.2F, 0.03F, 0.03F);
+        return this.world.getVectorPool().getOrCreate(0.2F, 0.03F, 0.03F);
     }
 
     @Override

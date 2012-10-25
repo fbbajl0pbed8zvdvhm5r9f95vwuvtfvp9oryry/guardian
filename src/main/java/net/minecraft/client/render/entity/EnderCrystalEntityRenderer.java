@@ -19,7 +19,7 @@ public class EnderCrystalEntityRenderer extends EntityRenderer {
 
     public void render(EndCrystalEntity var1, double var2, double var4, double var6, float var8, float var9) {
         if (this.field_2087 != 1) {
-            this.model = new EnderCrystalEntityModel(0.0F);
+            this.model = new EnderCrystalEntityModel(0.0F, true);
             this.field_2087 = 1;
         }
 

@@ -43,7 +43,7 @@ public class PlaceableItem extends Item {
             }
         }
 
-        if (!var2.method_3204(var4, var5, var6)) {
+        if (!var2.method_4570(var4, var5, var6, var7, var1)) {
             return false;
         }
 
@@ -55,7 +55,7 @@ public class PlaceableItem extends Item {
             Block var12 = Block.BLOCKS[this.field_4402];
             if (var3.method_3690(var4, var5, var6, this.field_4402)) {
                 if (var3.getBlock(var4, var5, var6) == this.field_4402) {
-                    Block.BLOCKS[this.field_4402].method_409(var3, var4, var5, var6, var7, var8, var9, var10);
+                    Block.BLOCKS[this.field_4402].method_4185(var3, var4, var5, var6, var7, var8, var9, var10);
                     Block.BLOCKS[this.field_4402].method_419(var3, var4, var5, var6, var2);
                 }
 
@@ -63,7 +63,7 @@ public class PlaceableItem extends Item {
                     var4 + 0.5F,
                     var5 + 0.5F,
                     var6 + 0.5F,
-                    var12.soundGroup.getStepId(),
+                    var12.soundGroup.getPlaceId(),
                     (var12.soundGroup.getVolume() + 1.0F) / 2.0F,
                     var12.soundGroup.getPitch() * 0.8F
                 );

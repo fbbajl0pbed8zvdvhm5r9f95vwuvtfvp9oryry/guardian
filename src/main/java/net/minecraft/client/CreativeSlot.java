@@ -3,6 +3,7 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
@@ -18,8 +19,8 @@ class CreativeSlot extends Slot {
     }
 
     @Override
-    public void method_3298(ItemStack var1) {
-        this.slot.method_3298(var1);
+    public void onTakeItem(PlayerEntity var1, ItemStack var2) {
+        this.slot.onTakeItem(var1, var2);
     }
 
     @Override

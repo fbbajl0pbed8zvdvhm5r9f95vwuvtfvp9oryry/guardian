@@ -137,7 +137,7 @@ public class AchievementsScreen extends Screen {
     protected void method_1096() {
         int var1 = (this.width - this.originX) / 2;
         int var2 = (this.height - this.originY) / 2;
-        this.textRenderer.method_964("Achievements", var1 + 15, var2 + 5, 4210752);
+        this.textRenderer.method_4247("Achievements", var1 + 15, var2 + 5, 4210752);
     }
 
     protected void method_1095(int var1, int var2, float var3) {
@@ -277,7 +277,7 @@ public class AchievementsScreen extends Screen {
 
                 GL11.glEnable(2896);
                 GL11.glEnable(2884);
-                var35.renderGlint(this.mc.textRenderer, this.mc.textureManager, var40.logo, var50 + 3, var53 + 3);
+                var35.method_4336(this.mc.textRenderer, this.mc.textureManager, var40.logo, var50 + 3, var53 + 3);
                 GL11.glDisable(2896);
                 if (!this.handler.hasParentAchievement(var40)) {
                     var35.field_2123 = true;

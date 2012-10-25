@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.world.biome.Biome;
 
 public interface BlockView {
@@ -29,6 +30,8 @@ public interface BlockView {
 
     boolean isBlockSolid(int x, int y, int z);
 
+    Vec3dPool getVectorPool();
+
     @Environment(EnvType.CLIENT)
     boolean isAir(int x, int y, int z);
 
@@ -43,5 +46,7 @@ public interface BlockView {
 
     @Environment(EnvType.CLIENT)
     boolean isTopSolid(int x, int y, int z);
+
+    boolean method_3719(int i, int j, int k, int l);
 }
 

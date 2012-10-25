@@ -66,54 +66,54 @@ public class BrewingScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        ItemStack var2 = null;
-        Slot var3 = (Slot)this.slots.get(var1);
-        if (var3 != null && var3.hasStack()) {
-            ItemStack var4 = var3.getStack();
-            var2 = var4.copy();
-            if ((var1 < 0 || var1 > 2) && var1 != 3) {
-                if (!this.ingredientSlot.hasStack() && this.ingredientSlot.canInsert(var4)) {
-                    if (!this.insertItem(var4, 3, 4, false)) {
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        Slot var4 = (Slot)this.slots.get(var2);
+        if (var4 != null && var4.hasStack()) {
+            ItemStack var5 = var4.getStack();
+            var3 = var5.copy();
+            if ((var2 < 0 || var2 > 2) && var2 != 3) {
+                if (!this.ingredientSlot.hasStack() && this.ingredientSlot.canInsert(var5)) {
+                    if (!this.insertItem(var5, 3, 4, false)) {
                         return null;
                     }
-                } else if (class_1005.method_3270(var2)) {
-                    if (!this.insertItem(var4, 0, 3, false)) {
+                } else if (class_1005.method_3270(var3)) {
+                    if (!this.insertItem(var5, 0, 3, false)) {
                         return null;
                     }
-                } else if (var1 >= 4 && var1 < 31) {
-                    if (!this.insertItem(var4, 31, 40, false)) {
+                } else if (var2 >= 4 && var2 < 31) {
+                    if (!this.insertItem(var5, 31, 40, false)) {
                         return null;
                     }
-                } else if (var1 >= 31 && var1 < 40) {
-                    if (!this.insertItem(var4, 4, 31, false)) {
+                } else if (var2 >= 31 && var2 < 40) {
+                    if (!this.insertItem(var5, 4, 31, false)) {
                         return null;
                     }
-                } else if (!this.insertItem(var4, 4, 40, false)) {
+                } else if (!this.insertItem(var5, 4, 40, false)) {
                     return null;
                 }
             } else {
-                if (!this.insertItem(var4, 4, 40, true)) {
+                if (!this.insertItem(var5, 4, 40, true)) {
                     return null;
                 }
 
-                var3.onStackChanged(var4, var2);
+                var4.onStackChanged(var5, var3);
             }
 
-            if (var4.count == 0) {
-                var3.setStack(null);
+            if (var5.count == 0) {
+                var4.setStack(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.count == var2.count) {
+            if (var5.count == var3.count) {
                 return null;
             }
 
-            var3.method_3298(var4);
+            var4.onTakeItem(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

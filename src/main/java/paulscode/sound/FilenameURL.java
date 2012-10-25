@@ -31,7 +31,7 @@ public class FilenameURL {
             return this.url;
         }
 
-        if (this.filename.matches("^[hH][tT][tT][pP]://.*")) {
+        if (this.filename.matches(SoundSystemConfig.PREFIX_URL)) {
             try {
                 this.url = new URL(this.filename);
                 return this.url;

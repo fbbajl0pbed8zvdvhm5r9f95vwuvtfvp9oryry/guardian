@@ -53,7 +53,7 @@ public class BedBlock extends FacingBlock {
                 var15 = (var15 + var4 + 0.5) / 2.0;
             }
 
-            var1.method_3630(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true);
+            var1.createExplosion(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true, true);
             return true;
         } else {
             if (method_280(var10)) {

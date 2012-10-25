@@ -21,7 +21,7 @@ class class_378 extends Thread {
         try {
             this.field_1201.label = "§8Polling..";
             long var1 = System.nanoTime();
-            MultiplayerScreen.method_1001(this.field_1202.field_1200, this.field_1201);
+            MultiplayerScreen.method_1001(this.field_1201);
             long var3 = System.nanoTime();
             this.field_1201.ping = (var3 - var1) / 1000000L;
         } catch (UnknownHostException var28) {

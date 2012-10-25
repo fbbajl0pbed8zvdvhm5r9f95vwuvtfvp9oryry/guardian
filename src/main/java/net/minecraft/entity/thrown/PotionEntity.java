@@ -1,30 +1,42 @@
 package net.minecraft.entity.thrown;
 
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PotionEntity extends ThrowableEntity {
-    private int field_4080;
+    private ItemStack stack;
 
     public PotionEntity(World var1) {
         super(var1);
     }
 
     public PotionEntity(World var1, MobEntity var2, int var3) {
-        super(var1, var2);
-        this.field_4080 = var3;
+        this(var1, var2, new ItemStack(Item.POTION, 1, var3));
     }
 
+    public PotionEntity(World var1, MobEntity var2, ItemStack var3) {
+        super(var1, var2);
+        this.stack = var3;
+    }
+
+    @Environment(EnvType.CLIENT)
     public PotionEntity(World var1, double var2, double var4, double var6, int var8) {
+        this(var1, var2, var4, var6, new ItemStack(Item.POTION, 1, var8));
+    }
+
+    public PotionEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
         super(var1, var2, var4, var6);
-        this.field_4080 = var8;
+        this.stack = var8;
     }
 
     @Override
@@ -42,14 +54,26 @@ public class PotionEntity extends ThrowableEntity {
         return -20.0F;
     }
 
+    public void setPotionValue(int var1) {
+        if (this.stack == null) {
+            this.stack = new ItemStack(Item.POTION, 1, 0);
+        }
+
+        this.stack.setDamage(var1);
+    }
+
     public int method_3237() {
-        return this.field_4080;
+        if (this.stack == null) {
+            this.stack = new ItemStack(Item.POTION, 1, 0);
+        }
+
+        return this.stack.getData();
     }
 
     @Override
     protected void onCollision(BlockHitResult var1) {
         if (!this.world.isClient) {
-            List var2 = Item.POTION.getPotionEffects(this.field_4080);
+            List var2 = Item.POTION.getCustomPotionEffects(this.stack);
             if (var2 != null && !var2.isEmpty()) {
                 Box var3 = this.boundingBox.expand(4.0, 2.0, 4.0);
                 List var4 = this.world.getEntitiesInBox(MobEntity.class, var3);
@@ -78,7 +102,7 @@ public class PotionEntity extends ThrowableEntity {
                 }
             }
 
-            this.world.dispatchEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), this.field_4080);
+            this.world.dispatchEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), this.method_3237());
             this.remove();
         }
     }
@@ -86,13 +110,23 @@ public class PotionEntity extends ThrowableEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        this.field_4080 = var1.getInt("potionValue");
+        if (var1.contains("Potion")) {
+            this.stack = ItemStack.fromNbt(var1.getCompound("Potion"));
+        } else {
+            this.setPotionValue(var1.getInt("potionValue"));
+        }
+
+        if (this.stack == null) {
+            this.remove();
+        }
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
-        var1.putInt("potionValue", this.field_4080);
+        if (this.stack != null) {
+            var1.put("Potion", this.stack.toNbt(new NbtCompound()));
+        }
     }
 }
 

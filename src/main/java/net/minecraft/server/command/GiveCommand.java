@@ -5,8 +5,7 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.InvalidNumberException;
-import net.minecraft.command.PlayerNotFoundException;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -19,6 +18,11 @@ public class GiveCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 2;
+    }
+
+    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return var1.translate("commands.give.usage");
     }
@@ -26,7 +30,7 @@ public class GiveCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length >= 2) {
-            PlayerEntity var3 = this.method_3785(var2[0]);
+            ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
             int var4 = method_2888(var1, var2[1], 1);
             int var5 = 1;
             int var6 = 0;
@@ -43,7 +47,8 @@ public class GiveCommand extends AbstractCommand {
             }
 
             ItemStack var7 = new ItemStack(var4, var5, var6);
-            var3.dropStack(var7);
+            ItemEntity var8 = var3.dropStack(var7);
+            var8.pickupDelay = 0;
             method_2890(var1, "commands.give.success", Item.ITEMS[var4].getName(var7), var4, var5, var3.getTranslationKey());
         } else {
             throw new IncorrectUsageException("commands.give.usage");
@@ -55,17 +60,13 @@ public class GiveCommand extends AbstractCommand {
         return var2.length == 1 ? method_2894(var2, this.method_3786()) : null;
     }
 
-    protected PlayerEntity method_3785(String var1) {
-        ServerPlayerEntity var2 = MinecraftServer.getServer().getPlayerManager().getPlayer(var1);
-        if (var2 == null) {
-            throw new PlayerNotFoundException();
-        } else {
-            return var2;
-        }
-    }
-
     protected String[] method_3786() {
         return MinecraftServer.getServer().getPlayerNames();
+    }
+
+    @Override
+    public boolean method_4674(int var1) {
+        return var1 == 0;
     }
 }
 

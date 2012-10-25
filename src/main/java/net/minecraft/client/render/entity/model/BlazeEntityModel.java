@@ -27,7 +27,7 @@ public class BlazeEntityModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.head.render(var7);
 
         for (ModelPart var11 : this.rods) {
@@ -36,32 +36,32 @@ public class BlazeEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        float var7 = var3 * (float) Math.PI * -0.1F;
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        float var8 = var3 * (float) Math.PI * -0.1F;
 
-        for (int var8 = 0; var8 < 4; var8++) {
-            this.rods[var8].pivotY = -2.0F + MathHelper.cos((var8 * 2 + var3) * 0.25F);
-            this.rods[var8].pivotX = MathHelper.cos(var7) * 9.0F;
-            this.rods[var8].pivotZ = MathHelper.sin(var7) * 9.0F;
-            var7 += (float) (Math.PI / 2);
+        for (int var9 = 0; var9 < 4; var9++) {
+            this.rods[var9].pivotY = -2.0F + MathHelper.cos((var9 * 2 + var3) * 0.25F);
+            this.rods[var9].pivotX = MathHelper.cos(var8) * 9.0F;
+            this.rods[var9].pivotZ = MathHelper.sin(var8) * 9.0F;
+            var8 += (float) (Math.PI / 2);
         }
 
-        var7 = (float) (Math.PI / 4) + var3 * (float) Math.PI * 0.03F;
+        var8 = (float) (Math.PI / 4) + var3 * (float) Math.PI * 0.03F;
 
-        for (int var11 = 4; var11 < 8; var11++) {
-            this.rods[var11].pivotY = 2.0F + MathHelper.cos((var11 * 2 + var3) * 0.25F);
-            this.rods[var11].pivotX = MathHelper.cos(var7) * 7.0F;
-            this.rods[var11].pivotZ = MathHelper.sin(var7) * 7.0F;
-            var7 += (float) (Math.PI / 2);
+        for (int var12 = 4; var12 < 8; var12++) {
+            this.rods[var12].pivotY = 2.0F + MathHelper.cos((var12 * 2 + var3) * 0.25F);
+            this.rods[var12].pivotX = MathHelper.cos(var8) * 7.0F;
+            this.rods[var12].pivotZ = MathHelper.sin(var8) * 7.0F;
+            var8 += (float) (Math.PI / 2);
         }
 
-        var7 = 0.47123894F + var3 * (float) Math.PI * -0.05F;
+        var8 = 0.47123894F + var3 * (float) Math.PI * -0.05F;
 
-        for (int var12 = 8; var12 < 12; var12++) {
-            this.rods[var12].pivotY = 11.0F + MathHelper.cos((var12 * 1.5F + var3) * 0.5F);
-            this.rods[var12].pivotX = MathHelper.cos(var7) * 5.0F;
-            this.rods[var12].pivotZ = MathHelper.sin(var7) * 5.0F;
-            var7 += (float) (Math.PI / 2);
+        for (int var13 = 8; var13 < 12; var13++) {
+            this.rods[var13].pivotY = 11.0F + MathHelper.cos((var13 * 1.5F + var3) * 0.5F);
+            this.rods[var13].pivotX = MathHelper.cos(var8) * 5.0F;
+            this.rods[var13].pivotZ = MathHelper.sin(var8) * 5.0F;
+            var8 += (float) (Math.PI / 2);
         }
 
         this.head.posY = var4 / (180.0F / (float)Math.PI);

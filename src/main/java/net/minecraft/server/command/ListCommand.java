@@ -11,6 +11,11 @@ public class ListCommand extends AbstractCommand {
     }
 
     @Override
+    public int getPermissionLevel() {
+        return 0;
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         var1.method_3331(
             var1.translate("commands.players.list", MinecraftServer.getServer().getCurrentPlayerCount(), MinecraftServer.getServer().getMaxPlayerCount())

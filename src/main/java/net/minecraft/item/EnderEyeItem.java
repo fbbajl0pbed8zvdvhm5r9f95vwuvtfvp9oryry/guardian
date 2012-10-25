@@ -21,7 +21,7 @@ public class EnderEyeItem extends Item {
     public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
         int var11 = var3.getBlock(var4, var5, var6);
         int var12 = var3.getBlockData(var4, var5, var6);
-        if (!var2.method_3204(var4, var5, var6) || var11 != Block.END_PORTAL_FRAME.id || EndPortalFrameBlock.method_389(var12)) {
+        if (!var2.method_4570(var4, var5, var6, var7, var1) || var11 != Block.END_PORTAL_FRAME.id || EndPortalFrameBlock.method_389(var12)) {
             return false;
         }
 

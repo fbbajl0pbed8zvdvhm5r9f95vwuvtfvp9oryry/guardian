@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -40,14 +41,17 @@ public class RepeaterBlock extends FacingBlock {
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
-        boolean var7 = this.method_296(var1, var2, var3, var4, var6);
-        if (this.field_276 && !var7) {
-            var1.method_3683(var2, var3, var4, Block.field_447.id, var6);
-        } else if (!this.field_276) {
-            var1.method_3683(var2, var3, var4, Block.field_448.id, var6);
-            if (!var7) {
-                int var8 = (var6 & 12) >> 2;
-                var1.method_3599(var2, var3, var4, Block.field_448.id, field_275[var8] * 2);
+        boolean var7 = this.method_4168(var1, var2, var3, var4, var6);
+        if (!var7) {
+            boolean var8 = this.method_296(var1, var2, var3, var4, var6);
+            if (this.field_276 && !var8) {
+                var1.method_3683(var2, var3, var4, Block.field_447.id, var6);
+            } else if (!this.field_276) {
+                var1.method_3683(var2, var3, var4, Block.field_448.id, var6);
+                if (!var8) {
+                    int var9 = (var6 & 12) >> 2;
+                    var1.method_3599(var2, var3, var4, Block.field_448.id, field_275[var9] * 2);
+                }
             }
         }
     }
@@ -80,7 +84,7 @@ public class RepeaterBlock extends FacingBlock {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         return this.method_426(var1, var2, var3, var4, var5);
     }
 
@@ -113,10 +117,18 @@ public class RepeaterBlock extends FacingBlock {
             var1.updateNeighbors(var2, var3 + 1, var4, this.id);
         } else {
             int var6 = var1.getBlockData(var2, var3, var4);
-            boolean var7 = this.method_296(var1, var2, var3, var4, var6);
-            int var8 = (var6 & 12) >> 2;
-            if (this.field_276 && !var7 || !this.field_276 && var7) {
-                var1.method_3599(var2, var3, var4, this.id, field_275[var8] * 2);
+            boolean var7 = this.method_4168(var1, var2, var3, var4, var6);
+            if (!var7) {
+                boolean var8 = this.method_296(var1, var2, var3, var4, var6);
+                int var9 = (var6 & 12) >> 2;
+                if (this.field_276 && !var8 || !this.field_276 && var8) {
+                    byte var10 = 0;
+                    if (this.method_4167(var1, var2, var3, var4, var6)) {
+                        var10 = -1;
+                    }
+
+                    var1.method_4682(var2, var3, var4, this.id, field_275[var9] * 2, var10);
+                }
             }
         }
     }
@@ -136,6 +148,22 @@ public class RepeaterBlock extends FacingBlock {
             case 3:
                 return var1.method_3721(var2 + 1, var3, var4, 5)
                     || var1.getBlock(var2 + 1, var3, var4) == Block.field_408.id && var1.getBlockData(var2 + 1, var3, var4) > 0;
+            default:
+                return false;
+        }
+    }
+
+    public boolean method_4168(BlockView var1, int var2, int var3, int var4, int var5) {
+        int var6 = getRotation(var5);
+        switch (var6) {
+            case 0:
+            case 2:
+                return var1.method_3719(var2 - 1, var3, var4, 4) && method_4166(var1.getBlock(var2 - 1, var3, var4))
+                    || var1.method_3719(var2 + 1, var3, var4, 5) && method_4166(var1.getBlock(var2 + 1, var3, var4));
+            case 1:
+            case 3:
+                return var1.method_3719(var2, var3, var4 + 1, 3) && method_4166(var1.getBlock(var2, var3, var4 + 1))
+                    || var1.method_3719(var2, var3, var4 - 1, 2) && method_4166(var1.getBlock(var2, var3, var4 - 1));
             default:
                 return false;
         }
@@ -249,6 +277,21 @@ public class RepeaterBlock extends FacingBlock {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Item.REDSTONE_LAMP.id;
+    }
+
+    public static boolean method_4166(int var0) {
+        return var0 == Block.field_448.id || var0 == Block.field_447.id;
+    }
+
+    public boolean method_4167(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = getRotation(var5);
+        if (method_4166(var1.getBlock(var2 - Axis.OFFSET_X[var6], var3, var4 - Axis.OFFSET_Z[var6]))) {
+            int var7 = var1.getBlockData(var2 - Axis.OFFSET_X[var6], var3, var4 - Axis.OFFSET_Z[var6]);
+            int var8 = getRotation(var7);
+            return var8 != var6;
+        } else {
+            return false;
+        }
     }
 }
 

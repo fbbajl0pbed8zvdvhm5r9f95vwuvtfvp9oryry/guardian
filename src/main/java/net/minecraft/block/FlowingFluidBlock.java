@@ -282,5 +282,10 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
             var1.method_3599(var2, var3, var4, this.id, this.method_473());
         }
     }
+
+    @Override
+    public boolean doImmediateUpdates() {
+        return false;
+    }
 }
 

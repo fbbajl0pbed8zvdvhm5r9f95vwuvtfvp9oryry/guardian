@@ -20,10 +20,10 @@ public class PaintingSpawnS2CPacket extends Packet {
 
     public PaintingSpawnS2CPacket(PaintingEntity var1) {
         this.id = var1.id;
-        this.x = var1.tileX;
-        this.y = var1.tileY;
-        this.z = var1.tileZ;
-        this.rotation = var1.rotation;
+        this.x = var1.field_5329;
+        this.y = var1.field_5330;
+        this.z = var1.field_5331;
+        this.rotation = var1.field_5328;
         this.motive = var1.field_3380.motive;
     }
 

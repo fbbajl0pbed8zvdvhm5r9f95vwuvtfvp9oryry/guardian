@@ -28,7 +28,7 @@ class class_473 extends Thread {
             }
 
             ConnectScreen.method_1212(this.field_1635)
-                .sendPacket(new HelloC2SPacket(39, ConnectScreen.method_1211(this.field_1635).session.username, this.field_1633, this.field_1634));
+                .sendPacket(new HelloC2SPacket(47, ConnectScreen.method_1211(this.field_1635).session.username, this.field_1633, this.field_1634));
         } catch (UnknownHostException var2) {
             if (ConnectScreen.method_1210(this.field_1635)) {
                 return;

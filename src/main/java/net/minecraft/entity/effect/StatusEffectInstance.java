@@ -1,16 +1,28 @@
 package net.minecraft.entity.effect;
 
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 
 public class StatusEffectInstance {
     private int effectId;
     private int duration;
     private int amplifier;
+    private boolean splash;
+    private boolean ambient;
+
+    public StatusEffectInstance(int var1, int var2) {
+        this(var1, var2, 0);
+    }
 
     public StatusEffectInstance(int var1, int var2, int var3) {
+        this(var1, var2, var3, false);
+    }
+
+    public StatusEffectInstance(int var1, int var2, int var3, boolean var4) {
         this.effectId = var1;
         this.duration = var2;
         this.amplifier = var3;
+        this.ambient = var4;
     }
 
     public StatusEffectInstance(StatusEffectInstance var1) {
@@ -29,6 +41,8 @@ public class StatusEffectInstance {
             this.duration = var1.duration;
         } else if (var1.amplifier == this.amplifier && this.duration < var1.duration) {
             this.duration = var1.duration;
+        } else if (!var1.ambient && this.ambient) {
+            this.ambient = var1.ambient;
         }
     }
 
@@ -42,6 +56,14 @@ public class StatusEffectInstance {
 
     public int getAmplifier() {
         return this.amplifier;
+    }
+
+    public void setSplash(boolean var1) {
+        this.splash = var1;
+    }
+
+    public boolean isAmbient() {
+        return this.ambient;
     }
 
     public boolean method_2452(MobEntity var1) {
@@ -84,6 +106,10 @@ public class StatusEffectInstance {
             var1 = this.getTranslationKey() + ", Duration: " + this.getDuration();
         }
 
+        if (this.splash) {
+            var1 = var1 + ", Splash: true";
+        }
+
         return StatusEffect.STATUS_EFFECTS[this.effectId].method_2448() ? "(" + var1 + ")" : var1;
     }
 
@@ -94,7 +120,27 @@ public class StatusEffectInstance {
         }
 
         StatusEffectInstance var2 = (StatusEffectInstance)var1;
-        return this.effectId == var2.effectId && this.amplifier == var2.amplifier && this.duration == var2.duration;
+        return this.effectId == var2.effectId
+            && this.amplifier == var2.amplifier
+            && this.duration == var2.duration
+            && this.splash == var2.splash
+            && this.ambient == var2.ambient;
+    }
+
+    public NbtCompound toNbt(NbtCompound var1) {
+        var1.putByte("Id", (byte)this.getEffectId());
+        var1.putByte("Amplifier", (byte)this.getAmplifier());
+        var1.putInt("Duration", this.getDuration());
+        var1.putBoolean("Ambient", this.isAmbient());
+        return var1;
+    }
+
+    public static StatusEffectInstance fromNbt(NbtCompound var0) {
+        byte var1 = var0.getByte("Id");
+        byte var2 = var0.getByte("Amplifier");
+        int var3 = var0.getInt("Duration");
+        boolean var4 = var0.getBoolean("Ambient");
+        return new StatusEffectInstance(var1, var3, var2, var4);
     }
 }
 

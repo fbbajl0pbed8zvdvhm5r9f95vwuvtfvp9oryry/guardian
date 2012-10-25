@@ -4,14 +4,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Achievement;
 import net.minecraft.advancement.AchievementsAndCriterions;
+import net.minecraft.block.entity.BeaconBlockEntity;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.ingame.AnvilScreen;
+import net.minecraft.client.gui.screen.ingame.BeaconScreen;
 import net.minecraft.client.gui.screen.ingame.BookEditScreen;
 import net.minecraft.client.gui.screen.ingame.BrewingStandScreen;
 import net.minecraft.client.gui.screen.ingame.ChestScreen;
+import net.minecraft.client.gui.screen.ingame.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ingame.CraftingTableScreen;
 import net.minecraft.client.gui.screen.ingame.DispenserScreen;
 import net.minecraft.client.gui.screen.ingame.EnchantingScreen;
@@ -33,6 +39,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stat;
 import net.minecraft.util.ChatUtil;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -52,6 +59,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     private SmoothUtil field_1760 = new SmoothUtil();
     private SmoothUtil field_1761 = new SmoothUtil();
     private SmoothUtil field_1762 = new SmoothUtil();
+    public float timeInPortal;
+    public float lastTimeInPortal;
 
     public ClientPlayerEntity(Minecraft var1, World var2, Session var3, int var4) {
         super(var2);
@@ -111,39 +120,39 @@ public class ClientPlayerEntity extends PlayerEntity {
                 this.field_1759.notification.method_1094(AchievementsAndCriterions.TAKING_INVENTORY);
             }
 
-            this.field_4010 = this.field_3997;
-            if (this.field_3996) {
+            this.lastTimeInPortal = this.timeInPortal;
+            if (this.changingDimension) {
                 if (this.field_1759.currentScreen != null) {
                     this.field_1759.openScreen(null);
                 }
 
-                if (this.field_3997 == 0.0F) {
+                if (this.timeInPortal == 0.0F) {
                     this.field_1759.soundSystem.playSound("portal.trigger", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
                 }
 
-                this.field_3997 += 0.0125F;
-                if (this.field_3997 >= 1.0F) {
-                    this.field_3997 = 1.0F;
+                this.timeInPortal += 0.0125F;
+                if (this.timeInPortal >= 1.0F) {
+                    this.timeInPortal = 1.0F;
                 }
 
-                this.field_3996 = false;
+                this.changingDimension = false;
             } else if (this.hasStatusEffect(StatusEffect.NAUSEA) && this.getStatusEffect(StatusEffect.NAUSEA).getDuration() > 60) {
-                this.field_3997 += 0.006666667F;
-                if (this.field_3997 > 1.0F) {
-                    this.field_3997 = 1.0F;
+                this.timeInPortal += 0.006666667F;
+                if (this.timeInPortal > 1.0F) {
+                    this.timeInPortal = 1.0F;
                 }
             } else {
-                if (this.field_3997 > 0.0F) {
-                    this.field_3997 -= 0.05F;
+                if (this.timeInPortal > 0.0F) {
+                    this.timeInPortal -= 0.05F;
                 }
 
-                if (this.field_3997 < 0.0F) {
-                    this.field_3997 = 0.0F;
+                if (this.timeInPortal < 0.0F) {
+                    this.timeInPortal = 0.0F;
                 }
             }
 
-            if (this.field_3995 > 0) {
-                this.field_3995--;
+            if (this.netherPortalCooldown > 0) {
+                this.netherPortalCooldown--;
             }
 
             boolean var1 = this.input.jumping;
@@ -241,7 +250,7 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
-        var1.putInt("Score", this.field_3976);
+        var1.putInt("Score", this.field_23098);
     }
 
     @Override
@@ -253,7 +262,7 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        this.field_3976 = var1.getInt("Score");
+        this.field_23098 = var1.getInt("Score");
     }
 
     @Override
@@ -263,8 +272,12 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void method_3157(SignBlockEntity var1) {
-        this.field_1759.openScreen(new SignEditScreen(var1));
+    public void method_4572(BlockEntity var1) {
+        if (var1 instanceof SignBlockEntity) {
+            this.field_1759.openScreen(new SignEditScreen((SignBlockEntity)var1));
+        } else if (var1 instanceof CommandBlockBlockEntity) {
+            this.field_1759.openScreen(new CommandBlockScreen((CommandBlockBlockEntity)var1));
+        }
     }
 
     @Override
@@ -293,6 +306,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
+    public void method_4578(int var1, int var2, int var3) {
+        this.field_1759.openScreen(new AnvilScreen(this.inventory, this.world, var1, var2, var3));
+    }
+
+    @Override
     public void method_3156(FurnaceBlockEntity var1) {
         this.field_1759.openScreen(new FurnaceScreen(this.inventory, var1));
     }
@@ -300,6 +318,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void method_3154(BrewingStandBlockEntity var1) {
         this.field_1759.openScreen(new BrewingStandScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void method_4571(BeaconBlockEntity var1) {
+        this.field_1759.openScreen(new BeaconScreen(this.inventory, var1));
     }
 
     @Override
@@ -449,8 +472,18 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public boolean method_3333(String var1) {
-        return this.world.getLevelProperties().areCheatsEnabled();
+    public boolean canUseCommand(int var1, String var2) {
+        return var1 <= 0;
+    }
+
+    @Override
+    public BlockPos getPosition() {
+        return new BlockPos(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
+    }
+
+    @Override
+    public ItemStack method_2640() {
+        return this.inventory.getMainHandStack();
     }
 }
 

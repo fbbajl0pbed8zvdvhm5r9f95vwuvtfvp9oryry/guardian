@@ -43,7 +43,7 @@ public class TorchBlock extends Block {
         }
 
         int var5 = var1.getBlock(var2, var3, var4);
-        return var5 == Block.WOODEN_FENCE.id || var5 == Block.NETHER_BRICK_FENCE.id || var5 == Block.GLASS_BLOCK.id;
+        return var5 == Block.WOODEN_FENCE.id || var5 == Block.NETHER_BRICK_FENCE.id || var5 == Block.GLASS_BLOCK.id || var5 == Block.COBBLESTONE_WALL.id;
     }
 
     @Override
@@ -60,7 +60,7 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         int var9 = var1.getBlockData(var2, var3, var4);
         if (var5 == 1 && this.method_489(var1, var2, var3 - 1, var4)) {
             var9 = 5;

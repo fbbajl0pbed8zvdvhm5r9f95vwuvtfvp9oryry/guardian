@@ -108,6 +108,7 @@ public class IntegratedConnection implements Connection {
     }
 
     public void receivePacket(Packet var1) {
+        String var2 = this.packetListener.method_1846() ? ">" : "<";
         if (var1.canApplyAsync() && this.packetListener.method_1918()) {
             var1.apply(this.packetListener);
         } else {

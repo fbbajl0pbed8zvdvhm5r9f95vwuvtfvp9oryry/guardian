@@ -1,18 +1,18 @@
 package net.minecraft.entity.boss.dragon;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MultipartEntityProvider;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.class_956;
 import net.minecraft.nbt.NbtCompound;
 
 public class EnderDragonPart extends Entity {
-    public final class_956 field_3735;
+    public final MultipartEntityProvider owner;
     public final String name;
 
-    public EnderDragonPart(class_956 var1, String var2, float var3, float var4) {
-        super(var1.world);
+    public EnderDragonPart(MultipartEntityProvider var1, String var2, float var3, float var4) {
+        super(var1.getServerWorld());
         this.setBounds(var3, var4);
-        this.field_3735 = var1;
+        this.owner = var1;
         this.name = var2;
     }
 
@@ -35,12 +35,12 @@ public class EnderDragonPart extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
-        return this.field_3735.method_2896(this, var1, var2);
+        return this.owner.method_2896(this, var1, var2);
     }
 
     @Override
     public boolean isPartOf(Entity var1) {
-        return this == var1 || this.field_3735 == var1;
+        return this == var1 || this.owner == var1;
     }
 }
 

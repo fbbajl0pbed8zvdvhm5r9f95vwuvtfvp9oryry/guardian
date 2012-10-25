@@ -3,25 +3,30 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
+import net.minecraft.block.AnvilBlock;
+import net.minecraft.block.BeaconBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.CauldronBlock;
 import net.minecraft.block.CocoaBlock;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.DragonEggBlock;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.FacingBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
+import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.PaneBlock;
 import net.minecraft.block.PistonBlock;
 import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.RailBlock;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.RepeaterBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.TripwireBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.Tessellator;
@@ -40,6 +45,13 @@ public class BlockRenderer {
     private boolean field_2051 = false;
     public static boolean field_2047 = true;
     public boolean field_2048 = true;
+    private double field_5184;
+    private double field_5185;
+    private double field_5186;
+    private double field_5187;
+    private double field_5188;
+    private double field_5189;
+    private boolean field_5190 = false;
     private int field_2052 = 0;
     private int field_2053 = 0;
     private int field_2054 = 0;
@@ -131,8 +143,48 @@ public class BlockRenderer {
     public BlockRenderer() {
     }
 
+    public void method_4312(int var1) {
+        this.field_2049 = var1;
+    }
+
     public void method_1431() {
         this.field_2049 = -1;
+    }
+
+    public void method_4311(double var1, double var3, double var5, double var7, double var9, double var11) {
+        if (!this.field_5190) {
+            this.field_5184 = var1;
+            this.field_5185 = var7;
+            this.field_5186 = var3;
+            this.field_5187 = var9;
+            this.field_5188 = var5;
+            this.field_5189 = var11;
+        }
+    }
+
+    public void method_4320(Block var1) {
+        if (!this.field_5190) {
+            this.field_5184 = var1.getMinX();
+            this.field_5185 = var1.getMaxX();
+            this.field_5186 = var1.getMinY();
+            this.field_5187 = var1.getMaxY();
+            this.field_5188 = var1.getMinZ();
+            this.field_5189 = var1.getMaxZ();
+        }
+    }
+
+    public void method_4323(double var1, double var3, double var5, double var7, double var9, double var11) {
+        this.field_5184 = var1;
+        this.field_5185 = var7;
+        this.field_5186 = var3;
+        this.field_5187 = var9;
+        this.field_5188 = var5;
+        this.field_5189 = var11;
+        this.field_5190 = true;
+    }
+
+    public void method_4322() {
+        this.field_5190 = false;
     }
 
     public void render(Block var1, int var2, int var3, int var4, int var5) {
@@ -150,6 +202,7 @@ public class BlockRenderer {
     public boolean render(Block var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockType();
         var1.onRender(this.world, var2, var3, var4);
+        this.method_4320(var1);
         if (var5 == 0) {
             return this.renderCube(var1, var2, var3, var4);
         } else if (var5 == 31) {
@@ -179,11 +232,13 @@ public class BlockRenderer {
         } else if (var5 == 9) {
             return this.renderRail((RailBlock)var1, var2, var3, var4);
         } else if (var5 == 10) {
-            return this.renderStairs(var1, var2, var3, var4);
+            return this.method_4319((StairsBlock)var1, var2, var3, var4);
         } else if (var5 == 27) {
             return this.renderDragonEgg((DragonEggBlock)var1, var2, var3, var4);
         } else if (var5 == 11) {
             return this.renderFence((FenceBlock)var1, var2, var3, var4);
+        } else if (var5 == 32) {
+            return this.method_4321((WallBlock)var1, var2, var3, var4);
         } else if (var5 == 12) {
             return this.renderLever(var1, var2, var3, var4);
         } else if (var5 == 29) {
@@ -206,12 +261,18 @@ public class BlockRenderer {
             return this.renderFenceGate((FenceGateBlock)var1, var2, var3, var4);
         } else if (var5 == 24) {
             return this.renderCauldron((CauldronBlock)var1, var2, var3, var4);
+        } else if (var5 == 33) {
+            return this.method_4318((FlowerPotBlock)var1, var2, var3, var4);
+        } else if (var5 == 35) {
+            return this.method_4314((AnvilBlock)var1, var2, var3, var4);
         } else if (var5 == 25) {
             return this.renderBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
         } else if (var5 == 26) {
             return this.renderEndPortalFrame(var1, var2, var3, var4);
+        } else if (var5 == 28) {
+            return this.renderCocoa((CocoaBlock)var1, var2, var3, var4);
         } else {
-            return var5 == 28 ? this.renderCocoa((CocoaBlock)var1, var2, var3, var4) : false;
+            return var5 == 34 ? this.method_4317((BeaconBlock)var1, var2, var3, var4) : false;
         }
     }
 
@@ -227,19 +288,17 @@ public class BlockRenderer {
         }
 
         if (!EndPortalFrameBlock.method_389(var5)) {
-            var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
+            this.method_4311(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
             this.renderCube(var1, var2, var3, var4);
-            var1.setBlockItemBounds();
             this.field_2056 = 0;
             return true;
         } else {
-            var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
+            this.method_4311(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
             this.renderCube(var1, var2, var3, var4);
             this.field_2049 = 174;
-            var1.setBoundingBox(0.25F, 0.8125F, 0.25F, 0.75F, 1.0F, 0.75F);
+            this.method_4311(0.25, 0.8125, 0.25, 0.75, 1.0, 0.75);
             this.renderCube(var1, var2, var3, var4);
             this.method_1431();
-            var1.setBlockItemBounds();
             this.field_2056 = 0;
             return true;
         }
@@ -276,11 +335,11 @@ public class BlockRenderer {
         double var32 = (var28 + 16 - 0.01) / 256.0;
         double var34 = var29 / 256.0F;
         double var36 = (var29 + 16 - 0.01) / 256.0;
-        double var38 = var2 + var1.boundingBoxMinX;
-        double var40 = var2 + var1.boundingBoxMaxX;
-        double var42 = var3 + var1.boundingBoxMinY + 0.1875;
-        double var44 = var4 + var1.boundingBoxMinZ;
-        double var46 = var4 + var1.boundingBoxMaxZ;
+        double var38 = var2 + this.field_5184;
+        double var40 = var2 + this.field_5185;
+        double var42 = var3 + this.field_5186 + 0.1875;
+        double var44 = var4 + this.field_5188;
+        double var46 = var4 + this.field_5189;
         var5.vertex(var38, var42, var46, var30, var36);
         var5.vertex(var38, var42, var44, var30, var34);
         var5.vertex(var40, var42, var44, var32, var34);
@@ -323,11 +382,11 @@ public class BlockRenderer {
             var52 = var34;
         }
 
-        double var54 = var2 + var1.boundingBoxMinX;
-        double var56 = var2 + var1.boundingBoxMaxX;
-        double var58 = var3 + var1.boundingBoxMaxY;
-        double var60 = var4 + var1.boundingBoxMinZ;
-        double var62 = var4 + var1.boundingBoxMaxZ;
+        double var54 = var2 + this.field_5184;
+        double var56 = var2 + this.field_5185;
+        double var58 = var3 + this.field_5187;
+        double var60 = var4 + this.field_5188;
+        double var62 = var4 + this.field_5189;
         var5.vertex(var56, var58, var62, var46, var50);
         var5.vertex(var56, var58, var60, var38, var42);
         var5.vertex(var54, var58, var60, var40, var44);
@@ -352,28 +411,28 @@ public class BlockRenderer {
         }
 
         if (var64 != 2 && (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 - 1, 2))) {
-            var5.setLight(var1.boundingBoxMinZ > 0.0 ? var25 : var1.getLight(this.world, var2, var3, var4 - 1));
+            var5.setLight(this.field_5188 > 0.0 ? var25 : var1.getLight(this.world, var2, var3, var4 - 1));
             var5.color(var17, var20, var23);
             this.field_2050 = var65 == 2;
             this.method_1461(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 2));
         }
 
         if (var64 != 3 && (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 + 1, 3))) {
-            var5.setLight(var1.boundingBoxMaxZ < 1.0 ? var25 : var1.getLight(this.world, var2, var3, var4 + 1));
+            var5.setLight(this.field_5189 < 1.0 ? var25 : var1.getLight(this.world, var2, var3, var4 + 1));
             var5.color(var17, var20, var23);
             this.field_2050 = var65 == 3;
             this.method_1465(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 3));
         }
 
         if (var64 != 4 && (this.field_2051 || var1.shouldRenderSide(this.world, var2 - 1, var3, var4, 4))) {
-            var5.setLight(var1.boundingBoxMinZ > 0.0 ? var25 : var1.getLight(this.world, var2 - 1, var3, var4));
+            var5.setLight(this.field_5188 > 0.0 ? var25 : var1.getLight(this.world, var2 - 1, var3, var4));
             var5.color(var18, var21, var24);
             this.field_2050 = var65 == 4;
             this.method_1468(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 4));
         }
 
         if (var64 != 5 && (this.field_2051 || var1.shouldRenderSide(this.world, var2 + 1, var3, var4, 5))) {
-            var5.setLight(var1.boundingBoxMaxZ < 1.0 ? var25 : var1.getLight(this.world, var2 + 1, var3, var4));
+            var5.setLight(this.field_5189 < 1.0 ? var25 : var1.getLight(this.world, var2 + 1, var3, var4));
             var5.color(var18, var21, var24);
             this.field_2050 = var65 == 5;
             this.method_1470(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 5));
@@ -384,14 +443,14 @@ public class BlockRenderer {
     }
 
     private boolean renderBrewingStand(BrewingStandBlock var1, int var2, int var3, int var4) {
-        var1.setBoundingBox(0.4375F, 0.0F, 0.4375F, 0.5625F, 0.875F, 0.5625F);
+        this.method_4311(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625);
         this.renderCube(var1, var2, var3, var4);
         this.field_2049 = 156;
-        var1.setBoundingBox(0.5625F, 0.0F, 0.3125F, 0.9375F, 0.125F, 0.6875F);
+        this.method_4311(0.5625, 0.0, 0.3125, 0.9375, 0.125, 0.6875);
         this.renderCube(var1, var2, var3, var4);
-        var1.setBoundingBox(0.125F, 0.0F, 0.0625F, 0.5F, 0.125F, 0.4375F);
+        this.method_4311(0.125, 0.0, 0.0625, 0.5, 0.125, 0.4375);
         this.renderCube(var1, var2, var3, var4);
-        var1.setBoundingBox(0.125F, 0.0F, 0.5625F, 0.5F, 0.125F, 0.9375F);
+        this.method_4311(0.125, 0.0, 0.5625, 0.5, 0.125, 0.9375);
         this.renderCube(var1, var2, var3, var4);
         this.method_1431();
         Tessellator var5 = Tessellator.INSTANCE;
@@ -490,6 +549,201 @@ public class BlockRenderer {
         return true;
     }
 
+    private boolean method_4318(FlowerPotBlock var1, int var2, int var3, int var4) {
+        this.renderCube(var1, var2, var3, var4);
+        Tessellator var5 = Tessellator.INSTANCE;
+        var5.setLight(var1.getLight(this.world, var2, var3, var4));
+        float var6 = 1.0F;
+        int var7 = var1.getTint(this.world, var2, var3, var4);
+        int var8 = var1.method_395(0);
+        float var9 = (var7 >> 16 & 0xFF) / 255.0F;
+        float var10 = (var7 >> 8 & 0xFF) / 255.0F;
+        float var11 = (var7 & 0xFF) / 255.0F;
+        if (GameRenderer.anaglyphEnabled) {
+            float var12 = (var9 * 30.0F + var10 * 59.0F + var11 * 11.0F) / 100.0F;
+            float var13 = (var9 * 30.0F + var10 * 70.0F) / 100.0F;
+            float var14 = (var9 * 30.0F + var11 * 70.0F) / 100.0F;
+            var9 = var12;
+            var10 = var13;
+            var11 = var14;
+        }
+
+        var5.color(var6 * var9, var6 * var10, var6 * var11);
+        float var23 = 0.1865F;
+        this.method_1470(var1, var2 - 0.5F + var23, var3, var4, var8);
+        this.method_1468(var1, var2 + 0.5F - var23, var3, var4, var8);
+        this.method_1465(var1, var2, var3, var4 - 0.5F + var23, var8);
+        this.method_1461(var1, var2, var3, var4 + 0.5F - var23, var8);
+        this.method_1456(var1, var2, var3 - 0.5F + var23 + 0.1875F, var4, Block.DIRT.field_439);
+        int var24 = this.world.getBlockData(var2, var3, var4);
+        if (var24 != 0) {
+            float var25 = 0.0F;
+            float var15 = 4.0F;
+            float var16 = 0.0F;
+            FlowerBlock var17 = null;
+            switch (var24) {
+                case 1:
+                    var17 = Block.RED_FLOWER;
+                    break;
+                case 2:
+                    var17 = Block.YELLOW_FLOWER;
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                default:
+                    break;
+                case 7:
+                    var17 = Block.RED_MUSHROOM;
+                    break;
+                case 8:
+                    var17 = Block.BROWN_MUSHROOM;
+            }
+
+            var5.addOffset(var25 / 16.0F, var15 / 16.0F, var16 / 16.0F);
+            if (var17 != null) {
+                this.render(var17, var2, var3, var4);
+            } else if (var24 == 9) {
+                float var18 = 0.125F;
+                this.method_4311(0.5F - var18, 0.0, 0.5F - var18, 0.5F + var18, 0.25, 0.5F + var18);
+                this.renderCube(Block.CACTUS, var2, var3, var4);
+                this.method_4311(0.5F - var18, 0.25, 0.5F - var18, 0.5F + var18, 0.5, 0.5F + var18);
+                this.renderCube(Block.CACTUS, var2, var3, var4);
+                this.method_4311(0.5F - var18, 0.5, 0.5F - var18, 0.5F + var18, 0.75, 0.5F + var18);
+                this.renderCube(Block.CACTUS, var2, var3, var4);
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+            } else if (var24 == 3) {
+                this.method_1445(Block.SAPLING, 0, var2, var3, var4, 0.75F);
+            } else if (var24 == 5) {
+                this.method_1445(Block.SAPLING, 2, var2, var3, var4, 0.75F);
+            } else if (var24 == 4) {
+                this.method_1445(Block.SAPLING, 1, var2, var3, var4, 0.75F);
+            } else if (var24 == 6) {
+                this.method_1445(Block.SAPLING, 3, var2, var3, var4, 0.75F);
+            } else if (var24 == 11) {
+                var7 = Block.TALLGRASS.getTint(this.world, var2, var3, var4);
+                var9 = (var7 >> 16 & 0xFF) / 255.0F;
+                var10 = (var7 >> 8 & 0xFF) / 255.0F;
+                var11 = (var7 & 0xFF) / 255.0F;
+                var5.color(var6 * var9, var6 * var10, var6 * var11);
+                this.method_1445(Block.TALLGRASS, 2, var2, var3, var4, 0.75F);
+            } else if (var24 == 10) {
+                this.method_1445(Block.DEADBUSH, 2, var2, var3, var4, 0.75F);
+            }
+
+            var5.addOffset(-var25 / 16.0F, -var15 / 16.0F, -var16 / 16.0F);
+        }
+
+        return true;
+    }
+
+    private boolean method_4314(AnvilBlock var1, int var2, int var3, int var4) {
+        Tessellator var5 = Tessellator.INSTANCE;
+        var5.setLight(var1.getLight(this.world, var2, var3, var4));
+        float var6 = 1.0F;
+        int var7 = var1.getTint(this.world, var2, var3, var4);
+        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
+        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
+        float var10 = (var7 & 0xFF) / 255.0F;
+        if (GameRenderer.anaglyphEnabled) {
+            float var11 = (var8 * 30.0F + var9 * 59.0F + var10 * 11.0F) / 100.0F;
+            float var12 = (var8 * 30.0F + var9 * 70.0F) / 100.0F;
+            float var13 = (var8 * 30.0F + var10 * 70.0F) / 100.0F;
+            var8 = var11;
+            var9 = var12;
+            var10 = var13;
+        }
+
+        var5.color(var6 * var8, var6 * var9, var6 * var10);
+        return this.method_4316(var1, var2, var3, var4, this.world.getBlockData(var2, var3, var4), false);
+    }
+
+    private boolean method_4316(AnvilBlock var1, int var2, int var3, int var4, int var5, boolean var6) {
+        int var7 = var6 ? 0 : var5 & 3;
+        boolean var8 = false;
+        float var9 = 0.0F;
+        switch (var7) {
+            case 0:
+                this.field_2054 = 2;
+                this.field_2055 = 1;
+                this.field_2056 = 3;
+                this.field_2057 = 3;
+                break;
+            case 1:
+                this.field_2052 = 1;
+                this.field_2053 = 2;
+                this.field_2056 = 2;
+                this.field_2057 = 1;
+                var8 = true;
+                break;
+            case 2:
+                this.field_2054 = 1;
+                this.field_2055 = 2;
+                break;
+            case 3:
+                this.field_2052 = 2;
+                this.field_2053 = 1;
+                this.field_2056 = 1;
+                this.field_2057 = 2;
+                var8 = true;
+        }
+
+        var9 = this.method_4315(var1, var2, var3, var4, 0, var9, 0.75F, 0.25F, 0.75F, var8, var6, var5);
+        var9 = this.method_4315(var1, var2, var3, var4, 1, var9, 0.5F, 0.0625F, 0.625F, var8, var6, var5);
+        var9 = this.method_4315(var1, var2, var3, var4, 2, var9, 0.25F, 0.3125F, 0.5F, var8, var6, var5);
+        var9 = this.method_4315(var1, var2, var3, var4, 3, var9, 0.625F, 0.375F, 1.0F, var8, var6, var5);
+        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+        this.field_2052 = 0;
+        this.field_2053 = 0;
+        this.field_2054 = 0;
+        this.field_2055 = 0;
+        this.field_2056 = 0;
+        this.field_2057 = 0;
+        return true;
+    }
+
+    private float method_4315(
+        AnvilBlock var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, float var9, boolean var10, boolean var11, int var12
+    ) {
+        if (var10) {
+            float var13 = var7;
+            var7 = var9;
+            var9 = var13;
+        }
+
+        var7 /= 2.0F;
+        var9 /= 2.0F;
+        var1.field_4998 = var5;
+        this.method_4311(0.5F - var7, var6, 0.5F - var9, 0.5F + var7, var6 + var8, 0.5F + var9);
+        if (var11) {
+            Tessellator var16 = Tessellator.INSTANCE;
+            var16.begin();
+            var16.normal(0.0F, 1.0F, 0.0F);
+            this.method_1456(var1, 0.0, 0.0, 0.0, var1.method_396(1, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(0.0F, 0.0F, -1.0F);
+            this.method_1461(var1, 0.0, 0.0, 0.0, var1.method_396(2, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(0.0F, 0.0F, 1.0F);
+            this.method_1465(var1, 0.0, 0.0, 0.0, var1.method_396(3, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(-1.0F, 0.0F, 0.0F);
+            this.method_1468(var1, 0.0, 0.0, 0.0, var1.method_396(4, var12));
+            var16.end();
+            var16.begin();
+            var16.normal(1.0F, 0.0F, 0.0F);
+            this.method_1470(var1, 0.0, 0.0, 0.0, var1.method_396(5, var12));
+            var16.end();
+        } else {
+            this.renderCube(var1, var2, var3, var4);
+        }
+
+        return var6 + var8;
+    }
+
     public boolean renderTorch(Block var1, int var2, int var3, int var4) {
         int var5 = this.world.getBlockData(var2, var3, var4);
         Tessellator var6 = Tessellator.INSTANCE;
@@ -522,68 +776,103 @@ public class BlockRenderer {
         var8.setLight(var1.getLight(this.world, var2, var3, var4));
         var8.color(1.0F, 1.0F, 1.0F);
         double var9 = -0.1875;
-        double var11 = 0.0;
-        double var13 = 0.0;
-        double var15 = 0.0;
-        double var17 = 0.0;
+        boolean var11 = ((RepeaterBlock)var1).method_4168(this.world, var2, var3, var4, var5);
+        double var12 = 0.0;
+        double var14 = 0.0;
+        double var16 = 0.0;
+        double var18 = 0.0;
         switch (var6) {
             case 0:
-                var17 = -0.3125;
-                var13 = RepeaterBlock.field_274[var7];
+                var18 = -0.3125;
+                var14 = RepeaterBlock.field_274[var7];
                 break;
             case 1:
-                var15 = 0.3125;
-                var11 = -RepeaterBlock.field_274[var7];
+                var16 = 0.3125;
+                var12 = -RepeaterBlock.field_274[var7];
                 break;
             case 2:
-                var17 = 0.3125;
-                var13 = -RepeaterBlock.field_274[var7];
+                var18 = 0.3125;
+                var14 = -RepeaterBlock.field_274[var7];
                 break;
             case 3:
-                var15 = -0.3125;
-                var11 = RepeaterBlock.field_274[var7];
+                var16 = -0.3125;
+                var12 = RepeaterBlock.field_274[var7];
         }
 
-        this.method_1443(var1, var2 + var11, var3 + var9, var4 + var13, 0.0, 0.0);
-        this.method_1443(var1, var2 + var15, var3 + var9, var4 + var17, 0.0, 0.0);
-        int var19 = var1.method_395(1);
-        int var20 = (var19 & 15) << 4;
-        int var21 = var19 & 240;
-        double var22 = var20 / 256.0F;
-        double var24 = (var20 + 15.99F) / 256.0F;
-        double var26 = var21 / 256.0F;
-        double var28 = (var21 + 15.99F) / 256.0F;
-        double var30 = 0.125;
-        double var32 = var2 + 1;
-        double var34 = var2 + 1;
-        double var36 = var2 + 0;
-        double var38 = var2 + 0;
-        double var40 = var4 + 0;
-        double var42 = var4 + 1;
-        double var44 = var4 + 1;
-        double var46 = var4 + 0;
-        double var48 = var3 + var30;
+        if (!var11) {
+            this.method_1443(var1, var2 + var12, var3 + var9, var4 + var14, 0.0, 0.0);
+        } else {
+            this.method_4312(17);
+            byte var20 = 16;
+            byte var21 = 16;
+            float var22 = 2.0F;
+            float var23 = 14.0F;
+            float var24 = 7.0F;
+            float var25 = 9.0F;
+            switch (var6) {
+                case 1:
+                case 3:
+                    var22 = 7.0F;
+                    var23 = 9.0F;
+                    var24 = 2.0F;
+                    var25 = 14.0F;
+                case 0:
+                case 2:
+                default:
+                    this.method_4311(
+                        var22 / 16.0F + (float)var12, 0.125, var24 / 16.0F + (float)var14, var23 / 16.0F + (float)var12, 0.25, var25 / 16.0F + (float)var14
+                    );
+                    var8.vertex(var2 + var22 / 16.0F + var12, var3 + 0.25F, var4 + var24 / 16.0F + var14, (var20 + var22) / 256.0F, (var21 + var24) / 256.0F);
+                    var8.vertex(var2 + var22 / 16.0F + var12, var3 + 0.25F, var4 + var25 / 16.0F + var14, (var20 + var22) / 256.0F, (var21 + var25) / 256.0F);
+                    var8.vertex(var2 + var23 / 16.0F + var12, var3 + 0.25F, var4 + var25 / 16.0F + var14, (var20 + var23) / 256.0F, (var21 + var25) / 256.0F);
+                    var8.vertex(var2 + var23 / 16.0F + var12, var3 + 0.25F, var4 + var24 / 16.0F + var14, (var20 + var23) / 256.0F, (var21 + var24) / 256.0F);
+                    this.renderCube(var1, var2, var3, var4);
+                    this.method_4311(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
+                    this.method_1431();
+            }
+        }
+
+        var8.setLight(var1.getLight(this.world, var2, var3, var4));
+        var8.color(1.0F, 1.0F, 1.0F);
+        this.method_1443(var1, var2 + var16, var3 + var9, var4 + var18, 0.0, 0.0);
+        int var51 = var1.method_395(1);
+        int var52 = (var51 & 15) << 4;
+        int var53 = var51 & 240;
+        double var54 = var52 / 256.0F;
+        double var55 = (var52 + 15.99F) / 256.0F;
+        double var27 = var53 / 256.0F;
+        double var29 = (var53 + 15.99F) / 256.0F;
+        double var31 = 0.125;
+        double var33 = var2 + 1;
+        double var35 = var2 + 1;
+        double var37 = var2 + 0;
+        double var39 = var2 + 0;
+        double var41 = var4 + 0;
+        double var43 = var4 + 1;
+        double var45 = var4 + 1;
+        double var47 = var4 + 0;
+        double var49 = var3 + var31;
         if (var6 == 2) {
-            var32 = var34 = var2 + 0;
-            var36 = var38 = var2 + 1;
-            var40 = var46 = var4 + 1;
-            var42 = var44 = var4 + 0;
+            var33 = var35 = var2 + 0;
+            var37 = var39 = var2 + 1;
+            var41 = var47 = var4 + 1;
+            var43 = var45 = var4 + 0;
         } else if (var6 == 3) {
-            var32 = var38 = var2 + 0;
-            var34 = var36 = var2 + 1;
-            var40 = var42 = var4 + 0;
-            var44 = var46 = var4 + 1;
+            var33 = var39 = var2 + 0;
+            var35 = var37 = var2 + 1;
+            var41 = var43 = var4 + 0;
+            var45 = var47 = var4 + 1;
         } else if (var6 == 1) {
-            var32 = var38 = var2 + 1;
-            var34 = var36 = var2 + 0;
-            var40 = var42 = var4 + 1;
-            var44 = var46 = var4 + 0;
+            var33 = var39 = var2 + 1;
+            var35 = var37 = var2 + 0;
+            var41 = var43 = var4 + 1;
+            var45 = var47 = var4 + 0;
         }
 
-        var8.vertex(var38, var48, var46, var22, var26);
-        var8.vertex(var36, var48, var44, var22, var28);
-        var8.vertex(var34, var48, var42, var24, var28);
-        var8.vertex(var32, var48, var40, var24, var26);
+        var8.vertex(var39, var49, var47, var54, var27);
+        var8.vertex(var37, var49, var45, var54, var29);
+        var8.vertex(var35, var49, var43, var55, var29);
+        var8.vertex(var33, var49, var41, var55, var27);
         return true;
     }
 
@@ -604,36 +893,36 @@ public class BlockRenderer {
                     this.field_2053 = 3;
                     this.field_2054 = 3;
                     this.field_2055 = 3;
-                    var1.setBoundingBox(0.0F, 0.25F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    this.method_4311(0.0, 0.25, 0.0, 1.0, 1.0, 1.0);
                     break;
                 case 1:
-                    var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
+                    this.method_4311(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
                     break;
                 case 2:
                     this.field_2054 = 1;
                     this.field_2055 = 2;
-                    var1.setBoundingBox(0.0F, 0.0F, 0.25F, 1.0F, 1.0F, 1.0F);
+                    this.method_4311(0.0, 0.0, 0.25, 1.0, 1.0, 1.0);
                     break;
                 case 3:
                     this.field_2054 = 2;
                     this.field_2055 = 1;
                     this.field_2056 = 3;
                     this.field_2057 = 3;
-                    var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.75F);
+                    this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 0.75);
                     break;
                 case 4:
                     this.field_2052 = 1;
                     this.field_2053 = 2;
                     this.field_2056 = 2;
                     this.field_2057 = 1;
-                    var1.setBoundingBox(0.25F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    this.method_4311(0.25, 0.0, 0.0, 1.0, 1.0, 1.0);
                     break;
                 case 5:
                     this.field_2052 = 2;
                     this.field_2053 = 1;
                     this.field_2056 = 1;
                     this.field_2057 = 2;
-                    var1.setBoundingBox(0.0F, 0.0F, 0.0F, 0.75F, 1.0F, 1.0F);
+                    this.method_4311(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
             }
 
             this.renderCube(var1, var2, var3, var4);
@@ -643,7 +932,7 @@ public class BlockRenderer {
             this.field_2055 = 0;
             this.field_2056 = 0;
             this.field_2057 = 0;
-            var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         } else {
             switch (var8) {
                 case 0:
@@ -767,7 +1056,7 @@ public class BlockRenderer {
                 this.field_2053 = 3;
                 this.field_2054 = 3;
                 this.field_2055 = 3;
-                var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 0.25, 1.0);
                 this.renderCube(var1, var2, var3, var4);
                 this.method_1432(var2 + 0.375F, var2 + 0.625F, var3 + 0.25F, var3 + 0.25F + var12, var4 + 0.625F, var4 + 0.625F, var11 * 0.8F, var13);
                 this.method_1432(var2 + 0.625F, var2 + 0.375F, var3 + 0.25F, var3 + 0.25F + var12, var4 + 0.375F, var4 + 0.375F, var11 * 0.8F, var13);
@@ -775,7 +1064,7 @@ public class BlockRenderer {
                 this.method_1432(var2 + 0.625F, var2 + 0.625F, var3 + 0.25F, var3 + 0.25F + var12, var4 + 0.625F, var4 + 0.375F, var11 * 0.6F, var13);
                 break;
             case 1:
-                var1.setBoundingBox(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.method_4311(0.0, 0.75, 0.0, 1.0, 1.0, 1.0);
                 this.renderCube(var1, var2, var3, var4);
                 this.method_1432(
                     var2 + 0.375F, var2 + 0.625F, var3 - 0.25F + 1.0F - var12, var3 - 0.25F + 1.0F, var4 + 0.625F, var4 + 0.625F, var11 * 0.8F, var13
@@ -793,7 +1082,7 @@ public class BlockRenderer {
             case 2:
                 this.field_2054 = 1;
                 this.field_2055 = 2;
-                var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 0.25);
                 this.renderCube(var1, var2, var3, var4);
                 this.method_1454(var2 + 0.375F, var2 + 0.375F, var3 + 0.625F, var3 + 0.375F, var4 + 0.25F, var4 + 0.25F + var12, var11 * 0.6F, var13);
                 this.method_1454(var2 + 0.625F, var2 + 0.625F, var3 + 0.375F, var3 + 0.625F, var4 + 0.25F, var4 + 0.25F + var12, var11 * 0.6F, var13);
@@ -805,7 +1094,7 @@ public class BlockRenderer {
                 this.field_2055 = 1;
                 this.field_2056 = 3;
                 this.field_2057 = 3;
-                var1.setBoundingBox(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
+                this.method_4311(0.0, 0.0, 0.75, 1.0, 1.0, 1.0);
                 this.renderCube(var1, var2, var3, var4);
                 this.method_1454(
                     var2 + 0.375F, var2 + 0.375F, var3 + 0.625F, var3 + 0.375F, var4 - 0.25F + 1.0F - var12, var4 - 0.25F + 1.0F, var11 * 0.6F, var13
@@ -823,7 +1112,7 @@ public class BlockRenderer {
                 this.field_2053 = 2;
                 this.field_2056 = 2;
                 this.field_2057 = 1;
-                var1.setBoundingBox(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
+                this.method_4311(0.0, 0.0, 0.0, 0.25, 1.0, 1.0);
                 this.renderCube(var1, var2, var3, var4);
                 this.method_1460(var2 + 0.25F, var2 + 0.25F + var12, var3 + 0.375F, var3 + 0.375F, var4 + 0.625F, var4 + 0.375F, var11 * 0.5F, var13);
                 this.method_1460(var2 + 0.25F, var2 + 0.25F + var12, var3 + 0.625F, var3 + 0.625F, var4 + 0.375F, var4 + 0.625F, var11, var13);
@@ -835,7 +1124,7 @@ public class BlockRenderer {
                 this.field_2053 = 1;
                 this.field_2056 = 1;
                 this.field_2057 = 2;
-                var1.setBoundingBox(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.method_4311(0.75, 0.0, 0.0, 1.0, 1.0, 1.0);
                 this.renderCube(var1, var2, var3, var4);
                 this.method_1460(
                     var2 - 0.25F + 1.0F - var12, var2 - 0.25F + 1.0F, var3 + 0.375F, var3 + 0.375F, var4 + 0.625F, var4 + 0.375F, var11 * 0.5F, var13
@@ -855,7 +1144,7 @@ public class BlockRenderer {
         this.field_2055 = 0;
         this.field_2056 = 0;
         this.field_2057 = 0;
-        var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         return true;
     }
 
@@ -873,21 +1162,21 @@ public class BlockRenderer {
         float var11 = 0.1875F;
         float var12 = 0.1875F;
         if (var6 == 5) {
-            var1.setBoundingBox(0.5F - var11, 0.0F, 0.5F - var10, 0.5F + var11, var12, 0.5F + var10);
+            this.method_4311(0.5F - var11, 0.0, 0.5F - var10, 0.5F + var11, var12, 0.5F + var10);
         } else if (var6 == 6) {
-            var1.setBoundingBox(0.5F - var10, 0.0F, 0.5F - var11, 0.5F + var10, var12, 0.5F + var11);
+            this.method_4311(0.5F - var10, 0.0, 0.5F - var11, 0.5F + var10, var12, 0.5F + var11);
         } else if (var6 == 4) {
-            var1.setBoundingBox(0.5F - var11, 0.5F - var10, 1.0F - var12, 0.5F + var11, 0.5F + var10, 1.0F);
+            this.method_4311(0.5F - var11, 0.5F - var10, 1.0F - var12, 0.5F + var11, 0.5F + var10, 1.0);
         } else if (var6 == 3) {
-            var1.setBoundingBox(0.5F - var11, 0.5F - var10, 0.0F, 0.5F + var11, 0.5F + var10, var12);
+            this.method_4311(0.5F - var11, 0.5F - var10, 0.0, 0.5F + var11, 0.5F + var10, var12);
         } else if (var6 == 2) {
-            var1.setBoundingBox(1.0F - var12, 0.5F - var10, 0.5F - var11, 1.0F, 0.5F + var10, 0.5F + var11);
+            this.method_4311(1.0F - var12, 0.5F - var10, 0.5F - var11, 1.0, 0.5F + var10, 0.5F + var11);
         } else if (var6 == 1) {
-            var1.setBoundingBox(0.0F, 0.5F - var10, 0.5F - var11, var12, 0.5F + var10, 0.5F + var11);
+            this.method_4311(0.0, 0.5F - var10, 0.5F - var11, var12, 0.5F + var10, 0.5F + var11);
         } else if (var6 == 0) {
-            var1.setBoundingBox(0.5F - var10, 1.0F - var12, 0.5F - var11, 0.5F + var10, 1.0F, 0.5F + var11);
+            this.method_4311(0.5F - var10, 1.0F - var12, 0.5F - var11, 0.5F + var10, 1.0, 0.5F + var11);
         } else if (var6 == 7) {
-            var1.setBoundingBox(0.5F - var11, 1.0F - var12, 0.5F - var10, 0.5F + var11, 1.0F, 0.5F + var10);
+            this.method_4311(0.5F - var11, 1.0F - var12, 0.5F - var10, 0.5F + var11, 1.0, 0.5F + var10);
         }
 
         this.renderCube(var1, var2, var3, var4);
@@ -917,14 +1206,14 @@ public class BlockRenderer {
         float var22 = 0.0625F;
         float var23 = 0.0625F;
         float var24 = 0.625F;
-        var21[0] = Vec3d.getVec3dPool().getOrCreate(-var22, 0.0, -var23);
-        var21[1] = Vec3d.getVec3dPool().getOrCreate(var22, 0.0, -var23);
-        var21[2] = Vec3d.getVec3dPool().getOrCreate(var22, 0.0, var23);
-        var21[3] = Vec3d.getVec3dPool().getOrCreate(-var22, 0.0, var23);
-        var21[4] = Vec3d.getVec3dPool().getOrCreate(-var22, var24, -var23);
-        var21[5] = Vec3d.getVec3dPool().getOrCreate(var22, var24, -var23);
-        var21[6] = Vec3d.getVec3dPool().getOrCreate(var22, var24, var23);
-        var21[7] = Vec3d.getVec3dPool().getOrCreate(-var22, var24, var23);
+        var21[0] = this.world.getVectorPool().getOrCreate(-var22, 0.0, -var23);
+        var21[1] = this.world.getVectorPool().getOrCreate(var22, 0.0, -var23);
+        var21[2] = this.world.getVectorPool().getOrCreate(var22, 0.0, var23);
+        var21[3] = this.world.getVectorPool().getOrCreate(-var22, 0.0, var23);
+        var21[4] = this.world.getVectorPool().getOrCreate(-var22, var24, -var23);
+        var21[5] = this.world.getVectorPool().getOrCreate(var22, var24, -var23);
+        var21[6] = this.world.getVectorPool().getOrCreate(var22, var24, var23);
+        var21[7] = this.world.getVectorPool().getOrCreate(-var22, var24, var23);
 
         for (int var25 = 0; var25 < 8; var25++) {
             if (var7) {
@@ -1053,13 +1342,13 @@ public class BlockRenderer {
         float var15 = 0.3F - var12;
         float var16 = 0.3F + var12;
         if (var7 == 2) {
-            var1.setBoundingBox(0.5F - var13, var15, 1.0F - var14, 0.5F + var13, var16, 1.0F);
+            this.method_4311(0.5F - var13, var15, 1.0F - var14, 0.5F + var13, var16, 1.0);
         } else if (var7 == 0) {
-            var1.setBoundingBox(0.5F - var13, var15, 0.0F, 0.5F + var13, var16, var14);
+            this.method_4311(0.5F - var13, var15, 0.0, 0.5F + var13, var16, var14);
         } else if (var7 == 1) {
-            var1.setBoundingBox(1.0F - var14, var15, 0.5F - var13, 1.0F, var16, 0.5F + var13);
+            this.method_4311(1.0F - var14, var15, 0.5F - var13, 1.0, var16, 0.5F + var13);
         } else if (var7 == 3) {
-            var1.setBoundingBox(0.0F, var15, 0.5F - var13, var14, var16, 0.5F + var13);
+            this.method_4311(0.0, var15, 0.5F - var13, var14, var16, 0.5F + var13);
         }
 
         this.renderCube(var1, var2, var3, var4);
@@ -1089,14 +1378,14 @@ public class BlockRenderer {
         float var26 = 0.046875F;
         float var27 = 0.046875F;
         float var28 = 0.3125F;
-        var25[0] = Vec3d.getVec3dPool().getOrCreate(-var26, 0.0, -var27);
-        var25[1] = Vec3d.getVec3dPool().getOrCreate(var26, 0.0, -var27);
-        var25[2] = Vec3d.getVec3dPool().getOrCreate(var26, 0.0, var27);
-        var25[3] = Vec3d.getVec3dPool().getOrCreate(-var26, 0.0, var27);
-        var25[4] = Vec3d.getVec3dPool().getOrCreate(-var26, var28, -var27);
-        var25[5] = Vec3d.getVec3dPool().getOrCreate(var26, var28, -var27);
-        var25[6] = Vec3d.getVec3dPool().getOrCreate(var26, var28, var27);
-        var25[7] = Vec3d.getVec3dPool().getOrCreate(-var26, var28, var27);
+        var25[0] = this.world.getVectorPool().getOrCreate(-var26, 0.0, -var27);
+        var25[1] = this.world.getVectorPool().getOrCreate(var26, 0.0, -var27);
+        var25[2] = this.world.getVectorPool().getOrCreate(var26, 0.0, var27);
+        var25[3] = this.world.getVectorPool().getOrCreate(-var26, 0.0, var27);
+        var25[4] = this.world.getVectorPool().getOrCreate(-var26, var28, -var27);
+        var25[5] = this.world.getVectorPool().getOrCreate(var26, var28, -var27);
+        var25[6] = this.world.getVectorPool().getOrCreate(var26, var28, var27);
+        var25[7] = this.world.getVectorPool().getOrCreate(-var26, var28, var27);
 
         for (int var29 = 0; var29 < 8; var29++) {
             var25[var29].z += 0.0625;
@@ -1192,14 +1481,14 @@ public class BlockRenderer {
         float var63 = 0.09375F;
         float var38 = 0.09375F;
         float var39 = 0.03125F;
-        var25[0] = Vec3d.getVec3dPool().getOrCreate(-var63, 0.0, -var38);
-        var25[1] = Vec3d.getVec3dPool().getOrCreate(var63, 0.0, -var38);
-        var25[2] = Vec3d.getVec3dPool().getOrCreate(var63, 0.0, var38);
-        var25[3] = Vec3d.getVec3dPool().getOrCreate(-var63, 0.0, var38);
-        var25[4] = Vec3d.getVec3dPool().getOrCreate(-var63, var39, -var38);
-        var25[5] = Vec3d.getVec3dPool().getOrCreate(var63, var39, -var38);
-        var25[6] = Vec3d.getVec3dPool().getOrCreate(var63, var39, var38);
-        var25[7] = Vec3d.getVec3dPool().getOrCreate(-var63, var39, var38);
+        var25[0] = this.world.getVectorPool().getOrCreate(-var63, 0.0, -var38);
+        var25[1] = this.world.getVectorPool().getOrCreate(var63, 0.0, -var38);
+        var25[2] = this.world.getVectorPool().getOrCreate(var63, 0.0, var38);
+        var25[3] = this.world.getVectorPool().getOrCreate(-var63, 0.0, var38);
+        var25[4] = this.world.getVectorPool().getOrCreate(-var63, var39, -var38);
+        var25[5] = this.world.getVectorPool().getOrCreate(var63, var39, -var38);
+        var25[6] = this.world.getVectorPool().getOrCreate(var63, var39, var38);
+        var25[7] = this.world.getVectorPool().getOrCreate(-var63, var39, var38);
 
         for (int var40 = 0; var40 < 8; var40++) {
             var25[var40].z += 0.21875;
@@ -2459,7 +2748,7 @@ public class BlockRenderer {
             var15 += ((float)(var17 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
         }
 
-        this.method_1445(var1, this.world.getBlockData(var2, var3, var4), var19, var20, var15);
+        this.method_1445(var1, this.world.getBlockData(var2, var3, var4), var19, var20, var15, 1.0F);
         return true;
     }
 
@@ -2485,10 +2774,10 @@ public class BlockRenderer {
         var5.onRender(this.world, var2, var3, var4);
         int var15 = var5.method_384(this.world, var2, var3, var4);
         if (var15 < 0) {
-            this.method_1446(var5, this.world.getBlockData(var2, var3, var4), var5.boundingBoxMaxY, var2, var3 - 0.0625F, var4);
+            this.method_1446(var5, this.world.getBlockData(var2, var3, var4), this.field_5187, var2, var3 - 0.0625F, var4);
         } else {
             this.method_1446(var5, this.world.getBlockData(var2, var3, var4), 0.5, var2, var3 - 0.0625F, var4);
-            this.method_1448(var5, this.world.getBlockData(var2, var3, var4), var15, var5.boundingBoxMaxY, var2, var3 - 0.0625F, var4);
+            this.method_1448(var5, this.world.getBlockData(var2, var3, var4), var15, this.field_5187, var2, var3 - 0.0625F, var4);
         }
 
         return true;
@@ -2549,39 +2838,40 @@ public class BlockRenderer {
         var12.vertex(var28, var4 + 1.0, var6 - var36, var17, var18);
     }
 
-    public void method_1445(Block var1, int var2, double var3, double var5, double var7) {
-        Tessellator var9 = Tessellator.INSTANCE;
-        int var10 = var1.method_396(0, var2);
+    public void method_1445(Block var1, int var2, double var3, double var5, double var7, float var9) {
+        Tessellator var10 = Tessellator.INSTANCE;
+        int var11 = var1.method_396(0, var2);
         if (this.field_2049 >= 0) {
-            var10 = this.field_2049;
+            var11 = this.field_2049;
         }
 
-        int var11 = (var10 & 15) << 4;
-        int var12 = var10 & 240;
-        double var13 = var11 / 256.0F;
-        double var15 = (var11 + 15.99F) / 256.0F;
-        double var17 = var12 / 256.0F;
-        double var19 = (var12 + 15.99F) / 256.0F;
-        double var21 = var3 + 0.5 - 0.45;
-        double var23 = var3 + 0.5 + 0.45;
-        double var25 = var7 + 0.5 - 0.45;
-        double var27 = var7 + 0.5 + 0.45;
-        var9.vertex(var21, var5 + 1.0, var25, var13, var17);
-        var9.vertex(var21, var5 + 0.0, var25, var13, var19);
-        var9.vertex(var23, var5 + 0.0, var27, var15, var19);
-        var9.vertex(var23, var5 + 1.0, var27, var15, var17);
-        var9.vertex(var23, var5 + 1.0, var27, var13, var17);
-        var9.vertex(var23, var5 + 0.0, var27, var13, var19);
-        var9.vertex(var21, var5 + 0.0, var25, var15, var19);
-        var9.vertex(var21, var5 + 1.0, var25, var15, var17);
-        var9.vertex(var21, var5 + 1.0, var27, var13, var17);
-        var9.vertex(var21, var5 + 0.0, var27, var13, var19);
-        var9.vertex(var23, var5 + 0.0, var25, var15, var19);
-        var9.vertex(var23, var5 + 1.0, var25, var15, var17);
-        var9.vertex(var23, var5 + 1.0, var25, var13, var17);
-        var9.vertex(var23, var5 + 0.0, var25, var13, var19);
-        var9.vertex(var21, var5 + 0.0, var27, var15, var19);
-        var9.vertex(var21, var5 + 1.0, var27, var15, var17);
+        int var12 = (var11 & 15) << 4;
+        int var13 = var11 & 240;
+        double var14 = var12 / 256.0F;
+        double var16 = (var12 + 15.99F) / 256.0F;
+        double var18 = var13 / 256.0F;
+        double var20 = (var13 + 15.99F) / 256.0F;
+        double var22 = 0.45 * var9;
+        double var24 = var3 + 0.5 - var22;
+        double var26 = var3 + 0.5 + var22;
+        double var28 = var7 + 0.5 - var22;
+        double var30 = var7 + 0.5 + var22;
+        var10.vertex(var24, var5 + var9, var28, var14, var18);
+        var10.vertex(var24, var5 + 0.0, var28, var14, var20);
+        var10.vertex(var26, var5 + 0.0, var30, var16, var20);
+        var10.vertex(var26, var5 + var9, var30, var16, var18);
+        var10.vertex(var26, var5 + var9, var30, var14, var18);
+        var10.vertex(var26, var5 + 0.0, var30, var14, var20);
+        var10.vertex(var24, var5 + 0.0, var28, var16, var20);
+        var10.vertex(var24, var5 + var9, var28, var16, var18);
+        var10.vertex(var24, var5 + var9, var30, var14, var18);
+        var10.vertex(var24, var5 + 0.0, var30, var14, var20);
+        var10.vertex(var26, var5 + 0.0, var28, var16, var20);
+        var10.vertex(var26, var5 + var9, var28, var16, var18);
+        var10.vertex(var26, var5 + var9, var28, var14, var18);
+        var10.vertex(var26, var5 + 0.0, var28, var14, var20);
+        var10.vertex(var24, var5 + 0.0, var30, var16, var20);
+        var10.vertex(var24, var5 + var9, var30, var16, var18);
     }
 
     public void method_1446(Block var1, int var2, double var3, double var5, double var7, double var9) {
@@ -2911,8 +3201,8 @@ public class BlockRenderer {
             }
         }
 
-        var1.boundingBoxMinY = var18;
-        var1.boundingBoxMaxY = var20;
+        this.field_5186 = var18;
+        this.field_5187 = var20;
         return var13;
     }
 
@@ -3070,27 +3360,27 @@ public class BlockRenderer {
         int var23 = var19;
         int var24 = var19;
         int var25 = var19;
-        if (var1.boundingBoxMinY <= 0.0) {
+        if (this.field_5186 <= 0.0) {
             var21 = var1.getLight(this.world, var2, var3 - 1, var4);
         }
 
-        if (var1.boundingBoxMaxY >= 1.0) {
+        if (this.field_5187 >= 1.0) {
             var24 = var1.getLight(this.world, var2, var3 + 1, var4);
         }
 
-        if (var1.boundingBoxMinX <= 0.0) {
+        if (this.field_5184 <= 0.0) {
             var20 = var1.getLight(this.world, var2 - 1, var3, var4);
         }
 
-        if (var1.boundingBoxMaxX >= 1.0) {
+        if (this.field_5185 >= 1.0) {
             var23 = var1.getLight(this.world, var2 + 1, var3, var4);
         }
 
-        if (var1.boundingBoxMinZ <= 0.0) {
+        if (this.field_5188 <= 0.0) {
             var22 = var1.getLight(this.world, var2, var3, var4 - 1);
         }
 
-        if (var1.boundingBoxMaxZ >= 1.0) {
+        if (this.field_5189 >= 1.0) {
             var25 = var1.getLight(this.world, var2, var3, var4 + 1);
         }
 
@@ -3126,7 +3416,7 @@ public class BlockRenderer {
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 - 1, var4, 0)) {
             if (this.field_2033 > 0) {
-                if (var1.boundingBoxMinY <= 0.0) {
+                if (this.field_5186 <= 0.0) {
                     var3--;
                 }
 
@@ -3170,7 +3460,7 @@ public class BlockRenderer {
                     this.field_2004 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
                 }
 
-                if (var1.boundingBoxMinY <= 0.0) {
+                if (this.field_5186 <= 0.0) {
                     var3++;
                 }
 
@@ -3211,7 +3501,7 @@ public class BlockRenderer {
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 + 1, var4, 1)) {
             if (this.field_2033 > 0) {
-                if (var1.boundingBoxMaxY >= 1.0) {
+                if (this.field_5187 >= 1.0) {
                     var3++;
                 }
 
@@ -3255,7 +3545,7 @@ public class BlockRenderer {
                     this.field_2028 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
                 }
 
-                if (var1.boundingBoxMaxY >= 1.0) {
+                if (this.field_5187 >= 1.0) {
                     var3--;
                 }
 
@@ -3296,7 +3586,7 @@ public class BlockRenderer {
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 - 1, 2)) {
             if (this.field_2033 > 0) {
-                if (var1.boundingBoxMinZ <= 0.0) {
+                if (this.field_5188 <= 0.0) {
                     var4--;
                 }
 
@@ -3340,7 +3630,7 @@ public class BlockRenderer {
                     this.field_2025 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
                 }
 
-                if (var1.boundingBoxMinZ <= 0.0) {
+                if (this.field_5188 <= 0.0) {
                     var4++;
                 }
 
@@ -3398,7 +3688,7 @@ public class BlockRenderer {
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 + 1, 3)) {
             if (this.field_2033 > 0) {
-                if (var1.boundingBoxMaxZ >= 1.0) {
+                if (this.field_5189 >= 1.0) {
                     var4++;
                 }
 
@@ -3442,7 +3732,7 @@ public class BlockRenderer {
                     this.field_2028 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
                 }
 
-                if (var1.boundingBoxMaxZ >= 1.0) {
+                if (this.field_5189 >= 1.0) {
                     var4--;
                 }
 
@@ -3500,7 +3790,7 @@ public class BlockRenderer {
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 - 1, var3, var4, 4)) {
             if (this.field_2033 > 0) {
-                if (var1.boundingBoxMinX <= 0.0) {
+                if (this.field_5184 <= 0.0) {
                     var2--;
                 }
 
@@ -3544,7 +3834,7 @@ public class BlockRenderer {
                     this.field_2023 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
                 }
 
-                if (var1.boundingBoxMinX <= 0.0) {
+                if (this.field_5184 <= 0.0) {
                     var2++;
                 }
 
@@ -3602,7 +3892,7 @@ public class BlockRenderer {
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 + 1, var3, var4, 5)) {
             if (this.field_2033 > 0) {
-                if (var1.boundingBoxMaxX >= 1.0) {
+                if (this.field_5185 >= 1.0) {
                     var2++;
                 }
 
@@ -3646,7 +3936,7 @@ public class BlockRenderer {
                     this.field_2028 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
                 }
 
-                if (var1.boundingBoxMaxX >= 1.0) {
+                if (this.field_5185 >= 1.0) {
                     var2--;
                 }
 
@@ -3756,21 +4046,21 @@ public class BlockRenderer {
 
         int var26 = var1.getLight(this.world, var2, var3, var4);
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 - 1, var4, 0)) {
-            var8.setLight(var1.boundingBoxMinY > 0.0 ? var26 : var1.getLight(this.world, var2, var3 - 1, var4));
+            var8.setLight(this.field_5186 > 0.0 ? var26 : var1.getLight(this.world, var2, var3 - 1, var4));
             var8.color(var17, var20, var23);
             this.method_1444(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 0));
             var9 = true;
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 + 1, var4, 1)) {
-            var8.setLight(var1.boundingBoxMaxY < 1.0 ? var26 : var1.getLight(this.world, var2, var3 + 1, var4));
+            var8.setLight(this.field_5187 < 1.0 ? var26 : var1.getLight(this.world, var2, var3 + 1, var4));
             var8.color(var14, var15, var16);
             this.method_1456(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 1));
             var9 = true;
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 - 1, 2)) {
-            var8.setLight(var1.boundingBoxMinZ > 0.0 ? var26 : var1.getLight(this.world, var2, var3, var4 - 1));
+            var8.setLight(this.field_5188 > 0.0 ? var26 : var1.getLight(this.world, var2, var3, var4 - 1));
             var8.color(var18, var21, var24);
             int var28 = var1.method_439(this.world, var2, var3, var4, 2);
             this.method_1461(var1, var2, var3, var4, var28);
@@ -3783,7 +4073,7 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 + 1, 3)) {
-            var8.setLight(var1.boundingBoxMaxZ < 1.0 ? var26 : var1.getLight(this.world, var2, var3, var4 + 1));
+            var8.setLight(this.field_5189 < 1.0 ? var26 : var1.getLight(this.world, var2, var3, var4 + 1));
             var8.color(var18, var21, var24);
             int var29 = var1.method_439(this.world, var2, var3, var4, 3);
             this.method_1465(var1, var2, var3, var4, var29);
@@ -3796,7 +4086,7 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 - 1, var3, var4, 4)) {
-            var8.setLight(var1.boundingBoxMinX > 0.0 ? var26 : var1.getLight(this.world, var2 - 1, var3, var4));
+            var8.setLight(this.field_5184 > 0.0 ? var26 : var1.getLight(this.world, var2 - 1, var3, var4));
             var8.color(var19, var22, var25);
             int var30 = var1.method_439(this.world, var2, var3, var4, 4);
             this.method_1468(var1, var2, var3, var4, var30);
@@ -3809,7 +4099,7 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 + 1, var3, var4, 5)) {
-            var8.setLight(var1.boundingBoxMaxX < 1.0 ? var26 : var1.getLight(this.world, var2 + 1, var3, var4));
+            var8.setLight(this.field_5185 < 1.0 ? var26 : var1.getLight(this.world, var2 + 1, var3, var4));
             var8.color(var19, var22, var25);
             int var31 = var1.method_439(this.world, var2, var3, var4, 5);
             this.method_1470(var1, var2, var3, var4, var31);
@@ -3963,6 +4253,21 @@ public class BlockRenderer {
         return true;
     }
 
+    private boolean method_4317(BeaconBlock var1, int var2, int var3, int var4) {
+        float var5 = 0.1875F;
+        this.method_4312(Block.OBSIDIAN.field_439);
+        this.method_4311(0.125, 0.0, 0.125, 0.875, var5, 0.875);
+        this.renderCube(var1, var2, var3, var4);
+        this.method_4312(Block.GLASS_BLOCK.field_439);
+        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+        this.renderCube(var1, var2, var3, var4);
+        this.method_4312(41);
+        this.method_4311(0.1875, var5, 0.1875, 0.8125, 0.875, 0.8125);
+        this.renderCube(var1, var2, var3, var4);
+        this.method_1431();
+        return true;
+    }
+
     public boolean renderCactus(Block var1, int var2, int var3, int var4) {
         int var5 = var1.getTint(this.world, var2, var3, var4);
         float var6 = (var5 >> 16 & 0xFF) / 255.0F;
@@ -4002,21 +4307,21 @@ public class BlockRenderer {
         float var26 = 0.0625F;
         int var28 = var1.getLight(this.world, var2, var3, var4);
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 - 1, var4, 0)) {
-            var8.setLight(var1.boundingBoxMinY > 0.0 ? var28 : var1.getLight(this.world, var2, var3 - 1, var4));
+            var8.setLight(this.field_5186 > 0.0 ? var28 : var1.getLight(this.world, var2, var3 - 1, var4));
             var8.color(var14, var18, var22);
             this.method_1444(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 0));
             var9 = true;
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 + 1, var4, 1)) {
-            var8.setLight(var1.boundingBoxMaxY < 1.0 ? var28 : var1.getLight(this.world, var2, var3 + 1, var4));
+            var8.setLight(this.field_5187 < 1.0 ? var28 : var1.getLight(this.world, var2, var3 + 1, var4));
             var8.color(var15, var19, var23);
             this.method_1456(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 1));
             var9 = true;
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 - 1, 2)) {
-            var8.setLight(var1.boundingBoxMinZ > 0.0 ? var28 : var1.getLight(this.world, var2, var3, var4 - 1));
+            var8.setLight(this.field_5188 > 0.0 ? var28 : var1.getLight(this.world, var2, var3, var4 - 1));
             var8.color(var16, var20, var24);
             var8.addOffset(0.0F, 0.0F, var26);
             this.method_1461(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 2));
@@ -4025,7 +4330,7 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 + 1, 3)) {
-            var8.setLight(var1.boundingBoxMaxZ < 1.0 ? var28 : var1.getLight(this.world, var2, var3, var4 + 1));
+            var8.setLight(this.field_5189 < 1.0 ? var28 : var1.getLight(this.world, var2, var3, var4 + 1));
             var8.color(var16, var20, var24);
             var8.addOffset(0.0F, 0.0F, -var26);
             this.method_1465(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 3));
@@ -4034,7 +4339,7 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 - 1, var3, var4, 4)) {
-            var8.setLight(var1.boundingBoxMinX > 0.0 ? var28 : var1.getLight(this.world, var2 - 1, var3, var4));
+            var8.setLight(this.field_5184 > 0.0 ? var28 : var1.getLight(this.world, var2 - 1, var3, var4));
             var8.color(var17, var21, var25);
             var8.addOffset(var26, 0.0F, 0.0F);
             this.method_1468(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 4));
@@ -4043,7 +4348,7 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 + 1, var3, var4, 5)) {
-            var8.setLight(var1.boundingBoxMaxX < 1.0 ? var28 : var1.getLight(this.world, var2 + 1, var3, var4));
+            var8.setLight(this.field_5185 < 1.0 ? var28 : var1.getLight(this.world, var2 + 1, var3, var4));
             var8.color(var17, var21, var25);
             var8.addOffset(-var26, 0.0F, 0.0F);
             this.method_1470(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 5));
@@ -4058,7 +4363,7 @@ public class BlockRenderer {
         boolean var5 = false;
         float var6 = 0.375F;
         float var7 = 0.625F;
-        var1.setBoundingBox(var6, 0.0F, var6, var7, 1.0F, var7);
+        this.method_4311(var6, 0.0, var6, var7, 1.0, var7);
         this.renderCube(var1, var2, var3, var4);
         var5 = true;
         boolean var8 = false;
@@ -4088,13 +4393,13 @@ public class BlockRenderer {
         float var18 = var12 ? 0.0F : var6;
         float var19 = var13 ? 1.0F : var7;
         if (var8) {
-            var1.setBoundingBox(var16, var14, var6, var17, var15, var7);
+            this.method_4311(var16, var14, var6, var17, var15, var7);
             this.renderCube(var1, var2, var3, var4);
             var5 = true;
         }
 
         if (var9) {
-            var1.setBoundingBox(var6, var14, var18, var7, var15, var19);
+            this.method_4311(var6, var14, var18, var7, var15, var19);
             this.renderCube(var1, var2, var3, var4);
             var5 = true;
         }
@@ -4102,19 +4407,63 @@ public class BlockRenderer {
         var14 = 0.375F;
         var15 = 0.5625F;
         if (var8) {
-            var1.setBoundingBox(var16, var14, var6, var17, var15, var7);
+            this.method_4311(var16, var14, var6, var17, var15, var7);
             this.renderCube(var1, var2, var3, var4);
             var5 = true;
         }
 
         if (var9) {
-            var1.setBoundingBox(var6, var14, var18, var7, var15, var19);
+            this.method_4311(var6, var14, var18, var7, var15, var19);
             this.renderCube(var1, var2, var3, var4);
             var5 = true;
         }
 
         var1.onRender(this.world, var2, var3, var4);
         return var5;
+    }
+
+    public boolean method_4321(WallBlock var1, int var2, int var3, int var4) {
+        boolean var5 = var1.method_4195(this.world, var2 - 1, var3, var4);
+        boolean var6 = var1.method_4195(this.world, var2 + 1, var3, var4);
+        boolean var7 = var1.method_4195(this.world, var2, var3, var4 - 1);
+        boolean var8 = var1.method_4195(this.world, var2, var3, var4 + 1);
+        boolean var9 = var7 && var8 && !var5 && !var6;
+        boolean var10 = !var7 && !var8 && var5 && var6;
+        boolean var11 = this.world.isAir(var2, var3 + 1, var4);
+        if ((var9 || var10) && var11) {
+            if (var9) {
+                this.method_4311(0.3125, 0.0, 0.0, 0.6875, 0.8125, 1.0);
+                this.renderCube(var1, var2, var3, var4);
+            } else {
+                this.method_4311(0.0, 0.0, 0.3125, 1.0, 0.8125, 0.6875);
+                this.renderCube(var1, var2, var3, var4);
+            }
+        } else {
+            this.method_4311(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
+            this.renderCube(var1, var2, var3, var4);
+            if (var5) {
+                this.method_4311(0.0, 0.0, 0.3125, 0.25, 0.8125, 0.6875);
+                this.renderCube(var1, var2, var3, var4);
+            }
+
+            if (var6) {
+                this.method_4311(0.75, 0.0, 0.3125, 1.0, 0.8125, 0.6875);
+                this.renderCube(var1, var2, var3, var4);
+            }
+
+            if (var7) {
+                this.method_4311(0.3125, 0.0, 0.0, 0.6875, 0.8125, 0.25);
+                this.renderCube(var1, var2, var3, var4);
+            }
+
+            if (var8) {
+                this.method_4311(0.3125, 0.0, 0.75, 0.6875, 0.8125, 1.0);
+                this.renderCube(var1, var2, var3, var4);
+            }
+        }
+
+        var1.onRender(this.world, var2, var3, var4);
+        return true;
     }
 
     public boolean renderDragonEgg(DragonEggBlock var1, int var2, int var3, int var4) {
@@ -4164,12 +4513,12 @@ public class BlockRenderer {
             float var11 = 1.0F - var6 / 16.0F;
             float var12 = 1.0F - (var6 + var9) / 16.0F;
             var6 += var9;
-            var1.setBoundingBox(0.5F - var10, var12, 0.5F - var10, 0.5F + var10, var11, 0.5F + var10);
+            this.method_4311(0.5F - var10, var12, 0.5F - var10, 0.5F + var10, var11, 0.5F + var10);
             this.renderCube(var1, var2, var3, var4);
         }
 
         var5 = true;
-        var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         return var5;
     }
 
@@ -4178,82 +4527,102 @@ public class BlockRenderer {
         int var6 = this.world.getBlockData(var2, var3, var4);
         boolean var7 = FenceGateBlock.method_312(var6);
         int var8 = FacingBlock.getRotation(var6);
+        float var9 = 0.375F;
+        float var10 = 0.5625F;
+        float var11 = 0.75F;
+        float var12 = 0.9375F;
+        float var13 = 0.3125F;
+        float var14 = 1.0F;
+        if ((var8 == 2 || var8 == 0)
+                && this.world.getBlock(var2 - 1, var3, var4) == Block.COBBLESTONE_WALL.id
+                && this.world.getBlock(var2 + 1, var3, var4) == Block.COBBLESTONE_WALL.id
+            || (var8 == 3 || var8 == 1)
+                && this.world.getBlock(var2, var3, var4 - 1) == Block.COBBLESTONE_WALL.id
+                && this.world.getBlock(var2, var3, var4 + 1) == Block.COBBLESTONE_WALL.id) {
+            var9 -= 0.1875F;
+            var10 -= 0.1875F;
+            var11 -= 0.1875F;
+            var12 -= 0.1875F;
+            var13 -= 0.1875F;
+            var14 -= 0.1875F;
+        }
+
         if (var8 != 3 && var8 != 1) {
             float var19 = 0.0F;
             float var26 = 0.125F;
             float var34 = 0.4375F;
             float var41 = 0.5625F;
-            var1.setBoundingBox(var19, 0.3125F, var34, var26, 1.0F, var41);
+            this.method_4311(var19, var13, var34, var26, var14, var41);
             this.renderCube(var1, var2, var3, var4);
             var19 = 0.875F;
             var26 = 1.0F;
-            var1.setBoundingBox(var19, 0.3125F, var34, var26, 1.0F, var41);
+            this.method_4311(var19, var13, var34, var26, var14, var41);
             this.renderCube(var1, var2, var3, var4);
         } else {
             float var15 = 0.4375F;
             float var16 = 0.5625F;
             float var17 = 0.0F;
             float var18 = 0.125F;
-            var1.setBoundingBox(var15, 0.3125F, var17, var16, 1.0F, var18);
+            this.method_4311(var15, var13, var17, var16, var14, var18);
             this.renderCube(var1, var2, var3, var4);
             var17 = 0.875F;
             var18 = 1.0F;
-            var1.setBoundingBox(var15, 0.3125F, var17, var16, 1.0F, var18);
+            this.method_4311(var15, var13, var17, var16, var14, var18);
             this.renderCube(var1, var2, var3, var4);
         }
 
         if (var7) {
             if (var8 == 3) {
-                var1.setBoundingBox(0.8125F, 0.375F, 0.0F, 0.9375F, 0.9375F, 0.125F);
+                this.method_4311(0.8125, var9, 0.0, 0.9375, var12, 0.125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.8125F, 0.375F, 0.875F, 0.9375F, 0.9375F, 1.0F);
+                this.method_4311(0.8125, var9, 0.875, 0.9375, var12, 1.0);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.5625F, 0.375F, 0.0F, 0.8125F, 0.5625F, 0.125F);
+                this.method_4311(0.5625, var9, 0.0, 0.8125, var10, 0.125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.5625F, 0.375F, 0.875F, 0.8125F, 0.5625F, 1.0F);
+                this.method_4311(0.5625, var9, 0.875, 0.8125, var10, 1.0);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.5625F, 0.75F, 0.0F, 0.8125F, 0.9375F, 0.125F);
+                this.method_4311(0.5625, var11, 0.0, 0.8125, var12, 0.125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.5625F, 0.75F, 0.875F, 0.8125F, 0.9375F, 1.0F);
+                this.method_4311(0.5625, var11, 0.875, 0.8125, var12, 1.0);
                 this.renderCube(var1, var2, var3, var4);
             } else if (var8 == 1) {
-                var1.setBoundingBox(0.0625F, 0.375F, 0.0F, 0.1875F, 0.9375F, 0.125F);
+                this.method_4311(0.0625, var9, 0.0, 0.1875, var12, 0.125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.0625F, 0.375F, 0.875F, 0.1875F, 0.9375F, 1.0F);
+                this.method_4311(0.0625, var9, 0.875, 0.1875, var12, 1.0);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.1875F, 0.375F, 0.0F, 0.4375F, 0.5625F, 0.125F);
+                this.method_4311(0.1875, var9, 0.0, 0.4375, var10, 0.125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.1875F, 0.375F, 0.875F, 0.4375F, 0.5625F, 1.0F);
+                this.method_4311(0.1875, var9, 0.875, 0.4375, var10, 1.0);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.1875F, 0.75F, 0.0F, 0.4375F, 0.9375F, 0.125F);
+                this.method_4311(0.1875, var11, 0.0, 0.4375, var12, 0.125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.1875F, 0.75F, 0.875F, 0.4375F, 0.9375F, 1.0F);
+                this.method_4311(0.1875, var11, 0.875, 0.4375, var12, 1.0);
                 this.renderCube(var1, var2, var3, var4);
             } else if (var8 == 0) {
-                var1.setBoundingBox(0.0F, 0.375F, 0.8125F, 0.125F, 0.9375F, 0.9375F);
+                this.method_4311(0.0, var9, 0.8125, 0.125, var12, 0.9375);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.875F, 0.375F, 0.8125F, 1.0F, 0.9375F, 0.9375F);
+                this.method_4311(0.875, var9, 0.8125, 1.0, var12, 0.9375);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.0F, 0.375F, 0.5625F, 0.125F, 0.5625F, 0.8125F);
+                this.method_4311(0.0, var9, 0.5625, 0.125, var10, 0.8125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.875F, 0.375F, 0.5625F, 1.0F, 0.5625F, 0.8125F);
+                this.method_4311(0.875, var9, 0.5625, 1.0, var10, 0.8125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.0F, 0.75F, 0.5625F, 0.125F, 0.9375F, 0.8125F);
+                this.method_4311(0.0, var11, 0.5625, 0.125, var12, 0.8125);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.875F, 0.75F, 0.5625F, 1.0F, 0.9375F, 0.8125F);
+                this.method_4311(0.875, var11, 0.5625, 1.0, var12, 0.8125);
                 this.renderCube(var1, var2, var3, var4);
             } else if (var8 == 2) {
-                var1.setBoundingBox(0.0F, 0.375F, 0.0625F, 0.125F, 0.9375F, 0.1875F);
+                this.method_4311(0.0, var9, 0.0625, 0.125, var12, 0.1875);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.875F, 0.375F, 0.0625F, 1.0F, 0.9375F, 0.1875F);
+                this.method_4311(0.875, var9, 0.0625, 1.0, var12, 0.1875);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.0F, 0.375F, 0.1875F, 0.125F, 0.5625F, 0.4375F);
+                this.method_4311(0.0, var9, 0.1875, 0.125, var10, 0.4375);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.875F, 0.375F, 0.1875F, 1.0F, 0.5625F, 0.4375F);
+                this.method_4311(0.875, var9, 0.1875, 1.0, var10, 0.4375);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.0F, 0.75F, 0.1875F, 0.125F, 0.9375F, 0.4375F);
+                this.method_4311(0.0, var11, 0.1875, 0.125, var12, 0.4375);
                 this.renderCube(var1, var2, var3, var4);
-                var1.setBoundingBox(0.875F, 0.75F, 0.1875F, 1.0F, 0.9375F, 0.4375F);
+                this.method_4311(0.875, var11, 0.1875, 1.0, var12, 0.4375);
                 this.renderCube(var1, var2, var3, var4);
             }
         } else if (var8 != 3 && var8 != 1) {
@@ -4261,149 +4630,129 @@ public class BlockRenderer {
             float var29 = 0.5F;
             float var39 = 0.4375F;
             float var46 = 0.5625F;
-            var1.setBoundingBox(var22, 0.375F, var39, var29, 0.9375F, var46);
+            this.method_4311(var22, var9, var39, var29, var12, var46);
             this.renderCube(var1, var2, var3, var4);
             var22 = 0.5F;
             var29 = 0.625F;
-            var1.setBoundingBox(var22, 0.375F, var39, var29, 0.9375F, var46);
+            this.method_4311(var22, var9, var39, var29, var12, var46);
             this.renderCube(var1, var2, var3, var4);
             var22 = 0.625F;
             var29 = 0.875F;
-            var1.setBoundingBox(var22, 0.375F, var39, var29, 0.5625F, var46);
+            this.method_4311(var22, var9, var39, var29, var10, var46);
             this.renderCube(var1, var2, var3, var4);
-            var1.setBoundingBox(var22, 0.75F, var39, var29, 0.9375F, var46);
+            this.method_4311(var22, var11, var39, var29, var12, var46);
             this.renderCube(var1, var2, var3, var4);
             var22 = 0.125F;
             var29 = 0.375F;
-            var1.setBoundingBox(var22, 0.375F, var39, var29, 0.5625F, var46);
+            this.method_4311(var22, var9, var39, var29, var10, var46);
             this.renderCube(var1, var2, var3, var4);
-            var1.setBoundingBox(var22, 0.75F, var39, var29, 0.9375F, var46);
+            this.method_4311(var22, var11, var39, var29, var12, var46);
             this.renderCube(var1, var2, var3, var4);
         } else {
             float var21 = 0.4375F;
             float var28 = 0.5625F;
             float var35 = 0.375F;
             float var42 = 0.5F;
-            var1.setBoundingBox(var21, 0.375F, var35, var28, 0.9375F, var42);
+            this.method_4311(var21, var9, var35, var28, var12, var42);
             this.renderCube(var1, var2, var3, var4);
             var35 = 0.5F;
             var42 = 0.625F;
-            var1.setBoundingBox(var21, 0.375F, var35, var28, 0.9375F, var42);
+            this.method_4311(var21, var9, var35, var28, var12, var42);
             this.renderCube(var1, var2, var3, var4);
             var35 = 0.625F;
             var42 = 0.875F;
-            var1.setBoundingBox(var21, 0.375F, var35, var28, 0.5625F, var42);
+            this.method_4311(var21, var9, var35, var28, var10, var42);
             this.renderCube(var1, var2, var3, var4);
-            var1.setBoundingBox(var21, 0.75F, var35, var28, 0.9375F, var42);
+            this.method_4311(var21, var11, var35, var28, var12, var42);
             this.renderCube(var1, var2, var3, var4);
             var35 = 0.125F;
             var42 = 0.375F;
-            var1.setBoundingBox(var21, 0.375F, var35, var28, 0.5625F, var42);
+            this.method_4311(var21, var9, var35, var28, var10, var42);
             this.renderCube(var1, var2, var3, var4);
-            var1.setBoundingBox(var21, 0.75F, var35, var28, 0.9375F, var42);
+            this.method_4311(var21, var11, var35, var28, var12, var42);
             this.renderCube(var1, var2, var3, var4);
         }
 
-        var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         return var5;
     }
 
-    public boolean renderStairs(Block var1, int var2, int var3, int var4) {
-        int var5 = this.world.getBlockData(var2, var3, var4);
-        int var6 = var5 & 3;
-        float var7 = 0.0F;
-        float var8 = 0.5F;
-        float var9 = 0.5F;
-        float var10 = 1.0F;
-        if ((var5 & 4) != 0) {
-            var7 = 0.5F;
-            var8 = 1.0F;
-            var9 = 0.0F;
-            var10 = 0.5F;
-        }
-
-        var1.setBoundingBox(0.0F, var7, 0.0F, 1.0F, var8, 1.0F);
+    public boolean method_4319(StairsBlock var1, int var2, int var3, int var4) {
+        var1.method_4178(this.world, var2, var3, var4);
+        this.method_4320(var1);
         this.renderCube(var1, var2, var3, var4);
-        if (var6 == 0) {
-            var1.setBoundingBox(0.5F, var9, 0.0F, 1.0F, var10, 1.0F);
-            this.renderCube(var1, var2, var3, var4);
-        } else if (var6 == 1) {
-            var1.setBoundingBox(0.0F, var9, 0.0F, 0.5F, var10, 1.0F);
-            this.renderCube(var1, var2, var3, var4);
-        } else if (var6 == 2) {
-            var1.setBoundingBox(0.0F, var9, 0.5F, 1.0F, var10, 1.0F);
-            this.renderCube(var1, var2, var3, var4);
-        } else if (var6 == 3) {
-            var1.setBoundingBox(0.0F, var9, 0.0F, 1.0F, var10, 0.5F);
+        boolean var5 = var1.method_4181(this.world, var2, var3, var4);
+        this.method_4320(var1);
+        this.renderCube(var1, var2, var3, var4);
+        if (var5 && var1.method_4182(this.world, var2, var3, var4)) {
+            this.method_4320(var1);
             this.renderCube(var1, var2, var3, var4);
         }
 
-        var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         return true;
     }
 
     public boolean renderDoor(Block var1, int var2, int var3, int var4) {
         Tessellator var5 = Tessellator.INSTANCE;
-        DoorBlock var6 = (DoorBlock)var1;
-        boolean var7 = false;
-        float var8 = 0.5F;
-        float var9 = 1.0F;
-        float var10 = 0.8F;
-        float var11 = 0.6F;
-        int var12 = var1.getLight(this.world, var2, var3, var4);
-        var5.setLight(var1.boundingBoxMinY > 0.0 ? var12 : var1.getLight(this.world, var2, var3 - 1, var4));
-        var5.color(var8, var8, var8);
+        boolean var6 = false;
+        float var7 = 0.5F;
+        float var8 = 1.0F;
+        float var9 = 0.8F;
+        float var10 = 0.6F;
+        int var11 = var1.getLight(this.world, var2, var3, var4);
+        var5.setLight(this.field_5186 > 0.0 ? var11 : var1.getLight(this.world, var2, var3 - 1, var4));
+        var5.color(var7, var7, var7);
         this.method_1444(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 0));
-        var7 = true;
-        var5.setLight(var1.boundingBoxMaxY < 1.0 ? var12 : var1.getLight(this.world, var2, var3 + 1, var4));
-        var5.color(var9, var9, var9);
+        var6 = true;
+        var5.setLight(this.field_5187 < 1.0 ? var11 : var1.getLight(this.world, var2, var3 + 1, var4));
+        var5.color(var8, var8, var8);
         this.method_1456(var1, var2, var3, var4, var1.method_439(this.world, var2, var3, var4, 1));
-        var7 = true;
-        var5.setLight(var1.boundingBoxMinZ > 0.0 ? var12 : var1.getLight(this.world, var2, var3, var4 - 1));
+        var6 = true;
+        var5.setLight(this.field_5188 > 0.0 ? var11 : var1.getLight(this.world, var2, var3, var4 - 1));
+        var5.color(var9, var9, var9);
+        int var13 = var1.method_439(this.world, var2, var3, var4, 2);
+        if (var13 < 0) {
+            this.field_2050 = true;
+            var13 = -var13;
+        }
+
+        this.method_1461(var1, var2, var3, var4, var13);
+        var6 = true;
+        this.field_2050 = false;
+        var5.setLight(this.field_5189 < 1.0 ? var11 : var1.getLight(this.world, var2, var3, var4 + 1));
+        var5.color(var9, var9, var9);
+        var13 = var1.method_439(this.world, var2, var3, var4, 3);
+        if (var13 < 0) {
+            this.field_2050 = true;
+            var13 = -var13;
+        }
+
+        this.method_1465(var1, var2, var3, var4, var13);
+        var6 = true;
+        this.field_2050 = false;
+        var5.setLight(this.field_5184 > 0.0 ? var11 : var1.getLight(this.world, var2 - 1, var3, var4));
         var5.color(var10, var10, var10);
-        int var14 = var1.method_439(this.world, var2, var3, var4, 2);
-        if (var14 < 0) {
+        var13 = var1.method_439(this.world, var2, var3, var4, 4);
+        if (var13 < 0) {
             this.field_2050 = true;
-            var14 = -var14;
+            var13 = -var13;
         }
 
-        this.method_1461(var1, var2, var3, var4, var14);
-        var7 = true;
+        this.method_1468(var1, var2, var3, var4, var13);
+        var6 = true;
         this.field_2050 = false;
-        var5.setLight(var1.boundingBoxMaxZ < 1.0 ? var12 : var1.getLight(this.world, var2, var3, var4 + 1));
+        var5.setLight(this.field_5185 < 1.0 ? var11 : var1.getLight(this.world, var2 + 1, var3, var4));
         var5.color(var10, var10, var10);
-        var14 = var1.method_439(this.world, var2, var3, var4, 3);
-        if (var14 < 0) {
+        var13 = var1.method_439(this.world, var2, var3, var4, 5);
+        if (var13 < 0) {
             this.field_2050 = true;
-            var14 = -var14;
+            var13 = -var13;
         }
 
-        this.method_1465(var1, var2, var3, var4, var14);
-        var7 = true;
+        this.method_1470(var1, var2, var3, var4, var13);
+        var6 = true;
         this.field_2050 = false;
-        var5.setLight(var1.boundingBoxMinX > 0.0 ? var12 : var1.getLight(this.world, var2 - 1, var3, var4));
-        var5.color(var11, var11, var11);
-        var14 = var1.method_439(this.world, var2, var3, var4, 4);
-        if (var14 < 0) {
-            this.field_2050 = true;
-            var14 = -var14;
-        }
-
-        this.method_1468(var1, var2, var3, var4, var14);
-        var7 = true;
-        this.field_2050 = false;
-        var5.setLight(var1.boundingBoxMaxX < 1.0 ? var12 : var1.getLight(this.world, var2 + 1, var3, var4));
-        var5.color(var11, var11, var11);
-        var14 = var1.method_439(this.world, var2, var3, var4, 5);
-        if (var14 < 0) {
-            this.field_2050 = true;
-            var14 = -var14;
-        }
-
-        this.method_1470(var1, var2, var3, var4, var14);
-        var7 = true;
-        this.field_2050 = false;
-        return var7;
+        return var6;
     }
 
     public void method_1444(Block var1, double var2, double var4, double var6, int var8) {
@@ -4414,16 +4763,16 @@ public class BlockRenderer {
 
         int var10 = (var8 & 15) << 4;
         int var11 = var8 & 240;
-        double var12 = (var10 + var1.boundingBoxMinX * 16.0) / 256.0;
-        double var14 = (var10 + var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-        double var16 = (var11 + var1.boundingBoxMinZ * 16.0) / 256.0;
-        double var18 = (var11 + var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
-        if (var1.boundingBoxMinX < 0.0 || var1.boundingBoxMaxX > 1.0) {
+        double var12 = (var10 + this.field_5184 * 16.0) / 256.0;
+        double var14 = (var10 + this.field_5185 * 16.0 - 0.01) / 256.0;
+        double var16 = (var11 + this.field_5188 * 16.0) / 256.0;
+        double var18 = (var11 + this.field_5189 * 16.0 - 0.01) / 256.0;
+        if (this.field_5184 < 0.0 || this.field_5185 > 1.0) {
             var12 = (var10 + 0.0F) / 256.0F;
             var14 = (var10 + 15.99F) / 256.0F;
         }
 
-        if (var1.boundingBoxMinZ < 0.0 || var1.boundingBoxMaxZ > 1.0) {
+        if (this.field_5188 < 0.0 || this.field_5189 > 1.0) {
             var16 = (var11 + 0.0F) / 256.0F;
             var18 = (var11 + 15.99F) / 256.0F;
         }
@@ -4433,10 +4782,10 @@ public class BlockRenderer {
         double var24 = var16;
         double var26 = var18;
         if (this.field_2057 == 2) {
-            var12 = (var10 + var1.boundingBoxMinZ * 16.0) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMaxX * 16.0) / 256.0;
-            var14 = (var10 + var1.boundingBoxMaxZ * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
+            var12 = (var10 + this.field_5188 * 16.0) / 256.0;
+            var16 = (var11 + 16 - this.field_5185 * 16.0) / 256.0;
+            var14 = (var10 + this.field_5189 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5184 * 16.0) / 256.0;
             var24 = var16;
             var26 = var18;
             var20 = var12;
@@ -4444,10 +4793,10 @@ public class BlockRenderer {
             var16 = var18;
             var18 = var24;
         } else if (this.field_2057 == 1) {
-            var12 = (var10 + 16 - var1.boundingBoxMaxZ * 16.0) / 256.0;
-            var16 = (var11 + var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMaxX * 16.0) / 256.0;
+            var12 = (var10 + 16 - this.field_5189 * 16.0) / 256.0;
+            var16 = (var11 + this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5188 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5185 * 16.0) / 256.0;
             var20 = var14;
             var22 = var12;
             var12 = var20;
@@ -4455,21 +4804,21 @@ public class BlockRenderer {
             var24 = var18;
             var26 = var16;
         } else if (this.field_2057 == 3) {
-            var12 = (var10 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
+            var12 = (var10 + 16 - this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5185 * 16.0 - 0.01) / 256.0;
+            var16 = (var11 + 16 - this.field_5188 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5189 * 16.0 - 0.01) / 256.0;
             var20 = var14;
             var22 = var12;
             var24 = var16;
             var26 = var18;
         }
 
-        double var28 = var2 + var1.boundingBoxMinX;
-        double var30 = var2 + var1.boundingBoxMaxX;
-        double var32 = var4 + var1.boundingBoxMinY;
-        double var34 = var6 + var1.boundingBoxMinZ;
-        double var36 = var6 + var1.boundingBoxMaxZ;
+        double var28 = var2 + this.field_5184;
+        double var30 = var2 + this.field_5185;
+        double var32 = var4 + this.field_5186;
+        double var34 = var6 + this.field_5188;
+        double var36 = var6 + this.field_5189;
         if (this.field_2058) {
             var9.color(this.field_2038, this.field_2042, this.field_2046);
             var9.setLight(this.field_2034);
@@ -4499,16 +4848,16 @@ public class BlockRenderer {
 
         int var10 = (var8 & 15) << 4;
         int var11 = var8 & 240;
-        double var12 = (var10 + var1.boundingBoxMinX * 16.0) / 256.0;
-        double var14 = (var10 + var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-        double var16 = (var11 + var1.boundingBoxMinZ * 16.0) / 256.0;
-        double var18 = (var11 + var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
-        if (var1.boundingBoxMinX < 0.0 || var1.boundingBoxMaxX > 1.0) {
+        double var12 = (var10 + this.field_5184 * 16.0) / 256.0;
+        double var14 = (var10 + this.field_5185 * 16.0 - 0.01) / 256.0;
+        double var16 = (var11 + this.field_5188 * 16.0) / 256.0;
+        double var18 = (var11 + this.field_5189 * 16.0 - 0.01) / 256.0;
+        if (this.field_5184 < 0.0 || this.field_5185 > 1.0) {
             var12 = (var10 + 0.0F) / 256.0F;
             var14 = (var10 + 15.99F) / 256.0F;
         }
 
-        if (var1.boundingBoxMinZ < 0.0 || var1.boundingBoxMaxZ > 1.0) {
+        if (this.field_5188 < 0.0 || this.field_5189 > 1.0) {
             var16 = (var11 + 0.0F) / 256.0F;
             var18 = (var11 + 15.99F) / 256.0F;
         }
@@ -4518,10 +4867,10 @@ public class BlockRenderer {
         double var24 = var16;
         double var26 = var18;
         if (this.field_2056 == 1) {
-            var12 = (var10 + var1.boundingBoxMinZ * 16.0) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMaxX * 16.0) / 256.0;
-            var14 = (var10 + var1.boundingBoxMaxZ * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
+            var12 = (var10 + this.field_5188 * 16.0) / 256.0;
+            var16 = (var11 + 16 - this.field_5185 * 16.0) / 256.0;
+            var14 = (var10 + this.field_5189 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5184 * 16.0) / 256.0;
             var24 = var16;
             var26 = var18;
             var20 = var12;
@@ -4529,10 +4878,10 @@ public class BlockRenderer {
             var16 = var18;
             var18 = var24;
         } else if (this.field_2056 == 2) {
-            var12 = (var10 + 16 - var1.boundingBoxMaxZ * 16.0) / 256.0;
-            var16 = (var11 + var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMaxX * 16.0) / 256.0;
+            var12 = (var10 + 16 - this.field_5189 * 16.0) / 256.0;
+            var16 = (var11 + this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5188 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5185 * 16.0) / 256.0;
             var20 = var14;
             var22 = var12;
             var12 = var20;
@@ -4540,21 +4889,21 @@ public class BlockRenderer {
             var24 = var18;
             var26 = var16;
         } else if (this.field_2056 == 3) {
-            var12 = (var10 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
+            var12 = (var10 + 16 - this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5185 * 16.0 - 0.01) / 256.0;
+            var16 = (var11 + 16 - this.field_5188 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5189 * 16.0 - 0.01) / 256.0;
             var20 = var14;
             var22 = var12;
             var24 = var16;
             var26 = var18;
         }
 
-        double var28 = var2 + var1.boundingBoxMinX;
-        double var30 = var2 + var1.boundingBoxMaxX;
-        double var32 = var4 + var1.boundingBoxMaxY;
-        double var34 = var6 + var1.boundingBoxMinZ;
-        double var36 = var6 + var1.boundingBoxMaxZ;
+        double var28 = var2 + this.field_5184;
+        double var30 = var2 + this.field_5185;
+        double var32 = var4 + this.field_5187;
+        double var34 = var6 + this.field_5188;
+        double var36 = var6 + this.field_5189;
         if (this.field_2058) {
             var9.color(this.field_2038, this.field_2042, this.field_2046);
             var9.setLight(this.field_2034);
@@ -4584,22 +4933,22 @@ public class BlockRenderer {
 
         int var10 = (var8 & 15) << 4;
         int var11 = var8 & 240;
-        double var12 = (var10 + var1.boundingBoxMinX * 16.0) / 256.0;
-        double var14 = (var10 + var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-        double var16 = (var11 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-        double var18 = (var11 + 16 - var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+        double var12 = (var10 + this.field_5184 * 16.0) / 256.0;
+        double var14 = (var10 + this.field_5185 * 16.0 - 0.01) / 256.0;
+        double var16 = (var11 + 16 - this.field_5187 * 16.0) / 256.0;
+        double var18 = (var11 + 16 - this.field_5186 * 16.0 - 0.01) / 256.0;
         if (this.field_2050) {
             double var20 = var12;
             var12 = var14;
             var14 = var20;
         }
 
-        if (var1.boundingBoxMinX < 0.0 || var1.boundingBoxMaxX > 1.0) {
+        if (this.field_5184 < 0.0 || this.field_5185 > 1.0) {
             var12 = (var10 + 0.0F) / 256.0F;
             var14 = (var10 + 15.99F) / 256.0F;
         }
 
-        if (var1.boundingBoxMinY < 0.0 || var1.boundingBoxMaxY > 1.0) {
+        if (this.field_5186 < 0.0 || this.field_5187 > 1.0) {
             var16 = (var11 + 0.0F) / 256.0F;
             var18 = (var11 + 15.99F) / 256.0F;
         }
@@ -4609,10 +4958,10 @@ public class BlockRenderer {
         double var24 = var16;
         double var26 = var18;
         if (this.field_2052 == 2) {
-            var12 = (var10 + var1.boundingBoxMinY * 16.0) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMaxX * 16.0) / 256.0;
+            var12 = (var10 + this.field_5186 * 16.0) / 256.0;
+            var16 = (var11 + 16 - this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5185 * 16.0) / 256.0;
             var24 = var16;
             var26 = var18;
             var42 = var12;
@@ -4620,10 +4969,10 @@ public class BlockRenderer {
             var16 = var18;
             var18 = var24;
         } else if (this.field_2052 == 1) {
-            var12 = (var10 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-            var16 = (var11 + var1.boundingBoxMaxX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMinY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMinX * 16.0) / 256.0;
+            var12 = (var10 + 16 - this.field_5187 * 16.0) / 256.0;
+            var16 = (var11 + this.field_5185 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5186 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5184 * 16.0) / 256.0;
             var42 = var14;
             var22 = var12;
             var12 = var42;
@@ -4631,21 +4980,21 @@ public class BlockRenderer {
             var24 = var18;
             var26 = var16;
         } else if (this.field_2052 == 3) {
-            var12 = (var10 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-            var16 = (var11 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+            var12 = (var10 + 16 - this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5185 * 16.0 - 0.01) / 256.0;
+            var16 = (var11 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5186 * 16.0 - 0.01) / 256.0;
             var42 = var14;
             var22 = var12;
             var24 = var16;
             var26 = var18;
         }
 
-        double var28 = var2 + var1.boundingBoxMinX;
-        double var30 = var2 + var1.boundingBoxMaxX;
-        double var32 = var4 + var1.boundingBoxMinY;
-        double var34 = var4 + var1.boundingBoxMaxY;
-        double var36 = var6 + var1.boundingBoxMinZ;
+        double var28 = var2 + this.field_5184;
+        double var30 = var2 + this.field_5185;
+        double var32 = var4 + this.field_5186;
+        double var34 = var4 + this.field_5187;
+        double var36 = var6 + this.field_5188;
         if (this.field_2058) {
             var9.color(this.field_2038, this.field_2042, this.field_2046);
             var9.setLight(this.field_2034);
@@ -4675,22 +5024,22 @@ public class BlockRenderer {
 
         int var10 = (var8 & 15) << 4;
         int var11 = var8 & 240;
-        double var12 = (var10 + var1.boundingBoxMinX * 16.0) / 256.0;
-        double var14 = (var10 + var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-        double var16 = (var11 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-        double var18 = (var11 + 16 - var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+        double var12 = (var10 + this.field_5184 * 16.0) / 256.0;
+        double var14 = (var10 + this.field_5185 * 16.0 - 0.01) / 256.0;
+        double var16 = (var11 + 16 - this.field_5187 * 16.0) / 256.0;
+        double var18 = (var11 + 16 - this.field_5186 * 16.0 - 0.01) / 256.0;
         if (this.field_2050) {
             double var20 = var12;
             var12 = var14;
             var14 = var20;
         }
 
-        if (var1.boundingBoxMinX < 0.0 || var1.boundingBoxMaxX > 1.0) {
+        if (this.field_5184 < 0.0 || this.field_5185 > 1.0) {
             var12 = (var10 + 0.0F) / 256.0F;
             var14 = (var10 + 15.99F) / 256.0F;
         }
 
-        if (var1.boundingBoxMinY < 0.0 || var1.boundingBoxMaxY > 1.0) {
+        if (this.field_5186 < 0.0 || this.field_5187 > 1.0) {
             var16 = (var11 + 0.0F) / 256.0F;
             var18 = (var11 + 15.99F) / 256.0F;
         }
@@ -4700,10 +5049,10 @@ public class BlockRenderer {
         double var24 = var16;
         double var26 = var18;
         if (this.field_2053 == 1) {
-            var12 = (var10 + var1.boundingBoxMinY * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMaxX * 16.0) / 256.0;
+            var12 = (var10 + this.field_5186 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + this.field_5187 * 16.0) / 256.0;
+            var16 = (var11 + 16 - this.field_5185 * 16.0) / 256.0;
             var24 = var16;
             var26 = var18;
             var42 = var12;
@@ -4711,10 +5060,10 @@ public class BlockRenderer {
             var16 = var18;
             var18 = var24;
         } else if (this.field_2053 == 2) {
-            var12 = (var10 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-            var16 = (var11 + var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMinY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMaxX * 16.0) / 256.0;
+            var12 = (var10 + 16 - this.field_5187 * 16.0) / 256.0;
+            var16 = (var11 + this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5186 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5185 * 16.0) / 256.0;
             var42 = var14;
             var22 = var12;
             var12 = var42;
@@ -4722,21 +5071,21 @@ public class BlockRenderer {
             var24 = var18;
             var26 = var16;
         } else if (this.field_2053 == 3) {
-            var12 = (var10 + 16 - var1.boundingBoxMinX * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMaxX * 16.0 - 0.01) / 256.0;
-            var16 = (var11 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+            var12 = (var10 + 16 - this.field_5184 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5185 * 16.0 - 0.01) / 256.0;
+            var16 = (var11 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5186 * 16.0 - 0.01) / 256.0;
             var42 = var14;
             var22 = var12;
             var24 = var16;
             var26 = var18;
         }
 
-        double var28 = var2 + var1.boundingBoxMinX;
-        double var30 = var2 + var1.boundingBoxMaxX;
-        double var32 = var4 + var1.boundingBoxMinY;
-        double var34 = var4 + var1.boundingBoxMaxY;
-        double var36 = var6 + var1.boundingBoxMaxZ;
+        double var28 = var2 + this.field_5184;
+        double var30 = var2 + this.field_5185;
+        double var32 = var4 + this.field_5186;
+        double var34 = var4 + this.field_5187;
+        double var36 = var6 + this.field_5189;
         if (this.field_2058) {
             var9.color(this.field_2038, this.field_2042, this.field_2046);
             var9.setLight(this.field_2034);
@@ -4766,22 +5115,22 @@ public class BlockRenderer {
 
         int var10 = (var8 & 15) << 4;
         int var11 = var8 & 240;
-        double var12 = (var10 + var1.boundingBoxMinZ * 16.0) / 256.0;
-        double var14 = (var10 + var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
-        double var16 = (var11 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-        double var18 = (var11 + 16 - var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+        double var12 = (var10 + this.field_5188 * 16.0) / 256.0;
+        double var14 = (var10 + this.field_5189 * 16.0 - 0.01) / 256.0;
+        double var16 = (var11 + 16 - this.field_5187 * 16.0) / 256.0;
+        double var18 = (var11 + 16 - this.field_5186 * 16.0 - 0.01) / 256.0;
         if (this.field_2050) {
             double var20 = var12;
             var12 = var14;
             var14 = var20;
         }
 
-        if (var1.boundingBoxMinZ < 0.0 || var1.boundingBoxMaxZ > 1.0) {
+        if (this.field_5188 < 0.0 || this.field_5189 > 1.0) {
             var12 = (var10 + 0.0F) / 256.0F;
             var14 = (var10 + 15.99F) / 256.0F;
         }
 
-        if (var1.boundingBoxMinY < 0.0 || var1.boundingBoxMaxY > 1.0) {
+        if (this.field_5186 < 0.0 || this.field_5187 > 1.0) {
             var16 = (var11 + 0.0F) / 256.0F;
             var18 = (var11 + 15.99F) / 256.0F;
         }
@@ -4791,10 +5140,10 @@ public class BlockRenderer {
         double var24 = var16;
         double var26 = var18;
         if (this.field_2055 == 1) {
-            var12 = (var10 + var1.boundingBoxMinY * 16.0) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMaxZ * 16.0) / 256.0;
-            var14 = (var10 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
+            var12 = (var10 + this.field_5186 * 16.0) / 256.0;
+            var16 = (var11 + 16 - this.field_5189 * 16.0) / 256.0;
+            var14 = (var10 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5188 * 16.0) / 256.0;
             var24 = var16;
             var26 = var18;
             var42 = var12;
@@ -4802,10 +5151,10 @@ public class BlockRenderer {
             var16 = var18;
             var18 = var24;
         } else if (this.field_2055 == 2) {
-            var12 = (var10 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-            var16 = (var11 + var1.boundingBoxMinZ * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMinY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMaxZ * 16.0) / 256.0;
+            var12 = (var10 + 16 - this.field_5187 * 16.0) / 256.0;
+            var16 = (var11 + this.field_5188 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5186 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5189 * 16.0) / 256.0;
             var42 = var14;
             var22 = var12;
             var12 = var42;
@@ -4813,21 +5162,21 @@ public class BlockRenderer {
             var24 = var18;
             var26 = var16;
         } else if (this.field_2055 == 3) {
-            var12 = (var10 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
-            var16 = (var11 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+            var12 = (var10 + 16 - this.field_5188 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5189 * 16.0 - 0.01) / 256.0;
+            var16 = (var11 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5186 * 16.0 - 0.01) / 256.0;
             var42 = var14;
             var22 = var12;
             var24 = var16;
             var26 = var18;
         }
 
-        double var28 = var2 + var1.boundingBoxMinX;
-        double var30 = var4 + var1.boundingBoxMinY;
-        double var32 = var4 + var1.boundingBoxMaxY;
-        double var34 = var6 + var1.boundingBoxMinZ;
-        double var36 = var6 + var1.boundingBoxMaxZ;
+        double var28 = var2 + this.field_5184;
+        double var30 = var4 + this.field_5186;
+        double var32 = var4 + this.field_5187;
+        double var34 = var6 + this.field_5188;
+        double var36 = var6 + this.field_5189;
         if (this.field_2058) {
             var9.color(this.field_2038, this.field_2042, this.field_2046);
             var9.setLight(this.field_2034);
@@ -4857,22 +5206,22 @@ public class BlockRenderer {
 
         int var10 = (var8 & 15) << 4;
         int var11 = var8 & 240;
-        double var12 = (var10 + var1.boundingBoxMinZ * 16.0) / 256.0;
-        double var14 = (var10 + var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
-        double var16 = (var11 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-        double var18 = (var11 + 16 - var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+        double var12 = (var10 + this.field_5188 * 16.0) / 256.0;
+        double var14 = (var10 + this.field_5189 * 16.0 - 0.01) / 256.0;
+        double var16 = (var11 + 16 - this.field_5187 * 16.0) / 256.0;
+        double var18 = (var11 + 16 - this.field_5186 * 16.0 - 0.01) / 256.0;
         if (this.field_2050) {
             double var20 = var12;
             var12 = var14;
             var14 = var20;
         }
 
-        if (var1.boundingBoxMinZ < 0.0 || var1.boundingBoxMaxZ > 1.0) {
+        if (this.field_5188 < 0.0 || this.field_5189 > 1.0) {
             var12 = (var10 + 0.0F) / 256.0F;
             var14 = (var10 + 15.99F) / 256.0F;
         }
 
-        if (var1.boundingBoxMinY < 0.0 || var1.boundingBoxMaxY > 1.0) {
+        if (this.field_5186 < 0.0 || this.field_5187 > 1.0) {
             var16 = (var11 + 0.0F) / 256.0F;
             var18 = (var11 + 15.99F) / 256.0F;
         }
@@ -4882,10 +5231,10 @@ public class BlockRenderer {
         double var24 = var16;
         double var26 = var18;
         if (this.field_2054 == 2) {
-            var12 = (var10 + var1.boundingBoxMinY * 16.0) / 256.0;
-            var16 = (var11 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var14 = (var10 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + 16 - var1.boundingBoxMaxZ * 16.0) / 256.0;
+            var12 = (var10 + this.field_5186 * 16.0) / 256.0;
+            var16 = (var11 + 16 - this.field_5188 * 16.0) / 256.0;
+            var14 = (var10 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + 16 - this.field_5189 * 16.0) / 256.0;
             var24 = var16;
             var26 = var18;
             var42 = var12;
@@ -4893,10 +5242,10 @@ public class BlockRenderer {
             var16 = var18;
             var18 = var24;
         } else if (this.field_2054 == 1) {
-            var12 = (var10 + 16 - var1.boundingBoxMaxY * 16.0) / 256.0;
-            var16 = (var11 + var1.boundingBoxMaxZ * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMinY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMinZ * 16.0) / 256.0;
+            var12 = (var10 + 16 - this.field_5187 * 16.0) / 256.0;
+            var16 = (var11 + this.field_5189 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5186 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5188 * 16.0) / 256.0;
             var42 = var14;
             var22 = var12;
             var12 = var42;
@@ -4904,21 +5253,21 @@ public class BlockRenderer {
             var24 = var18;
             var26 = var16;
         } else if (this.field_2054 == 3) {
-            var12 = (var10 + 16 - var1.boundingBoxMinZ * 16.0) / 256.0;
-            var14 = (var10 + 16 - var1.boundingBoxMaxZ * 16.0 - 0.01) / 256.0;
-            var16 = (var11 + var1.boundingBoxMaxY * 16.0) / 256.0;
-            var18 = (var11 + var1.boundingBoxMinY * 16.0 - 0.01) / 256.0;
+            var12 = (var10 + 16 - this.field_5188 * 16.0) / 256.0;
+            var14 = (var10 + 16 - this.field_5189 * 16.0 - 0.01) / 256.0;
+            var16 = (var11 + this.field_5187 * 16.0) / 256.0;
+            var18 = (var11 + this.field_5186 * 16.0 - 0.01) / 256.0;
             var42 = var14;
             var22 = var12;
             var24 = var16;
             var26 = var18;
         }
 
-        double var28 = var2 + var1.boundingBoxMaxX;
-        double var30 = var4 + var1.boundingBoxMinY;
-        double var32 = var4 + var1.boundingBoxMaxY;
-        double var34 = var6 + var1.boundingBoxMinZ;
-        double var36 = var6 + var1.boundingBoxMaxZ;
+        double var28 = var2 + this.field_5185;
+        double var30 = var4 + this.field_5186;
+        double var32 = var4 + this.field_5187;
+        double var34 = var6 + this.field_5188;
+        double var36 = var6 + this.field_5189;
         if (this.field_2058) {
             var9.color(this.field_2038, this.field_2042, this.field_2046);
             var9.setLight(this.field_2034);
@@ -4956,17 +5305,18 @@ public class BlockRenderer {
         }
 
         int var14 = var1.getBlockType();
+        this.method_4320(var1);
         if (var14 != 0 && var14 != 31 && var14 != 16 && var14 != 26) {
             if (var14 == 1) {
                 var4.begin();
                 var4.normal(0.0F, -1.0F, 0.0F);
-                this.method_1445(var1, var2, -0.5, -0.5, -0.5);
+                this.method_1445(var1, var2, -0.5, -0.5, -0.5, 1.0F);
                 var4.end();
             } else if (var14 == 19) {
                 var4.begin();
                 var4.normal(0.0F, -1.0F, 0.0F);
                 var1.setBlockItemBounds();
-                this.method_1446(var1, var2, var1.boundingBoxMaxY, -0.5, -0.5, -0.5);
+                this.method_1446(var1, var2, this.field_5187, -0.5, -0.5, -0.5);
                 var4.end();
             } else if (var14 == 23) {
                 var4.begin();
@@ -5028,11 +5378,11 @@ public class BlockRenderer {
             } else if (var14 == 10) {
                 for (int var17 = 0; var17 < 2; var17++) {
                     if (var17 == 0) {
-                        var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.5F);
+                        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 0.5);
                     }
 
                     if (var17 == 1) {
-                        var1.setBoundingBox(0.0F, 0.0F, 0.5F, 1.0F, 0.5F, 1.0F);
+                        this.method_4311(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -5067,50 +5417,50 @@ public class BlockRenderer {
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
                 var4.begin();
 
-                for (int var22 = 0; var22 < 8; var22++) {
-                    byte var28 = 0;
-                    byte var29 = 1;
-                    if (var22 == 0) {
-                        var28 = 2;
+                for (int var24 = 0; var24 < 8; var24++) {
+                    byte var30 = 0;
+                    byte var31 = 1;
+                    if (var24 == 0) {
+                        var30 = 2;
                     }
 
-                    if (var22 == 1) {
-                        var28 = 3;
+                    if (var24 == 1) {
+                        var30 = 3;
                     }
 
-                    if (var22 == 2) {
-                        var28 = 4;
+                    if (var24 == 2) {
+                        var30 = 4;
                     }
 
-                    if (var22 == 3) {
-                        var28 = 5;
-                        var29 = 2;
+                    if (var24 == 3) {
+                        var30 = 5;
+                        var31 = 2;
                     }
 
-                    if (var22 == 4) {
-                        var28 = 6;
-                        var29 = 3;
+                    if (var24 == 4) {
+                        var30 = 6;
+                        var31 = 3;
                     }
 
-                    if (var22 == 5) {
-                        var28 = 7;
-                        var29 = 5;
+                    if (var24 == 5) {
+                        var30 = 7;
+                        var31 = 5;
                     }
 
-                    if (var22 == 6) {
-                        var28 = 6;
-                        var29 = 2;
+                    if (var24 == 6) {
+                        var30 = 6;
+                        var31 = 2;
                     }
 
-                    if (var22 == 7) {
-                        var28 = 3;
+                    if (var24 == 7) {
+                        var30 = 3;
                     }
 
-                    float var11 = var28 / 16.0F;
+                    float var11 = var30 / 16.0F;
                     float var12 = 1.0F - var18 / 16.0F;
-                    float var13 = 1.0F - (var18 + var29) / 16.0F;
-                    var18 += var29;
-                    var1.setBoundingBox(0.5F - var11, var13, 0.5F - var11, 0.5F + var11, var12, 0.5F + var11);
+                    float var13 = 1.0F - (var18 + var31) / 16.0F;
+                    var18 += var31;
+                    this.method_4311(0.5F - var11, var13, 0.5F - var11, 0.5F + var11, var12, 0.5F + var11);
                     var4.normal(0.0F, -1.0F, 0.0F);
                     this.method_1444(var1, 0.0, 0.0, 0.0, var1.method_395(0));
                     var4.normal(0.0F, 1.0F, 0.0F);
@@ -5127,70 +5477,25 @@ public class BlockRenderer {
 
                 var4.end();
                 GL11.glTranslatef(0.5F, 0.5F, 0.5F);
-                var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (var14 == 11) {
                 for (int var19 = 0; var19 < 4; var19++) {
-                    float var23 = 0.125F;
+                    float var25 = 0.125F;
                     if (var19 == 0) {
-                        var1.setBoundingBox(0.5F - var23, 0.0F, 0.0F, 0.5F + var23, 1.0F, var23 * 2.0F);
+                        this.method_4311(0.5F - var25, 0.0, 0.0, 0.5F + var25, 1.0, var25 * 2.0F);
                     }
 
                     if (var19 == 1) {
-                        var1.setBoundingBox(0.5F - var23, 0.0F, 1.0F - var23 * 2.0F, 0.5F + var23, 1.0F, 1.0F);
-                    }
-
-                    var23 = 0.0625F;
-                    if (var19 == 2) {
-                        var1.setBoundingBox(0.5F - var23, 1.0F - var23 * 3.0F, -var23 * 2.0F, 0.5F + var23, 1.0F - var23, 1.0F + var23 * 2.0F);
-                    }
-
-                    if (var19 == 3) {
-                        var1.setBoundingBox(0.5F - var23, 0.5F - var23 * 3.0F, -var23 * 2.0F, 0.5F + var23, 0.5F - var23, 1.0F + var23 * 2.0F);
-                    }
-
-                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-                    var4.begin();
-                    var4.normal(0.0F, -1.0F, 0.0F);
-                    this.method_1444(var1, 0.0, 0.0, 0.0, var1.method_395(0));
-                    var4.end();
-                    var4.begin();
-                    var4.normal(0.0F, 1.0F, 0.0F);
-                    this.method_1456(var1, 0.0, 0.0, 0.0, var1.method_395(1));
-                    var4.end();
-                    var4.begin();
-                    var4.normal(0.0F, 0.0F, -1.0F);
-                    this.method_1461(var1, 0.0, 0.0, 0.0, var1.method_395(2));
-                    var4.end();
-                    var4.begin();
-                    var4.normal(0.0F, 0.0F, 1.0F);
-                    this.method_1465(var1, 0.0, 0.0, 0.0, var1.method_395(3));
-                    var4.end();
-                    var4.begin();
-                    var4.normal(-1.0F, 0.0F, 0.0F);
-                    this.method_1468(var1, 0.0, 0.0, 0.0, var1.method_395(4));
-                    var4.end();
-                    var4.begin();
-                    var4.normal(1.0F, 0.0F, 0.0F);
-                    this.method_1470(var1, 0.0, 0.0, 0.0, var1.method_395(5));
-                    var4.end();
-                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
-                }
-
-                var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-            } else if (var14 == 21) {
-                for (int var20 = 0; var20 < 3; var20++) {
-                    float var25 = 0.0625F;
-                    if (var20 == 0) {
-                        var1.setBoundingBox(0.5F - var25, 0.3F, 0.0F, 0.5F + var25, 1.0F, var25 * 2.0F);
-                    }
-
-                    if (var20 == 1) {
-                        var1.setBoundingBox(0.5F - var25, 0.3F, 1.0F - var25 * 2.0F, 0.5F + var25, 1.0F, 1.0F);
+                        this.method_4311(0.5F - var25, 0.0, 1.0F - var25 * 2.0F, 0.5F + var25, 1.0, 1.0);
                     }
 
                     var25 = 0.0625F;
-                    if (var20 == 2) {
-                        var1.setBoundingBox(0.5F - var25, 0.5F, 0.0F, 0.5F + var25, 1.0F - var25, 1.0F);
+                    if (var19 == 2) {
+                        this.method_4311(0.5F - var25, 1.0F - var25 * 3.0F, -var25 * 2.0F, 0.5F + var25, 1.0F - var25, 1.0F + var25 * 2.0F);
+                    }
+
+                    if (var19 == 3) {
+                        this.method_4311(0.5F - var25, 0.5F - var25 * 3.0F, -var25 * 2.0F, 0.5F + var25, 0.5F - var25, 1.0F + var25 * 2.0F);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -5221,7 +5526,136 @@ public class BlockRenderer {
                     GL11.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
 
-                var1.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+            } else if (var14 == 21) {
+                for (int var20 = 0; var20 < 3; var20++) {
+                    float var27 = 0.0625F;
+                    if (var20 == 0) {
+                        this.method_4311(0.5F - var27, 0.3F, 0.0, 0.5F + var27, 1.0, var27 * 2.0F);
+                    }
+
+                    if (var20 == 1) {
+                        this.method_4311(0.5F - var27, 0.3F, 1.0F - var27 * 2.0F, 0.5F + var27, 1.0, 1.0);
+                    }
+
+                    var27 = 0.0625F;
+                    if (var20 == 2) {
+                        this.method_4311(0.5F - var27, 0.5, 0.0, 0.5F + var27, 1.0F - var27, 1.0);
+                    }
+
+                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    var4.begin();
+                    var4.normal(0.0F, -1.0F, 0.0F);
+                    this.method_1444(var1, 0.0, 0.0, 0.0, var1.method_395(0));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 1.0F, 0.0F);
+                    this.method_1456(var1, 0.0, 0.0, 0.0, var1.method_395(1));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, -1.0F);
+                    this.method_1461(var1, 0.0, 0.0, 0.0, var1.method_395(2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, 1.0F);
+                    this.method_1465(var1, 0.0, 0.0, 0.0, var1.method_395(3));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(-1.0F, 0.0F, 0.0F);
+                    this.method_1468(var1, 0.0, 0.0, 0.0, var1.method_395(4));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(1.0F, 0.0F, 0.0F);
+                    this.method_1470(var1, 0.0, 0.0, 0.0, var1.method_395(5));
+                    var4.end();
+                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                }
+            } else if (var14 == 32) {
+                for (int var21 = 0; var21 < 2; var21++) {
+                    if (var21 == 0) {
+                        this.method_4311(0.0, 0.0, 0.3125, 1.0, 0.8125, 0.6875);
+                    }
+
+                    if (var21 == 1) {
+                        this.method_4311(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
+                    }
+
+                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    var4.begin();
+                    var4.normal(0.0F, -1.0F, 0.0F);
+                    this.method_1444(var1, 0.0, 0.0, 0.0, var1.method_396(0, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 1.0F, 0.0F);
+                    this.method_1456(var1, 0.0, 0.0, 0.0, var1.method_396(1, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, -1.0F);
+                    this.method_1461(var1, 0.0, 0.0, 0.0, var1.method_396(2, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, 1.0F);
+                    this.method_1465(var1, 0.0, 0.0, 0.0, var1.method_396(3, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(-1.0F, 0.0F, 0.0F);
+                    this.method_1468(var1, 0.0, 0.0, 0.0, var1.method_396(4, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(1.0F, 0.0F, 0.0F);
+                    this.method_1470(var1, 0.0, 0.0, 0.0, var1.method_396(5, var2));
+                    var4.end();
+                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                }
+
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+            } else if (var14 == 35) {
+                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                this.method_4316((AnvilBlock)var1, 0, 0, 0, var2, true);
+                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+            } else if (var14 == 34) {
+                for (int var22 = 0; var22 < 3; var22++) {
+                    if (var22 == 0) {
+                        this.method_4311(0.125, 0.0, 0.125, 0.875, 0.1875, 0.875);
+                        this.method_4312(Block.OBSIDIAN.field_439);
+                    } else if (var22 == 1) {
+                        this.method_4311(0.1875, 0.1875, 0.1875, 0.8125, 0.875, 0.8125);
+                        this.method_4312(41);
+                    } else if (var22 == 2) {
+                        this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+                        this.method_4312(Block.GLASS_BLOCK.field_439);
+                    }
+
+                    GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                    var4.begin();
+                    var4.normal(0.0F, -1.0F, 0.0F);
+                    this.method_1444(var1, 0.0, 0.0, 0.0, var1.method_396(0, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 1.0F, 0.0F);
+                    this.method_1456(var1, 0.0, 0.0, 0.0, var1.method_396(1, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, -1.0F);
+                    this.method_1461(var1, 0.0, 0.0, 0.0, var1.method_396(2, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(0.0F, 0.0F, 1.0F);
+                    this.method_1465(var1, 0.0, 0.0, 0.0, var1.method_396(3, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(-1.0F, 0.0F, 0.0F);
+                    this.method_1468(var1, 0.0, 0.0, 0.0, var1.method_396(4, var2));
+                    var4.end();
+                    var4.begin();
+                    var4.normal(1.0F, 0.0F, 0.0F);
+                    this.method_1470(var1, 0.0, 0.0, 0.0, var1.method_396(5, var2));
+                    var4.end();
+                    GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+                }
+
+                this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+                this.method_1431();
             }
         } else {
             if (var14 == 16) {
@@ -5229,6 +5663,7 @@ public class BlockRenderer {
             }
 
             var1.setBlockItemBounds();
+            this.method_4320(var1);
             GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
             var4.begin();
@@ -5237,10 +5672,10 @@ public class BlockRenderer {
             var4.end();
             if (var5 && this.field_2048) {
                 int var15 = var1.method_459(var2);
-                float var21 = (var15 >> 16 & 0xFF) / 255.0F;
-                float var27 = (var15 >> 8 & 0xFF) / 255.0F;
+                float var23 = (var15 >> 16 & 0xFF) / 255.0F;
+                float var29 = (var15 >> 8 & 0xFF) / 255.0F;
                 float var10 = (var15 & 0xFF) / 255.0F;
-                GL11.glColor4f(var21 * var3, var27 * var3, var10 * var3, 1.0F);
+                GL11.glColor4f(var23 * var3, var29 * var3, var10 * var3, 1.0F);
             }
 
             var4.begin();
@@ -5288,8 +5723,14 @@ public class BlockRenderer {
             return true;
         } else if (var0 == 21) {
             return true;
+        } else if (var0 == 16) {
+            return true;
+        } else if (var0 == 26) {
+            return true;
+        } else if (var0 == 32) {
+            return true;
         } else {
-            return var0 == 16 ? true : var0 == 26;
+            return var0 == 34 ? true : var0 == 35;
         }
     }
 }

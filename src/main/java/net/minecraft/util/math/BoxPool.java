@@ -56,5 +56,13 @@ public class BoxPool {
         this.index = 0;
         this.pool.clear();
     }
+
+    public int size() {
+        return this.pool.size();
+    }
+
+    public int getIndex() {
+        return this.index;
+    }
 }
 

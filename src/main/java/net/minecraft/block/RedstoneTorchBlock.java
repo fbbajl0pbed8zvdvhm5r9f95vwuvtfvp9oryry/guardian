@@ -26,7 +26,7 @@ public class RedstoneTorchBlock extends TorchBlock {
         }
 
         if (var5) {
-            ((List)turnOffEntries.get(var1)).add(new class_166(var2, var3, var4, var1.getTimeOfDay()));
+            ((List)turnOffEntries.get(var1)).add(new class_166(var2, var3, var4, var1.getLastUpdateTime()));
         }
 
         int var6 = 0;
@@ -116,7 +116,7 @@ public class RedstoneTorchBlock extends TorchBlock {
         boolean var6 = this.method_347(var1, var2, var3, var4);
         List var7 = (List)turnOffEntries.get(var1);
 
-        while (var7 != null && !var7.isEmpty() && var1.getTimeOfDay() - ((class_166)var7.get(0)).field_297 > 60L) {
+        while (var7 != null && !var7.isEmpty() && var1.getLastUpdateTime() - ((class_166)var7.get(0)).field_297 > 60L) {
             var7.remove(0);
         }
 
@@ -148,7 +148,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         return var5 == 0 ? this.method_426(var1, var2, var3, var4, var5) : false;
     }
 
@@ -190,16 +190,6 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Block.LIT_REDSTONE_TORCH.id;
-    }
-
-    @Override
-    public void method_423(World var1, long var2, long var4) {
-        List var6 = (List)turnOffEntries.get(var1);
-        if (var6 != null) {
-            for (class_166 var8 : var6) {
-                var8.field_297 += var2;
-            }
-        }
     }
 }
 

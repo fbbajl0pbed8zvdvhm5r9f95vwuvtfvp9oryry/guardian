@@ -13,6 +13,9 @@ import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.NotFoundException;
+import net.minecraft.command.PlayerNotFoundException;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.util.PlayerSelector;
 
 public class CommandRegistry implements CommandRegistryProvider {
     private final Map commandMap = new HashMap();
@@ -28,6 +31,7 @@ public class CommandRegistry implements CommandRegistryProvider {
         String var4 = var3[0];
         var3 = method_3104(var3);
         Command var5 = (Command)this.commandMap.get(var4);
+        int var6 = this.method_4642(var5, var3);
 
         try {
             if (var5 == null) {
@@ -35,17 +39,34 @@ public class CommandRegistry implements CommandRegistryProvider {
             }
 
             if (var5.isAccessible(var1)) {
-                var5.execute(var1, var3);
+                if (var6 > -1) {
+                    ServerPlayerEntity[] var7 = PlayerSelector.selectPlayers(var1, var3[var6]);
+                    String var8 = var3[var6];
+
+                    for (ServerPlayerEntity var12 : var7) {
+                        var3[var6] = var12.getTranslationKey();
+
+                        try {
+                            var5.execute(var1, var3);
+                        } catch (PlayerNotFoundException var14) {
+                            var1.method_3331("§c" + var1.translate(var14.getMessage(), var14.getArgs()));
+                        }
+                    }
+
+                    var3[var6] = var8;
+                } else {
+                    var5.execute(var1, var3);
+                }
             } else {
                 var1.method_3331("§cYou do not have permission to use this command.");
             }
-        } catch (IncorrectUsageException var7) {
-            var1.method_3331("§c" + var1.translate("commands.generic.usage", var1.translate(var7.getMessage(), var7.getArgs())));
-        } catch (CommandException var8) {
-            var1.method_3331("§c" + var1.translate(var8.getMessage(), var8.getArgs()));
-        } catch (Throwable var9) {
+        } catch (IncorrectUsageException var15) {
+            var1.method_3331("§c" + var1.translate("commands.generic.usage", var1.translate(var15.getMessage(), var15.getArgs())));
+        } catch (CommandException var16) {
+            var1.method_3331("§c" + var1.translate(var16.getMessage(), var16.getArgs()));
+        } catch (Throwable var17) {
             var1.method_3331("§c" + var1.translate("commands.generic.exception"));
-            var9.printStackTrace();
+            var17.printStackTrace();
         }
     }
 
@@ -117,6 +138,20 @@ public class CommandRegistry implements CommandRegistryProvider {
     @Override
     public Map getCommandMap() {
         return this.commandMap;
+    }
+
+    private int method_4642(Command var1, String[] var2) {
+        if (var1 == null) {
+            return -1;
+        }
+
+        for (int var3 = 0; var3 < var2.length; var3++) {
+            if (var1.method_4674(var3) && PlayerSelector.method_4088(var2[var3])) {
+                return var3;
+            }
+        }
+
+        return -1;
     }
 }
 

@@ -21,8 +21,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class CreeperEntity extends HostileEntity {
-    int currentFuseTime;
-    int lastFuseTime;
+    private int lastFuseTime;
+    private int currentFuseTime;
+    private int fuseTime = 30;
+    private int explosionRadius = 3;
 
     public CreeperEntity(World var1) {
         super(var1);
@@ -44,6 +46,20 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
+    public int getSafeFallDistance() {
+        return this.method_2623() == null ? 3 : 3 + (this.health - 1);
+    }
+
+    @Override
+    protected void method_2490(float var1) {
+        super.method_2490(var1);
+        this.currentFuseTime = (int)(this.currentFuseTime + var1 * 1.5F);
+        if (this.currentFuseTime > this.fuseTime - 5) {
+            this.currentFuseTime = this.fuseTime - 5;
+        }
+    }
+
+    @Override
     public int method_2599() {
         return 20;
     }
@@ -61,12 +77,22 @@ public class CreeperEntity extends HostileEntity {
         if (this.dataTracker.getByte(17) == 1) {
             var1.putBoolean("powered", true);
         }
+
+        var1.putShort("Fuse", (short)this.fuseTime);
+        var1.putByte("ExplosionRadius", (byte)this.explosionRadius);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
         this.dataTracker.setProperty(17, (byte)(var1.getBoolean("powered") ? 1 : 0));
+        if (var1.contains("Fuse")) {
+            this.fuseTime = var1.getShort("Fuse");
+        }
+
+        if (var1.contains("ExplosionRadius")) {
+            this.explosionRadius = var1.getByte("ExplosionRadius");
+        }
     }
 
     @Override
@@ -83,13 +109,14 @@ public class CreeperEntity extends HostileEntity {
                 this.currentFuseTime = 0;
             }
 
-            if (this.currentFuseTime >= 30) {
-                this.currentFuseTime = 30;
+            if (this.currentFuseTime >= this.fuseTime) {
+                this.currentFuseTime = this.fuseTime;
                 if (!this.world.isClient) {
+                    boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");
                     if (this.method_3074()) {
-                        this.world.method_3629(this, this.x, this.y, this.z, 6.0F);
+                        this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius * 2, var2);
                     } else {
-                        this.world.method_3629(this, this.x, this.y, this.z, 3.0F);
+                        this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius, var2);
                     }
 
                     this.remove();
@@ -102,12 +129,12 @@ public class CreeperEntity extends HostileEntity {
 
     @Override
     protected String getHurtSound() {
-        return "mob.creeper";
+        return "mob.creeper.say";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.creeperdeath";
+        return "mob.creeper.death";
     }
 
     @Override
@@ -129,7 +156,7 @@ public class CreeperEntity extends HostileEntity {
 
     @Environment(EnvType.CLIENT)
     public float getClientFuseTime(float var1) {
-        return (this.lastFuseTime + (this.currentFuseTime - this.lastFuseTime) * var1) / 28.0F;
+        return (this.lastFuseTime + (this.currentFuseTime - this.lastFuseTime) * var1) / (this.fuseTime - 2);
     }
 
     @Override

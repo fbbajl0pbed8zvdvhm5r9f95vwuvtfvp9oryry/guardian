@@ -117,7 +117,7 @@ public class SaplingBlock extends FlowerBlock {
     }
 
     @Override
-    protected int method_431(int var1) {
+    public int method_431(int var1) {
         return var1 & 3;
     }
 

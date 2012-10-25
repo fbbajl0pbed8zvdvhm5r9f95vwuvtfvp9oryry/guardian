@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.model.EnderDragonModel;
+import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonEntityRenderer extends MobEntityRenderer {
-    public static EnderDragonEntity field_2089;
     private static int field_2091 = 0;
     protected EnderDragonModel dragonModel = (EnderDragonModel)this.field_2130;
 
@@ -67,7 +67,7 @@ public class EnderDragonEntityRenderer extends MobEntityRenderer {
     }
 
     public void render(EnderDragonEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        field_2089 = var1;
+        BossBar.update(var1, false);
         if (field_2091 != 4) {
             this.field_2130 = new EnderDragonModel(0.0F);
             field_2091 = 4;

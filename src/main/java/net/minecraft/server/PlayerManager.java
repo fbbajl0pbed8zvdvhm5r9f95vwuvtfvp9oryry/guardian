@@ -4,12 +4,14 @@ import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.PortalTeleporter;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,6 +19,7 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Connection;
 import net.minecraft.network.Packet;
+import net.minecraft.network.class_716;
 import net.minecraft.network.packet.s2c.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
@@ -92,7 +95,7 @@ public abstract class PlayerManager {
         this.sendPlayerList(var2);
         var6.requestTeleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.server.getLAN().addListener(var6);
-        var6.sendPacket(new WorldTimeUpdateS2CPacket(var4.getTimeOfDay()));
+        var6.sendPacket(new WorldTimeUpdateS2CPacket(var4.getLastUpdateTime(), var4.getTimeOfDay()));
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.method_2151(this.server.getResourcePackUrl(), this.server.method_2982());
         }
@@ -226,55 +229,57 @@ public abstract class PlayerManager {
         this.players.remove(var1);
         this.server.getWorld(var1.dimension).method_3700(var1);
         BlockPos var4 = var1.method_3186();
+        boolean var5 = var1.isSpawnForced();
         var1.dimension = var2;
-        ServerPlayerInteractionManager var5;
+        ServerPlayerInteractionManager var6;
         if (this.server.isDemo()) {
-            var5 = new DemoServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
+            var6 = new DemoServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
         } else {
-            var5 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
+            var6 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
         }
 
-        ServerPlayerEntity var6 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.username, var5);
-        var6.copyFrom(var1, var3);
-        var6.id = var1.id;
-        var6.field_2823 = var1.field_2823;
-        ServerWorld var7 = this.server.getWorld(var1.dimension);
-        this.setGameMode(var6, var1, var7);
+        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.username, var6);
+        var7.field_2823 = var1.field_2823;
+        var7.copyFrom(var1, var3);
+        var7.id = var1.id;
+        ServerWorld var8 = this.server.getWorld(var1.dimension);
+        this.setGameMode(var7, var1, var8);
         if (var4 != null) {
-            BlockPos var8 = PlayerEntity.method_3169(this.server.getWorld(var1.dimension), var4);
-            if (var8 != null) {
-                var6.refreshPositionAndAngles(var8.x + 0.5F, var8.y + 0.1F, var8.z + 0.5F, 0.0F, 0.0F);
-                var6.method_3161(var4);
+            BlockPos var9 = PlayerEntity.method_3169(this.server.getWorld(var1.dimension), var4, var5);
+            if (var9 != null) {
+                var7.refreshPositionAndAngles(var9.x + 0.5F, var9.y + 0.1F, var9.z + 0.5F, 0.0F, 0.0F);
+                var7.method_4573(var4, var5);
             } else {
-                var6.field_2823.sendPacket(new GameStateChangeS2CPacket(0, 0));
+                var7.field_2823.sendPacket(new GameStateChangeS2CPacket(0, 0));
             }
         }
 
-        var7.chunkCache.getOrGenerateChunk((int)var6.x >> 4, (int)var6.z >> 4);
+        var8.chunkCache.getOrGenerateChunk((int)var7.x >> 4, (int)var7.z >> 4);
 
-        while (!var7.doesBoxCollide(var6, var6.boundingBox).isEmpty()) {
-            var6.updatePosition(var6.x, var6.y + 1.0, var6.z);
+        while (!var8.doesBoxCollide(var7, var7.boundingBox).isEmpty()) {
+            var7.updatePosition(var7.x, var7.y + 1.0, var7.z);
         }
 
-        var6.field_2823
+        var7.field_2823
             .sendPacket(
                 new PlayerRespawnS2CPacket(
-                    var6.dimension,
-                    (byte)var6.world.difficulty,
-                    var6.world.getLevelProperties().getGeneratorType(),
-                    var6.world.getMaxBuildHeight(),
-                    var6.interactionManager.getGameMode()
+                    var7.dimension,
+                    (byte)var7.world.difficulty,
+                    var7.world.getLevelProperties().getGeneratorType(),
+                    var7.world.getMaxBuildHeight(),
+                    var7.interactionManager.getGameMode()
                 )
             );
-        BlockPos var9 = var7.getWorldSpawnPos();
-        var6.field_2823.requestTeleport(var6.x, var6.y, var6.z, var6.yaw, var6.pitch);
-        var6.field_2823.sendPacket(new PlayerSpawnPositionChangeS2CPacket(var9.x, var9.y, var9.z));
-        this.sendWorldInfo(var6, var7);
-        var7.getPlayerWorldManager().method_2109(var6);
-        var7.spawnEntity(var6);
-        this.players.add(var6);
-        var6.listenToScreenHandler();
-        return var6;
+        BlockPos var10 = var8.getWorldSpawnPos();
+        var7.field_2823.requestTeleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
+        var7.field_2823.sendPacket(new PlayerSpawnPositionChangeS2CPacket(var10.x, var10.y, var10.z));
+        var7.field_2823.sendPacket(new class_716(var7.experienceProgress, var7.totalExperience, var7.experienceLevel));
+        this.sendWorldInfo(var7, var8);
+        var8.getPlayerWorldManager().method_2109(var7);
+        var8.spawnEntity(var7);
+        this.players.add(var7);
+        var7.listenToScreenHandler();
+        return var7;
     }
 
     public void teleportToDimension(ServerPlayerEntity var1, int var2) {
@@ -294,55 +299,69 @@ public abstract class PlayerManager {
             );
         var4.method_3700(var1);
         var1.removed = false;
-        double var6 = var1.x;
-        double var8 = var1.z;
-        double var10 = 8.0;
-        if (var1.dimension == -1) {
-            var6 /= var10;
-            var8 /= var10;
-            var1.refreshPositionAndAngles(var6, var1.y, var8, var1.yaw, var1.pitch);
-            if (var1.isAlive()) {
-                var4.checkChunk(var1, false);
-            }
-        } else if (var1.dimension == 0) {
-            var6 *= var10;
-            var8 *= var10;
-            var1.refreshPositionAndAngles(var6, var1.y, var8, var1.yaw, var1.pitch);
-            if (var1.isAlive()) {
-                var4.checkChunk(var1, false);
-            }
-        } else {
-            BlockPos var12 = var5.getWorldSpawn();
-            var6 = var12.x;
-            var1.y = var12.y;
-            var8 = var12.z;
-            var1.refreshPositionAndAngles(var6, var1.y, var8, 90.0F, 0.0F);
-            if (var1.isAlive()) {
-                var4.checkChunk(var1, false);
-            }
-        }
-
-        if (var3 != 1) {
-            var6 = MathHelper.clamp((int)var6, -29999872, 29999872);
-            var8 = MathHelper.clamp((int)var8, -29999872, 29999872);
-            if (var1.isAlive()) {
-                var5.spawnEntity(var1);
-                var1.refreshPositionAndAngles(var6, var1.y, var8, var1.yaw, var1.pitch);
-                var5.checkChunk(var1, false);
-                new PortalTeleporter().method_3801(var5, var1);
-            }
-        }
-
-        var1.setWorld(var5);
+        this.method_4399(var1, var3, var4, var5);
         this.method_1986(var1, var4);
         var1.field_2823.requestTeleport(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
         var1.interactionManager.setWorld(var5);
         this.sendWorldInfo(var1, var5);
         this.method_2009(var1);
 
-        for (StatusEffectInstance var13 : var1.getEffects()) {
-            var1.field_2823.sendPacket(new EntityStatusEffectS2CPacket(var1.id, var13));
+        for (StatusEffectInstance var7 : var1.getEffects()) {
+            var1.field_2823.sendPacket(new EntityStatusEffectS2CPacket(var1.id, var7));
         }
+    }
+
+    public void method_4399(Entity var1, int var2, ServerWorld var3, ServerWorld var4) {
+        double var5 = var1.x;
+        double var7 = var1.z;
+        double var9 = 8.0;
+        double var11 = var1.x;
+        double var13 = var1.y;
+        double var15 = var1.z;
+        float var17 = var1.yaw;
+        if (var1.dimension == -1) {
+            var5 /= var9;
+            var7 /= var9;
+            var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
+            if (var1.isAlive()) {
+                var3.checkChunk(var1, false);
+            }
+        } else if (var1.dimension == 0) {
+            var5 *= var9;
+            var7 *= var9;
+            var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
+            if (var1.isAlive()) {
+                var3.checkChunk(var1, false);
+            }
+        } else {
+            BlockPos var18;
+            if (var2 == 1) {
+                var18 = var4.getWorldSpawnPos();
+            } else {
+                var18 = var4.getWorldSpawn();
+            }
+
+            var5 = var18.x;
+            var1.y = var18.y;
+            var7 = var18.z;
+            var1.refreshPositionAndAngles(var5, var1.y, var7, 90.0F, 0.0F);
+            if (var1.isAlive()) {
+                var3.checkChunk(var1, false);
+            }
+        }
+
+        if (var2 != 1) {
+            var5 = MathHelper.clamp((int)var5, -29999872, 29999872);
+            var7 = MathHelper.clamp((int)var7, -29999872, 29999872);
+            if (var1.isAlive()) {
+                var4.spawnEntity(var1);
+                var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
+                var4.checkChunk(var1, false);
+                new PortalTeleporter().method_4699(var4, var1, var11, var13, var15, var17);
+            }
+        }
+
+        var1.setWorld(var4);
     }
 
     public void updatePlayerLatency() {
@@ -433,6 +452,48 @@ public abstract class PlayerManager {
         return null;
     }
 
+    public List method_4400(BlockPos var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+        if (this.players.isEmpty()) {
+            return null;
+        }
+
+        List var8 = new ArrayList();
+        boolean var9 = var4 < 0;
+        int var10 = var2 * var2;
+        int var11 = var3 * var3;
+        var4 = MathHelper.abs(var4);
+
+        for (int var12 = 0; var12 < this.players.size(); var12++) {
+            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
+            if (var1 != null && (var2 > 0 || var3 > 0)) {
+                float var14 = var1.squaredDistanceTo(var13.getPosition());
+                if (var2 > 0 && var14 < var10 || var3 > 0 && var14 > var11) {
+                    continue;
+                }
+            }
+
+            if ((var5 == GameMode.NOT_SET.getGameModeId() || var5 == var13.interactionManager.getGameMode().getGameModeId())
+                && (var6 <= 0 || var13.experienceLevel >= var6)
+                && var13.experienceLevel <= var7) {
+                var8.add(var13);
+            }
+        }
+
+        if (var1 != null) {
+            Collections.sort(var8, new class_1384(var1));
+        }
+
+        if (var9) {
+            Collections.reverse(var8);
+        }
+
+        if (var4 > 0) {
+            var8 = var8.subList(0, Math.min(var4, var8.size()));
+        }
+
+        return var8;
+    }
+
     public void sendToAround(double var1, double var3, double var5, double var7, int var9, Packet var10) {
         this.sendToAround(null, var1, var3, var5, var7, var9, var10);
     }
@@ -476,7 +537,7 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
-        var1.field_2823.sendPacket(new WorldTimeUpdateS2CPacket(var2.getTimeOfDay()));
+        var1.field_2823.sendPacket(new WorldTimeUpdateS2CPacket(var2.getLastUpdateTime(), var2.getTimeOfDay()));
         if (var2.isRaining()) {
             var1.field_2823.sendPacket(new GameStateChangeS2CPacket(1, 0));
         }

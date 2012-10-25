@@ -51,7 +51,7 @@ public class MoveThroughVillageGoal extends Goal {
         }
 
         Vec3d var3 = RandomVectorGenerator.method_2800(
-            this.mob, 10, 7, Vec3d.getVec3dPool().getOrCreate(this.target.field_3661, this.target.field_3662, this.target.field_3663)
+            this.mob, 10, 7, this.mob.world.getVectorPool().getOrCreate(this.target.field_3661, this.target.field_3662, this.target.field_3663)
         );
         if (var3 == null) {
             return false;

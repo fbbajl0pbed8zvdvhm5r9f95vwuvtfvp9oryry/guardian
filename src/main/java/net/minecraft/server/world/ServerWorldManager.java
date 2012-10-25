@@ -67,7 +67,12 @@ public class ServerWorldManager implements WorldEventListener {
     public void dispatchEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
         this.server
             .getPlayerManager()
-            .sendToAround(var1, var3, var4, var5, 64.0, this.world.dimension.dimensionType, new WorldEventS2CPacket(var2, var3, var4, var5, var6));
+            .sendToAround(var1, var3, var4, var5, 64.0, this.world.dimension.dimensionType, new WorldEventS2CPacket(var2, var3, var4, var5, var6, false));
+    }
+
+    @Override
+    public void dispatchWorldEvent(int var1, int var2, int var3, int var4, int var5) {
+        this.server.getPlayerManager().sendToAll(new WorldEventS2CPacket(var1, var2, var3, var4, var5, true));
     }
 
     @Override

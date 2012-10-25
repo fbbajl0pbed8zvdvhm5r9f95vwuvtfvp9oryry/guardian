@@ -60,7 +60,7 @@ public class SpiderEntityModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.field_1535.render(var7);
         this.field_1536.render(var7);
         this.field_1537.render(var7);
@@ -75,52 +75,52 @@ public class SpiderEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.field_1535.posY = var4 / (180.0F / (float)Math.PI);
         this.field_1535.posX = var5 / (180.0F / (float)Math.PI);
-        float var7 = (float) (Math.PI / 4);
-        this.field_1538.posZ = -var7;
-        this.field_1539.posZ = var7;
-        this.field_1540.posZ = -var7 * 0.74F;
-        this.field_1541.posZ = var7 * 0.74F;
-        this.field_1542.posZ = -var7 * 0.74F;
-        this.field_1543.posZ = var7 * 0.74F;
-        this.field_1544.posZ = -var7;
-        this.field_1545.posZ = var7;
-        float var8 = -0.0F;
-        float var9 = (float) (Math.PI / 8);
-        this.field_1538.posY = var9 * 2.0F + var8;
-        this.field_1539.posY = -var9 * 2.0F - var8;
-        this.field_1540.posY = var9 * 1.0F + var8;
-        this.field_1541.posY = -var9 * 1.0F - var8;
-        this.field_1542.posY = -var9 * 1.0F + var8;
-        this.field_1543.posY = var9 * 1.0F - var8;
-        this.field_1544.posY = -var9 * 2.0F + var8;
-        this.field_1545.posY = var9 * 2.0F - var8;
-        float var10 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + 0.0F) * 0.4F) * var2;
-        float var11 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) Math.PI) * 0.4F) * var2;
-        float var12 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI / 2)) * 0.4F) * var2;
-        float var13 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
-        float var14 = Math.abs(MathHelper.sin(var1 * 0.6662F + 0.0F) * 0.4F) * var2;
-        float var15 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) Math.PI) * 0.4F) * var2;
-        float var16 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI / 2)) * 0.4F) * var2;
-        float var17 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
-        this.field_1538.posY += var10;
-        this.field_1539.posY += -var10;
-        this.field_1540.posY += var11;
-        this.field_1541.posY += -var11;
-        this.field_1542.posY += var12;
-        this.field_1543.posY += -var12;
-        this.field_1544.posY += var13;
-        this.field_1545.posY += -var13;
-        this.field_1538.posZ += var14;
-        this.field_1539.posZ += -var14;
-        this.field_1540.posZ += var15;
-        this.field_1541.posZ += -var15;
-        this.field_1542.posZ += var16;
-        this.field_1543.posZ += -var16;
-        this.field_1544.posZ += var17;
-        this.field_1545.posZ += -var17;
+        float var8 = (float) (Math.PI / 4);
+        this.field_1538.posZ = -var8;
+        this.field_1539.posZ = var8;
+        this.field_1540.posZ = -var8 * 0.74F;
+        this.field_1541.posZ = var8 * 0.74F;
+        this.field_1542.posZ = -var8 * 0.74F;
+        this.field_1543.posZ = var8 * 0.74F;
+        this.field_1544.posZ = -var8;
+        this.field_1545.posZ = var8;
+        float var9 = -0.0F;
+        float var10 = (float) (Math.PI / 8);
+        this.field_1538.posY = var10 * 2.0F + var9;
+        this.field_1539.posY = -var10 * 2.0F - var9;
+        this.field_1540.posY = var10 * 1.0F + var9;
+        this.field_1541.posY = -var10 * 1.0F - var9;
+        this.field_1542.posY = -var10 * 1.0F + var9;
+        this.field_1543.posY = var10 * 1.0F - var9;
+        this.field_1544.posY = -var10 * 2.0F + var9;
+        this.field_1545.posY = var10 * 2.0F - var9;
+        float var11 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + 0.0F) * 0.4F) * var2;
+        float var12 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) Math.PI) * 0.4F) * var2;
+        float var13 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI / 2)) * 0.4F) * var2;
+        float var14 = -(MathHelper.cos(var1 * 0.6662F * 2.0F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
+        float var15 = Math.abs(MathHelper.sin(var1 * 0.6662F + 0.0F) * 0.4F) * var2;
+        float var16 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) Math.PI) * 0.4F) * var2;
+        float var17 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI / 2)) * 0.4F) * var2;
+        float var18 = Math.abs(MathHelper.sin(var1 * 0.6662F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * var2;
+        this.field_1538.posY += var11;
+        this.field_1539.posY += -var11;
+        this.field_1540.posY += var12;
+        this.field_1541.posY += -var12;
+        this.field_1542.posY += var13;
+        this.field_1543.posY += -var13;
+        this.field_1544.posY += var14;
+        this.field_1545.posY += -var14;
+        this.field_1538.posZ += var15;
+        this.field_1539.posZ += -var15;
+        this.field_1540.posZ += var16;
+        this.field_1541.posZ += -var16;
+        this.field_1542.posZ += var17;
+        this.field_1543.posZ += -var17;
+        this.field_1544.posZ += var18;
+        this.field_1545.posZ += -var18;
     }
 }
 

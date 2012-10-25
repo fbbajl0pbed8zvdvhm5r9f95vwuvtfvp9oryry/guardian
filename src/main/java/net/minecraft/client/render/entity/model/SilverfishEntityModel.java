@@ -43,7 +43,7 @@ public class SilverfishEntityModel extends EntityModel {
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
 
         for (ModelPart var11 : this.field_1521) {
             var11.render(var7);
@@ -55,10 +55,10 @@ public class SilverfishEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        for (int var7 = 0; var7 < this.field_1521.length; var7++) {
-            this.field_1521[var7].posY = MathHelper.cos(var3 * 0.9F + var7 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(var7 - 2));
-            this.field_1521[var7].pivotX = MathHelper.sin(var3 * 0.9F + var7 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(var7 - 2);
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        for (int var8 = 0; var8 < this.field_1521.length; var8++) {
+            this.field_1521[var8].posY = MathHelper.cos(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(var8 - 2));
+            this.field_1521[var8].pivotX = MathHelper.sin(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(var8 - 2);
         }
 
         this.field_1522[0].posY = this.field_1521[2].posY;

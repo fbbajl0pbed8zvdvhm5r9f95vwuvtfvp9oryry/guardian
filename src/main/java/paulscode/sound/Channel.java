@@ -11,6 +11,7 @@ public class Channel {
     public int channelType;
     private SoundSystemLogger logger;
     public Source attachedSource = null;
+    public int buffersUnqueued = 0;
 
     public Channel(int var1) {
         this.logger = SoundSystemConfig.getLogger();
@@ -35,6 +36,10 @@ public class Channel {
 
     public int buffersProcessed() {
         return 0;
+    }
+
+    public float millisecondsPlayed() {
+        return -1.0F;
     }
 
     public boolean processBuffer() {

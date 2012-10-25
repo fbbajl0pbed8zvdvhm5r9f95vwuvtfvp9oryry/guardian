@@ -54,7 +54,10 @@ public class StayIndoorsGoal extends Goal {
         this.x = -1;
         if (this.entity.squaredDistanceTo(this.door.method_2803(), this.door.field_3662, this.door.method_2807()) > 256.0) {
             Vec3d var1 = RandomVectorGenerator.method_2800(
-                this.entity, 14, 3, Vec3d.getVec3dPool().getOrCreate(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5)
+                this.entity,
+                14,
+                3,
+                this.entity.world.getVectorPool().getOrCreate(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5)
             );
             if (var1 != null) {
                 this.entity.getNavigation().method_2773(var1.x, var1.y, var1.z, 0.3F);

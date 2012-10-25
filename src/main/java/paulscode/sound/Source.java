@@ -26,17 +26,19 @@ public class Source {
     public Vector3D position;
     public int attModel = 0;
     public float distOrRoll = 0.0F;
+    public Vector3D velocity;
     public float gain = 1.0F;
     public float sourceVolume = 1.0F;
     protected float pitch = 1.0F;
     public float distanceFromListener = 0.0F;
     public Channel channel = null;
+    public SoundBuffer soundBuffer = null;
     private boolean active = true;
     private boolean stopped = true;
     private boolean paused = false;
-    protected SoundBuffer soundBuffer = null;
     protected ICodec codec = null;
-    protected boolean reverseByteOrder = false;
+    protected ICodec nextCodec = null;
+    protected LinkedList nextBuffers = null;
     protected LinkedList soundSequenceQueue = null;
     protected final Object soundSequenceLock = new Object();
     public boolean preLoad = false;
@@ -70,6 +72,7 @@ public class Source {
         this.position = new Vector3D(var7, var8, var9);
         this.attModel = var10;
         this.distOrRoll = var11;
+        this.velocity = new Vector3D(0.0F, 0.0F, 0.0F);
         this.temporary = var12;
         if (var2 && var5 != null) {
             this.codec = SoundSystemConfig.getCodec(var5.getFilename());
@@ -86,6 +89,7 @@ public class Source {
         this.position = var1.position.clone();
         this.attModel = var1.attModel;
         this.distOrRoll = var1.distOrRoll;
+        this.velocity = var1.velocity.clone();
         this.temporary = var1.temporary;
         this.sourceVolume = var1.sourceVolume;
         this.rawDataStream = var1.rawDataStream;
@@ -107,6 +111,7 @@ public class Source {
         this.position = new Vector3D(var4, var5, var6);
         this.attModel = var7;
         this.distOrRoll = var8;
+        this.velocity = new Vector3D(0.0F, 0.0F, 0.0F);
         this.temporary = false;
         this.rawDataStream = true;
         this.rawDataFormat = var1;
@@ -152,12 +157,6 @@ public class Source {
         if (!this.toStream) {
             this.errorMessage("Method 'dequeueSound' may only be used for streaming and MIDI sources.");
         } else if (var1 != null && !var1.equals("")) {
-            synchronized (this.soundSequenceLock) {
-                if (this.soundSequenceQueue != null) {
-                    this.soundSequenceQueue.remove(var1);
-                }
-            }
-
             synchronized (this.soundSequenceLock) {
                 if (this.soundSequenceQueue != null) {
                     ListIterator var3 = this.soundSequenceQueue.listIterator();
@@ -238,7 +237,7 @@ public class Source {
         this.lastFadeCheck = var1;
         if (this.fadeOutGain >= 0.0F) {
             if (this.fadeOutMilis == 0L) {
-                this.fadeOutGain = 0.0F;
+                this.fadeOutGain = -1.0F;
                 this.fadeInGain = 0.0F;
                 if (!this.incrementSoundSequence()) {
                     this.stop();
@@ -307,6 +306,44 @@ public class Source {
         }
     }
 
+    public boolean readBuffersFromNextSoundInSequence() {
+        if (!this.toStream) {
+            this.errorMessage("Method 'readBuffersFromNextSoundInSequence' may only be used for streaming sources.");
+            return false;
+        }
+
+        synchronized (this.soundSequenceLock) {
+            if (this.soundSequenceQueue != null && this.soundSequenceQueue.size() > 0) {
+                if (this.nextCodec != null) {
+                    this.nextCodec.cleanup();
+                }
+
+                this.nextCodec = SoundSystemConfig.getCodec(((FilenameURL)this.soundSequenceQueue.get(0)).getFilename());
+                this.nextCodec.initialize(((FilenameURL)this.soundSequenceQueue.get(0)).getURL());
+                Object var2 = null;
+
+                for (int var3 = 0; var3 < SoundSystemConfig.getNumberStreamingBuffers() && !this.nextCodec.endOfStream(); var3++) {
+                    var2 = this.nextCodec.read();
+                    if (var2 != null) {
+                        if (this.nextBuffers == null) {
+                            this.nextBuffers = new LinkedList();
+                        }
+
+                        this.nextBuffers.add(var2);
+                    }
+                }
+
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+
+    public int getSoundSequenceQueueSize() {
+        return this.soundSequenceQueue == null ? 0 : this.soundSequenceQueue.size();
+    }
+
     public void setTemporary(boolean var1) {
         this.temporary = var1;
     }
@@ -339,6 +376,12 @@ public class Source {
         this.distOrRoll = var1;
     }
 
+    public void setVelocity(float var1, float var2, float var3) {
+        this.velocity.field_4100 = var1;
+        this.velocity.field_4101 = var2;
+        this.velocity.field_4102 = var3;
+    }
+
     public float getDistanceFromListener() {
         return this.distanceFromListener;
     }
@@ -358,8 +401,8 @@ public class Source {
         return this.pitch;
     }
 
-    public boolean reverseByteOrderRequired() {
-        return this.reverseByteOrder;
+    public boolean reverseByteOrder() {
+        return SoundSystemConfig.reverseByteOrder(this.libraryType);
     }
 
     public void changeSource(
@@ -438,12 +481,14 @@ public class Source {
         }
 
         if (this.rawDataStream) {
-            if (this.stopped() || this.paused()) {
-                return true;
-            }
+            if (!this.stopped() && !this.paused()) {
+                if (this.channel.buffersProcessed() > 0) {
+                    this.channel.processBuffer();
+                }
 
-            if (this.channel.buffersProcessed() > 0) {
-                this.channel.processBuffer();
+                return true;
+            } else {
+                return true;
             }
         } else {
             if (this.codec == null) {
@@ -470,15 +515,50 @@ public class Source {
 
                     var2.cleanup();
                     var2 = null;
+                    return true;
                 }
 
                 if (this.codec.endOfStream()) {
-                    return false;
+                    synchronized (this.soundSequenceLock) {
+                        if (SoundSystemConfig.getStreamQueueFormatsMatch()) {
+                            if (this.soundSequenceQueue != null && this.soundSequenceQueue.size() > 0) {
+                                if (this.codec != null) {
+                                    this.codec.cleanup();
+                                }
+
+                                this.filenameURL = (FilenameURL)this.soundSequenceQueue.remove(0);
+                                this.codec = SoundSystemConfig.getCodec(this.filenameURL.getFilename());
+                                this.codec.initialize(this.filenameURL.getURL());
+                                var2 = this.codec.read();
+                                if (var2 != null) {
+                                    if (var2.audioData != null) {
+                                        this.channel.queueBuffer(var2.audioData);
+                                    }
+
+                                    var2.cleanup();
+                                    var2 = null;
+                                    return true;
+                                }
+                            } else if (this.toLoop) {
+                                this.codec.initialize(this.filenameURL.getURL());
+                                var2 = this.codec.read();
+                                if (var2 != null) {
+                                    if (var2.audioData != null) {
+                                        this.channel.queueBuffer(var2.audioData);
+                                    }
+
+                                    var2.cleanup();
+                                    var2 = null;
+                                    return true;
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        }
 
-        return true;
+            return false;
+        }
     }
 
     public boolean preLoad() {
@@ -490,19 +570,45 @@ public class Source {
             return false;
         }
 
-        URL var1 = this.filenameURL.getURL();
-        this.codec.initialize(var1);
-        SoundBuffer var2 = null;
+        SoundBuffer var1 = null;
+        boolean var2 = false;
+        synchronized (this.soundSequenceLock) {
+            if (this.nextBuffers == null || this.nextBuffers.isEmpty()) {
+                var2 = true;
+            }
+        }
 
-        for (int var3 = 0; var3 < SoundSystemConfig.getNumberStreamingBuffers(); var3++) {
-            var2 = this.codec.read();
-            if (var2 != null) {
-                if (this.soundBuffer.audioData != null) {
-                    this.channel.queueBuffer(this.soundBuffer.audioData);
+        if (this.nextCodec != null && !var2) {
+            this.codec = this.nextCodec;
+            this.nextCodec = null;
+            synchronized (this.soundSequenceLock) {
+                while (!this.nextBuffers.isEmpty()) {
+                    var1 = (SoundBuffer)this.nextBuffers.remove(0);
+                    if (var1 != null) {
+                        if (var1.audioData != null) {
+                            this.channel.queueBuffer(var1.audioData);
+                        }
+
+                        var1.cleanup();
+                        var1 = null;
+                    }
                 }
+            }
+        } else {
+            this.nextCodec = null;
+            URL var12 = this.filenameURL.getURL();
+            this.codec.initialize(var12);
 
-                var2.cleanup();
-                var2 = null;
+            for (int var4 = 0; var4 < SoundSystemConfig.getNumberStreamingBuffers(); var4++) {
+                var1 = this.codec.read();
+                if (var1 != null) {
+                    if (var1.audioData != null) {
+                        this.channel.queueBuffer(var1.audioData);
+                    }
+
+                    var1.cleanup();
+                    var1 = null;
+                }
             }
         }
 
@@ -596,6 +702,10 @@ public class Source {
 
     public boolean paused() {
         return this.paused(false, false);
+    }
+
+    public float millisecondsPlayed() {
+        return this.channel == null ? -1.0F : this.channel.millisecondsPlayed();
     }
 
     private synchronized boolean active(boolean var1, boolean var2) {

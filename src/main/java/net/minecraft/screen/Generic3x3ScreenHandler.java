@@ -35,34 +35,34 @@ public class Generic3x3ScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public ItemStack method_3265(int var1) {
-        ItemStack var2 = null;
-        Slot var3 = (Slot)this.slots.get(var1);
-        if (var3 != null && var3.hasStack()) {
-            ItemStack var4 = var3.getStack();
-            var2 = var4.copy();
-            if (var1 < 9) {
-                if (!this.insertItem(var4, 9, 45, true)) {
+    public ItemStack transferSlot(PlayerEntity var1, int var2) {
+        ItemStack var3 = null;
+        Slot var4 = (Slot)this.slots.get(var2);
+        if (var4 != null && var4.hasStack()) {
+            ItemStack var5 = var4.getStack();
+            var3 = var5.copy();
+            if (var2 < 9) {
+                if (!this.insertItem(var5, 9, 45, true)) {
                     return null;
                 }
-            } else if (!this.insertItem(var4, 0, 9, false)) {
+            } else if (!this.insertItem(var5, 0, 9, false)) {
                 return null;
             }
 
-            if (var4.count == 0) {
-                var3.setStack(null);
+            if (var5.count == 0) {
+                var4.setStack(null);
             } else {
-                var3.markDirty();
+                var4.markDirty();
             }
 
-            if (var4.count == var2.count) {
+            if (var5.count == var3.count) {
                 return null;
             }
 
-            var3.method_3298(var4);
+            var4.onTakeItem(var1, var5);
         }
 
-        return var2;
+        return var3;
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -23,9 +24,20 @@ public class SwordItem extends Item {
         this.field_4410 = 4 + var2.method_3401();
     }
 
+    public int method_4632() {
+        return this.field_4411.method_3401();
+    }
+
     @Override
     public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        return var2.id == Block.COBWEB.id ? 15.0F : 1.5F;
+        if (var2.id == Block.COBWEB.id) {
+            return 15.0F;
+        }
+
+        Material var3 = var2.material;
+        return var3 != Material.PLANT && var3 != Material.REPLACEABLE_PLANT && var3 != Material.SWORD && var3 != Material.FOLIAGE && var3 != Material.PUMPKIN
+            ? 1.0F
+            : 1.5F;
     }
 
     @Override
@@ -82,6 +94,11 @@ public class SwordItem extends Item {
 
     public String getToolMaterial() {
         return this.field_4411.toString();
+    }
+
+    @Override
+    public boolean canRepair(ItemStack var1, ItemStack var2) {
+        return this.field_4411.method_4617() == var2.id ? true : super.canRepair(var1, var2);
     }
 }
 

@@ -26,11 +26,12 @@ public class LeavesItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3344(int var1, int var2) {
-        if ((var1 & 1) == 1) {
+    public int getDisplayColor(ItemStack var1, int var2) {
+        int var3 = var1.getData();
+        if ((var3 & 1) == 1) {
             return FoliageColors.getSpruceColor();
         } else {
-            return (var1 & 2) == 2 ? FoliageColors.getBirchColor() : FoliageColors.getDefaultColor();
+            return (var3 & 2) == 2 ? FoliageColors.getBirchColor() : FoliageColors.getDefaultColor();
         }
     }
 

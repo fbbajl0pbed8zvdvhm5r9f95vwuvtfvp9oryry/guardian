@@ -78,49 +78,45 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!(var1.boundingBox.maxY <= this.field_3640.boundingBox.minY) && !(var1.boundingBox.minY >= this.field_3640.boundingBox.maxY)) {
-            if (!this.field_3640.canAttackEntity(var1.getClass())) {
-                return false;
-            }
-
-            if (this.field_3640 instanceof TameableEntity && ((TameableEntity)this.field_3640).isTamed()) {
-                if (var1 instanceof TameableEntity && ((TameableEntity)var1).isTamed()) {
-                    return false;
-                }
-
-                if (var1 == ((TameableEntity)this.field_3640).method_2720()) {
-                    return false;
-                }
-            } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
-                return false;
-            }
-
-            if (!this.field_3640.method_2652(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
-                return false;
-            }
-
-            if (this.checkVisibility && !this.field_3640.getVisibilityCache().canSee(var1)) {
-                return false;
-            }
-
-            if (this.checkNavigable) {
-                if (--this.checkCanNavigateCooldown <= 0) {
-                    this.canNavigateFlag = 0;
-                }
-
-                if (this.canNavigateFlag == 0) {
-                    this.canNavigateFlag = this.method_2769(var1) ? 1 : 2;
-                }
-
-                if (this.canNavigateFlag == 2) {
-                    return false;
-                }
-            }
-
-            return true;
-        } else {
+        if (!this.field_3640.canAttackEntity(var1.getClass())) {
             return false;
         }
+
+        if (this.field_3640 instanceof TameableEntity && ((TameableEntity)this.field_3640).isTamed()) {
+            if (var1 instanceof TameableEntity && ((TameableEntity)var1).isTamed()) {
+                return false;
+            }
+
+            if (var1 == ((TameableEntity)this.field_3640).method_2720()) {
+                return false;
+            }
+        } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
+            return false;
+        }
+
+        if (!this.field_3640.method_2652(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+            return false;
+        }
+
+        if (this.checkVisibility && !this.field_3640.getVisibilityCache().canSee(var1)) {
+            return false;
+        }
+
+        if (this.checkNavigable) {
+            if (--this.checkCanNavigateCooldown <= 0) {
+                this.canNavigateFlag = 0;
+            }
+
+            if (this.canNavigateFlag == 0) {
+                this.canNavigateFlag = this.method_2769(var1) ? 1 : 2;
+            }
+
+            if (this.canNavigateFlag == 2) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private boolean method_2769(MobEntity var1) {

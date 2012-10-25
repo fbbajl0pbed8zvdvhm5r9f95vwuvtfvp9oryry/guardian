@@ -11,8 +11,21 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.dispenser.ArrowDispenserBehavior;
+import net.minecraft.block.dispenser.BoatDispenserBehavior;
+import net.minecraft.block.dispenser.BucketDispenserBehavior;
+import net.minecraft.block.dispenser.EggDispenserBehavior;
+import net.minecraft.block.dispenser.FireballDispenserBehavior;
+import net.minecraft.block.dispenser.FluidDispenserBehavior;
+import net.minecraft.block.dispenser.MinecartDispenserBehavior;
+import net.minecraft.block.dispenser.PotionDispenserBehavior;
+import net.minecraft.block.dispenser.SnowballDispenserBehavior;
+import net.minecraft.block.dispenser.SpawnEggDispenserBehavior;
+import net.minecraft.block.dispenser.XPBottleDispenserBehavior;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
+import net.minecraft.item.Item;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.server.command.CommandManager;
@@ -29,13 +42,13 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.class_737;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.provider.server.IsDedicatedServerModdedProvider;
 import net.minecraft.util.crash.provider.server.PlayerCountProvider;
 import net.minecraft.util.crash.provider.server.ProfilerLocationProvider;
 import net.minecraft.util.crash.provider.server.ServerVec3dPoolSizeProvider;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.snooper.Snoopable;
 import net.minecraft.util.snooper.Snooper;
@@ -104,6 +117,26 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
         this.gameDir = var1;
         this.provider = new CommandManager();
         this.saveStorage = new AnvilLevelStorage(var1);
+        this.method_4501();
+    }
+
+    private void method_4501() {
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.ARROW, new ArrowDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.EGG, new EggDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.SNOWBALL, new SnowballDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.XP_BOTTLE, new XPBottleDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.POTION, new PotionDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.SPAWN_EGG, new SpawnEggDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.FIREBALL, new FireballDispenserBehavior(this));
+        MinecartDispenserBehavior var1 = new MinecartDispenserBehavior(this);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART, var1);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART_CHEST, var1);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART_FURNACE, var1);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.BOAT, new BoatDispenserBehavior(this));
+        FluidDispenserBehavior var2 = new FluidDispenserBehavior(this);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.LAVA_BUCKET, var2);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.WATER_BUCKET, var2);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.BUCKET, new BucketDispenserBehavior(this));
     }
 
     protected abstract boolean setupServer();
@@ -125,47 +158,48 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
         return this.serverOperation;
     }
 
-    protected void method_2995(String var1, String var2, long var3, LevelGeneratorType var5) {
+    protected void setupWorld(String var1, String var2, long var3, LevelGeneratorType var5, String var6) {
         this.upgradeWorld(var1);
         this.setServerOperation("menu.loadingLevel");
         this.worlds = new ServerWorld[3];
         this.field_3858 = new long[this.worlds.length][100];
-        SaveHandler var6 = this.saveStorage.createSaveHandler(var1, true);
-        LevelProperties var8 = var6.getLevelProperties();
-        LevelInfo var7;
-        if (var8 == null) {
-            var7 = new LevelInfo(var3, this.method_3026(), this.shouldGenerateStructures(), this.isHardcore(), var5);
+        SaveHandler var7 = this.saveStorage.createSaveHandler(var1, true);
+        LevelProperties var9 = var7.getLevelProperties();
+        LevelInfo var8;
+        if (var9 == null) {
+            var8 = new LevelInfo(var3, this.method_3026(), this.shouldGenerateStructures(), this.isHardcore(), var5);
+            var8.setGeneratorOptions(var6);
         } else {
-            var7 = new LevelInfo(var8);
+            var8 = new LevelInfo(var9);
         }
 
         if (this.forceWorldUpgrade) {
-            var7.setBonusChest();
+            var8.setBonusChest();
         }
 
-        for (int var9 = 0; var9 < this.worlds.length; var9++) {
-            byte var10 = 0;
-            if (var9 == 1) {
-                var10 = -1;
+        for (int var10 = 0; var10 < this.worlds.length; var10++) {
+            byte var11 = 0;
+            if (var10 == 1) {
+                var11 = -1;
             }
 
-            if (var9 == 2) {
-                var10 = 1;
+            if (var10 == 2) {
+                var11 = 1;
             }
 
-            if (var9 == 0) {
+            if (var10 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var9] = new DemoServerWorld(this, var6, var2, var10, this.profiler);
+                    this.worlds[var10] = new DemoServerWorld(this, var7, var2, var11, this.profiler);
                 } else {
-                    this.worlds[var9] = new ServerWorld(this, var6, var2, var10, var7, this.profiler);
+                    this.worlds[var10] = new ServerWorld(this, var7, var2, var11, var8, this.profiler);
                 }
             } else {
-                this.worlds[var9] = new MultiServerWorld(this, var6, var2, var10, var7, this.worlds[0], this.profiler);
+                this.worlds[var10] = new MultiServerWorld(this, var7, var2, var11, var8, this.worlds[0], this.profiler);
             }
 
-            this.worlds[var9].addListener(new ServerWorldManager(this, this.worlds[var9]));
+            this.worlds[var10].addListener(new ServerWorldManager(this, this.worlds[var10]));
             if (!this.isSinglePlayer()) {
-                this.worlds[var9].getLevelProperties().getGameMode(this.method_3026());
+                this.worlds[var10].getLevelProperties().getGameMode(this.method_3026());
             }
 
             this.playerManager.setMainWorld(this.worlds);
@@ -176,34 +210,24 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     protected void prepareWorlds() {
-        short var1 = 196;
-        long var2 = System.currentTimeMillis();
+        int var5 = 0;
         this.setServerOperation("menu.generatingTerrain");
+        byte var6 = 0;
+        field_3848.info("Preparing start region for level " + var6);
+        ServerWorld var7 = this.worlds[var6];
+        BlockPos var8 = var7.getWorldSpawnPos();
+        long var9 = System.currentTimeMillis();
 
-        for (int var4 = 0; var4 < 1; var4++) {
-            field_3848.info("Preparing start region for level " + var4);
-            ServerWorld var5 = this.worlds[var4];
-            BlockPos var6 = var5.getWorldSpawnPos();
-
-            for (int var7 = -var1; var7 <= var1 && this.isRunning(); var7 += 16) {
-                for (int var8 = -var1; var8 <= var1 && this.isRunning(); var8 += 16) {
-                    long var9 = System.currentTimeMillis();
-                    if (var9 < var2) {
-                        var2 = var9;
-                    }
-
-                    if (var9 > var2 + 1000L) {
-                        int var11 = (var1 * 2 + 1) * (var1 * 2 + 1);
-                        int var12 = (var7 + var1) * (var1 * 2 + 1) + var8 + 1;
-                        this.logProgress("Preparing spawn area", var12 * 100 / var11);
-                        var2 = var9;
-                    }
-
-                    var5.chunkCache.getOrGenerateChunk(var6.x + var7 >> 4, var6.z + var8 >> 4);
-
-                    while (var5.method_3592() && this.isRunning()) {
-                    }
+        for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
+            for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
+                long var13 = System.currentTimeMillis();
+                if (var13 - var9 > 1000L) {
+                    this.logProgress("Preparing spawn area", var5 * 100 / 625);
+                    var9 = var13;
                 }
+
+                var5++;
+                var7.chunkCache.getOrGenerateChunk(var8.x + var11 >> 4, var8.z + var12 >> 4);
             }
         }
 
@@ -373,7 +397,6 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     public void setupWorld() {
         long var1 = System.nanoTime();
         Box.getLocalPool().tick();
-        Vec3d.getVec3dPool().tick();
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
@@ -422,21 +445,20 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
             if (var1 == 0 || this.isNetherAllowed()) {
                 ServerWorld var4 = this.worlds[var1];
                 this.profiler.push(var4.getLevelProperties().getLevelName());
+                this.profiler.push("pools");
+                var4.getVectorPool().tick();
+                this.profiler.pop();
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
-                    this.playerManager.sendToDimension(new WorldTimeUpdateS2CPacket(var4.getTimeOfDay()), var4.dimension.dimensionType);
+                    this.playerManager
+                        .sendToDimension(new WorldTimeUpdateS2CPacket(var4.getLastUpdateTime(), var4.getTimeOfDay()), var4.dimension.dimensionType);
                     this.profiler.pop();
                 }
 
                 this.profiler.push("tick");
                 var4.tick();
-                this.profiler.swap("lights");
-
-                while (var4.method_3592()) {
-                }
-
-                this.profiler.pop();
                 var4.tickEntities();
+                this.profiler.pop();
                 this.profiler.push("tracker");
                 var4.getEntityTracker().method_2095();
                 this.profiler.pop();
@@ -583,7 +605,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     public String getVersion() {
-        return "1.3.2";
+        return "1.4.2";
     }
 
     public int getCurrentPlayerCount() {
@@ -627,16 +649,20 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
-        var1.addSection("Is Modded", new ProfilerLocationProvider(this));
-        var1.addSection("Profiler Position", new ServerVec3dPoolSizeProvider(this));
+        var1.method_22519("Is Modded", new IsDedicatedServerModdedProvider(this));
+        var1.method_22519("Profiler Position", new ProfilerLocationProvider(this));
+        if (this.worlds != null && this.worlds.length > 0 && this.worlds[0] != null) {
+            var1.method_22519("Vec3 Pool Size", new ServerVec3dPoolSizeProvider(this));
+        }
+
         if (this.playerManager != null) {
-            var1.addSection("Player Count", new PlayerCountProvider(this));
+            var1.method_22519("Player Count", new PlayerCountProvider(this));
         }
 
         if (this.worlds != null) {
             for (ServerWorld var5 : this.worlds) {
                 if (var5 != null) {
-                    var5.addWorldDetailsToCrashReport(var1);
+                    var5.method_4684(var1);
                 }
             }
         }
@@ -690,7 +716,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     @Override
-    public boolean method_3333(String var1) {
+    public boolean canUseCommand(int var1, String var2) {
         return true;
     }
 
@@ -798,7 +824,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
             }
         }
 
-        this.getSaveStorage().method_255(this.worlds[0].getSaveHandler().getWorldName());
+        this.getSaveStorage().deleteLevel(this.worlds[0].getSaveHandler().getWorldName());
         this.stopRunning();
     }
 
@@ -904,6 +930,8 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
         this.flightEnabled = var1;
     }
 
+    public abstract boolean areCommandBlocksEnabled();
+
     public String getServerMotd() {
         return this.motd;
     }
@@ -940,13 +968,13 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
 
     public abstract PacketListenerManager getLAN();
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String openToLAN(GameMode mode, boolean cheats);
@@ -962,6 +990,15 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public BlockPos getPosition() {
+        return new BlockPos(0, 0, 0);
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 }
 

@@ -675,6 +675,17 @@ public class WorldRenderer implements WorldEventListener {
 
     public void tick() {
         this.ticks++;
+        if (this.ticks % 20 == 0) {
+            Iterator var1 = this.blockBreakingInfos.values().iterator();
+
+            while (var1.hasNext()) {
+                BlockBreakingInfo var2 = (BlockBreakingInfo)var1.next();
+                int var3 = var2.getLastUpdateTick();
+                if (this.ticks - var3 > 400) {
+                    var1.remove();
+                }
+            }
+        }
     }
 
     public void renderSky(float var1) {
@@ -1451,7 +1462,7 @@ public class WorldRenderer implements WorldEventListener {
             this.client.inGameHud.setRecordPlayingOverlay("C418 - " + var1);
         }
 
-        this.client.soundSystem.playBackgroundMusic(var1, var2, var3, var4, 1.0F, 1.0F);
+        this.client.soundSystem.method_1711(var1, var2, var3, var4);
     }
 
     @Override
@@ -1514,11 +1525,20 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("mobSpell")) {
                 var21 = new SpellParticle(this.world, var2, var4, var6, 0.0, 0.0, 0.0);
                 var21.setColor((float)var8, (float)var10, (float)var12);
+            } else if (var1.equals("mobSpellAmbient")) {
+                var21 = new SpellParticle(this.world, var2, var4, var6, 0.0, 0.0, 0.0);
+                var21.setColorAlpha(0.15F);
+                var21.setColor((float)var8, (float)var10, (float)var12);
             } else if (var1.equals("spell")) {
                 var21 = new SpellParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("instantSpell")) {
                 var21 = new SpellParticle(this.world, var2, var4, var6, var8, var10, var12);
                 ((SpellParticle)var21).setTextureIndex(144);
+            } else if (var1.equals("witchMagic")) {
+                var21 = new SpellParticle(this.world, var2, var4, var6, var8, var10, var12);
+                ((SpellParticle)var21).setTextureIndex(144);
+                float var24 = this.world.random.nextFloat() * 0.5F + 0.35F;
+                var21.setColor(1.0F * var24, 0.0F * var24, 1.0F * var24);
             } else if (var1.equals("note")) {
                 var21 = new NoteParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("portal")) {
@@ -1553,12 +1573,20 @@ public class WorldRenderer implements WorldEventListener {
                 var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
+            } else if (var1.equals("angryVillager")) {
+                var21 = new EmotionParticle(this.world, var2, var4 + 0.5, var6, var8, var10, var12);
+                var21.setMiscTexture(81);
+                var21.setColor(1.0F, 1.0F, 1.0F);
+            } else if (var1.equals("happyVillager")) {
+                var21 = new VillageParticle(this.world, var2, var4, var6, var8, var10, var12);
+                var21.setMiscTexture(82);
+                var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
-                int var24 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var24]);
-            } else if (var1.startsWith("tilecrack_")) {
                 int var25 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var25], 0, 0);
+                var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var25]);
+            } else if (var1.startsWith("tilecrack_")) {
+                int var26 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
+                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var26], 0, 0);
             }
 
             if (var21 != null) {
@@ -1599,6 +1627,35 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     @Override
+    public void dispatchWorldEvent(int var1, int var2, int var3, int var4, int var5) {
+        Random var6 = this.world.random;
+        switch (var1) {
+            case 1013:
+            case 1018:
+                if (this.client.cameraEntity != null) {
+                    double var7 = var2 - this.client.cameraEntity.x;
+                    double var9 = var3 - this.client.cameraEntity.y;
+                    double var11 = var4 - this.client.cameraEntity.z;
+                    double var13 = Math.sqrt(var7 * var7 + var9 * var9 + var11 * var11);
+                    double var15 = this.client.cameraEntity.x;
+                    double var17 = this.client.cameraEntity.y;
+                    double var19 = this.client.cameraEntity.z;
+                    if (var13 > 0.0) {
+                        var15 += var7 / var13 * 2.0;
+                        var17 += var9 / var13 * 2.0;
+                        var19 += var11 / var13 * 2.0;
+                    }
+
+                    if (var1 == 1013) {
+                        this.world.method_3648(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F);
+                    } else if (var1 == 1018) {
+                        this.world.method_3648(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F);
+                    }
+                }
+        }
+    }
+
+    @Override
     public void dispatchEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
         Random var7 = this.world.random;
         switch (var2) {
@@ -1634,6 +1691,9 @@ public class WorldRenderer implements WorldEventListener {
             case 1008:
                 this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;
+            case 1009:
+                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
             case 1010:
                 this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.wood", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
                 break;
@@ -1642,6 +1702,27 @@ public class WorldRenderer implements WorldEventListener {
                 break;
             case 1012:
                 this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1014:
+                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.wither.shoot", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1015:
+                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.bat.takeoff", 0.05F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1016:
+                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.infect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1017:
+                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.unfect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                break;
+            case 1020:
+                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                break;
+            case 1021:
+                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                break;
+            case 1022:
+                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F);
                 break;
             case 2000:
                 int var34 = var6 % 3 - 1;
@@ -1689,7 +1770,7 @@ public class WorldRenderer implements WorldEventListener {
                     this.spawnParticle(var39, var33, var35, var37, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
                 }
 
-                int var43 = Item.POTION.method_3344(var6, 0);
+                int var43 = Item.POTION.getColor(var6);
                 float var16 = (var43 >> 16 & 0xFF) / 255.0F;
                 float var17 = (var43 >> 8 & 0xFF) / 255.0F;
                 float var18 = (var43 >> 0 & 0xFF) / 255.0F;
@@ -1754,6 +1835,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             var6.setStage(var5);
+            var6.setLastUpdateTick(this.ticks);
         } else {
             this.blockBreakingInfos.remove(var1);
         }

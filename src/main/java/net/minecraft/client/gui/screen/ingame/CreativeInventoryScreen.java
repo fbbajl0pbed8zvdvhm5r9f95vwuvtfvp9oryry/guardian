@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.client.CreativeSlot;
 import net.minecraft.client.class_416;
+import net.minecraft.client.gui.CreativeInventoryListener;
 import net.minecraft.client.gui.screen.AchievementsScreen;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -17,7 +18,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.Slot;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -38,6 +38,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
     private List slots;
     private Slot deleteItemSlot = null;
     private boolean scrolling = false;
+    private CreativeInventoryListener listener;
 
     public CreativeInventoryScreen(PlayerEntity var1) {
         super(new class_416(var1));
@@ -56,10 +57,11 @@ public class CreativeInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void method_1131(Slot var1, int var2, int var3, boolean var4) {
+    protected void onMouseClick(Slot var1, int var2, int var3, int var4) {
         this.scrolling = true;
+        boolean var5 = var4 == 1;
         if (var1 != null) {
-            if (var1 == this.deleteItemSlot && var4) {
+            if (var1 == this.deleteItemSlot && var5) {
                 for (int var11 = 0; var11 < this.mc.playerEntity.playerScreenHandler.getStacks().size(); var11++) {
                     this.mc.interactionManager.clickCreativeStack(null, var11);
                 }
@@ -67,46 +69,57 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 if (var1 == this.deleteItemSlot) {
                     this.mc.playerEntity.inventory.setCursorStack(null);
                 } else {
-                    int var5 = CreativeSlot.method_1154((CreativeSlot)var1).id;
-                    ItemStack var6 = this.mc.playerEntity.playerScreenHandler.getSlot(var5).getStack();
-                    if (!var4 || var6 != null && var6.getItem() instanceof ArmorItem) {
-                        this.mc.playerEntity.playerScreenHandler.method_3252(var5, var3, var4, this.mc.playerEntity);
-                        ItemStack var7 = this.mc.playerEntity.playerScreenHandler.getSlot(var5).getStack();
-                        this.mc.interactionManager.clickCreativeStack(var7, var5);
-                    } else {
-                        this.mc.interactionManager.clickCreativeStack(null, var5);
-                    }
+                    this.mc.playerEntity.playerScreenHandler.onSlotClick(CreativeSlot.method_1154((CreativeSlot)var1).id, var3, var4, this.mc.playerEntity);
+                    this.mc.playerEntity.playerScreenHandler.sendContentUpdates();
                 }
             } else if (var1.inventory == inventory) {
-                PlayerInventory var9 = this.mc.playerEntity.inventory;
-                ItemStack var13 = var9.getCursorStack();
-                ItemStack var16 = var1.getStack();
-                if (var13 != null && var16 != null && var13.equalsIgnoreNbt(var16)) {
-                    if (var3 == 0) {
-                        if (var4) {
-                            var13.count = var13.getMaxCount();
-                        } else if (var13.count < var13.getMaxCount()) {
-                            var13.count++;
-                        }
-                    } else if (var13.count <= 1) {
-                        var9.setCursorStack(null);
-                    } else {
-                        var13.count--;
+                PlayerInventory var6 = this.mc.playerEntity.inventory;
+                ItemStack var7 = var6.getCursorStack();
+                ItemStack var8 = var1.getStack();
+                if (var4 == 2) {
+                    if (var8 != null && var3 >= 0 && var3 < 9) {
+                        ItemStack var15 = var8.copy();
+                        var15.count = var15.getMaxCount();
+                        this.mc.playerEntity.inventory.setInvStack(var3, var15);
+                        this.mc.playerEntity.playerScreenHandler.sendContentUpdates();
                     }
-                } else if (var16 != null && var13 == null) {
-                    boolean var8 = false;
-                    if (!var8) {
-                        var9.setCursorStack(ItemStack.copyOf(var16));
-                        var13 = var9.getCursorStack();
-                        if (var4) {
-                            var13.count = var13.getMaxCount();
+
+                    return;
+                }
+
+                if (var4 == 3) {
+                    if (var6.getCursorStack() == null && var1.hasStack()) {
+                        ItemStack var9 = var1.getStack().copy();
+                        var9.count = var9.getMaxCount();
+                        var6.setCursorStack(var9);
+                    }
+
+                    return;
+                }
+
+                if (var7 != null && var8 != null && var7.equalsIgnoreNbt(var8)) {
+                    if (var3 == 0) {
+                        if (var5) {
+                            var7.count = var7.getMaxCount();
+                        } else if (var7.count < var7.getMaxCount()) {
+                            var7.count++;
                         }
+                    } else if (var7.count <= 1) {
+                        var6.setCursorStack(null);
+                    } else {
+                        var7.count--;
+                    }
+                } else if (var8 != null && var7 == null) {
+                    var6.setCursorStack(ItemStack.copyOf(var8));
+                    var7 = var6.getCursorStack();
+                    if (var5) {
+                        var7.count = var7.getMaxCount();
                     }
                 } else {
-                    var9.setCursorStack(null);
+                    var6.setCursorStack(null);
                 }
             } else {
-                this.screenHandler.method_3252(var1.id, var3, var4, this.mc.playerEntity);
+                this.screenHandler.onSlotClick(var1.id, var3, var4, this.mc.playerEntity);
                 ItemStack var10 = this.screenHandler.getSlot(var1.id).getStack();
                 this.mc.interactionManager.clickCreativeStack(var10, var1.id - this.screenHandler.slots.size() + 9 + 36);
             }
@@ -120,9 +133,9 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 }
 
                 if (var3 == 1) {
-                    ItemStack var15 = var12.getCursorStack().split(1);
-                    this.mc.playerEntity.dropStack(var15);
-                    this.mc.interactionManager.dropCreativeStack(var15);
+                    ItemStack var14 = var12.getCursorStack().split(1);
+                    this.mc.playerEntity.dropStack(var14);
+                    this.mc.interactionManager.dropCreativeStack(var14);
                     if (var12.getCursorStack().count == 0) {
                         var12.setCursorStack(null);
                     }
@@ -145,6 +158,8 @@ public class CreativeInventoryScreen extends InventoryScreen {
             int var1 = selectedTab;
             selectedTab = -1;
             this.setSelectedTab(ItemGroup.itemGroups[var1]);
+            this.listener = new CreativeInventoryListener(this.mc);
+            this.mc.playerEntity.playerScreenHandler.addListener(this.listener);
         } else {
             this.mc.openScreen(new SurvivalInventoryScreen(this.mc.playerEntity));
         }
@@ -153,6 +168,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
     @Override
     public void removed() {
         super.removed();
+        this.mc.playerEntity.playerScreenHandler.removeListener(this.listener);
         Keyboard.enableRepeatEvents(false);
     }
 
@@ -170,10 +186,12 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 this.searchField.setText("");
             }
 
-            if (this.searchField.keyPressed(var1, var2)) {
-                this.search();
-            } else {
-                super.keyPressed(var1, var2);
+            if (!this.handleHotbarKeyPressed(var2)) {
+                if (this.searchField.keyPressed(var1, var2)) {
+                    this.search();
+                } else {
+                    super.keyPressed(var1, var2);
+                }
             }
         }
     }
@@ -195,7 +213,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
             ItemStack var10 = (ItemStack)var8.next();
             boolean var11 = false;
 
-            for (String var7 : var10.method_3448()) {
+            for (String var7 : var10.getTooltip(this.mc.playerEntity, this.mc.options.advancedItemTooltips)) {
                 if (var7.toLowerCase().contains(var9)) {
                     var11 = true;
                     break;
@@ -212,10 +230,10 @@ public class CreativeInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void method_1135() {
-        ItemGroup var1 = ItemGroup.itemGroups[selectedTab];
-        if (var1.hasTooltip()) {
-            this.textRenderer.method_964(var1.getTranslationKey(), 8, 6, 4210752);
+    protected void drawForeground(int var1, int var2) {
+        ItemGroup var3 = ItemGroup.itemGroups[selectedTab];
+        if (var3.hasTooltip()) {
+            this.textRenderer.method_4247(var3.getTranslationKey(), 8, 6, 4210752);
         }
     }
 
@@ -493,7 +511,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
         GL11.glEnable(2896);
         GL11.glEnable(32826);
         ItemStack var10 = new ItemStack(var1.method_3320());
-        field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var10, var7, var8);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, var10, var7, var8);
         field_1346.renderItem(this.textRenderer, this.mc.textureManager, var10, var7, var8);
         GL11.glDisable(2896);
         field_1346.zOffset = 0.0F;

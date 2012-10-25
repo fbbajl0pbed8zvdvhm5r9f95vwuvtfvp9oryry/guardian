@@ -9,8 +9,7 @@ public class ProfilerLocationProvider implements Callable {
     }
 
     public String call() {
-        String var1 = this.server.getServerModName();
-        return !var1.equals("vanilla") ? "Definitely; '" + var1 + "'" : "Unknown (can't tell)";
+        return this.server.profiler.enabled ? this.server.profiler.getCurrentLocation() : "N/A (disabled)";
     }
 }
 

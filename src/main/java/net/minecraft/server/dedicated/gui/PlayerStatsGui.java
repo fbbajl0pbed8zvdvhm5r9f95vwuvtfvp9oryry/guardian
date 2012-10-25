@@ -17,14 +17,14 @@ public class PlayerStatsGui extends JComponent {
     private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
     private int[] memoryUsePercentage = new int[256];
     private int field_2763 = 0;
-    private String[] lines = new String[10];
+    private String[] lines = new String[11];
     private final MinecraftServer server;
 
     public PlayerStatsGui(MinecraftServer var1) {
         this.server = var1;
-        this.setPreferredSize(new Dimension(356, 246));
-        this.setMinimumSize(new Dimension(356, 246));
-        this.setMaximumSize(new Dimension(356, 246));
+        this.setPreferredSize(new Dimension(456, 246));
+        this.setMinimumSize(new Dimension(456, 246));
+        this.setMaximumSize(new Dimension(456, 246));
         new Timer(500, new class_783(this)).start();
         this.setBackground(Color.BLACK);
     }
@@ -46,6 +46,11 @@ public class PlayerStatsGui extends JComponent {
                 this.lines[5 + var3] = "Lvl " + var3 + " tick: " + AVG_TICK_FORMAT.format(this.average(this.server.field_3858[var3]) * 1.0E-6) + " ms";
                 if (this.server.worlds[var3] != null && this.server.worlds[var3].chunkCache != null) {
                     this.lines[5 + var3] = this.lines[5 + var3] + ", " + this.server.worlds[var3].chunkCache.getChunkProviderName();
+                    this.lines[5 + var3] = this.lines[5 + var3]
+                        + ", Vec3: "
+                        + this.server.worlds[var3].getVectorPool().getIndex()
+                        + " / "
+                        + this.server.worlds[var3].getVectorPool().size();
                 }
             }
         }
@@ -67,7 +72,7 @@ public class PlayerStatsGui extends JComponent {
     @Override
     public void paint(Graphics var1) {
         var1.setColor(new Color(16777215));
-        var1.fillRect(0, 0, 356, 246);
+        var1.fillRect(0, 0, 456, 246);
 
         for (int var2 = 0; var2 < 256; var2++) {
             int var3 = this.memoryUsePercentage[var2 + this.field_2763 & 0xFF];

@@ -12,7 +12,13 @@ public class BreakDoorGoal extends DoorInteractGoal {
 
     @Override
     public boolean canStart() {
-        return !super.canStart() ? false : !this.doorBlock.method_303(this.mob.world, this.field_3475, this.field_3476, this.field_3477);
+        if (!super.canStart()) {
+            return false;
+        } else {
+            return !this.mob.world.getGameRules().getBoolean("mobGriefing")
+                ? false
+                : !this.doorBlock.method_303(this.mob.world, this.field_3475, this.field_3476, this.field_3477);
+        }
     }
 
     @Override

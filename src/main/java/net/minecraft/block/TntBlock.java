@@ -2,10 +2,11 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
@@ -78,8 +79,14 @@ public class TntBlock extends Block {
     }
 
     @Override
-    protected ItemStack method_448(int var1) {
-        return null;
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        if (var5 instanceof AbstractArrowEntity && !var1.isClient) {
+            AbstractArrowEntity var6 = (AbstractArrowEntity)var5;
+            if (var6.isOnFire()) {
+                this.onDestroyed(var1, var2, var3, var4, 1);
+                var1.method_3690(var2, var3, var4, 0);
+            }
+        }
     }
 }
 

@@ -11,6 +11,8 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class DiffuseLighting {
     private static FloatBuffer field_910 = GlAllocationUtils.allocateFloatBuffer(16);
+    private static final Vec3d field_5040 = Vec3d.fromXYZ(0.2F, 1.0, -0.7F).normalize();
+    private static final Vec3d field_5041 = Vec3d.fromXYZ(-0.2F, 1.0, 0.7F).normalize();
 
     public static void disable() {
         GL11.glDisable(2896);
@@ -28,13 +30,11 @@ public class DiffuseLighting {
         float var0 = 0.4F;
         float var1 = 0.6F;
         float var2 = 0.0F;
-        Vec3d var3 = Vec3d.getVec3dPool().getOrCreate(0.2F, 1.0, -0.7F).normalize();
-        GL11.glLight(16384, 4611, method_844(var3.x, var3.y, var3.z, 0.0));
+        GL11.glLight(16384, 4611, method_844(field_5040.x, field_5040.y, field_5040.z, 0.0));
         GL11.glLight(16384, 4609, method_845(var1, var1, var1, 1.0F));
         GL11.glLight(16384, 4608, method_845(0.0F, 0.0F, 0.0F, 1.0F));
         GL11.glLight(16384, 4610, method_845(var2, var2, var2, 1.0F));
-        var3 = Vec3d.getVec3dPool().getOrCreate(-0.2F, 1.0, 0.7F).normalize();
-        GL11.glLight(16385, 4611, method_844(var3.x, var3.y, var3.z, 0.0));
+        GL11.glLight(16385, 4611, method_844(field_5041.x, field_5041.y, field_5041.z, 0.0));
         GL11.glLight(16385, 4609, method_845(var1, var1, var1, 1.0F));
         GL11.glLight(16385, 4608, method_845(0.0F, 0.0F, 0.0F, 1.0F));
         GL11.glLight(16385, 4610, method_845(var2, var2, var2, 1.0F));

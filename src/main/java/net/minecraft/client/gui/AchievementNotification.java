@@ -94,8 +94,8 @@ public class AchievementNotification extends DrawableHelper {
                 if (this.permanent) {
                     this.field_1299.textRenderer.drawTrimmed(this.name, var5 + 30, var6 + 7, 120, -1);
                 } else {
-                    this.field_1299.textRenderer.method_964(this.title, var5 + 30, var6 + 7, -256);
-                    this.field_1299.textRenderer.method_964(this.name, var5 + 30, var6 + 18, -1);
+                    this.field_1299.textRenderer.method_4247(this.title, var5 + 30, var6 + 7, -256);
+                    this.field_1299.textRenderer.method_4247(this.name, var5 + 30, var6 + 18, -1);
                 }
 
                 DiffuseLighting.enable();
@@ -103,7 +103,7 @@ public class AchievementNotification extends DrawableHelper {
                 GL11.glEnable(32826);
                 GL11.glEnable(2903);
                 GL11.glEnable(2896);
-                this.itemRenderer.renderGlint(this.field_1299.textRenderer, this.field_1299.textureManager, this.achievement.logo, var5 + 8, var6 + 8);
+                this.itemRenderer.method_4336(this.field_1299.textRenderer, this.field_1299.textureManager, this.achievement.logo, var5 + 8, var6 + 8);
                 GL11.glDisable(2896);
                 GL11.glDepthMask(true);
                 GL11.glEnable(2929);

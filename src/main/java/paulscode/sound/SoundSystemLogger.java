@@ -54,8 +54,8 @@ public class SoundSystemLogger {
         if (var1 != null) {
             StackTraceElement[] var3 = var1.getStackTrace();
             if (var3 != null) {
-                for (StackTraceElement var8 : var3) {
-                    StackTraceElement var4 = var8;
+                for (int var5 = 0; var5 < var3.length; var5++) {
+                    StackTraceElement var4 = var3[var5];
                     if (var4 != null) {
                         this.message(var4.toString(), var2 + 1);
                     }

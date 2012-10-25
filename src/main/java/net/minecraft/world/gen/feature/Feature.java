@@ -5,6 +5,7 @@ import net.minecraft.world.World;
 
 public abstract class Feature {
     private final boolean emitNeighborBlockUpdates;
+    private int field_4949 = 1;
 
     public Feature() {
         this.emitNeighborBlockUpdates = false;

@@ -25,7 +25,7 @@ public class FallingBlockEntityRenderer extends EntityRenderer {
         Block var10 = Block.BLOCKS[var1.field_3888];
         World var11 = var1.method_3056();
         GL11.glDisable(2896);
-        if (var10 == Block.DRAGON_EGG) {
+        if (var10.getBlockType() != 0) {
             this.field_2118.world = var11;
             Tessellator var12 = Tessellator.INSTANCE;
             var12.begin();
@@ -34,6 +34,7 @@ public class FallingBlockEntityRenderer extends EntityRenderer {
             var12.offset(0.0, 0.0, 0.0);
             var12.end();
         } else if (var10 != null) {
+            this.field_2118.method_4320(var10);
             this.field_2118.method_1453(var10, var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.field_3889);
         }
 

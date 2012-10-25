@@ -2,6 +2,7 @@ package net.minecraft.item.map;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -18,10 +19,9 @@ public class MapState extends PersistentState {
     public byte dimensionId;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public int field_206;
     public List updateTrackers = new ArrayList();
     private Map updateTrackersByPlayer = new HashMap();
-    public List field_208 = new ArrayList();
+    public Map icons = new LinkedHashMap();
 
     public MapState(String var1) {
         super(var1);
@@ -83,34 +83,77 @@ public class MapState extends PersistentState {
             this.updateTrackers.add(var3);
         }
 
-        this.field_208.clear();
+        if (!var1.inventory.contains(var2)) {
+            this.icons.remove(var1.getUsername());
+        }
 
-        for (int var14 = 0; var14 < this.updateTrackers.size(); var14++) {
-            class_90 var4 = (class_90)this.updateTrackers.get(var14);
-            if (!var4.playerEntity.removed && var4.playerEntity.inventory.contains(var2)) {
-                float var5 = (float)(var4.playerEntity.x - this.xCenter) / (1 << this.scale);
-                float var6 = (float)(var4.playerEntity.z - this.zCenter) / (1 << this.scale);
-                byte var7 = 64;
-                byte var8 = 64;
-                if (var5 >= -var7 && var6 >= -var8 && var5 <= var7 && var6 <= var8) {
-                    byte var9 = 0;
-                    byte var10 = (byte)(var5 * 2.0F + 0.5);
-                    byte var11 = (byte)(var6 * 2.0F + 0.5);
-                    byte var12 = (byte)(var4.playerEntity.yaw * 16.0 / 360.0);
-                    if (this.dimensionId < 0) {
-                        int var13 = this.field_206 / 10;
-                        var12 = (byte)(var13 * var13 * 34187121 + var13 * 121 >> 15 & 15);
-                    }
-
-                    if (var4.playerEntity.dimension == this.dimensionId) {
-                        this.field_208.add(new class_91(this, var9, var10, var11, var12));
-                    }
+        for (int var5 = 0; var5 < this.updateTrackers.size(); var5++) {
+            class_90 var4 = (class_90)this.updateTrackers.get(var5);
+            if (!var4.playerEntity.removed && (var4.playerEntity.inventory.contains(var2) || var2.isInItemFrame())) {
+                if (!var2.isInItemFrame() && var4.playerEntity.dimension == this.dimensionId) {
+                    this.method_4126(
+                        0, var4.playerEntity.world, var4.playerEntity.getUsername(), var4.playerEntity.x, var4.playerEntity.z, var4.playerEntity.yaw
+                    );
                 }
             } else {
                 this.updateTrackersByPlayer.remove(var4.playerEntity);
                 this.updateTrackers.remove(var4);
             }
         }
+
+        if (var2.isInItemFrame()) {
+            this.method_4126(
+                1,
+                var1.world,
+                "frame-" + var2.getItemFrame().id,
+                var2.getItemFrame().field_5329,
+                var2.getItemFrame().field_5331,
+                var2.getItemFrame().field_5328 * 90
+            );
+        }
+    }
+
+    private void method_4126(int var1, World var2, String var3, double var4, double var6, double var8) {
+        int var10 = 1 << this.scale;
+        float var11 = (float)(var4 - this.xCenter) / var10;
+        float var12 = (float)(var6 - this.zCenter) / var10;
+        byte var13 = (byte)(var11 * 2.0F + 0.5);
+        byte var14 = (byte)(var12 * 2.0F + 0.5);
+        byte var16 = 63;
+        byte var15;
+        if (var11 >= -var16 && var12 >= -var16 && var11 <= var16 && var12 <= var16) {
+            var8 += var8 < 0.0 ? -8.0 : 8.0;
+            var15 = (byte)(var8 * 16.0 / 360.0);
+            if (this.dimensionId < 0) {
+                int var17 = (int)(var2.getLevelProperties().getTimeOfDay() / 10L);
+                var15 = (byte)(var17 * var17 * 34187121 + var17 * 121 >> 15 & 15);
+            }
+        } else {
+            if (!(Math.abs(var11) < 320.0F) || !(Math.abs(var12) < 320.0F)) {
+                this.icons.remove(var3);
+                return;
+            }
+
+            var1 = 6;
+            var15 = 0;
+            if (var11 <= -var16) {
+                var13 = (byte)(var16 * 2 + 2.5);
+            }
+
+            if (var12 <= -var16) {
+                var14 = (byte)(var16 * 2 + 2.5);
+            }
+
+            if (var11 >= var16) {
+                var13 = (byte)(var16 * 2 + 1);
+            }
+
+            if (var12 >= var16) {
+                var14 = (byte)(var16 * 2 + 1);
+            }
+        }
+
+        this.icons.put(var3, new class_91(this, (byte)var1, var13, var14, var15));
     }
 
     public byte[] method_184(ItemStack var1, World var2, PlayerEntity var3) {
@@ -145,16 +188,29 @@ public class MapState extends PersistentState {
 
             this.markDirty();
         } else if (var1[0] == 1) {
-            this.field_208.clear();
+            this.icons.clear();
 
             for (int var7 = 0; var7 < (var1.length - 1) / 3; var7++) {
-                byte var8 = (byte)(var1[var7 * 3 + 1] % 16);
+                byte var8 = (byte)(var1[var7 * 3 + 1] >> 4);
                 byte var9 = var1[var7 * 3 + 2];
                 byte var5 = var1[var7 * 3 + 3];
-                byte var6 = (byte)(var1[var7 * 3 + 1] / 16);
-                this.field_208.add(new class_91(this, var8, var9, var5, var6));
+                byte var6 = (byte)(var1[var7 * 3 + 1] & 15);
+                this.icons.put("icon-" + var7, new class_91(this, var8, var9, var5, var6));
             }
+        } else if (var1[0] == 2) {
+            this.scale = var1[1];
         }
+    }
+
+    public class_90 method_4127(PlayerEntity var1) {
+        class_90 var2 = (class_90)this.updateTrackersByPlayer.get(var1);
+        if (var2 == null) {
+            var2 = new class_90(this, var1);
+            this.updateTrackersByPlayer.put(var1, var2);
+            this.updateTrackers.add(var2);
+        }
+
+        return var2;
     }
 }
 

@@ -10,6 +10,8 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.SeedItem;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
@@ -30,7 +32,7 @@ public class ChickenEntity extends AnimalEntity {
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 0.38F));
         this.goals.add(2, new BreedGoal(this, var2));
-        this.goals.add(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
+        this.goals.add(3, new TemptGoal(this, 0.25F, Item.WHEAT_SEEDS.id, false));
         this.goals.add(4, new FollowParentGoal(this, 0.28F));
         this.goals.add(5, new WanderAroundGoal(this, var2));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -72,7 +74,7 @@ public class ChickenEntity extends AnimalEntity {
 
         this.flapProgress = this.flapProgress + this.flapSpeed * 2.0F;
         if (!this.method_2662() && !this.world.isClient && --this.eggLayTime <= 0) {
-            this.world.playSound(this, "mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.world.playSound(this, "mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.method_2526(Item.EGG.id, 1);
             this.eggLayTime = this.random.nextInt(6000) + 6000;
         }
@@ -84,17 +86,22 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.chicken";
+        return "mob.chicken.say";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.chickenhurt";
+        return "mob.chicken.hurt";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.chickenhurt";
+        return "mob.chicken.hurt";
+    }
+
+    @Override
+    protected void method_2494(int var1, int var2, int var3, int var4) {
+        this.world.playSound(this, "mob.chicken.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -118,8 +125,13 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public AnimalEntity method_2851(AnimalEntity var1) {
+    public AnimalEntity method_22516(AnimalEntity var1) {
         return new ChickenEntity(this.world);
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack var1) {
+        return var1 != null && var1.getItem() instanceof SeedItem;
     }
 }
 

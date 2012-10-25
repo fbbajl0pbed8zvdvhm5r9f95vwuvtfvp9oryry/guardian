@@ -70,7 +70,7 @@ public class TntEntity extends Entity {
 
     private void explode() {
         float var1 = 4.0F;
-        this.world.method_3629(null, this.x, this.y, this.z, var1);
+        this.world.createExplosion(null, this.x, this.y, this.z, var1, true);
     }
 
     @Override

@@ -128,12 +128,12 @@ public class PistonExtensionBlock extends BlockWithEntity {
             }
 
             int var8 = var5.method_574();
-            this.boundingBoxMinX = var6.boundingBoxMinX - class_830.field_3062[var8] * var7;
-            this.boundingBoxMinY = var6.boundingBoxMinY - class_830.field_3063[var8] * var7;
-            this.boundingBoxMinZ = var6.boundingBoxMinZ - class_830.field_3064[var8] * var7;
-            this.boundingBoxMaxX = var6.boundingBoxMaxX - class_830.field_3062[var8] * var7;
-            this.boundingBoxMaxY = var6.boundingBoxMaxY - class_830.field_3063[var8] * var7;
-            this.boundingBoxMaxZ = var6.boundingBoxMaxZ - class_830.field_3064[var8] * var7;
+            this.boundingBoxMinX = var6.getMinX() - class_830.field_3062[var8] * var7;
+            this.boundingBoxMinY = var6.getMinY() - class_830.field_3063[var8] * var7;
+            this.boundingBoxMinZ = var6.getMinZ() - class_830.field_3064[var8] * var7;
+            this.boundingBoxMaxX = var6.getMaxX() - class_830.field_3062[var8] * var7;
+            this.boundingBoxMaxY = var6.getMaxY() - class_830.field_3063[var8] * var7;
+            this.boundingBoxMaxZ = var6.getMaxZ() - class_830.field_3064[var8] * var7;
         }
     }
 

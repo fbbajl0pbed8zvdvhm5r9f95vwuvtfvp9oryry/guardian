@@ -7,9 +7,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.class_1361;
 import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
+import net.minecraft.util.Tickable;
 import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.world.ForcedEntitiesProvider;
@@ -45,6 +48,7 @@ public class ClientWorld extends World {
     @Override
     public void tick() {
         super.tick();
+        this.setTime(this.getLastUpdateTime() + 1L);
         this.setTimeOfDay(this.getTimeOfDay() + 1L);
         this.profiler.push("reEntryProcessing");
 
@@ -150,7 +154,7 @@ public class ClientWorld extends World {
     }
 
     public void method_1253(int var1, Entity var2) {
-        Entity var3 = this.method_1250(var1);
+        Entity var3 = this.getEntityById(var1);
         if (var3 != null) {
             this.removeEntity(var3);
         }
@@ -164,8 +168,9 @@ public class ClientWorld extends World {
         this.field_1663.set(var1, var2);
     }
 
-    public Entity method_1250(int var1) {
-        return (Entity)this.field_1663.get(var1);
+    @Override
+    public Entity getEntityById(int var1) {
+        return var1 == this.field_1659.playerEntity.id ? this.field_1659.playerEntity : (Entity)this.field_1663.get(var1);
     }
 
     public Entity removeEntity(int var1) {
@@ -189,10 +194,15 @@ public class ClientWorld extends World {
     }
 
     @Override
+    public Tickable method_4686(AbstractMinecartEntity var1) {
+        return new class_1361(this.field_1659.soundSystem, var1, this.field_1659.playerEntity);
+    }
+
+    @Override
     protected void tickWeather() {
         if (!this.dimension.hasNoSkylight) {
-            if (this.field_4553 > 0) {
-                this.field_4553--;
+            if (this.field_23088 > 0) {
+                this.field_23088--;
             }
 
             this.rainGradientPrev = this.rainGradient;
@@ -289,10 +299,10 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public CrashReport addWorldDetailsToCrashReport(CrashReport var1) {
-        var1 = super.addWorldDetailsToCrashReport(var1);
-        var1.addSection("Forced Entities", new ForcedEntitiesProvider(this));
-        var1.addSection("Retry Entities", new RetryEntitiesProvider(this));
+    public CrashReport method_4684(CrashReport var1) {
+        var1 = super.method_4684(var1);
+        var1.method_22519("Forced Entities", new ForcedEntitiesProvider(this));
+        var1.method_22519("Retry Entities", new RetryEntitiesProvider(this));
         return var1;
     }
 

@@ -1,11 +1,14 @@
 package net.minecraft.client.sound;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.class_619;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import paulscode.sound.SoundSystemConfig;
@@ -21,6 +24,7 @@ public class SoundSystem {
     private SoundLoader musicLoader = new SoundLoader();
     private int field_2263 = 0;
     private GameOptions options;
+    private Set field_5238 = new HashSet();
     private static boolean started = false;
     private Random rnd = new Random();
     private int field_2267 = this.rnd.nextInt(12000);
@@ -128,24 +132,131 @@ public class SoundSystem {
         }
     }
 
-    public void playBackgroundMusic(String var1, float var2, float var3, float var4, float var5, float var6) {
+    public void stopAll() {
+        for (String var2 : this.field_5238) {
+            soundSystem.stop(var2);
+        }
+
+        this.field_5238.clear();
+    }
+
+    public void method_1711(String var1, float var2, float var3, float var4) {
         if (started && (this.options.soundVolume != 0.0F || var1 == null)) {
-            String var7 = "streaming";
-            if (soundSystem.playing("streaming")) {
-                soundSystem.stop("streaming");
+            String var5 = "streaming";
+            if (soundSystem.playing(var5)) {
+                soundSystem.stop(var5);
             }
 
             if (var1 != null) {
-                Sound var8 = this.bgMusicLoader.getSound(var1);
-                if (var8 != null && var5 > 0.0F) {
+                Sound var6 = this.bgMusicLoader.getSound(var1);
+                if (var6 != null) {
                     if (soundSystem.playing("BgMusic")) {
                         soundSystem.stop("BgMusic");
                     }
 
-                    float var9 = 16.0F;
-                    soundSystem.newStreamingSource(true, var7, var8.field_2258, var8.field_2257, false, var2, var3, var4, 2, var9 * 4.0F);
-                    soundSystem.setVolume(var7, 0.5F * this.options.soundVolume);
-                    soundSystem.play(var7);
+                    float var7 = 16.0F;
+                    soundSystem.newStreamingSource(true, var5, var6.field_2258, var6.field_2257, false, var2, var3, var4, 2, var7 * 4.0F);
+                    soundSystem.setVolume(var5, 0.5F * this.options.soundVolume);
+                    soundSystem.play(var5);
+                }
+            }
+        }
+    }
+
+    public void method_4368(Entity var1) {
+        this.method_4370(var1, var1);
+    }
+
+    public void method_4370(Entity var1, Entity var2) {
+        String var3 = "entity_" + var1.id;
+        if (this.field_5238.contains(var3)) {
+            if (soundSystem.playing(var3)) {
+                soundSystem.setPosition(var3, (float)var2.x, (float)var2.y, (float)var2.z);
+                soundSystem.setVelocity(var3, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
+            } else {
+                this.field_5238.remove(var3);
+            }
+        }
+    }
+
+    public boolean method_4371(Entity var1) {
+        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+            String var2 = "entity_" + var1.id;
+            return soundSystem.playing(var2);
+        } else {
+            return false;
+        }
+    }
+
+    public void method_4373(Entity var1) {
+        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+            String var2 = "entity_" + var1.id;
+            if (this.field_5238.contains(var2)) {
+                if (soundSystem.playing(var2)) {
+                    soundSystem.stop(var2);
+                }
+
+                this.field_5238.remove(var2);
+            }
+        }
+    }
+
+    public void method_4369(Entity var1, float var2) {
+        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+            if (started && this.options.soundVolume != 0.0F) {
+                String var3 = "entity_" + var1.id;
+                if (soundSystem.playing(var3)) {
+                    soundSystem.setVolume(var3, var2 * this.options.soundVolume);
+                }
+            }
+        }
+    }
+
+    public void method_4372(Entity var1, float var2) {
+        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+            if (started && this.options.soundVolume != 0.0F) {
+                String var3 = "entity_" + var1.id;
+                if (soundSystem.playing(var3)) {
+                    soundSystem.setPitch(var3, var2);
+                }
+            }
+        }
+    }
+
+    public void method_4367(String var1, Entity var2, float var3, float var4, boolean var5) {
+        if (var2 != null) {
+            if (started && (this.options.soundVolume != 0.0F || var1 == null)) {
+                String var6 = "entity_" + var2.id;
+                if (this.field_5238.contains(var6)) {
+                    this.method_4368(var2);
+                } else {
+                    if (soundSystem.playing(var6)) {
+                        soundSystem.stop(var6);
+                    }
+
+                    if (var1 == null) {
+                        return;
+                    }
+
+                    Sound var7 = this.soundsLoader.getSound(var1);
+                    if (var7 != null && var3 > 0.0F) {
+                        float var8 = 16.0F;
+                        if (var3 > 1.0F) {
+                            var8 *= var3;
+                        }
+
+                        soundSystem.newSource(var5, var6, var7.field_2258, var7.field_2257, false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
+                        soundSystem.setLooping(var6, true);
+                        soundSystem.setPitch(var6, var4);
+                        if (var3 > 1.0F) {
+                            var3 = 1.0F;
+                        }
+
+                        soundSystem.setVolume(var6, var3 * this.options.soundVolume);
+                        soundSystem.setVelocity(var6, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
+                        soundSystem.play(var6);
+                        this.field_5238.add(var6);
+                    }
                 }
             }
         }
@@ -190,6 +301,18 @@ public class SoundSystem {
                 soundSystem.setVolume(var5, var2 * this.options.soundVolume);
                 soundSystem.play(var5);
             }
+        }
+    }
+
+    public void method_4375() {
+        for (String var2 : this.field_5238) {
+            soundSystem.pause(var2);
+        }
+    }
+
+    public void method_4376() {
+        for (String var2 : this.field_5238) {
+            soundSystem.play(var2);
         }
     }
 }

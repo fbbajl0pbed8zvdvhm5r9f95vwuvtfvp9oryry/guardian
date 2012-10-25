@@ -22,7 +22,16 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
         }
 
         this.field_3623 = var1.method_2821(this.field_3622);
-        return this.method_2770(this.field_3623, false);
+        if (!this.method_2770(this.field_3623, false)) {
+            if (this.field_3640.method_2618().nextInt(20) == 0) {
+                this.field_3623 = var1.method_4509(this.field_3622);
+                return this.method_2770(this.field_3623, false);
+            } else {
+                return false;
+            }
+        } else {
+            return true;
+        }
     }
 
     @Override

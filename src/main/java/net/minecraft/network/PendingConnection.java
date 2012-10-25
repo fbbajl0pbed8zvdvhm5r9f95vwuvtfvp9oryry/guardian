@@ -18,6 +18,7 @@ import net.minecraft.network.packet.s2c.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginHelloS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.class_774;
 import net.minecraft.util.ChatUtil;
 
@@ -70,8 +71,8 @@ public class PendingConnection extends PacketListener {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getProtocol() != 39) {
-                if (var1.getProtocol() > 39) {
+            if (var1.getProtocol() != 47) {
+                if (var1.getProtocol() > 47) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -134,25 +135,38 @@ public class PendingConnection extends PacketListener {
     @Override
     public void handleEmptyS2CPacket(EmptyS2CPacket var1) {
         try {
-            String var2 = this.server.getServerMotd()
-                + "§"
-                + this.server.getPlayerManager().getCurrentPlayerCount()
-                + "§"
-                + this.server.getPlayerManager().getMaxPlayerCount();
-            InetAddress var3 = null;
-            if (this.connection.getSocket() != null) {
-                var3 = this.connection.getSocket().getInetAddress();
+            PlayerManager var2 = this.server.getPlayerManager();
+            String var3 = null;
+            if (var1.field_5274 == 1) {
+                for (Object var6 : Arrays.asList(
+                    1, 47, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
+                )) {
+                    if (var3 == null) {
+                        var3 = "§";
+                    } else {
+                        var3 = var3 + "\u0000";
+                    }
+
+                    var3 = var3 + var6.toString().replaceAll("\u0000", "");
+                }
+            } else {
+                var3 = this.server.getServerMotd() + "§" + var2.getCurrentPlayerCount() + "§" + var2.getMaxPlayerCount();
             }
 
-            this.connection.send(new DisconnectS2CPacket(var2));
+            InetAddress var9 = null;
+            if (this.connection.getSocket() != null) {
+                var9 = this.connection.getSocket().getInetAddress();
+            }
+
+            this.connection.send(new DisconnectS2CPacket(var3));
             this.connection.scheduleDisconnect();
-            if (var3 != null && this.server.getLAN() instanceof class_774) {
-                ((class_774)this.server.getLAN()).method_2071(var3);
+            if (var9 != null && this.server.getLAN() instanceof class_774) {
+                ((class_774)this.server.getLAN()).method_2071(var9);
             }
 
             this.field_2883 = true;
-        } catch (Exception var4) {
-            var4.printStackTrace();
+        } catch (Exception var7) {
+            var7.printStackTrace();
         }
     }
 

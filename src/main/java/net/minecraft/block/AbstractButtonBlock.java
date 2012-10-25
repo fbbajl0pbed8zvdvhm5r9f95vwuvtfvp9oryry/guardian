@@ -1,18 +1,24 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class AbstractButtonBlock extends Block {
-    protected AbstractButtonBlock(int var1, int var2) {
+    private final boolean wooden;
+
+    protected AbstractButtonBlock(int var1, int var2, boolean var3) {
         super(var1, var2, Material.DECORATION);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.REDSTONE);
+        this.wooden = var3;
     }
 
     @Override
@@ -22,7 +28,7 @@ public class AbstractButtonBlock extends Block {
 
     @Override
     public int method_473() {
-        return 20;
+        return this.wooden ? 30 : 20;
     }
 
     @Override
@@ -58,7 +64,7 @@ public class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public void method_409(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
         int var9 = var1.getBlockData(var2, var3, var4);
         int var10 = var9 & 8;
         var9 &= 7;
@@ -130,30 +136,33 @@ public class AbstractButtonBlock extends Block {
     @Override
     public void onRender(BlockView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
-        int var6 = var5 & 7;
-        boolean var7 = (var5 & 8) > 0;
-        float var8 = 0.375F;
-        float var9 = 0.625F;
-        float var10 = 0.1875F;
-        float var11 = 0.125F;
-        if (var7) {
-            var11 = 0.0625F;
+        this.method_4162(var5);
+    }
+
+    private void method_4162(int var1) {
+        int var2 = var1 & 7;
+        boolean var3 = (var1 & 8) > 0;
+        float var4 = 0.375F;
+        float var5 = 0.625F;
+        float var6 = 0.1875F;
+        float var7 = 0.125F;
+        if (var3) {
+            var7 = 0.0625F;
         }
 
-        if (var6 == 1) {
-            this.setBoundingBox(0.0F, var8, 0.5F - var10, var11, var9, 0.5F + var10);
-        } else if (var6 == 2) {
-            this.setBoundingBox(1.0F - var11, var8, 0.5F - var10, 1.0F, var9, 0.5F + var10);
-        } else if (var6 == 3) {
-            this.setBoundingBox(0.5F - var10, var8, 0.0F, 0.5F + var10, var9, var11);
-        } else if (var6 == 4) {
-            this.setBoundingBox(0.5F - var10, var8, 1.0F - var11, 0.5F + var10, var9, 1.0F);
+        if (var2 == 1) {
+            this.setBoundingBox(0.0F, var4, 0.5F - var6, var7, var5, 0.5F + var6);
+        } else if (var2 == 2) {
+            this.setBoundingBox(1.0F - var7, var4, 0.5F - var6, 1.0F, var5, 0.5F + var6);
+        } else if (var2 == 3) {
+            this.setBoundingBox(0.5F - var6, var4, 0.0F, 0.5F + var6, var5, var7);
+        } else if (var2 == 4) {
+            this.setBoundingBox(0.5F - var6, var4, 1.0F - var7, 0.5F + var6, var5, 1.0F);
         }
     }
 
     @Override
     public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.onActivated(var1, var2, var3, var4, var5, 0, 0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -168,19 +177,7 @@ public class AbstractButtonBlock extends Block {
         var1.method_3672(var2, var3, var4, var11 + var12);
         var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
-        var1.updateNeighbors(var2, var3, var4, this.id);
-        if (var11 == 1) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-        } else if (var11 == 2) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-        } else if (var11 == 3) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-        } else if (var11 == 4) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-        } else {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-        }
-
+        this.method_4161(var1, var2, var3, var4, var11);
         var1.method_3599(var2, var3, var4, this.id, this.method_473());
         return true;
     }
@@ -188,19 +185,8 @@ public class AbstractButtonBlock extends Block {
     @Override
     public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
         if ((var6 & 8) > 0) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
             int var7 = var6 & 7;
-            if (var7 == 1) {
-                var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            } else if (var7 == 2) {
-                var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            } else if (var7 == 3) {
-                var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            } else if (var7 == 4) {
-                var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            } else {
-                var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            }
+            this.method_4161(var1, var2, var3, var4, var7);
         }
 
         super.method_411(var1, var2, var3, var4, var5, var6);
@@ -212,7 +198,7 @@ public class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) == 0) {
             return false;
@@ -240,23 +226,15 @@ public class AbstractButtonBlock extends Block {
         if (!var1.isClient) {
             int var6 = var1.getBlockData(var2, var3, var4);
             if ((var6 & 8) != 0) {
-                var1.method_3672(var2, var3, var4, var6 & 7);
-                var1.updateNeighbors(var2, var3, var4, this.id);
-                int var7 = var6 & 7;
-                if (var7 == 1) {
-                    var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-                } else if (var7 == 2) {
-                    var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-                } else if (var7 == 3) {
-                    var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-                } else if (var7 == 4) {
-                    var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+                if (this.wooden) {
+                    this.method_4163(var1, var2, var3, var4);
                 } else {
-                    var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+                    var1.method_3672(var2, var3, var4, var6 & 7);
+                    int var7 = var6 & 7;
+                    this.method_4161(var1, var2, var3, var4, var7);
+                    var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
+                    var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
                 }
-
-                var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
-                var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
             }
         }
     }
@@ -267,6 +245,69 @@ public class AbstractButtonBlock extends Block {
         float var2 = 0.125F;
         float var3 = 0.125F;
         this.setBoundingBox(0.5F - var1, 0.5F - var2, 0.5F - var3, 0.5F + var1, 0.5F + var2, 0.5F + var3);
+    }
+
+    @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        if (!var1.isClient) {
+            if (this.wooden) {
+                if ((var1.getBlockData(var2, var3, var4) & 8) == 0) {
+                    this.method_4163(var1, var2, var3, var4);
+                }
+            }
+        }
+    }
+
+    private void method_4163(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        int var6 = var5 & 7;
+        boolean var7 = (var5 & 8) != 0;
+        this.method_4162(var5);
+        List var9 = var1.getEntitiesInBox(
+            AbstractArrowEntity.class,
+            Box.getLocalPool()
+                .getOrCreate(
+                    var2 + this.boundingBoxMinX,
+                    var3 + this.boundingBoxMinY,
+                    var4 + this.boundingBoxMinZ,
+                    var2 + this.boundingBoxMaxX,
+                    var3 + this.boundingBoxMaxY,
+                    var4 + this.boundingBoxMaxZ
+                )
+        );
+        boolean var8 = !var9.isEmpty();
+        if (var8 && !var7) {
+            var1.method_3672(var2, var3, var4, var6 | 8);
+            this.method_4161(var1, var2, var3, var4, var6);
+            var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
+        }
+
+        if (!var8 && var7) {
+            var1.method_3672(var2, var3, var4, var6);
+            this.method_4161(var1, var2, var3, var4, var6);
+            var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
+        }
+
+        if (var8) {
+            var1.method_3599(var2, var3, var4, this.id, this.method_473());
+        }
+    }
+
+    private void method_4161(World var1, int var2, int var3, int var4, int var5) {
+        var1.updateNeighbors(var2, var3, var4, this.id);
+        if (var5 == 1) {
+            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+        } else if (var5 == 2) {
+            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+        } else if (var5 == 3) {
+            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+        } else if (var5 == 4) {
+            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+        } else {
+            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+        }
     }
 }
 

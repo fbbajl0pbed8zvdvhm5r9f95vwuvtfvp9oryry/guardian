@@ -14,6 +14,10 @@ public class SandBlock extends Block {
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    public SandBlock(int var1, int var2, Material var3) {
+        super(var1, var2, var3);
+    }
+
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
         var1.method_3599(var2, var3, var4, this.id, this.method_473());
@@ -48,10 +52,14 @@ public class SandBlock extends Block {
                     var1.method_3690(var2, var3, var4, this.id);
                 }
             } else if (!var1.isClient) {
-                FallingBlockEntity var9 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id);
+                FallingBlockEntity var9 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id, var1.getBlockData(var2, var3, var4));
+                this.method_4173(var9);
                 var1.spawnEntity(var9);
             }
         }
+    }
+
+    protected void method_4173(FallingBlockEntity var1) {
     }
 
     @Override
@@ -71,6 +79,9 @@ public class SandBlock extends Block {
 
         Material var5 = Block.BLOCKS[var4].material;
         return var5 == Material.WATER ? true : var5 == Material.LAVA;
+    }
+
+    public void method_4174(World var1, int var2, int var3, int var4, int var5) {
     }
 }
 

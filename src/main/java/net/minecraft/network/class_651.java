@@ -12,17 +12,19 @@ public class class_651 extends Packet {
     private int field_2418;
     private boolean field_2419;
     private int field_2420;
+    private boolean field_5272;
 
     public class_651() {
     }
 
     @Environment(EnvType.CLIENT)
-    public class_651(String var1, int var2, int var3, boolean var4, int var5) {
+    public class_651(String var1, int var2, int var3, boolean var4, int var5, boolean var6) {
         this.field_2416 = var1;
         this.field_2417 = var2;
         this.field_2418 = var3;
         this.field_2419 = var4;
         this.field_2420 = var5;
+        this.field_5272 = var6;
     }
 
     @Override
@@ -33,6 +35,7 @@ public class class_651 extends Packet {
         this.field_2418 = var2 & 7;
         this.field_2419 = (var2 & 8) == 8;
         this.field_2420 = var1.readByte();
+        this.field_5272 = var1.readBoolean();
     }
 
     @Override
@@ -41,6 +44,7 @@ public class class_651 extends Packet {
         var1.writeByte(this.field_2417);
         var1.writeByte(this.field_2418 | (this.field_2419 ? 1 : 0) << 3);
         var1.writeByte(this.field_2420);
+        var1.writeBoolean(this.field_5272);
     }
 
     @Override
@@ -50,7 +54,7 @@ public class class_651 extends Packet {
 
     @Override
     public int getSize() {
-        return 0;
+        return 7;
     }
 
     public String method_1802() {
@@ -71,6 +75,10 @@ public class class_651 extends Packet {
 
     public int method_1806() {
         return this.field_2420;
+    }
+
+    public boolean method_4390() {
+        return this.field_5272;
     }
 
     @Override

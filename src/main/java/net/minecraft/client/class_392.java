@@ -29,6 +29,7 @@ class class_392 extends ListWidget {
         SelectWorldScreen.method_1076(this.field_1275).active = var3;
         SelectWorldScreen.method_1078(this.field_1275).active = var3;
         SelectWorldScreen.method_1080(this.field_1275).active = var3;
+        SelectWorldScreen.method_4260(this.field_1275).active = var3;
         if (var2 && var3) {
             this.field_1275.joinWorld(var1);
         }

@@ -1,5 +1,7 @@
 package net.minecraft.village;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -9,6 +11,7 @@ public class TradeOffer {
     private ItemStack stack2;
     private ItemStack result;
     private int uses;
+    private int maxUses;
 
     public TradeOffer(NbtCompound var1) {
         this.readNbt(var1);
@@ -18,6 +21,7 @@ public class TradeOffer {
         this.stack1 = var1;
         this.stack2 = var2;
         this.result = var3;
+        this.maxUses = 7;
     }
 
     public TradeOffer(ItemStack var1, ItemStack var2) {
@@ -54,12 +58,21 @@ public class TradeOffer {
         return this.method_3549(var1) && (this.stack1.count < var1.stack1.count || this.stack2 != null && this.stack2.count < var1.stack2.count);
     }
 
-    public int method_3554() {
-        return this.uses;
-    }
-
     public void use() {
         this.uses++;
+    }
+
+    public void increaseSpecialPrice(int var1) {
+        this.maxUses += var1;
+    }
+
+    public boolean isDisabled() {
+        return this.uses >= this.maxUses;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void clearUses() {
+        this.uses = this.maxUses;
     }
 
     public void readNbt(NbtCompound var1) {
@@ -74,6 +87,12 @@ public class TradeOffer {
         if (var1.contains("uses")) {
             this.uses = var1.getInt("uses");
         }
+
+        if (var1.contains("maxUses")) {
+            this.maxUses = var1.getInt("maxUses");
+        } else {
+            this.maxUses = 7;
+        }
     }
 
     public NbtCompound toNbt() {
@@ -85,6 +104,7 @@ public class TradeOffer {
         }
 
         var1.putInt("uses", this.uses);
+        var1.putInt("maxUses", this.maxUses);
         return var1;
     }
 }

@@ -5,18 +5,35 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 
-public class VillageState {
+public class VillageState extends PersistentState {
     private World world;
     private final List positions = new ArrayList();
     private final List doors = new ArrayList();
     private final List villages = new ArrayList();
     private int tick = 0;
 
+    public VillageState(String var1) {
+        super(var1);
+    }
+
     public VillageState(World var1) {
+        super("villages");
         this.world = var1;
+        this.markDirty();
+    }
+
+    public void setWorld(World var1) {
+        this.world = var1;
+
+        for (Village var3 : this.villages) {
+            var3.setWorld(var1);
+        }
     }
 
     public void method_2840(int var1, int var2, int var3) {
@@ -37,6 +54,9 @@ public class VillageState {
         this.method_2845();
         this.method_2847();
         this.method_2849();
+        if (this.tick % 400 == 0) {
+            this.markDirty();
+        }
     }
 
     private void method_2845() {
@@ -46,6 +66,7 @@ public class VillageState {
             Village var2 = (Village)var1.next();
             if (var2.hasNoDoors()) {
                 var1.remove();
+                this.markDirty();
             }
         }
     }
@@ -96,6 +117,7 @@ public class VillageState {
                 Village var8 = new Village(this.world);
                 var8.method_2817(var2);
                 this.villages.add(var8);
+                this.markDirty();
             }
         }
 
@@ -194,6 +216,33 @@ public class VillageState {
     private boolean method_2850(int var1, int var2, int var3) {
         int var4 = this.world.getBlock(var1, var2, var3);
         return var4 == Block.WOODEN_DOOR.id;
+    }
+
+    @Override
+    public void fromNbt(NbtCompound var1) {
+        this.tick = var1.getInt("Tick");
+        NbtList var2 = var1.getList("Villages");
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            Village var5 = new Village();
+            var5.fromNbt(var4);
+            this.villages.add(var5);
+        }
+    }
+
+    @Override
+    public void toNbt(NbtCompound var1) {
+        var1.putInt("Tick", this.tick);
+        NbtList var2 = new NbtList("Villages");
+
+        for (Village var4 : this.villages) {
+            NbtCompound var5 = new NbtCompound("Village");
+            var4.toNbt(var5);
+            var2.addItem(var5);
+        }
+
+        var1.put("Villages", var2);
     }
 }
 

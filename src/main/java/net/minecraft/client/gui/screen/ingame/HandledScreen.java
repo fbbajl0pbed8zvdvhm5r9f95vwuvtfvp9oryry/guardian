@@ -22,6 +22,7 @@ public abstract class HandledScreen extends Screen {
     public ScreenHandler screenHandler;
     protected int x;
     protected int y;
+    private Slot focusedSlot;
 
     public HandledScreen(ScreenHandler var1) {
         this.screenHandler = var1;
@@ -51,42 +52,42 @@ public abstract class HandledScreen extends Screen {
         GL11.glTranslatef(var4, var5, 0.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(32826);
-        Slot var6 = null;
+        this.focusedSlot = null;
+        short var6 = 240;
         short var7 = 240;
-        short var8 = 240;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var7 / 1.0F, var8 / 1.0F);
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var6 / 1.0F, var7 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var11 = 0; var11 < this.screenHandler.slots.size(); var11++) {
-            Slot var13 = (Slot)this.screenHandler.slots.get(var11);
-            this.drawSlot(var13);
-            if (this.isPointOverSlot(var13, var1, var2)) {
-                var6 = var13;
+        for (int var10 = 0; var10 < this.screenHandler.slots.size(); var10++) {
+            Slot var12 = (Slot)this.screenHandler.slots.get(var10);
+            this.drawSlot(var12);
+            if (this.isPointOverSlot(var12, var1, var2)) {
+                this.focusedSlot = var12;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
-                int var9 = var13.x;
-                int var10 = var13.y;
-                this.fillGradient(var9, var10, var9 + 16, var10 + 16, -2130706433, -2130706433);
+                int var8 = var12.x;
+                int var9 = var12.y;
+                this.fillGradient(var8, var9, var8 + 16, var9 + 16, -2130706433, -2130706433);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
             }
         }
 
-        this.method_1135();
-        PlayerInventory var12 = this.mc.playerEntity.inventory;
-        if (var12.getCursorStack() != null) {
+        this.drawForeground(var1, var2);
+        PlayerInventory var11 = this.mc.playerEntity.inventory;
+        if (var11.getCursorStack() != null) {
             GL11.glTranslatef(0.0F, 0.0F, 32.0F);
             this.zOffset = 200.0F;
             field_1346.zOffset = 200.0F;
-            field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var12.getCursorStack(), var1 - var4 - 8, var2 - var5 - 8);
-            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var12.getCursorStack(), var1 - var4 - 8, var2 - var5 - 8);
+            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var11.getCursorStack(), var1 - var4 - 8, var2 - var5 - 8);
+            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var11.getCursorStack(), var1 - var4 - 8, var2 - var5 - 8);
             this.zOffset = 0.0F;
             field_1346.zOffset = 0.0F;
         }
 
-        if (var12.getCursorStack() == null && var6 != null && var6.hasStack()) {
-            ItemStack var14 = var6.getStack();
-            this.method_1132(var14, var1 - var4, var2 - var5);
+        if (var11.getCursorStack() == null && this.focusedSlot != null && this.focusedSlot.hasStack()) {
+            ItemStack var13 = this.focusedSlot.getStack();
+            this.method_1132(var13, var1 - var4, var2 - var5);
         }
 
         GL11.glPopMatrix();
@@ -100,7 +101,7 @@ public abstract class HandledScreen extends Screen {
         DiffuseLighting.disable();
         GL11.glDisable(2896);
         GL11.glDisable(2929);
-        List var4 = var1.method_3448();
+        List var4 = var1.getTooltip(this.mc.playerEntity, this.mc.options.advancedItemTooltips);
         if (!var4.isEmpty()) {
             int var5 = 0;
 
@@ -184,7 +185,7 @@ public abstract class HandledScreen extends Screen {
         field_1346.zOffset = 0.0F;
     }
 
-    protected void method_1135() {
+    protected void drawForeground(int var1, int var2) {
     }
 
     protected abstract void drawBackground(float delta, int mouseX, int mouseY);
@@ -209,7 +210,7 @@ public abstract class HandledScreen extends Screen {
 
         if (!var5) {
             GL11.glEnable(2929);
-            field_1346.renderGlint(this.textRenderer, this.mc.textureManager, var4, var2, var3);
+            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var4, var2, var3);
             field_1346.renderItem(this.textRenderer, this.mc.textureManager, var4, var2, var3);
         }
 
@@ -231,23 +232,28 @@ public abstract class HandledScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        if (var3 == 0 || var3 == 1) {
-            Slot var4 = this.getSlotAt(var1, var2);
-            int var5 = this.x;
-            int var6 = this.y;
-            boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
-            int var8 = -1;
-            if (var4 != null) {
-                var8 = var4.id;
+        boolean var4 = var3 == this.mc.options.pickItemKey.code + 100;
+        if (var3 == 0 || var3 == 1 || var4) {
+            Slot var5 = this.getSlotAt(var1, var2);
+            int var6 = this.x;
+            int var7 = this.y;
+            boolean var8 = var1 < var6 || var2 < var7 || var1 >= var6 + this.backgroundWidth || var2 >= var7 + this.backgroundHeight;
+            int var9 = -1;
+            if (var5 != null) {
+                var9 = var5.id;
             }
 
-            if (var7) {
-                var8 = -999;
+            if (var8) {
+                var9 = -999;
             }
 
-            if (var8 != -1) {
-                boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
-                this.method_1131(var4, var8, var3, var9);
+            if (var9 != -1) {
+                if (var4) {
+                    this.onMouseClick(var5, var9, var3, 3);
+                } else {
+                    boolean var10 = var9 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                    this.onMouseClick(var5, var9, var3, var10 ? 1 : 0);
+                }
             }
         }
     }
@@ -264,12 +270,12 @@ public abstract class HandledScreen extends Screen {
         return var5 >= var1 - 1 && var5 < var1 + var3 + 1 && var6 >= var2 - 1 && var6 < var2 + var4 + 1;
     }
 
-    protected void method_1131(Slot var1, int var2, int var3, boolean var4) {
+    protected void onMouseClick(Slot var1, int var2, int var3, int var4) {
         if (var1 != null) {
             var2 = var1.id;
         }
 
-        this.mc.interactionManager.method_1224(this.screenHandler.syncId, var2, var3, var4, this.mc.playerEntity);
+        this.mc.interactionManager.clickSlot(this.screenHandler.syncId, var2, var3, var4, this.mc.playerEntity);
     }
 
     @Override
@@ -277,6 +283,24 @@ public abstract class HandledScreen extends Screen {
         if (var2 == 1 || var2 == this.mc.options.inventoryKey.code) {
             this.mc.playerEntity.closeHandledScreen();
         }
+
+        this.handleHotbarKeyPressed(var2);
+        if (var2 == this.mc.options.pickItemKey.code && this.focusedSlot != null && this.focusedSlot.hasStack()) {
+            this.onMouseClick(this.focusedSlot, this.focusedSlot.id, this.backgroundHeight, 3);
+        }
+    }
+
+    protected boolean handleHotbarKeyPressed(int var1) {
+        if (this.mc.playerEntity.inventory.getCursorStack() == null && this.focusedSlot != null) {
+            for (int var2 = 0; var2 < 9; var2++) {
+                if (var1 == 2 + var2) {
+                    this.onMouseClick(this.focusedSlot, this.focusedSlot.id, var2, 2);
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     @Override

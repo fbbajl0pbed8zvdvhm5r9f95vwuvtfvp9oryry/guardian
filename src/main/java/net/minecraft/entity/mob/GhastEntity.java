@@ -4,7 +4,7 @@ import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -115,7 +115,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
                 this.field_3927++;
                 if (this.field_3927 == 20) {
                     this.world.dispatchEvent(null, 1008, (int)this.x, (int)this.y, (int)this.z, 0);
-                    ExplosiveProjectileEntity var17 = new ExplosiveProjectileEntity(this.world, this, var11, var13, var15);
+                    FireballEntity var17 = new FireballEntity(this.world, this, var11, var13, var15);
                     double var18 = 4.0;
                     Vec3d var20 = this.method_2666(1.0F);
                     var17.x = this.x + var20.x * var18;

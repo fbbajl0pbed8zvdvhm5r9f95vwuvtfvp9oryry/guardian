@@ -70,5 +70,10 @@ public class ToolItem extends Item {
     public String getMaterialAsString() {
         return this.field_4192.toString();
     }
+
+    @Override
+    public boolean canRepair(ItemStack var1, ItemStack var2) {
+        return this.field_4192.method_4617() == var2.id ? true : super.canRepair(var1, var2);
+    }
 }
 

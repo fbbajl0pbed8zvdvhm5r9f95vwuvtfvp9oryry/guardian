@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.PlayerScreenHandler;
 
@@ -22,10 +23,12 @@ class class_1019 extends Slot {
 
     @Override
     public boolean canInsert(ItemStack var1) {
-        if (var1.getItem() instanceof ArmorItem) {
+        if (var1 == null) {
+            return false;
+        } else if (var1.getItem() instanceof ArmorItem) {
             return ((ArmorItem)var1.getItem()).slot == this.field_4131;
         } else {
-            return var1.getItem().id == Block.PUMPKIN.id ? this.field_4131 == 0 : false;
+            return var1.getItem().id != Block.PUMPKIN.id && var1.getItem().id != Item.SKULL.id ? false : this.field_4131 == 0;
         }
     }
 

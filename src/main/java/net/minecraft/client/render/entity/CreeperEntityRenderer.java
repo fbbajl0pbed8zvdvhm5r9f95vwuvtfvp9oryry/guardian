@@ -59,6 +59,12 @@ public class CreeperEntityRenderer extends MobEntityRenderer {
 
     protected int method_1505(CreeperEntity var1, int var2, float var3) {
         if (var1.method_3074()) {
+            if (var1.isInvisible()) {
+                GL11.glDepthMask(false);
+            } else {
+                GL11.glDepthMask(true);
+            }
+
             if (var2 == 1) {
                 float var4 = var1.ticksAlive + var3;
                 this.method_1529("/armor/power.png");

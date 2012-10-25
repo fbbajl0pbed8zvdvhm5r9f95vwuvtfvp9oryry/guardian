@@ -302,7 +302,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public boolean method_444(World var1, int var2, int var3, int var4, int var5) {
+    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
         return !this.wiresGivePower ? false : this.method_426(var1, var2, var3, var4, var5);
     }
 

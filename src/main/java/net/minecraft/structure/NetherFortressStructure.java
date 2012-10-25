@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
+import net.minecraft.entity.mob.SkeletonEntity;
 import net.minecraft.entity.mob.ZombiePigmanEntity;
 import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.class_1260;
@@ -14,7 +15,8 @@ public class NetherFortressStructure extends StructureFeature {
 
     public NetherFortressStructure() {
         this.monsterSpawns.add(new SpawnEntry(BlazeEntity.class, 10, 2, 3));
-        this.monsterSpawns.add(new SpawnEntry(ZombiePigmanEntity.class, 10, 4, 4));
+        this.monsterSpawns.add(new SpawnEntry(ZombiePigmanEntity.class, 5, 4, 4));
+        this.monsterSpawns.add(new SpawnEntry(SkeletonEntity.class, 10, 4, 4));
         this.monsterSpawns.add(new SpawnEntry(MagmaCubeEntity.class, 3, 4, 4));
     }
 

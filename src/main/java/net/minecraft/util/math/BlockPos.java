@@ -55,5 +55,9 @@ public class BlockPos implements Comparable {
         int var6 = this.z - var3;
         return var4 * var4 + var5 * var5 + var6 * var6;
     }
+
+    public float squaredDistanceTo(BlockPos var1) {
+        return this.squaredDistanceTo(var1.x, var1.y, var1.z);
+    }
 }
 

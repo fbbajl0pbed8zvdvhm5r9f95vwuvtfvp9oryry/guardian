@@ -51,8 +51,11 @@ public class GameOptions {
     public boolean useServerTextures = true;
     public boolean snopperEnabled = true;
     public boolean fullscreen = false;
-    public boolean vsync = false;
+    public boolean vsync = true;
     public boolean hideServerAddress = false;
+    public boolean advancedItemTooltips = false;
+    public boolean pauseOnLostFocus = true;
+    public boolean field_5053 = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -235,6 +238,10 @@ public class GameOptions {
             this.snopperEnabled = !this.snopperEnabled;
         }
 
+        if (var1 == GameOption.SHOW_CAPE) {
+            this.field_5053 = !this.field_5053;
+        }
+
         if (var1 == GameOption.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
             if (this.mc.isWindowFocused() != this.fullscreen) {
@@ -294,6 +301,8 @@ public class GameOptions {
                 return this.fullscreen;
             case ENABLE_VSYNC:
                 return this.vsync;
+            case SHOW_CAPE:
+                return this.field_5053;
             default:
                 return false;
         }
@@ -490,6 +499,18 @@ public class GameOptions {
                         this.hideServerAddress = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("advancedItemTooltips")) {
+                        this.advancedItemTooltips = var3[1].equals("true");
+                    }
+
+                    if (var3[0].equals("pauseOnLostFocus")) {
+                        this.pauseOnLostFocus = var3[1].equals("true");
+                    }
+
+                    if (var3[0].equals("showCape")) {
+                        this.field_5053 = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.allKeys) {
                         if (var3[0].equals("key_" + var7.translationKey)) {
                             var7.code = Integer.parseInt(var3[1]);
@@ -549,6 +570,9 @@ public class GameOptions {
             var1.println("fullscreen:" + this.fullscreen);
             var1.println("enableVsync:" + this.vsync);
             var1.println("hideServerAddress:" + this.hideServerAddress);
+            var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
+            var1.println("pauseOnLostFocus:" + this.pauseOnLostFocus);
+            var1.println("showCape:" + this.field_5053);
 
             for (KeyBinding var5 : this.allKeys) {
                 var1.println("key_" + var5.translationKey + ":" + var5.code);
@@ -560,11 +584,15 @@ public class GameOptions {
             var6.printStackTrace();
         }
 
+        this.onPlayerModelPartChange();
+    }
+
+    public void onPlayerModelPartChange() {
         if (this.mc.playerEntity != null) {
             this.mc
                 .playerEntity
                 .field_1667
-                .sendPacket(new class_651(this.language, this.renderDistance, this.chatVisibility, this.chatColor, this.difficultyLevel));
+                .sendPacket(new class_651(this.language, this.renderDistance, this.chatVisibility, this.chatColor, this.difficultyLevel, this.field_5053));
         }
     }
 

@@ -18,7 +18,6 @@ public class BlazeEntity extends HostileEntity {
         super(var1);
         this.texture = "/mob/fire.png";
         this.isFireImmune = true;
-        this.field_3930 = 6;
         this.experiencePoints = 10;
     }
 
@@ -185,6 +184,11 @@ public class BlazeEntity extends HostileEntity {
     @Override
     protected boolean method_3087() {
         return true;
+    }
+
+    @Override
+    public int method_4551(Entity var1) {
+        return 6;
     }
 }
 

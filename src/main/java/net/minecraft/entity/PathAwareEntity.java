@@ -189,13 +189,9 @@ public abstract class PathAwareEntity extends MobEntity {
     }
 
     @Override
-    protected float getSpeed() {
-        if (this.method_2608()) {
-            return 1.0F;
-        }
-
+    public float getSpeed() {
         float var1 = super.getSpeed();
-        if (this.field_3417 > 0) {
+        if (this.field_3417 > 0 && !this.method_2608()) {
             var1 *= 2.0F;
         }
 

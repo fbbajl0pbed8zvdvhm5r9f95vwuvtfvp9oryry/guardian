@@ -29,7 +29,7 @@ public class LilyPadItem extends GrassBlockItem {
                 return var1;
             }
 
-            if (!var3.method_3204(var5, var6, var7)) {
+            if (!var3.method_4570(var5, var6, var7, var4.side, var1)) {
                 return var1;
             }
 
@@ -46,8 +46,8 @@ public class LilyPadItem extends GrassBlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3344(int var1, int var2) {
-        return Block.LILY_PAD.method_459(var1);
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return Block.LILY_PAD.method_459(var1.getData());
     }
 }
 

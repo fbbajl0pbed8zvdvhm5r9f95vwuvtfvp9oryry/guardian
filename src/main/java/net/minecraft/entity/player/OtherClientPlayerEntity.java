@@ -7,6 +7,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatUtil;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -155,8 +156,13 @@ public class OtherClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public boolean method_3333(String var1) {
+    public boolean canUseCommand(int var1, String var2) {
         return false;
+    }
+
+    @Override
+    public BlockPos getPosition() {
+        return new BlockPos(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
     }
 }
 

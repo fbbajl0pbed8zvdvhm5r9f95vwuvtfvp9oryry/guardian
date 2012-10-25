@@ -18,13 +18,13 @@ public class BlockHitResult {
         this.y = var2;
         this.z = var3;
         this.side = var4;
-        this.pos = Vec3d.getVec3dPool().getOrCreate(var5.x, var5.y, var5.z);
+        this.pos = var5.pool.getOrCreate(var5.x, var5.y, var5.z);
     }
 
     public BlockHitResult(Entity var1) {
         this.hitResult = HitResultType.ENTITY;
         this.entity = var1;
-        this.pos = Vec3d.getVec3dPool().getOrCreate(var1.x, var1.y, var1.z);
+        this.pos = var1.world.getVectorPool().getOrCreate(var1.x, var1.y, var1.z);
     }
 }
 

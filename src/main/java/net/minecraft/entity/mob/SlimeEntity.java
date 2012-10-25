@@ -6,6 +6,7 @@ import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.level.LevelGeneratorType;
 
@@ -65,7 +66,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected String getSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
@@ -168,7 +169,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             if (this.method_2673(var1)
                 && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2)
                 && var1.damage(DamageSource.mob(this), this.getDamageAmount())) {
-                this.world.playSound(this, "mob.slimeattack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(this, "mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
         }
     }
@@ -183,12 +184,12 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     protected String getHurtSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.slime";
+        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
@@ -201,14 +202,22 @@ public class SlimeEntity extends MobEntity implements Monster {
         Chunk var1 = this.world.getChunkFromPos(MathHelper.floor(this.x), MathHelper.floor(this.z));
         if (this.world.getLevelProperties().getGeneratorType() == LevelGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
-        } else {
-            return (this.getSize() == 1 || this.world.difficulty > 0)
-                    && this.random.nextInt(10) == 0
-                    && var1.getRandom(987234911L).nextInt(10) == 0
-                    && this.y < 40.0
-                ? super.canSpawn()
-                : false;
         }
+
+        if (this.getSize() == 1 || this.world.difficulty > 0) {
+            if (this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z)) == Biome.SWAMPLAND
+                && this.y > 50.0
+                && this.y < 70.0
+                && this.world.method_3720(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) <= this.random.nextInt(8)) {
+                return super.canSpawn();
+            }
+
+            if (this.random.nextInt(10) == 0 && var1.getRandom(987234911L).nextInt(10) == 0 && this.y < 40.0) {
+                return super.canSpawn();
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -222,7 +231,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected boolean makesJumpSound() {
-        return this.getSize() > 1;
+        return this.getSize() > 0;
     }
 
     protected boolean method_3097() {

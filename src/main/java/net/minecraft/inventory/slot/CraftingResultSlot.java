@@ -66,20 +66,20 @@ public class CraftingResultSlot extends Slot {
     }
 
     @Override
-    public void method_3298(ItemStack var1) {
-        this.onCrafted(var1);
+    public void onTakeItem(PlayerEntity var1, ItemStack var2) {
+        this.onCrafted(var2);
 
-        for (int var2 = 0; var2 < this.field_4147.getInvSize(); var2++) {
-            ItemStack var3 = this.field_4147.getInvStack(var2);
-            if (var3 != null) {
-                this.field_4147.takeInvStack(var2, 1);
-                if (var3.getItem().isFood()) {
-                    ItemStack var4 = new ItemStack(var3.getItem().getRecipeRemainder());
-                    if (!var3.getItem().method_3380(var3) || !this.player.inventory.insertStack(var4)) {
-                        if (this.field_4147.getInvStack(var2) == null) {
-                            this.field_4147.setInvStack(var2, var4);
+        for (int var3 = 0; var3 < this.field_4147.getInvSize(); var3++) {
+            ItemStack var4 = this.field_4147.getInvStack(var3);
+            if (var4 != null) {
+                this.field_4147.takeInvStack(var3, 1);
+                if (var4.getItem().isFood()) {
+                    ItemStack var5 = new ItemStack(var4.getItem().getRecipeRemainder());
+                    if (!var4.getItem().method_3380(var4) || !this.player.inventory.insertStack(var5)) {
+                        if (this.field_4147.getInvStack(var3) == null) {
+                            this.field_4147.setInvStack(var3, var5);
                         } else {
-                            this.player.dropStack(var4);
+                            this.player.dropStack(var5);
                         }
                     }
                 }

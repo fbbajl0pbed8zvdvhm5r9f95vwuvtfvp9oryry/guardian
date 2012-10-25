@@ -49,14 +49,16 @@ public class PickaxeItem extends ToolItem {
             return this.field_4192.method_3402() >= 1;
         } else if (var1 == Block.REDSTONE_ORE || var1 == Block.LIT_REDSTONE_ORE) {
             return this.field_4192.method_3402() >= 2;
+        } else if (var1.material == Material.STONE) {
+            return true;
         } else {
-            return var1.material == Material.STONE ? true : var1.material == Material.IRON;
+            return var1.material == Material.IRON ? true : var1.material == Material.ANVIL;
         }
     }
 
     @Override
     public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        return var2 == null || var2.material != Material.IRON && var2.material != Material.STONE
+        return var2 == null || var2.material != Material.IRON && var2.material != Material.ANVIL && var2.material != Material.STONE
             ? super.getMiningSpeedMultiplier(var1, var2)
             : this.miningSpeed;
     }

@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.mob.MobEntity;
@@ -61,7 +63,7 @@ public class Item {
     public static Item DIAMOND_AXE = new AxeItem(23, ToolMaterial.DIAMOND).method_3364(3, 7).setName("hatchetDiamond");
     public static Item STICK = new Item(24).method_3364(5, 3).setHandheld().setName("stick").setItemGroup(ItemGroup.MATERIALS);
     public static Item BOWL = new Item(25).method_3364(7, 4).setName("bowl").setItemGroup(ItemGroup.MATERIALS);
-    public static Item MUSHROOM_STEW = new StewItem(26, 8).method_3364(8, 4).setName("mushroomStew");
+    public static Item MUSHROOM_STEW = new StewItem(26, 6).method_3364(8, 4).setName("mushroomStew");
     public static Item GOLD_SWORD = new SwordItem(27, ToolMaterial.GOLD).method_3364(4, 4).setName("swordGold");
     public static Item GOLD_SHOVEL = new ShovelItem(28, ToolMaterial.GOLD).method_3364(4, 5).setName("shovelGold");
     public static Item GOLD_PICKAXE = new PickaxeItem(29, ToolMaterial.GOLD).method_3364(4, 6).setName("pickaxeGold");
@@ -104,7 +106,7 @@ public class Item {
     public static Item FLINT = new Item(62).method_3364(6, 0).setName("flint").setItemGroup(ItemGroup.MATERIALS);
     public static Item PORKCHOP = new FoodItem(63, 3, 0.3F, true).method_3364(7, 5).setName("porkchopRaw");
     public static Item COOKED_PORKCHOP = new FoodItem(64, 8, 0.8F, true).method_3364(8, 5).setName("porkchopCooked");
-    public static Item PAINTING = new NetherStarItem(65).method_3364(10, 1).setName("painting");
+    public static Item PAINTING = new WallHangableItem(65, PaintingEntity.class).method_3364(10, 1).setName("painting");
     public static Item GOLDEN_APPLE;
     public static Item SIGN = new SignItem(67).method_3364(10, 2).setName("sign");
     public static Item WOODEN_DOOR = new WoodenDoorItem(68, Material.WOOD).method_3364(11, 2).setName("doorWood");
@@ -200,6 +202,21 @@ public class Item {
     public static Item WRITABLE_BOOK = new WritableBookItem(130).method_3364(11, 11).setName("writingBook").setItemGroup(ItemGroup.MISC);
     public static Item WRITTEN_BOOK = new WrittenBookItem(131).method_3364(12, 11).setName("writtenBook");
     public static Item EMERALD = new Item(132).method_3364(10, 11).setName("emerald").setItemGroup(ItemGroup.MATERIALS);
+    public static Item ITEM_FRAME = new WallHangableItem(133, ItemFrameEntity.class).method_3364(14, 12).setName("frame");
+    public static Item FLOWER_POT = new PlaceableItem(134, Block.FLOWER_POT).method_3364(13, 11).setName("flowerPot").setItemGroup(ItemGroup.DECORATIONS);
+    public static Item CARROTS;
+    public static Item POTATO;
+    public static Item BAKED_POTATO = new FoodItem(137, 6, 0.6F, false).method_3364(6, 7).setName("potatoBaked");
+    public static Item POISONOUS_POTATO;
+    public static EmptyMapItem EMPTY_MAP = (EmptyMapItem)new EmptyMapItem(139).method_3364(13, 12).setName("emptyMap");
+    public static Item GOLDEN_CARROT = new FoodItem(140, 6, 1.2F, false)
+        .method_3364(6, 9)
+        .setName("carrotGolden")
+        .setStatusEffectString(StatusEffectStrings.GOLDEN_CARROT);
+    public static Item SKULL = new SkullItem(141).setName("skull");
+    public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).method_3364(6, 6).setName("carrotOnAStick");
+    public static Item NETHER_STAR = new NetherStarItem(143).method_3364(9, 11).setName("netherStar").setItemGroup(ItemGroup.MATERIALS);
+    public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).method_3364(8, 9).setName("pumpkinPie").setItemGroup(ItemGroup.FOOD);
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").method_3364(0, 15).setName("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").method_3364(1, 15).setName("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").method_3364(2, 15).setName("record");
@@ -414,7 +431,6 @@ public class Item {
      * 
      * @param stack the ItemStack
      */
-    @Environment(EnvType.CLIENT)
     public String getItemStackTranslatedName(ItemStack var1) {
         String var2 = this.getTranslationKey(var1);
         return var2 == null ? "" : CommonI18n.translate(var2);
@@ -446,7 +462,7 @@ public class Item {
     }
 
     public boolean shouldSyncNbtToClient() {
-        return false;
+        return true;
     }
 
     /**
@@ -469,6 +485,11 @@ public class Item {
         return CommonI18n.translate(this.getTranslationKey(var1) + ".name");
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getDisplayColor(ItemStack var1, int var2) {
+        return 16777215;
+    }
+
     /**
      * Runs every tick when the item is in an inventory.
      * 
@@ -479,11 +500,6 @@ public class Item {
      * @param selected whether the item is currently selected by the entity
      */
     public void inventoryTick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_3344(int var1, int var2) {
-        return 16777215;
     }
 
     /**
@@ -539,13 +555,12 @@ public class Item {
         return this.statusEffectString != null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void method_3352(ItemStack var1, List var2) {
+    public String getDisplayName(ItemStack var1) {
+        return ("" + Language.getInstance().getTranslatedName(this.getItemStackTranslatedName(var1))).trim();
     }
 
     @Environment(EnvType.CLIENT)
-    public String getDisplayName(ItemStack var1) {
-        return ("" + Language.getInstance().getTranslatedName(this.getItemStackTranslatedName(var1))).trim();
+    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
     }
 
     /**
@@ -594,7 +609,7 @@ public class Item {
         double var7 = var2.prevX + (var2.x - var2.prevX) * var4;
         double var9 = var2.prevY + (var2.y - var2.prevY) * var4 + 1.62 - var2.heightOffset;
         double var11 = var2.prevZ + (var2.z - var2.prevZ) * var4;
-        Vec3d var13 = Vec3d.getVec3dPool().getOrCreate(var7, var9, var11);
+        Vec3d var13 = var1.getVectorPool().getOrCreate(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));
@@ -652,6 +667,17 @@ public class Item {
         return this.group;
     }
 
+    public boolean hasSubTypes() {
+        return true;
+    }
+
+    /**
+     * Returns whether the item can be repaired via an anvil or crafting table.
+     */
+    public boolean canRepair(ItemStack var1, ItemStack var2) {
+        return false;
+    }
+
     static {
         WHEAT_SEEDS = new SeedItem(39, Block.WHEAT.id, Block.FARMLAND.id).method_3364(9, 0).setName("seeds");
         GOLDEN_APPLE = new AppleItem(66, 4, 1.2F, false)
@@ -671,6 +697,9 @@ public class Item {
             .method_3364(11, 8)
             .setName("spiderEye")
             .setStatusEffectString(StatusEffectStrings.POISON);
+        CARROTS = new CropItem(135, 4, 0.6F, Block.CARROTS.id, Block.FARMLAND.id).method_3364(8, 7).setName("carrots");
+        POTATO = new CropItem(136, 1, 0.3F, Block.POTATOES.id, Block.FARMLAND.id).method_3364(7, 7).setName("potato");
+        POISONOUS_POTATO = new FoodItem(138, 2, 0.3F, false).setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F).method_3364(6, 8).setName("potatoPoisonous");
         Stats.loadUseStats();
     }
 }

@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -172,13 +173,13 @@ public class FishingBobberEntity extends Entity {
                 this.field_4070++;
             }
 
-            Vec3d var20 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-            Vec3d var2 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var20 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+            Vec3d var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             BlockHitResult var3 = this.world.rayTrace(var20, var2);
-            var20 = Vec3d.getVec3dPool().getOrCreate(this.x, this.y, this.z);
-            var2 = Vec3d.getVec3dPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var20 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+            var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = Vec3d.getVec3dPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
+                var2 = this.world.getVectorPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
             }
 
             Entity var4 = null;
@@ -391,6 +392,11 @@ public class FishingBobberEntity extends Entity {
             var13.velocityZ = var7 * var11;
             this.world.spawnEntity(var13);
             this.thrower.incrementStat(Stats.FISH_CAUGHT, 1);
+            this.thrower
+                .world
+                .spawnEntity(
+                    new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(3) + 1)
+                );
             var1 = 1;
         }
 

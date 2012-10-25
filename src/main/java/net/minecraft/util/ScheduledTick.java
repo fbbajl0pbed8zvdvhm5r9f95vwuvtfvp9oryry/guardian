@@ -7,6 +7,7 @@ public class ScheduledTick implements Comparable {
     public int z;
     public int blockId;
     public long time;
+    public int priority;
     private long id = entries++;
 
     public ScheduledTick(int var1, int var2, int var3, int var4) {
@@ -36,11 +37,17 @@ public class ScheduledTick implements Comparable {
         return this;
     }
 
+    public void setPriority(int var1) {
+        this.priority = var1;
+    }
+
     public int compareTo(ScheduledTick var1) {
         if (this.time < var1.time) {
             return -1;
         } else if (this.time > var1.time) {
             return 1;
+        } else if (this.priority != var1.priority) {
+            return this.priority - var1.priority;
         } else if (this.id < var1.id) {
             return -1;
         } else {

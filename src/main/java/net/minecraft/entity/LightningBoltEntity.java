@@ -76,7 +76,7 @@ public class LightningBoltEntity extends WeatherEntity {
                 var5.onLightningStrike(this);
             }
 
-            this.world.field_4554 = 2;
+            this.world.field_4553 = 2;
         }
     }
 

@@ -35,26 +35,26 @@ public class SnowmanEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1173(float var1, float var2, float var3, float var4, float var5, float var6) {
-        super.method_1173(var1, var2, var3, var4, var5, var6);
+    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
         this.field_1532.posY = var4 / (180.0F / (float)Math.PI);
         this.field_1532.posX = var5 / (180.0F / (float)Math.PI);
         this.field_1530.posY = var4 / (180.0F / (float)Math.PI) * 0.25F;
-        float var7 = MathHelper.sin(this.field_1530.posY);
-        float var8 = MathHelper.cos(this.field_1530.posY);
+        float var8 = MathHelper.sin(this.field_1530.posY);
+        float var9 = MathHelper.cos(this.field_1530.posY);
         this.field_1533.posZ = 1.0F;
         this.field_1534.posZ = -1.0F;
         this.field_1533.posY = 0.0F + this.field_1530.posY;
         this.field_1534.posY = (float) Math.PI + this.field_1530.posY;
-        this.field_1533.pivotX = var8 * 5.0F;
-        this.field_1533.pivotZ = -var7 * 5.0F;
-        this.field_1534.pivotX = -var8 * 5.0F;
-        this.field_1534.pivotZ = var7 * 5.0F;
+        this.field_1533.pivotX = var9 * 5.0F;
+        this.field_1533.pivotZ = -var8 * 5.0F;
+        this.field_1534.pivotX = -var9 * 5.0F;
+        this.field_1534.pivotZ = var8 * 5.0F;
     }
 
     @Override
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.method_1173(var2, var3, var4, var5, var6, var7);
+        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.field_1530.render(var7);
         this.field_1531.render(var7);
         this.field_1532.render(var7);
