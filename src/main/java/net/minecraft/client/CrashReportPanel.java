@@ -27,15 +27,11 @@ public class CrashReportPanel extends Panel {
         String var5 = "";
 
         try {
-            var5 = var5 + "Generated " + new SimpleDateFormat().format(new Date()) + "\n";
-            var5 = var5 + "\n";
-            var5 = var5 + var1.buildString();
             var4 = GL11.glGetString(7936);
-        } catch (Throwable var8) {
-            var5 = var5 + "[failed to get system properties (" + var8 + ")]\n";
+        } catch (Throwable var9) {
+            var5 = var5 + "[failed to get system properties (" + var9 + ")]\n\n";
         }
 
-        var5 = var5 + "\n\n";
         var5 = var5 + var3;
         String var6 = "";
         var6 = var6 + "\n";
@@ -72,10 +68,12 @@ public class CrashReportPanel extends Panel {
             }
 
             if (var7 != null) {
+                String var8 = var7.getAbsolutePath();
                 var6 = var6
-                    + "This error has been saved to "
-                    + var7.getAbsolutePath()
-                    + " for your convenience. Please include a copy of this file if you report this crash to anyone.";
+                    + "A full error report has been saved to "
+                    + var8
+                    + " for your convenience. Please include a copy of that file (Not this screen!) if you report this crash to anyone; without it, they will not be able to help fix the crash :(";
+                var5 = "Full report at:\n" + var8 + "\n\n" + var5;
             } else {
                 var6 = var6 + "We were unable to save this report to a file.";
             }

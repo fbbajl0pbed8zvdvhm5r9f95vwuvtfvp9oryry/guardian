@@ -56,6 +56,7 @@ public class GameOptions {
     public boolean advancedItemTooltips = false;
     public boolean pauseOnUnfocus = true;
     public boolean showCape = true;
+    public boolean touchscreen = false;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -242,6 +243,10 @@ public class GameOptions {
             this.showCape = !this.showCape;
         }
 
+        if (var1 == GameOptions__Option.TOUCHSCREEN) {
+            this.touchscreen = !this.touchscreen;
+        }
+
         if (var1 == GameOptions__Option.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
             if (this.minecraft.isFullscreen() != this.fullscreen) {
@@ -303,6 +308,8 @@ public class GameOptions {
                 return this.vsync;
             case SHOW_CAPE:
                 return this.showCape;
+            case TOUCHSCREEN:
+                return this.touchscreen;
             default:
                 return false;
         }
@@ -511,6 +518,10 @@ public class GameOptions {
                         this.showCape = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("touchscreen")) {
+                        this.touchscreen = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.name)) {
                             var7.keyCode = Integer.parseInt(var3[1]);
@@ -573,6 +584,7 @@ public class GameOptions {
             var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
             var1.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
             var1.println("showCape:" + this.showCape);
+            var1.println("touchscreen:" + this.touchscreen);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.name + ":" + var5.keyCode);

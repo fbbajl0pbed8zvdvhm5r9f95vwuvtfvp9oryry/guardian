@@ -58,6 +58,9 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -349,7 +352,7 @@ public class WorldRenderer implements WorldEventListener {
             for (int var8 = 0; var8 < var5.size(); var8++) {
                 Entity var10 = (Entity)var5.get(var8);
                 if (var10.shouldRender(var1)
-                    && (var10.ignoreCameraFrustum || var2.isVisible(var10.shape))
+                    && (var10.ignoreCameraFrustum || var2.isVisible(var10.shape) || var10.rider == this.minecraft.player)
                     && (var10 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
                     && this.world.isChunkLoaded(MathHelper.floor(var10.x), 0, MathHelper.floor(var10.z))) {
                     this.renderedEntityCount++;
@@ -1477,8 +1480,20 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     @Override
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
+    }
+
+    @Override
     public void addParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this.tryAddParticle(var1, var2, var4, var6, var8, var10, var12);
+        try {
+            this.tryAddParticle(var1, var2, var4, var6, var8, var10, var12);
+        } catch (Throwable var17) {
+            CrashReport var15 = CrashReport.of(var17, "Exception while adding particle");
+            CrashReportCategory var16 = var15.addCategory("Particle being added");
+            var16.add("Name", var1);
+            var16.add("Position", new WorldRenderer__4950665(this, var2, var4, var6));
+            throw new CrashException(var15);
+        }
     }
 
     public Particle tryAddParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
@@ -1587,11 +1602,13 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setSprite(82);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
-                int var25 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25]);
+                int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
+                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27]);
             } else if (var1.startsWith("tilecrack_")) {
-                int var26 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var26], 0, 0);
+                String[] var28 = var1.split("_", 3);
+                int var25 = Integer.parseInt(var28[1]);
+                int var26 = Integer.parseInt(var28[2]);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], 0, var26);
             }
 
             if (var21 != null) {

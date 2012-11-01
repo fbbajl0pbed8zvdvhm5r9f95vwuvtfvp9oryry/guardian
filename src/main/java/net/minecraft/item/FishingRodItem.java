@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
@@ -33,7 +34,7 @@ public class FishingRodItem extends Item {
             var1.takeDamageAndBreak(var4, var3);
             var3.swingArm();
         } else {
-            var2.playSound(var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+            var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
             if (!var2.isMultiplayer) {
                 var2.addEntity(new FishingBobberEntity(var2, var3));
             }

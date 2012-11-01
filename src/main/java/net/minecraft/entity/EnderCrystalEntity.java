@@ -73,6 +73,10 @@ public class EnderCrystalEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (!this.removed && !this.world.isMultiplayer) {
             this.explosionCountdown = 0;
             if (this.explosionCountdown <= 0) {

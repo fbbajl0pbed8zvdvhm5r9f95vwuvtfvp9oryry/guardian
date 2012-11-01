@@ -9,6 +9,9 @@ import net.minecraft.entity.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
@@ -72,7 +75,16 @@ public class ServerChunkCache implements ChunkSource {
                 if (this.generator == null) {
                     var5 = this.empty;
                 } else {
-                    var5 = this.generator.getChunk(var1, var2);
+                    try {
+                        var5 = this.generator.getChunk(var1, var2);
+                    } catch (Throwable var9) {
+                        CrashReport var7 = CrashReport.of(var9, "Exception generating new chunk");
+                        CrashReportCategory var8 = var7.addCategory("Chunk to be generated");
+                        var8.add("Location", String.format("%d,%d", var1, var2));
+                        var8.add("Position hash", var3);
+                        var8.add("Generator", this.generator.getDebugInfo());
+                        throw new CrashException(var7);
+                    }
                 }
             }
 

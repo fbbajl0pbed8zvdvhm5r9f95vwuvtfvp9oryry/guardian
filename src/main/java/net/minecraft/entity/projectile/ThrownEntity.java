@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -22,7 +23,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private int inBlock = 0;
     protected boolean inGround = false;
     public int shake = 0;
-    protected MobEntity thrower;
+    private MobEntity thrower;
+    private String throwerName = null;
     private int ticksInBlock;
     private int ticksInAir = 0;
 
@@ -128,10 +130,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             this.ticksInAir++;
         }
 
-        Vec3d var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+        Vec3d var16 = this.world.getVec3dPool().create(this.x, this.y, this.z);
         Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult var3 = this.world.rayTrace(var15, var2);
-        var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+        HitResult var3 = this.world.rayTrace(var16, var2);
+        var16 = this.world.getVec3dPool().create(this.x, this.y, this.z);
         var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
             var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
@@ -141,17 +143,18 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             Entity var4 = null;
             List var5 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var6 = 0.0;
+            MobEntity var8 = this.getThrower();
 
-            for (Entity var9 : var5) {
-                if (var9.hasCollision() && (var9 != this.thrower || this.ticksInAir >= 5)) {
-                    float var10 = 0.3F;
-                    Box var11 = var9.shape.grown(var10, var10, var10);
-                    HitResult var12 = var11.clip(var15, var2);
-                    if (var12 != null) {
-                        double var13 = var15.distanceTo(var12.facePos);
-                        if (var13 < var6 || var6 == 0.0) {
-                            var4 = var9;
-                            var6 = var13;
+            for (Entity var10 : var5) {
+                if (var10.hasCollision() && (var10 != var8 || this.ticksInAir >= 5)) {
+                    float var11 = 0.3F;
+                    Box var12 = var10.shape.grown(var11, var11, var11);
+                    HitResult var13 = var12.clip(var16, var2);
+                    if (var13 != null) {
+                        double var14 = var16.distanceTo(var13.facePos);
+                        if (var14 < var6 || var6 == 0.0) {
+                            var4 = var10;
+                            var6 = var14;
                         }
                     }
                 }
@@ -173,9 +176,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.x = this.x + this.velocityX;
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
-        float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float var19 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(Math.atan2(this.velocityY, var18) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(Math.atan2(this.velocityY, var19) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -195,30 +198,30 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
         this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-        float var19 = 0.99F;
-        float var20 = this.getGravity();
+        float var20 = 0.99F;
+        float var21 = this.getGravity();
         if (this.isInWater()) {
             for (int var7 = 0; var7 < 4; var7++) {
-                float var21 = 0.25F;
+                float var22 = 0.25F;
                 this.world
                     .addParticle(
                         "bubble",
-                        this.x - this.velocityX * var21,
-                        this.y - this.velocityY * var21,
-                        this.z - this.velocityZ * var21,
+                        this.x - this.velocityX * var22,
+                        this.y - this.velocityY * var22,
+                        this.z - this.velocityZ * var22,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
                     );
             }
 
-            var19 = 0.8F;
+            var20 = 0.8F;
         }
 
-        this.velocityX *= var19;
-        this.velocityY *= var19;
-        this.velocityZ *= var19;
-        this.velocityY -= var20;
+        this.velocityX *= var20;
+        this.velocityY *= var20;
+        this.velocityZ *= var20;
+        this.velocityY -= var21;
         this.setPosition(this.x, this.y, this.z);
     }
 
@@ -249,6 +252,11 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         var1.putByte("inTile", (byte)this.inBlock);
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
+        if ((this.throwerName == null || this.throwerName.length() == 0) && this.thrower != null && this.thrower instanceof PlayerEntity) {
+            this.throwerName = this.thrower.getName();
+        }
+
+        var1.putString("ownerName", this.throwerName == null ? "" : this.throwerName);
     }
 
     @Override
@@ -259,12 +267,24 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.inBlock = var1.getByte("inTile") & 255;
         this.shake = var1.getByte("shake") & 255;
         this.inGround = var1.getByte("inGround") == 1;
+        this.throwerName = var1.getString("ownerName");
+        if (this.throwerName != null && this.throwerName.length() == 0) {
+            this.throwerName = null;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public float getShadowHeightOffset() {
         return 0.0F;
+    }
+
+    public MobEntity getThrower() {
+        if (this.thrower == null && this.throwerName != null && this.throwerName.length() > 0) {
+            this.thrower = this.world.getPlayer(this.throwerName);
+        }
+
+        return this.thrower;
     }
 }
 

@@ -8,7 +8,7 @@ class World__7368789 implements Callable {
     }
 
     public String call() {
-        return this.f_8329625.entities.size() + " total; " + this.f_8329625.entities.toString();
+        return this.f_8329625.players.size() + " total; " + this.f_8329625.players.toString();
     }
 }
 

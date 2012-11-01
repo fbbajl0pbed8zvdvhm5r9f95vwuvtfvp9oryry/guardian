@@ -57,7 +57,16 @@ public class CloneBookRecipe implements Recipe {
             }
         }
 
-        return var3 != null && var2 >= 1 ? new ItemStack(Item.FILLED_MAP, var2 + 1, var3.getMetadata()) : null;
+        if (var3 != null && var2 >= 1) {
+            ItemStack var6 = new ItemStack(Item.FILLED_MAP, var2 + 1, var3.getMetadata());
+            if (var3.hasCustomHoverName()) {
+                var6.setName(var3.getHoverName());
+            }
+
+            return var6;
+        } else {
+            return null;
+        }
     }
 
     @Override

@@ -128,7 +128,12 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     private void delay() {
-        this.delay = this.minSpawnDelay + this.world.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
+        if (this.maxSpawnDelay <= this.minSpawnDelay) {
+            this.delay = this.minSpawnDelay;
+        } else {
+            this.delay = this.minSpawnDelay + this.world.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
+        }
+
         this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, 0);
     }
 

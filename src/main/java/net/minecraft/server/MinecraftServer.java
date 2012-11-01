@@ -46,7 +46,7 @@ import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.SessionLockException;
 
-public abstract class MinecraftServer implements Runnable, SnooperPopulator, CommandSource {
+public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
     public static Logger LOGGER = Logger.getLogger("Minecraft");
     private static MinecraftServer instance = null;
     private final WorldStorageSource worldStorageSource;
@@ -438,8 +438,23 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
                 }
 
                 this.profiler.push("tick");
-                var4.tick();
-                var4.tickEntities();
+
+                try {
+                    var4.tick();
+                } catch (Throwable var8) {
+                    CrashReport var6 = CrashReport.of(var8, "Exception ticking world");
+                    var4.populateCrashReport(var6);
+                    throw new CrashException(var6);
+                }
+
+                try {
+                    var4.tickEntities();
+                } catch (Throwable var7) {
+                    CrashReport var11 = CrashReport.of(var7, "Exception ticking world entities");
+                    var4.populateCrashReport(var11);
+                    throw new CrashException(var11);
+                }
+
                 this.profiler.pop();
                 this.profiler.push("tracker");
                 var4.getEntityMap().tick();
@@ -456,8 +471,8 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (Tickable var6 : this.tickables) {
-            var6.tick();
+        for (Tickable var10 : this.tickables) {
+            var10.tick();
         }
 
         this.profiler.pop();
@@ -587,7 +602,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "1.4.2";
+        return "1.4.3";
     }
 
     public int getPlayerCount() {
@@ -631,22 +646,13 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
-        var1.add("Is Modded", new MinecraftServer__4445819(this));
-        var1.add("Profiler Position", new MinecraftServer__0780899(this));
+        var1.getSystemDetails().add("Profiler Position", new MinecraftServer__0780899(this));
         if (this.worlds != null && this.worlds.length > 0 && this.worlds[0] != null) {
-            var1.add("Vec3 Pool Size", new MinecraftServer__7989828(this));
+            var1.getSystemDetails().add("Vec3 Pool Size", new MinecraftServer__7989828(this));
         }
 
         if (this.playerManager != null) {
-            var1.add("Player Count", new MinecraftServer__6199829(this));
-        }
-
-        if (this.worlds != null) {
-            for (ServerWorld var5 : this.worlds) {
-                if (var5 != null) {
-                    var5.populateCrashReport(var1);
-                }
-            }
+            var1.getSystemDetails().add("Player Count", new MinecraftServer__6199829(this));
         }
 
         return var1;

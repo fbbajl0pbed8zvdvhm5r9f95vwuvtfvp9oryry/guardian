@@ -8,7 +8,7 @@ class DedicatedServer__0695783 implements Callable {
     }
 
     public String call() {
-        return "Dedicated Server";
+        return "Dedicated Server (map_server.txt)";
     }
 }
 

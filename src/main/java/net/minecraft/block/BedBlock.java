@@ -220,5 +220,17 @@ public class BedBlock extends HorizontalFacingBlock {
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.BED.id;
     }
+
+    @Override
+    public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+        if (var6.abilities.creativeMode && isHeadOfBed(var5)) {
+            int var7 = getFacing(var5);
+            var2 -= BED_OFFSETS[var7][0];
+            var4 -= BED_OFFSETS[var7][1];
+            if (var1.getBlock(var2, var3, var4) == this.id) {
+                var1.setBlock(var2, var3, var4, 0);
+            }
+        }
+    }
 }
 

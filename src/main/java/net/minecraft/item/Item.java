@@ -219,6 +219,7 @@ public class Item {
     public static Item RECORD_STRAD = new MusicDiscItem(2008, "strad").setSprite(8, 15).setKey("record");
     public static Item RECORD_WARD = new MusicDiscItem(2009, "ward").setSprite(9, 15).setKey("record");
     public static Item RECORD_11 = new MusicDiscItem(2010, "11").setSprite(10, 15).setKey("record");
+    public static Item RECORD_WAIT = new MusicDiscItem(2011, "wait").setSprite(11, 15).setKey("record");
     public final int id;
     protected int maxStackSize = 64;
     private int maxDamage = 0;

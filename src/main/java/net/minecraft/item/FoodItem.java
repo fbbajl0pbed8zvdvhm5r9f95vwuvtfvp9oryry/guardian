@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
@@ -31,7 +32,7 @@ public class FoodItem extends Item {
     public ItemStack finishUsing(ItemStack var1, World var2, PlayerEntity var3) {
         var1.size--;
         var3.getHungerManager().add(this);
-        var2.playSound(var3, "random.burp", 0.5F, var2.random.nextFloat() * 0.1F + 0.9F);
+        var2.playSound((Entity)var3, "random.burp", 0.5F, var2.random.nextFloat() * 0.1F + 0.9F);
         this.addEatEffects(var1, var2, var3);
         return var1;
     }

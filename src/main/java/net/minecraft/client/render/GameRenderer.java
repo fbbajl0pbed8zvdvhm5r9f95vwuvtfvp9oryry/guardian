@@ -646,7 +646,7 @@ public class GameRenderer {
 
         this.minecraft.profiler.pop();
         boolean var2 = Display.isActive();
-        if (!var2 && this.minecraft.options.pauseOnUnfocus) {
+        if (!var2 && this.minecraft.options.pauseOnUnfocus && (!this.minecraft.options.touchscreen || !Mouse.isButtonDown(1))) {
             if (Minecraft.getTime() - this.lastActiveTime > 500L) {
                 this.minecraft.pauseGame();
             }

@@ -161,6 +161,10 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         this.sitGoal.setEnabledWithOwner(false);
         return super.takeDamage(var1, var2);
     }

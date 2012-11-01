@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GLX;
@@ -23,6 +24,13 @@ public abstract class InventoryMenuScreen extends Screen {
     protected int x;
     protected int y;
     private InventorySlot hoveredSlot;
+    private InventorySlot touchDragSlotStart = null;
+    private ItemStack touchDraggedItem = null;
+    private int touchDropX = 0;
+    private int touchDropY = 0;
+    private InventorySlot touchDropOriginSlot = null;
+    private long touchDropTime = 0L;
+    private ItemStack touchDropReturningItem = null;
 
     public InventoryMenuScreen(InventoryMenu var1) {
         this.menu = var1;
@@ -58,15 +66,15 @@ public abstract class InventoryMenuScreen extends Screen {
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var6 / 1.0F, var7 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var10 = 0; var10 < this.menu.slots.size(); var10++) {
-            InventorySlot var12 = (InventorySlot)this.menu.slots.get(var10);
-            this.renderSlot(var12);
-            if (this.isMouseOverSlot(var12, var1, var2)) {
-                this.hoveredSlot = var12;
+        for (int var13 = 0; var13 < this.menu.slots.size(); var13++) {
+            InventorySlot var15 = (InventorySlot)this.menu.slots.get(var13);
+            this.renderSlot(var15);
+            if (this.isMouseOverSlot(var15, var1, var2)) {
+                this.hoveredSlot = var15;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
-                int var8 = var12.x;
-                int var9 = var12.y;
+                int var8 = var15.x;
+                int var9 = var15.y;
                 this.fillGradient(var8, var9, var8 + 16, var9 + 16, -2130706433, -2130706433);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
@@ -74,28 +82,46 @@ public abstract class InventoryMenuScreen extends Screen {
         }
 
         this.renderLabels(var1, var2);
-        PlayerInventory var11 = this.minecraft.player.inventory;
-        if (var11.getCursorItem() != null) {
-            GL11.glTranslatef(0.0F, 0.0F, 32.0F);
-            this.drawOffset = 200.0F;
-            itemRenderer.zOffset = 200.0F;
-            itemRenderer.renderGuiItemWithEnchantmentGlint(
-                this.textRenderer, this.minecraft.textureManager, var11.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8
-            );
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var11.getCursorItem(), var1 - var4 - 8, var2 - var5 - 8);
-            this.drawOffset = 0.0F;
-            itemRenderer.zOffset = 0.0F;
+        PlayerInventory var14 = this.minecraft.player.inventory;
+        ItemStack var16 = this.touchDraggedItem == null ? var14.getCursorItem() : this.touchDraggedItem;
+        if (var16 != null) {
+            int var17 = this.touchDraggedItem == null ? 8 : 0;
+            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var17);
         }
 
-        if (var11.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            ItemStack var13 = this.hoveredSlot.getItem();
-            this.renderTooltip(var13, var1 - var4, var2 - var5);
+        if (this.touchDropReturningItem != null) {
+            float var18 = (float)(Minecraft.getTime() - this.touchDropTime) / 100.0F;
+            if (var18 >= 1.0F) {
+                var18 = 1.0F;
+                this.touchDropReturningItem = null;
+            }
+
+            int var20 = this.touchDropOriginSlot.x - this.touchDropX;
+            int var10 = this.touchDropOriginSlot.y - this.touchDropY;
+            int var11 = this.touchDropX + (int)(var20 * var18);
+            int var12 = this.touchDropY + (int)(var10 * var18);
+            this.drawItem(this.touchDropReturningItem, var11, var12);
+        }
+
+        if (var14.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            ItemStack var19 = this.hoveredSlot.getItem();
+            this.renderTooltip(var19, var1 - var4 + 8, var2 - var5 + 8);
         }
 
         GL11.glPopMatrix();
         GL11.glEnable(2896);
         GL11.glEnable(2929);
         Lighting.turnOn();
+    }
+
+    private void drawItem(ItemStack var1, int var2, int var3) {
+        GL11.glTranslatef(0.0F, 0.0F, 32.0F);
+        this.drawOffset = 200.0F;
+        itemRenderer.zOffset = 200.0F;
+        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var1, var2, var3);
+        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var1, var2, var3);
+        this.drawOffset = 0.0F;
+        itemRenderer.zOffset = 0.0F;
     }
 
     protected void renderTooltip(ItemStack var1, int var2, int var3) {
@@ -185,6 +211,10 @@ public abstract class InventoryMenuScreen extends Screen {
         this.textRenderer.drawWithShadow(var1, var5, var6, -1);
         this.drawOffset = 0.0F;
         itemRenderer.zOffset = 0.0F;
+        GL11.glEnable(2896);
+        GL11.glEnable(2929);
+        Lighting.turnOn();
+        GL11.glEnable(32826);
     }
 
     protected void renderLabels(int var1, int var2) {
@@ -196,7 +226,7 @@ public abstract class InventoryMenuScreen extends Screen {
         int var2 = var1.x;
         int var3 = var1.y;
         ItemStack var4 = var1.getItem();
-        boolean var5 = false;
+        boolean var5 = var1 == this.touchDragSlotStart && this.touchDraggedItem != null;
         this.drawOffset = 100.0F;
         itemRenderer.zOffset = 100.0F;
         if (var4 == null) {
@@ -249,13 +279,90 @@ public abstract class InventoryMenuScreen extends Screen {
                 var9 = -999;
             }
 
+            if (this.minecraft.options.touchscreen && var8 && this.minecraft.player.inventory.getCursorItem() == null) {
+                this.minecraft.openScreen(null);
+                return;
+            }
+
             if (var9 != -1) {
-                if (var4) {
+                if (this.minecraft.options.touchscreen) {
+                    if (var5 != null && var5.hasItem()) {
+                        this.touchDragSlotStart = var5;
+                        this.touchDraggedItem = null;
+                    } else {
+                        this.touchDragSlotStart = null;
+                    }
+                } else if (var4) {
                     this.clickSlot(var5, var9, var3, 3);
                 } else {
                     boolean var10 = var9 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
                     this.clickSlot(var5, var9, var3, var10 ? 1 : 0);
                 }
+            }
+        }
+    }
+
+    @Override
+    protected void mouseDragged(int var1, int var2, int var3, long var4) {
+        if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen && this.touchDraggedItem == null) {
+            if (var3 == 0 || var3 == 1) {
+                InventorySlot var6 = this.getSlot(var1, var2);
+                if (var6 != this.touchDragSlotStart) {
+                    this.touchDraggedItem = this.touchDragSlotStart.getItem();
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int var1, int var2, int var3) {
+        if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen) {
+            if (var3 == 0 || var3 == 1) {
+                InventorySlot var4 = this.getSlot(var1, var2);
+                int var5 = this.x;
+                int var6 = this.y;
+                boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
+                int var8 = -1;
+                if (var4 != null) {
+                    var8 = var4.index;
+                }
+
+                if (var7) {
+                    var8 = -999;
+                }
+
+                if (this.touchDraggedItem == null && var4 != this.touchDragSlotStart) {
+                    this.touchDraggedItem = this.touchDragSlotStart.getItem();
+                }
+
+                boolean var9 = var4 == null || !var4.hasItem();
+                if (var4 != null && var4.hasItem() && this.touchDraggedItem != null && ItemStack.matchesNbt(var4.getItem(), this.touchDraggedItem)) {
+                    var9 |= var4.getItem().size + this.touchDraggedItem.size <= this.touchDraggedItem.getMaxSize();
+                }
+
+                if (var8 != -1 && this.touchDraggedItem != null && var9) {
+                    this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, var3, 0);
+                    this.clickSlot(var4, var8, 0, 0);
+                    if (this.minecraft.player.inventory.getCursorItem() != null) {
+                        this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, var3, 0);
+                        this.touchDropX = var1 - var5;
+                        this.touchDropY = var2 - var6;
+                        this.touchDropOriginSlot = this.touchDragSlotStart;
+                        this.touchDropReturningItem = this.touchDraggedItem;
+                        this.touchDropTime = Minecraft.getTime();
+                    } else {
+                        this.touchDropReturningItem = null;
+                    }
+                } else if (this.touchDraggedItem != null) {
+                    this.touchDropX = var1 - var5;
+                    this.touchDropY = var2 - var6;
+                    this.touchDropOriginSlot = this.touchDragSlotStart;
+                    this.touchDropReturningItem = this.touchDraggedItem;
+                    this.touchDropTime = Minecraft.getTime();
+                }
+
+                this.touchDraggedItem = null;
+                this.touchDragSlotStart = null;
             }
         }
     }

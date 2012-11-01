@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -26,6 +27,10 @@ public abstract class Model {
     }
 
     public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    }
+
+    public ModelPart pickPart(Random var1) {
+        return (ModelPart)this.parts.get(var1.nextInt(this.parts.size()));
     }
 
     protected void setTexturePos(String var1, int var2, int var3) {

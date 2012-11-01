@@ -225,7 +225,7 @@ public class AnvilMenu extends InventoryMenu {
                 }
 
                 if (var5.hasCustomHoverName()) {
-                    var25 -= 5;
+                    var25 -= 9;
                 }
 
                 if (var25 < 0) {

@@ -71,6 +71,7 @@ public class AnimalBreedGoal extends Goal {
             this.mate.resetLoveTicks();
             var1.setBreedingAge(-24000);
             var1.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
+            this.afterChildMade(this.animal, this.mate, var1);
             this.world.addEntity(var1);
             Random var2 = this.animal.getRandom();
 
@@ -92,6 +93,9 @@ public class AnimalBreedGoal extends Goal {
 
             this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var2.nextInt(4) + 1));
         }
+    }
+
+    protected void afterChildMade(AnimalEntity var1, AnimalEntity var2, AnimalEntity var3) {
     }
 }
 

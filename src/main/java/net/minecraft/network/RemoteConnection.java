@@ -3,6 +3,7 @@ package net.minecraft.network;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.InputStream;
 import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.SocketException;
@@ -92,11 +93,7 @@ public class RemoteConnection implements Connection {
         if (!this.closed) {
             synchronized (this.lock) {
                 this.sendQueueSize = this.sendQueueSize + var1.getSize() + 1;
-                if (var1.shouldDelay) {
-                    this.delayedSendQueue.add(var1);
-                } else {
-                    this.sendQueue.add(var1);
-                }
+                this.sendQueue.add(var1);
             }
         }
     }
@@ -105,7 +102,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.lag == 0 || System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
+            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
                 Packet var2 = this.pollSendQueue(false);
                 if (var2 != null) {
                     Packet.serialize(var2, this.output);
@@ -122,7 +119,11 @@ public class RemoteConnection implements Connection {
                 }
             }
 
-            if (this.delay-- <= 0 && (this.lag == 0 || System.currentTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag)) {
+            if (this.delay-- <= 0
+                && (
+                    this.lag == 0
+                        || !this.delayedSendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
+                )) {
                 Packet var4 = this.pollSendQueue(true);
                 if (var4 != null) {
                     Packet.serialize(var4, this.output);
@@ -238,13 +239,22 @@ public class RemoteConnection implements Connection {
 
             try {
                 this.input.close();
-                this.input = null;
+            } catch (Throwable var6) {
+            }
+
+            try {
                 this.output.close();
-                this.output = null;
+            } catch (Throwable var5) {
+            }
+
+            try {
                 this.socket.close();
-                this.socket = null;
             } catch (Throwable var4) {
             }
+
+            this.input = null;
+            this.output = null;
+            this.socket = null;
         }
     }
 
@@ -292,13 +302,15 @@ public class RemoteConnection implements Connection {
 
     private void decryptInput() {
         this.inputDecrypted = true;
-        this.input = new DataInputStream(EncryptionUtils.decrypt(this.secretKey, this.socket.getInputStream()));
+        InputStream var1 = this.socket.getInputStream();
+        this.input = new DataInputStream(EncryptionUtils.decrypt(this.secretKey, var1));
     }
 
     private void encryptOutput() {
         this.output.flush();
         this.outputEncrypted = true;
-        this.output = new DataOutputStream(new BufferedOutputStream(EncryptionUtils.encrypt(this.secretKey, this.socket.getOutputStream()), 5120));
+        BufferedOutputStream var1 = new BufferedOutputStream(EncryptionUtils.encrypt(this.secretKey, this.socket.getOutputStream()), 5120);
+        this.output = new DataOutputStream(var1);
     }
 
     @Override

@@ -90,32 +90,32 @@ public class DyeItem extends Item {
                         if (!var3.isMultiplayer) {
                             var1.size--;
 
-                            label137:
+                            label133:
                             for (int var18 = 0; var18 < 128; var18++) {
-                                int var13 = var4;
+                                int var19 = var4;
                                 int var14 = var5 + 1;
                                 int var15 = var6;
 
                                 for (int var16 = 0; var16 < var18 / 16; var16++) {
-                                    var13 += random.nextInt(3) - 1;
+                                    var19 += random.nextInt(3) - 1;
                                     var14 += (random.nextInt(3) - 1) * random.nextInt(3) / 2;
                                     var15 += random.nextInt(3) - 1;
-                                    if (var3.getBlock(var13, var14 - 1, var15) != Block.GRASS.id || var3.isSolidBlock(var13, var14, var15)) {
-                                        continue label137;
+                                    if (var3.getBlock(var19, var14 - 1, var15) != Block.GRASS.id || var3.isSolidBlock(var19, var14, var15)) {
+                                        continue label133;
                                     }
                                 }
 
-                                if (var3.getBlock(var13, var14, var15) == 0) {
+                                if (var3.getBlock(var19, var14, var15) == 0) {
                                     if (random.nextInt(10) != 0) {
-                                        if (Block.TALLGRASS.canSurvive(var3, var13, var14, var15)) {
-                                            var3.setBlockWithMetadata(var13, var14, var15, Block.TALLGRASS.id, 1);
+                                        if (Block.TALLGRASS.canSurvive(var3, var19, var14, var15)) {
+                                            var3.setBlockWithMetadata(var19, var14, var15, Block.TALLGRASS.id, 1);
                                         }
                                     } else if (random.nextInt(3) != 0) {
-                                        if (Block.YELLOW_FLOWER.canSurvive(var3, var13, var14, var15)) {
-                                            var3.setBlock(var13, var14, var15, Block.YELLOW_FLOWER.id);
+                                        if (Block.YELLOW_FLOWER.canSurvive(var3, var19, var14, var15)) {
+                                            var3.setBlock(var19, var14, var15, Block.YELLOW_FLOWER.id);
                                         }
-                                    } else if (Block.RED_FLOWER.canSurvive(var3, var13, var14, var15)) {
-                                        var3.setBlock(var13, var14, var15, Block.RED_FLOWER.id);
+                                    } else if (Block.RED_FLOWER.canSurvive(var3, var19, var14, var15)) {
+                                        var3.setBlock(var19, var14, var15, Block.RED_FLOWER.id);
                                     }
                                 }
                             }
@@ -173,11 +173,8 @@ public class DyeItem extends Item {
                 }
 
                 if (var3.isAir(var4, var5, var6)) {
-                    var3.setBlock(var4, var5, var6, Block.COCOA.id);
-                    if (var3.getBlock(var4, var5, var6) == Block.COCOA.id) {
-                        Block.BY_ID[Block.COCOA.id].updateMetadataOnPlaced(var3, var4, var5, var6, var7, var8, var9, var10);
-                    }
-
+                    int var13 = Block.BY_ID[Block.COCOA.id].getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, 0);
+                    var3.setBlockWithMetadata(var4, var5, var6, Block.COCOA.id, var13);
                     if (!var2.abilities.creativeMode) {
                         var1.size--;
                     }

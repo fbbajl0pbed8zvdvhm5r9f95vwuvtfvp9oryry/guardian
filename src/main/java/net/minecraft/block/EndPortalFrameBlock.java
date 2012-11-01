@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
     public EndPortalFrameBlock(int var1) {
-        super(var1, 159, Material.GLASS);
+        super(var1, 159, Material.STONE);
     }
 
     @Override

@@ -88,31 +88,8 @@ public class WallBlock extends Block {
 
     @Override
     public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        boolean var5 = this.shouldConnectTo(var1, var2, var3, var4 - 1);
-        boolean var6 = this.shouldConnectTo(var1, var2, var3, var4 + 1);
-        boolean var7 = this.shouldConnectTo(var1, var2 - 1, var3, var4);
-        boolean var8 = this.shouldConnectTo(var1, var2 + 1, var3, var4);
-        float var9 = 0.375F;
-        float var10 = 0.625F;
-        float var11 = 0.375F;
-        float var12 = 0.625F;
-        if (var5) {
-            var11 = 0.0F;
-        }
-
-        if (var6) {
-            var12 = 1.0F;
-        }
-
-        if (var7) {
-            var9 = 0.0F;
-        }
-
-        if (var8) {
-            var10 = 1.0F;
-        }
-
-        return Box.getPool().create(var2 + var9, var3, var4 + var11, var2 + var10, var3 + 1.5F, var4 + var12);
+        this.updateShape(var1, var2, var3, var4);
+        return super.getCollisionShape(var1, var2, var3, var4);
     }
 
     public boolean shouldConnectTo(WorldView var1, int var2, int var3, int var4) {

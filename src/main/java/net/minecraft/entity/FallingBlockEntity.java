@@ -185,5 +185,10 @@ public class FallingBlockEntity extends Entity {
     public void setHurtingEntities(boolean var1) {
         this.hurtingEntities = var1;
     }
+
+    @Override
+    public boolean isOnFire() {
+        return false;
+    }
 }
 

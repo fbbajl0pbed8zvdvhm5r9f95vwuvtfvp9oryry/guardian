@@ -32,6 +32,9 @@ import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.WeightedPicker;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -64,6 +67,7 @@ public class ServerWorld extends World {
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
     private int idleTimeout = 0;
+    private final PortalForcer portalForcer;
     private ServerWorld__BlockEventQueue[] blockEvents = new ServerWorld__BlockEventQueue[]{
         new ServerWorld__BlockEventQueue(null), new ServerWorld__BlockEventQueue(null)
     };
@@ -97,6 +101,8 @@ public class ServerWorld extends World {
         if (this.scheduledTicksInOrder == null) {
             this.scheduledTicksInOrder = new TreeSet();
         }
+
+        this.portalForcer = new PortalForcer(this);
     }
 
     @Override
@@ -143,6 +149,8 @@ public class ServerWorld extends World {
         this.profiler.swap("village");
         this.villages.tick();
         this.villageSiege.tick();
+        this.profiler.swap("portalForcer");
+        this.portalForcer.tick(this.getTime());
         this.profiler.pop();
         this.doBlockEvents();
     }
@@ -388,7 +396,22 @@ public class ServerWorld extends World {
             if (this.isAreaLoaded(var4.x - var5, var4.y - var5, var4.z - var5, var4.x + var5, var4.y + var5, var4.z + var5)) {
                 int var6 = this.getBlock(var4.x, var4.y, var4.z);
                 if (var6 == var4.block && var6 > 0) {
-                    Block.BY_ID[var6].tick(this, var4.x, var4.y, var4.z, this.random);
+                    try {
+                        Block.BY_ID[var6].tick(this, var4.x, var4.y, var4.z, this.random);
+                    } catch (Throwable var13) {
+                        CrashReport var8 = CrashReport.of(var13, "Exception while ticking a block");
+                        CrashReportCategory var9 = var8.addCategory("Block being ticked");
+
+                        int var10;
+                        try {
+                            var10 = this.getBlockMetadata(var4.x, var4.y, var4.z);
+                        } catch (Throwable var12) {
+                            var10 = -1;
+                        }
+
+                        CrashReportCategory.addBlockDetails(var9, var4.x, var4.y, var4.z, var6, var10);
+                        throw new CrashException(var8);
+                    }
                 }
             }
         }
@@ -708,6 +731,10 @@ public class ServerWorld extends World {
 
     public ChunkMap getChunkMap() {
         return this.chunkMap;
+    }
+
+    public PortalForcer getPortalForcer() {
+        return this.portalForcer;
     }
 }
 

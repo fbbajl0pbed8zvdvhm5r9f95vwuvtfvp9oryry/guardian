@@ -53,10 +53,11 @@ public class PlaceableItem extends Item {
 
         if (var3.canPlace(this.block, var4, var5, var6, false, var7, null)) {
             Block var12 = Block.BY_ID[this.block];
-            if (var3.setBlock(var4, var5, var6, this.block)) {
+            int var13 = var12.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, 0);
+            if (var3.setBlockWithMetadata(var4, var5, var6, this.block, var13)) {
                 if (var3.getBlock(var4, var5, var6) == this.block) {
-                    Block.BY_ID[this.block].updateMetadataOnPlaced(var3, var4, var5, var6, var7, var8, var9, var10);
                     Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var2);
+                    Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var13);
                 }
 
                 var3.playSound(

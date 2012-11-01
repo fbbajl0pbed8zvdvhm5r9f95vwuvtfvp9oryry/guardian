@@ -28,7 +28,7 @@ public class MusicDiscItem extends Item {
             return true;
         }
 
-        ((JukeboxBlock)Block.JUKEBOX).setRecord(var3, var4, var5, var6, this.id);
+        ((JukeboxBlock)Block.JUKEBOX).setRecord(var3, var4, var5, var6, var1);
         var3.doEvent(null, 1005, var4, var5, var6, this.id);
         var1.size--;
         return true;

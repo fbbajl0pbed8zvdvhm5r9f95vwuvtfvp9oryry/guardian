@@ -97,7 +97,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glScalef(0.00390625F, 0.00390625F, 0.00390625F);
-                GL11.glTranslatef(-65.0F, -107.0F, -1.0F);
+                GL11.glTranslatef(-65.0F, -107.0F, -3.0F);
                 GL11.glNormal3f(0.0F, 0.0F, -1.0F);
                 var4.begin();
                 byte var5 = 7;

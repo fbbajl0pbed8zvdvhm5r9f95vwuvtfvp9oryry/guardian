@@ -54,6 +54,10 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (this.delay <= 0 && (var1 instanceof EntityDamageSource || var1 == DamageSource.MAGIC)) {
             this.delay = 20;
         }
@@ -71,7 +75,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.silverfish.step", 0.15F, 1.0F);
+        this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
     @Override

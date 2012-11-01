@@ -65,7 +65,7 @@ public class SpawnEggItem extends Item {
         var5 += Directions.Y_OFFSET[var7];
         var6 += Directions.Z_OFFSET[var7];
         double var12 = 0.0;
-        if (var7 == 1 && var11 == Block.FENCE.id || var11 == Block.NETHER_BRICK_FENCE.id) {
+        if (var7 == 1 && Block.BY_ID[var11] != null && Block.BY_ID[var11].getRenderType() == 11) {
             var12 = 0.5;
         }
 

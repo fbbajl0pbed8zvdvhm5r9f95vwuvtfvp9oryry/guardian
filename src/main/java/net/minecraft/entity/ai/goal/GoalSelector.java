@@ -20,6 +20,23 @@ public class GoalSelector {
         this.goals.add(new GoalSelector__Entry(this, var1, var2));
     }
 
+    public void removeGoal(Goal var1) {
+        Iterator var2 = this.goals.iterator();
+
+        while (var2.hasNext()) {
+            GoalSelector__Entry var3 = (GoalSelector__Entry)var2.next();
+            Goal var4 = var3.goal;
+            if (var4 == var1) {
+                if (this.activeGoals.contains(var3)) {
+                    var4.stop();
+                    this.activeGoals.remove(var3);
+                }
+
+                var2.remove();
+            }
+        }
+    }
+
     public void tick() {
         ArrayList var1 = new ArrayList();
         if (this.ticks++ % this.constantThree == 0) {

@@ -25,7 +25,7 @@ public class EnderPearlEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult var1) {
         if (var1.entity != null) {
-            var1.entity.takeDamage(DamageSource.thrown(this, this.thrower), 0);
+            var1.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0);
         }
 
         for (int var2 = 0; var2 < 32; var2++) {
@@ -34,12 +34,12 @@ public class EnderPearlEntity extends ThrownEntity {
         }
 
         if (!this.world.isMultiplayer) {
-            if (this.thrower != null && this.thrower instanceof ServerPlayerEntity) {
-                ServerPlayerEntity var3 = (ServerPlayerEntity)this.thrower;
+            if (this.getThrower() != null && this.getThrower() instanceof ServerPlayerEntity) {
+                ServerPlayerEntity var3 = (ServerPlayerEntity)this.getThrower();
                 if (!var3.networkHandler.disconnected && var3.world == this.world) {
-                    this.thrower.teleport(this.x, this.y, this.z);
-                    this.thrower.fallDistance = 0.0F;
-                    this.thrower.takeDamage(DamageSource.FALL, 5);
+                    this.getThrower().teleport(this.x, this.y, this.z);
+                    this.getThrower().fallDistance = 0.0F;
+                    this.getThrower().takeDamage(DamageSource.FALL, 5);
                 }
             }
 

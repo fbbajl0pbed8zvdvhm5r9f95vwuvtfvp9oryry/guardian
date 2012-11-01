@@ -11,6 +11,7 @@ import net.minecraft.entity.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -112,7 +113,14 @@ public class SkullBlock extends BlockWithBlockEntity {
     public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
         if (!var1.isMultiplayer) {
             if ((var6 & 8) == 0) {
-                this.dropItem(var1, var2, var3, var4, new ItemStack(Item.SKULL.id, 1, this.getPickItemMetadata(var1, var2, var3, var4)));
+                ItemStack var7 = new ItemStack(Item.SKULL.id, 1, this.getPickItemMetadata(var1, var2, var3, var4));
+                SkullBlockEntity var8 = (SkullBlockEntity)var1.getBlockEntity(var2, var3, var4);
+                if (var8.getType() == 3 && var8.getExtraType() != null && var8.getExtraType().length() > 0) {
+                    var7.setNbt(new NbtCompound());
+                    var7.getNbt().putString("SkullOwner", var8.getExtraType());
+                }
+
+                this.dropItem(var1, var2, var3, var4, var7);
             }
 
             super.onRemoved(var1, var2, var3, var4, var5, var6);
@@ -125,7 +133,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     public void trySpawn(World var1, int var2, int var3, int var4, SkullBlockEntity var5) {
-        if (var5.getType() == 1 && var3 >= 2) {
+        if (var5.getType() == 1 && var3 >= 2 && var1.difficulty > 0) {
             int var6 = Block.SOUL_SAND.id;
 
             for (int var7 = -2; var7 <= 0; var7++) {

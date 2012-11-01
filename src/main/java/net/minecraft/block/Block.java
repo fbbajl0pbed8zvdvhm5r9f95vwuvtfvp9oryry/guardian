@@ -31,6 +31,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.explosion.Explosion;
 
 public class Block {
     private CreativeModeTab creativeModeTab;
@@ -835,7 +836,8 @@ public class Block {
     public void onSteppedOn(World var1, int var2, int var3, int var4, Entity var5) {
     }
 
-    public void updateMetadataOnPlaced(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        return var9;
     }
 
     public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
@@ -942,6 +944,9 @@ public class Block {
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
     }
 
+    public void onPlaced(World var1, int var2, int var3, int var4, int var5) {
+    }
+
     public Block setKey(String var1) {
         this.key = "tile." + var1;
         return this;
@@ -971,21 +976,26 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight(WorldView var1, int var2, int var3, int var4) {
         return var1.isSolidBlock(var2, var3, var4) ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    @Environment(EnvType.CLIENT)
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return this.id;
     }
 
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return this.getDropItemMetadata(var1.getBlockMetadata(var2, var3, var4));
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return this.id;
+    public Block setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -998,11 +1008,6 @@ public class Block {
         return this.creativeModeTab;
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
     }
 
@@ -1012,12 +1017,16 @@ public class Block {
     public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
     }
 
+    public boolean acceptsImmediateTicks() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
     }
 
-    public boolean acceptsImmediateTicks() {
+    public boolean shouldDropItemsOnExplosion(Explosion var1) {
         return true;
     }
 

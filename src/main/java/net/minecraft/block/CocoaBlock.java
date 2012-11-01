@@ -100,13 +100,12 @@ public class CocoaBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void updateMetadataOnPlaced(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
         if (var5 == 1 || var5 == 0) {
             var5 = 2;
         }
 
-        int var9 = Facings.OPPOSITE[Facings.FROM_DIR[var5]];
-        var1.setBlockMetadata(var2, var3, var4, var9);
+        return Facings.OPPOSITE[Facings.FROM_DIR[var5]];
     }
 
     @Override

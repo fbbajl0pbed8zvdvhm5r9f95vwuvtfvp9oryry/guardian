@@ -58,7 +58,7 @@ public class EndermanEntity extends MonsterEntity {
         if (var1 != null) {
             if (this.isLookedAtBy(var1)) {
                 if (this.ticksSinceCreepySound == 0) {
-                    this.world.playSound(var1, "mob.endermen.stare", 1.0F, 1.0F);
+                    this.world.playSound((Entity)var1, "mob.endermen.stare", 1.0F, 1.0F);
                 }
 
                 if (this.ticksSinceCreepySound++ == 5) {
@@ -246,7 +246,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
-        this.world.playSound(this, "mob.endermen.portal", 1.0F, 1.0F);
+        this.playSound("mob.endermen.portal", 1.0F, 1.0F);
         return true;
     }
 
@@ -300,6 +300,10 @@ public class EndermanEntity extends MonsterEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (var1 instanceof ProjectileDamageSource) {
             for (int var3 = 0; var3 < 64; var3++) {
                 if (this.teleport()) {

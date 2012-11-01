@@ -5,12 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EatGrassGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.SheepBreedGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
@@ -24,20 +24,20 @@ import net.minecraft.world.World;
 public class SheepEntity extends AnimalEntity {
     public static final float[][] DYE_COLORS = new float[][]{
         {1.0F, 1.0F, 1.0F},
-        {0.95F, 0.7F, 0.2F},
-        {0.9F, 0.5F, 0.85F},
-        {0.6F, 0.7F, 0.95F},
+        {0.85F, 0.5F, 0.2F},
+        {0.7F, 0.3F, 0.85F},
+        {0.4F, 0.6F, 0.85F},
         {0.9F, 0.9F, 0.2F},
         {0.5F, 0.8F, 0.1F},
-        {0.95F, 0.7F, 0.8F},
+        {0.95F, 0.5F, 0.65F},
         {0.3F, 0.3F, 0.3F},
         {0.6F, 0.6F, 0.6F},
-        {0.3F, 0.6F, 0.7F},
-        {0.7F, 0.4F, 0.9F},
-        {0.2F, 0.4F, 0.8F},
-        {0.5F, 0.4F, 0.3F},
+        {0.3F, 0.5F, 0.6F},
+        {0.5F, 0.25F, 0.7F},
+        {0.2F, 0.3F, 0.7F},
+        {0.4F, 0.3F, 0.2F},
         {0.4F, 0.5F, 0.2F},
-        {0.8F, 0.3F, 0.3F},
+        {0.6F, 0.2F, 0.2F},
         {0.1F, 0.1F, 0.1F}
     };
     private int eatGrassTimer;
@@ -51,7 +51,7 @@ public class SheepEntity extends AnimalEntity {
         this.getPathNavigation().setCanFloat(true);
         this.goals.addGoal(0, new SwimGoal(this));
         this.goals.addGoal(1, new EscapeDangerGoal(this, 0.38F));
-        this.goals.addGoal(2, new AnimalBreedGoal(this, var2));
+        this.goals.addGoal(2, new SheepBreedGoal(this, var2));
         this.goals.addGoal(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
         this.goals.addGoal(4, new FollowParentGoal(this, 0.25F));
         this.goals.addGoal(5, this.eatGrassGoal);
@@ -151,7 +151,7 @@ public class SheepEntity extends AnimalEntity {
             }
 
             var2.takeDamageAndBreak(1, var1);
-            this.world.playSound(this, "mob.sheep.shear", 1.0F, 1.0F);
+            this.playSound("mob.sheep.shear", 1.0F, 1.0F);
         }
 
         return super.interact(var1);
@@ -188,7 +188,7 @@ public class SheepEntity extends AnimalEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.sheep.step", 0.15F, 1.0F);
+        this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 
     public int getColor() {

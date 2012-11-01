@@ -64,7 +64,7 @@ public class FallingBlock extends Block {
 
     @Override
     public int getTickRate() {
-        return 3;
+        return 5;
     }
 
     public static boolean canFallThrough(World var0, int var1, int var2, int var3) {

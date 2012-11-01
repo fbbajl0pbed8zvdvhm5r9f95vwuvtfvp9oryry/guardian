@@ -11,7 +11,7 @@ class IntegratedServer__0986870 implements Callable {
     }
 
     public String call() {
-        return "Integrated Server";
+        return "Integrated Server (map_client.txt)";
     }
 }
 

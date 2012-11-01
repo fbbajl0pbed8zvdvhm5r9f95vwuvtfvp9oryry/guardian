@@ -67,5 +67,9 @@ public class ChestMenu extends InventoryMenu {
         super.close(var1);
         this.inventory.onClose();
     }
+
+    public Inventory getChest() {
+        return this.inventory;
+    }
 }
 

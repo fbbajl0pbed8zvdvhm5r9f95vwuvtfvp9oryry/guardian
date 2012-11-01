@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.effect.PotionHelper;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
@@ -104,7 +105,7 @@ public class PotionItem extends Item {
                 var1.size--;
             }
 
-            var2.playSound(var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+            var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
             if (!var2.isMultiplayer) {
                 var2.addEntity(new PotionEntity(var2, var3, var1));
             }

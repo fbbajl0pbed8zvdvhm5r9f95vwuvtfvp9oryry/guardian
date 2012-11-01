@@ -149,6 +149,8 @@ public class BeaconScreen extends InventoryMenuScreen {
                 break;
             }
         }
+
+        Lighting.turnOnGui();
     }
 
     @Override
@@ -170,6 +172,7 @@ public class BeaconScreen extends InventoryMenuScreen {
         itemRenderer.renderGuiItemWithEnchantmentGlint(
             this.textRenderer, this.minecraft.textureManager, new ItemStack(Item.IRON_INGOT), var5 + 42 + 66, var6 + 109
         );
+        itemRenderer.zOffset = 0.0F;
     }
 }
 

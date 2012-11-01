@@ -23,6 +23,7 @@ import net.minecraft.item.BookAndQuillItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.WrittenBookItem;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.network.packet.BlockUpdatePacket;
@@ -65,7 +66,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     public Connection connection;
     public boolean disconnected = false;
     private MinecraftServer server;
-    private ServerPlayerEntity player;
+    public ServerPlayerEntity player;
     private int ticks;
     private int floatingTime;
     private boolean moved;
@@ -111,13 +112,6 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         }
 
         this.server.profiler.swap("playerTick");
-        if (!this.moved && !this.player.leavingTheEnd) {
-            this.player.tickPlayer();
-            if (this.player.vehicle == null) {
-                this.player.setPositionAndAngles(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
-            }
-        }
-
         this.server.profiler.pop();
     }
 
@@ -811,7 +805,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
                 ItemStack var4 = this.player.inventory.getSelectedItem();
                 if (var3 != null && var3.id == Item.BOOK_AND_QUILL.id && var3.id == var4.id) {
-                    var4.setNbt(var3.getNbt());
+                    var4.addToNbt("pages", var3.getNbt().getList("pages"));
                 }
             } catch (Exception var12) {
                 var12.printStackTrace();
@@ -826,7 +820,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
                 ItemStack var23 = this.player.inventory.getSelectedItem();
                 if (var18 != null && var18.id == Item.WRITTEN_BOOK.id && var23.id == Item.BOOK_AND_QUILL.id) {
-                    var23.setNbt(var18.getNbt());
+                    var23.addToNbt("author", new NbtString("author", this.player.name));
+                    var23.addToNbt("title", new NbtString("title", var18.getNbt().getString("title")));
+                    var23.addToNbt("pages", var18.getNbt().getList("pages"));
                     var23.id = Item.WRITTEN_BOOK.id;
                 }
             } catch (Exception var11) {

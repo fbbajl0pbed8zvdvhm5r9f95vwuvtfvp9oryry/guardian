@@ -73,7 +73,6 @@ public class WorldGeneratorType {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }

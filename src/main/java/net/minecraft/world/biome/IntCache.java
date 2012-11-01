@@ -53,5 +53,9 @@ public class IntCache {
         allocated.clear();
         tallocated.clear();
     }
+
+    public static synchronized String getDebugInfo() {
+        return "cache: " + cache.size() + ", tcache: " + tcache.size() + ", allocated: " + allocated.size() + ", tallocated: " + tallocated.size();
+    }
 }
 

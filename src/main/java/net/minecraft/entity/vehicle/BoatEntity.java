@@ -82,6 +82,10 @@ public class BoatEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (!this.world.isMultiplayer && !this.removed) {
             this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
             this.setDamagedTimer(10);

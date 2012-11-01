@@ -29,6 +29,8 @@ public class Screen extends GuiElement {
     protected TextRenderer textRenderer;
     public ParticlesGui particlesGui;
     private ButtonWidget lastClickedButton = null;
+    private int lastButton = 0;
+    private long lastUpdateTime = 0L;
 
     public void render(int var1, int var2, float var3) {
         for (ButtonWidget var5 : this.buttons) {
@@ -83,6 +85,9 @@ public class Screen extends GuiElement {
         }
     }
 
+    protected void mouseDragged(int var1, int var2, int var3, long var4) {
+    }
+
     protected void buttonClicked(ButtonWidget var1) {
     }
 
@@ -110,14 +115,18 @@ public class Screen extends GuiElement {
     }
 
     public void handleMouse() {
+        int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
+        int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
         if (Mouse.getEventButtonState()) {
-            int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
-            int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
-            this.mouseClicked(var1, var2, Mouse.getEventButton());
-        } else {
-            int var3 = Mouse.getEventX() * this.width / this.minecraft.width;
-            int var4 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
-            this.mouseReleased(var3, var4, Mouse.getEventButton());
+            this.lastButton = Mouse.getEventButton();
+            this.lastUpdateTime = Minecraft.getTime();
+            this.mouseClicked(var1, var2, this.lastButton);
+        } else if (Mouse.getEventButton() != -1) {
+            this.lastButton = -1;
+            this.mouseReleased(var1, var2, Mouse.getEventButton());
+        } else if (this.minecraft.options.touchscreen && this.lastButton != -1 && this.lastUpdateTime > 0L) {
+            long var3 = Minecraft.getTime() - this.lastUpdateTime;
+            this.mouseDragged(var1, var2, this.lastButton, var3);
         }
     }
 

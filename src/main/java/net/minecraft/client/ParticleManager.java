@@ -84,6 +84,8 @@ public class ParticleManager {
                 GL11.glBindTexture(3553, var9);
                 Tesselator var10 = Tesselator.INSTANCE;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glEnable(3042);
+                GL11.glBlendFunc(770, 771);
                 var10.begin();
 
                 for (int var11 = 0; var11 < this.particles[var8].size(); var11++) {
@@ -93,6 +95,7 @@ public class ParticleManager {
                 }
 
                 var10.end();
+                GL11.glDisable(3042);
             }
         }
     }

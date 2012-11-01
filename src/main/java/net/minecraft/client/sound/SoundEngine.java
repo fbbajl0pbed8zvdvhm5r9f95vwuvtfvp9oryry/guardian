@@ -115,20 +115,21 @@ public class SoundEngine {
     public void update(MobEntity var1, float var2) {
         if (started && this.options.soundVolume != 0.0F) {
             if (var1 != null) {
-                float var3 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
-                double var4 = var1.lastX + (var1.x - var1.lastX) * var2;
-                double var6 = var1.lastY + (var1.y - var1.lastY) * var2;
-                double var8 = var1.lastZ + (var1.z - var1.lastZ) * var2;
-                float var10 = MathHelper.cos(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
-                float var11 = MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
-                float var12 = -var11;
-                float var13 = 0.0F;
-                float var14 = -var10;
-                float var15 = 0.0F;
-                float var16 = 1.0F;
-                float var17 = 0.0F;
-                system.setListenerPosition((float)var4, (float)var6, (float)var8);
-                system.setListenerOrientation(var12, var13, var14, var15, var16, var17);
+                float var3 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;
+                float var4 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
+                double var5 = var1.lastX + (var1.x - var1.lastX) * var2;
+                double var7 = var1.lastY + (var1.y - var1.lastY) * var2;
+                double var9 = var1.lastZ + (var1.z - var1.lastZ) * var2;
+                float var11 = MathHelper.cos(-var4 * (float) (Math.PI / 180.0) - (float) Math.PI);
+                float var12 = MathHelper.sin(-var4 * (float) (Math.PI / 180.0) - (float) Math.PI);
+                float var13 = -var12;
+                float var14 = -MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
+                float var15 = -var11;
+                float var16 = 0.0F;
+                float var17 = 1.0F;
+                float var18 = 0.0F;
+                system.setListenerPosition((float)var5, (float)var7, (float)var9);
+                system.setListenerOrientation(var13, var14, var15, var16, var17, var18);
             }
         }
     }
@@ -181,16 +182,16 @@ public class SoundEngine {
     }
 
     public boolean isPlaying(Entity var1) {
-        if (var1 != null && started && this.options.musicVolume != 0.0F) {
-            String var2 = "entity_" + var1.networkId;
-            return system.playing(var2);
-        } else {
+        if (var1 == null) {
             return false;
         }
+
+        String var2 = "entity_" + var1.networkId;
+        return system.playing(var2);
     }
 
     public void stop(Entity var1) {
-        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+        if (var1 != null) {
             String var2 = "entity_" + var1.networkId;
             if (this.movingEvents.contains(var2)) {
                 if (system.playing(var2)) {
@@ -203,7 +204,7 @@ public class SoundEngine {
     }
 
     public void setVolume(Entity var1, float var2) {
-        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+        if (var1 != null) {
             if (started && this.options.soundVolume != 0.0F) {
                 String var3 = "entity_" + var1.networkId;
                 if (system.playing(var3)) {
@@ -214,7 +215,7 @@ public class SoundEngine {
     }
 
     public void setPitch(Entity var1, float var2) {
-        if (var1 != null && started && this.options.musicVolume != 0.0F) {
+        if (var1 != null) {
             if (started && this.options.soundVolume != 0.0F) {
                 String var3 = "entity_" + var1.networkId;
                 if (system.playing(var3)) {

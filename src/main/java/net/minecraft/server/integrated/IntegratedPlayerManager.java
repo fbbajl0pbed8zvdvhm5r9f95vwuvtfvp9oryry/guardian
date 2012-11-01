@@ -1,5 +1,6 @@
 package net.minecraft.server.integrated;
 
+import java.net.SocketAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -23,6 +24,11 @@ public class IntegratedPlayerManager extends PlayerManager {
         }
 
         super.save(var1);
+    }
+
+    @Override
+    public String canLogin(SocketAddress var1, String var2) {
+        return var2.equalsIgnoreCase(this.getServer().getUsername()) ? "That name is already taken." : super.canLogin(var1, var2);
     }
 
     public IntegratedServer getServer() {

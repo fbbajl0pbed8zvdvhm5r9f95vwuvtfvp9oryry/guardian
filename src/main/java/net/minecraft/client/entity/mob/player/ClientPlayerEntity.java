@@ -33,7 +33,6 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
@@ -245,21 +244,9 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void writeCustomNbt(NbtCompound var1) {
-        super.writeCustomNbt(var1);
-        var1.putInt("Score", this.score);
-    }
-
-    @Override
     public void prepareCape() {
         this.cape = "http://skins.minecraft.net/MinecraftCloaks/" + StringUtils.stripFormatting(this.name) + ".png";
         this.cape = this.cape;
-    }
-
-    @Override
-    public void readCustomNbt(NbtCompound var1) {
-        super.readCustomNbt(var1);
-        this.score = var1.getInt("Score");
     }
 
     @Override
@@ -481,6 +468,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public ItemStack getDisplayItemInHand() {
         return this.inventory.getSelectedItem();
+    }
+
+    @Override
+    protected void playSound(String var1, float var2, float var3) {
+        this.world.doPlaySound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3);
     }
 }
 

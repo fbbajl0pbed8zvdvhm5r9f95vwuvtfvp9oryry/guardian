@@ -39,7 +39,7 @@ public class PickaxeItem extends ToolItem {
             return this.tier.getLevel() == 3;
         } else if (var1 == Block.DIAMOND_BLOCK || var1 == Block.DIAMOND_ORE) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Block.EMERALD_ORE) {
+        } else if (var1 == Block.EMERALD_ORE || var1 == Block.EMERALD_BLOCK) {
             return this.tier.getLevel() >= 2;
         } else if (var1 == Block.GOLD_BLOCK || var1 == Block.GOLD_ORE) {
             return this.tier.getLevel() >= 2;

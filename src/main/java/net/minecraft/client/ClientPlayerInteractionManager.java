@@ -28,6 +28,7 @@ public class ClientPlayerInteractionManager {
     private int targetBlockX = -1;
     private int targetBlockY = -1;
     private int targetBlockZ = -1;
+    private ItemStack miningTool = null;
     private float miningProgress = 0.0F;
     private float lastMiningProgress = 0.0F;
     private float miningSoundTimer = 0.0F;
@@ -86,6 +87,7 @@ public class ClientPlayerInteractionManager {
             var6.onBroken(var5, var1, var2, var3, var7);
         }
 
+        this.targetBlockY = -1;
         if (!this.gameMode.isCreative()) {
             ItemStack var9 = this.minecraft.player.getItemInHand();
             if (var9 != null) {
@@ -105,9 +107,9 @@ public class ClientPlayerInteractionManager {
                 this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
                 instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
                 this.miningCooldown = 5;
-            } else if (!this.isMiningBlock || var1 != this.targetBlockX || var2 != this.targetBlockY || var3 != this.targetBlockZ) {
+            } else if (!this.isMiningBlock || !this.isMiningBlock(var1, var2, var3)) {
                 if (this.isMiningBlock) {
-                    this.networkHandler.sendPacket(new PlayerHandActionPacket(2, var1, var2, var3, var4));
+                    this.networkHandler.sendPacket(new PlayerHandActionPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, var4));
                 }
 
                 this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
@@ -123,6 +125,7 @@ public class ClientPlayerInteractionManager {
                     this.targetBlockX = var1;
                     this.targetBlockY = var2;
                     this.targetBlockZ = var3;
+                    this.miningTool = this.minecraft.player.getDisplayItemInHand();
                     this.miningProgress = 0.0F;
                     this.lastMiningProgress = 0.0F;
                     this.miningSoundTimer = 0.0F;
@@ -155,7 +158,7 @@ public class ClientPlayerInteractionManager {
             this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
             instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
         } else {
-            if (var1 == this.targetBlockX && var2 == this.targetBlockY && var3 == this.targetBlockZ) {
+            if (this.isMiningBlock(var1, var2, var3)) {
                 int var5 = this.minecraft.world.getBlock(var1, var2, var3);
                 if (var5 == 0) {
                     this.isMiningBlock = false;
@@ -207,6 +210,13 @@ public class ClientPlayerInteractionManager {
         this.updateSelectedHotbarSlot();
         this.lastMiningProgress = this.miningProgress;
         this.minecraft.soundEngine.tickMusic();
+    }
+
+    private boolean isMiningBlock(int var1, int var2, int var3) {
+        return var1 == this.targetBlockX
+            && var2 == this.targetBlockY
+            && var3 == this.targetBlockZ
+            && this.miningTool == this.minecraft.player.getDisplayItemInHand();
     }
 
     private void updateSelectedHotbarSlot() {

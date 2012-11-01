@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.World;
 
 public class BlockEntity {
@@ -143,6 +144,11 @@ public class BlockEntity {
     public void clearBlockCache() {
         this.block = null;
         this.metadata = -1;
+    }
+
+    public void populateCrashReport(CrashReportCategory var1) {
+        var1.add("Name", new BlockEntity__3121119(this));
+        CrashReportCategory.addBlockDetails(var1, this.x, this.y, this.z, this.block.id, this.metadata);
     }
 
     static {

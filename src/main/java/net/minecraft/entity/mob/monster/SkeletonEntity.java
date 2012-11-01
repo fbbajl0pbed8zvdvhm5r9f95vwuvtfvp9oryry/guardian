@@ -33,6 +33,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
 
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
+    private ProjectileAttackGoal rangeAttackGoal = new ProjectileAttackGoal(this, 0.25F, 60, 10.0F);
+    private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 0.31F, false);
+
     public SkeletonEntity(World var1) {
         super(var1);
         this.texture = "/mob/skeleton.png";
@@ -45,6 +48,9 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.goals.addGoal(6, new LookAroundGoal(this));
         this.targetGoals.addGoal(1, new RevengeGoal(this, false));
         this.targetGoals.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        if (var1 != null && !var1.isMultiplayer) {
+            this.updateAttackType();
+        }
     }
 
     @Override
@@ -80,7 +86,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.skeleton.step", 0.15F, 1.0F);
+        this.playSound("mob.skeleton.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -209,22 +215,36 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public void setEntityVariety() {
         if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
-            this.goals.addGoal(4, new MeleeAttackGoal(this, PlayerEntity.class, this.walkSpeed, false));
+            this.goals.addGoal(4, this.meleeAttackGoal);
             this.setType(1);
             this.setEquipment(0, new ItemStack(Item.STONE_SWORD));
         } else {
-            this.goals.addGoal(4, new ProjectileAttackGoal(this, this.walkSpeed, 60, 10.0F));
+            this.goals.addGoal(4, this.rangeAttackGoal);
             this.addRandomEquipment();
             this.enchantWeaponsAndArmor();
         }
 
-        this.capPickUpLoot = this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty];
+        if (!(this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty])) {
+        }
+
+        this.capPickUpLoot = true;
         if (this.getEquipment(4) == null) {
             Calendar var1 = this.world.getCalendar();
             if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.LIT_PUMPKIN : Block.PUMPKIN));
                 this.equipmentDropChance[4] = 0.0F;
             }
+        }
+    }
+
+    public void updateAttackType() {
+        this.goals.removeGoal(this.meleeAttackGoal);
+        this.goals.removeGoal(this.rangeAttackGoal);
+        ItemStack var1 = this.getDisplayItemInHand();
+        if (var1 != null && var1.id == Item.BOW.id) {
+            this.goals.addGoal(4, this.rangeAttackGoal);
+        } else {
+            this.goals.addGoal(4, this.meleeAttackGoal);
         }
     }
 
@@ -245,7 +265,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             var2.setOnFireFor(100);
         }
 
-        this.world.playSound(this, "random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.world.addEntity(var2);
     }
 
@@ -271,17 +291,21 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             this.setType(var2);
         }
 
-        if (this.getType() == 1) {
-            this.goals.addGoal(4, new MeleeAttackGoal(this, PlayerEntity.class, this.walkSpeed, false));
-        } else {
-            this.goals.addGoal(4, new ProjectileAttackGoal(this, this.walkSpeed, 60, 10.0F));
-        }
+        this.updateAttackType();
     }
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putByte("SkeletonType", (byte)this.getType());
+    }
+
+    @Override
+    public void setEquipment(int var1, ItemStack var2) {
+        super.setEquipment(var1, var2);
+        if (!this.world.isMultiplayer && var1 == 0) {
+            this.updateAttackType();
+        }
     }
 }
 

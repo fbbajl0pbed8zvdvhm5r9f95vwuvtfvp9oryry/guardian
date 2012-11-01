@@ -3,9 +3,11 @@ package net.minecraft.block.entity;
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.Box;
 
 public class ChestBlockEntity extends BlockEntity implements Inventory {
     private ItemStack[] inventory = new ItemStack[36];
@@ -170,50 +172,63 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public void tick() {
         super.tick();
         this.updateShape();
-        if (++this.ticks % 20 * 4 == 0) {
+        this.ticks++;
+        if (!this.world.isMultiplayer && this.viewerCount != 0 && (this.ticks + this.x + this.y + this.z) % 200 == 0) {
+            this.viewerCount = 0;
+            float var1 = 5.0F;
+
+            for (PlayerEntity var4 : this.world
+                .getEntitiesOfType(
+                    PlayerEntity.class,
+                    Box.getPool().create(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
+                )) {
+                if (var4.menu instanceof ChestMenu && ((ChestMenu)var4.menu).getChest() == this) {
+                    this.viewerCount++;
+                }
+            }
         }
 
         this.lastAnimationProgress = this.animationProgress;
-        float var1 = 0.1F;
+        float var8 = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F && this.northNeighbor == null && this.westNeighbor == null) {
-            double var2 = this.x + 0.5;
-            double var4 = this.z + 0.5;
+            double var9 = this.x + 0.5;
+            double var12 = this.z + 0.5;
             if (this.southNeighbor != null) {
-                var4 += 0.5;
+                var12 += 0.5;
             }
 
             if (this.eastNeighbor != null) {
-                var2 += 0.5;
+                var9 += 0.5;
             }
 
-            this.world.playSound(var2, this.y + 0.5, var4, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
-            float var8 = this.animationProgress;
+            float var10 = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += var1;
+                this.animationProgress += var8;
             } else {
-                this.animationProgress -= var1;
+                this.animationProgress -= var8;
             }
 
             if (this.animationProgress > 1.0F) {
                 this.animationProgress = 1.0F;
             }
 
-            float var3 = 0.5F;
-            if (this.animationProgress < var3 && var8 >= var3 && this.northNeighbor == null && this.westNeighbor == null) {
-                double var9 = this.x + 0.5;
+            float var11 = 0.5F;
+            if (this.animationProgress < var11 && var10 >= var11 && this.northNeighbor == null && this.westNeighbor == null) {
+                double var13 = this.x + 0.5;
                 double var6 = this.z + 0.5;
                 if (this.southNeighbor != null) {
                     var6 += 0.5;
                 }
 
                 if (this.eastNeighbor != null) {
-                    var9 += 0.5;
+                    var13 += 0.5;
                 }
 
-                this.world.playSound(var9, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {

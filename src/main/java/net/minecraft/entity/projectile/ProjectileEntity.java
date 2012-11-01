@@ -237,6 +237,10 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         this.markDamaged();
         if (var1.getAttacker() != null) {
             Vec3d var3 = var1.getAttacker().getLookVector();

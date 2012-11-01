@@ -21,6 +21,7 @@ import net.minecraft.client.render.model.entity.WolfModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -95,6 +96,7 @@ public class EntityRenderDispatcher {
     public double cameraX;
     public double cameraY;
     public double cameraZ;
+    public static boolean renderHitboxes = false;
 
     private EntityRenderDispatcher() {
         this.renderers.put(SpiderEntity.class, new SpiderRenderer());
@@ -216,9 +218,57 @@ public class EntityRenderDispatcher {
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         EntityRenderer var10 = this.getRenderer(var1);
         if (var10 != null && this.textureManager != null) {
+            if (renderHitboxes) {
+                this.renderHitbox(var1, var2, var4, var6, var8, var9);
+            }
+
             var10.render(var1, var2, var4, var6, var8, var9);
             var10.postRender(var1, var2, var4, var6, var8, var9);
         }
+    }
+
+    private void renderHitbox(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        GL11.glDepthMask(false);
+        GL11.glDisable(3553);
+        GL11.glDisable(2896);
+        GL11.glDisable(2884);
+        GL11.glDisable(3042);
+        GL11.glPushMatrix();
+        Tesselator var10 = Tesselator.INSTANCE;
+        var10.begin();
+        var10.color(255, 255, 255, 32);
+        double var11 = -var1.width / 2.0F;
+        double var13 = -var1.width / 2.0F;
+        double var15 = var1.width / 2.0F;
+        double var17 = -var1.width / 2.0F;
+        double var19 = -var1.width / 2.0F;
+        double var21 = var1.width / 2.0F;
+        double var23 = var1.width / 2.0F;
+        double var25 = var1.width / 2.0F;
+        double var27 = var1.height;
+        var10.vertex(var2 + var11, var4 + var27, var6 + var13);
+        var10.vertex(var2 + var11, var4, var6 + var13);
+        var10.vertex(var2 + var15, var4, var6 + var17);
+        var10.vertex(var2 + var15, var4 + var27, var6 + var17);
+        var10.vertex(var2 + var23, var4 + var27, var6 + var25);
+        var10.vertex(var2 + var23, var4, var6 + var25);
+        var10.vertex(var2 + var19, var4, var6 + var21);
+        var10.vertex(var2 + var19, var4 + var27, var6 + var21);
+        var10.vertex(var2 + var15, var4 + var27, var6 + var17);
+        var10.vertex(var2 + var15, var4, var6 + var17);
+        var10.vertex(var2 + var23, var4, var6 + var25);
+        var10.vertex(var2 + var23, var4 + var27, var6 + var25);
+        var10.vertex(var2 + var19, var4 + var27, var6 + var21);
+        var10.vertex(var2 + var19, var4, var6 + var21);
+        var10.vertex(var2 + var11, var4, var6 + var13);
+        var10.vertex(var2 + var11, var4 + var27, var6 + var13);
+        var10.end();
+        GL11.glPopMatrix();
+        GL11.glEnable(3553);
+        GL11.glEnable(2896);
+        GL11.glEnable(2884);
+        GL11.glDisable(3042);
+        GL11.glDepthMask(true);
     }
 
     public void setWorld(World var1) {

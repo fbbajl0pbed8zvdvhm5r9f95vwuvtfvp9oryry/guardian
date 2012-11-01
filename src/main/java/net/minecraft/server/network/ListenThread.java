@@ -42,7 +42,7 @@ public class ListenThread extends Thread {
                     var3.tick();
                 } catch (Exception var6) {
                     var3.disconnect("Internal server error");
-                    LOGGER.log(Level.WARNING, "Failed to handle packet: " + var6, var6);
+                    LOGGER.log(Level.WARNING, "Failed to handle packet for " + var3.getConnectionInfo() + ": " + var6, var6);
                 }
 
                 if (var3.disconnected) {

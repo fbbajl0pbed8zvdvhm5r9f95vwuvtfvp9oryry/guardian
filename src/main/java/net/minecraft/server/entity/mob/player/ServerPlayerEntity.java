@@ -71,6 +71,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
@@ -179,6 +180,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 for (BlockEntity var5 : var3) {
                     this.updateBlockEntity(var5);
                 }
+
+                for (WorldChunk var12 : var1) {
+                    this.getServerWorld().getEntityMap().addPlayer(this, var12);
+                }
             }
         }
 
@@ -186,10 +191,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             int var6 = Math.min(this.removedEntities.size(), 127);
             int[] var7 = new int[var6];
             Iterator var8 = this.removedEntities.iterator();
-            int var10 = 0;
+            int var11 = 0;
 
-            while (var8.hasNext() && var10 < var6) {
-                var7[var10++] = (Integer)var8.next();
+            while (var8.hasNext() && var11 < var6) {
+                var7[var11++] = (Integer)var8.next();
                 var8.remove();
             }
 
@@ -236,19 +241,24 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
-        if (this.spawnProtectionTicks > 0) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
+        boolean var3 = this.server.isDedicated() && this.server.isPvpEnabled() && "fall".equals(var1.name);
+        if (!var3 && this.spawnProtectionTicks > 0) {
             return false;
         }
 
         if (!this.server.isPvpEnabled() && var1 instanceof EntityDamageSource) {
-            Entity var3 = var1.getAttacker();
-            if (var3 instanceof PlayerEntity) {
+            Entity var4 = var1.getAttacker();
+            if (var4 instanceof PlayerEntity) {
                 return false;
             }
 
-            if (var3 instanceof ArrowEntity) {
-                ArrowEntity var4 = (ArrowEntity)var3;
-                if (var4.shooter instanceof PlayerEntity) {
+            if (var4 instanceof ArrowEntity) {
+                ArrowEntity var5 = (ArrowEntity)var4;
+                if (var5.shooter instanceof PlayerEntity) {
                     return false;
                 }
             }

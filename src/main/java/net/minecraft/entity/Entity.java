@@ -21,6 +21,9 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
@@ -105,6 +108,7 @@ public abstract class Entity {
     private int portalTime;
     public int dimension;
     protected int facing = 0;
+    private boolean invulnerable = false;
     public Entity__Size size = Entity__Size.SIZE_2;
 
     public Entity(World var1) {
@@ -233,6 +237,7 @@ public abstract class Entity {
         this.lastPitch = this.pitch;
         this.lastYaw = this.yaw;
         if (!this.world.isMultiplayer && this.world instanceof ServerWorld) {
+            this.world.profiler.push("portal");
             MinecraftServer var1 = ((ServerWorld)this.world).getServer();
             int var2 = this.getMaxNetherPortalTime();
             if (this.inPortal) {
@@ -265,17 +270,19 @@ public abstract class Entity {
             if (this.portalCooldown > 0) {
                 this.portalCooldown--;
             }
+
+            this.world.profiler.pop();
         }
 
         if (this.isSprinting() && !this.isInWater()) {
-            int var6 = MathHelper.floor(this.x);
-            int var8 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
-            int var10 = MathHelper.floor(this.z);
-            int var4 = this.world.getBlock(var6, var8, var10);
+            int var5 = MathHelper.floor(this.x);
+            int var6 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+            int var7 = MathHelper.floor(this.z);
+            int var4 = this.world.getBlock(var5, var6, var7);
             if (var4 > 0) {
                 this.world
                     .addParticle(
-                        "tilecrack_" + var4,
+                        "tilecrack_" + var4 + "_" + this.world.getBlockMetadata(var5, var6, var7),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -286,46 +293,7 @@ public abstract class Entity {
             }
         }
 
-        if (this.checkWaterCollisions()) {
-            if (!this.inWater && !this.firstTick) {
-                float var7 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
-                    * 0.2F;
-                if (var7 > 1.0F) {
-                    var7 = 1.0F;
-                }
-
-                this.world.playSound(this, "liquid.splash", var7, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                float var9 = MathHelper.floor(this.shape.minY);
-
-                for (int var11 = 0; var11 < 1.0F + this.width * 20.0F; var11++) {
-                    float var13 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    this.world
-                        .addParticle(
-                            "bubble",
-                            this.x + var13,
-                            var9 + 1.0F,
-                            this.z + var5,
-                            this.velocityX,
-                            this.velocityY - this.random.nextFloat() * 0.2F,
-                            this.velocityZ
-                        );
-                }
-
-                for (int var12 = 0; var12 < 1.0F + this.width * 20.0F; var12++) {
-                    float var14 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    float var15 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-                    this.world.addParticle("splash", this.x + var14, var9 + 1.0F, this.z + var15, this.velocityX, this.velocityY, this.velocityZ);
-                }
-            }
-
-            this.fallDistance = 0.0F;
-            this.inWater = true;
-            this.onFireTimer = 0;
-        } else {
-            this.inWater = false;
-        }
-
+        this.checkWaterCollisions();
         if (this.world.isMultiplayer) {
             this.onFireTimer = 0;
         } else if (this.onFireTimer > 0) {
@@ -605,8 +573,11 @@ public abstract class Entity {
                 int var51 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
                 int var55 = MathHelper.floor(this.z);
                 int var32 = this.world.getBlock(var45, var51, var55);
-                if (var32 == 0 && this.world.getBlock(var45, var51 - 1, var55) == Block.FENCE.id) {
-                    var32 = this.world.getBlock(var45, var51 - 1, var55);
+                if (var32 == 0) {
+                    int var33 = this.world.getRenderType(var45, var51 - 1, var55);
+                    if (var33 == 11 || var33 == 32 || var33 == 21) {
+                        var32 = this.world.getBlock(var45, var51 - 1, var55);
+                    }
                 }
 
                 if (var32 != Block.LADDER.id) {
@@ -618,15 +589,15 @@ public abstract class Entity {
                 if (this.distanceMoved > this.blocksWalkedOn && var32 > 0) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
-                        float var33 = MathHelper.sqrt(
+                        float var56 = MathHelper.sqrt(
                                 this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
                             )
                             * 0.35F;
-                        if (var33 > 1.0F) {
-                            var33 = 1.0F;
+                        if (var56 > 1.0F) {
+                            var56 = 1.0F;
                         }
 
-                        this.world.playSound(this, "liquid.swim", var33, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound("liquid.swim", var56, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
                     this.playStepSound(var45, var51, var55, var32);
@@ -649,7 +620,7 @@ public abstract class Entity {
             }
 
             if (var46 && this.onFireTimer > 0) {
-                this.world.playSound(this, "random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                this.playSound("random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
@@ -682,10 +653,14 @@ public abstract class Entity {
         Block__Sounds var5 = Block.BY_ID[var4].sounds;
         if (this.world.getBlock(var1, var2 + 1, var3) == Block.SNOW_LAYER.id) {
             var5 = Block.SNOW_LAYER.sounds;
-            this.world.playSound(this, var5.getStepping(), var5.getVolume() * 0.15F, var5.getPitch());
+            this.playSound(var5.getStepping(), var5.getVolume() * 0.15F, var5.getPitch());
         } else if (!Block.BY_ID[var4].material.isLiquid()) {
-            this.world.playSound(this, var5.getStepping(), var5.getVolume() * 0.15F, var5.getPitch());
+            this.playSound(var5.getStepping(), var5.getVolume() * 0.15F, var5.getPitch());
         }
+    }
+
+    protected void playSound(String var1, float var2, float var3) {
+        this.world.playSound(this, var1, var2, var3);
     }
 
     protected boolean makesSteps() {
@@ -724,7 +699,9 @@ public abstract class Entity {
     }
 
     public boolean isInWaterOrRain() {
-        return this.inWater || this.world.isRaining(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+        return this.inWater
+            || this.world.isRaining(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
+            || this.world.isRaining(MathHelper.floor(this.x), MathHelper.floor(this.y + this.height), MathHelper.floor(this.z));
     }
 
     public boolean isInWater() {
@@ -732,7 +709,47 @@ public abstract class Entity {
     }
 
     public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.shape.grown(0.0, -0.4F, 0.0).contract(0.001, 0.001, 0.001), Material.WATER, this);
+        if (this.world.applyLiquidDrag(this.shape.grown(0.0, -0.4F, 0.0).contract(0.001, 0.001, 0.001), Material.WATER, this)) {
+            if (!this.inWater && !this.firstTick) {
+                float var1 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F)
+                    * 0.2F;
+                if (var1 > 1.0F) {
+                    var1 = 1.0F;
+                }
+
+                this.playSound("liquid.splash", var1, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                float var2 = MathHelper.floor(this.shape.minY);
+
+                for (int var3 = 0; var3 < 1.0F + this.width * 20.0F; var3++) {
+                    float var4 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    this.world
+                        .addParticle(
+                            "bubble",
+                            this.x + var4,
+                            var2 + 1.0F,
+                            this.z + var5,
+                            this.velocityX,
+                            this.velocityY - this.random.nextFloat() * 0.2F,
+                            this.velocityZ
+                        );
+                }
+
+                for (int var6 = 0; var6 < 1.0F + this.width * 20.0F; var6++) {
+                    float var7 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    float var8 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+                    this.world.addParticle("splash", this.x + var7, var2 + 1.0F, this.z + var8, this.velocityX, this.velocityY, this.velocityZ);
+                }
+            }
+
+            this.fallDistance = 0.0F;
+            this.inWater = true;
+            this.onFireTimer = 0;
+        } else {
+            this.inWater = false;
+        }
+
+        return this.inWater;
     }
 
     public boolean isSubmergedIn(Material var1) {
@@ -776,6 +793,18 @@ public abstract class Entity {
         }
     }
 
+    public float getBrightness(float var1) {
+        int var2 = MathHelper.floor(this.x);
+        int var3 = MathHelper.floor(this.z);
+        if (this.world.isChunkLoaded(var2, 0, var3)) {
+            double var4 = (this.shape.maxY - this.shape.minY) * 0.66;
+            int var6 = MathHelper.floor(this.y - this.eyeHeight + var4);
+            return this.world.getBrightness(var2, var6, var3);
+        } else {
+            return 0.0F;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public int getLightLevel(float var1) {
         int var2 = MathHelper.floor(this.x);
@@ -786,18 +815,6 @@ public abstract class Entity {
             return this.world.getLightColor(var2, var6, var3, 0);
         } else {
             return 0;
-        }
-    }
-
-    public float getBrightness(float var1) {
-        int var2 = MathHelper.floor(this.x);
-        int var3 = MathHelper.floor(this.z);
-        if (this.world.isChunkLoaded(var2, 0, var3)) {
-            double var4 = (this.shape.maxY - this.shape.minY) * 0.66;
-            int var6 = MathHelper.floor(this.y - this.eyeHeight + var4);
-            return this.world.getBrightness(var2, var6, var3);
-        } else {
-            return 0.0F;
         }
     }
 
@@ -903,6 +920,10 @@ public abstract class Entity {
     }
 
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         this.markDamaged();
         return false;
     }
@@ -916,6 +937,17 @@ public abstract class Entity {
     }
 
     public void takeKillScore(Entity var1, int var2) {
+    }
+
+    public boolean writeNbt(NbtCompound var1) {
+        String var2 = this.getTypeId();
+        if (!this.removed && var2 != null) {
+            var1.putString("id", var2);
+            this.writeNbtWithoutId(var1);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -939,61 +971,68 @@ public abstract class Entity {
         return null;
     }
 
-    public boolean writeNbt(NbtCompound var1) {
-        String var2 = this.getTypeId();
-        if (!this.removed && var2 != null) {
-            var1.putString("id", var2);
-            this.writeNbtWithoutId(var1);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     public void writeNbtWithoutId(NbtCompound var1) {
-        var1.put("Pos", this.toNbtList(this.x, this.y + this.eyeHeightSneakOffset, this.z));
-        var1.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
-        var1.put("Rotation", this.toNbtList(this.yaw, this.pitch));
-        var1.putFloat("FallDistance", this.fallDistance);
-        var1.putShort("Fire", (short)this.onFireTimer);
-        var1.putShort("Air", (short)this.getBreath());
-        var1.putBoolean("OnGround", this.onGround);
-        var1.putInt("Dimension", this.dimension);
-        this.writeCustomNbt(var1);
+        try {
+            var1.put("Pos", this.toNbtList(this.x, this.y + this.eyeHeightSneakOffset, this.z));
+            var1.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
+            var1.put("Rotation", this.toNbtList(this.yaw, this.pitch));
+            var1.putFloat("FallDistance", this.fallDistance);
+            var1.putShort("Fire", (short)this.onFireTimer);
+            var1.putShort("Air", (short)this.getBreath());
+            var1.putBoolean("OnGround", this.onGround);
+            var1.putInt("Dimension", this.dimension);
+            var1.putBoolean("Invulnerable", this.invulnerable);
+            var1.putInt("PortalCooldown", this.portalCooldown);
+            this.writeCustomNbt(var1);
+        } catch (Throwable var5) {
+            CrashReport var3 = CrashReport.of(var5, "Saving entity NBT");
+            CrashReportCategory var4 = var3.addCategory("Entity being saved");
+            this.populateCrashReport(var4);
+            throw new CrashException(var3);
+        }
     }
 
     public void readNbt(NbtCompound var1) {
-        NbtList var2 = var1.getList("Pos");
-        NbtList var3 = var1.getList("Motion");
-        NbtList var4 = var1.getList("Rotation");
-        this.velocityX = ((NbtDouble)var3.get(0)).value;
-        this.velocityY = ((NbtDouble)var3.get(1)).value;
-        this.velocityZ = ((NbtDouble)var3.get(2)).value;
-        if (Math.abs(this.velocityX) > 10.0) {
-            this.velocityX = 0.0;
-        }
+        try {
+            NbtList var2 = var1.getList("Pos");
+            NbtList var6 = var1.getList("Motion");
+            NbtList var7 = var1.getList("Rotation");
+            this.velocityX = ((NbtDouble)var6.get(0)).value;
+            this.velocityY = ((NbtDouble)var6.get(1)).value;
+            this.velocityZ = ((NbtDouble)var6.get(2)).value;
+            if (Math.abs(this.velocityX) > 10.0) {
+                this.velocityX = 0.0;
+            }
 
-        if (Math.abs(this.velocityY) > 10.0) {
-            this.velocityY = 0.0;
-        }
+            if (Math.abs(this.velocityY) > 10.0) {
+                this.velocityY = 0.0;
+            }
 
-        if (Math.abs(this.velocityZ) > 10.0) {
-            this.velocityZ = 0.0;
-        }
+            if (Math.abs(this.velocityZ) > 10.0) {
+                this.velocityZ = 0.0;
+            }
 
-        this.lastX = this.prevX = this.x = ((NbtDouble)var2.get(0)).value;
-        this.lastY = this.prevY = this.y = ((NbtDouble)var2.get(1)).value;
-        this.lastZ = this.prevZ = this.z = ((NbtDouble)var2.get(2)).value;
-        this.lastYaw = this.yaw = ((NbtFloat)var4.get(0)).value;
-        this.lastPitch = this.pitch = ((NbtFloat)var4.get(1)).value;
-        this.fallDistance = var1.getFloat("FallDistance");
-        this.onFireTimer = var1.getShort("Fire");
-        this.setBreath(var1.getShort("Air"));
-        this.onGround = var1.getBoolean("OnGround");
-        this.dimension = var1.getInt("Dimension");
-        this.setPosition(this.x, this.y, this.z);
-        this.setRotation(this.yaw, this.pitch);
-        this.readCustomNbt(var1);
+            this.lastX = this.prevX = this.x = ((NbtDouble)var2.get(0)).value;
+            this.lastY = this.prevY = this.y = ((NbtDouble)var2.get(1)).value;
+            this.lastZ = this.prevZ = this.z = ((NbtDouble)var2.get(2)).value;
+            this.lastYaw = this.yaw = ((NbtFloat)var7.get(0)).value;
+            this.lastPitch = this.pitch = ((NbtFloat)var7.get(1)).value;
+            this.fallDistance = var1.getFloat("FallDistance");
+            this.onFireTimer = var1.getShort("Fire");
+            this.setBreath(var1.getShort("Air"));
+            this.onGround = var1.getBoolean("OnGround");
+            this.dimension = var1.getInt("Dimension");
+            this.invulnerable = var1.getBoolean("Invulnerable");
+            this.portalCooldown = var1.getInt("PortalCooldown");
+            this.setPosition(this.x, this.y, this.z);
+            this.setRotation(this.yaw, this.pitch);
+            this.readCustomNbt(var1);
+        } catch (Throwable var5) {
+            CrashReport var3 = CrashReport.of(var5, "Loading entity NBT");
+            CrashReportCategory var4 = var3.addCategory("Entity being loaded");
+            this.populateCrashReport(var4);
+            throw new CrashException(var3);
+        }
     }
 
     protected final String getTypeId() {
@@ -1024,13 +1063,13 @@ public abstract class Entity {
         return var2;
     }
 
+    public ItemEntity dropItem(int var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
-    }
-
-    public ItemEntity dropItem(int var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(int var1, int var2, float var3) {
@@ -1204,10 +1243,6 @@ public abstract class Entity {
         this.setPositionAndAngles(var3, var5, var7, this.yaw, this.pitch);
     }
 
-    public float getPickRadius() {
-        return 0.1F;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
         this.setPosition(var1, var3, var5);
@@ -1225,6 +1260,10 @@ public abstract class Entity {
             var3 += var11 - this.shape.minY;
             this.setPosition(var1, var3, var5);
         }
+    }
+
+    public float getPickRadius() {
+        return 0.1F;
     }
 
     public Vec3d getLookVector() {
@@ -1246,11 +1285,7 @@ public abstract class Entity {
     }
 
     public int getPortalCooldown() {
-        return 500;
-    }
-
-    public ItemStack[] getEquipment() {
-        return null;
+        return 900;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1270,6 +1305,10 @@ public abstract class Entity {
 
     @Environment(EnvType.CLIENT)
     public void prepareCape() {
+    }
+
+    public ItemStack[] getEquipment() {
+        return null;
     }
 
     public void setEquipment(int var1, ItemStack var2) {
@@ -1307,13 +1346,13 @@ public abstract class Entity {
         this.setFlag(5, var1);
     }
 
-    public void setUsingItem(boolean var1) {
-        this.setFlag(4, var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isUsingItem() {
         return this.getFlag(4);
+    }
+
+    public void setUsingItem(boolean var1) {
+        this.setFlag(4, var1);
     }
 
     protected boolean getFlag(int var1) {
@@ -1355,74 +1394,70 @@ public abstract class Entity {
         double var10 = var1 - var7;
         double var12 = var3 - var8;
         double var14 = var5 - var9;
-        if (this.world.isSolidBlock(var7, var8, var9)) {
-            boolean var16 = !this.world.isSolidBlock(var7 - 1, var8, var9);
-            boolean var17 = !this.world.isSolidBlock(var7 + 1, var8, var9);
-            boolean var18 = !this.world.isSolidBlock(var7, var8 - 1, var9);
-            boolean var19 = !this.world.isSolidBlock(var7, var8 + 1, var9);
-            boolean var20 = !this.world.isSolidBlock(var7, var8, var9 - 1);
-            boolean var21 = !this.world.isSolidBlock(var7, var8, var9 + 1);
-            byte var22 = -1;
-            double var23 = 9999.0;
-            if (var16 && var10 < var23) {
-                var23 = var10;
-                var22 = 0;
-            }
-
-            if (var17 && 1.0 - var10 < var23) {
-                var23 = 1.0 - var10;
-                var22 = 1;
-            }
-
-            if (var18 && var12 < var23) {
-                var23 = var12;
-                var22 = 2;
-            }
-
-            if (var19 && 1.0 - var12 < var23) {
-                var23 = 1.0 - var12;
-                var22 = 3;
-            }
-
-            if (var20 && var14 < var23) {
-                var23 = var14;
-                var22 = 4;
-            }
-
-            if (var21 && 1.0 - var14 < var23) {
-                var23 = 1.0 - var14;
-                var22 = 5;
-            }
-
-            float var25 = this.random.nextFloat() * 0.2F + 0.1F;
-            if (var22 == 0) {
-                this.velocityX = -var25;
-            }
-
-            if (var22 == 1) {
-                this.velocityX = var25;
-            }
-
-            if (var22 == 2) {
-                this.velocityY = -var25;
-            }
-
-            if (var22 == 3) {
-                this.velocityY = var25;
-            }
-
-            if (var22 == 4) {
-                this.velocityZ = -var25;
-            }
-
-            if (var22 == 5) {
-                this.velocityZ = var25;
-            }
-
-            return true;
-        } else {
+        List var16 = this.world.getBlockCollisions(this.shape);
+        if (var16.isEmpty() && !this.world.isFullCube(var7, var8, var9)) {
             return false;
         }
+
+        boolean var17 = !this.world.isFullCube(var7 - 1, var8, var9);
+        boolean var18 = !this.world.isFullCube(var7 + 1, var8, var9);
+        boolean var19 = !this.world.isFullCube(var7, var8 - 1, var9);
+        boolean var20 = !this.world.isFullCube(var7, var8 + 1, var9);
+        boolean var21 = !this.world.isFullCube(var7, var8, var9 - 1);
+        boolean var22 = !this.world.isFullCube(var7, var8, var9 + 1);
+        byte var23 = 3;
+        double var24 = 9999.0;
+        if (var17 && var10 < var24) {
+            var24 = var10;
+            var23 = 0;
+        }
+
+        if (var18 && 1.0 - var10 < var24) {
+            var24 = 1.0 - var10;
+            var23 = 1;
+        }
+
+        if (var20 && 1.0 - var12 < var24) {
+            var24 = 1.0 - var12;
+            var23 = 3;
+        }
+
+        if (var21 && var14 < var24) {
+            var24 = var14;
+            var23 = 4;
+        }
+
+        if (var22 && 1.0 - var14 < var24) {
+            var24 = 1.0 - var14;
+            var23 = 5;
+        }
+
+        float var26 = this.random.nextFloat() * 0.2F + 0.1F;
+        if (var23 == 0) {
+            this.velocityX = -var26;
+        }
+
+        if (var23 == 1) {
+            this.velocityX = var26;
+        }
+
+        if (var23 == 2) {
+            this.velocityY = -var26;
+        }
+
+        if (var23 == 3) {
+            this.velocityY = var26;
+        }
+
+        if (var23 == 4) {
+            this.velocityZ = -var26;
+        }
+
+        if (var23 == 5) {
+            this.velocityZ = var26;
+        }
+
+        return true;
     }
 
     public void onCobwebCollision() {
@@ -1451,12 +1486,16 @@ public abstract class Entity {
         return 0.0F;
     }
 
+    public boolean canBePunched() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setHeadYaw(float var1) {
     }
 
-    public boolean canBePunched() {
-        return true;
+    public boolean onPunched(Entity var1) {
+        return false;
     }
 
     @Override
@@ -1473,6 +1512,10 @@ public abstract class Entity {
         );
     }
 
+    public boolean isInvulnerable() {
+        return this.invulnerable;
+    }
+
     public void copyPositionAndRotationFrom(Entity var1) {
         this.setPositionAndAngles(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
     }
@@ -1487,6 +1530,7 @@ public abstract class Entity {
 
     public void changeDimension(int var1) {
         if (!this.world.isMultiplayer && !this.removed) {
+            this.world.profiler.push("changeDimension");
             MinecraftServer var2 = MinecraftServer.getInstance();
             int var3 = this.dimension;
             ServerWorld var4 = var2.getWorld(var3);
@@ -1494,7 +1538,9 @@ public abstract class Entity {
             this.dimension = var1;
             this.world.removeEntity(this);
             this.removed = false;
+            this.world.profiler.push("reposition");
             var2.getPlayerManager().changeDimension(this, var3, var4, var5);
+            this.world.profiler.swap("reloading");
             Entity var6 = Entities.createSilently(Entities.getKey(this), var5);
             if (var6 != null) {
                 var6.copyNbtFrom(this, true);
@@ -1502,8 +1548,10 @@ public abstract class Entity {
             }
 
             this.removed = true;
+            this.world.profiler.pop();
             var4.resetIdleTimeout();
             var5.resetIdleTimeout();
+            this.world.profiler.pop();
         }
     }
 
@@ -1521,6 +1569,15 @@ public abstract class Entity {
 
     public boolean canAvoidTraps() {
         return false;
+    }
+
+    public void populateCrashReport(CrashReportCategory var1) {
+        var1.add("Entity Type", new Entity__7846441(this));
+        var1.add("Entity ID", this.networkId);
+        var1.add("Name", this.getName());
+        var1.add("Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
+        var1.add("Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));
+        var1.add("Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
     }
 }
 

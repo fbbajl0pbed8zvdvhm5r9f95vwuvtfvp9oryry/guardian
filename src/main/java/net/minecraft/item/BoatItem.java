@@ -63,12 +63,17 @@ public class BoatItem extends Item {
             int var33 = var24.x;
             int var34 = var24.y;
             int var35 = var24.z;
-            if (!var2.isMultiplayer) {
-                if (var2.getBlock(var33, var34, var35) == Block.SNOW_LAYER.id) {
-                    var34--;
-                }
+            if (var2.getBlock(var33, var34, var35) == Block.SNOW_LAYER.id) {
+                var34--;
+            }
 
-                var2.addEntity(new BoatEntity(var2, var33 + 0.5F, var34 + 1.0F, var35 + 0.5F));
+            BoatEntity var36 = new BoatEntity(var2, var33 + 0.5F, var34 + 1.0F, var35 + 0.5F);
+            if (!var2.getCollisions(var36, var36.shape.grown(-0.1, -0.1, -0.1)).isEmpty()) {
+                return var1;
+            }
+
+            if (!var2.isMultiplayer) {
+                var2.addEntity(var36);
             }
 
             if (!var3.abilities.creativeMode) {

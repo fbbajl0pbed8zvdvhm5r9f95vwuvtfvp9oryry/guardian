@@ -227,7 +227,7 @@ public abstract class InventoryMenu {
                     var12.setItem(var15);
                 }
             }
-        } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 > 0) {
+        } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 >= 0) {
             InventorySlot var7 = (InventorySlot)this.slots.get(var1);
             if (var7 != null && var7.hasItem()) {
                 ItemStack var8 = var7.getItem().copy();

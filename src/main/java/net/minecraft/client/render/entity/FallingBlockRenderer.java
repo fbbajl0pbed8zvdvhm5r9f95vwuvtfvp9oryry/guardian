@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -25,12 +26,12 @@ public class FallingBlockRenderer extends EntityRenderer {
         Block var10 = Block.BY_ID[var1.block];
         World var11 = var1.getWorld();
         GL11.glDisable(2896);
-        if (var10.getRenderType() != 0) {
+        if (var10 instanceof AnvilBlock && var10.getRenderType() == 35) {
             this.blockRenderer.world = var11;
             Tesselator var12 = Tesselator.INSTANCE;
             var12.begin();
             var12.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
-            this.blockRenderer.tesselateInWorld(var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
+            this.blockRenderer.tesselateAnvil((AnvilBlock)var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.metadata);
             var12.offset(0.0, 0.0, 0.0);
             var12.end();
         } else if (var10 != null) {

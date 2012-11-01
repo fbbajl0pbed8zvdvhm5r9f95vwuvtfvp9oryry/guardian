@@ -55,24 +55,24 @@ public class LogBlock extends Block {
     }
 
     @Override
-    public void updateMetadataOnPlaced(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        int var9 = var1.getBlockMetadata(var2, var3, var4) & 3;
-        byte var10 = 0;
+    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        int var10 = var9 & 3;
+        byte var11 = 0;
         switch (var5) {
             case 0:
             case 1:
-                var10 = 0;
+                var11 = 0;
                 break;
             case 2:
             case 3:
-                var10 = 8;
+                var11 = 8;
                 break;
             case 4:
             case 5:
-                var10 = 4;
+                var11 = 4;
         }
 
-        var1.setBlockMetadata(var2, var3, var4, var9 | var10);
+        return var10 | var11;
     }
 
     @Override

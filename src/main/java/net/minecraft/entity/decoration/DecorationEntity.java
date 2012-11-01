@@ -168,7 +168,16 @@ public abstract class DecorationEntity extends Entity {
     }
 
     @Override
+    public boolean onPunched(Entity var1) {
+        return var1 instanceof PlayerEntity ? this.takeDamage(DamageSource.player((PlayerEntity)var1), 0) : false;
+    }
+
+    @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (!this.removed && !this.world.isMultiplayer) {
             this.remove();
             this.markDamaged();

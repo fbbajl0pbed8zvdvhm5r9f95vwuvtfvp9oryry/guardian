@@ -56,7 +56,7 @@ public class CowEntity extends AnimalEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.cow.step", 0.15F, 1.0F);
+        this.playSound("mob.cow.step", 0.15F, 1.0F);
     }
 
     @Override

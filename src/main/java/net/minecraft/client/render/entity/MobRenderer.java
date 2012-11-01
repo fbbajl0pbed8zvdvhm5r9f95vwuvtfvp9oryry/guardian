@@ -1,13 +1,18 @@
 package net.minecraft.client.render.entity;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.model.Box;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -197,6 +202,8 @@ public class MobRenderer extends EntityRenderer {
         if (!var1.isInvisible()) {
             this.bindHttpTexture(var1.skin, var1.getTexture());
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
+        } else {
+            this.model.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         }
     }
 
@@ -226,6 +233,46 @@ public class MobRenderer extends EntityRenderer {
     }
 
     protected void renderMore(MobEntity var1, float var2) {
+    }
+
+    protected void renderStuckArrows(MobEntity var1, float var2) {
+        int var3 = var1.getStuckArrows();
+        if (var3 > 0) {
+            ArrowEntity var4 = new ArrowEntity(var1.world, var1.x, var1.y, var1.z);
+            Random var5 = new Random(var1.networkId);
+            Lighting.turnOff();
+
+            for (int var6 = 0; var6 < var3; var6++) {
+                GL11.glPushMatrix();
+                ModelPart var7 = this.model.pickPart(var5);
+                Box var8 = (Box)var7.boxes.get(var5.nextInt(var7.boxes.size()));
+                var7.transform(0.0625F);
+                float var9 = var5.nextFloat();
+                float var10 = var5.nextFloat();
+                float var11 = var5.nextFloat();
+                float var12 = (var8.minX + (var8.maxX - var8.minX) * var9) / 16.0F;
+                float var13 = (var8.minY + (var8.maxY - var8.minY) * var10) / 16.0F;
+                float var14 = (var8.minZ + (var8.maxZ - var8.minZ) * var11) / 16.0F;
+                GL11.glTranslatef(var12, var13, var14);
+                var9 = var9 * 2.0F - 1.0F;
+                var10 = var10 * 2.0F - 1.0F;
+                var11 = var11 * 2.0F - 1.0F;
+                var9 *= -1.0F;
+                var10 *= -1.0F;
+                var11 *= -1.0F;
+                float var15 = MathHelper.sqrt(var9 * var9 + var11 * var11);
+                var4.lastYaw = var4.yaw = (float)(Math.atan2(var9, var11) * 180.0 / (float) Math.PI);
+                var4.lastPitch = var4.pitch = (float)(Math.atan2(var10, var15) * 180.0 / (float) Math.PI);
+                double var16 = 0.0;
+                double var18 = 0.0;
+                double var20 = 0.0;
+                float var22 = 0.0F;
+                this.dispatcher.render(var4, var16, var18, var20, var22, var2);
+                GL11.glPopMatrix();
+            }
+
+            Lighting.turnOn();
+        }
     }
 
     protected int bindDecorationTexture(MobEntity var1, int var2, float var3) {

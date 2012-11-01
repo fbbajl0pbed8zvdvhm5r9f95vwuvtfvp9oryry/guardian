@@ -29,7 +29,6 @@ import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
-import net.minecraft.server.world.PortalForcer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -141,11 +140,6 @@ public abstract class PlayerManager {
         this.sendPacket(new PlayerInfoPacket(var1.name, true, 1000));
         this.players.add(var1);
         ServerWorld var2 = this.server.getWorld(var1.dimension);
-
-        while (!var2.getCollisions(var1, var1.shape).isEmpty()) {
-            var1.setPosition(var1.x, var1.y + 1.0, var1.z);
-        }
-
         var2.addEntity(var1);
         this.onChangedDimension(var1, null);
 
@@ -314,6 +308,7 @@ public abstract class PlayerManager {
         double var13 = var1.y;
         double var15 = var1.z;
         float var17 = var1.yaw;
+        var3.profiler.push("moving");
         if (var1.dimension == -1) {
             var5 /= var9;
             var7 /= var9;
@@ -345,15 +340,19 @@ public abstract class PlayerManager {
             }
         }
 
+        var3.profiler.pop();
         if (var2 != 1) {
+            var3.profiler.push("placing");
             var5 = MathHelper.clamp((int)var5, -29999872, 29999872);
             var7 = MathHelper.clamp((int)var7, -29999872, 29999872);
             if (var1.isAlive()) {
                 var4.addEntity(var1);
                 var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
                 var4.tickEntity(var1, false);
-                new PortalForcer().onDimensionChanged(var4, var1, var11, var13, var15, var17);
+                var4.getPortalForcer().onDimensionChanged(var1, var11, var13, var15, var17);
             }
+
+            var3.profiler.pop();
         }
 
         var1.setWorld(var4);

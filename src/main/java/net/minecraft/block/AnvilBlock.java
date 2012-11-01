@@ -19,7 +19,6 @@ public class AnvilBlock extends FallingBlock {
 
     protected AnvilBlock(int var1) {
         super(var1, 215, Material.ANVIL);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -96,6 +95,16 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public int getDropItemMetadata(int var1) {
         return var1 >> 2;
+    }
+
+    @Override
+    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4) & 3;
+        if (var5 != 3 && var5 != 1) {
+            this.setShape(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F);
+        } else {
+            this.setShape(0.0F, 0.0F, 0.125F, 1.0F, 1.0F, 0.875F);
+        }
     }
 
     @Environment(EnvType.CLIENT)

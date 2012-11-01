@@ -47,6 +47,11 @@ public class TpCommand extends AbstractCommand {
                     throw new PlayerNotFoundException();
                 }
 
+                if (var14.world != var3.world) {
+                    sendSuccess(var1, "commands.tp.notSameDimension");
+                    return;
+                }
+
                 var3.networkHandler.teleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
                 sendSuccess(var1, "commands.tp.success", var3.getName(), var14.getName());
             }

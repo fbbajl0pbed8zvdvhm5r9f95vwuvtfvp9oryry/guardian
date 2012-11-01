@@ -634,9 +634,9 @@ public class ClientNetworkHandler extends PacketHandler {
 
         if (var2 != null) {
             if (var2 instanceof ExperienceOrbEntity) {
-                this.world.playSound(var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             } else {
-                this.world.playSound(var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
             this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
@@ -902,18 +902,25 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleSignBlockEntityUpdate(SignUpdatePacket var1) {
+        boolean var2 = false;
         if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
-            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
-            if (var2 instanceof SignBlockEntity) {
-                SignBlockEntity var3 = (SignBlockEntity)var2;
-                if (var3.isEditable()) {
-                    for (int var4 = 0; var4 < 4; var4++) {
-                        var3.lines[var4] = var1.lines[var4];
+            BlockEntity var3 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
+            if (var3 instanceof SignBlockEntity) {
+                SignBlockEntity var4 = (SignBlockEntity)var3;
+                if (var4.isEditable()) {
+                    for (int var5 = 0; var5 < 4; var5++) {
+                        var4.lines[var5] = var1.lines[var5];
                     }
 
-                    var3.markDirty();
+                    var4.markDirty();
                 }
+
+                var2 = true;
             }
+        }
+
+        if (!var2 && this.minecraft.player != null) {
+            this.minecraft.player.sendMessage("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z);
         }
     }
 

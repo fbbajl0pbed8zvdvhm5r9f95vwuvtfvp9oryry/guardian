@@ -11,7 +11,7 @@ public class Minecraft__5969519 implements Callable {
     }
 
     public String call() {
-        return "Client";
+        return "Client (map_client.txt)";
     }
 }
 

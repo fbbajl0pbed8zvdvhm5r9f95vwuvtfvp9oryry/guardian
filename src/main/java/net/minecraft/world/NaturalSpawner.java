@@ -139,7 +139,9 @@ public final class NaturalSpawner {
 
     public static boolean isValidSpawnPos(MobCategory var0, World var1, int var2, int var3, int var4) {
         if (var0.getSpawnableMaterial() == Material.WATER) {
-            return var1.getMaterial(var2, var3, var4).isLiquid() && !var1.isSolidBlock(var2, var3 + 1, var4);
+            return var1.getMaterial(var2, var3, var4).isLiquid()
+                && var1.getMaterial(var2, var3 - 1, var4).isLiquid()
+                && !var1.isSolidBlock(var2, var3 + 1, var4);
         }
 
         if (!var1.hasSolidTop(var2, var3 - 1, var4)) {

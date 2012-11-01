@@ -152,6 +152,10 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         this.fastMovementCooldown = 60;
         this.walkTarget = null;
         this.inLoveTimer = 0;

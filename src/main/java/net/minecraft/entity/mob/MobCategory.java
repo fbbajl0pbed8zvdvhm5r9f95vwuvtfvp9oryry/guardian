@@ -8,7 +8,7 @@ import net.minecraft.entity.mob.water.WaterMobEntity;
 
 public enum MobCategory {
     MONSTER(Monster.class, 70, Material.AIR, false, false),
-    CREATURE(AnimalEntity.class, 15, Material.AIR, true, true),
+    CREATURE(AnimalEntity.class, 10, Material.AIR, true, true),
     AMBIENT(AmbientMobEntity.class, 15, Material.AIR, true, false),
     WATER_CREATURE(WaterMobEntity.class, 5, Material.WATER, true, false);
 

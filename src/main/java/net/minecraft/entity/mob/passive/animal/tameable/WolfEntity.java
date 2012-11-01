@@ -93,7 +93,7 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.wolf.step", 0.15F, 1.0F);
+        this.playSound("mob.wolf.step", 0.15F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -190,7 +190,7 @@ public class WolfEntity extends TameableEntity {
             this.lastShakeProgress = 0.0F;
         } else if ((this.wet || this.shaking) && this.shaking) {
             if (this.shakeProgress == 0.0F) {
-                this.world.playSound(this, "mob.wolf.shake", this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound("mob.wolf.shake", this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
 
             this.lastShakeProgress = this.shakeProgress;
@@ -254,6 +254,10 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         Entity var3 = var1.getAttacker();
         this.sitGoal.setEnabledWithOwner(false);
         if (var3 != null && !(var3 instanceof PlayerEntity) && !(var3 instanceof ArrowEntity)) {
@@ -292,7 +296,7 @@ public class WolfEntity extends TameableEntity {
                     int var4 = WoolBlock.getBlockMetadataForItemMetadata(var2.getMetadata());
                     if (var4 != this.getCollarColor()) {
                         this.setCollarColor(var4);
-                        if (!var1.abilities.creativeMode && var2.size-- <= 0) {
+                        if (!var1.abilities.creativeMode && --var2.size <= 0) {
                             var1.inventory.setItem(var1.inventory.selectedSlot, null);
                         }
 

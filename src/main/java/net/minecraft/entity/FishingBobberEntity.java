@@ -265,7 +265,7 @@ public class FishingBobberEntity extends Entity {
                         if (this.random.nextInt(var31) == 0) {
                             this.fishTravelTimer = this.random.nextInt(30) + 10;
                             this.velocityY -= 0.2F;
-                            this.world.playSound(this, "random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                            this.playSound("random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                             float var33 = MathHelper.floor(this.shape.minY);
 
                             for (int var15 = 0; var15 < 1.0F + this.width * 20.0F; var15++) {

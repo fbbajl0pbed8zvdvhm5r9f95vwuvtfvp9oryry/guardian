@@ -3,19 +3,25 @@ package net.minecraft.client;
 import java.awt.Component;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.options.GameOptions;
 
 @Environment(EnvType.CLIENT)
 public class Mouse {
-    private Component component;
+    private final Component component;
+    private final GameOptions options;
     public int x;
     public int y;
 
-    public Mouse(Component var1) {
+    public Mouse(Component var1, GameOptions var2) {
         this.component = var1;
+        this.options = var2;
     }
 
     public void lock() {
-        org.lwjgl.input.Mouse.setGrabbed(true);
+        if (!this.options.touchscreen) {
+            org.lwjgl.input.Mouse.setGrabbed(true);
+        }
+
         this.x = 0;
         this.y = 0;
     }

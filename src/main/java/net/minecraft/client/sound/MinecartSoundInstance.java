@@ -104,10 +104,18 @@ public class MinecartSoundInstance implements Tickable {
             }
         }
 
-        if (!var1) {
+        if (!var1 && (this.volumeOutside > 0.0F || this.volumeInside > 0.0F)) {
             this.soundSystem.updatePositionAndVelocity(this.minecart);
             if (this.playerIsRidingMinecart) {
                 this.soundSystem.updatePositionAndVelocity(this.player, this.minecart);
+            }
+        } else {
+            if (this.soundSystem.isPlaying(this.minecart)) {
+                this.soundSystem.stop(this.minecart);
+            }
+
+            if (this.soundSystem.isPlaying(this.player)) {
+                this.soundSystem.stop(this.player);
             }
         }
     }

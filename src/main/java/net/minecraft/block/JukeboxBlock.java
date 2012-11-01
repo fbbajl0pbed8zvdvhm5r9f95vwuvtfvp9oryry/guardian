@@ -29,11 +29,11 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         return true;
     }
 
-    public void setRecord(World var1, int var2, int var3, int var4, int var5) {
+    public void setRecord(World var1, int var2, int var3, int var4, ItemStack var5) {
         if (!var1.isMultiplayer) {
             JukeboxBlock__JukeboxBlockEntity var6 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var6 != null) {
-                var6.record = var5;
+                var6.record = var5.copy();
                 var6.markDirty();
                 var1.setBlockMetadata(var2, var3, var4, 1);
             }
@@ -44,20 +44,21 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         if (!var1.isMultiplayer) {
             JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var5 != null) {
-                int var6 = var5.record;
-                if (var6 != 0) {
+                ItemStack var6 = var5.record;
+                if (var6 != null) {
                     var1.doEvent(1005, var2, var3, var4, 0);
                     var1.playRecordMusic(null, var2, var3, var4);
-                    var5.record = 0;
+                    var5.record = null;
                     var5.markDirty();
                     var1.setBlockMetadata(var2, var3, var4, 0);
                     float var7 = 0.7F;
                     double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
                     double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
                     double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
-                    ItemEntity var14 = new ItemEntity(var1, var2 + var8, var3 + var10, var4 + var12, new ItemStack(var6, 1, 0));
-                    var14.pickUpDelay = 10;
-                    var1.addEntity(var14);
+                    ItemStack var14 = var6.copy();
+                    ItemEntity var15 = new ItemEntity(var1, var2 + var8, var3 + var10, var4 + var12, var14);
+                    var15.pickUpDelay = 10;
+                    var1.addEntity(var15);
                 }
             }
         }

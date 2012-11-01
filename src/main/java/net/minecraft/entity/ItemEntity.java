@@ -57,7 +57,7 @@ public class ItemEntity extends Entity {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.velocityY -= 0.04F;
-        this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
+        this.noClip = this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
         if (var1) {
@@ -65,28 +65,26 @@ public class ItemEntity extends Entity {
                 this.velocityY = 0.2F;
                 this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                 this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-                this.world.playSound(this, "random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
+                this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
             }
 
             if (!this.world.isMultiplayer) {
-                for (ItemEntity var3 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.5, 0.0, 0.5))) {
-                    this.mergeWith(var3);
-                }
+                this.mergeWithNearbyItems();
             }
         }
 
-        float var4 = 0.98F;
+        float var2 = 0.98F;
         if (this.onGround) {
-            var4 = 0.58800006F;
-            int var5 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-            if (var5 > 0) {
-                var4 = Block.BY_ID[var5].slipperiness * 0.98F;
+            var2 = 0.58800006F;
+            int var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
+            if (var3 > 0) {
+                var2 = Block.BY_ID[var3].slipperiness * 0.98F;
             }
         }
 
-        this.velocityX *= var4;
+        this.velocityX *= var2;
         this.velocityY *= 0.98F;
-        this.velocityZ *= var4;
+        this.velocityZ *= var2;
         if (this.onGround) {
             this.velocityY *= -0.5;
         }
@@ -94,6 +92,12 @@ public class ItemEntity extends Entity {
         this.age++;
         if (!this.world.isMultiplayer && this.age >= 6000) {
             this.remove();
+        }
+    }
+
+    private void mergeWithNearbyItems() {
+        for (ItemEntity var2 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.5, 0.0, 0.5))) {
+            this.mergeWith(var2);
         }
     }
 
@@ -107,27 +111,31 @@ public class ItemEntity extends Entity {
                 return false;
             }
 
-            if (!var1.item.hasNbt() && !this.item.hasNbt()) {
-                if (var1.item.getItem().hasCustomData() && var1.item.getMetadata() != this.item.getMetadata()) {
-                    return false;
-                }
-
-                if (var1.item.size < this.item.size) {
-                    return var1.mergeWith(this);
-                }
-
-                if (var1.item.size + this.item.size > var1.item.getMaxSize()) {
-                    return false;
-                }
-
-                var1.item.size = var1.item.size + this.item.size;
-                var1.pickUpDelay = Math.max(var1.pickUpDelay, this.pickUpDelay);
-                var1.age = Math.min(var1.age, this.age);
-                this.remove();
-                return true;
-            } else {
+            if (var1.item.hasNbt() ^ this.item.hasNbt()) {
                 return false;
             }
+
+            if (var1.item.hasNbt() && !var1.item.getNbt().equals(this.item.getNbt())) {
+                return false;
+            }
+
+            if (var1.item.getItem().hasCustomData() && var1.item.getMetadata() != this.item.getMetadata()) {
+                return false;
+            }
+
+            if (var1.item.size < this.item.size) {
+                return var1.mergeWith(this);
+            }
+
+            if (var1.item.size + this.item.size > var1.item.getMaxSize()) {
+                return false;
+            }
+
+            var1.item.size = var1.item.size + this.item.size;
+            var1.pickUpDelay = Math.max(var1.pickUpDelay, this.pickUpDelay);
+            var1.age = Math.min(var1.age, this.age);
+            this.remove();
+            return true;
         } else {
             return false;
         }
@@ -149,6 +157,10 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         this.markDamaged();
         this.health -= var2;
         if (this.health <= 0) {
@@ -199,7 +211,7 @@ public class ItemEntity extends Entity {
                     var1.incrementStat(Achievements.GET_BLAZE_ROD);
                 }
 
-                this.world.playSound(this, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 var1.sendPickup(this, var2);
                 if (this.item.size <= 0) {
                     this.remove();
@@ -216,6 +228,14 @@ public class ItemEntity extends Entity {
     @Override
     public boolean canBePunched() {
         return false;
+    }
+
+    @Override
+    public void changeDimension(int var1) {
+        super.changeDimension(var1);
+        if (!this.world.isMultiplayer) {
+            this.mergeWithNearbyItems();
+        }
     }
 }
 

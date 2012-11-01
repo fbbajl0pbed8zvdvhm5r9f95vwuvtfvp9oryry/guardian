@@ -165,7 +165,7 @@ public class BiomeSource {
         BlockPos var13 = null;
         int var14 = 0;
 
-        for (int var15 = 0; var15 < var12.length; var15++) {
+        for (int var15 = 0; var15 < var10 * var11; var15++) {
             int var16 = var6 + var15 % var10 << 2;
             int var17 = var7 + var15 / var10 << 2;
             Biome var18 = Biome.BY_ID[var12[var15]];

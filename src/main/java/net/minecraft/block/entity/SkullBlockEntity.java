@@ -54,7 +54,6 @@ public class SkullBlockEntity extends BlockEntity {
         this.rotation = var1;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getExtraType() {
         return this.extraType;
     }

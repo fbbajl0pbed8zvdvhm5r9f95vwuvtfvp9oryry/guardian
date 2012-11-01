@@ -40,6 +40,15 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
+        this.server
+            .getPlayerManager()
+            .sendPacket(
+                var1, var3, var5, var7, var9 > 1.0F ? 16.0F * var9 : 16.0, this.world.dimension.id, new SoundEventPacket(var2, var3, var5, var7, var9, var10)
+            );
+    }
+
+    @Override
     public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
     }
 
