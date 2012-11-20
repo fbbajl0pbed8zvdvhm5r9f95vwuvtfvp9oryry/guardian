@@ -249,7 +249,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.4.4");
+        Display.setTitle("Minecraft Minecraft 1.4.5");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {

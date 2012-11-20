@@ -324,18 +324,18 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.field_1759.particleManager.method_22512(new DamageParticle(this.field_1759.world, var1));
+        this.field_1759.particleManager.addParticle(new DamageParticle(this.field_1759.world, var1));
     }
 
     @Override
     public void addEnchantedHitParticles(Entity var1) {
         DamageParticle var2 = new DamageParticle(this.field_1759.world, var1, "magicCrit");
-        this.field_1759.particleManager.method_22512(var2);
+        this.field_1759.particleManager.addParticle(var2);
     }
 
     @Override
     public void method_3162(Entity var1, int var2) {
-        this.field_1759.particleManager.method_22512(new ItemPickupParticle(this.field_1759.world, var1, this, -0.5F));
+        this.field_1759.particleManager.addParticle(new ItemPickupParticle(this.field_1759.world, var1, this, -0.5F));
     }
 
     @Override

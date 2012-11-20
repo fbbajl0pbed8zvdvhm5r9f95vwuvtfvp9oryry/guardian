@@ -989,7 +989,7 @@ public class GameRenderer {
                         if (Block.BLOCKS[var20].material == Material.LAVA) {
                             this.client
                                 .particleManager
-                                .method_22512(
+                                .addParticle(
                                     new FireSmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0)
                                 );
                         } else {
@@ -1001,7 +1001,7 @@ public class GameRenderer {
 
                             this.client
                                 .particleManager
-                                .method_22512(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23));
+                                .addParticle(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23));
                         }
                     }
                 }

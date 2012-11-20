@@ -98,13 +98,6 @@ public class AddServerScreen extends Screen {
         ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
-        if (((ButtonWidget)this.buttons.get(0)).active) {
-            String var3 = this.addressField.getText().trim();
-            String[] var4 = var3.split(":");
-            if (var4.length > 2) {
-                ((ButtonWidget)this.buttons.get(0)).active = false;
-            }
-        }
     }
 
     @Override

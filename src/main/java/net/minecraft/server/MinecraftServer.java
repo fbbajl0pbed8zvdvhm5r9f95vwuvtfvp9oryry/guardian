@@ -620,7 +620,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "1.4.4";
+        return "1.4.5";
     }
 
     public int getCurrentPlayerCount() {

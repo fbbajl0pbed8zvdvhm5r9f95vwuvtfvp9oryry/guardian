@@ -1,7 +1,6 @@
 package net.minecraft.client.particle;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -23,7 +22,6 @@ import org.lwjgl.opengl.GL11;
 public class ParticleManager {
     protected World world;
     private List[] field_1735 = new List[4];
-    private List field_23093 = new ArrayList();
     private TextureManager field_1736;
     private Random random = new Random();
 
@@ -39,11 +37,7 @@ public class ParticleManager {
         }
     }
 
-    public void method_22512(Particle var1) {
-        this.field_23093.add(var1);
-    }
-
-    private void addParticle(Particle var1) {
+    public void addParticle(Particle var1) {
         int var2 = var1.getLayer();
         if (this.field_1735[var2].size() >= 4000) {
             this.field_1735[var2].remove(0);
@@ -73,14 +67,6 @@ public class ParticleManager {
                 throw new CrashException(var4);
             }
         }
-
-        Iterator var8 = this.field_23093.iterator();
-
-        while (var8.hasNext()) {
-            this.addParticle((Particle)var8.next());
-        }
-
-        this.field_23093.clear();
     }
 
     public void renderParticles(Entity var1, float var2) {
@@ -165,7 +151,7 @@ public class ParticleManager {
                         double var13 = var2 + (var9 + 0.5) / var7;
                         double var15 = var3 + (var10 + 0.5) / var7;
                         int var17 = this.random.nextInt(6);
-                        this.method_22512(
+                        this.addParticle(
                             new BlockDustParticle(
                                     this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var17, var5
                                 )
@@ -209,7 +195,7 @@ public class ParticleManager {
                 var8 = var1 + var6.getMaxX() + var7;
             }
 
-            this.method_22512(
+            this.addParticle(
                 new BlockDustParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockData(var1, var2, var3))
                     .method_1301(var1, var2, var3)
                     .move(0.2F)

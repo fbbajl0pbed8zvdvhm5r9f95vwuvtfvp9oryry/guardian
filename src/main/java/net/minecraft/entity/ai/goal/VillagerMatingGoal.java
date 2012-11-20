@@ -96,7 +96,6 @@ public class VillagerMatingGoal extends Goal {
         this.mate.setAge(6000);
         this.villager.setAge(6000);
         var1.setAge(-24000);
-        var1.setProfession(this.villager.method_2618().nextInt(5));
         var1.refreshPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
         this.world.spawnEntity(var1);
         this.world.sendEntityStatus(var1, (byte)12);

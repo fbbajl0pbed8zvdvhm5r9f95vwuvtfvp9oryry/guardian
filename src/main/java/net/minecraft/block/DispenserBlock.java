@@ -216,9 +216,9 @@ public class DispenserBlock extends BlockWithEntity {
 
     public static Position getPosition(BlockPointer var0) {
         Direction var1 = Direction.getById(var0.getBlockStateData());
-        double var2 = var0.getX() + 0.6 * var1.getOffsetX();
+        double var2 = var0.getX() + 0.7 * var1.getOffsetX();
         double var4 = var0.getY();
-        double var6 = var0.getZ() + 0.6 * var1.getOffsetZ();
+        double var6 = var0.getZ() + 0.7 * var1.getOffsetZ();
         return new PositionImpl(var2, var4, var6);
     }
 }

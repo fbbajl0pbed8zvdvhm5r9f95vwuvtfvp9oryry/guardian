@@ -642,7 +642,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
                 this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.mc.particleManager.method_22512(new ItemPickupParticle(this.mc.world, var2, var3, -0.5F));
+            this.mc.particleManager.addParticle(new ItemPickupParticle(this.mc.world, var2, var3, -0.5F));
             this.world.removeEntity(var1.entityId);
         }
     }
@@ -666,10 +666,10 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
                 var4.awaken(false, false, false);
             } else if (var1.animationId != 4) {
                 if (var1.animationId == 6) {
-                    this.mc.particleManager.method_22512(new DamageParticle(this.mc.world, var2));
+                    this.mc.particleManager.addParticle(new DamageParticle(this.mc.world, var2));
                 } else if (var1.animationId == 7) {
                     DamageParticle var5 = new DamageParticle(this.mc.world, var2, "magicCrit");
-                    this.mc.particleManager.method_22512(var5);
+                    this.mc.particleManager.addParticle(var5);
                 } else if (var1.animationId == 5 && var2 instanceof OtherClientPlayerEntity) {
                 }
             }

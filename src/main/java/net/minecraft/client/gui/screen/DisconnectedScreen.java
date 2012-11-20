@@ -48,10 +48,11 @@ public class DisconnectedScreen extends Screen {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.name, this.width / 2, this.height / 2 - 50, 11184810);
         int var4 = this.height / 2 - 30;
-
-        for (String var6 : this.reasonFormatted) {
-            this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
-            var4 += this.textRenderer.fontHeight;
+        if (this.reasonFormatted != null) {
+            for (String var6 : this.reasonFormatted) {
+                this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
+                var4 += this.textRenderer.fontHeight;
+            }
         }
 
         super.render(var1, var2, var3);

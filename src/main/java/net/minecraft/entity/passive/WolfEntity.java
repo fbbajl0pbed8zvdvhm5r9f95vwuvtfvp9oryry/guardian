@@ -397,8 +397,12 @@ public class WolfEntity extends TameableEntity {
 
     public WolfEntity breed(PassiveEntity var1) {
         WolfEntity var2 = new WolfEntity(this.world);
-        var2.method_2713(this.method_2719());
-        var2.setTamed(true);
+        String var3 = this.method_2719();
+        if (var3 != null && var3.trim().length() > 0) {
+            var2.method_2713(var3);
+            var2.setTamed(true);
+        }
+
         return var2;
     }
 

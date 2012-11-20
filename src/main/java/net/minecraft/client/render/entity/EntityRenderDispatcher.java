@@ -203,6 +203,12 @@ public class EntityRenderDispatcher {
     }
 
     public void render(Entity var1, float var2) {
+        if (var1.ticksAlive == 0) {
+            var1.prevTickX = var1.x;
+            var1.prevTickY = var1.y;
+            var1.prevTickZ = var1.z;
+        }
+
         double var3 = var1.prevTickX + (var1.x - var1.prevTickX) * var2;
         double var5 = var1.prevTickY + (var1.y - var1.prevTickY) * var2;
         double var7 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var2;

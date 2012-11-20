@@ -1504,11 +1504,11 @@ public class WorldRenderer implements WorldEventListener {
             double var19 = this.client.cameraEntity.z - var6;
             Particle var21 = null;
             if (var1.equals("hugeexplosion")) {
-                this.client.particleManager.method_22512(var21 = new ExplosionEmitterParticle(this.world, var2, var4, var6, var8, var10, var12));
+                this.client.particleManager.addParticle(var21 = new ExplosionEmitterParticle(this.world, var2, var4, var6, var8, var10, var12));
             } else if (var1.equals("largeexplode")) {
                 this.client
                     .particleManager
-                    .method_22512(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
+                    .addParticle(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
             }
 
             if (var21 != null) {
@@ -1610,7 +1610,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             if (var21 != null) {
-                this.client.particleManager.method_22512(var21);
+                this.client.particleManager.addParticle(var21);
             }
 
             return var21;

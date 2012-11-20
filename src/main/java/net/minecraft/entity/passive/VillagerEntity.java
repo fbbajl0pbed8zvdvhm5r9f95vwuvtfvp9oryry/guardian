@@ -553,7 +553,9 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     public VillagerEntity breed(PassiveEntity var1) {
-        return new VillagerEntity(this.world);
+        VillagerEntity var2 = new VillagerEntity(this.world);
+        var2.method_4475();
+        return var2;
     }
 
     static {
