@@ -321,18 +321,18 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.minecraft.particleManager.m_94589438(new EmitterParticle(this.minecraft.world, var1));
+        this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var1));
     }
 
     @Override
     public void addEnchantedCritParticles(Entity var1) {
         EmitterParticle var2 = new EmitterParticle(this.minecraft.world, var1, "magicCrit");
-        this.minecraft.particleManager.m_94589438(var2);
+        this.minecraft.particleManager.add(var2);
     }
 
     @Override
     public void sendPickup(Entity var1, int var2) {
-        this.minecraft.particleManager.m_94589438(new EntityPickupParticle(this.minecraft.world, var1, this, -0.5F));
+        this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var1, this, -0.5F));
     }
 
     @Override

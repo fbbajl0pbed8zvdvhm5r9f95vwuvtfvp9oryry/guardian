@@ -400,8 +400,12 @@ public class WolfEntity extends TameableEntity {
 
     public WolfEntity makeChild(PassiveEntity var1) {
         WolfEntity var2 = new WolfEntity(this.world);
-        var2.setOwnerName(this.getOwnerName());
-        var2.setTamed(true);
+        String var3 = this.getOwnerName();
+        if (var3 != null && var3.trim().length() > 0) {
+            var2.setOwnerName(var3);
+            var2.setTamed(true);
+        }
+
         return var2;
     }
 

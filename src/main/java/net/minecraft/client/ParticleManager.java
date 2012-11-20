@@ -1,7 +1,6 @@
 package net.minecraft.client;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -24,7 +23,6 @@ import org.lwjgl.opengl.GL11;
 public class ParticleManager {
     protected World world;
     private List[] particles = new List[4];
-    private List f_07414915 = new ArrayList();
     private TextureManager textureManager;
     private Random random = new Random();
 
@@ -40,11 +38,7 @@ public class ParticleManager {
         }
     }
 
-    public void m_94589438(Particle var1) {
-        this.f_07414915.add(var1);
-    }
-
-    private void add(Particle var1) {
+    public void add(Particle var1) {
         int var2 = var1.getAtlasType();
         if (this.particles[var2].size() >= 4000) {
             this.particles[var2].remove(0);
@@ -74,14 +68,6 @@ public class ParticleManager {
                 throw new CrashException(var4);
             }
         }
-
-        Iterator var8 = this.f_07414915.iterator();
-
-        while (var8.hasNext()) {
-            this.add((Particle)var8.next());
-        }
-
-        this.f_07414915.clear();
     }
 
     public void render(Entity var1, float var2) {
@@ -166,7 +152,7 @@ public class ParticleManager {
                         double var13 = var2 + (var9 + 0.5) / var7;
                         double var15 = var3 + (var10 + 0.5) / var7;
                         int var17 = this.random.nextInt(6);
-                        this.m_94589438(
+                        this.add(
                             new BlockParticle(this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var17, var5)
                                 .init(var1, var2, var3)
                         );
@@ -208,7 +194,7 @@ public class ParticleManager {
                 var8 = var1 + var6.getMaxX() + var7;
             }
 
-            this.m_94589438(
+            this.add(
                 new BlockParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockMetadata(var1, var2, var3))
                     .init(var1, var2, var3)
                     .multiplyVelocity(0.2F)

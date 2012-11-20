@@ -36,7 +36,7 @@ public class HelpCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         List var3 = this.getAvailableCommands(var1);
         byte var4 = 7;
-        int var5 = var3.size() / var4;
+        int var5 = (var3.size() - 1) / var4;
         int var6 = 0;
 
         try {
