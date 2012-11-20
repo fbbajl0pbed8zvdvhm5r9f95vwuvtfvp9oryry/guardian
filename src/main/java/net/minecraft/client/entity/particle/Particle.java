@@ -30,6 +30,9 @@ public class Particle extends Entity {
         this.setSize(0.2F, 0.2F);
         this.eyeHeight = this.height / 2.0F;
         this.setPosition(var2, var4, var6);
+        this.prevX = var2;
+        this.prevY = var4;
+        this.prevZ = var6;
         this.red = this.green = this.blue = 1.0F;
         this.velocityX = var8 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
         this.velocityY = var10 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;

@@ -639,7 +639,7 @@ public class ClientNetworkHandler extends PacketHandler {
                 this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.minecraft.particleManager.m_4599247(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
+            this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
             this.world.removeEntity(var1.id);
         }
     }
@@ -663,10 +663,10 @@ public class ClientNetworkHandler extends PacketHandler {
                 var4.wakeUp(false, false, false);
             } else if (var1.action != 4) {
                 if (var1.action == 6) {
-                    this.minecraft.particleManager.m_4599247(new EmitterParticle(this.minecraft.world, var2));
+                    this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var2));
                 } else if (var1.action == 7) {
                     EmitterParticle var5 = new EmitterParticle(this.minecraft.world, var2, "magicCrit");
-                    this.minecraft.particleManager.m_4599247(var5);
+                    this.minecraft.particleManager.add(var5);
                 } else if (var1.action == 5 && var2 instanceof RemoteClientPlayerEntity) {
                 }
             }

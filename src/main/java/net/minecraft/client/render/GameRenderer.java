@@ -974,7 +974,7 @@ public class GameRenderer {
                         if (Block.BY_ID[var20].material == Material.LAVA) {
                             this.minecraft
                                 .particleManager
-                                .m_4599247(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0));
+                                .add(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0));
                         } else {
                             if (this.random.nextInt(++var14) == 0) {
                                 var8 = var17 + var22;
@@ -984,7 +984,7 @@ public class GameRenderer {
 
                             this.minecraft
                                 .particleManager
-                                .m_4599247(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23));
+                                .add(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23));
                         }
                     }
                 }

@@ -1510,11 +1510,9 @@ public class WorldRenderer implements WorldEventListener {
             double var19 = this.minecraft.camera.z - var6;
             Particle var21 = null;
             if (var1.equals("hugeexplosion")) {
-                this.minecraft.particleManager.m_4599247(var21 = new HugeExplosionParticle(this.world, var2, var4, var6, var8, var10, var12));
+                this.minecraft.particleManager.add(var21 = new HugeExplosionParticle(this.world, var2, var4, var6, var8, var10, var12));
             } else if (var1.equals("largeexplode")) {
-                this.minecraft
-                    .particleManager
-                    .m_4599247(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
+                this.minecraft.particleManager.add(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
             }
 
             if (var21 != null) {
@@ -1616,7 +1614,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             if (var21 != null) {
-                this.minecraft.particleManager.m_4599247(var21);
+                this.minecraft.particleManager.add(var21);
             }
 
             return var21;
