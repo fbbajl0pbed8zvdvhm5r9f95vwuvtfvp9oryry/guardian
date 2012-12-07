@@ -99,7 +99,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
             float var1 = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
             float var2 = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
             if (var2 <= -0.3F && var1 >= -0.3F) {
-                this.world.doPlaySound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F);
+                this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
             }
         }
 

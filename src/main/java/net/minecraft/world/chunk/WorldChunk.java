@@ -72,7 +72,7 @@ public class WorldChunk {
                     if (var9 != 0) {
                         int var10 = var8 >> 4;
                         if (this.sections[var10] == null) {
-                            this.sections[var10] = new WorldChunkSection(var10 << 4);
+                            this.sections[var10] = new WorldChunkSection(var10 << 4, !var1.dimension.noSky);
                         }
 
                         this.sections[var10].setBlock(var6, var8 & 15, var7, var9);
@@ -365,7 +365,7 @@ public class WorldChunk {
                 return false;
             }
 
-            var10 = this.sections[var2 >> 4] = new WorldChunkSection(var2 >> 4 << 4);
+            var10 = this.sections[var2 >> 4] = new WorldChunkSection(var2 >> 4 << 4, !this.world.dimension.noSky);
             var11 = var2 >= var7;
         }
 
@@ -460,7 +460,7 @@ public class WorldChunk {
         if (var5 == null) {
             return this.hasSkyAccessAt(var2, var3, var4) ? var1.defaultValue : 0;
         } else if (var1 == LightType.SKY) {
-            return var5.getSkyLight(var2, var3 & 15, var4);
+            return this.world.dimension.noSky ? 0 : var5.getSkyLight(var2, var3 & 15, var4);
         } else {
             return var1 == LightType.BLOCK ? var5.getBlockLight(var2, var3 & 15, var4) : var1.defaultValue;
         }
@@ -469,7 +469,7 @@ public class WorldChunk {
     public void setLightAt(LightType var1, int var2, int var3, int var4, int var5) {
         WorldChunkSection var6 = this.sections[var3 >> 4];
         if (var6 == null) {
-            var6 = this.sections[var3 >> 4] = new WorldChunkSection(var3 >> 4 << 4);
+            var6 = this.sections[var3 >> 4] = new WorldChunkSection(var3 >> 4 << 4, !this.world.dimension.noSky);
             this.populateHeightMap();
         }
 
@@ -811,32 +811,25 @@ public class WorldChunk {
     @Environment(EnvType.CLIENT)
     public void update(byte[] var1, int var2, int var3, boolean var4) {
         int var5 = 0;
+        boolean var6 = !this.world.dimension.noSky;
 
-        for (int var6 = 0; var6 < this.sections.length; var6++) {
-            if ((var2 & 1 << var6) != 0) {
-                if (this.sections[var6] == null) {
-                    this.sections[var6] = new WorldChunkSection(var6 << 4);
+        for (int var7 = 0; var7 < this.sections.length; var7++) {
+            if ((var2 & 1 << var7) != 0) {
+                if (this.sections[var7] == null) {
+                    this.sections[var7] = new WorldChunkSection(var7 << 4, var6);
                 }
 
-                byte[] var7 = this.sections[var6].getBlockIdsLower();
-                System.arraycopy(var1, var5, var7, 0, var7.length);
-                var5 += var7.length;
-            } else if (var4 && this.sections[var6] != null) {
-                this.sections[var6] = null;
-            }
-        }
-
-        for (int var9 = 0; var9 < this.sections.length; var9++) {
-            if ((var2 & 1 << var9) != 0 && this.sections[var9] != null) {
-                ChunkNibbleStorage var15 = this.sections[var9].getBlockMetadataStorage();
-                System.arraycopy(var1, var5, var15.data, 0, var15.data.length);
-                var5 += var15.data.length;
+                byte[] var8 = this.sections[var7].getBlockIdsLower();
+                System.arraycopy(var1, var5, var8, 0, var8.length);
+                var5 += var8.length;
+            } else if (var4 && this.sections[var7] != null) {
+                this.sections[var7] = null;
             }
         }
 
         for (int var10 = 0; var10 < this.sections.length; var10++) {
             if ((var2 & 1 << var10) != 0 && this.sections[var10] != null) {
-                ChunkNibbleStorage var16 = this.sections[var10].getBlockLightStorage();
+                ChunkNibbleStorage var16 = this.sections[var10].getBlockMetadataStorage();
                 System.arraycopy(var1, var5, var16.data, 0, var16.data.length);
                 var5 += var16.data.length;
             }
@@ -844,27 +837,37 @@ public class WorldChunk {
 
         for (int var11 = 0; var11 < this.sections.length; var11++) {
             if ((var2 & 1 << var11) != 0 && this.sections[var11] != null) {
-                ChunkNibbleStorage var17 = this.sections[var11].getSkyLightStorage();
+                ChunkNibbleStorage var17 = this.sections[var11].getBlockLightStorage();
                 System.arraycopy(var1, var5, var17.data, 0, var17.data.length);
                 var5 += var17.data.length;
             }
         }
 
-        for (int var12 = 0; var12 < this.sections.length; var12++) {
-            if ((var3 & 1 << var12) != 0) {
-                if (this.sections[var12] == null) {
-                    var5 += 2048;
-                } else {
-                    ChunkNibbleStorage var18 = this.sections[var12].getBlockIdsUpperStorage();
-                    if (var18 == null) {
-                        var18 = this.sections[var12].clearBlockIdsUpper();
-                    }
-
+        if (var6) {
+            for (int var12 = 0; var12 < this.sections.length; var12++) {
+                if ((var2 & 1 << var12) != 0 && this.sections[var12] != null) {
+                    ChunkNibbleStorage var18 = this.sections[var12].getSkyLightStorage();
                     System.arraycopy(var1, var5, var18.data, 0, var18.data.length);
                     var5 += var18.data.length;
                 }
-            } else if (var4 && this.sections[var12] != null && this.sections[var12].getBlockIdsUpperStorage() != null) {
-                this.sections[var12].removeBlockIdsUpper();
+            }
+        }
+
+        for (int var13 = 0; var13 < this.sections.length; var13++) {
+            if ((var3 & 1 << var13) != 0) {
+                if (this.sections[var13] == null) {
+                    var5 += 2048;
+                } else {
+                    ChunkNibbleStorage var19 = this.sections[var13].getBlockIdsUpperStorage();
+                    if (var19 == null) {
+                        var19 = this.sections[var13].clearBlockIdsUpper();
+                    }
+
+                    System.arraycopy(var1, var5, var19.data, 0, var19.data.length);
+                    var5 += var19.data.length;
+                }
+            } else if (var4 && this.sections[var13] != null && this.sections[var13].getBlockIdsUpperStorage() != null) {
+                this.sections[var13].removeBlockIdsUpper();
             }
         }
 
@@ -873,16 +876,16 @@ public class WorldChunk {
             var5 += this.biomes.length;
         }
 
-        for (int var13 = 0; var13 < this.sections.length; var13++) {
-            if (this.sections[var13] != null && (var2 & 1 << var13) != 0) {
-                this.sections[var13].validateBlockCounters();
+        for (int var14 = 0; var14 < this.sections.length; var14++) {
+            if (this.sections[var14] != null && (var2 & 1 << var14) != 0) {
+                this.sections[var14].validateBlockCounters();
             }
         }
 
         this.populateHeightMapOnly();
 
-        for (BlockEntity var19 : this.blockEntities.values()) {
-            var19.clearBlockCache();
+        for (BlockEntity var20 : this.blockEntities.values()) {
+            var20.clearBlockCache();
         }
     }
 

@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Canvas;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.util.crash.CrashReport;
 
 @Environment(EnvType.CLIENT)
@@ -19,6 +20,20 @@ public class MinecraftApplet__6812394 extends Minecraft {
         this.f_7551881.setLayout(new BorderLayout());
         this.f_7551881.add(new CrashReportPanel(var1), "Center");
         this.f_7551881.validate();
+    }
+
+    @Override
+    public void init() {
+        this.gameDir = getWorkingDirectory();
+        this.options = new GameOptions(this, this.gameDir);
+        if (this.options.overrideHeight > 0
+            && this.options.overrideWidth > 0
+            && this.f_7551881.getParent() != null
+            && this.f_7551881.getParent().getParent() != null) {
+            this.f_7551881.getParent().getParent().setSize(this.options.overrideWidth, this.options.overrideHeight);
+        }
+
+        super.init();
     }
 }
 

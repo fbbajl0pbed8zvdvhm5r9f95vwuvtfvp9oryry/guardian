@@ -25,6 +25,7 @@ import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerInfoPacket;
 import net.minecraft.network.packet.PlayerRespawnPacket;
 import net.minecraft.network.packet.PlayerXpPacket;
+import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
@@ -88,6 +89,7 @@ public abstract class PlayerManager {
         );
         var6.sendPacket(new SpawnPointPacket(var5.x, var5.y, var5.z));
         var6.sendPacket(new PlayerAbilitiesPacket(var2.abilities));
+        var6.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
         this.sendWorldInfo(var2, var4);
         this.sendPacket(new ChatMessagePacket("§e" + var2.name + " joined the game."));
         this.add(var2);
@@ -542,6 +544,7 @@ public abstract class PlayerManager {
     public void sendPlayerInfo(ServerPlayerEntity var1) {
         var1.setMenu(var1.playerMenu);
         var1.markHealthDirty();
+        var1.networkHandler.sendPacket(new SelectSlotPacket(var1.inventory.selectedSlot));
     }
 
     public int getCount() {

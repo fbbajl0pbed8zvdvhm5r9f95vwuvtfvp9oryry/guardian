@@ -4,10 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class FireballEntity extends ProjectileEntity {
+    public int explosionPower = 1;
+
     public FireballEntity(World var1) {
         super(var1);
     }
@@ -28,8 +31,22 @@ public class FireballEntity extends ProjectileEntity {
                 var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 6);
             }
 
-            this.world.explode(null, this.x, this.y, this.z, 1.0F, true, this.world.getGameRules().getBoolean("mobGriefing"));
+            this.world.explode(null, this.x, this.y, this.z, this.explosionPower, true, this.world.getGameRules().getBoolean("mobGriefing"));
             this.remove();
+        }
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.putInt("ExplosionPower", this.explosionPower);
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        if (var1.contains("ExplosionPower")) {
+            this.explosionPower = var1.getInt("ExplosionPower");
         }
     }
 }

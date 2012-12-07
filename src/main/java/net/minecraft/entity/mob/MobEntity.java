@@ -52,7 +52,7 @@ public abstract class MobEntity extends Entity {
     private static final float[] WEAPON_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.005F, 0.01F};
     private static final float[] ARMOR_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
     private static final float[] ARMOR_CHANCE = new float[]{0.0F, 0.0F, 0.005F, 0.02F};
-    public static final float[] INVENTORY_DROP_CHANCE = new float[]{0.0F, 0.01F, 0.07F, 0.2F};
+    public static final float[] INVENTORY_DROP_CHANCE = new float[]{0.0F, 0.1F, 0.15F, 0.45F};
     public int invulnerableTicks = 20;
     public float f_6462608;
     public float f_8068498;
@@ -374,19 +374,21 @@ public abstract class MobEntity extends Entity {
             this.extinguish();
         }
 
+        boolean var1 = this instanceof PlayerEntity && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive()
             && this.isSubmergedIn(Material.WATER)
             && !this.canBreatheUnderwater()
-            && !this.statusEffects.containsKey(StatusEffect.WATER_BREATHING.id)) {
+            && !this.statusEffects.containsKey(StatusEffect.WATER_BREATHING.id)
+            && !var1) {
             this.setBreath(this.updateBreathUnderwater(this.getBreath()));
             if (this.getBreath() == -20) {
                 this.setBreath(0);
 
-                for (int var1 = 0; var1 < 8; var1++) {
-                    float var2 = this.random.nextFloat() - this.random.nextFloat();
+                for (int var2 = 0; var2 < 8; var2++) {
                     float var3 = this.random.nextFloat() - this.random.nextFloat();
                     float var4 = this.random.nextFloat() - this.random.nextFloat();
-                    this.world.addParticle("bubble", this.x + var2, this.y + var3, this.z + var4, this.velocityX, this.velocityY, this.velocityZ);
+                    float var5 = this.random.nextFloat() - this.random.nextFloat();
+                    this.world.addParticle("bubble", this.x + var3, this.y + var4, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
                 }
 
                 this.takeDamage(DamageSource.DROWN, 2);
@@ -1952,13 +1954,13 @@ public abstract class MobEntity extends Entity {
 
     protected void enchantWeaponsAndArmor() {
         if (this.getDisplayItemInHand() != null && this.random.nextFloat() < WEAPON_ENCHANTMENT_CHANCE[this.world.difficulty]) {
-            EnchantmentHelper.addRandomEnchantment(this.random, this.getDisplayItemInHand(), 5);
+            EnchantmentHelper.addRandomEnchantment(this.random, this.getDisplayItemInHand(), 5 + this.world.difficulty * this.random.nextInt(6));
         }
 
         for (int var1 = 0; var1 < 4; var1++) {
             ItemStack var2 = this.getArmor(var1);
             if (var2 != null && this.random.nextFloat() < ARMOR_ENCHANTMENT_CHANCE[this.world.difficulty]) {
-                EnchantmentHelper.addRandomEnchantment(this.random, var2, 5);
+                EnchantmentHelper.addRandomEnchantment(this.random, var2, 5 + this.world.difficulty * this.random.nextInt(6));
             }
         }
     }

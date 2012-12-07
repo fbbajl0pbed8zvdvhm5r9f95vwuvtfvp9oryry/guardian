@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
@@ -214,22 +215,28 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
         }
 
-        Iterator var8 = var1.items.iterator();
-        String var9 = this.searchField.getText().toLowerCase();
+        for (Enchantment var14 : Enchantment.BY_ID) {
+            if (var14 != null && var14.category != null) {
+                Item.ENCHANTED_BOOK.addToCreativeMenu(var14, var1.items);
+            }
+        }
 
-        while (var8.hasNext()) {
-            ItemStack var10 = (ItemStack)var8.next();
-            boolean var11 = false;
+        Iterator var9 = var1.items.iterator();
+        String var11 = this.searchField.getText().toLowerCase();
 
-            for (String var7 : var10.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
-                if (var7.toLowerCase().contains(var9)) {
-                    var11 = true;
+        while (var9.hasNext()) {
+            ItemStack var13 = (ItemStack)var9.next();
+            boolean var15 = false;
+
+            for (String var7 : var13.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
+                if (var7.toLowerCase().contains(var11)) {
+                    var15 = true;
                     break;
                 }
             }
 
-            if (!var11) {
-                var8.remove();
+            if (!var15) {
+                var9.remove();
             }
         }
 

@@ -11,6 +11,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -135,11 +136,24 @@ public class EnchantingTableMenu extends InventoryMenu {
         if (this.enchantingCosts[var2] > 0 && var3 != null && (var1.xpLevel >= this.enchantingCosts[var2] || var1.abilities.creativeMode)) {
             if (!this.world.isMultiplayer) {
                 List var4 = EnchantmentHelper.getEnchantmentEntries(this.random, var3, this.enchantingCosts[var2]);
+                boolean var5 = var3.id == Item.BOOK.id;
                 if (var4 != null) {
                     var1.addXp(-this.enchantingCosts[var2]);
+                    if (var5) {
+                        var3.id = Item.ENCHANTED_BOOK.id;
+                    }
 
-                    for (EnchantmentEntry var6 : var4) {
-                        var3.addEnchantment(var6.enchantment, var6.level);
+                    int var6 = var5 ? this.random.nextInt(var4.size()) : -1;
+
+                    for (int var7 = 0; var7 < var4.size(); var7++) {
+                        EnchantmentEntry var8 = (EnchantmentEntry)var4.get(var7);
+                        if (!var5 || var7 == var6) {
+                            if (var5) {
+                                Item.ENCHANTED_BOOK.addEnchantment(var3, var8);
+                            } else {
+                                var3.addEnchantment(var8.enchantment, var8.level);
+                            }
+                        }
                     }
 
                     this.onContentsChanged(this.inventory);

@@ -53,6 +53,7 @@ import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -62,6 +63,7 @@ import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
@@ -136,6 +138,7 @@ import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.RemoveEntitiesPacket;
 import net.minecraft.network.packet.RideEntityPacket;
+import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
@@ -286,7 +289,6 @@ public class ClientNetworkHandler extends PacketHandler {
         double var4 = var1.y / 32.0;
         double var6 = var1.z / 32.0;
         Entity var8 = null;
-        boolean var9 = true;
         if (var1.type == 10) {
             var8 = new MinecartEntity(this.world, var2, var4, var6, 0);
         } else if (var1.type == 11) {
@@ -294,9 +296,9 @@ public class ClientNetworkHandler extends PacketHandler {
         } else if (var1.type == 12) {
             var8 = new MinecartEntity(this.world, var2, var4, var6, 2);
         } else if (var1.type == 90) {
-            Entity var10 = this.getEntity(var1.data);
-            if (var10 instanceof PlayerEntity) {
-                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var10);
+            Entity var9 = this.getEntity(var1.data);
+            if (var9 instanceof PlayerEntity) {
+                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var9);
             }
 
             var1.data = 0;
@@ -307,11 +309,12 @@ public class ClientNetworkHandler extends PacketHandler {
         } else if (var1.type == 71) {
             var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.data);
             var1.data = 0;
-            var9 = false;
         } else if (var1.type == 65) {
             var8 = new EnderPearlEntity(this.world, var2, var4, var6);
         } else if (var1.type == 72) {
             var8 = new EnderEyeEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 76) {
+            var8 = new FireworksEntity(this.world, var2, var4, var6, null);
         } else if (var1.type == 63) {
             var8 = new FireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
             var1.data = 0;
@@ -344,17 +347,14 @@ public class ClientNetworkHandler extends PacketHandler {
             var8.lastKnownX = var1.x;
             var8.lastKnownY = var1.y;
             var8.lastKnownZ = var1.z;
-            if (var9) {
-                var8.yaw = 0.0F;
-                var8.pitch = 0.0F;
-            }
+            var8.pitch = var1.pitch * 360 / 256.0F;
+            var8.yaw = var1.yaw * 360 / 256.0F;
+            Entity[] var12 = var8.getParts();
+            if (var12 != null) {
+                int var10 = var1.id - var8.networkId;
 
-            Entity[] var13 = var8.getParts();
-            if (var13 != null) {
-                int var11 = var1.id - var8.networkId;
-
-                for (int var12 = 0; var12 < var13.length; var12++) {
-                    var13[var12].networkId += var11;
+                for (int var11 = 0; var11 < var12.length; var11++) {
+                    var12[var11].networkId += var10;
                 }
             }
 
@@ -362,10 +362,10 @@ public class ClientNetworkHandler extends PacketHandler {
             this.world.forceEntity(var1.id, var8);
             if (var1.data > 0) {
                 if (var1.type == 60) {
-                    Entity var14 = this.getEntity(var1.data);
-                    if (var14 instanceof MobEntity) {
-                        ArrowEntity var15 = (ArrowEntity)var8;
-                        var15.shooter = var14;
+                    Entity var13 = this.getEntity(var1.data);
+                    if (var13 instanceof MobEntity) {
+                        ArrowEntity var14 = (ArrowEntity)var8;
+                        var14.shooter = var13;
                     }
                 }
 
@@ -468,6 +468,13 @@ public class ClientNetworkHandler extends PacketHandler {
             float var9 = var1.yaw * 360 / 256.0F;
             float var10 = var1.pitch * 360 / 256.0F;
             var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
+        }
+    }
+
+    @Override
+    public void handleSelectSlot(SelectSlotPacket var1) {
+        if (var1.slot >= 0 && var1.slot < PlayerInventory.getHotbarSize()) {
+            this.minecraft.player.inventory.selectedSlot = var1.slot;
         }
     }
 
@@ -1134,7 +1141,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleSoundEvent(SoundEventPacket var1) {
-        this.minecraft.world.doPlaySound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch());
+        this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false);
     }
 
     @Override

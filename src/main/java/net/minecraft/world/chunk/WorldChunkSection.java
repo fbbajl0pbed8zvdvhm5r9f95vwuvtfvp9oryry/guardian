@@ -14,12 +14,14 @@ public class WorldChunkSection {
     private ChunkNibbleStorage blockLight;
     private ChunkNibbleStorage skyLight;
 
-    public WorldChunkSection(int var1) {
+    public WorldChunkSection(int var1, boolean var2) {
         this.offsetY = var1;
         this.blockIdsLower = new byte[4096];
         this.blockMetadata = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
-        this.skyLight = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
         this.blockLight = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
+        if (var2) {
+            this.skyLight = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
+        }
     }
 
     public int getBlock(int var1, int var2, int var3) {

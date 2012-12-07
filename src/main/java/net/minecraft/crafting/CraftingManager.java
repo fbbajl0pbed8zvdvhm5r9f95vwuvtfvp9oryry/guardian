@@ -7,6 +7,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.DyeArmorRecipe;
+import net.minecraft.crafting.recipe.FireworksRecipe;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.crafting.recipe.ShapelessRecipe;
@@ -35,6 +36,7 @@ public class CraftingManager {
         this.recipes.add(new DyeArmorRecipe());
         this.recipes.add(new CloneBookRecipe());
         this.recipes.add(new UpscaleMapRecipe());
+        this.recipes.add(new FireworksRecipe());
         this.registerShaped(new ItemStack(Item.PAPER, 3), "###", '#', Item.REEDS);
         this.registerShapeless(new ItemStack(Item.BOOK, 1), Item.PAPER, Item.PAPER, Item.PAPER, Item.LEATHER);
         this.registerShapeless(new ItemStack(Item.BOOK_AND_QUILL, 1), Item.BOOK, new ItemStack(Item.DYE, 1, 0), Item.FEATHER);
@@ -57,6 +59,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 1), "###", '#', Block.SANDSTONE);
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 4), "###", '#', Block.BRICKS);
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 5), "###", '#', Block.STONE_BRICKS);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 6), "###", '#', Block.NETHER_BRICKS);
         this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Block.PLANKS, 1, 0));
         this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 2), "###", '#', new ItemStack(Block.PLANKS, 1, 2));
         this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 1), "###", '#', new ItemStack(Block.PLANKS, 1, 1));

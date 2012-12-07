@@ -33,6 +33,8 @@ public abstract class InventoryMenuScreen extends Screen {
     private InventorySlot touchDropOriginSlot = null;
     private long touchDropTime = 0L;
     private ItemStack touchDropReturningItem = null;
+    private InventorySlot draggedInvSlot = null;
+    private long touchDropTimer = 0L;
 
     public InventoryMenuScreen(InventoryMenu var1) {
         this.menu = var1;
@@ -87,13 +89,14 @@ public abstract class InventoryMenuScreen extends Screen {
         PlayerInventory var14 = this.minecraft.player.inventory;
         ItemStack var16 = this.touchDraggedItem == null ? var14.getCursorItem() : this.touchDraggedItem;
         if (var16 != null) {
-            int var17 = this.touchDraggedItem == null ? 8 : 0;
+            byte var17 = 8;
+            int var20 = this.touchDraggedItem == null ? 8 : 16;
             if (this.touchDraggedItem != null && this.touchIsRightClickDrag) {
                 var16 = var16.copy();
                 var16.size = MathHelper.ceil(var16.size / 2.0F);
             }
 
-            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var17);
+            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var20);
         }
 
         if (this.touchDropReturningItem != null) {
@@ -103,9 +106,9 @@ public abstract class InventoryMenuScreen extends Screen {
                 this.touchDropReturningItem = null;
             }
 
-            int var20 = this.touchDropOriginSlot.x - this.touchDropX;
+            int var21 = this.touchDropOriginSlot.x - this.touchDropX;
             int var10 = this.touchDropOriginSlot.y - this.touchDropY;
-            int var11 = this.touchDropX + (int)(var20 * var18);
+            int var11 = this.touchDropX + (int)(var21 * var18);
             int var12 = this.touchDropY + (int)(var10 * var18);
             this.drawItem(this.touchDropReturningItem, var11, var12);
         }
@@ -126,7 +129,7 @@ public abstract class InventoryMenuScreen extends Screen {
         this.drawOffset = 200.0F;
         itemRenderer.zOffset = 200.0F;
         itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var1, var2, var3);
-        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var1, var2, var3);
+        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var1, var2, var3 - (this.touchDraggedItem == null ? 0 : 8));
         this.drawOffset = 0.0F;
         itemRenderer.zOffset = 0.0F;
     }
@@ -153,6 +156,10 @@ public abstract class InventoryMenuScreen extends Screen {
             int var9 = 8;
             if (var4.size() > 1) {
                 var9 += 2 + (var4.size() - 1) * 10;
+            }
+
+            if (this.y + var16 + var9 + 6 > this.height) {
+                var16 = this.height - var9 - this.y - 6;
             }
 
             this.drawOffset = 300.0F;
@@ -317,11 +324,27 @@ public abstract class InventoryMenuScreen extends Screen {
 
     @Override
     protected void mouseDragged(int var1, int var2, int var3, long var4) {
-        if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen && this.touchDraggedItem == null) {
+        if (this.touchDragSlotStart != null && this.minecraft.options.touchscreen) {
             if (var3 == 0 || var3 == 1) {
                 InventorySlot var6 = this.getSlot(var1, var2);
-                if (var6 != this.touchDragSlotStart) {
-                    this.touchDraggedItem = this.touchDragSlotStart.getItem();
+                if (this.touchDraggedItem == null) {
+                    if (var6 != this.touchDragSlotStart) {
+                        this.touchDraggedItem = this.touchDragSlotStart.getItem().copy();
+                    }
+                } else if (this.touchDraggedItem.size > 1 && var6 != null && this.canTouchDragItemToSlot(var6)) {
+                    long var7 = Minecraft.getTime();
+                    if (this.draggedInvSlot == var6) {
+                        if (var7 - this.touchDropTimer > 500L) {
+                            this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, 0, 0);
+                            this.clickSlot(var6, var6.index, 1, 0);
+                            this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, 0, 0);
+                            this.touchDropTimer = var7 + 750L;
+                            this.touchDraggedItem.size--;
+                        }
+                    } else {
+                        this.draggedInvSlot = var6;
+                        this.touchDropTimer = var7;
+                    }
                 }
             }
         }
@@ -348,11 +371,7 @@ public abstract class InventoryMenuScreen extends Screen {
                     this.touchDraggedItem = this.touchDragSlotStart.getItem();
                 }
 
-                boolean var9 = var4 == null || !var4.hasItem();
-                if (var4 != null && var4.hasItem() && this.touchDraggedItem != null && ItemStack.matchesNbt(var4.getItem(), this.touchDraggedItem)) {
-                    var9 |= var4.getItem().size + this.touchDraggedItem.size <= this.touchDraggedItem.getMaxSize();
-                }
-
+                boolean var9 = this.canTouchDragItemToSlot(var4);
                 if (var8 != -1 && this.touchDraggedItem != null && var9) {
                     this.clickSlot(this.touchDragSlotStart, this.touchDragSlotStart.index, var3, 0);
                     this.clickSlot(var4, var8, 0, 0);
@@ -378,6 +397,15 @@ public abstract class InventoryMenuScreen extends Screen {
                 this.touchDragSlotStart = null;
             }
         }
+    }
+
+    private boolean canTouchDragItemToSlot(InventorySlot var1) {
+        boolean var2 = var1 == null || !var1.hasItem();
+        if (var1 != null && var1.hasItem() && this.touchDraggedItem != null && ItemStack.matchesNbt(var1.getItem(), this.touchDraggedItem)) {
+            var2 |= var1.getItem().size + this.touchDraggedItem.size <= this.touchDraggedItem.getMaxSize();
+        }
+
+        return var2;
     }
 
     private boolean isMouseOverSlot(InventorySlot var1, int var2, int var3) {

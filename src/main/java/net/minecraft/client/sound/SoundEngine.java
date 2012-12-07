@@ -1,7 +1,10 @@
 package net.minecraft.client.sound;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -26,6 +29,7 @@ public class SoundEngine {
     private int nextSoundEventIndex = 0;
     private GameOptions options;
     private Set movingEvents = new HashSet();
+    private List delayedEvents = new ArrayList();
     private static boolean started = false;
     private Random random = new Random();
     private int musicCooldown = this.random.nextInt(12000);
@@ -316,6 +320,25 @@ public class SoundEngine {
         for (String var2 : this.movingEvents) {
             system.play(var2);
         }
+    }
+
+    public void tickDelayedEvents() {
+        if (!this.delayedEvents.isEmpty()) {
+            Iterator var1 = this.delayedEvents.iterator();
+
+            while (var1.hasNext()) {
+                SoundEngine__DelayedEvent var2 = (SoundEngine__DelayedEvent)var1.next();
+                var2.delay--;
+                if (var2.delay <= 0) {
+                    this.play(var2.id, var2.x, var2.y, var2.z, var2.volume, var2.pitch);
+                    var1.remove();
+                }
+            }
+        }
+    }
+
+    public void playLater(String var1, float var2, float var3, float var4, float var5, float var6, int var7) {
+        this.delayedEvents.add(new SoundEngine__DelayedEvent(var1, var2, var3, var4, var5, var6, var7));
     }
 }
 

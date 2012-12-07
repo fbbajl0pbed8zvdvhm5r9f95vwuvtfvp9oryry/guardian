@@ -8,6 +8,7 @@ import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -404,6 +405,10 @@ public class TrackedEntity {
 
         if (this.entity instanceof EnderEyeEntity) {
             return new AddEntityPacket(this.entity, 72);
+        }
+
+        if (this.entity instanceof FireworksEntity) {
+            return new AddEntityPacket(this.entity, 76);
         }
 
         if (this.entity instanceof ProjectileEntity) {

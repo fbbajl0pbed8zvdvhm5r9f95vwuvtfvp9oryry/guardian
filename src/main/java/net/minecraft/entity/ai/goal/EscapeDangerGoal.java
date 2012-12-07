@@ -19,7 +19,7 @@ public class EscapeDangerGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.entity.getAttacker() == null) {
+        if (this.entity.getAttacker() == null && !this.entity.isOnFire()) {
             return false;
         }
 

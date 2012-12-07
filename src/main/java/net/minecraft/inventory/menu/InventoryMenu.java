@@ -216,10 +216,12 @@ public abstract class InventoryMenu {
                     if ((var12.inventory != var6 || !var12.isItemAllowed(var15)) && var15 != null) {
                         if (var10 > -1) {
                             var6.addItem(var15);
+                            var12.removeItem(var11.size);
                             var12.setItem(null);
                             var12.onItemRemoved(var4, var11);
                         }
                     } else {
+                        var12.removeItem(var11.size);
                         var12.setItem(var15);
                         var12.onItemRemoved(var4, var11);
                     }

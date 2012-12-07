@@ -2,8 +2,6 @@ package net.minecraft.network.packet;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketHandler;
 
 public class SelectSlotPacket extends Packet {
@@ -12,7 +10,6 @@ public class SelectSlotPacket extends Packet {
     public SelectSlotPacket() {
     }
 
-    @Environment(EnvType.CLIENT)
     public SelectSlotPacket(int var1) {
         this.slot = var1;
     }

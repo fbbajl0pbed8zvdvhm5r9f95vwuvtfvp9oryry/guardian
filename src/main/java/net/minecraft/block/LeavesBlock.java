@@ -254,5 +254,10 @@ public class LeavesBlock extends TranslucentBlock {
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
     }
+
+    @Override
+    protected ItemStack getSilkTouchDrop(int var1) {
+        return new ItemStack(this.id, 1, var1 & 3);
+    }
 }
 

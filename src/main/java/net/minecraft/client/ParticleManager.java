@@ -12,9 +12,6 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -49,23 +46,12 @@ public class ParticleManager {
 
     public void tick() {
         for (int var1 = 0; var1 < 4; var1++) {
-            Particle var2 = null;
-
-            try {
-                for (int var3 = 0; var3 < this.particles[var1].size(); var3++) {
-                    var2 = (Particle)this.particles[var1].get(var3);
-                    var2.tick();
-                    if (var2.removed) {
-                        this.particles[var1].remove(var3--);
-                    }
+            for (int var2 = 0; var2 < this.particles[var1].size(); var2++) {
+                Particle var3 = (Particle)this.particles[var1].get(var2);
+                var3.tick();
+                if (var3.removed) {
+                    this.particles[var1].remove(var2--);
                 }
-            } catch (Throwable var7) {
-                CrashReport var4 = CrashReport.of(var7, "Uncaught exception while ticking particles");
-                CrashReportCategory var5 = var4.addCategory("Particle engine details");
-                Particle var6 = var2;
-                var5.add("Last ticked particle", new ParticleManager__5916995(this, var6));
-                var5.add("Texture index", var1);
-                throw new CrashException(var4);
             }
         }
     }

@@ -196,7 +196,7 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var5.nextInt(100) == 0) {
-            var1.doPlaySound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "portal.portal", 0.5F, var5.nextFloat() * 0.4F + 0.8F);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "portal.portal", 0.5F, var5.nextFloat() * 0.4F + 0.8F, false);
         }
 
         for (int var6 = 0; var6 < 4; var6++) {

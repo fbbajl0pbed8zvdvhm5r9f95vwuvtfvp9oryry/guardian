@@ -145,7 +145,7 @@ public class EndermanEntity extends MonsterEntity {
             }
         }
 
-        if (this.isInWaterOrRain()) {
+        if (this.isInWaterOrRain() || this.isOnFire()) {
             this.walkTarget = null;
             this.setAngry(false);
             this.teleport();
@@ -307,16 +307,14 @@ public class EndermanEntity extends MonsterEntity {
         if (var1 instanceof ProjectileDamageSource) {
             for (int var3 = 0; var3 < 64; var3++) {
                 if (this.teleport()) {
+                    this.extinguish();
                     return true;
                 }
             }
 
             return false;
         } else {
-            if (var1.getAttacker() instanceof PlayerEntity) {
-                this.setAngry(true);
-            }
-
+            this.setAngry(true);
             return super.takeDamage(var1, var2);
         }
     }

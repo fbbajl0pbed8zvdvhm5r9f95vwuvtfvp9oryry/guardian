@@ -1,0 +1,163 @@
+package net.minecraft.item;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.locale.I18n;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtIntArray;
+
+public class FireworksChargeItem extends Item {
+    public FireworksChargeItem(int var1) {
+        super(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getSprite(int var1, int var2) {
+        return var2 == 1 ? this.sprite + 1 : super.getSprite(var1, var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getDisplayColor(ItemStack var1, int var2) {
+        if (var2 != 1) {
+            return super.getDisplayColor(var1, var2);
+        }
+
+        NbtElement var3 = getExplosionNbt(var1, "Colors");
+        if (var3 == null) {
+            return 9079434;
+        }
+
+        NbtIntArray var4 = (NbtIntArray)var3;
+        if (var4.value.length == 1) {
+            return var4.value[0];
+        }
+
+        int var5 = 0;
+        int var6 = 0;
+        int var7 = 0;
+
+        for (int var11 : var4.value) {
+            var5 += (var11 & 0xFF0000) >> 16;
+            var6 += (var11 & 0xFF00) >> 8;
+            var7 += (var11 & 0xFF) >> 0;
+        }
+
+        var5 /= var4.value.length;
+        var6 /= var4.value.length;
+        var7 /= var4.value.length;
+        return var5 << 16 | var6 << 8 | var7;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isLayered() {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static NbtElement getExplosionNbt(ItemStack var0, String var1) {
+        if (var0.hasNbt()) {
+            NbtCompound var2 = var0.getNbt().getCompound("Explosion");
+            if (var2 != null) {
+                return var2.get(var1);
+            }
+        }
+
+        return null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+        if (var1.hasNbt()) {
+            NbtCompound var5 = var1.getNbt().getCompound("Explosion");
+            if (var5 != null) {
+                addExplosionInfo(var5, var3);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void addExplosionInfo(NbtCompound var0, List var1) {
+        byte var2 = var0.getByte("Type");
+        if (var2 >= 0 && var2 <= 4) {
+            var1.add(I18n.translate("item.fireworksCharge.type." + var2).trim());
+        } else {
+            var1.add(I18n.translate("item.fireworksCharge.type").trim());
+        }
+
+        int[] var3 = var0.getIntArray("Colors");
+        if (var3.length > 0) {
+            boolean var4 = true;
+            String var5 = "";
+
+            for (int var9 : var3) {
+                if (!var4) {
+                    var5 = var5 + ", ";
+                }
+
+                var4 = false;
+                boolean var10 = false;
+
+                for (int var11 = 0; var11 < 16; var11++) {
+                    if (var9 == DyeItem.COLORS[var11]) {
+                        var10 = true;
+                        var5 = var5 + I18n.translate("item.fireworksCharge." + DyeItem.TRANSLATION_KEYS[var11]);
+                        break;
+                    }
+                }
+
+                if (!var10) {
+                    var5 = var5 + I18n.translate("item.fireworksCharge.customColor");
+                }
+            }
+
+            var1.add(var5);
+        }
+
+        int[] var13 = var0.getIntArray("FadeColors");
+        if (var13.length > 0) {
+            boolean var14 = true;
+            String var16 = I18n.translate("item.fireworksCharge.fadeTo") + " ";
+
+            for (int var21 : var13) {
+                if (!var14) {
+                    var16 = var16 + ", ";
+                }
+
+                var14 = false;
+                boolean var22 = false;
+
+                for (int var12 = 0; var12 < 16; var12++) {
+                    if (var21 == DyeItem.COLORS[var12]) {
+                        var22 = true;
+                        var16 = var16 + I18n.translate("item.fireworksCharge." + DyeItem.TRANSLATION_KEYS[var12]);
+                        break;
+                    }
+                }
+
+                if (!var22) {
+                    var16 = var16 + I18n.translate("item.fireworksCharge.customColor");
+                }
+            }
+
+            var1.add(var16);
+        }
+
+        boolean var15 = var0.getBoolean("Trail");
+        if (var15) {
+            var1.add(I18n.translate("item.fireworksCharge.trail"));
+        }
+
+        boolean var17 = var0.getBoolean("Flicker");
+        if (var17) {
+            var1.add(I18n.translate("item.fireworksCharge.flicker"));
+        }
+    }
+}
+

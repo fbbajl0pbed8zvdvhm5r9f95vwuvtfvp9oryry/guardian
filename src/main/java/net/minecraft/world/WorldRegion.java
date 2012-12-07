@@ -238,37 +238,41 @@ public class WorldRegion implements WorldView {
             var3 = 255;
         }
 
-        if (var3 >= 0 && var3 < 256 && var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 <= 30000000) {
-            if (Block.USES_NEIGHBOR_LIGHT[this.getBlock(var2, var3, var4)]) {
-                int var10 = this.getLight(var1, var2, var3 + 1, var4);
-                int var11 = this.getLight(var1, var2 + 1, var3, var4);
-                int var7 = this.getLight(var1, var2 - 1, var3, var4);
-                int var8 = this.getLight(var1, var2, var3, var4 + 1);
-                int var9 = this.getLight(var1, var2, var3, var4 - 1);
-                if (var11 > var10) {
-                    var10 = var11;
-                }
-
-                if (var7 > var10) {
-                    var10 = var7;
-                }
-
-                if (var8 > var10) {
-                    var10 = var8;
-                }
-
-                if (var9 > var10) {
-                    var10 = var9;
-                }
-
-                return var10;
-            } else {
-                int var5 = (var2 >> 4) - this.chunkX;
-                int var6 = (var4 >> 4) - this.chunkZ;
-                return this.chunks[var5][var6].getLightAt(var1, var2 & 15, var3, var4 & 15);
-            }
-        } else {
+        if (var3 < 0 || var3 >= 256 || var2 < -30000000 || var4 < -30000000 || var2 >= 30000000 || var4 > 30000000) {
             return var1.defaultValue;
+        }
+
+        if (var1 == LightType.SKY && this.world.dimension.noSky) {
+            return 0;
+        }
+
+        if (Block.USES_NEIGHBOR_LIGHT[this.getBlock(var2, var3, var4)]) {
+            int var10 = this.getLight(var1, var2, var3 + 1, var4);
+            int var11 = this.getLight(var1, var2 + 1, var3, var4);
+            int var7 = this.getLight(var1, var2 - 1, var3, var4);
+            int var8 = this.getLight(var1, var2, var3, var4 + 1);
+            int var9 = this.getLight(var1, var2, var3, var4 - 1);
+            if (var11 > var10) {
+                var10 = var11;
+            }
+
+            if (var7 > var10) {
+                var10 = var7;
+            }
+
+            if (var8 > var10) {
+                var10 = var8;
+            }
+
+            if (var9 > var10) {
+                var10 = var9;
+            }
+
+            return var10;
+        } else {
+            int var5 = (var2 >> 4) - this.chunkX;
+            int var6 = (var4 >> 4) - this.chunkZ;
+            return this.chunks[var5][var6].getLightAt(var1, var2 & 15, var3, var4 & 15);
         }
     }
 

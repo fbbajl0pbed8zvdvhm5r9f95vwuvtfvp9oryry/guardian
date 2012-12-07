@@ -3,6 +3,9 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentCategory;
+import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.locale.Language;
 
 public class CreativeModeTab {
@@ -101,6 +104,25 @@ public class CreativeModeTab {
         for (Item var5 : Item.BY_ID) {
             if (var5 != null && var5.getCreativeModeTab() == this) {
                 var5.addToCreativeMenu(var5.id, this, var1);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addEnchantedBooks(List var1, EnchantmentCategory... var2) {
+        for (Enchantment var6 : Enchantment.BY_ID) {
+            if (var6 != null && var6.category != null) {
+                boolean var7 = false;
+
+                for (int var8 = 0; var8 < var2.length && !var7; var8++) {
+                    if (var6.category == var2[var8]) {
+                        var7 = true;
+                    }
+                }
+
+                if (var7) {
+                    var1.add(Item.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var6, var6.getMaxLevel())));
+                }
             }
         }
     }
