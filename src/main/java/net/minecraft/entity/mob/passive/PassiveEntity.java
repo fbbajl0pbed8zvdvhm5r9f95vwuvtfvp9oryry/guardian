@@ -26,6 +26,12 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
                     var4.setBreedingAge(-24000);
                     var4.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
                     this.world.addEntity(var4);
+                    if (!var1.abilities.creativeMode) {
+                        var2.size--;
+                        if (var2.size <= 0) {
+                            var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                        }
+                    }
                 }
             }
         }

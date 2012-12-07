@@ -69,79 +69,81 @@ public class AnvilMenu extends InventoryMenu {
             ItemStack var5 = var1.copy();
             ItemStack var6 = this.repairInventory.getItem(1);
             Map var7 = EnchantmentHelper.getEnchantments(var5);
+            boolean var8 = false;
             var3 += var1.getRepairCost() + (var6 == null ? 0 : var6.getRepairCost());
             this.minRepairItemCount = 0;
             if (var6 != null) {
+                var8 = var6.id == Item.ENCHANTED_BOOK.id && Item.ENCHANTED_BOOK.getStoredEnchantments(var6).size() > 0;
                 if (var5.isDamageable() && Item.BY_ID[var5.id].isRepairable(var1, var6)) {
-                    int var20 = Math.min(var5.getDamage(), var5.getMaxDamage() / 4);
-                    if (var20 <= 0) {
+                    int var21 = Math.min(var5.getDamage(), var5.getMaxDamage() / 4);
+                    if (var21 <= 0) {
                         this.resultInventory.setItem(0, null);
                         this.repairCost = 0;
                         return;
                     }
 
-                    int var23;
-                    for (var23 = 0; var20 > 0 && var23 < var6.size; var23++) {
-                        int var28 = var5.getDamage() - var20;
-                        var5.setDamage(var28);
-                        var2 += Math.max(1, var20 / 100) + var7.size();
-                        var20 = Math.min(var5.getDamage(), var5.getMaxDamage() / 4);
+                    int var24;
+                    for (var24 = 0; var21 > 0 && var24 < var6.size; var24++) {
+                        int var29 = var5.getDamage() - var21;
+                        var5.setDamage(var29);
+                        var2 += Math.max(1, var21 / 100) + var7.size();
+                        var21 = Math.min(var5.getDamage(), var5.getMaxDamage() / 4);
                     }
 
-                    this.minRepairItemCount = var23;
+                    this.minRepairItemCount = var24;
                 } else {
-                    if (var5.id != var6.id || !var5.isDamageable()) {
+                    if (!var8 && (var5.id != var6.id || !var5.isDamageable())) {
                         this.resultInventory.setItem(0, null);
                         this.repairCost = 0;
                         return;
                     }
 
-                    if (var5.isDamageable()) {
-                        int var8 = var1.getMaxDamage() - var1.getDamage();
-                        int var9 = var6.getMaxDamage() - var6.getDamage();
-                        int var10 = var9 + var5.getMaxDamage() * 12 / 100;
-                        int var11 = var8 + var10;
-                        int var12 = var5.getMaxDamage() - var11;
-                        if (var12 < 0) {
-                            var12 = 0;
+                    if (var5.isDamageable() && !var8) {
+                        int var9 = var1.getMaxDamage() - var1.getDamage();
+                        int var10 = var6.getMaxDamage() - var6.getDamage();
+                        int var11 = var10 + var5.getMaxDamage() * 12 / 100;
+                        int var12 = var9 + var11;
+                        int var13 = var5.getMaxDamage() - var12;
+                        if (var13 < 0) {
+                            var13 = 0;
                         }
 
-                        if (var12 < var5.getMetadata()) {
-                            var5.setDamage(var12);
-                            var2 += Math.max(1, var10 / 100);
+                        if (var13 < var5.getMetadata()) {
+                            var5.setDamage(var13);
+                            var2 += Math.max(1, var11 / 100);
                         }
                     }
 
-                    Map var19 = EnchantmentHelper.getEnchantments(var6);
+                    Map var20 = EnchantmentHelper.getEnchantments(var6);
 
-                    for (int var27 : var19.keySet()) {
-                        Enchantment var30 = Enchantment.BY_ID[var27];
-                        int var32 = var7.containsKey(var27) ? (Integer)var7.get(var27) : 0;
-                        int var13 = (Integer)var19.get(var27);
-                        var13 = var32 == var13 ? ++var13 : Math.max(var13, var32);
-                        int var14 = var13 - var32;
-                        boolean var15 = true;
+                    for (int var28 : var20.keySet()) {
+                        Enchantment var31 = Enchantment.BY_ID[var28];
+                        int var33 = var7.containsKey(var28) ? (Integer)var7.get(var28) : 0;
+                        int var14 = (Integer)var20.get(var28);
+                        var14 = var33 == var14 ? ++var14 : Math.max(var14, var33);
+                        int var15 = var14 - var33;
+                        boolean var16 = true;
 
-                        for (int var17 : var7.keySet()) {
-                            if (var17 != var27 && !var30.isCompatible(Enchantment.BY_ID[var17])) {
-                                var15 = false;
-                                var2 += var14;
+                        for (int var18 : var7.keySet()) {
+                            if (var18 != var28 && (!var31.isCompatible(Enchantment.BY_ID[var18]) || !var31.category.canEnchant(var1.getItem()))) {
+                                var16 = false;
+                                var2 += var15;
                             }
                         }
 
-                        if (var15) {
-                            if (var13 > var30.getMaxLevel()) {
-                                var13 = var30.getMaxLevel();
+                        if (var16) {
+                            if (var14 > var31.getMaxLevel()) {
+                                var14 = var31.getMaxLevel();
                             }
 
-                            var7.put(var27, var13);
-                            byte var37 = 0;
-                            switch (var30.getType()) {
+                            var7.put(var28, var14);
+                            int var38 = 0;
+                            switch (var31.getType()) {
                                 case 1:
-                                    var37 = 8;
+                                    var38 = 8;
                                     break;
                                 case 2:
-                                    var37 = 4;
+                                    var38 = 4;
                                 case 3:
                                 case 4:
                                 case 6:
@@ -151,13 +153,17 @@ public class AnvilMenu extends InventoryMenu {
                                 default:
                                     break;
                                 case 5:
-                                    var37 = 2;
+                                    var38 = 2;
                                     break;
                                 case 10:
-                                    var37 = 1;
+                                    var38 = 1;
                             }
 
-                            var2 += var37 * var14;
+                            if (var8) {
+                                var38 = Math.max(1, var38 / 2);
+                            }
+
+                            var2 += var38 * var15;
                         }
                     }
                 }
@@ -173,19 +179,19 @@ public class AnvilMenu extends InventoryMenu {
                 var5.setName(this.itemName);
             }
 
-            int var21 = 0;
+            int var22 = 0;
 
-            for (int var29 : var7.keySet()) {
-                Enchantment var31 = Enchantment.BY_ID[var29];
-                int var33 = (Integer)var7.get(var29);
-                byte var36 = 0;
-                var21++;
-                switch (var31.getType()) {
+            for (int var30 : var7.keySet()) {
+                Enchantment var32 = Enchantment.BY_ID[var30];
+                int var34 = (Integer)var7.get(var30);
+                int var37 = 0;
+                var22++;
+                switch (var32.getType()) {
                     case 1:
-                        var36 = 8;
+                        var37 = 8;
                         break;
                     case 2:
-                        var36 = 4;
+                        var37 = 4;
                     case 3:
                     case 4:
                     case 6:
@@ -195,13 +201,21 @@ public class AnvilMenu extends InventoryMenu {
                     default:
                         break;
                     case 5:
-                        var36 = 2;
+                        var37 = 2;
                         break;
                     case 10:
-                        var36 = 1;
+                        var37 = 1;
                 }
 
-                var3 += var21 + var33 * var36;
+                if (var8) {
+                    var37 = Math.max(1, var37 / 2);
+                }
+
+                var3 += var22 + var34 * var37;
+            }
+
+            if (var8) {
+                var3 = Math.max(1, var3 / 2);
             }
 
             this.repairCost = var3 + var2;
@@ -219,21 +233,21 @@ public class AnvilMenu extends InventoryMenu {
             }
 
             if (var5 != null) {
-                int var25 = var5.getRepairCost();
-                if (var6 != null && var25 < var6.getRepairCost()) {
-                    var25 = var6.getRepairCost();
+                int var26 = var5.getRepairCost();
+                if (var6 != null && var26 < var6.getRepairCost()) {
+                    var26 = var6.getRepairCost();
                 }
 
                 if (var5.hasCustomHoverName()) {
-                    var25 -= 9;
+                    var26 -= 9;
                 }
 
-                if (var25 < 0) {
-                    var25 = 0;
+                if (var26 < 0) {
+                    var26 = 0;
                 }
 
-                var25 += 2;
-                var5.setRepairCost(var25);
+                var26 += 2;
+                var5.setRepairCost(var26);
                 EnchantmentHelper.setEnchantments(var7, var5);
             }
 

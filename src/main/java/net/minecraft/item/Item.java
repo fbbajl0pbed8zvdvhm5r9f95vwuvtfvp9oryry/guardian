@@ -113,7 +113,7 @@ public class Item {
     public static Item CLAY = new Item(81).setSprite(9, 3).setKey("clay").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item REEDS = new PlaceableItem(82, Block.REEDS).setSprite(11, 1).setKey("reeds").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item PAPER = new Item(83).setSprite(10, 3).setKey("paper").setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item BOOK = new Item(84).setSprite(11, 3).setKey("book").setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item BOOK = new BookItem(84).setSprite(11, 3).setKey("book").setCreativeModeTab(CreativeModeTab.MISC);
     public static Item SLIMEBALL = new Item(85).setSprite(14, 1).setKey("slimeball").setCreativeModeTab(CreativeModeTab.MISC);
     public static Item CHEST_MINECART = new MinecartItem(86, 1).setSprite(7, 9).setKey("minecartChest");
     public static Item FURNACE_MINECART = new MinecartItem(87, 2).setSprite(7, 10).setKey("minecartFurnace");
@@ -208,6 +208,9 @@ public class Item {
     public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setSprite(6, 6).setKey("carrotOnAStick");
     public static Item NETHER_STAR = new NetherStarItem(143).setSprite(9, 11).setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).setSprite(8, 9).setKey("pumpkinPie").setCreativeModeTab(CreativeModeTab.FOOD);
+    public static Item FIREWORKS = new FireworksItem(145).setSprite(9, 12).setKey("fireworks").setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item FIREWORKS_CHARGE = new FireworksChargeItem(146).setSprite(10, 12).setKey("fireworksCharge").setCreativeModeTab(CreativeModeTab.MISC);
+    public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147).setSprite(15, 12).setMaxStackSize(1).setKey("enchantedBook");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setSprite(0, 15).setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setSprite(1, 15).setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setSprite(2, 15).setKey("record");

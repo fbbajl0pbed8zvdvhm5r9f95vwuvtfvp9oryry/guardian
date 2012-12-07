@@ -229,7 +229,6 @@ public abstract class Entity {
             this.vehicle = null;
         }
 
-        this.ticks++;
         this.lastWalkDistance = this.walkDistance;
         this.lastX = this.x;
         this.lastY = this.y;

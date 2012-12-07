@@ -25,7 +25,7 @@ public class Particle extends Entity {
     public static double lerpCameraY;
     public static double lerpCameraZ;
 
-    public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+    protected Particle(World var1, double var2, double var4, double var6) {
         super(var1);
         this.setSize(0.2F, 0.2F);
         this.eyeHeight = this.height / 2.0F;
@@ -34,6 +34,15 @@ public class Particle extends Entity {
         this.prevY = var4;
         this.prevZ = var6;
         this.red = this.green = this.blue = 1.0F;
+        this.offsetU = this.random.nextFloat() * 3.0F;
+        this.offsetV = this.random.nextFloat() * 3.0F;
+        this.size = (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
+        this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
+        this.age = 0;
+    }
+
+    public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
+        this(var1, var2, var4, var6);
         this.velocityX = var8 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
         this.velocityY = var10 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
         this.velocityZ = var12 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
@@ -42,11 +51,6 @@ public class Particle extends Entity {
         this.velocityX = this.velocityX / var15 * var14 * 0.4F;
         this.velocityY = this.velocityY / var15 * var14 * 0.4F + 0.1F;
         this.velocityZ = this.velocityZ / var15 * var14 * 0.4F;
-        this.offsetU = this.random.nextFloat() * 3.0F;
-        this.offsetV = this.random.nextFloat() * 3.0F;
-        this.size = (this.random.nextFloat() * 0.5F + 0.5F) * 2.0F;
-        this.lifetime = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
-        this.age = 0;
     }
 
     public Particle multiplyVelocity(float var1) {

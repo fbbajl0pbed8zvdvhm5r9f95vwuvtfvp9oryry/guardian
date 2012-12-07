@@ -7,11 +7,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.sound.MinecartSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
@@ -304,15 +306,26 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void doPlaySound(double var1, double var3, double var5, String var7, float var8, float var9) {
-        float var10 = 16.0F;
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
+        float var11 = 16.0F;
         if (var8 > 1.0F) {
-            var10 *= var8;
+            var11 *= var8;
         }
 
-        if (this.minecraft.camera.squaredDistanceTo(var1, var3, var5) < var10 * var10) {
-            this.minecraft.soundEngine.play(var7, (float)var1, (float)var3, (float)var5, var8, var9);
+        double var12 = this.minecraft.camera.squaredDistanceTo(var1, var3, var5);
+        if (var12 < var11 * var11) {
+            if (var10 && var12 > 100.0) {
+                double var14 = Math.sqrt(var12) / 40.0;
+                this.minecraft.soundEngine.playLater(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var14 * 20.0));
+            } else {
+                this.minecraft.soundEngine.play(var7, (float)var1, (float)var3, (float)var5, var8, var9);
+            }
         }
+    }
+
+    @Override
+    public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
+        this.minecraft.particleManager.add(new FireworksParticles__Starter(this, var1, var3, var5, var7, var9, var11, this.minecraft.particleManager, var13));
     }
 }
 

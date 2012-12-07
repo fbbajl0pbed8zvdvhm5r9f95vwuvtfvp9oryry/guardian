@@ -244,7 +244,7 @@ public abstract class Packet {
         register(13, true, true, PlayerMovePacket__PositionAndAngles.class);
         register(14, false, true, PlayerHandActionPacket.class);
         register(15, false, true, PlayerUsePacket.class);
-        register(16, false, true, SelectSlotPacket.class);
+        register(16, true, true, SelectSlotPacket.class);
         register(17, true, false, PlayerSleepPacket.class);
         register(18, true, true, EntityAnimationPacket.class);
         register(19, false, true, PlayerMovementActionPacket.class);

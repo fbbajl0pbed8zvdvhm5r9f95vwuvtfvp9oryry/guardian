@@ -22,6 +22,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -906,7 +907,7 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void doPlaySound(double var1, double var3, double var5, String var7, float var8, float var9) {
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
     }
 
     public void playRecordMusic(String var1, int var2, int var3, int var4) {
@@ -1275,6 +1276,7 @@ public abstract class World implements WorldView {
             Entity var2 = (Entity)this.globalEntities.get(var1);
 
             try {
+                var2.ticks++;
                 var2.tick();
             } catch (Throwable var8) {
                 CrashReport var4 = CrashReport.of(var8, "Ticking entity");
@@ -1448,6 +1450,7 @@ public abstract class World implements WorldView {
                 if (var1.vehicle != null) {
                     var1.rideTick();
                 } else {
+                    var1.ticks++;
                     var1.tick();
                 }
             }
@@ -2798,8 +2801,18 @@ public abstract class World implements WorldView {
     }
 
     public void doEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
-        for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
-            ((WorldEventListener)this.eventListeners.get(var7)).doEvent(var1, var2, var3, var4, var5, var6);
+        try {
+            for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
+                ((WorldEventListener)this.eventListeners.get(var7)).doEvent(var1, var2, var3, var4, var5, var6);
+            }
+        } catch (Throwable var10) {
+            CrashReport var8 = CrashReport.of(var10, "Playing level event");
+            CrashReportCategory var9 = var8.addCategory("Level event being played");
+            var9.add("Block coordinates", CrashReportCategory.formatPosition(var3, var4, var5));
+            var9.add("Event source", var1);
+            var9.add("Event type", var2);
+            var9.add("Event data", var6);
+            throw new CrashException(var8);
         }
     }
 
@@ -2870,6 +2883,10 @@ public abstract class World implements WorldView {
         }
 
         return this.calendar;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
     }
 }
 

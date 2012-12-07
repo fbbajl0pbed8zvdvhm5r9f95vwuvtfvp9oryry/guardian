@@ -223,18 +223,22 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        int var11 = var2.getBlock(var4, var5, var6);
-        if (var11 > 0 && Block.BY_ID[var11].use(var2, var4, var5, var6, var1, var7, var8, var9, var10)) {
-            return true;
-        } else if (var3 == null) {
+        if (!var1.isSneaking() || var1.getDisplayItemInHand() == null) {
+            int var11 = var2.getBlock(var4, var5, var6);
+            if (var11 > 0 && Block.BY_ID[var11].use(var2, var4, var5, var6, var1, var7, var8, var9, var10)) {
+                return true;
+            }
+        }
+
+        if (var3 == null) {
             return false;
         } else if (this.isCreative()) {
-            int var12 = var3.getMetadata();
-            int var13 = var3.size;
-            boolean var14 = var3.useOn(var1, var2, var4, var5, var6, var7, var8, var9, var10);
-            var3.setDamage(var12);
-            var3.size = var13;
-            return var14;
+            int var14 = var3.getMetadata();
+            int var12 = var3.size;
+            boolean var13 = var3.useOn(var1, var2, var4, var5, var6, var7, var8, var9, var10);
+            var3.setDamage(var14);
+            var3.size = var12;
+            return var13;
         } else {
             return var3.useOn(var1, var2, var4, var5, var6, var7, var8, var9, var10);
         }

@@ -110,6 +110,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         DispenserBlock.BEHAVIORS.put(Item.EXPERIENCE_BOTTLE, new MinecraftServer__29490797(this));
         DispenserBlock.BEHAVIORS.put(Item.POTION, new MinecraftServer__45686073(this));
         DispenserBlock.BEHAVIORS.put(Item.SPAWN_EGG, new MinecraftServer__61132505(this));
+        DispenserBlock.BEHAVIORS.put(Item.FIREWORKS, new MinecraftServer__26924956(this));
         DispenserBlock.BEHAVIORS.put(Item.FIRE_CHARGE, new MinecraftServer__45763565(this));
         MinecraftServer__78919150 var1 = new MinecraftServer__78919150(this);
         DispenserBlock.BEHAVIORS.put(Item.MINECART, var1);
@@ -603,7 +604,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.4.5";
+        return "12w49a";
     }
 
     public int getPlayerCount() {

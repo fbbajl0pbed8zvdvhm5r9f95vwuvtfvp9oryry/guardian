@@ -21,10 +21,5 @@ public class MinecraftServer__61132505 extends DispenseItemBehavior {
         var2.split(1);
         return var2;
     }
-
-    @Override
-    protected void playSound(IBlockSource var1) {
-        var1.getWorld().doEvent(1002, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
-    }
 }
 

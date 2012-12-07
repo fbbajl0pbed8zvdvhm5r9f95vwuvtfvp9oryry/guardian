@@ -14,6 +14,8 @@ public class AddEntityPacket extends Packet {
     public int velocityX;
     public int velocityY;
     public int velocityZ;
+    public int pitch;
+    public int yaw;
     public int type;
     public int data;
 
@@ -29,6 +31,8 @@ public class AddEntityPacket extends Packet {
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
+        this.pitch = MathHelper.floor(var1.pitch * 256.0F / 360.0F);
+        this.yaw = MathHelper.floor(var1.yaw * 256.0F / 360.0F);
         this.type = var2;
         this.data = var3;
         if (var3 > 0) {
@@ -73,6 +77,8 @@ public class AddEntityPacket extends Packet {
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
+        this.pitch = var1.readByte();
+        this.yaw = var1.readByte();
         this.data = var1.readInt();
         if (this.data > 0) {
             this.velocityX = var1.readShort();
@@ -88,6 +94,8 @@ public class AddEntityPacket extends Packet {
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
+        var1.writeByte(this.pitch);
+        var1.writeByte(this.yaw);
         var1.writeInt(this.data);
         if (this.data > 0) {
             var1.writeShort(this.velocityX);

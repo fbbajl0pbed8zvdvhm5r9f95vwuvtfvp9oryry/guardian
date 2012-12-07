@@ -536,6 +536,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.readCustomNbt(var1);
         NbtList var2 = var1.getList("Inventory");
         this.inventory.readNbt(var2);
+        this.inventory.selectedSlot = var1.getInt("SelectedItemSlot");
         this.sleeping = var1.getBoolean("Sleeping");
         this.sleepingTime = var1.getShort("SleepTimer");
         this.xpProgress = var1.getFloat("XpP");
@@ -564,6 +565,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.put("Inventory", this.inventory.writeNbt(new NbtList()));
+        var1.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         var1.putBoolean("Sleeping", this.sleeping);
         var1.putShort("SleepTimer", (short)this.sleepingTime);
         var1.putFloat("XpP", this.xpProgress);
@@ -1311,7 +1313,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
         if (var1 > 0 && this.xpLevel % 5 == 0 && this.lastXpSoundTime < this.ticks - 100.0F) {
             float var2 = this.xpLevel > 30 ? 1.0F : this.xpLevel / 30.0F;
-            this.playSound("random.levelup", var2 * 0.75F, 1.0F);
+            this.world.playSound((Entity)this, "random.levelup", var2 * 0.75F, 1.0F);
             this.lastXpSoundTime = this.ticks;
         }
     }

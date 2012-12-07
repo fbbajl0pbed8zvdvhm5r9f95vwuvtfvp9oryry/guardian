@@ -224,10 +224,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             this.enchantWeaponsAndArmor();
         }
 
-        if (!(this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty])) {
-        }
-
-        this.capPickUpLoot = true;
+        this.capPickUpLoot = this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty];
         if (this.getEquipment(4) == null) {
             Calendar var1 = this.world.getCalendar();
             if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {

@@ -6,6 +6,7 @@ import net.minecraft.entity.mob.FlyingMobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -21,6 +22,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     private int findTargetTimer = 0;
     public int lastChargeTicks = 0;
     public int chargeTicks = 0;
+    private int fireballStrength = 1;
 
     public GhastEntity(World var1) {
         super(var1);
@@ -119,6 +121,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                 if (this.chargeTicks == 20) {
                     this.world.doEvent(null, 1008, (int)this.x, (int)this.y, (int)this.z, 0);
                     FireballEntity var17 = new FireballEntity(this.world, this, var11, var13, var15);
+                    var17.explosionPower = this.fireballStrength;
                     double var18 = 4.0;
                     Vec3d var20 = this.getLookVector(1.0F);
                     var17.x = this.x + var20.x * var18;
@@ -210,6 +213,20 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     @Override
     public int maxSpawnedPerChunk() {
         return 1;
+    }
+
+    @Override
+    public void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.putInt("ExplosionPower", this.fireballStrength);
+    }
+
+    @Override
+    public void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        if (var1.contains("ExplosionPower")) {
+            this.fireballStrength = var1.getInt("ExplosionPower");
+        }
     }
 }
 

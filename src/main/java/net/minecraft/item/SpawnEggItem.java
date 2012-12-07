@@ -11,6 +11,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
@@ -85,11 +86,14 @@ public class SpawnEggItem extends Item {
 
         for (int var9 = 0; var9 < 1; var9++) {
             var8 = Entities.create(var1, var0);
-            if (var8 != null) {
-                var8.setPositionAndAngles(var2, var4, var6, var0.random.nextFloat() * 360.0F, 0.0F);
-                ((MobEntity)var8).setEntityVariety();
+            if (var8 != null && var8 instanceof MobEntity) {
+                MobEntity var10 = (MobEntity)var8;
+                var8.setPositionAndAngles(var2, var4, var6, MathHelper.wrapDegrees(var0.random.nextFloat() * 360.0F), 0.0F);
+                var10.headYaw = var10.yaw;
+                var10.bodyYaw = var10.yaw;
+                var10.setEntityVariety();
                 var0.addEntity(var8);
-                ((MobEntity)var8).makeSound();
+                var10.makeSound();
             }
         }
 

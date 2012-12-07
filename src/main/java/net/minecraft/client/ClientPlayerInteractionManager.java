@@ -233,14 +233,16 @@ public class ClientPlayerInteractionManager {
         float var10 = (float)var8.y - var5;
         float var11 = (float)var8.z - var6;
         boolean var12 = false;
-        int var13 = var2.getBlock(var4, var5, var6);
-        if (var13 > 0 && Block.BY_ID[var13].use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
-            var12 = true;
+        if (!var1.isSneaking() || var1.getDisplayItemInHand() == null) {
+            int var13 = var2.getBlock(var4, var5, var6);
+            if (var13 > 0 && Block.BY_ID[var13].use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
+                var12 = true;
+            }
         }
 
         if (!var12 && var3 != null && var3.getItem() instanceof BlockItem) {
-            BlockItem var14 = (BlockItem)var3.getItem();
-            if (!var14.onPlace(var2, var4, var5, var6, var7, var1, var3)) {
+            BlockItem var16 = (BlockItem)var3.getItem();
+            if (!var16.onPlace(var2, var4, var5, var6, var7, var1, var3)) {
                 return false;
             }
         }
@@ -252,11 +254,11 @@ public class ClientPlayerInteractionManager {
             return false;
         } else if (this.gameMode.isCreative()) {
             int var17 = var3.getMetadata();
-            int var15 = var3.size;
-            boolean var16 = var3.useOn(var1, var2, var4, var5, var6, var7, var9, var10, var11);
+            int var14 = var3.size;
+            boolean var15 = var3.useOn(var1, var2, var4, var5, var6, var7, var9, var10, var11);
             var3.setDamage(var17);
-            var3.size = var15;
-            return var16;
+            var3.size = var14;
+            return var15;
         } else {
             return var3.useOn(var1, var2, var4, var5, var6, var7, var9, var10, var11);
         }

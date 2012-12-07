@@ -27,6 +27,7 @@ import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -142,6 +143,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(EggEntity.class, new ItemSpriteRenderer(Item.EGG.getSprite(0)));
         this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(154));
         this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(Item.EXPERIENCE_BOTTLE.getSprite(0)));
+        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(Item.FIREWORKS.getSprite(0)));
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(2.0F));
         this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(0.5F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer());
@@ -230,7 +232,7 @@ public class EntityRenderDispatcher {
         try {
             var10 = this.getRenderer(var1);
             if (var10 != null && this.textureManager != null) {
-                if (renderHitboxes) {
+                if (renderHitboxes && !var1.isInvisible()) {
                     try {
                         this.renderHitbox(var1, var2, var4, var6, var8, var9);
                     } catch (Throwable var17) {

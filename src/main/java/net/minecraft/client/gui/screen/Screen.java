@@ -32,6 +32,7 @@ public class Screen extends GuiElement {
     private ButtonWidget lastClickedButton = null;
     private int lastButton = 0;
     private long lastUpdateTime = 0L;
+    private int multiTouch = 0;
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
@@ -120,10 +121,18 @@ public class Screen extends GuiElement {
         int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
         int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
         if (Mouse.getEventButtonState()) {
+            if (this.minecraft.options.touchscreen && this.multiTouch++ > 0) {
+                return;
+            }
+
             this.lastButton = Mouse.getEventButton();
             this.lastUpdateTime = Minecraft.getTime();
             this.mouseClicked(var1, var2, this.lastButton);
         } else if (Mouse.getEventButton() != -1) {
+            if (this.minecraft.options.touchscreen && --this.multiTouch > 0) {
+                return;
+            }
+
             this.lastButton = -1;
             this.mouseReleased(var1, var2, Mouse.getEventButton());
         } else if (this.minecraft.options.touchscreen && this.lastButton != -1 && this.lastUpdateTime > 0L) {

@@ -43,7 +43,7 @@ public class EnchantmentHelper {
 
     public static Map getEnchantments(ItemStack var0) {
         LinkedHashMap var1 = new LinkedHashMap();
-        NbtList var2 = var0.getEnchantments();
+        NbtList var2 = var0.id == Item.ENCHANTED_BOOK.id ? Item.ENCHANTED_BOOK.getStoredEnchantments(var0) : var0.getEnchantments();
         if (var2 != null) {
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 short var4 = ((NbtCompound)var2.get(var3)).getShort("id");
@@ -63,10 +63,15 @@ public class EnchantmentHelper {
             var5.putShort("id", (short)var4);
             var5.putShort("lvl", (short)((Integer)var0.get(var4)).intValue());
             var2.addElement(var5);
+            if (var1.id == Item.ENCHANTED_BOOK.id) {
+                Item.ENCHANTED_BOOK.addEnchantment(var1, new EnchantmentEntry(var4, (Integer)var0.get(var4)));
+            }
         }
 
         if (var2.size() > 0) {
-            var1.addToNbt("ench", var2);
+            if (var1.id != Item.ENCHANTED_BOOK.id) {
+                var1.addToNbt("ench", var2);
+            }
         } else if (var1.hasNbt()) {
             var1.getNbt().remove("ench");
         }
@@ -181,9 +186,18 @@ public class EnchantmentHelper {
 
     public static ItemStack addRandomEnchantment(Random var0, ItemStack var1, int var2) {
         List var3 = getEnchantmentEntries(var0, var1, var2);
+        boolean var4 = var1.id == Item.BOOK.id;
+        if (var4) {
+            var1.id = Item.ENCHANTED_BOOK.id;
+        }
+
         if (var3 != null) {
-            for (EnchantmentEntry var5 : var3) {
-                var1.addEnchantment(var5.enchantment, var5.level);
+            for (EnchantmentEntry var6 : var3) {
+                if (var4) {
+                    Item.ENCHANTED_BOOK.addEnchantment(var1, var6);
+                } else {
+                    var1.addEnchantment(var6.enchantment, var6.level);
+                }
             }
         }
 
@@ -247,16 +261,17 @@ public class EnchantmentHelper {
     public static Map getAvailableEnchantmentEntries(int var0, ItemStack var1) {
         Item var2 = var1.getItem();
         HashMap var3 = null;
+        boolean var4 = var1.id == Item.BOOK.id;
 
-        for (Enchantment var7 : Enchantment.BY_ID) {
-            if (var7 != null && var7.category.canEnchant(var2)) {
-                for (int var8 = var7.getMinLevel(); var8 <= var7.getMaxLevel(); var8++) {
-                    if (var0 >= var7.getMinXpRequirement(var8) && var0 <= var7.getMaxXpRequirement(var8)) {
+        for (Enchantment var8 : Enchantment.BY_ID) {
+            if (var8 != null && (var8.category.canEnchant(var2) || var4)) {
+                for (int var9 = var8.getMinLevel(); var9 <= var8.getMaxLevel(); var9++) {
+                    if (var0 >= var8.getMinXpRequirement(var9) && var0 <= var8.getMaxXpRequirement(var9)) {
                         if (var3 == null) {
                             var3 = new HashMap();
                         }
 
-                        var3.put(var7.id, new EnchantmentEntry(var7, var8));
+                        var3.put(var8.id, new EnchantmentEntry(var8, var9));
                     }
                 }
             }

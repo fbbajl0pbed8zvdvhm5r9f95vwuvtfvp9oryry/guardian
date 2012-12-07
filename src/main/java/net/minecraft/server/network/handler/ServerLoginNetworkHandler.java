@@ -35,6 +35,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
     private String playerName = null;
     private volatile boolean accepted = false;
     private String key = "";
+    private boolean authenticating = false;
     private SecretKey secretKey = null;
 
     public ServerLoginNetworkHandler(MinecraftServer var1, Socket var2, String var3) {
@@ -73,8 +74,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 49) {
-                if (var1.getVersion() > 49) {
+            if (var1.getVersion() != 50) {
+                if (var1.getVersion() > 50) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -102,6 +103,12 @@ public class ServerLoginNetworkHandler extends PacketHandler {
     @Override
     public void handleClientStatus(ClientStatusPacket var1) {
         if (var1.status == 0) {
+            if (this.authenticating) {
+                this.disconnect("Duplicate login");
+                return;
+            }
+
+            this.authenticating = true;
             if (this.server.isOnlineMode()) {
                 new ServerLoginNetworkHandler__15575233(this).start();
             } else {
@@ -140,7 +147,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             PlayerManager var2 = this.server.getPlayerManager();
             String var3 = null;
             if (var1.ping == 1) {
-                for (Object var6 : Arrays.asList(1, 49, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 50, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {

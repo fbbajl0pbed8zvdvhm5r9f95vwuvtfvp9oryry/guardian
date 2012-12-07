@@ -93,7 +93,7 @@ public class FlatChunkGenerator implements ChunkSource {
             int var5 = var4 >> 4;
             WorldChunkSection var6 = var3.getSections()[var5];
             if (var6 == null) {
-                var6 = new WorldChunkSection(var4);
+                var6 = new WorldChunkSection(var4, !this.world.dimension.noSky);
                 var3.getSections()[var5] = var6;
             }
 

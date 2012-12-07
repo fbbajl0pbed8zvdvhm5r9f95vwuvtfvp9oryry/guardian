@@ -1,5 +1,7 @@
 package net.minecraft.block.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entities;
@@ -7,20 +9,22 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.Box;
 
 public class MobSpawnerBlockEntity extends BlockEntity {
     public int delay = -1;
     private String type;
-    private NbtCompound spawnData = null;
+    private List spawnPotentials = null;
+    private MobSpawnerBlockEntity__Entry nextEntry = null;
     public double rotation;
     public double lastRotation = 0.0;
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;
-    @Environment(EnvType.CLIENT)
     private Entity displayEntity;
     private int maxNearbyEntities = 6;
     private int requiredPlayerRange = 16;
@@ -31,9 +35,8 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         this.delay = 20;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getType() {
-        return this.type;
+        return this.nextEntry == null ? this.type : this.nextEntry.type;
     }
 
     public void setType(String var1) {
@@ -69,42 +72,48 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                     return;
                 }
 
-                for (int var11 = 0; var11 < this.spawnCount; var11++) {
-                    Entity var2 = Entities.createSilently(this.type, this.world);
-                    if (var2 == null) {
+                boolean var12 = false;
+
+                for (int var2 = 0; var2 < this.spawnCount; var2++) {
+                    Entity var13 = Entities.createSilently(this.type, this.world);
+                    if (var13 == null) {
                         return;
                     }
 
-                    int var12 = this.world
+                    int var4 = this.world
                         .getEntitiesOfType(
-                            var2.getClass(),
+                            var13.getClass(),
                             Box.getPool()
                                 .create(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1)
                                 .grown(this.spawnRange * 2, 4.0, this.spawnRange * 2)
                         )
                         .size();
-                    if (var12 >= this.maxNearbyEntities) {
+                    if (var4 >= this.maxNearbyEntities) {
                         this.delay();
                         return;
                     }
 
-                    if (var2 != null) {
-                        double var4 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
-                        double var6 = this.y + this.world.random.nextInt(3) - 1;
-                        double var8 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
-                        MobEntity var10 = var2 instanceof MobEntity ? (MobEntity)var2 : null;
-                        var2.setPositionAndAngles(var4, var6, var8, this.world.random.nextFloat() * 360.0F, 0.0F);
-                        if (var10 == null || var10.canSpawn()) {
-                            this.prepareEntityForSpawning(var2);
-                            this.world.addEntity(var2);
+                    if (var13 != null) {
+                        double var14 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
+                        double var7 = this.y + this.world.random.nextInt(3) - 1;
+                        double var9 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
+                        MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
+                        var13.setPositionAndAngles(var14, var7, var9, this.world.random.nextFloat() * 360.0F, 0.0F);
+                        if (var11 == null || var11.canSpawn()) {
+                            this.prepareEntityForSpawning(var13);
+                            this.world.addEntity(var13);
                             this.world.doEvent(2004, this.x, this.y, this.z, 0);
-                            if (var10 != null) {
-                                var10.animateSpawn();
+                            if (var11 != null) {
+                                var11.animateSpawn();
                             }
 
-                            this.delay();
+                            var12 = true;
                         }
                     }
+                }
+
+                if (var12) {
+                    this.delay();
                 }
             }
 
@@ -113,11 +122,11 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     public void prepareEntityForSpawning(Entity var1) {
-        if (this.spawnData != null) {
+        if (this.nextEntry != null) {
             NbtCompound var2 = new NbtCompound();
             var1.writeNbt(var2);
 
-            for (NbtElement var4 : this.spawnData.getValues()) {
+            for (NbtElement var4 : this.nextEntry.properties.getValues()) {
                 var2.put(var4.getName(), var4.copy());
             }
 
@@ -134,6 +143,11 @@ public class MobSpawnerBlockEntity extends BlockEntity {
             this.delay = this.minSpawnDelay + this.world.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
+        if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+            this.nextEntry = (MobSpawnerBlockEntity__Entry)WeightedPicker.pick(this.world.random, this.spawnPotentials);
+            this.world.notifyBlockChanged(this.x, this.y, this.z);
+        }
+
         this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, 0);
     }
 
@@ -142,10 +156,21 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         super.readNbt(var1);
         this.type = var1.getString("EntityId");
         this.delay = var1.getShort("Delay");
-        if (var1.contains("SpawnData")) {
-            this.spawnData = var1.getCompound("SpawnData");
+        if (var1.contains("SpawnPotentials")) {
+            this.spawnPotentials = new ArrayList();
+            NbtList var2 = var1.getList("SpawnPotentials");
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                this.spawnPotentials.add(new MobSpawnerBlockEntity__Entry(this, (NbtCompound)var2.get(var3)));
+            }
         } else {
-            this.spawnData = null;
+            this.spawnPotentials = null;
+        }
+
+        if (var1.contains("SpawnData")) {
+            this.nextEntry = new MobSpawnerBlockEntity__Entry(this, var1.getCompound("SpawnData"), this.type);
+        } else {
+            this.nextEntry = null;
         }
 
         if (var1.contains("MinSpawnDelay")) {
@@ -162,12 +187,16 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         if (var1.contains("SpawnRange")) {
             this.spawnRange = var1.getShort("SpawnRange");
         }
+
+        if (this.world != null && this.world.isMultiplayer) {
+            this.displayEntity = null;
+        }
     }
 
     @Override
     public void writeNbt(NbtCompound var1) {
         super.writeNbt(var1);
-        var1.putString("EntityId", this.type);
+        var1.putString("EntityId", this.getType());
         var1.putShort("Delay", (short)this.delay);
         var1.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
         var1.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
@@ -175,16 +204,22 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         var1.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
-        if (this.spawnData != null) {
-            var1.putCompound("SpawnData", this.spawnData);
+        if (this.nextEntry != null) {
+            var1.putCompound("SpawnData", this.nextEntry.properties);
         }
-    }
 
-    @Override
-    public Packet createUpdatePacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.writeNbt(var1);
-        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 1, var1);
+        if (this.nextEntry != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+            NbtList var2 = new NbtList();
+            if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+                for (MobSpawnerBlockEntity__Entry var4 : this.spawnPotentials) {
+                    var2.addElement(var4.toNbt());
+                }
+            } else {
+                var2.addElement(this.nextEntry.toNbt());
+            }
+
+            var1.put("SpawnPotentials", var2);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -196,6 +231,14 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         }
 
         return this.displayEntity;
+    }
+
+    @Override
+    public Packet createUpdatePacket() {
+        NbtCompound var1 = new NbtCompound();
+        this.writeNbt(var1);
+        var1.remove("SpawnPotentials");
+        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 1, var1);
     }
 
     @Override

@@ -8,6 +8,7 @@ import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -74,6 +75,8 @@ public class EntityMap {
         } else if (var1 instanceof PotionEntity) {
             this.startTracking(var1, 64, 10, true);
         } else if (var1 instanceof ExperienceBottleEntity) {
+            this.startTracking(var1, 64, 10, true);
+        } else if (var1 instanceof FireworksEntity) {
             this.startTracking(var1, 64, 10, true);
         } else if (var1 instanceof ItemEntity) {
             this.startTracking(var1, 64, 20, true);

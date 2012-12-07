@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -58,6 +59,10 @@ public class FarmlandBlock extends Block {
     @Override
     public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
         if (!var1.isMultiplayer && var1.random.nextFloat() < var6 - 0.5F) {
+            if (!(var5 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
+                return;
+            }
+
             var1.setBlock(var2, var3, var4, Block.DIRT.id);
         }
     }

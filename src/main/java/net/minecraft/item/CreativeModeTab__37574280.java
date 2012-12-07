@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.EnchantmentCategory;
 
 final class CreativeModeTab__37574280 extends CreativeModeTab {
     CreativeModeTab__37574280(int var1, String var2) {
@@ -12,6 +14,13 @@ final class CreativeModeTab__37574280 extends CreativeModeTab {
     @Override
     public int getIconItem() {
         return Item.LAVA_BUCKET.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addItems(List var1) {
+        super.addItems(var1);
+        this.addEnchantedBooks(var1, EnchantmentCategory.ALL);
     }
 }
 

@@ -9,7 +9,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
 public class StoneSlabBlock extends SlabBlock {
-    public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick"};
+    public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick"};
 
     public StoneSlabBlock(int var1, boolean var2) {
         super(var1, var2, Material.STONE);
@@ -35,8 +35,10 @@ public class StoneSlabBlock extends SlabBlock {
             return 16;
         } else if (var3 == 4) {
             return Block.BRICKS.sprite;
+        } else if (var3 == 5) {
+            return Block.STONE_BRICKS.sprite;
         } else {
-            return var3 == 5 ? Block.STONE_BRICKS.sprite : 6;
+            return var3 == 6 ? Block.NETHER_BRICKS.sprite : 6;
         }
     }
 
@@ -68,7 +70,7 @@ public class StoneSlabBlock extends SlabBlock {
     @Override
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         if (var1 != Block.DOUBLE_STONE_SLAB.id) {
-            for (int var4 = 0; var4 < 6; var4++) {
+            for (int var4 = 0; var4 < 7; var4++) {
                 if (var4 != 2) {
                     var3.add(new ItemStack(var1, 1, var4));
                 }
