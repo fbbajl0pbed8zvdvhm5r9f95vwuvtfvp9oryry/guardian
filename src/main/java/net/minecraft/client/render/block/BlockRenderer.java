@@ -4474,7 +4474,7 @@ public class BlockRenderer {
     private boolean tesselateBeacon(BeaconBlock var1, int var2, int var3, int var4) {
         float var5 = 0.1875F;
         this.setForcedSprite(Block.OBSIDIAN.sprite);
-        this.prepare(0.125, 0.0, 0.125, 0.875, var5, 0.875);
+        this.prepare(0.125, 0.00625F, 0.125, 0.875, var5, 0.875);
         this.tesselateBlock(var1, var2, var3, var4);
         this.setForcedSprite(Block.GLASS.sprite);
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);

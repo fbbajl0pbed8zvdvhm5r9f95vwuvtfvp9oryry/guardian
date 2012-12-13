@@ -105,7 +105,7 @@ public abstract class Entity {
     public boolean velocityDirty;
     public int portalCooldown;
     protected boolean inPortal;
-    private int portalTime;
+    protected int portalTime;
     public int dimension;
     protected int facing = 0;
     private boolean invulnerable = false;

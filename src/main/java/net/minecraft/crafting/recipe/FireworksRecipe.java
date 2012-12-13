@@ -43,7 +43,11 @@ public class FireworksRecipe implements Recipe {
                     var8++;
                 } else if (var10.id == Item.GOLD_NUGGET.id) {
                     var8++;
-                } else if (var10.id == Item.SKULL.id) {
+                } else {
+                    if (var10.id != Item.SKULL.id) {
+                        return false;
+                    }
+
                     var8++;
                 }
             }
@@ -124,6 +128,7 @@ public class FireworksRecipe implements Recipe {
                         var16.add(DyeItem.COLORS[var11.getMetadata()]);
                     } else if (var11.id == Item.FIREWORKS_CHARGE.id) {
                         this.result = var11.copy();
+                        this.result.size = 1;
                     }
                 }
             }

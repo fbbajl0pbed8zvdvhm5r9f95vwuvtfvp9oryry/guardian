@@ -165,6 +165,20 @@ public class EnchantmentHelper {
         return getHighestEnchantmentLevel(Enchantment.AQUA_AFFINITY.id, var0.getEquipment()) > 0;
     }
 
+    public static int getLureLevel(MobEntity var0) {
+        return getHighestEnchantmentLevel(Enchantment.THORNS.id, var0.getEquipment());
+    }
+
+    public static ItemStack getEquipmentWithEnchantment(Enchantment var0, MobEntity var1) {
+        for (ItemStack var5 : var1.getEquipment()) {
+            if (var5 != null && getLevel(var0.id, var5) > 0) {
+                return var5;
+            }
+        }
+
+        return null;
+    }
+
     public static int getRequiredXpLevel(Random var0, int var1, int var2, ItemStack var3) {
         Item var4 = var3.getItem();
         int var5 = var4.getEnchantability();

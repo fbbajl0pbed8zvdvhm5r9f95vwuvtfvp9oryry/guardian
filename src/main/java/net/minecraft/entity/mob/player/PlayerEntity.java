@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
@@ -457,8 +458,8 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    public ItemEntity dropItem() {
-        return this.dropItem(this.inventory.removeItem(this.inventory.selectedSlot, 1), false);
+    public ItemEntity dropItem(boolean var1) {
+        return this.dropItem(this.inventory.removeItem(this.inventory.selectedSlot, var1 ? this.inventory.getSelectedItem().size : 1), false);
     }
 
     public ItemEntity dropItem(ItemStack var1) {
@@ -504,7 +505,8 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public float getMiningSpeed(Block var1) {
         float var2 = this.inventory.getMiningSpeed(var1);
         int var3 = EnchantmentHelper.getEfficiencyLevel(this);
-        if (var3 > 0 && this.inventory.canMineBlock(var1)) {
+        ItemStack var4 = this.inventory.getSelectedItem();
+        if (var3 > 0 && var4 != null && (var4.canMineBlock(var1) || var2 > 1.0F)) {
             var2 += var3 * var3 + 1;
         }
 
@@ -866,12 +868,24 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                         }
 
                         this.setLastAttackedMob(var1);
+                        if (var1 instanceof MobEntity) {
+                            MobEntity var9 = (MobEntity)var1;
+                            int var10 = EnchantmentHelper.getLureLevel(var9);
+                            if (var10 > 0 && this.random.nextFloat() < var10 * 0.15) {
+                                this.takeDamage(DamageSource.thorns(var1), this.random.nextInt(3) + 1);
+                                this.playSound("damage.thorns", 0.5F, 1.0F);
+                                ItemStack var11 = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, var9);
+                                if (var11 != null) {
+                                    var11.takeDamageAndBreak(3, var9);
+                                }
+                            }
+                        }
                     }
 
-                    ItemStack var9 = this.getItemInHand();
-                    if (var9 != null && var1 instanceof MobEntity) {
-                        var9.attack((MobEntity)var1, this);
-                        if (var9.size <= 0) {
+                    ItemStack var13 = this.getItemInHand();
+                    if (var13 != null && var1 instanceof MobEntity) {
+                        var13.attack((MobEntity)var1, this);
+                        if (var13.size <= 0) {
                             this.clearItemInHand();
                         }
                     }

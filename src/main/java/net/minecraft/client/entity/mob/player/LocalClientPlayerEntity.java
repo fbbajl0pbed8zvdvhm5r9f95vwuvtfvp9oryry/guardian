@@ -121,8 +121,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public ItemEntity dropItem() {
-        this.networkHandler.sendPacket(new PlayerHandActionPacket(4, 0, 0, 0, 0));
+    public ItemEntity dropItem(boolean var1) {
+        int var2 = var1 ? 3 : 4;
+        this.networkHandler.sendPacket(new PlayerHandActionPacket(var2, 0, 0, 0, 0));
         return null;
     }
 

@@ -313,7 +313,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     public void handlePlayerHandAction(PlayerHandActionPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         if (var1.action == 4) {
-            this.player.dropItem();
+            this.player.dropItem(false);
+        } else if (var1.action == 3) {
+            this.player.dropItem(true);
         } else if (var1.action == 5) {
             this.player.stopUsingItem();
         } else {

@@ -15,6 +15,7 @@ public class FireworksParticles__Starter extends Particle {
     private int life = 0;
     private final ParticleManager manager;
     private NbtList explosions;
+    boolean twinkleDelay;
 
     public FireworksParticles__Starter(
         World var1, double var2, double var4, double var6, double var8, double var10, double var12, ParticleManager var14, NbtCompound var15
@@ -31,6 +32,15 @@ public class FireworksParticles__Starter extends Particle {
                 this.explosions = null;
             } else {
                 this.lifetime = this.explosions.size() * 2 - 1;
+
+                for (int var16 = 0; var16 < this.explosions.size(); var16++) {
+                    NbtCompound var17 = (NbtCompound)this.explosions.get(var16);
+                    if (var17.getBoolean("Flicker")) {
+                        this.twinkleDelay = true;
+                        this.lifetime += 15;
+                        break;
+                    }
+                }
             }
         }
     }
@@ -41,43 +51,36 @@ public class FireworksParticles__Starter extends Particle {
 
     @Override
     public void tick() {
-        if (this.life == 0) {
-            boolean var1 = true;
-            Minecraft var2 = Minecraft.getInstance();
-            if (var2 != null && var2.camera != null && var2.camera.squaredDistanceTo(this.x, this.y, this.z) < 900.0) {
-                var1 = false;
-            }
-
-            boolean var3 = false;
-            if (this.explosions != null) {
-                if (this.explosions.size() >= 3) {
-                    var3 = true;
-                } else {
-                    for (int var4 = 0; var4 < this.explosions.size(); var4++) {
-                        NbtCompound var5 = (NbtCompound)this.explosions.get(var4);
-                        if (var5.getByte("Type") == 1) {
-                            var3 = true;
-                            break;
-                        }
+        if (this.life == 0 && this.explosions != null) {
+            boolean var1 = this.isFarAway();
+            boolean var2 = false;
+            if (this.explosions.size() >= 3) {
+                var2 = true;
+            } else {
+                for (int var3 = 0; var3 < this.explosions.size(); var3++) {
+                    NbtCompound var4 = (NbtCompound)this.explosions.get(var3);
+                    if (var4.getByte("Type") == 1) {
+                        var2 = true;
+                        break;
                     }
                 }
             }
 
-            String var11 = "fireworks." + (var3 ? "largeBlast" : "blast") + (var1 ? "_far" : "");
-            this.world.playSound(this.x, this.y, this.z, var11, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
+            String var17 = "fireworks." + (var2 ? "largeBlast" : "blast") + (var1 ? "_far" : "");
+            this.world.playSound(this.x, this.y, this.z, var17, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
         }
 
-        if (this.life % 2 == 0 && this.explosions != null) {
-            int var8 = this.life / 2;
-            NbtCompound var9 = (NbtCompound)this.explosions.get(var8);
-            byte var10 = var9.getByte("Type");
-            boolean var12 = var9.getBoolean("Trail");
-            boolean var13 = var9.getBoolean("Flicker");
-            int[] var6 = var9.getIntArray("Colors");
-            int[] var7 = var9.getIntArray("FadeColors");
-            if (var10 == 1) {
-                this.createBall(0.5, 4, var6, var7, var12, var13);
-            } else if (var10 == 2) {
+        if (this.life % 2 == 0 && this.explosions != null && this.life / 2 < this.explosions.size()) {
+            int var13 = this.life / 2;
+            NbtCompound var15 = (NbtCompound)this.explosions.get(var13);
+            byte var18 = var15.getByte("Type");
+            boolean var19 = var15.getBoolean("Trail");
+            boolean var5 = var15.getBoolean("Flicker");
+            int[] var6 = var15.getIntArray("Colors");
+            int[] var7 = var15.getIntArray("FadeColors");
+            if (var18 == 1) {
+                this.createBall(0.5, 4, var6, var7, var19, var5);
+            } else if (var18 == 2) {
                 this.createShape(
                     0.5,
                     new double[][]{
@@ -90,11 +93,11 @@ public class FireworksParticles__Starter extends Particle {
                     },
                     var6,
                     var7,
-                    var12,
-                    var13,
+                    var19,
+                    var5,
                     false
                 );
-            } else if (var10 == 3) {
+            } else if (var18 == 3) {
                 this.createShape(
                     0.5,
                     new double[][]{
@@ -113,21 +116,40 @@ public class FireworksParticles__Starter extends Particle {
                     },
                     var6,
                     var7,
-                    var12,
-                    var13,
+                    var19,
+                    var5,
                     true
                 );
-            } else if (var10 == 4) {
-                this.createBurst(var6, var7, var12, var13);
+            } else if (var18 == 4) {
+                this.createBurst(var6, var7, var19, var5);
             } else {
-                this.createBall(0.25, 2, var6, var7, var12, var13);
+                this.createBall(0.25, 2, var6, var7, var19, var5);
             }
+
+            int var8 = var6[0];
+            float var9 = ((var8 & 0xFF0000) >> 16) / 255.0F;
+            float var10 = ((var8 & 0xFF00) >> 8) / 255.0F;
+            float var11 = ((var8 & 0xFF) >> 0) / 255.0F;
+            FireworksParticles__Overlay var12 = new FireworksParticles__Overlay(this.world, this.x, this.y, this.z);
+            var12.setColor(var9, var10, var11);
+            this.manager.add(var12);
         }
 
         this.life++;
         if (this.life > this.lifetime) {
+            if (this.twinkleDelay) {
+                boolean var14 = this.isFarAway();
+                String var16 = "fireworks." + (var14 ? "twinkle_far" : "twinkle");
+                this.world.playSound(this.x, this.y, this.z, var16, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
+            }
+
             this.remove();
         }
+    }
+
+    private boolean isFarAway() {
+        Minecraft var1 = Minecraft.getInstance();
+        return var1 == null || var1.camera == null || !(var1.camera.squaredDistanceTo(this.x, this.y, this.z) < 256.0);
     }
 
     private void create(double var1, double var3, double var5, double var7, double var9, double var11, int[] var13, int[] var14, boolean var15, boolean var16) {

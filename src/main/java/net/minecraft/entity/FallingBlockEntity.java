@@ -8,6 +8,7 @@ import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -185,6 +186,13 @@ public class FallingBlockEntity extends Entity {
 
     public void setHurtingEntities(boolean var1) {
         this.hurtingEntities = var1;
+    }
+
+    @Override
+    public void populateCrashReport(CrashReportCategory var1) {
+        super.populateCrashReport(var1);
+        var1.add("Immitating block ID", this.block);
+        var1.add("Immitating block data", this.metadata);
     }
 
     @Environment(EnvType.CLIENT)

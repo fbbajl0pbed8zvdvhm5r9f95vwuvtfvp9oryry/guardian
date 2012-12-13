@@ -70,7 +70,7 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
             int var6 = this.transformZ(3, 3);
             if (var3.contains(var5, var7, var6)) {
                 this.hasChest = true;
-                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LOOT_ENTRIES, 2 + var2.nextInt(2));
+                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(2));
             }
         }
 

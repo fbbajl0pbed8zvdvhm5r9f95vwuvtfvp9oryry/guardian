@@ -249,7 +249,6 @@ public abstract class Packet {
         register(18, true, true, EntityAnimationPacket.class);
         register(19, false, true, PlayerMovementActionPacket.class);
         register(20, true, false, AddPlayerPacket.class);
-        register(21, true, false, AddItemPacket.class);
         register(22, true, false, EntityPickupPacket.class);
         register(23, true, false, AddEntityPacket.class);
         register(24, true, false, AddMobPacket.class);

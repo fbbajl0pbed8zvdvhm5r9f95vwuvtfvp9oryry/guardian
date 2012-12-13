@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import java.util.Calendar;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -13,6 +14,14 @@ import org.lwjgl.opengl.GL11;
 public class ChestRenderer extends BlockEntityRenderer {
     private ChestModel singleChestModel = new ChestModel();
     private ChestModel doubleChestModel = new LargeChestModel();
+    private boolean isChristmas;
+
+    public ChestRenderer() {
+        Calendar var1 = Calendar.getInstance();
+        if (var1.get(2) + 1 == 12 && var1.get(5) >= 24 && var1.get(5) <= 26) {
+            this.isChristmas = true;
+        }
+    }
 
     public void render(ChestBlockEntity var1, double var2, double var4, double var6, float var8) {
         int var9;
@@ -33,10 +42,18 @@ public class ChestRenderer extends BlockEntityRenderer {
             ChestModel var14;
             if (var1.eastNeighbor == null && var1.southNeighbor == null) {
                 var14 = this.singleChestModel;
-                this.bindTexture("/item/chest.png");
+                if (this.isChristmas) {
+                    this.bindTexture("/item/xmaschest.png");
+                } else {
+                    this.bindTexture("/item/chest.png");
+                }
             } else {
                 var14 = this.doubleChestModel;
-                this.bindTexture("/item/largechest.png");
+                if (this.isChristmas) {
+                    this.bindTexture("/item/largexmaschest.png");
+                } else {
+                    this.bindTexture("/item/largechest.png");
+                }
             }
 
             GL11.glPushMatrix();

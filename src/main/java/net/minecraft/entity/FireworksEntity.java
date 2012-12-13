@@ -130,10 +130,27 @@ public class FireworksEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
+        var1.putInt("Life", this.age);
+        var1.putInt("LifeTime", this.maxAge);
+        ItemStack var2 = this.syncedData.getItem(8);
+        if (var2 != null) {
+            NbtCompound var3 = new NbtCompound();
+            var2.writeNbt(var3);
+            var1.putCompound("FireworksItem", var3);
+        }
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
+        this.age = var1.getInt("Life");
+        this.maxAge = var1.getInt("LifeTime");
+        NbtCompound var2 = var1.getCompound("FireworksItem");
+        if (var2 != null) {
+            ItemStack var3 = ItemStack.fromNbt(var2);
+            if (var3 != null) {
+                this.syncedData.update(8, var3);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -202,10 +202,6 @@ public class ClientWorld extends World {
     @Override
     protected void tickWeather() {
         if (!this.dimension.noSky) {
-            if (this.thunderCooldown > 0) {
-                this.thunderCooldown--;
-            }
-
             this.prevRain = this.rain;
             if (this.data.isRaining()) {
                 this.rain = (float)(this.rain + 0.01);

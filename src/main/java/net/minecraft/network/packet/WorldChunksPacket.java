@@ -20,6 +20,7 @@ public class WorldChunksPacket extends Packet {
     private byte[] compressedData;
     private byte[][] data;
     private int size;
+    private boolean light;
     private static byte[] buffer = new byte[0];
 
     public WorldChunksPacket() {
@@ -32,6 +33,7 @@ public class WorldChunksPacket extends Packet {
         this.sections = new int[var2];
         this.sectionsWithBlockIdsUpper = new int[var2];
         this.data = new byte[var2][];
+        this.light = !var1.isEmpty() && !((WorldChunk)var1.get(0)).world.dimension.noSky;
         int var3 = 0;
 
         for (int var4 = 0; var4 < var2; var4++) {
@@ -68,6 +70,7 @@ public class WorldChunksPacket extends Packet {
     public void read(DataInputStream var1) {
         short var2 = var1.readShort();
         this.size = var1.readInt();
+        this.light = var1.readBoolean();
         this.chunkX = new int[var2];
         this.chunkZ = new int[var2];
         this.sections = new int[var2];
@@ -84,7 +87,7 @@ public class WorldChunksPacket extends Packet {
 
         try {
             var4.inflate(var3);
-        } catch (DataFormatException var11) {
+        } catch (DataFormatException var12) {
             throw new IOException("Bad compressed data format");
         } finally {
             var4.end();
@@ -98,15 +101,22 @@ public class WorldChunksPacket extends Packet {
             this.sections[var6] = var1.readShort();
             this.sectionsWithBlockIdsUpper[var6] = var1.readShort();
             int var7 = 0;
+            int var8 = 0;
 
-            for (int var8 = 0; var8 < 16; var8++) {
-                var7 += this.sections[var6] >> var8 & 1;
+            for (int var9 = 0; var9 < 16; var9++) {
+                var7 += this.sections[var6] >> var9 & 1;
+                var8 += this.sectionsWithBlockIdsUpper[var6] >> var9 & 1;
             }
 
-            int var13 = 2048 * 5 * var7 + 256;
-            this.data[var6] = new byte[var13];
-            System.arraycopy(var3, var5, this.data[var6], 0, var13);
-            var5 += var13;
+            int var14 = 2048 * 4 * var7 + 256;
+            var14 += 2048 * var8;
+            if (this.light) {
+                var14 += 2048 * var7;
+            }
+
+            this.data[var6] = new byte[var14];
+            System.arraycopy(var3, var5, this.data[var6], 0, var14);
+            var5 += var14;
         }
     }
 
@@ -114,6 +124,7 @@ public class WorldChunksPacket extends Packet {
     public void write(DataOutputStream var1) {
         var1.writeShort(this.chunkX.length);
         var1.writeInt(this.size);
+        var1.writeBoolean(this.light);
         var1.write(this.compressedData, 0, this.size);
 
         for (int var2 = 0; var2 < this.chunkX.length; var2++) {

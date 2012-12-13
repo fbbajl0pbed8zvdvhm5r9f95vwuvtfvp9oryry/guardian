@@ -117,7 +117,7 @@ public class ChatScreen extends Screen {
                 if (var5 != null) {
                     if (this.minecraft.options.chatLinksPrompt) {
                         this.uri = var5;
-                        this.minecraft.openScreen(new ChatScreen__75625193(this, this, var4.getRawUri(), 0, var4));
+                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var4.getRawUri(), 0));
                     } else {
                         this.openLink(var5);
                     }

@@ -68,17 +68,19 @@ public class LightningBoltEntity extends GlobalEntity {
             }
         }
 
-        if (!this.world.isMultiplayer && this.stage >= 0) {
-            double var6 = 3.0;
-            List var7 = this.world
-                .getEntities(this, Box.getPool().create(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
+        if (this.stage >= 0) {
+            if (this.world.isMultiplayer) {
+                this.world.lightningCooldown = 2;
+            } else {
+                double var6 = 3.0;
+                List var7 = this.world
+                    .getEntities(this, Box.getPool().create(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
 
-            for (int var4 = 0; var4 < var7.size(); var4++) {
-                Entity var5 = (Entity)var7.get(var4);
-                var5.struckByLightning(this);
+                for (int var4 = 0; var4 < var7.size(); var4++) {
+                    Entity var5 = (Entity)var7.get(var4);
+                    var5.struckByLightning(this);
+                }
             }
-
-            this.world.lightningCooldown = 2;
         }
     }
 

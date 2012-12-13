@@ -59,6 +59,7 @@ public class GameOptions {
     public boolean touchscreen = false;
     public int overrideWidth = 0;
     public int overrideHeight = 0;
+    public boolean itemInHandTooltips = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -532,6 +533,10 @@ public class GameOptions {
                         this.overrideWidth = Integer.parseInt(var3[1]);
                     }
 
+                    if (var3[0].equals("heldItemTooltips")) {
+                        this.itemInHandTooltips = var3[1].equals("true");
+                    }
+
                     for (int var4 = 0; var4 < this.keyBindings.length; var4++) {
                         if (var3[0].equals("key_" + this.keyBindings[var4].name)) {
                             this.keyBindings[var4].keyCode = Integer.parseInt(var3[1]);
@@ -597,6 +602,7 @@ public class GameOptions {
             var1.println("touchscreen:" + this.touchscreen);
             var1.println("overrideWidth:" + this.overrideWidth);
             var1.println("overrideHeight:" + this.overrideHeight);
+            var1.println("heldItemTooltips:" + this.itemInHandTooltips);
 
             for (int var2 = 0; var2 < this.keyBindings.length; var2++) {
                 var1.println("key_" + this.keyBindings[var2].name + ":" + this.keyBindings[var2].keyCode);

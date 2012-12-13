@@ -128,7 +128,7 @@ public class StrongholdPieces__RoomCrossing extends StrongholdPieces__Stronghold
                 this.setBlockWithMetadata(var1, Block.LADDER.id, this.postProcessBlockMetadata(Block.LADDER.id, 4), 9, 1, 3, var3);
                 this.setBlockWithMetadata(var1, Block.LADDER.id, this.postProcessBlockMetadata(Block.LADDER.id, 4), 9, 2, 3, var3);
                 this.setBlockWithMetadata(var1, Block.LADDER.id, this.postProcessBlockMetadata(Block.LADDER.id, 4), 9, 3, 3, var3);
-                this.placeChestWithLoot(var1, var3, var2, 3, 4, 8, LOOT_ENTRIES, 1 + var2.nextInt(4));
+                this.placeChestWithLoot(var1, var3, var2, 3, 4, 8, LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2)), 1 + var2.nextInt(4));
         }
 
         return true;

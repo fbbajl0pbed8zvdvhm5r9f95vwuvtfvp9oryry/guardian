@@ -3,7 +3,6 @@ package net.minecraft.network;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.network.packet.AddExperienceOrbPacket;
 import net.minecraft.network.packet.AddGlobalEntityPacket;
-import net.minecraft.network.packet.AddItemPacket;
 import net.minecraft.network.packet.AddMobPacket;
 import net.minecraft.network.packet.AddPaintingPacket;
 import net.minecraft.network.packet.AddPlayerPacket;
@@ -128,10 +127,6 @@ public abstract class PacketHandler {
     }
 
     public void handleRemoveEntities(RemoveEntitiesPacket var1) {
-        this.handleUnknownPacket(var1);
-    }
-
-    public void handleAddItem(AddItemPacket var1) {
         this.handleUnknownPacket(var1);
     }
 

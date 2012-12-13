@@ -168,7 +168,9 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Block.VINE.id, 15, 8, -1, 3, var3);
         this.setBlockWithMetadata(var1, Block.VINE.id, 15, 8, -2, 3, var3);
         if (!this.hasMainChest) {
-            this.hasMainChest = this.placeChestWithLoot(var1, var3, var2, 8, -3, 3, TREASURE_LOOT_ENTRIES, 2 + var2.nextInt(5));
+            this.hasMainChest = this.placeChestWithLoot(
+                var1, var3, var2, 8, -3, 3, LootEntry.addAll(TREASURE_LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(5)
+            );
         }
 
         this.setBlockWithMetadata(var1, Block.MOSSY_COBBLESTONE.id, 0, 9, -3, 2, var3);
@@ -199,7 +201,9 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Block.STICKY_PISTON.id, this.postProcessBlockMetadata(Block.STICKY_PISTON.id, 4), 10, -1, 8, var3);
         this.setBlockWithMetadata(var1, Block.REPEATER.id, this.postProcessBlockMetadata(Block.REPEATER.id, 2), 10, -2, 10, var3);
         if (!this.hasHiddenChest) {
-            this.hasHiddenChest = this.placeChestWithLoot(var1, var3, var2, 9, -3, 10, TREASURE_LOOT_ENTRIES, 2 + var2.nextInt(5));
+            this.hasHiddenChest = this.placeChestWithLoot(
+                var1, var3, var2, 9, -3, 10, LootEntry.addAll(TREASURE_LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(5)
+            );
         }
 
         return true;

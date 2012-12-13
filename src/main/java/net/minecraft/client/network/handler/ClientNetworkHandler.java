@@ -90,7 +90,6 @@ import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.network.packet.AddExperienceOrbPacket;
 import net.minecraft.network.packet.AddGlobalEntityPacket;
-import net.minecraft.network.packet.AddItemPacket;
 import net.minecraft.network.packet.AddMobPacket;
 import net.minecraft.network.packet.AddPaintingPacket;
 import net.minecraft.network.packet.AddPlayerPacket;
@@ -269,21 +268,6 @@ public class ClientNetworkHandler extends PacketHandler {
     }
 
     @Override
-    public void handleAddItem(AddItemPacket var1) {
-        double var2 = var1.x / 32.0;
-        double var4 = var1.y / 32.0;
-        double var6 = var1.z / 32.0;
-        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, var1.item);
-        var8.velocityX = var1.velocityX / 128.0;
-        var8.velocityY = var1.velocityY / 128.0;
-        var8.velocityZ = var1.velocityZ / 128.0;
-        var8.lastKnownX = var1.x;
-        var8.lastKnownY = var1.y;
-        var8.lastKnownZ = var1.z;
-        this.world.forceEntity(var1.id, var8);
-    }
-
-    @Override
     public void handleAddEntity(AddEntityPacket var1) {
         double var2 = var1.x / 32.0;
         double var4 = var1.y / 32.0;
@@ -338,6 +322,8 @@ public class ClientNetworkHandler extends PacketHandler {
             var8 = new PrimedTntEntity(this.world, var2, var4, var6);
         } else if (var1.type == 51) {
             var8 = new EnderCrystalEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 2) {
+            var8 = new ItemEntity(this.world, var2, var4, var6);
         } else if (var1.type == 70) {
             var8 = new FallingBlockEntity(this.world, var2, var4, var6, var1.data & 65535, var1.data >> 16);
             var1.data = 0;

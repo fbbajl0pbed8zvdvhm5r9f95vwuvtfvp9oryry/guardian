@@ -390,7 +390,7 @@ public class FishingBobberEntity extends Entity {
             this.thrower.incrementStat(Stats.FISH_CAUGHT, 1);
             this.thrower
                 .world
-                .addEntity(new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(3) + 1));
+                .addEntity(new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1));
             var1 = 1;
         }
 

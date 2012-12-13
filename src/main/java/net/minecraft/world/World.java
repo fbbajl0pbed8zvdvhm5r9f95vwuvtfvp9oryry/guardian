@@ -65,7 +65,6 @@ public abstract class World implements WorldView {
     protected float rain;
     protected float prevThunder;
     protected float thunder;
-    protected int thunderCooldown = 0;
     public int lightningCooldown = 0;
     public boolean suppressNeighborChangedUpdates = false;
     public int difficulty;
@@ -1924,10 +1923,6 @@ public abstract class World implements WorldView {
 
     protected void tickWeather() {
         if (!this.dimension.noSky) {
-            if (this.thunderCooldown > 0) {
-                this.thunderCooldown--;
-            }
-
             int var1 = this.data.getThunderTime();
             if (var1 <= 0) {
                 if (this.data.isThundering()) {
@@ -2611,7 +2606,7 @@ public abstract class World implements WorldView {
 
         for (int var12 = 0; var12 < this.players.size(); var12++) {
             PlayerEntity var13 = (PlayerEntity)this.players.get(var12);
-            if (!var13.abilities.invulnerable) {
+            if (!var13.abilities.invulnerable && var13.isAlive()) {
                 double var14 = var13.squaredDistanceTo(var1, var3, var5);
                 double var16 = var7;
                 if (var13.isSneaking()) {
