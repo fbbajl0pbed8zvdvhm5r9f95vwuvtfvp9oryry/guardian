@@ -36,7 +36,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.network.packet.AddExperienceOrbPacket;
-import net.minecraft.network.packet.AddItemPacket;
 import net.minecraft.network.packet.AddMobPacket;
 import net.minecraft.network.packet.AddPaintingPacket;
 import net.minecraft.network.packet.AddPlayerPacket;
@@ -273,7 +272,7 @@ public class TrackedEntity {
                     this.players.add(var1);
                     Packet var6 = this.createAddEntityPacket();
                     var1.networkHandler.sendPacket(var6);
-                    if (this.entity instanceof ItemFrameEntity) {
+                    if (this.entity instanceof ItemFrameEntity || this.entity instanceof ItemEntity) {
                         var1.networkHandler.sendPacket(new EntityDataPacket(this.entity.networkId, this.entity.getSyncedData(), true));
                     }
 
@@ -341,12 +340,7 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof ItemEntity) {
-            ItemEntity var9 = (ItemEntity)this.entity;
-            AddItemPacket var12 = new AddItemPacket(var9);
-            var9.x = var12.x / 32.0;
-            var9.y = var12.y / 32.0;
-            var9.z = var12.z / 32.0;
-            return var12;
+            return new AddEntityPacket(this.entity, 2, 1);
         }
 
         if (this.entity instanceof ServerPlayerEntity) {
@@ -413,7 +407,7 @@ public class TrackedEntity {
 
         if (this.entity instanceof ProjectileEntity) {
             ProjectileEntity var6 = (ProjectileEntity)this.entity;
-            AddEntityPacket var10 = null;
+            AddEntityPacket var9 = null;
             byte var3 = 63;
             if (this.entity instanceof SmallFireballEntity) {
                 var3 = 64;
@@ -422,15 +416,15 @@ public class TrackedEntity {
             }
 
             if (var6.shooter != null) {
-                var10 = new AddEntityPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.networkId);
+                var9 = new AddEntityPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.networkId);
             } else {
-                var10 = new AddEntityPacket(this.entity, var3, 0);
+                var9 = new AddEntityPacket(this.entity, var3, 0);
             }
 
-            var10.velocityX = (int)(var6.accelerationX * 8000.0);
-            var10.velocityY = (int)(var6.accelerationY * 8000.0);
-            var10.velocityZ = (int)(var6.accelerationZ * 8000.0);
-            return var10;
+            var9.velocityX = (int)(var6.accelerationX * 8000.0);
+            var9.velocityY = (int)(var6.accelerationY * 8000.0);
+            var9.velocityZ = (int)(var6.accelerationZ * 8000.0);
+            return var9;
         } else if (this.entity instanceof EggEntity) {
             return new AddEntityPacket(this.entity, 62);
         } else if (this.entity instanceof PrimedTntEntity) {

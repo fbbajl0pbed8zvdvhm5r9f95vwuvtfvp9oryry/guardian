@@ -234,7 +234,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource var1) {
-        this.server.getPlayerManager().sendPacket(new ChatMessagePacket(var1.getDeathMessage(this)));
+        this.server.getPlayerManager().sendMessage(var1.getDeathMessage(this));
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
         }

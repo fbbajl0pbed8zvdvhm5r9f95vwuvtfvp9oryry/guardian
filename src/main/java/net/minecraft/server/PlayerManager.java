@@ -616,5 +616,10 @@ public abstract class PlayerManager {
     public void setAllowCommands(boolean var1) {
         this.allowCommands = var1;
     }
+
+    public void sendMessage(String var1) {
+        this.server.info(var1);
+        this.sendPacket(new ChatMessagePacket(var1));
+    }
 }
 

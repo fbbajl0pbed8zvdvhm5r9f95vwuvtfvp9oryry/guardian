@@ -251,7 +251,6 @@ public class ServerWorld extends World {
                 int var11 = this.getPrecipitationHeight(var9, var10);
                 if (this.isRaining(var9, var11, var10)) {
                     this.addGlobalEntity(new LightningBoltEntity(this, var9, var11, var10));
-                    this.thunderCooldown = 2;
                 }
             }
 

@@ -8,6 +8,7 @@ import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.monster.EndermanEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -227,7 +228,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                         var28 = DamageSource.arrow(this, this.shooter);
                     }
 
-                    if (this.isOnFire()) {
+                    if (this.isOnFire() && !(var4.entity instanceof EndermanEntity)) {
                         var4.entity.setOnFireFor(5);
                     }
 
@@ -248,7 +249,9 @@ public class ArrowEntity extends Entity implements Dispensable {
                         }
 
                         this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
-                        this.remove();
+                        if (!(var4.entity instanceof EndermanEntity)) {
+                            this.remove();
+                        }
                     } else {
                         this.velocityX *= -0.1F;
                         this.velocityY *= -0.1F;

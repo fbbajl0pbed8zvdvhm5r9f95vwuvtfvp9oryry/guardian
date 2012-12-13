@@ -196,7 +196,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
                             var9.size -= var13;
                             ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.id, var13, var9.getMetadata()));
                             if (var9.hasNbt()) {
-                                var14.item.setNbt((NbtCompound)var9.getNbt().copy());
+                                var14.getItem().setNbt((NbtCompound)var9.getNbt().copy());
                             }
 
                             float var15 = 0.05F;

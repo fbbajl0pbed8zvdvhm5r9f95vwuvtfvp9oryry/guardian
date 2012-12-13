@@ -156,43 +156,41 @@ public abstract class InventoryMenu {
                             }
 
                             var14.onItemRemoved(var4, var6.getCursorItem());
-                        } else if (!var14.isItemAllowed(var20)) {
-                            if (var17.id == var20.id
-                                && var20.getMaxSize() > 1
-                                && (!var17.hasCustomData() || var17.getMetadata() == var20.getMetadata())
-                                && ItemStack.matchesNbt(var17, var20)) {
-                                int var22 = var17.size;
-                                if (var22 > 0 && var22 + var20.size <= var20.getMaxSize()) {
-                                    var20.size += var22;
-                                    var17 = var14.removeItem(var22);
-                                    if (var17.size == 0) {
-                                        var14.setItem(null);
-                                    }
-
-                                    var14.onItemRemoved(var4, var6.getCursorItem());
+                        } else if (var14.isItemAllowed(var20)) {
+                            if (var17.id == var20.id && var17.getMetadata() == var20.getMetadata() && ItemStack.matchesNbt(var17, var20)) {
+                                int var22 = var2 == 0 ? var20.size : 1;
+                                if (var22 > var14.getMaxStackSize() - var17.size) {
+                                    var22 = var14.getMaxStackSize() - var17.size;
                                 }
+
+                                if (var22 > var20.getMaxSize() - var17.size) {
+                                    var22 = var20.getMaxSize() - var17.size;
+                                }
+
+                                var20.split(var22);
+                                if (var20.size == 0) {
+                                    var6.setCursorItem(null);
+                                }
+
+                                var17.size += var22;
+                            } else if (var20.size <= var14.getMaxStackSize()) {
+                                var14.setItem(var20);
+                                var6.setCursorItem(var17);
                             }
                         } else if (var17.id == var20.id
+                            && var20.getMaxSize() > 1
                             && (!var17.hasCustomData() || var17.getMetadata() == var20.getMetadata())
                             && ItemStack.matchesNbt(var17, var20)) {
-                            int var21 = var2 == 0 ? var20.size : 1;
-                            if (var21 > var14.getMaxStackSize() - var17.size) {
-                                var21 = var14.getMaxStackSize() - var17.size;
-                            }
+                            int var21 = var17.size;
+                            if (var21 > 0 && var21 + var20.size <= var20.getMaxSize()) {
+                                var20.size += var21;
+                                var17 = var14.removeItem(var21);
+                                if (var17.size == 0) {
+                                    var14.setItem(null);
+                                }
 
-                            if (var21 > var20.getMaxSize() - var17.size) {
-                                var21 = var20.getMaxSize() - var17.size;
+                                var14.onItemRemoved(var4, var6.getCursorItem());
                             }
-
-                            var20.split(var21);
-                            if (var20.size == 0) {
-                                var6.setCursorItem(null);
-                            }
-
-                            var17.size += var21;
-                        } else if (var20.size <= var14.getMaxStackSize()) {
-                            var14.setItem(var20);
-                            var6.setCursorItem(var17);
                         }
                     }
 

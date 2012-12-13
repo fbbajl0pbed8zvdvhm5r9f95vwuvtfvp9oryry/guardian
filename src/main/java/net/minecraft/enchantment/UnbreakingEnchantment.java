@@ -1,5 +1,7 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.item.ItemStack;
+
 public class UnbreakingEnchantment extends Enchantment {
     protected UnbreakingEnchantment(int var1, int var2) {
         super(var1, var2, EnchantmentCategory.DIGGER);
@@ -19,6 +21,11 @@ public class UnbreakingEnchantment extends Enchantment {
     @Override
     public int getMaxLevel() {
         return 3;
+    }
+
+    @Override
+    public boolean canEnchant(ItemStack var1) {
+        return var1.isDamageable() ? true : super.canEnchant(var1);
     }
 }
 

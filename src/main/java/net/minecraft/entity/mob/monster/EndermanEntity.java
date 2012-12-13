@@ -304,17 +304,16 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
+        this.setAngry(true);
         if (var1 instanceof ProjectileDamageSource) {
             for (int var3 = 0; var3 < 64; var3++) {
                 if (this.teleport()) {
-                    this.extinguish();
                     return true;
                 }
             }
 
             return false;
         } else {
-            this.setAngry(true);
             return super.takeDamage(var1, var2);
         }
     }

@@ -7,6 +7,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -371,6 +373,13 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 addSellTradeOffer(var2, Block.GLASS.id, this.random, this.getChanceToCreateTrade(0.2F));
                 addSellTradeOffer(var2, Item.COMPASS.id, this.random, this.getChanceToCreateTrade(0.2F));
                 addSellTradeOffer(var2, Item.CLOCK.id, this.random, this.getChanceToCreateTrade(0.2F));
+                if (this.random.nextFloat() < this.getChanceToCreateTrade(0.07F)) {
+                    Enchantment var8 = Enchantment.ALL[this.random.nextInt(Enchantment.ALL.length)];
+                    int var10 = MathHelper.nextInt(this.random, var8.getMinLevel(), var8.getMaxLevel());
+                    ItemStack var11 = Item.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var8, var10));
+                    int var12 = 2 + this.random.nextInt(5 + var10 * 10) + 3 * var10;
+                    var2.add(new TradeOffer(new ItemStack(Item.BOOK), new ItemStack(Item.EMERALD, var12), var11));
+                }
                 break;
             case 2:
                 addSellTradeOffer(var2, Item.EYE_OF_ENDER.id, this.random, this.getChanceToCreateTrade(0.3F));
@@ -450,8 +459,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             this.traderOffers = new TradeOffers();
         }
 
-        for (int var8 = 0; var8 < var1 && var8 < var2.size(); var8++) {
-            this.traderOffers.improve((TradeOffer)var2.get(var8));
+        for (int var9 = 0; var9 < var1 && var9 < var2.size(); var9++) {
+            this.traderOffers.improve((TradeOffer)var2.get(var9));
         }
     }
 

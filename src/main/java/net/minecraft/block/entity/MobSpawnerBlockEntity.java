@@ -75,7 +75,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                 boolean var12 = false;
 
                 for (int var2 = 0; var2 < this.spawnCount; var2++) {
-                    Entity var13 = Entities.createSilently(this.type, this.world);
+                    Entity var13 = Entities.createSilently(this.getType(), this.world);
                     if (var13 == null) {
                         return;
                     }
@@ -205,7 +205,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.nextEntry != null) {
-            var1.putCompound("SpawnData", this.nextEntry.properties);
+            var1.putCompound("SpawnData", (NbtCompound)this.nextEntry.properties.copy());
         }
 
         if (this.nextEntry != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {

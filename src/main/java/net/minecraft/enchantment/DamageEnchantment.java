@@ -2,6 +2,8 @@ package net.minecraft.enchantment;
 
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.ItemStack;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TARGET_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -49,6 +51,11 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public boolean isCompatible(Enchantment var1) {
         return !(var1 instanceof DamageEnchantment);
+    }
+
+    @Override
+    public boolean canEnchant(ItemStack var1) {
+        return var1.getItem() instanceof AxeItem ? true : super.canEnchant(var1);
     }
 }
 

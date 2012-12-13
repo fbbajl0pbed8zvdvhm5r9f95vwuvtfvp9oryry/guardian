@@ -74,7 +74,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         ItemStack var2 = var1.getDisplayItem();
         if (var2 != null) {
             ItemEntity var3 = new ItemEntity(var1.world, 0.0, 0.0, 0.0, var2);
-            var3.item.size = 1;
+            var3.getItem().size = 1;
             var3.bobOffset = 0.0F;
             GL11.glPushMatrix();
             GL11.glTranslatef(-0.453125F * Facings.X_OFFSET[var1.dir], -0.18F, -0.453125F * Facings.Z_OFFSET[var1.dir]);
@@ -91,7 +91,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                     GL11.glTranslatef(0.16F, -0.16F, 0.0F);
             }
 
-            if (var3.item.getItem() == Item.FILLED_MAP) {
+            if (var3.getItem().getItem() == Item.FILLED_MAP) {
                 this.dispatcher.textureManager.bind(this.dispatcher.textureManager.load("/misc/mapbg.png"));
                 Tesselator var4 = Tesselator.INSTANCE;
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
@@ -106,30 +106,26 @@ public class ItemFrameRenderer extends EntityRenderer {
                 var4.vertex(128 + var5, 0 - var5, 0.0, 1.0, 0.0);
                 var4.vertex(0 - var5, 0 - var5, 0.0, 0.0, 0.0);
                 var4.end();
-                SavedMapData var6 = Item.FILLED_MAP.getSavedMapData(var3.item, var1.world);
+                SavedMapData var6 = Item.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
                 if (var6 != null) {
                     this.dispatcher.itemInHandRenderer.mapRenderer.render(null, this.dispatcher.textureManager, var6);
                 }
             } else {
-                if (var3.item.getItem() == Item.COMPASS) {
+                if (var3.getItem().getItem() == Item.COMPASS) {
                     double var8 = CompassSprite.INSTANCE.angle;
-                    double var10 = CompassSprite.INSTANCE.angleDelta;
+                    double var9 = CompassSprite.INSTANCE.angleDelta;
                     CompassSprite.INSTANCE.angle = 0.0;
                     CompassSprite.INSTANCE.angleDelta = 0.0;
                     CompassSprite.tick(var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir * 90), false, true);
                     CompassSprite.INSTANCE.angle = var8;
-                    CompassSprite.INSTANCE.angleDelta = var10;
+                    CompassSprite.INSTANCE.angleDelta = var9;
                     this.dispatcher.textureManager.bind(CompassSprite.INSTANCE, -1);
                 }
 
-                float var9 = this.dispatcher.cameraYaw;
-                this.dispatcher.cameraYaw = 180.0F;
                 ItemRenderer.forceRotation = true;
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.forceRotation = false;
-                this.dispatcher.cameraYaw = var9;
-                GL11.glEnable(2896);
-                if (var3.item.getItem() == Item.COMPASS) {
+                if (var3.getItem().getItem() == Item.COMPASS) {
                     CompassSprite.INSTANCE.tick();
                     this.dispatcher.textureManager.bind(CompassSprite.INSTANCE, -1);
                 }

@@ -208,7 +208,7 @@ public class Item {
     public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setSprite(6, 6).setKey("carrotOnAStick");
     public static Item NETHER_STAR = new NetherStarItem(143).setSprite(9, 11).setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).setSprite(8, 9).setKey("pumpkinPie").setCreativeModeTab(CreativeModeTab.FOOD);
-    public static Item FIREWORKS = new FireworksItem(145).setSprite(9, 12).setKey("fireworks").setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item FIREWORKS = new FireworksItem(145).setSprite(9, 12).setKey("fireworks");
     public static Item FIREWORKS_CHARGE = new FireworksChargeItem(146).setSprite(10, 12).setKey("fireworksCharge").setCreativeModeTab(CreativeModeTab.MISC);
     public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147).setSprite(15, 12).setMaxStackSize(1).setKey("enchantedBook");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setSprite(0, 15).setKey("record");

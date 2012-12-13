@@ -1,11 +1,14 @@
 package net.minecraft.enchantment;
 
+import java.util.ArrayList;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 
 public abstract class Enchantment {
     public static final Enchantment[] BY_ID = new Enchantment[256];
+    public static final Enchantment[] ALL;
     public static final Enchantment PROTECTION = new ProtectionEnchantment(0, 10, 0);
     public static final Enchantment FIRE_PROTECTION = new ProtectionEnchantment(1, 5, 1);
     public static final Enchantment FEATHER_FALLING = new ProtectionEnchantment(2, 5, 2);
@@ -13,6 +16,7 @@ public abstract class Enchantment {
     public static final Enchantment PROJECTILE_PROTECTION = new ProtectionEnchantment(4, 5, 4);
     public static final Enchantment RESPIRATION = new RespirationEnchantment(5, 2);
     public static final Enchantment AQUA_AFFINITY = new AquaAffinityEnchantment(6, 2);
+    public static final Enchantment THORNS = new ThornsEnchantment(7, 1);
     public static final Enchantment SHARPNESS = new DamageEnchantment(16, 10, 0);
     public static final Enchantment SMITE = new DamageEnchantment(17, 5, 1);
     public static final Enchantment BANE_OF_ARTHROPODS = new DamageEnchantment(18, 5, 2);
@@ -87,6 +91,22 @@ public abstract class Enchantment {
     public String getName(int var1) {
         String var2 = I18n.translate(this.getTranslationKey());
         return var2 + " " + I18n.translate("enchantment.level." + var1);
+    }
+
+    public boolean canEnchant(ItemStack var1) {
+        return this.category.canEnchant(var1.getItem());
+    }
+
+    static {
+        ArrayList var0 = new ArrayList();
+
+        for (Enchantment var4 : BY_ID) {
+            if (var4 != null) {
+                var0.add(var4);
+            }
+        }
+
+        ALL = var0.toArray(new Enchantment[0]);
     }
 }
 

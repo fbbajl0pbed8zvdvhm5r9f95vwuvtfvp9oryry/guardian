@@ -45,7 +45,7 @@ public class EnchantCommand extends AbstractCommand {
                 throw new InvalidNumberException("commands.enchant.notFound", var4);
             }
 
-            if (!var7.category.canEnchant(var6.getItem())) {
+            if (!var7.canEnchant(var6)) {
                 sendSuccess(var1, "commands.enchant.cantEnchant");
             } else {
                 if (var2.length >= 3) {

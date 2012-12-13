@@ -8,12 +8,12 @@ import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
-    private Screen listener;
+    protected Screen listener;
     private String title;
     private String description;
     protected String confirmText;
     protected String abortText;
-    private int id;
+    protected int id;
 
     public ConfirmScreen(Screen var1, String var2, String var3, int var4) {
         this.listener = var1;

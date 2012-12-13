@@ -209,7 +209,9 @@ public class TemplePieces__DesertPyramid extends TemplePieces__ScatteredStructur
             if (!this.hasChest[var18]) {
                 int var11 = Facings.X_OFFSET[var18] * 2;
                 int var12 = Facings.Z_OFFSET[var18] * 2;
-                this.hasChest[var18] = this.placeChestWithLoot(var1, var3, var2, 10 + var11, -11, 10 + var12, LOOT_ENTRIES, 2 + var2.nextInt(5));
+                this.hasChest[var18] = this.placeChestWithLoot(
+                    var1, var3, var2, 10 + var11, -11, 10 + var12, LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(5)
+                );
             }
         }
 

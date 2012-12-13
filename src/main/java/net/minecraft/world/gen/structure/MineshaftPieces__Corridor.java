@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Corridor extends StructurePiece {
@@ -165,11 +166,15 @@ public class MineshaftPieces__Corridor extends StructurePiece {
             this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Block.TORCH.id, 0);
             this.setBlockWithThreshold(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Block.TORCH.id, 0);
             if (var2.nextInt(100) == 0) {
-                this.placeChestWithLoot(var1, var3, var2, 2, 0, var10 - 1, MineshaftPieces.m_9173182(), 3 + var2.nextInt(4));
+                this.placeChestWithLoot(
+                    var1, var3, var2, 2, 0, var10 - 1, LootEntry.addAll(MineshaftPieces.m_9173182(), Item.ENCHANTED_BOOK.createLoot(var2)), 3 + var2.nextInt(4)
+                );
             }
 
             if (var2.nextInt(100) == 0) {
-                this.placeChestWithLoot(var1, var3, var2, 0, 0, var10 + 1, MineshaftPieces.m_9173182(), 3 + var2.nextInt(4));
+                this.placeChestWithLoot(
+                    var1, var3, var2, 0, 0, var10 + 1, LootEntry.addAll(MineshaftPieces.m_9173182(), Item.ENCHANTED_BOOK.createLoot(var2)), 3 + var2.nextInt(4)
+                );
             }
 
             if (this.hasCobwebs && !this.hasSpiderSpawner) {

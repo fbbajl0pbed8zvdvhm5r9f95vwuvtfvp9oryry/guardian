@@ -122,10 +122,12 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
             this.setBlockWithMetadata(var1, Block.TORCH.id, 0, var8, 8, var9 + 1, var3);
         }
 
-        this.placeChestWithLoot(var1, var3, var2, 3, 3, 5, LOOT_ENTRIES, 1 + var2.nextInt(4));
+        this.placeChestWithLoot(var1, var3, var2, 3, 3, 5, LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2, 1, 5, 2)), 1 + var2.nextInt(4));
         if (this.tall) {
             this.setBlockWithMetadata(var1, 0, 0, 12, 9, 1, var3);
-            this.placeChestWithLoot(var1, var3, var2, 12, 8, 1, LOOT_ENTRIES, 1 + var2.nextInt(4));
+            this.placeChestWithLoot(
+                var1, var3, var2, 12, 8, 1, LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2, 1, 5, 2)), 1 + var2.nextInt(4)
+            );
         }
 
         return true;

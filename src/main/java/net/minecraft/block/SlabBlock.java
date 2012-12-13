@@ -68,7 +68,7 @@ public abstract class SlabBlock extends Block {
     @Override
     public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
         if (this.doubleSlab) {
-            return 0;
+            return var9;
         } else {
             return var5 != 0 && (var5 == 1 || !(var7 > 0.5)) ? var9 : var9 | 8;
         }
@@ -130,5 +130,22 @@ public abstract class SlabBlock extends Block {
     }
 
     public abstract String getName(int i);
+
+    @Override
+    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
+        return super.getPickItemMetadata(var1, var2, var3, var4) & 7;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        if (isSingleSlab(this.id)) {
+            return this.id;
+        } else if (this.id == Block.DOUBLE_STONE_SLAB.id) {
+            return Block.STONE_SLAB.id;
+        } else {
+            return this.id == Block.DOUBLE_WOODEN_SLAB.id ? Block.WOODEN_SLAB.id : Block.STONE_SLAB.id;
+        }
+    }
 }
 

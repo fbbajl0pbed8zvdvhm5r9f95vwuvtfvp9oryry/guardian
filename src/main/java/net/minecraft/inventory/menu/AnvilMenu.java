@@ -122,10 +122,13 @@ public class AnvilMenu extends InventoryMenu {
                         int var14 = (Integer)var20.get(var28);
                         var14 = var33 == var14 ? ++var14 : Math.max(var14, var33);
                         int var15 = var14 - var33;
-                        boolean var16 = true;
+                        boolean var16 = var31.canEnchant(var1);
+                        if (this.player.abilities.creativeMode) {
+                            var16 = true;
+                        }
 
                         for (int var18 : var7.keySet()) {
-                            if (var18 != var28 && (!var31.isCompatible(Enchantment.BY_ID[var18]) || !var31.category.canEnchant(var1.getItem()))) {
+                            if (var18 != var28 && !var31.isCompatible(Enchantment.BY_ID[var18])) {
                                 var16 = false;
                                 var2 += var15;
                             }

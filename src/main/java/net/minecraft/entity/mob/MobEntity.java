@@ -484,7 +484,20 @@ public abstract class MobEntity extends Entity {
     }
 
     protected int getXpDrop(PlayerEntity var1) {
-        return this.xpDrop;
+        if (this.xpDrop > 0) {
+            int var2 = this.xpDrop;
+            ItemStack[] var3 = this.getEquipment();
+
+            for (int var4 = 0; var4 < var3.length; var4++) {
+                if (var3[var4] != null && this.equipmentDropChance[var4] <= 1.0F) {
+                    var2 += 1 + this.random.nextInt(3);
+                }
+            }
+
+            return var2;
+        } else {
+            return this.xpDrop;
+        }
     }
 
     protected boolean shouldDropXp() {
@@ -1169,6 +1182,10 @@ public abstract class MobEntity extends Entity {
             this.lerpSteps--;
             this.setPosition(var1, var3, var5);
             this.setRotation(this.yaw, this.pitch);
+        } else if (!this.isLocallyControlled()) {
+            this.velocityX *= 0.98;
+            this.velocityY *= 0.98;
+            this.velocityZ *= 0.98;
         }
 
         if (Math.abs(this.velocityX) < 0.005) {
@@ -1234,8 +1251,8 @@ public abstract class MobEntity extends Entity {
         this.world.profiler.push("looting");
         if (!this.world.isMultiplayer && this.capPickUpLoot && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity var4 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(1.0, 0.0, 1.0))) {
-                if (!var4.removed && var4.item != null) {
-                    ItemStack var13 = var4.item;
+                if (!var4.removed && var4.getItem() != null) {
+                    ItemStack var13 = var4.getItem();
                     int var6 = getEquipmentSlot(var13);
                     if (var6 > -1) {
                         boolean var14 = true;

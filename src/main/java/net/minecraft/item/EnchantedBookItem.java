@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import java.util.List;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
@@ -8,6 +9,8 @@ import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.gen.structure.LootEntry;
 
 public class EnchantedBookItem extends Item {
     public EnchantedBookItem(int var1) {
@@ -81,7 +84,6 @@ public class EnchantedBookItem extends Item {
         var1.getNbt().put("StoredEnchantments", var3);
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack withEnchantment(EnchantmentEntry var1) {
         ItemStack var2 = new ItemStack(this);
         this.addEnchantment(var2, var1);
@@ -93,6 +95,26 @@ public class EnchantedBookItem extends Item {
         for (int var3 = var1.getMinLevel(); var3 <= var1.getMaxLevel(); var3++) {
             var2.add(this.withEnchantment(new EnchantmentEntry(var1, var3)));
         }
+    }
+
+    public ItemStack withRandomEnchantment(Random var1) {
+        Enchantment var2 = Enchantment.ALL[var1.nextInt(Enchantment.ALL.length)];
+        ItemStack var3 = new ItemStack(this.id, 1, 0);
+        int var4 = MathHelper.nextInt(var1, var2.getMinLevel(), var2.getMaxLevel());
+        this.addEnchantment(var3, new EnchantmentEntry(var2, var4));
+        return var3;
+    }
+
+    public LootEntry createLoot(Random var1) {
+        return this.createLoot(var1, 1, 1, 1);
+    }
+
+    public LootEntry createLoot(Random var1, int var2, int var3, int var4) {
+        Enchantment var5 = Enchantment.ALL[var1.nextInt(Enchantment.ALL.length)];
+        ItemStack var6 = new ItemStack(this.id, 1, 0);
+        int var7 = MathHelper.nextInt(var1, var5.getMinLevel(), var5.getMaxLevel());
+        this.addEnchantment(var6, new EnchantmentEntry(var5, var7));
+        return new LootEntry(var6, var2, var3, var4);
     }
 }
 

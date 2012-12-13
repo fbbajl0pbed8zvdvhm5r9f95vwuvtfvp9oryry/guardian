@@ -341,7 +341,7 @@ tile.stoneSlab.wood.name=Wooden Slab
 tile.stoneSlab.cobble.name=Cobblestone Slab
 tile.stoneSlab.brick.name=Bricks Slab
 tile.stoneSlab.smoothStoneBrick.name=Stone Bricks Slab
-tile.stoneSlab.netherBrick.name=Nether Bricks Slab
+tile.stoneSlab.netherBrick.name=Nether Brick Slab
 tile.woodSlab.oak.name=Oak Wood Slab
 tile.woodSlab.spruce.name=Spruce Wood Slab
 tile.woodSlab.birch.name=Birch Wood Slab
@@ -759,6 +759,7 @@ death.arrow=%1$s was shot by %2$s
 death.fireball=%1$s was fireballed by %2$s
 death.thrown=%1$s was pummeled by %2$s
 death.indirectMagic=%1$s was killed by %2$s
+death.thorns=%1$s was killed trying to hurt %2$s
 
 deathScreen.respawn=Respawn
 deathScreen.deleteWorld=Delete world
@@ -872,6 +873,7 @@ enchantment.arrowDamage=Power
 enchantment.arrowFire=Flame
 enchantment.arrowKnockback=Punch
 enchantment.arrowInfinite=Infinity
+enchantment.thorns=Thorns
 
 enchantment.level.1=I
 enchantment.level.2=II
