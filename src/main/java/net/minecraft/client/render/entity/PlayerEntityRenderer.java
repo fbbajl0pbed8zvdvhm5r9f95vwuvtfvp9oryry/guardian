@@ -123,12 +123,6 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
         this.field_2134.rightArmPose = this.field_2135.rightArmPose = this.field_2133.rightArmPose = 0;
     }
 
-    protected void method_22523(PlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        if (!var1.isInvisible()) {
-            super.method_1563(var1, var2, var3, var4, var5, var6, var7);
-        }
-    }
-
     protected void method_1580(PlayerEntity var1, double var2, double var4, double var6) {
         if (Minecraft.isHudEnabled() && var1 != this.dispatcher.cameraEntity && !var1.isInvisible()) {
             float var8 = 1.6F;
@@ -162,7 +156,7 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
                     var15.end();
                     GL11.glEnable(3553);
                     GL11.glDepthMask(true);
-                    var14.method_4247(var13, -var14.getStringWidth(var13) / 2, 0, 553648127);
+                    var14.draw(var13, -var14.getStringWidth(var13) / 2, 0, 553648127);
                     GL11.glEnable(2896);
                     GL11.glDisable(3042);
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -180,6 +174,7 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
         float var3 = 1.0F;
         GL11.glColor3f(var3, var3, var3);
         super.method_1569(var1, var2);
+        super.method_4338(var1, var2);
         ItemStack var4 = var1.inventory.getArmor(3);
         if (var4 != null) {
             GL11.glPushMatrix();
@@ -283,7 +278,7 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
                 var30 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var30, -var30, var30);
+                GL11.glScalef(-var30, -var30, var30);
             } else if (var23.id == Item.field_4349.id) {
                 float var27 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
@@ -319,15 +314,20 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
             }
 
             if (var23.getItem().method_3397()) {
-                for (int var32 = 0; var32 <= 1; var32++) {
-                    int var33 = var23.getItem().getDisplayColor(var23, var32);
-                    float var34 = (var33 >> 16 & 0xFF) / 255.0F;
-                    float var10 = (var33 >> 8 & 0xFF) / 255.0F;
-                    float var35 = (var33 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var34, var10, var35, 1.0F);
-                    this.dispatcher.heldItemRenderer.method_1357(var1, var23, var32);
+                for (int var33 = 0; var33 <= 1; var33++) {
+                    int var35 = var23.getItem().getDisplayColor(var23, var33);
+                    float var37 = (var35 >> 16 & 0xFF) / 255.0F;
+                    float var38 = (var35 >> 8 & 0xFF) / 255.0F;
+                    float var39 = (var35 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var37, var38, var39, 1.0F);
+                    this.dispatcher.heldItemRenderer.method_1357(var1, var23, var33);
                 }
             } else {
+                int var32 = var23.getItem().getDisplayColor(var23, 0);
+                float var34 = (var32 >> 16 & 0xFF) / 255.0F;
+                float var36 = (var32 >> 8 & 0xFF) / 255.0F;
+                float var10 = (var32 & 0xFF) / 255.0F;
+                GL11.glColor4f(var34, var36, var10, 1.0F);
                 this.dispatcher.heldItemRenderer.method_1357(var1, var23, 0);
             }
 

@@ -84,7 +84,7 @@ public class ExperienceOrbEntity extends Entity {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-            this.world.playSound(this, "random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
+            this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
 
         this.pushOutOfBlocks(this.x, (this.boundingBox.minY + this.boundingBox.maxY) / 2.0, this.z);
@@ -147,6 +147,10 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         this.scheduleVelocityUpdate();
         this.health -= var2;
         if (this.health <= 0) {
@@ -175,7 +179,7 @@ public class ExperienceOrbEntity extends Entity {
         if (!this.world.isClient) {
             if (this.pickupDelay == 0 && var1.experiencePickUpDelay == 0) {
                 var1.experiencePickUpDelay = 2;
-                this.world.playSound(this, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
+                this.playSound("random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
                 var1.method_3162(this, 1);
                 var1.addExperience(this.amount);
                 this.remove();

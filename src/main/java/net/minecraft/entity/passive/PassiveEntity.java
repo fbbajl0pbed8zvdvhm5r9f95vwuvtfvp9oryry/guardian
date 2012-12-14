@@ -1,12 +1,36 @@
 package net.minecraft.entity.passive;
 
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathAwareEntity {
     public PassiveEntity(World var1) {
         super(var1);
+    }
+
+    public abstract PassiveEntity breed(PassiveEntity entity);
+
+    @Override
+    public boolean method_2537(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        if (var2 != null && var2.id == Item.SPAWN_EGG.id && !this.world.isClient) {
+            Class var3 = EntityType.getEntityById(var2.getData());
+            if (var3 != null && var3.isAssignableFrom(this.getClass())) {
+                PassiveEntity var4 = this.breed(this);
+                if (var4 != null) {
+                    var4.setAge(-24000);
+                    var4.refreshPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                    this.world.spawnEntity(var4);
+                }
+            }
+        }
+
+        return super.method_2537(var1);
     }
 
     @Override

@@ -1,13 +1,18 @@
 package net.minecraft.client.render.entity;
 
 import com.mojang.blaze3d.platform.GLX;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.ModelBox;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -197,6 +202,8 @@ public class MobEntityRenderer extends EntityRenderer {
         if (!var1.isInvisible()) {
             this.method_1530(var1.skinUrl, var1.getTexture());
             this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
+        } else {
+            this.field_2130.setAngles(var2, var3, var4, var5, var6, var7, var1);
         }
     }
 
@@ -226,6 +233,46 @@ public class MobEntityRenderer extends EntityRenderer {
     }
 
     protected void method_1569(MobEntity var1, float var2) {
+    }
+
+    protected void method_4338(MobEntity var1, float var2) {
+        int var3 = var1.method_4477();
+        if (var3 > 0) {
+            AbstractArrowEntity var4 = new AbstractArrowEntity(var1.world, var1.x, var1.y, var1.z);
+            Random var5 = new Random(var1.id);
+            DiffuseLighting.disable();
+
+            for (int var6 = 0; var6 < var3; var6++) {
+                GL11.glPushMatrix();
+                ModelPart var7 = this.field_2130.method_4273(var5);
+                ModelBox var8 = (ModelBox)var7.cuboids.get(var5.nextInt(var7.cuboids.size()));
+                var7.preRender(0.0625F);
+                float var9 = var5.nextFloat();
+                float var10 = var5.nextFloat();
+                float var11 = var5.nextFloat();
+                float var12 = (var8.minX + (var8.maxX - var8.minX) * var9) / 16.0F;
+                float var13 = (var8.minY + (var8.maxY - var8.minY) * var10) / 16.0F;
+                float var14 = (var8.minZ + (var8.maxZ - var8.minZ) * var11) / 16.0F;
+                GL11.glTranslatef(var12, var13, var14);
+                var9 = var9 * 2.0F - 1.0F;
+                var10 = var10 * 2.0F - 1.0F;
+                var11 = var11 * 2.0F - 1.0F;
+                var9 *= -1.0F;
+                var10 *= -1.0F;
+                var11 *= -1.0F;
+                float var15 = MathHelper.sqrt(var9 * var9 + var11 * var11);
+                var4.prevYaw = var4.yaw = (float)(Math.atan2(var9, var11) * 180.0 / (float) Math.PI);
+                var4.prevPitch = var4.pitch = (float)(Math.atan2(var10, var15) * 180.0 / (float) Math.PI);
+                double var16 = 0.0;
+                double var18 = 0.0;
+                double var20 = 0.0;
+                float var22 = 0.0F;
+                this.dispatcher.render(var4, var16, var18, var20, var22, var2);
+                GL11.glPopMatrix();
+            }
+
+            DiffuseLighting.enableNormally();
+        }
     }
 
     protected int method_1568(MobEntity var1, int var2, float var3) {
@@ -288,10 +335,10 @@ public class MobEntityRenderer extends EntityRenderer {
             var15.vertex(var17 + 1, -1 + var16, 0.0);
             var15.end();
             GL11.glEnable(3553);
-            var12.method_4247(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
+            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
             GL11.glEnable(2929);
             GL11.glDepthMask(true);
-            var12.method_4247(var2, -var12.getStringWidth(var2) / 2, var16, -1);
+            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, -1);
             GL11.glEnable(2896);
             GL11.glDisable(3042);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

@@ -36,7 +36,6 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stat;
 import net.minecraft.util.ChatUtil;
 import net.minecraft.util.math.BlockPos;
@@ -248,21 +247,9 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putInt("Score", this.field_23098);
-    }
-
-    @Override
     public void method_2510() {
         this.field_4008 = "http://skins.minecraft.net/MinecraftCloaks/" + ChatUtil.stripTextFormat(this.username) + ".png";
         this.field_3236 = this.field_4008;
-    }
-
-    @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.field_23098 = var1.getInt("Score");
     }
 
     @Override
@@ -337,18 +324,18 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.field_1759.particleManager.addParticle(new DamageParticle(this.field_1759.world, var1));
+        this.field_1759.particleManager.method_22512(new DamageParticle(this.field_1759.world, var1));
     }
 
     @Override
     public void addEnchantedHitParticles(Entity var1) {
         DamageParticle var2 = new DamageParticle(this.field_1759.world, var1, "magicCrit");
-        this.field_1759.particleManager.addParticle(var2);
+        this.field_1759.particleManager.method_22512(var2);
     }
 
     @Override
     public void method_3162(Entity var1, int var2) {
-        this.field_1759.particleManager.addParticle(new ItemPickupParticle(this.field_1759.world, var1, this, -0.5F));
+        this.field_1759.particleManager.method_22512(new ItemPickupParticle(this.field_1759.world, var1, this, -0.5F));
     }
 
     @Override
@@ -484,6 +471,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public ItemStack method_2640() {
         return this.inventory.getMainHandStack();
+    }
+
+    @Override
+    protected void playSound(String var1, float var2, float var3) {
+        this.world.method_3648(this.x, this.y - this.heightOffset, this.z, var1, var2, var3);
     }
 }
 

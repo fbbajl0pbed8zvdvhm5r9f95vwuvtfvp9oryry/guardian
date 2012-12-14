@@ -54,7 +54,6 @@ public class SkullBlockEntity extends BlockEntity {
         this.rot = var1;
     }
 
-    @Environment(EnvType.CLIENT)
     public String method_4214() {
         return this.field_5036;
     }

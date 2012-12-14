@@ -185,5 +185,11 @@ public class FallingBlockEntity extends Entity {
     public void setHurtingEntities(boolean var1) {
         this.hurtEntities = var1;
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean doesRenderOnFire() {
+        return false;
+    }
 }
 

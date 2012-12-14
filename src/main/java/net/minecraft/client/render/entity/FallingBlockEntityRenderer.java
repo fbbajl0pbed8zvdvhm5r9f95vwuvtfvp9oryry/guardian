@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.render.Tessellator;
@@ -25,12 +26,12 @@ public class FallingBlockEntityRenderer extends EntityRenderer {
         Block var10 = Block.BLOCKS[var1.field_3888];
         World var11 = var1.method_3056();
         GL11.glDisable(2896);
-        if (var10.getBlockType() != 0) {
+        if (var10 instanceof AnvilBlock && var10.getBlockType() == 35) {
             this.field_2118.world = var11;
             Tessellator var12 = Tessellator.INSTANCE;
             var12.begin();
             var12.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
-            this.field_2118.render(var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
+            this.field_2118.method_4314((AnvilBlock)var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.field_3889);
             var12.offset(0.0, 0.0, 0.0);
             var12.end();
         } else if (var10 != null) {

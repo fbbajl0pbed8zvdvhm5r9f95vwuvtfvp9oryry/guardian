@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextureOffset;
+import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 
@@ -27,6 +29,10 @@ public abstract class EntityModel {
     }
 
     public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    }
+
+    public ModelPart method_4273(Random var1) {
+        return (ModelPart)this.parts.get(var1.nextInt(this.parts.size()));
     }
 
     protected void putTexture(String var1, int var2, int var3) {

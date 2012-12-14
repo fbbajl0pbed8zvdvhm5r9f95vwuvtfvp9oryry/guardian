@@ -179,7 +179,7 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                 var13 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var13, -var13, var13);
+                GL11.glScalef(-var13, -var13, var13);
             } else if (var4.id == Item.field_4349.id) {
                 float var10 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);

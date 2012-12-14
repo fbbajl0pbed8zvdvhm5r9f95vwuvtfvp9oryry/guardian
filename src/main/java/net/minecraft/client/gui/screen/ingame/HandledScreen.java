@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GLX;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -11,6 +12,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -23,6 +25,14 @@ public abstract class HandledScreen extends Screen {
     protected int x;
     protected int y;
     private Slot focusedSlot;
+    private Slot touchDragSlotStart = null;
+    private boolean touchIsRightClickDrag = false;
+    private ItemStack touchDragStack = null;
+    private int touchDropX = 0;
+    private int touchDropY = 0;
+    private Slot touchDropOriginSlot = null;
+    private long touchDropTime = 0L;
+    private ItemStack touchDropReturningStack = null;
 
     public HandledScreen(ScreenHandler var1) {
         this.screenHandler = var1;
@@ -58,15 +68,15 @@ public abstract class HandledScreen extends Screen {
         GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var6 / 1.0F, var7 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var10 = 0; var10 < this.screenHandler.slots.size(); var10++) {
-            Slot var12 = (Slot)this.screenHandler.slots.get(var10);
-            this.drawSlot(var12);
-            if (this.isPointOverSlot(var12, var1, var2)) {
-                this.focusedSlot = var12;
+        for (int var13 = 0; var13 < this.screenHandler.slots.size(); var13++) {
+            Slot var15 = (Slot)this.screenHandler.slots.get(var13);
+            this.drawSlot(var15);
+            if (this.isPointOverSlot(var15, var1, var2)) {
+                this.focusedSlot = var15;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
-                int var8 = var12.x;
-                int var9 = var12.y;
+                int var8 = var15.x;
+                int var9 = var15.y;
                 this.fillGradient(var8, var9, var8 + 16, var9 + 16, -2130706433, -2130706433);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
@@ -74,26 +84,51 @@ public abstract class HandledScreen extends Screen {
         }
 
         this.drawForeground(var1, var2);
-        PlayerInventory var11 = this.mc.playerEntity.inventory;
-        if (var11.getCursorStack() != null) {
-            GL11.glTranslatef(0.0F, 0.0F, 32.0F);
-            this.zOffset = 200.0F;
-            field_1346.zOffset = 200.0F;
-            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var11.getCursorStack(), var1 - var4 - 8, var2 - var5 - 8);
-            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var11.getCursorStack(), var1 - var4 - 8, var2 - var5 - 8);
-            this.zOffset = 0.0F;
-            field_1346.zOffset = 0.0F;
+        PlayerInventory var14 = this.mc.playerEntity.inventory;
+        ItemStack var16 = this.touchDragStack == null ? var14.getCursorStack() : this.touchDragStack;
+        if (var16 != null) {
+            int var17 = this.touchDragStack == null ? 8 : 0;
+            if (this.touchDragStack != null && this.touchIsRightClickDrag) {
+                var16 = var16.copy();
+                var16.count = MathHelper.ceil(var16.count / 2.0F);
+            }
+
+            this.method_4264(var16, var1 - var4 - var17, var2 - var5 - var17);
         }
 
-        if (var11.getCursorStack() == null && this.focusedSlot != null && this.focusedSlot.hasStack()) {
-            ItemStack var13 = this.focusedSlot.getStack();
-            this.method_1132(var13, var1 - var4, var2 - var5);
+        if (this.touchDropReturningStack != null) {
+            float var18 = (float)(Minecraft.getTime() - this.touchDropTime) / 100.0F;
+            if (var18 >= 1.0F) {
+                var18 = 1.0F;
+                this.touchDropReturningStack = null;
+            }
+
+            int var20 = this.touchDropOriginSlot.x - this.touchDropX;
+            int var10 = this.touchDropOriginSlot.y - this.touchDropY;
+            int var11 = this.touchDropX + (int)(var20 * var18);
+            int var12 = this.touchDropY + (int)(var10 * var18);
+            this.method_4264(this.touchDropReturningStack, var11, var12);
+        }
+
+        if (var14.getCursorStack() == null && this.focusedSlot != null && this.focusedSlot.hasStack()) {
+            ItemStack var19 = this.focusedSlot.getStack();
+            this.method_1132(var19, var1 - var4 + 8, var2 - var5 + 8);
         }
 
         GL11.glPopMatrix();
         GL11.glEnable(2896);
         GL11.glEnable(2929);
         DiffuseLighting.enableNormally();
+    }
+
+    private void method_4264(ItemStack var1, int var2, int var3) {
+        GL11.glTranslatef(0.0F, 0.0F, 32.0F);
+        this.zOffset = 200.0F;
+        field_1346.zOffset = 200.0F;
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, var1, var2, var3);
+        field_1346.renderItem(this.textRenderer, this.mc.textureManager, var1, var2, var3);
+        this.zOffset = 0.0F;
+        field_1346.zOffset = 0.0F;
     }
 
     protected void method_1132(ItemStack var1, int var2, int var3) {
@@ -105,16 +140,16 @@ public abstract class HandledScreen extends Screen {
         if (!var4.isEmpty()) {
             int var5 = 0;
 
-            for (String var7 : var4) {
-                int var8 = this.textRenderer.getStringWidth(var7);
-                if (var8 > var5) {
-                    var5 = var8;
+            for (int var6 = 0; var6 < var4.size(); var6++) {
+                int var7 = this.textRenderer.getStringWidth((String)var4.get(var6));
+                if (var7 > var5) {
+                    var5 = var7;
                 }
             }
 
             int var15 = var2 + 12;
             int var16 = var3 - 12;
-            int var17 = var5;
+            int var8 = var5;
             int var9 = 8;
             if (var4.size() > 1) {
                 var9 += 2 + (var4.size() - 1) * 10;
@@ -123,17 +158,17 @@ public abstract class HandledScreen extends Screen {
             this.zOffset = 300.0F;
             field_1346.zOffset = 300.0F;
             int var10 = -267386864;
-            this.fillGradient(var15 - 3, var16 - 4, var15 + var17 + 3, var16 - 3, var10, var10);
-            this.fillGradient(var15 - 3, var16 + var9 + 3, var15 + var17 + 3, var16 + var9 + 4, var10, var10);
-            this.fillGradient(var15 - 3, var16 - 3, var15 + var17 + 3, var16 + var9 + 3, var10, var10);
+            this.fillGradient(var15 - 3, var16 - 4, var15 + var8 + 3, var16 - 3, var10, var10);
+            this.fillGradient(var15 - 3, var16 + var9 + 3, var15 + var8 + 3, var16 + var9 + 4, var10, var10);
+            this.fillGradient(var15 - 3, var16 - 3, var15 + var8 + 3, var16 + var9 + 3, var10, var10);
             this.fillGradient(var15 - 4, var16 - 3, var15 - 3, var16 + var9 + 3, var10, var10);
-            this.fillGradient(var15 + var17 + 3, var16 - 3, var15 + var17 + 4, var16 + var9 + 3, var10, var10);
+            this.fillGradient(var15 + var8 + 3, var16 - 3, var15 + var8 + 4, var16 + var9 + 3, var10, var10);
             int var11 = 1347420415;
             int var12 = (var11 & 16711422) >> 1 | var11 & 0xFF000000;
             this.fillGradient(var15 - 3, var16 - 3 + 1, var15 - 3 + 1, var16 + var9 + 3 - 1, var11, var12);
-            this.fillGradient(var15 + var17 + 2, var16 - 3 + 1, var15 + var17 + 3, var16 + var9 + 3 - 1, var11, var12);
-            this.fillGradient(var15 - 3, var16 - 3, var15 + var17 + 3, var16 - 3 + 1, var11, var11);
-            this.fillGradient(var15 - 3, var16 + var9 + 2, var15 + var17 + 3, var16 + var9 + 3, var12, var12);
+            this.fillGradient(var15 + var8 + 2, var16 - 3 + 1, var15 + var8 + 3, var16 + var9 + 3 - 1, var11, var12);
+            this.fillGradient(var15 - 3, var16 - 3, var15 + var8 + 3, var16 - 3 + 1, var11, var11);
+            this.fillGradient(var15 - 3, var16 + var9 + 2, var15 + var8 + 3, var16 + var9 + 3, var12, var12);
 
             for (int var13 = 0; var13 < var4.size(); var13++) {
                 String var14 = (String)var4.get(var13);
@@ -183,6 +218,10 @@ public abstract class HandledScreen extends Screen {
         this.textRenderer.method_956(var1, var5, var6, -1);
         this.zOffset = 0.0F;
         field_1346.zOffset = 0.0F;
+        GL11.glEnable(2896);
+        GL11.glEnable(2929);
+        DiffuseLighting.enableNormally();
+        GL11.glEnable(32826);
     }
 
     protected void drawForeground(int var1, int var2) {
@@ -194,7 +233,12 @@ public abstract class HandledScreen extends Screen {
         int var2 = var1.x;
         int var3 = var1.y;
         ItemStack var4 = var1.getStack();
-        boolean var5 = false;
+        boolean var5 = var1 == this.touchDragSlotStart && this.touchDragStack != null && !this.touchIsRightClickDrag;
+        if (var1 == this.touchDragSlotStart && this.touchDragStack != null && this.touchIsRightClickDrag && var4 != null) {
+            var4 = var4.copy();
+            var4.count /= 2;
+        }
+
         this.zOffset = 100.0F;
         field_1346.zOffset = 100.0F;
         if (var4 == null) {
@@ -247,13 +291,91 @@ public abstract class HandledScreen extends Screen {
                 var9 = -999;
             }
 
+            if (this.mc.options.touchscreen && var8 && this.mc.playerEntity.inventory.getCursorStack() == null) {
+                this.mc.openScreen(null);
+                return;
+            }
+
             if (var9 != -1) {
-                if (var4) {
+                if (this.mc.options.touchscreen) {
+                    if (var5 != null && var5.hasStack()) {
+                        this.touchDragSlotStart = var5;
+                        this.touchDragStack = null;
+                        this.touchIsRightClickDrag = var3 == 1;
+                    } else {
+                        this.touchDragSlotStart = null;
+                    }
+                } else if (var4) {
                     this.onMouseClick(var5, var9, var3, 3);
                 } else {
                     boolean var10 = var9 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
                     this.onMouseClick(var5, var9, var3, var10 ? 1 : 0);
                 }
+            }
+        }
+    }
+
+    @Override
+    protected void mouseDragged(int var1, int var2, int var3, long var4) {
+        if (this.touchDragSlotStart != null && this.mc.options.touchscreen && this.touchDragStack == null) {
+            if (var3 == 0 || var3 == 1) {
+                Slot var6 = this.getSlotAt(var1, var2);
+                if (var6 != this.touchDragSlotStart) {
+                    this.touchDragStack = this.touchDragSlotStart.getStack();
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int var1, int var2, int var3) {
+        if (this.touchDragSlotStart != null && this.mc.options.touchscreen) {
+            if (var3 == 0 || var3 == 1) {
+                Slot var4 = this.getSlotAt(var1, var2);
+                int var5 = this.x;
+                int var6 = this.y;
+                boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
+                int var8 = -1;
+                if (var4 != null) {
+                    var8 = var4.id;
+                }
+
+                if (var7) {
+                    var8 = -999;
+                }
+
+                if (this.touchDragStack == null && var4 != this.touchDragSlotStart) {
+                    this.touchDragStack = this.touchDragSlotStart.getStack();
+                }
+
+                boolean var9 = var4 == null || !var4.hasStack();
+                if (var4 != null && var4.hasStack() && this.touchDragStack != null && ItemStack.equalsIgnoreDamage(var4.getStack(), this.touchDragStack)) {
+                    var9 |= var4.getStack().count + this.touchDragStack.count <= this.touchDragStack.getMaxCount();
+                }
+
+                if (var8 != -1 && this.touchDragStack != null && var9) {
+                    this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
+                    this.onMouseClick(var4, var8, 0, 0);
+                    if (this.mc.playerEntity.inventory.getCursorStack() != null) {
+                        this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
+                        this.touchDropX = var1 - var5;
+                        this.touchDropY = var2 - var6;
+                        this.touchDropOriginSlot = this.touchDragSlotStart;
+                        this.touchDropReturningStack = this.touchDragStack;
+                        this.touchDropTime = Minecraft.getTime();
+                    } else {
+                        this.touchDropReturningStack = null;
+                    }
+                } else if (this.touchDragStack != null) {
+                    this.touchDropX = var1 - var5;
+                    this.touchDropY = var2 - var6;
+                    this.touchDropOriginSlot = this.touchDragSlotStart;
+                    this.touchDropReturningStack = this.touchDragStack;
+                    this.touchDropTime = Minecraft.getTime();
+                }
+
+                this.touchDragStack = null;
+                this.touchDragSlotStart = null;
             }
         }
     }

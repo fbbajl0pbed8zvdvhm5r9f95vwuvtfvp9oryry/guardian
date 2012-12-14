@@ -61,7 +61,7 @@ public class StoneSlabItem extends BlockItem {
                     var4 + 0.5F,
                     var5 + 0.5F,
                     var6 + 0.5F,
-                    this.doubleSlab.soundGroup.getStepId(),
+                    this.doubleSlab.soundGroup.getPlaceId(),
                     (this.doubleSlab.soundGroup.getVolume() + 1.0F) / 2.0F,
                     this.doubleSlab.soundGroup.getPitch() * 0.8F
                 );
@@ -110,7 +110,7 @@ public class StoneSlabItem extends BlockItem {
                     var4 + 0.5F,
                     var5 + 0.5F,
                     var6 + 0.5F,
-                    this.doubleSlab.soundGroup.getStepId(),
+                    this.doubleSlab.soundGroup.getPlaceId(),
                     (this.doubleSlab.soundGroup.getVolume() + 1.0F) / 2.0F,
                     this.doubleSlab.soundGroup.getPitch() * 0.8F
                 );

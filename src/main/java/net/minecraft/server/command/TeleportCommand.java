@@ -48,6 +48,11 @@ public class TeleportCommand extends AbstractCommand {
                     throw new PlayerNotFoundException();
                 }
 
+                if (var14.world != var3.world) {
+                    method_2890(var1, "commands.tp.notSameDimension");
+                    return;
+                }
+
                 var3.field_2823.requestTeleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
                 method_2890(var1, "commands.tp.success", var3.getTranslationKey(), var14.getTranslationKey());
             }

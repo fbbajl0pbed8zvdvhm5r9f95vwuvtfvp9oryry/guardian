@@ -1,7 +1,5 @@
 package net.minecraft.enchantment;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.mob.MobEntity;
 
@@ -43,7 +41,6 @@ public class DamageEnchantment extends Enchantment {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getTranslationKey() {
         return "enchantment.damage." + TYPE_NAMES[this.typeIndex];

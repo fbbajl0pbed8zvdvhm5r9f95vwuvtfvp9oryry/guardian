@@ -54,6 +54,10 @@ public class SilverfishEntity extends HostileEntity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         if (this.field_3934 <= 0 && (var1 instanceof EntityDamageSource || var1 == DamageSource.MAGIC)) {
             this.field_3934 = 20;
         }
@@ -71,7 +75,7 @@ public class SilverfishEntity extends HostileEntity {
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.silverfish.step", 0.15F, 1.0F);
+        this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
     @Override

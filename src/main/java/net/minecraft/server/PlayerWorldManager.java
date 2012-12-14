@@ -34,14 +34,14 @@ public class PlayerWorldManager {
     }
 
     public void method_2111() {
-        for (class_793 var2 : this.field_2792) {
-            var2.method_2117();
+        for (int var1 = 0; var1 < this.field_2792.size(); var1++) {
+            ((class_793)this.field_2792.get(var1)).method_2117();
         }
 
         this.field_2792.clear();
         if (this.players.isEmpty()) {
-            Dimension var3 = this.world.dimension;
-            if (!var3.containsWorldSpawn()) {
+            Dimension var2 = this.world.dimension;
+            if (!var2.containsWorldSpawn()) {
                 this.world.chunkCache.unloadAll();
             }
         }

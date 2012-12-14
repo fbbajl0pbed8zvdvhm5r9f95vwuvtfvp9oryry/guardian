@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 
 public class DataTracker {
@@ -75,9 +76,10 @@ public class DataTracker {
         class_879 var2;
         try {
             var2 = (class_879)this.entries.get(var1);
-        } catch (Throwable var5) {
-            CrashReport var4 = new CrashReport("getting synched entity data", var5);
-            var4.method_22517("EntityData ID", var1);
+        } catch (Throwable var6) {
+            CrashReport var4 = CrashReport.create(var6, "Getting synched entity data");
+            CrashReportSection var5 = var4.addElement("Synched entity data");
+            var5.add("Data ID", var1);
             throw new CrashException(var4);
         }
 
@@ -184,13 +186,7 @@ public class DataTracker {
                 break;
             case 5:
                 ItemStack var4 = (ItemStack)var1.method_2710();
-                if (var4 == null) {
-                    var0.writeShort(-1);
-                } else {
-                    var0.writeShort(var4.getItem().id);
-                    var0.writeByte(var4.count);
-                    var0.writeShort(var4.getData());
-                }
+                Packet.writeItemStack(var4, var0);
                 break;
             case 6:
                 BlockPos var3 = (BlockPos)var1.method_2710();
@@ -228,20 +224,13 @@ public class DataTracker {
                     var5 = new class_879(var3, var4, Packet.getString(var0, 64));
                     break;
                 case 5:
-                    short var6 = var0.readShort();
-                    if (var6 > -1) {
-                        byte var10 = var0.readByte();
-                        short var11 = var0.readShort();
-                        var5 = new class_879(var3, var4, new ItemStack(var6, var10, var11));
-                    } else {
-                        var5 = new class_879(var3, var4, null);
-                    }
+                    var5 = new class_879(var3, var4, Packet.readItemStack(var0));
                     break;
                 case 6:
+                    int var6 = var0.readInt();
                     int var7 = var0.readInt();
                     int var8 = var0.readInt();
-                    int var9 = var0.readInt();
-                    var5 = new class_879(var3, var4, new BlockPos(var7, var8, var9));
+                    var5 = new class_879(var3, var4, new BlockPos(var6, var7, var8));
             }
 
             var1.add(var5);

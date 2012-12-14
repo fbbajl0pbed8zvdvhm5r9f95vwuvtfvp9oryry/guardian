@@ -36,9 +36,9 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
         ChunkPos var5 = new ChunkPos(var2, var3);
         synchronized (this.field_4781) {
             if (this.chunksBeingSaved.contains(var5)) {
-                for (class_1206 var8 : this.field_4779) {
-                    if (var8.field_4783.equals(var5)) {
-                        var4 = var8.field_4784;
+                for (int var7 = 0; var7 < this.field_4779.size(); var7++) {
+                    if (((class_1206)this.field_4779.get(var7)).field_4783.equals(var5)) {
+                        var4 = ((class_1206)this.field_4779.get(var7)).field_4784;
                         break;
                     }
                 }
@@ -46,12 +46,12 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
         }
 
         if (var4 == null) {
-            DataInputStream var11 = RegionIo.read(this.saveLocation, var2, var3);
-            if (var11 == null) {
+            DataInputStream var10 = RegionIo.read(this.saveLocation, var2, var3);
+            if (var10 == null) {
                 return null;
             }
 
-            var4 = NbtIo.read(var11);
+            var4 = NbtIo.read(var10);
         }
 
         return this.validateChunk(var1, var2, var3, var4);

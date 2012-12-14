@@ -12,7 +12,7 @@ public class ClientTypeProvider implements Callable {
     }
 
     public String call() {
-        return "Client";
+        return "Client (map_client.txt)";
     }
 }
 

@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 import net.minecraft.util.SharedConstants;
@@ -35,7 +36,11 @@ public class SignEditScreen extends Screen {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        this.mc.method_2960().sendPacket(new SignUpdateS2CPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
+        ClientLoopbackPlayNetworkHandler var1 = this.mc.method_2960();
+        if (var1 != null) {
+            var1.sendPacket(new SignUpdateS2CPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
+        }
+
         this.sign.setEditable(true);
     }
 

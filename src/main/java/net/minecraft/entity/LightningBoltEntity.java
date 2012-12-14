@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -20,7 +21,7 @@ public class LightningBoltEntity extends WeatherEntity {
         this.ambientTick = 2;
         this.seed = this.random.nextLong();
         this.remainingActions = this.random.nextInt(3) + 1;
-        if (var1.difficulty >= 2 && var1.isRegionAroundLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
+        if (!var1.isClient && var1.difficulty >= 2 && var1.isRegionAroundLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
             int var8 = MathHelper.floor(var2);
             int var9 = MathHelper.floor(var4);
             int var10 = MathHelper.floor(var6);
@@ -55,7 +56,7 @@ public class LightningBoltEntity extends WeatherEntity {
                 this.remainingActions--;
                 this.ambientTick = 1;
                 this.seed = this.random.nextLong();
-                if (this.world.isRegionAroundLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
+                if (!this.world.isClient && this.world.isRegionAroundLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
                     int var1 = MathHelper.floor(this.x);
                     int var2 = MathHelper.floor(this.y);
                     int var3 = MathHelper.floor(this.z);
@@ -66,13 +67,15 @@ public class LightningBoltEntity extends WeatherEntity {
             }
         }
 
-        if (this.ambientTick >= 0) {
+        if (!this.world.isClient && this.ambientTick >= 0) {
             double var6 = 3.0;
-
-            for (Entity var5 : this.world
+            List var7 = this.world
                 .getEntitiesIn(
                     this, Box.getLocalPool().getOrCreate(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6)
-                )) {
+                );
+
+            for (int var4 = 0; var4 < var7.size(); var4++) {
+                Entity var5 = (Entity)var7.get(var4);
                 var5.onLightningStrike(this);
             }
 

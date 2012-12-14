@@ -30,11 +30,11 @@ public class JukeboxBlock extends BlockWithEntity {
         return true;
     }
 
-    public void method_369(World var1, int var2, int var3, int var4, int var5) {
+    public void method_369(World var1, int var2, int var3, int var4, ItemStack var5) {
         if (!var1.isClient) {
             JukeboxBlockEntity var6 = (JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var6 != null) {
-                var6.field_5001 = var5;
+                var6.field_5001 = var5.copy();
                 var6.markDirty();
                 var1.method_3672(var2, var3, var4, 1);
             }
@@ -45,20 +45,21 @@ public class JukeboxBlock extends BlockWithEntity {
         if (!var1.isClient) {
             JukeboxBlockEntity var5 = (JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var5 != null) {
-                int var6 = var5.field_5001;
-                if (var6 != 0) {
+                ItemStack var6 = var5.field_5001;
+                if (var6 != null) {
                     var1.dispatchEvent(1005, var2, var3, var4, 0);
                     var1.playRecord(null, var2, var3, var4);
-                    var5.field_5001 = 0;
+                    var5.field_5001 = null;
                     var5.markDirty();
                     var1.method_3672(var2, var3, var4, 0);
                     float var7 = 0.7F;
                     double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
                     double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;
                     double var12 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
-                    ItemEntity var14 = new ItemEntity(var1, var2 + var8, var3 + var10, var4 + var12, new ItemStack(var6, 1, 0));
-                    var14.pickupDelay = 10;
-                    var1.spawnEntity(var14);
+                    ItemStack var14 = var6.copy();
+                    ItemEntity var15 = new ItemEntity(var1, var2 + var8, var3 + var10, var4 + var12, var14);
+                    var15.pickupDelay = 10;
+                    var1.spawnEntity(var15);
                 }
             }
         }

@@ -8,7 +8,7 @@ import net.minecraft.entity.passive.AnimalEntity;
 
 public enum EntityCategory {
     MONSTER(Monster.class, 70, Material.AIR, false, false),
-    CREATURE(AnimalEntity.class, 15, Material.AIR, true, true),
+    CREATURE(AnimalEntity.class, 10, Material.AIR, true, true),
     AMBIENT(AmbientEntity.class, 15, Material.AIR, true, false),
     WATER_CREATURE(WaterCreatureEntity.class, 5, Material.WATER, true, false);
 

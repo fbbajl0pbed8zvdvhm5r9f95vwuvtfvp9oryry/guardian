@@ -2,10 +2,13 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.screen.ChestScreenHandler;
+import net.minecraft.util.math.Box;
 
 public class ChestBlockEntity extends BlockEntity implements Inventory {
     private ItemStack[] inventoryStacks = new ItemStack[36];
@@ -125,6 +128,34 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         this.neighborChestsChecked = false;
     }
 
+    private void method_4205(ChestBlockEntity var1, int var2) {
+        if (var1.isRemoved()) {
+            this.neighborChestsChecked = false;
+        } else if (this.neighborChestsChecked) {
+            switch (var2) {
+                case 0:
+                    if (this.neighborChestSouth != var1) {
+                        this.neighborChestsChecked = false;
+                    }
+                    break;
+                case 1:
+                    if (this.neighborChestWest != var1) {
+                        this.neighborChestsChecked = false;
+                    }
+                    break;
+                case 2:
+                    if (this.neighborChestNorth != var1) {
+                        this.neighborChestsChecked = false;
+                    }
+                    break;
+                case 3:
+                    if (this.neighborChestEast != var1) {
+                        this.neighborChestsChecked = false;
+                    }
+            }
+        }
+    }
+
     public void checkNeighborChests() {
         if (!this.neighborChestsChecked) {
             this.neighborChestsChecked = true;
@@ -149,19 +180,19 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             }
 
             if (this.neighborChestNorth != null) {
-                this.neighborChestNorth.resetBlock();
+                this.neighborChestNorth.method_4205(this, 0);
             }
 
             if (this.neighborChestSouth != null) {
-                this.neighborChestSouth.resetBlock();
+                this.neighborChestSouth.method_4205(this, 2);
             }
 
             if (this.neighborChestEast != null) {
-                this.neighborChestEast.resetBlock();
+                this.neighborChestEast.method_4205(this, 1);
             }
 
             if (this.neighborChestWest != null) {
-                this.neighborChestWest.resetBlock();
+                this.neighborChestWest.method_4205(this, 3);
             }
         }
     }
@@ -170,50 +201,66 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public void method_545() {
         super.method_545();
         this.checkNeighborChests();
-        if (++this.ticksOpen % 20 * 4 == 0) {
+        this.ticksOpen++;
+        if (!this.world.isClient && this.viewerCount != 0 && (this.ticksOpen + this.x + this.y + this.z) % 200 == 0) {
+            this.viewerCount = 0;
+            float var1 = 5.0F;
+
+            for (PlayerEntity var4 : this.world
+                .getEntitiesInBox(
+                    PlayerEntity.class,
+                    Box.getLocalPool().getOrCreate(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
+                )) {
+                if (var4.openScreenHandler instanceof ChestScreenHandler) {
+                    Inventory var5 = ((ChestScreenHandler)var4.openScreenHandler).getInventory();
+                    if (var5 == this || var5 instanceof DoubleInventory && ((DoubleInventory)var5).isPart(this)) {
+                        this.viewerCount++;
+                    }
+                }
+            }
         }
 
         this.animationAnglePrev = this.animationAngle;
-        float var1 = 0.1F;
+        float var8 = 0.1F;
         if (this.viewerCount > 0 && this.animationAngle == 0.0F && this.neighborChestNorth == null && this.neighborChestWest == null) {
-            double var2 = this.x + 0.5;
-            double var4 = this.z + 0.5;
+            double var9 = this.x + 0.5;
+            double var12 = this.z + 0.5;
             if (this.neighborChestSouth != null) {
-                var4 += 0.5;
+                var12 += 0.5;
             }
 
             if (this.neighborChestEast != null) {
-                var2 += 0.5;
+                var9 += 0.5;
             }
 
-            this.world.playSound(var2, this.y + 0.5, var4, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationAngle > 0.0F || this.viewerCount > 0 && this.animationAngle < 1.0F) {
-            float var8 = this.animationAngle;
+            float var10 = this.animationAngle;
             if (this.viewerCount > 0) {
-                this.animationAngle += var1;
+                this.animationAngle += var8;
             } else {
-                this.animationAngle -= var1;
+                this.animationAngle -= var8;
             }
 
             if (this.animationAngle > 1.0F) {
                 this.animationAngle = 1.0F;
             }
 
-            float var3 = 0.5F;
-            if (this.animationAngle < var3 && var8 >= var3 && this.neighborChestNorth == null && this.neighborChestWest == null) {
-                double var9 = this.x + 0.5;
+            float var11 = 0.5F;
+            if (this.animationAngle < var11 && var10 >= var11 && this.neighborChestNorth == null && this.neighborChestWest == null) {
+                double var13 = this.x + 0.5;
                 double var6 = this.z + 0.5;
                 if (this.neighborChestSouth != null) {
                     var6 += 0.5;
                 }
 
                 if (this.neighborChestEast != null) {
-                    var9 += 0.5;
+                    var13 += 0.5;
                 }
 
-                this.world.playSound(var9, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationAngle < 0.0F) {
@@ -243,9 +290,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void markRemoved() {
+        super.markRemoved();
         this.resetBlock();
         this.checkNeighborChests();
-        super.markRemoved();
     }
 }
 

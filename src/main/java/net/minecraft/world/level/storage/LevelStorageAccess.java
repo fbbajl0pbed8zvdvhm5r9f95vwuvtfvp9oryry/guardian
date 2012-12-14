@@ -26,5 +26,8 @@ public interface LevelStorageAccess {
     boolean needsConversion(String worldName);
 
     boolean convert(String worldName, ProgressListener progressListener);
+
+    @Environment(EnvType.CLIENT)
+    boolean levelExists(String name);
 }
 

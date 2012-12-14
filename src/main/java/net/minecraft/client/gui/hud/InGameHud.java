@@ -292,11 +292,11 @@ public class InGameHud extends DrawableHelper {
             String var45 = "" + this.mc.playerEntity.experienceLevel;
             int var49 = (var6 - var8.getStringWidth(var45)) / 2;
             int var51 = var7 - 31 - 4;
-            var8.method_4247(var45, var49 + 1, var51, 0);
-            var8.method_4247(var45, var49 - 1, var51, 0);
-            var8.method_4247(var45, var49, var51 + 1, 0);
-            var8.method_4247(var45, var49, var51 - 1, 0);
-            var8.method_4247(var45, var49, var51, var41);
+            var8.draw(var45, var49 + 1, var51, 0);
+            var8.draw(var45, var49 - 1, var51, 0);
+            var8.draw(var45, var49, var51 + 1, 0);
+            var8.draw(var45, var49, var51 - 1, 0);
+            var8.draw(var45, var49, var51, var41);
             this.mc.profiler.pop();
         }
 
@@ -317,7 +317,7 @@ public class InGameHud extends DrawableHelper {
         if (this.mc.options.debugEnabled) {
             this.mc.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 1.4.2 (" + this.mc.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956("Minecraft 1.4.4 (" + this.mc.fpsDebugString + ")", 2, 2, 16777215);
             var8.method_956(this.mc.getChunkDebugString(), 2, 12, 16777215);
             var8.method_956(this.mc.getEntitiesDebugString(), 2, 22, 16777215);
             var8.method_956(this.mc.getParticleDebugString(), 2, 32, 16777215);
@@ -395,7 +395,7 @@ public class InGameHud extends DrawableHelper {
                     var47 = Color.HSBtoRGB(var38 / 50.0F, 0.7F, 0.6F) & 16777215;
                 }
 
-                var8.method_4247(this.overlayMessage, -var8.getStringWidth(this.overlayMessage) / 2, -4, var47 + (var43 << 24));
+                var8.draw(this.overlayMessage, -var8.getStringWidth(this.overlayMessage) / 2, -4, var47 + (var43 << 24));
                 GL11.glDisable(3042);
                 GL11.glPopMatrix();
             }

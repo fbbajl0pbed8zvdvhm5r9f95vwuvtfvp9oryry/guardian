@@ -1,7 +1,9 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityCategoryProvider;
 import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -33,6 +35,21 @@ public abstract class WaterCreatureEntity extends PathAwareEntity implements Ent
     @Override
     protected int method_2585(PlayerEntity var1) {
         return 1 + this.world.random.nextInt(3);
+    }
+
+    @Override
+    public void baseTick() {
+        int var1 = this.getAir();
+        super.baseTick();
+        if (this.isAlive() && !this.isSubmergedIn(Material.WATER)) {
+            this.setAir(--var1);
+            if (this.getAir() == -20) {
+                this.setAir(0);
+                this.damage(DamageSource.DROWN, 2);
+            }
+        } else {
+            this.setAir(300);
+        }
     }
 }
 

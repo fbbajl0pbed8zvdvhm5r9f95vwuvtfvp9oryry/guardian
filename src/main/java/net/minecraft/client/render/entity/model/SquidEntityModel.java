@@ -42,8 +42,8 @@ public class SquidEntityModel extends EntityModel {
         this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.field_1546.render(var7);
 
-        for (ModelPart var11 : this.field_1547) {
-            var11.render(var7);
+        for (int var8 = 0; var8 < this.field_1547.length; var8++) {
+            this.field_1547[var8].render(var7);
         }
     }
 }

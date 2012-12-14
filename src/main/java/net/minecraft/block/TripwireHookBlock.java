@@ -63,25 +63,30 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        byte var9 = 0;
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        byte var10 = 0;
         if (var5 == 2 && var1.method_3656(var2, var3, var4 + 1, true)) {
-            var9 = 2;
+            var10 = 2;
         }
 
         if (var5 == 3 && var1.method_3656(var2, var3, var4 - 1, true)) {
-            var9 = 0;
+            var10 = 0;
         }
 
         if (var5 == 4 && var1.method_3656(var2 + 1, var3, var4, true)) {
-            var9 = 1;
+            var10 = 1;
         }
 
         if (var5 == 5 && var1.method_3656(var2 - 1, var3, var4, true)) {
-            var9 = 3;
+            var10 = 3;
         }
 
-        this.method_496(var1, var2, var3, var4, this.id, var9, false, -1, 0);
+        return var10;
+    }
+
+    @Override
+    public void method_4186(World var1, int var2, int var3, int var4, int var5) {
+        this.method_496(var1, var2, var3, var4, this.id, var5, false, -1, 0);
     }
 
     @Override

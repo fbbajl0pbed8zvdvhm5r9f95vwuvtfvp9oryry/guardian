@@ -100,7 +100,8 @@ public class VillageState extends PersistentState {
     }
 
     private void method_2849() {
-        for (VillageDoor var2 : this.doors) {
+        for (int var1 = 0; var1 < this.doors.size(); var1++) {
+            VillageDoor var2 = (VillageDoor)this.doors.get(var1);
             boolean var3 = false;
 
             for (Village var5 : this.villages) {

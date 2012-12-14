@@ -87,7 +87,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        field_3848.info("Starting integrated minecraft server version 1.4.2");
+        field_3848.info("Starting integrated minecraft server version 1.4.4");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -159,8 +159,8 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.method_22519("Type", new IntegratedServerTypeProvider(this));
-        var1.method_22519("Is Modded", new IsIntegratedServerModdedProvider(this));
+        var1.getSystemDetailsSection().add("Type", new IntegratedServerTypeProvider(this));
+        var1.getSystemDetailsSection().add("Is Modded", new IsIntegratedServerModdedProvider(this));
         return var1;
     }
 

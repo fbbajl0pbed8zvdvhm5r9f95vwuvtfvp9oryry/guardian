@@ -71,8 +71,9 @@ public class JungleTreeFeature extends Feature {
 
                         for (int var16 = var5 - var13; var16 <= var5 + var13; var16++) {
                             int var17 = var16 - var5;
-                            if ((Math.abs(var15) != var13 || Math.abs(var17) != var13 || var2.nextInt(2) != 0 && var25 != 0)
-                                && !Block.field_493[var1.getBlock(var14, var21, var16)]) {
+                            if ((Math.abs(var15) != var13 || Math.abs(var17) != var13 || var2.nextInt(2) != 0 && var25 != 0) && var1.isAir(var14, var21, var16)
+                                )
+                             {
                                 this.method_4027(var1, var14, var21, var16, Block.LEAVES.id, this.field_4903);
                             }
                         }

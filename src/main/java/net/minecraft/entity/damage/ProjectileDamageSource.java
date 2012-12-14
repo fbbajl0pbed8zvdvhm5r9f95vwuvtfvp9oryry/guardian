@@ -24,7 +24,9 @@ public class ProjectileDamageSource extends EntityDamageSource {
 
     @Override
     public String method_2420(PlayerEntity var1) {
-        return CommonI18n.translate("death." + this.name, var1.username, this.attacker.getTranslationKey());
+        return CommonI18n.translate(
+            "death." + this.name, var1.username, this.attacker == null ? this.source.getTranslationKey() : this.attacker.getTranslationKey()
+        );
     }
 }
 

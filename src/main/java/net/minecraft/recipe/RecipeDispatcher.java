@@ -133,13 +133,13 @@ public class RecipeDispatcher {
         int var5 = 0;
         int var6 = 0;
         if (var2[var4] instanceof String[]) {
-            String[] var13 = (String[])var2[var4++];
+            String[] var11 = (String[])var2[var4++];
 
-            for (String var11 : var13) {
-                String var12 = var11;
+            for (int var8 = 0; var8 < var11.length; var8++) {
+                String var9 = var11[var8];
                 var6++;
-                var5 = var12.length();
-                var3 = var3 + var12;
+                var5 = var9.length();
+                var3 = var3 + var9;
             }
         } else {
             while (var2[var4] instanceof String) {
@@ -150,35 +150,35 @@ public class RecipeDispatcher {
             }
         }
 
-        HashMap var14 = new HashMap();
+        HashMap var12 = new HashMap();
 
         while (var4 < var2.length) {
-            Character var15 = (Character)var2[var4];
-            ItemStack var17 = null;
+            Character var13 = (Character)var2[var4];
+            ItemStack var15 = null;
             if (var2[var4 + 1] instanceof Item) {
-                var17 = new ItemStack((Item)var2[var4 + 1]);
+                var15 = new ItemStack((Item)var2[var4 + 1]);
             } else if (var2[var4 + 1] instanceof Block) {
-                var17 = new ItemStack((Block)var2[var4 + 1], 1, -1);
+                var15 = new ItemStack((Block)var2[var4 + 1], 1, -1);
             } else if (var2[var4 + 1] instanceof ItemStack) {
-                var17 = (ItemStack)var2[var4 + 1];
+                var15 = (ItemStack)var2[var4 + 1];
             }
 
-            var14.put(var15, var17);
+            var12.put(var13, var15);
             var4 += 2;
         }
 
-        ItemStack[] var16 = new ItemStack[var5 * var6];
+        ItemStack[] var14 = new ItemStack[var5 * var6];
 
-        for (int var18 = 0; var18 < var5 * var6; var18++) {
-            char var19 = var3.charAt(var18);
-            if (var14.containsKey(var19)) {
-                var16[var18] = ((ItemStack)var14.get(var19)).copy();
+        for (int var16 = 0; var16 < var5 * var6; var16++) {
+            char var10 = var3.charAt(var16);
+            if (var12.containsKey(var10)) {
+                var14[var16] = ((ItemStack)var12.get(var10)).copy();
             } else {
-                var16[var18] = null;
+                var14[var16] = null;
             }
         }
 
-        this.recipes.add(new ShapedRecipeType(var5, var6, var16, var1));
+        this.recipes.add(new ShapedRecipeType(var5, var6, var14, var1));
     }
 
     void registerShapelessRecipe(ItemStack var1, Object... var2) {
@@ -233,7 +233,8 @@ public class RecipeDispatcher {
 
             return new ItemStack(var4.id, 1, var10);
         } else {
-            for (RecipeType var13 : this.recipes) {
+            for (int var11 = 0; var11 < this.recipes.size(); var11++) {
+                RecipeType var13 = (RecipeType)this.recipes.get(var11);
                 if (var13.matches(var1, var2)) {
                     return var13.getResult(var1);
                 }

@@ -79,7 +79,7 @@ class class_1319 extends ListWidget {
         ItemStack var7 = var6.method_4109() == 0 ? null : new ItemStack(var6.method_4109(), 1, var6.getBlockData());
         String var8 = var7 == null ? "Air" : Item.ITEMS[var6.method_4109()].getName(var7);
         this.method_4237(var2, var3, var7);
-        this.field_5071.textRenderer.method_4247(var8, var2 + 18 + 5, var3 + 3, 16777215);
+        this.field_5071.textRenderer.draw(var8, var2 + 18 + 5, var3 + 3, 16777215);
         String var9;
         if (var1 == 0) {
             var9 = CommonI18n.translate("createWorld.customize.flat.layer.top", var6.getThickness());
@@ -89,7 +89,7 @@ class class_1319 extends ListWidget {
             var9 = CommonI18n.translate("createWorld.customize.flat.layer", var6.getThickness());
         }
 
-        this.field_5071.textRenderer.method_4247(var9, var2 + 2 + 213 - this.field_5071.textRenderer.getStringWidth(var9), var3 + 3, 16777215);
+        this.field_5071.textRenderer.draw(var9, var2 + 2 + 213 - this.field_5071.textRenderer.getStringWidth(var9), var3 + 3, 16777215);
     }
 
     @Override

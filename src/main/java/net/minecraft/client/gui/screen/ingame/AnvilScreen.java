@@ -53,7 +53,7 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     @Override
     protected void drawForeground(int var1, int var2) {
         GL11.glDisable(2896);
-        this.textRenderer.method_4247(CommonI18n.translate("container.repair"), 60, 6, 4210752);
+        this.textRenderer.draw(CommonI18n.translate("container.repair"), 60, 6, 4210752);
         if (this.anvilScreenHandler.repairCost > 0) {
             int var3 = 8453920;
             boolean var4 = true;
@@ -75,12 +75,12 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
                     fill(var7 - 3, var8 - 2, this.backgroundWidth - 7, var8 + 10, -16777216);
                     fill(var7 - 2, var8 - 1, this.backgroundWidth - 8, var8 + 9, -12895429);
                 } else {
-                    this.textRenderer.method_4247(var5, var7, var8 + 1, var6);
-                    this.textRenderer.method_4247(var5, var7 + 1, var8, var6);
-                    this.textRenderer.method_4247(var5, var7 + 1, var8 + 1, var6);
+                    this.textRenderer.draw(var5, var7, var8 + 1, var6);
+                    this.textRenderer.draw(var5, var7 + 1, var8, var6);
+                    this.textRenderer.draw(var5, var7 + 1, var8 + 1, var6);
                 }
 
-                this.textRenderer.method_4247(var5, var7, var8, var3);
+                this.textRenderer.draw(var5, var7, var8, var3);
             }
         }
 

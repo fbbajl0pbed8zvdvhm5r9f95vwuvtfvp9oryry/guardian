@@ -25,14 +25,16 @@ public class RedstoneTorchBlock extends TorchBlock {
             turnOffEntries.put(var1, new ArrayList());
         }
 
+        List var6 = (List)turnOffEntries.get(var1);
         if (var5) {
-            ((List)turnOffEntries.get(var1)).add(new class_166(var2, var3, var4, var1.getLastUpdateTime()));
+            var6.add(new class_166(var2, var3, var4, var1.getLastUpdateTime()));
         }
 
-        int var6 = 0;
+        int var7 = 0;
 
-        for (class_166 var8 : (List)turnOffEntries.get(var1)) {
-            if (var8.field_294 == var2 && var8.field_295 == var3 && var8.field_296 == var4 && ++var6 >= 8) {
+        for (int var8 = 0; var8 < var6.size(); var8++) {
+            class_166 var9 = (class_166)var6.get(var8);
+            if (var9.field_294 == var2 && var9.field_295 == var3 && var9.field_296 == var4 && ++var7 >= 8) {
                 return true;
             }
         }

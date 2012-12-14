@@ -42,7 +42,6 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.class_737;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.provider.server.IsDedicatedServerModdedProvider;
 import net.minecraft.util.crash.provider.server.PlayerCountProvider;
 import net.minecraft.util.crash.provider.server.ProfilerLocationProvider;
 import net.minecraft.util.crash.provider.server.ServerVec3dPoolSizeProvider;
@@ -63,7 +62,7 @@ import net.minecraft.world.level.storage.AnvilLevelStorage;
 import net.minecraft.world.level.storage.LevelStorageAccess;
 import net.minecraft.world.level.storage.WorldSaveException;
 
-public abstract class MinecraftServer implements Runnable, Snoopable, CommandSource {
+public abstract class MinecraftServer implements CommandSource, Runnable, Snoopable {
     public static Logger field_3848 = Logger.getLogger("Minecraft");
     private static MinecraftServer instance = null;
     private final LevelStorageAccess saveStorage;
@@ -287,8 +286,9 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
             field_3848.info("Saving worlds");
             this.saveWorlds(false);
 
-            for (ServerWorld var4 : this.worlds) {
-                var4.close();
+            for (int var1 = 0; var1 < this.worlds.length; var1++) {
+                ServerWorld var2 = this.worlds[var1];
+                var2.close();
             }
 
             if (this.snooper != null && this.snooper.isActive()) {
@@ -456,8 +456,23 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
                 }
 
                 this.profiler.push("tick");
-                var4.tick();
-                var4.tickEntities();
+
+                try {
+                    var4.tick();
+                } catch (Throwable var8) {
+                    CrashReport var6 = CrashReport.create(var8, "Exception ticking world");
+                    var4.addToCrashReport(var6);
+                    throw new CrashException(var6);
+                }
+
+                try {
+                    var4.tickEntities();
+                } catch (Throwable var7) {
+                    CrashReport var10 = CrashReport.create(var7, "Exception ticking world entities");
+                    var4.addToCrashReport(var10);
+                    throw new CrashException(var10);
+                }
+
                 this.profiler.pop();
                 this.profiler.push("tracker");
                 var4.getEntityTracker().method_2095();
@@ -474,8 +489,8 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
         this.playerManager.updatePlayerLatency();
         this.profiler.swap("tickables");
 
-        for (Tickable var6 : this.tickables) {
-            var6.tick();
+        for (int var9 = 0; var9 < this.tickables.size(); var9++) {
+            ((Tickable)this.tickables.get(var9)).tick();
         }
 
         this.profiler.pop();
@@ -605,7 +620,7 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     public String getVersion() {
-        return "1.4.2";
+        return "1.4.4";
     }
 
     public int getCurrentPlayerCount() {
@@ -649,22 +664,13 @@ public abstract class MinecraftServer implements Runnable, Snoopable, CommandSou
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
-        var1.method_22519("Is Modded", new IsDedicatedServerModdedProvider(this));
-        var1.method_22519("Profiler Position", new ProfilerLocationProvider(this));
+        var1.getSystemDetailsSection().add("Profiler Position", new ProfilerLocationProvider(this));
         if (this.worlds != null && this.worlds.length > 0 && this.worlds[0] != null) {
-            var1.method_22519("Vec3 Pool Size", new ServerVec3dPoolSizeProvider(this));
+            var1.getSystemDetailsSection().add("Vec3 Pool Size", new ServerVec3dPoolSizeProvider(this));
         }
 
         if (this.playerManager != null) {
-            var1.method_22519("Player Count", new PlayerCountProvider(this));
-        }
-
-        if (this.worlds != null) {
-            for (ServerWorld var5 : this.worlds) {
-                if (var5 != null) {
-                    var5.method_4684(var1);
-                }
-            }
+            var1.getSystemDetailsSection().add("Player Count", new PlayerCountProvider(this));
         }
 
         return var1;

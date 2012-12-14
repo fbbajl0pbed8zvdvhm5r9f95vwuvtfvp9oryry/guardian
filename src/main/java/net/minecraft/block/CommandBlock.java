@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.material.Material;
@@ -23,16 +24,25 @@ public class CommandBlock extends BlockWithEntity {
             int var7 = var1.getBlockData(var2, var3, var4);
             boolean var8 = (var7 & 1) != 0;
             if (var6 && !var8) {
-                BlockEntity var9 = var1.getBlockEntity(var2, var3, var4);
-                if (var9 != null && var9 instanceof CommandBlockBlockEntity) {
-                    ((CommandBlockBlockEntity)var9).method_4206(var1);
-                }
-
                 var1.method_3682(var2, var3, var4, var7 | 1);
+                var1.method_3599(var2, var3, var4, this.id, this.method_473());
             } else if (!var6 && var8) {
                 var1.method_3682(var2, var3, var4, var7 & -2);
             }
         }
+    }
+
+    @Override
+    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
+        BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
+        if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
+            ((CommandBlockBlockEntity)var6).method_4206(var1);
+        }
+    }
+
+    @Override
+    public int method_473() {
+        return 1;
     }
 
     @Override

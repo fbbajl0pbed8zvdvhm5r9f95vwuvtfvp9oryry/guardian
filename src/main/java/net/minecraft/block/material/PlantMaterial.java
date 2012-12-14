@@ -3,6 +3,7 @@ package net.minecraft.block.material;
 public class PlantMaterial extends Material {
     public PlantMaterial(MaterialColor var1) {
         super(var1);
+        this.setCanBeBrokenInAdventureMode();
     }
 
     @Override

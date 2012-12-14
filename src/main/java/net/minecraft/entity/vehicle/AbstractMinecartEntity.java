@@ -79,7 +79,7 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
 
     @Override
     public Box getHardCollisionBox(Entity var1) {
-        return var1.boundingBox;
+        return var1.isPushable() ? var1.boundingBox : null;
     }
 
     @Override
@@ -111,61 +111,65 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
-        if (!this.world.isClient && !this.removed) {
-            this.setDamageWobbleSide(-this.getDamageWobbleSide());
-            this.setDamageWobbleTicks(10);
-            this.scheduleVelocityUpdate();
-            this.method_3061(this.method_3065() + var2 * 10);
-            if (var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode) {
-                this.method_3061(100);
-            }
-
-            if (this.method_3065() > 40) {
-                if (this.rider != null) {
-                    this.rider.startRiding(this);
-                }
-
-                this.remove();
-                this.method_2493(Item.MINECART.id, 1, 0.0F);
-                if (this.field_3897 == 1) {
-                    AbstractMinecartEntity var3 = this;
-
-                    for (int var4 = 0; var4 < var3.getInvSize(); var4++) {
-                        ItemStack var5 = var3.getInvStack(var4);
-                        if (var5 != null) {
-                            float var6 = this.random.nextFloat() * 0.8F + 0.1F;
-                            float var7 = this.random.nextFloat() * 0.8F + 0.1F;
-                            float var8 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                            while (var5.count > 0) {
-                                int var9 = this.random.nextInt(21) + 10;
-                                if (var9 > var5.count) {
-                                    var9 = var5.count;
-                                }
-
-                                var5.count -= var9;
-                                ItemEntity var10 = new ItemEntity(
-                                    this.world, this.x + var6, this.y + var7, this.z + var8, new ItemStack(var5.id, var9, var5.getData())
-                                );
-                                float var11 = 0.05F;
-                                var10.velocityX = (float)this.random.nextGaussian() * var11;
-                                var10.velocityY = (float)this.random.nextGaussian() * var11 + 0.2F;
-                                var10.velocityZ = (float)this.random.nextGaussian() * var11;
-                                this.world.spawnEntity(var10);
-                            }
-                        }
-                    }
-
-                    this.method_2493(Block.field_407.id, 1, 0.0F);
-                } else if (this.field_3897 == 2) {
-                    this.method_2493(Block.FURNACE.id, 1, 0.0F);
-                }
-            }
-
-            return true;
-        } else {
+        if (this.world.isClient || this.removed) {
             return true;
         }
+
+        if (this.method_4447()) {
+            return false;
+        }
+
+        this.setDamageWobbleSide(-this.getDamageWobbleSide());
+        this.setDamageWobbleTicks(10);
+        this.scheduleVelocityUpdate();
+        this.method_3061(this.method_3065() + var2 * 10);
+        if (var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode) {
+            this.method_3061(100);
+        }
+
+        if (this.method_3065() > 40) {
+            if (this.rider != null) {
+                this.rider.startRiding(this);
+            }
+
+            this.remove();
+            this.method_2493(Item.MINECART.id, 1, 0.0F);
+            if (this.field_3897 == 1) {
+                AbstractMinecartEntity var3 = this;
+
+                for (int var4 = 0; var4 < var3.getInvSize(); var4++) {
+                    ItemStack var5 = var3.getInvStack(var4);
+                    if (var5 != null) {
+                        float var6 = this.random.nextFloat() * 0.8F + 0.1F;
+                        float var7 = this.random.nextFloat() * 0.8F + 0.1F;
+                        float var8 = this.random.nextFloat() * 0.8F + 0.1F;
+
+                        while (var5.count > 0) {
+                            int var9 = this.random.nextInt(21) + 10;
+                            if (var9 > var5.count) {
+                                var9 = var5.count;
+                            }
+
+                            var5.count -= var9;
+                            ItemEntity var10 = new ItemEntity(
+                                this.world, this.x + var6, this.y + var7, this.z + var8, new ItemStack(var5.id, var9, var5.getData())
+                            );
+                            float var11 = 0.05F;
+                            var10.velocityX = (float)this.random.nextGaussian() * var11;
+                            var10.velocityY = (float)this.random.nextGaussian() * var11 + 0.2F;
+                            var10.velocityZ = (float)this.random.nextGaussian() * var11;
+                            this.world.spawnEntity(var10);
+                        }
+                    }
+                }
+
+                this.method_2493(Block.field_407.id, 1, 0.0F);
+            } else if (this.field_3897 == 2) {
+                this.method_2493(Block.FURNACE.id, 1, 0.0F);
+            }
+        }
+
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -278,6 +282,7 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
             double var6 = 0.0078125;
             int var8 = this.world.getBlock(var1, var2, var3);
             if (RailBlock.method_354(var8)) {
+                this.fallDistance = 0.0F;
                 Vec3d var9 = this.snapPositionToRail(this.x, this.y, this.z);
                 int var10 = this.world.getBlockData(var1, var2, var3);
                 this.y = var2;

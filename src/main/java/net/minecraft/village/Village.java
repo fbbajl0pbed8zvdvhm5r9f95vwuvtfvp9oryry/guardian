@@ -245,7 +245,8 @@ public class Village {
         double var2 = Double.MAX_VALUE;
         class_939 var4 = null;
 
-        for (class_939 var6 : this.attackers) {
+        for (int var5 = 0; var5 < this.attackers.size(); var5++) {
+            class_939 var6 = (class_939)this.attackers.get(var5);
             double var7 = var6.field_3679.squaredDistanceTo(var1);
             if (!(var7 > var2)) {
                 var4 = var6;

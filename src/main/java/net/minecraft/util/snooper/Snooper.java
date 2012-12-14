@@ -49,7 +49,7 @@ public class Snooper {
         this.addSnooper("os_version", System.getProperty("os.version"));
         this.addSnooper("os_architecture", System.getProperty("os.arch"));
         this.addSnooper("java_version", System.getProperty("java.version"));
-        this.addSnooper("version", "1.4.2");
+        this.addSnooper("version", "1.4.4");
         this.snooped.addSnooper(this);
     }
 

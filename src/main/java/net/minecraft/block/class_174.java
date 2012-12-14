@@ -99,7 +99,8 @@ class class_174 {
     }
 
     private boolean method_365(class_174 var1) {
-        for (Vec3i var3 : this.field_311) {
+        for (int var2 = 0; var2 < this.field_311.size(); var2++) {
+            Vec3i var3 = (Vec3i)this.field_311.get(var2);
             if (var3.x == var1.field_307 && var3.z == var1.field_309) {
                 return true;
             }
@@ -109,7 +110,8 @@ class class_174 {
     }
 
     private boolean method_364(int var1, int var2, int var3) {
-        for (Vec3i var5 : this.field_311) {
+        for (int var4 = 0; var4 < this.field_311.size(); var4++) {
+            Vec3i var5 = (Vec3i)this.field_311.get(var4);
             if (var5.x == var1 && var5.z == var3) {
                 return true;
             }
@@ -342,12 +344,12 @@ class class_174 {
         if (var2 || this.field_306.getBlockData(this.field_307, this.field_308, this.field_309) != var8) {
             this.field_306.method_3672(this.field_307, this.field_308, this.field_309, var8);
 
-            for (Vec3i var10 : this.field_311) {
-                class_174 var11 = this.method_361(var10);
-                if (var11 != null) {
-                    var11.method_357();
-                    if (var11.method_367(this)) {
-                        var11.method_368(this);
+            for (int var9 = 0; var9 < this.field_311.size(); var9++) {
+                class_174 var10 = this.method_361((Vec3i)this.field_311.get(var9));
+                if (var10 != null) {
+                    var10.method_357();
+                    if (var10.method_367(this)) {
+                        var10.method_368(this);
                     }
                 }
             }

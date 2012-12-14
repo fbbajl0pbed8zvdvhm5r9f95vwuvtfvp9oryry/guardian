@@ -9,7 +9,7 @@ class DedicatedServerTypeProvider implements Callable {
     }
 
     public String call() {
-        return "Dedicated Server";
+        return "Dedicated Server (map_server.txt)";
     }
 }
 

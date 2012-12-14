@@ -20,6 +20,23 @@ public class GoalSelector {
         this.goals.add(new class_898(this, var1, var2));
     }
 
+    public void method_4497(Goal var1) {
+        Iterator var2 = this.goals.iterator();
+
+        while (var2.hasNext()) {
+            class_898 var3 = (class_898)var2.next();
+            Goal var4 = var3.field_3511;
+            if (var4 == var1) {
+                if (this.field_3507.contains(var3)) {
+                    var4.stop();
+                    this.field_3507.remove(var3);
+                }
+
+                var2.remove();
+            }
+        }
+    }
+
     public void tick() {
         ArrayList var1 = new ArrayList();
         if (this.field_3509++ % this.timeInterval == 0) {

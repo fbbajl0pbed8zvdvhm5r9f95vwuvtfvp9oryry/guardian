@@ -347,12 +347,12 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
                 var8.pitch = 0.0F;
             }
 
-            Entity[] var16 = var8.getParts();
-            if (var16 != null) {
+            Entity[] var13 = var8.getParts();
+            if (var13 != null) {
                 int var11 = var1.id - var8.id;
 
-                for (Entity var15 : var16) {
-                    var15.id += var11;
+                for (int var12 = 0; var12 < var13.length; var12++) {
+                    var13[var12].id += var11;
                 }
             }
 
@@ -360,10 +360,10 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             this.world.method_1253(var1.id, var8);
             if (var1.ownerId > 0) {
                 if (var1.type == 60) {
-                    Entity var17 = this.getEntityById(var1.ownerId);
-                    if (var17 instanceof MobEntity) {
-                        AbstractArrowEntity var18 = (AbstractArrowEntity)var8;
-                        var18.owner = var17;
+                    Entity var14 = this.getEntityById(var1.ownerId);
+                    if (var14 instanceof MobEntity) {
+                        AbstractArrowEntity var15 = (AbstractArrowEntity)var8;
+                        var15.owner = var14;
                     }
                 }
 
@@ -637,12 +637,12 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
 
         if (var2 != null) {
             if (var2 instanceof ExperienceOrbEntity) {
-                this.world.playSound(var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             } else {
-                this.world.playSound(var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.mc.particleManager.addParticle(new ItemPickupParticle(this.mc.world, var2, var3, -0.5F));
+            this.mc.particleManager.method_22512(new ItemPickupParticle(this.mc.world, var2, var3, -0.5F));
             this.world.removeEntity(var1.entityId);
         }
     }
@@ -666,10 +666,10 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
                 var4.awaken(false, false, false);
             } else if (var1.animationId != 4) {
                 if (var1.animationId == 6) {
-                    this.mc.particleManager.addParticle(new DamageParticle(this.mc.world, var2));
+                    this.mc.particleManager.method_22512(new DamageParticle(this.mc.world, var2));
                 } else if (var1.animationId == 7) {
                     DamageParticle var5 = new DamageParticle(this.mc.world, var2, "magicCrit");
-                    this.mc.particleManager.addParticle(var5);
+                    this.mc.particleManager.method_22512(var5);
                 } else if (var1.animationId == 5 && var2 instanceof OtherClientPlayerEntity) {
                 }
             }
@@ -709,8 +709,8 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         if (var11 != null) {
             int var12 = var1.field_2373 - var10.id;
 
-            for (Entity var16 : var11) {
-                var16.id += var12;
+            for (int var13 = 0; var13 < var11.length; var13++) {
+                var11[var13].id += var12;
             }
         }
 
@@ -720,9 +720,9 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         var10.velocityY = var1.field_2379 / 8000.0F;
         var10.velocityZ = var1.field_2380 / 8000.0F;
         this.world.method_1253(var1.field_2373, var10);
-        List var17 = var1.method_1798();
-        if (var17 != null) {
-            var10.getDataTracker().writeUpdatedEntries(var17);
+        List var14 = var1.method_1798();
+        if (var14 != null) {
+            var10.getDataTracker().writeUpdatedEntries(var14);
         }
     }
 
@@ -905,18 +905,25 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
 
     @Override
     public void onSignUpdate(SignUpdateS2CPacket var1) {
+        boolean var2 = false;
         if (this.mc.world.isPosLoaded(var1.x, var1.y, var1.z)) {
-            BlockEntity var2 = this.mc.world.getBlockEntity(var1.x, var1.y, var1.z);
-            if (var2 instanceof SignBlockEntity) {
-                SignBlockEntity var3 = (SignBlockEntity)var2;
-                if (var3.isEditable()) {
-                    for (int var4 = 0; var4 < 4; var4++) {
-                        var3.field_560[var4] = var1.text[var4];
+            BlockEntity var3 = this.mc.world.getBlockEntity(var1.x, var1.y, var1.z);
+            if (var3 instanceof SignBlockEntity) {
+                SignBlockEntity var4 = (SignBlockEntity)var3;
+                if (var4.isEditable()) {
+                    for (int var5 = 0; var5 < 4; var5++) {
+                        var4.field_560[var5] = var1.text[var5];
                     }
 
-                    var3.markDirty();
+                    var4.markDirty();
                 }
+
+                var2 = true;
             }
+        }
+
+        if (!var2 && this.mc.playerEntity != null) {
+            this.mc.playerEntity.method_3331("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z);
         }
     }
 

@@ -56,7 +56,8 @@ public class EnchantingScreenHandler extends ScreenHandler {
     public void sendContentUpdates() {
         super.sendContentUpdates();
 
-        for (ScreenHandlerListener var2 : this.listeners) {
+        for (int var1 = 0; var1 < this.listeners.size(); var1++) {
+            ScreenHandlerListener var2 = (ScreenHandlerListener)this.listeners.get(var1);
             var2.onScreenHandlerPropertyUpdate(this, 0, this.enchantmentId[0]);
             var2.onScreenHandlerPropertyUpdate(this, 1, this.enchantmentId[1]);
             var2.onScreenHandlerPropertyUpdate(this, 2, this.enchantmentId[2]);

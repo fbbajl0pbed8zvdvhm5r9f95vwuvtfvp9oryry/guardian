@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.world.BlockEntityNameProvider;
 import net.minecraft.world.World;
 
 public class BlockEntity {
@@ -142,6 +144,11 @@ public class BlockEntity {
     public void resetBlock() {
         this.block = null;
         this.dataValue = -1;
+    }
+
+    public void populateCrashReport(CrashReportSection var1) {
+        var1.add("Name", new BlockEntityNameProvider(this));
+        CrashReportSection.addBlock(var1, this.x, this.y, this.z, this.block.id, this.dataValue);
     }
 
     static {

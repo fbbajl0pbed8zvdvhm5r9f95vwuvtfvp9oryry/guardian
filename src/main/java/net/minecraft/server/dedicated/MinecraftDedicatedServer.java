@@ -21,6 +21,7 @@ import net.minecraft.server.rcon.RconServer;
 import net.minecraft.util.LogFileWriter;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.server.DedicatedServerTypeProvider;
+import net.minecraft.util.crash.provider.server.IsDedicatedServerModdedProvider;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.GameMode;
@@ -48,7 +49,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         var1.setDaemon(true);
         var1.start();
         LogFileWriter.method_1974();
-        field_3848.info("Starting minecraft server version 1.4.2");
+        field_3848.info("Starting minecraft server version 1.4.4");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             field_3848.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -68,6 +69,12 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.setFlightEnabled(this.abstractPropertiesHandler.getBooleanOrDefault("allow-flight", false));
         this.method_3043(this.abstractPropertiesHandler.getOrDefault("texture-pack", ""));
         this.setMotd(this.abstractPropertiesHandler.getOrDefault("motd", "A Minecraft Server"));
+        if (this.abstractPropertiesHandler.getIntOrDefault("difficulty", 1) < 0) {
+            this.abstractPropertiesHandler.set("difficulty", 0);
+        } else if (this.abstractPropertiesHandler.getIntOrDefault("difficulty", 1) > 3) {
+            this.abstractPropertiesHandler.set("difficulty", 3);
+        }
+
         this.shouldGenerateStructures = this.abstractPropertiesHandler.getBooleanOrDefault("generate-structures", true);
         int var2 = this.abstractPropertiesHandler.getIntOrDefault("gamemode", GameMode.SURVIVAL.getGameModeId());
         this.field_2736 = LevelInfo.method_3754(var2);
@@ -189,7 +196,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Override
     public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.method_22519("Type", new DedicatedServerTypeProvider(this));
+        var1.getSystemDetailsSection().add("Is Modded", new IsDedicatedServerModdedProvider(this));
+        var1.getSystemDetailsSection().add("Type", new DedicatedServerTypeProvider(this));
         return var1;
     }
 

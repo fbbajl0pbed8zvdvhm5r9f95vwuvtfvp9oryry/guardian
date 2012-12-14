@@ -228,6 +228,7 @@ public class Item {
     public static Item RECORD_STRAD = new MusicDiscItem(2008, "strad").method_3364(8, 15).setName("record");
     public static Item RECORD_WARD = new MusicDiscItem(2009, "ward").method_3364(9, 15).setName("record");
     public static Item RECORD_11 = new MusicDiscItem(2010, "11").method_3364(10, 15).setName("record");
+    public static Item RECORD_WAIT = new MusicDiscItem(2011, "wait").method_3364(11, 15).setName("record");
     public final int id;
     /**
      * The maximum stack size of an item

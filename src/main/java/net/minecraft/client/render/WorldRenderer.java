@@ -56,6 +56,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.client.ParticlePositionProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
 import net.minecraft.util.math.Box;
@@ -246,8 +250,8 @@ public class WorldRenderer implements WorldEventListener {
             Block.LEAVES.setGraphics(this.client.options.fancyGraphics);
             this.renderDistance = this.client.options.renderDistance;
             if (this.field_1913 != null) {
-                for (BufferBuilder var4 : this.field_1913) {
-                    var4.method_1313();
+                for (int var1 = 0; var1 < this.field_1913.length; var1++) {
+                    this.field_1913[var1].method_1313();
                 }
             }
 
@@ -261,8 +265,8 @@ public class WorldRenderer implements WorldEventListener {
             this.field_1916 = var7 / 16 + 1;
             this.field_1913 = new BufferBuilder[this.field_1914 * this.field_1915 * this.field_1916];
             this.field_1912 = new BufferBuilder[this.field_1914 * this.field_1915 * this.field_1916];
-            byte var8 = 0;
-            int var9 = 0;
+            byte var2 = 0;
+            int var3 = 0;
             this.field_1926 = 0;
             this.field_1927 = 0;
             this.field_1883 = 0;
@@ -270,42 +274,42 @@ public class WorldRenderer implements WorldEventListener {
             this.field_1885 = this.field_1915;
             this.field_1886 = this.field_1916;
 
-            for (BufferBuilder var5 : this.field_1911) {
-                var5.textured = false;
+            for (int var4 = 0; var4 < this.field_1911.size(); var4++) {
+                ((BufferBuilder)this.field_1911.get(var4)).textured = false;
             }
 
             this.field_1911.clear();
             this.blockEntities.clear();
 
-            for (int var11 = 0; var11 < this.field_1914; var11++) {
-                for (int var13 = 0; var13 < this.field_1915; var13++) {
+            for (int var8 = 0; var8 < this.field_1914; var8++) {
+                for (int var5 = 0; var5 < this.field_1915; var5++) {
                     for (int var6 = 0; var6 < this.field_1916; var6++) {
-                        this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11] = new BufferBuilder(
-                            this.world, this.blockEntities, var11 * 16, var13 * 16, var6 * 16, this.field_1917 + var8
+                        this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8] = new BufferBuilder(
+                            this.world, this.blockEntities, var8 * 16, var5 * 16, var6 * 16, this.field_1917 + var2
                         );
                         if (this.field_1921) {
-                            this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11].field_1800 = this.field_1920.get(var9);
+                            this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8].field_1800 = this.field_1920.get(var3);
                         }
 
-                        this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11].field_1799 = false;
-                        this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11].field_1798 = true;
-                        this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11].field_1790 = true;
-                        this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11].field_1797 = var9++;
-                        this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11].enableTexture();
-                        this.field_1912[(var6 * this.field_1915 + var13) * this.field_1914 + var11] = this.field_1913[(var6 * this.field_1915 + var13)
+                        this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8].field_1799 = false;
+                        this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8].field_1798 = true;
+                        this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8].field_1790 = true;
+                        this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8].field_1797 = var3++;
+                        this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8].enableTexture();
+                        this.field_1912[(var6 * this.field_1915 + var5) * this.field_1914 + var8] = this.field_1913[(var6 * this.field_1915 + var5)
                                 * this.field_1914
-                            + var11];
-                        this.field_1911.add(this.field_1913[(var6 * this.field_1915 + var13) * this.field_1914 + var11]);
-                        var8 += 3;
+                            + var8];
+                        this.field_1911.add(this.field_1913[(var6 * this.field_1915 + var5) * this.field_1914 + var8]);
+                        var2 += 3;
                     }
                 }
             }
 
             if (this.world != null) {
-                MobEntity var12 = this.client.cameraEntity;
-                if (var12 != null) {
-                    this.method_1383(MathHelper.floor(var12.x), MathHelper.floor(var12.y), MathHelper.floor(var12.z));
-                    Arrays.sort(this.field_1912, new class_522(var12));
+                MobEntity var9 = this.client.cameraEntity;
+                if (var9 != null) {
+                    this.method_1383(MathHelper.floor(var9.x), MathHelper.floor(var9.y), MathHelper.floor(var9.z));
+                    Arrays.sort(this.field_1912, new class_522(var9));
                 }
             }
 
@@ -349,7 +353,7 @@ public class WorldRenderer implements WorldEventListener {
             for (int var8 = 0; var8 < var5.size(); var8++) {
                 Entity var10 = (Entity)var5.get(var8);
                 if (var10.shouldRender(var1)
-                    && (var10.ignoreCameraFrustum || var2.isBoxInFrustum(var10.boundingBox))
+                    && (var10.ignoreCameraFrustum || var2.isBoxInFrustum(var10.boundingBox) || var10.rider == this.client.playerEntity)
                     && (var10 != this.client.cameraEntity || this.client.options.perspective != 0 || this.client.cameraEntity.method_2641())
                     && this.world.isPosLoaded(MathHelper.floor(var10.x), 0, MathHelper.floor(var10.z))) {
                     this.hiddenEntityCount++;
@@ -360,8 +364,8 @@ public class WorldRenderer implements WorldEventListener {
             this.world.profiler.swap("tileentities");
             DiffuseLighting.enableNormally();
 
-            for (BlockEntity var11 : this.blockEntities) {
-                BlockEntityRenderDispatcher.INSTANCE.render(var11, var3);
+            for (int var9 = 0; var9 < this.blockEntities.size(); var9++) {
+                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntities.get(var9), var3);
             }
 
             this.client.gameRenderer.afterWorldRender(var3);
@@ -638,25 +642,26 @@ public class WorldRenderer implements WorldEventListener {
         double var12 = var19.prevTickZ + (var19.z - var19.prevTickZ) * var4;
         int var14 = 0;
 
-        for (ListedChunkRenderManager var18 : this.field_1901) {
-            var18.method_1395();
+        for (int var15 = 0; var15 < this.field_1901.length; var15++) {
+            this.field_1901[var15].method_1395();
         }
 
-        for (BufferBuilder var22 : this.visibleChunks) {
-            int var23 = -1;
+        for (int var21 = 0; var21 < this.visibleChunks.size(); var21++) {
+            BufferBuilder var16 = (BufferBuilder)this.visibleChunks.get(var21);
+            int var17 = -1;
 
-            for (int var24 = 0; var24 < var14; var24++) {
-                if (this.field_1901[var24].method_1393(var22.field_1784, var22.field_1785, var22.field_1786)) {
-                    var23 = var24;
+            for (int var18 = 0; var18 < var14; var18++) {
+                if (this.field_1901[var18].method_1393(var16.field_1784, var16.field_1785, var16.field_1786)) {
+                    var17 = var18;
                 }
             }
 
-            if (var23 < 0) {
-                var23 = var14++;
-                this.field_1901[var23].method_1394(var22.field_1784, var22.field_1785, var22.field_1786, var20, var10, var12);
+            if (var17 < 0) {
+                var17 = var14++;
+                this.field_1901[var17].method_1394(var16.field_1784, var16.field_1785, var16.field_1786, var20, var10, var12);
             }
 
-            this.field_1901[var23].method_1392(var22.method_1308(var3));
+            this.field_1901[var17].method_1392(var16.method_1308(var3));
         }
 
         this.method_1366(var3, var4);
@@ -666,8 +671,8 @@ public class WorldRenderer implements WorldEventListener {
     public void method_1366(int var1, double var2) {
         this.client.gameRenderer.beforeWorldRender(var2);
 
-        for (ListedChunkRenderManager var7 : this.field_1901) {
-            var7.method_1391();
+        for (int var4 = 0; var4 < this.field_1901.length; var4++) {
+            this.field_1901[var4].method_1391();
         }
 
         this.client.gameRenderer.afterWorldRender(var2);
@@ -1458,8 +1463,9 @@ public class WorldRenderer implements WorldEventListener {
 
     @Override
     public void playRecord(String var1, int var2, int var3, int var4) {
-        if (var1 != null) {
-            this.client.inGameHud.setRecordPlayingOverlay("C418 - " + var1);
+        MusicDiscItem var5 = MusicDiscItem.getByName(var1);
+        if (var1 != null && var5 != null) {
+            this.client.inGameHud.setRecordPlayingOverlay(var5.getDescription());
         }
 
         this.client.soundSystem.method_1711(var1, var2, var3, var4);
@@ -1470,8 +1476,20 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     @Override
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
+    }
+
+    @Override
     public void spawnParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this.spawnParticleInternal(var1, var2, var4, var6, var8, var10, var12);
+        try {
+            this.spawnParticleInternal(var1, var2, var4, var6, var8, var10, var12);
+        } catch (Throwable var17) {
+            CrashReport var15 = CrashReport.create(var17, "Exception while adding particle");
+            CrashReportSection var16 = var15.addElement("Particle being added");
+            var16.add("Name", var1);
+            var16.add("Position", new ParticlePositionProvider(this, var2, var4, var6));
+            throw new CrashException(var15);
+        }
     }
 
     public Particle spawnParticleInternal(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
@@ -1486,11 +1504,11 @@ public class WorldRenderer implements WorldEventListener {
             double var19 = this.client.cameraEntity.z - var6;
             Particle var21 = null;
             if (var1.equals("hugeexplosion")) {
-                this.client.particleManager.addParticle(var21 = new ExplosionEmitterParticle(this.world, var2, var4, var6, var8, var10, var12));
+                this.client.particleManager.method_22512(var21 = new ExplosionEmitterParticle(this.world, var2, var4, var6, var8, var10, var12));
             } else if (var1.equals("largeexplode")) {
                 this.client
                     .particleManager
-                    .addParticle(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
+                    .method_22512(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
             }
 
             if (var21 != null) {
@@ -1582,15 +1600,17 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setMiscTexture(82);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
-                int var25 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var25]);
+                int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
+                var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var27]);
             } else if (var1.startsWith("tilecrack_")) {
-                int var26 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var26], 0, 0);
+                String[] var28 = var1.split("_", 3);
+                int var25 = Integer.parseInt(var28[1]);
+                int var26 = Integer.parseInt(var28[2]);
+                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var25], 0, var26).method_4297(var26);
             }
 
             if (var21 != null) {
-                this.client.particleManager.addParticle(var21);
+                this.client.particleManager.method_22512(var21);
             }
 
             return var21;

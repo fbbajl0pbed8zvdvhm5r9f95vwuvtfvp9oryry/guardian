@@ -73,6 +73,7 @@ import net.minecraft.village.TraderInventory;
 import net.minecraft.village.TraderOfferList;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 
 public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerListener {
     private Language language = new Language("en_US");
@@ -158,41 +159,46 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
         this.openScreenHandler.sendContentUpdates();
-        if (!this.loadedChunks.isEmpty()) {
-            ArrayList var1 = new ArrayList();
-            Iterator var2 = this.loadedChunks.iterator();
-            ArrayList var3 = new ArrayList();
 
-            while (var2.hasNext() && var1.size() < 5) {
-                ChunkPos var4 = (ChunkPos)var2.next();
-                var2.remove();
-                if (var4 != null && this.world.isPosLoaded(var4.x << 4, 0, var4.z << 4)) {
-                    var1.add(this.world.getChunk(var4.x, var4.z));
-                    var3.addAll(((ServerWorld)this.world).method_2134(var4.x * 16, 0, var4.z * 16, var4.x * 16 + 16, 256, var4.z * 16 + 16));
-                }
+        while (!this.removedEntities.isEmpty()) {
+            int var1 = Math.min(this.removedEntities.size(), 127);
+            int[] var2 = new int[var1];
+            Iterator var3 = this.removedEntities.iterator();
+            int var4 = 0;
+
+            while (var3.hasNext() && var4 < var1) {
+                var2[var4++] = (Integer)var3.next();
+                var3.remove();
             }
 
-            if (!var1.isEmpty()) {
-                this.field_2823.sendPacket(new class_687(var1));
-
-                for (BlockEntity var5 : var3) {
-                    this.updateBlockEntity(var5);
-                }
-            }
+            this.field_2823.sendPacket(new DestroyEntityS2CPacket(var2));
         }
 
-        if (!this.removedEntities.isEmpty()) {
-            int var6 = Math.min(this.removedEntities.size(), 127);
-            int[] var7 = new int[var6];
-            Iterator var8 = this.removedEntities.iterator();
-            int var10 = 0;
+        if (!this.loadedChunks.isEmpty()) {
+            ArrayList var6 = new ArrayList();
+            Iterator var7 = this.loadedChunks.iterator();
+            ArrayList var8 = new ArrayList();
 
-            while (var8.hasNext() && var10 < var6) {
-                var7[var10++] = (Integer)var8.next();
-                var8.remove();
+            while (var7.hasNext() && var6.size() < 5) {
+                ChunkPos var9 = (ChunkPos)var7.next();
+                var7.remove();
+                if (var9 != null && this.world.isPosLoaded(var9.x << 4, 0, var9.z << 4)) {
+                    var6.add(this.world.getChunk(var9.x, var9.z));
+                    var8.addAll(((ServerWorld)this.world).method_2134(var9.x * 16, 0, var9.z * 16, var9.x * 16 + 16, 256, var9.z * 16 + 16));
+                }
             }
 
-            this.field_2823.sendPacket(new DestroyEntityS2CPacket(var7));
+            if (!var6.isEmpty()) {
+                this.field_2823.sendPacket(new class_687(var6));
+
+                for (BlockEntity var5 : var8) {
+                    this.updateBlockEntity(var5);
+                }
+
+                for (Chunk var12 : var6) {
+                    this.getServerWorld().getEntityTracker().method_4410(this, var12);
+                }
+            }
         }
     }
 
@@ -235,19 +241,24 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
-        if (this.spawnProtectionTicks > 0) {
+        if (this.method_4447()) {
+            return false;
+        }
+
+        boolean var3 = this.server.isDedicated() && this.server.isPvpEnabled() && "fall".equals(var1.name);
+        if (!var3 && this.spawnProtectionTicks > 0) {
             return false;
         }
 
         if (!this.server.isPvpEnabled() && var1 instanceof EntityDamageSource) {
-            Entity var3 = var1.getAttacker();
-            if (var3 instanceof PlayerEntity) {
+            Entity var4 = var1.getAttacker();
+            if (var4 instanceof PlayerEntity) {
                 return false;
             }
 
-            if (var3 instanceof AbstractArrowEntity) {
-                AbstractArrowEntity var4 = (AbstractArrowEntity)var3;
-                if (var4.owner instanceof PlayerEntity) {
+            if (var4 instanceof AbstractArrowEntity) {
+                AbstractArrowEntity var5 = (AbstractArrowEntity)var4;
+                if (var5.owner instanceof PlayerEntity) {
                     return false;
                 }
             }

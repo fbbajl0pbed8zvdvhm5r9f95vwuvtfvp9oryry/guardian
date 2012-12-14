@@ -105,10 +105,18 @@ public class class_1361 implements Tickable {
             }
         }
 
-        if (!var1) {
+        if (!var1 && (this.field_5235 > 0.0F || this.field_5236 > 0.0F)) {
             this.field_5227.method_4368(this.field_5228);
             if (this.field_5230) {
                 this.field_5227.method_4370(this.field_5229, this.field_5228);
+            }
+        } else {
+            if (this.field_5227.method_4371(this.field_5228)) {
+                this.field_5227.method_4373(this.field_5228);
+            }
+
+            if (this.field_5227.method_4371(this.field_5229)) {
+                this.field_5227.method_4373(this.field_5229);
             }
         }
     }

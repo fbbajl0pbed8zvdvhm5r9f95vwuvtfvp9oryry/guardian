@@ -20,11 +20,11 @@ public class Material {
     public static final Material FIRE = new AirMaterial(MaterialColor.AIR).setNoPushing();
     public static final Material SAND = new Material(MaterialColor.SAND);
     public static final Material DECORATION = new PlantMaterial(MaterialColor.AIR).setNoPushing();
-    public static final Material GLASS = new Material(MaterialColor.AIR).requiresSilkTouch();
-    public static final Material REDSTONE_LAMP = new Material(MaterialColor.AIR);
+    public static final Material GLASS = new Material(MaterialColor.AIR).requiresSilkTouch().setCanBeBrokenInAdventureMode();
+    public static final Material REDSTONE_LAMP = new Material(MaterialColor.AIR).setCanBeBrokenInAdventureMode();
     public static final Material TNT = new Material(MaterialColor.LAVA).setFlammable().requiresSilkTouch();
     public static final Material SWORD = new Material(MaterialColor.FOLIAGE).setNoPushing();
-    public static final Material ICE = new Material(MaterialColor.ICE).requiresSilkTouch();
+    public static final Material ICE = new Material(MaterialColor.ICE).requiresSilkTouch().setCanBeBrokenInAdventureMode();
     public static final Material SNOW_LAYER = new PlantMaterial(MaterialColor.WHITE).setReplaceable().requiresSilkTouch().requiresTool().setNoPushing();
     public static final Material SNOW = new Material(MaterialColor.WHITE).requiresTool();
     public static final Material CACTUS = new Material(MaterialColor.FOLIAGE).requiresSilkTouch().setNoPushing();
@@ -41,6 +41,7 @@ public class Material {
     public final MaterialColor color;
     private boolean blocksMovement = true;
     private int pistonInteractionType;
+    private boolean canBeBrokenInAdventureMode;
 
     public Material(MaterialColor var1) {
         this.color = var1;
@@ -110,6 +111,15 @@ public class Material {
     protected Material setImmovable() {
         this.pistonInteractionType = 2;
         return this;
+    }
+
+    protected Material setCanBeBrokenInAdventureMode() {
+        this.canBeBrokenInAdventureMode = true;
+        return this;
+    }
+
+    public boolean canBeBrokenIndAdventureMode() {
+        return this.canBeBrokenInAdventureMode;
     }
 }
 

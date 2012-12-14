@@ -91,7 +91,7 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.wolf.step", 0.15F, 1.0F);
+        this.playSound("mob.wolf.step", 0.15F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -188,7 +188,7 @@ public class WolfEntity extends TameableEntity {
             this.field_3732 = 0.0F;
         } else if ((this.field_3729 || this.field_3730) && this.field_3730) {
             if (this.field_3731 == 0.0F) {
-                this.world.playSound(this, "mob.wolf.shake", this.method_2602(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound("mob.wolf.shake", this.method_2602(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
 
             this.field_3732 = this.field_3731;
@@ -252,6 +252,10 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         Entity var3 = var1.getAttacker();
         this.sitGoal.setEnabledWithOwner(false);
         if (var3 != null && !(var3 instanceof PlayerEntity) && !(var3 instanceof AbstractArrowEntity)) {
@@ -290,7 +294,7 @@ public class WolfEntity extends TameableEntity {
                     int var4 = WoolBlockOld.method_291(var2.getData());
                     if (var4 != this.method_4528()) {
                         this.method_4529(var4);
-                        if (!var1.abilities.creativeMode && var2.count-- <= 0) {
+                        if (!var1.abilities.creativeMode && --var2.count <= 0) {
                             var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
                         }
 
@@ -391,8 +395,7 @@ public class WolfEntity extends TameableEntity {
         this.dataTracker.setProperty(20, (byte)(var1 & 15));
     }
 
-    @Override
-    public AnimalEntity method_22516(AnimalEntity var1) {
+    public WolfEntity breed(PassiveEntity var1) {
         WolfEntity var2 = new WolfEntity(this.world);
         var2.method_2713(this.method_2719());
         var2.setTamed(true);

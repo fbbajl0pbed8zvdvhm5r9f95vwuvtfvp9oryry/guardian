@@ -43,7 +43,8 @@ public class BrewingScreenHandler extends ScreenHandler {
     public void sendContentUpdates() {
         super.sendContentUpdates();
 
-        for (ScreenHandlerListener var2 : this.listeners) {
+        for (int var1 = 0; var1 < this.listeners.size(); var1++) {
+            ScreenHandlerListener var2 = (ScreenHandlerListener)this.listeners.get(var1);
             if (this.field_4094 != this.field_4092.getBrewTime()) {
                 var2.onScreenHandlerPropertyUpdate(this, 0, this.field_4092.getBrewTime());
             }

@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -51,7 +52,7 @@ public class BowItem extends Item {
             }
 
             var1.method_3406(1, var3);
-            var2.playSound(var3, "random.bow", 1.0F, 1.0F / (RANDOM.nextFloat() * 0.4F + 1.2F) + var7 * 0.5F);
+            var2.playSound((Entity)var3, "random.bow", 1.0F, 1.0F / (RANDOM.nextFloat() * 0.4F + 1.2F) + var7 * 0.5F);
             if (var5) {
                 var8.pickup = 2;
             } else {

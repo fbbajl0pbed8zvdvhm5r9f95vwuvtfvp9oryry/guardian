@@ -217,7 +217,8 @@ public class PathNodeNavigator {
 
                         Block var13 = Block.BLOCKS[var12];
                         if (!var13.method_446(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
-                            if (var12 == Block.WOODEN_FENCE.id || var12 == Block.FENCE_GATE.id || var12 == Block.COBBLESTONE_WALL.id) {
+                            int var14 = var13.getBlockType();
+                            if (var14 == 11 || var12 == Block.FENCE_GATE.id || var14 == 32) {
                                 return -3;
                             }
 
@@ -225,8 +226,8 @@ public class PathNodeNavigator {
                                 return -4;
                             }
 
-                            Material var14 = var13.material;
-                            if (var14 != Material.LAVA) {
+                            Material var15 = var13.material;
+                            if (var15 != Material.LAVA) {
                                 return 0;
                             }
 

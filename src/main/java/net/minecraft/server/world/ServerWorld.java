@@ -16,6 +16,7 @@ import net.minecraft.entity.EntityCategory;
 import net.minecraft.entity.EntityTracker;
 import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.entity.MobSpawnerHelper;
+import net.minecraft.entity.PortalTeleporter;
 import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.Tradable;
 import net.minecraft.entity.mob.WaterCreatureEntity;
@@ -36,6 +37,9 @@ import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.class_797;
 import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.collection.Weighting;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -66,6 +70,7 @@ public class ServerWorld extends World {
     public boolean savingDisabled;
     private boolean ready;
     private int idleTimeout = 0;
+    private final PortalTeleporter portalTeleporter;
     private class_797[] field_2815 = new class_797[]{new class_797(null), new class_797(null)};
     private int field_2816 = 0;
     private static final WeightedRandomChestContent[] field_2817 = new WeightedRandomChestContent[]{
@@ -97,6 +102,8 @@ public class ServerWorld extends World {
         if (this.scheduledTicks == null) {
             this.scheduledTicks = new TreeSet();
         }
+
+        this.portalTeleporter = new PortalTeleporter(this);
     }
 
     @Override
@@ -143,6 +150,8 @@ public class ServerWorld extends World {
         this.profiler.swap("village");
         this.villageState.method_2839();
         this.zombieSiegeManager.method_2835();
+        this.profiler.swap("portalForcer");
+        this.portalTeleporter.method_4698(this.getLastUpdateTime());
         this.profiler.pop();
         this.method_2131();
     }
@@ -388,7 +397,22 @@ public class ServerWorld extends World {
             if (this.isRegionLoaded(var4.x - var5, var4.y - var5, var4.z - var5, var4.x + var5, var4.y + var5, var4.z + var5)) {
                 int var6 = this.getBlock(var4.x, var4.y, var4.z);
                 if (var6 == var4.blockId && var6 > 0) {
-                    Block.BLOCKS[var6].onTick(this, var4.x, var4.y, var4.z, this.random);
+                    try {
+                        Block.BLOCKS[var6].onTick(this, var4.x, var4.y, var4.z, this.random);
+                    } catch (Throwable var13) {
+                        CrashReport var8 = CrashReport.create(var13, "Exception while ticking a block");
+                        CrashReportSection var9 = var8.addElement("Block being ticked");
+
+                        int var10;
+                        try {
+                            var10 = this.getBlockData(var4.x, var4.y, var4.z);
+                        } catch (Throwable var12) {
+                            var10 = -1;
+                        }
+
+                        CrashReportSection.addBlock(var9, var4.x, var4.y, var4.z, var6, var10);
+                        throw new CrashException(var8);
+                    }
                 }
             }
         }
@@ -454,7 +478,8 @@ public class ServerWorld extends World {
     public List method_2134(int var1, int var2, int var3, int var4, int var5, int var6) {
         ArrayList var7 = new ArrayList();
 
-        for (BlockEntity var9 : this.blockEntities) {
+        for (int var8 = 0; var8 < this.blockEntities.size(); var8++) {
+            BlockEntity var9 = (BlockEntity)this.blockEntities.get(var8);
             if (var9.x >= var1 && var9.y >= var2 && var9.z >= var3 && var9.x < var4 && var9.y < var5 && var9.z < var6) {
                 var7.add(var9);
             }
@@ -573,8 +598,8 @@ public class ServerWorld extends World {
         this.field_2818.set(var1.id, var1);
         Entity[] var2 = var1.getParts();
         if (var2 != null) {
-            for (Entity var6 : var2) {
-                this.field_2818.set(var6.id, var6);
+            for (int var3 = 0; var3 < var2.length; var3++) {
+                this.field_2818.set(var2[var3].id, var2[var3]);
             }
         }
     }
@@ -585,8 +610,8 @@ public class ServerWorld extends World {
         this.field_2818.remove(var1.id);
         Entity[] var2 = var1.getParts();
         if (var2 != null) {
-            for (Entity var6 : var2) {
-                this.field_2818.remove(var6.id);
+            for (int var3 = 0; var3 < var2.length; var3++) {
+                this.field_2818.remove(var2[var3].id);
             }
         }
     }
@@ -710,6 +735,10 @@ public class ServerWorld extends World {
 
     public PlayerWorldManager getPlayerWorldManager() {
         return this.playerWorldManager;
+    }
+
+    public PortalTeleporter getPortalTeleporter() {
+        return this.portalTeleporter;
     }
 }
 

@@ -53,10 +53,11 @@ public class PlaceableItem extends Item {
 
         if (var3.method_3602(this.field_4402, var4, var5, var6, false, var7, null)) {
             Block var12 = Block.BLOCKS[this.field_4402];
-            if (var3.method_3690(var4, var5, var6, this.field_4402)) {
+            int var13 = var12.method_4185(var3, var4, var5, var6, var7, var8, var9, var10, 0);
+            if (var3.method_3683(var4, var5, var6, this.field_4402, var13)) {
                 if (var3.getBlock(var4, var5, var6) == this.field_4402) {
-                    Block.BLOCKS[this.field_4402].method_4185(var3, var4, var5, var6, var7, var8, var9, var10);
                     Block.BLOCKS[this.field_4402].method_419(var3, var4, var5, var6, var2);
+                    Block.BLOCKS[this.field_4402].method_4186(var3, var4, var5, var6, var13);
                 }
 
                 var3.playSound(

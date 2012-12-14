@@ -18,6 +18,7 @@ public class EnderChestBlock extends BlockWithEntity {
         super(var1, Material.STONE);
         this.field_439 = 37;
         this.setItemGroup(ItemGroup.DECORATIONS);
+        this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
 
     @Override

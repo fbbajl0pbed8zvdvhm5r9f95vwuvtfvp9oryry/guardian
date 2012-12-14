@@ -138,7 +138,7 @@ public final class MobSpawnerHelper {
 
     public static boolean canSpawnAt(EntityCategory var0, World var1, int var2, int var3, int var4) {
         if (var0.getMaterial() == Material.WATER) {
-            return var1.getMaterial(var2, var3, var4).isFluid() && !var1.isBlockSolid(var2, var3 + 1, var4);
+            return var1.getMaterial(var2, var3, var4).isFluid() && var1.getMaterial(var2, var3 - 1, var4).isFluid() && !var1.isBlockSolid(var2, var3 + 1, var4);
         }
 
         if (!var1.isTopSolid(var2, var3 - 1, var4)) {

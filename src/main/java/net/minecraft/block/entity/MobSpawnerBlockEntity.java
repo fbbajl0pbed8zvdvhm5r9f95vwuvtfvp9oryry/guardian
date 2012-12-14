@@ -128,7 +128,12 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     private void method_531() {
-        this.field_549 = this.field_554 + this.world.random.nextInt(this.field_555 - this.field_554);
+        if (this.field_555 <= this.field_554) {
+            this.field_549 = this.field_554;
+        } else {
+            this.field_549 = this.field_554 + this.world.random.nextInt(this.field_555 - this.field_554);
+        }
+
         this.world.method_3654(this.x, this.y, this.z, this.getBlock().id, 1, 0);
     }
 

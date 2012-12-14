@@ -64,41 +64,36 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        int var9 = var1.getBlockData(var2, var3, var4);
-        int var10 = var9 & 8;
-        var9 &= 7;
-        var9 = -1;
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        int var10 = var9;
+        int var11 = var10 & 8;
+        var10 &= 7;
+        var10 = -1;
         if (var5 == 0 && var1.isBlockSolid(var2, var3 + 1, var4)) {
-            var9 = var1.random.nextBoolean() ? 0 : 7;
+            var10 = var1.random.nextBoolean() ? 0 : 7;
         }
 
         if (var5 == 1 && var1.isTopSolid(var2, var3 - 1, var4)) {
-            var9 = 5 + var1.random.nextInt(2);
+            var10 = 5 + var1.random.nextInt(2);
         }
 
         if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
-            var9 = 4;
+            var10 = 4;
         }
 
         if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
-            var9 = 3;
+            var10 = 3;
         }
 
         if (var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4)) {
-            var9 = 2;
+            var10 = 2;
         }
 
         if (var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4)) {
-            var9 = 1;
+            var10 = 1;
         }
 
-        if (var9 == -1) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
-        } else {
-            var1.method_3672(var2, var3, var4, var9 + var10);
-        }
+        return var10 + var11;
     }
 
     public static int method_327(int var0) {

@@ -25,6 +25,12 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.client.MouseLocationProvider;
+import net.minecraft.util.crash.provider.client.RendererScreenNameProvider;
+import net.minecraft.util.crash.provider.client.ScreenSizeProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -199,7 +205,8 @@ public class GameRenderer {
                     );
                 double var11 = var4;
 
-                for (Entity var14 : var10) {
+                for (int var13 = 0; var13 < var10.size(); var13++) {
+                    Entity var14 = (Entity)var10.get(var13);
                     if (var14.collides()) {
                         float var15 = var14.getTargetingMargin();
                         Box var16 = var14.boundingBox.expand(var15, var15, var15);
@@ -661,7 +668,7 @@ public class GameRenderer {
 
         this.client.profiler.pop();
         boolean var2 = Display.isActive();
-        if (!var2 && this.client.options.pauseOnLostFocus) {
+        if (!var2 && this.client.options.pauseOnLostFocus && (!this.client.options.touchscreen || !Mouse.isButtonDown(1))) {
             if (Minecraft.getTime() - this.lastWindowFocusedTime > 500L) {
                 this.client.openGameMenuScreen();
             }
@@ -697,24 +704,24 @@ public class GameRenderer {
         this.client.profiler.pop();
         if (!this.client.skipGameRender) {
             anaglyphEnabled = this.client.options.anaglyph3d;
-            Window var9 = new Window(this.client.options, this.client.width, this.client.height);
-            int var10 = var9.getWidth();
-            int var12 = var9.getHeight();
-            int var14 = Mouse.getX() * var10 / this.client.width;
-            int var15 = var12 - Mouse.getY() * var12 / this.client.height - 1;
-            int var16 = method_1328(this.client.options.maxFramerate);
+            Window var13 = new Window(this.client.options, this.client.width, this.client.height);
+            int var14 = var13.getWidth();
+            int var16 = var13.getHeight();
+            int var18 = Mouse.getX() * var14 / this.client.width;
+            int var19 = var16 - Mouse.getY() * var16 / this.client.height - 1;
+            int var20 = method_1328(this.client.options.maxFramerate);
             if (this.client.world != null) {
                 this.client.profiler.push("level");
                 if (this.client.options.maxFramerate == 0) {
                     this.renderWorld(var1, 0L);
                 } else {
-                    this.renderWorld(var1, this.lastWorldRenderNanoTime + 1000000000 / var16);
+                    this.renderWorld(var1, this.lastWorldRenderNanoTime + 1000000000 / var20);
                 }
 
                 this.lastWorldRenderNanoTime = System.nanoTime();
                 this.client.profiler.swap("gui");
                 if (!this.client.options.hudHidden || this.client.currentScreen != null) {
-                    this.client.inGameHud.render(var1, this.client.currentScreen != null, var14, var15);
+                    this.client.inGameHud.render(var1, this.client.currentScreen != null, var18, var19);
                 }
 
                 this.client.profiler.pop();
@@ -730,7 +737,18 @@ public class GameRenderer {
 
             if (this.client.currentScreen != null) {
                 GL11.glClear(256);
-                this.client.currentScreen.render(var14, var15, var1);
+
+                try {
+                    this.client.currentScreen.render(var18, var19, var1);
+                } catch (Throwable var12) {
+                    CrashReport var10 = CrashReport.create(var12, "Rendering screen");
+                    CrashReportSection var11 = var10.addElement("Screen render details");
+                    var11.add("Screen name", new RendererScreenNameProvider(this));
+                    var11.add("Mouse location", new MouseLocationProvider(this, var18, var19));
+                    var11.add("Screen size", new ScreenSizeProvider(this, var13));
+                    throw new CrashException(var10);
+                }
+
                 if (this.client.currentScreen != null && this.client.currentScreen.field_1235 != null) {
                     this.client.currentScreen.field_1235.method_1165(var1);
                 }
@@ -971,7 +989,7 @@ public class GameRenderer {
                         if (Block.BLOCKS[var20].material == Material.LAVA) {
                             this.client
                                 .particleManager
-                                .addParticle(
+                                .method_22512(
                                     new FireSmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0)
                                 );
                         } else {
@@ -983,7 +1001,7 @@ public class GameRenderer {
 
                             this.client
                                 .particleManager
-                                .addParticle(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23));
+                                .method_22512(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23));
                         }
                     }
                 }

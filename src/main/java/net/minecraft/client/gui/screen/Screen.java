@@ -21,6 +21,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends DrawableHelper {
+    public static final boolean field_5093 = Minecraft.method_2940() == OperatingSystem.MACOS;
     protected Minecraft mc;
     public int width;
     public int height;
@@ -29,9 +30,12 @@ public class Screen extends DrawableHelper {
     protected TextRenderer textRenderer;
     public class_429 field_1235;
     private ButtonWidget prevClickedButton = null;
+    private int pressedMouseButton = 0;
+    private long lastClicked = 0L;
 
     public void render(int var1, int var2, float var3) {
-        for (ButtonWidget var5 : this.buttons) {
+        for (int var4 = 0; var4 < this.buttons.size(); var4++) {
+            ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
             var5.method_891(this.mc, var1, var2);
         }
     }
@@ -83,6 +87,9 @@ public class Screen extends DrawableHelper {
         }
     }
 
+    protected void mouseDragged(int var1, int var2, int var3, long var4) {
+    }
+
     protected void buttonClicked(ButtonWidget var1) {
     }
 
@@ -110,25 +117,35 @@ public class Screen extends DrawableHelper {
     }
 
     public void handleMouse() {
+        int var1 = Mouse.getEventX() * this.width / this.mc.width;
+        int var2 = this.height - Mouse.getEventY() * this.height / this.mc.height - 1;
         if (Mouse.getEventButtonState()) {
-            int var1 = Mouse.getEventX() * this.width / this.mc.width;
-            int var2 = this.height - Mouse.getEventY() * this.height / this.mc.height - 1;
-            this.mouseClicked(var1, var2, Mouse.getEventButton());
-        } else {
-            int var3 = Mouse.getEventX() * this.width / this.mc.width;
-            int var4 = this.height - Mouse.getEventY() * this.height / this.mc.height - 1;
-            this.mouseReleased(var3, var4, Mouse.getEventButton());
+            this.pressedMouseButton = Mouse.getEventButton();
+            this.lastClicked = Minecraft.getTime();
+            this.mouseClicked(var1, var2, this.pressedMouseButton);
+        } else if (Mouse.getEventButton() != -1) {
+            this.pressedMouseButton = -1;
+            this.mouseReleased(var1, var2, Mouse.getEventButton());
+        } else if (this.mc.options.touchscreen && this.pressedMouseButton != -1 && this.lastClicked > 0L) {
+            long var3 = Minecraft.getTime() - this.lastClicked;
+            this.mouseDragged(var1, var2, this.pressedMouseButton, var3);
         }
     }
 
     public void handleKeyboardInput() {
         if (Keyboard.getEventKeyState()) {
-            if (Keyboard.getEventKey() == 87) {
+            int var1 = Keyboard.getEventKey();
+            char var2 = Keyboard.getEventCharacter();
+            if (var1 == 87) {
                 this.mc.toggleFullscreen();
                 return;
             }
 
-            this.keyPressed(Keyboard.getEventCharacter(), Keyboard.getEventKey());
+            if (field_5093 && var1 == 28 && var2 == 0) {
+                var1 = 29;
+            }
+
+            this.keyPressed(var2, var1);
         }
     }
 
@@ -174,9 +191,8 @@ public class Screen extends DrawableHelper {
     }
 
     public static boolean hasControlDown() {
-        return Keyboard.isKeyDown(29)
-            || Keyboard.isKeyDown(157)
-            || Minecraft.method_2940() == OperatingSystem.MACOS && (Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
+        boolean var0 = Keyboard.isKeyDown(28) && Keyboard.getEventCharacter() == 0;
+        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || field_5093 && (var0 || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
     }
 
     public static boolean hasShiftDown() {

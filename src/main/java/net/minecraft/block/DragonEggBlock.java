@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DragonEggBlock extends Block {
@@ -61,14 +62,15 @@ public class DragonEggBlock extends Block {
 
     private void teleport(World var1, int var2, int var3, int var4) {
         if (var1.getBlock(var2, var3, var4) == this.id) {
-            if (!var1.isClient) {
-                for (int var5 = 0; var5 < 1000; var5++) {
-                    int var6 = var2 + var1.random.nextInt(16) - var1.random.nextInt(16);
-                    int var7 = var3 + var1.random.nextInt(8) - var1.random.nextInt(8);
-                    int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
-                    if (var1.getBlock(var6, var7, var8) == 0) {
+            for (int var5 = 0; var5 < 1000; var5++) {
+                int var6 = var2 + var1.random.nextInt(16) - var1.random.nextInt(16);
+                int var7 = var3 + var1.random.nextInt(8) - var1.random.nextInt(8);
+                int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
+                if (var1.getBlock(var6, var7, var8) == 0) {
+                    if (!var1.isClient) {
                         var1.method_3683(var6, var7, var8, this.id, var1.getBlockData(var2, var3, var4));
                         var1.method_3690(var2, var3, var4, 0);
+                    } else {
                         short var9 = 128;
 
                         for (int var10 = 0; var10 < var9; var10++) {
@@ -81,9 +83,9 @@ public class DragonEggBlock extends Block {
                             double var20 = var8 + (var4 - var8) * var11 + (var1.random.nextDouble() - 0.5) * 1.0 + 0.5;
                             var1.spawnParticle("portal", var16, var18, var20, var13, var14, var15);
                         }
-
-                        return;
                     }
+
+                    return;
                 }
             }
         }
@@ -91,7 +93,7 @@ public class DragonEggBlock extends Block {
 
     @Override
     public int method_473() {
-        return 3;
+        return 5;
     }
 
     @Override
@@ -102,6 +104,12 @@ public class DragonEggBlock extends Block {
     @Override
     public boolean renderAsNormalBlock() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
+        return true;
     }
 
     @Override

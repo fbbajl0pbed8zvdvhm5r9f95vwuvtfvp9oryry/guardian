@@ -15,6 +15,7 @@ import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.world.ForcedEntitiesProvider;
 import net.minecraft.util.crash.provider.world.RetryEntitiesProvider;
 import net.minecraft.util.math.ChunkPos;
@@ -299,11 +300,11 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public CrashReport method_4684(CrashReport var1) {
-        var1 = super.method_4684(var1);
-        var1.method_22519("Forced Entities", new ForcedEntitiesProvider(this));
-        var1.method_22519("Retry Entities", new RetryEntitiesProvider(this));
-        return var1;
+    public CrashReportSection addToCrashReport(CrashReport var1) {
+        CrashReportSection var2 = super.addToCrashReport(var1);
+        var2.add("Forced entities", new ForcedEntitiesProvider(this));
+        var2.add("Retry entities", new RetryEntitiesProvider(this));
+        return var2;
     }
 
     @Override

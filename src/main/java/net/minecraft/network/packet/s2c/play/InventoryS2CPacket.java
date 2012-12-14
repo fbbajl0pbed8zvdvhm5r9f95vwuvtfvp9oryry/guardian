@@ -40,8 +40,8 @@ public class InventoryS2CPacket extends Packet {
         var1.writeByte(this.syncId);
         var1.writeShort(this.contents.length);
 
-        for (ItemStack var5 : this.contents) {
-            writeItemStack(var5, var1);
+        for (int var2 = 0; var2 < this.contents.length; var2++) {
+            writeItemStack(this.contents[var2], var1);
         }
     }
 

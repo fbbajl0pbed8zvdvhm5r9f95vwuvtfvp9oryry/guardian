@@ -33,6 +33,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheNetherDimension;
 
 public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
+    private ProjectileAttackGoal projectileAttackGoal = new ProjectileAttackGoal(this, 0.25F, 60, 10.0F);
+    private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 0.31F, false);
+
     public SkeletonEntity(World var1) {
         super(var1);
         this.texture = "/mob/skeleton.png";
@@ -45,6 +48,9 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
         this.goals.add(6, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, false));
         this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        if (var1 != null && !var1.isClient) {
+            this.updateAttackType();
+        }
     }
 
     @Override
@@ -80,7 +86,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.skeleton.step", 0.15F, 1.0F);
+        this.playSound("mob.skeleton.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -209,22 +215,36 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     @Override
     public void method_4475() {
         if (this.world.dimension instanceof TheNetherDimension && this.method_2618().nextInt(5) > 0) {
-            this.goals.add(4, new MeleeAttackGoal(this, PlayerEntity.class, this.field_3352, false));
+            this.goals.add(4, this.meleeAttackGoal);
             this.setType(1);
             this.setArmorSlot(0, new ItemStack(Item.STONE_SWORD));
         } else {
-            this.goals.add(4, new ProjectileAttackGoal(this, this.field_3352, 60, 10.0F));
+            this.goals.add(4, this.projectileAttackGoal);
             this.method_4473();
             this.method_4474();
         }
 
-        this.pickUpLoot = this.random.nextFloat() < field_5334[this.world.difficulty];
+        if (!(this.random.nextFloat() < field_5334[this.world.difficulty])) {
+        }
+
+        this.pickUpLoot = true;
         if (this.method_4484(4) == null) {
             Calendar var1 = this.world.getCalenderInstance();
             if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setArmorSlot(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.JACK_O_LANTERN : Block.PUMPKIN));
                 this.armorDropChances[4] = 0.0F;
             }
+        }
+    }
+
+    public void updateAttackType() {
+        this.goals.method_4497(this.meleeAttackGoal);
+        this.goals.method_4497(this.projectileAttackGoal);
+        ItemStack var1 = this.method_2640();
+        if (var1 != null && var1.id == Item.field_4349.id) {
+            this.goals.add(4, this.projectileAttackGoal);
+        } else {
+            this.goals.add(4, this.meleeAttackGoal);
         }
     }
 
@@ -245,7 +265,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
             var2.setOnFireFor(100);
         }
 
-        this.world.playSound(this, "random.bow", 1.0F, 1.0F / (this.method_2618().nextFloat() * 0.4F + 0.8F));
+        this.playSound("random.bow", 1.0F, 1.0F / (this.method_2618().nextFloat() * 0.4F + 0.8F));
         this.world.spawnEntity(var2);
     }
 
@@ -271,17 +291,21 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
             this.setType(var2);
         }
 
-        if (this.getType() == 1) {
-            this.goals.add(4, new MeleeAttackGoal(this, PlayerEntity.class, this.field_3352, false));
-        } else {
-            this.goals.add(4, new ProjectileAttackGoal(this, this.field_3352, 60, 10.0F));
-        }
+        this.updateAttackType();
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
         var1.putByte("SkeletonType", (byte)this.getType());
+    }
+
+    @Override
+    public void setArmorSlot(int var1, ItemStack var2) {
+        super.setArmorSlot(var1, var2);
+        if (!this.world.isClient && var1 == 0) {
+            this.updateAttackType();
+        }
     }
 }
 

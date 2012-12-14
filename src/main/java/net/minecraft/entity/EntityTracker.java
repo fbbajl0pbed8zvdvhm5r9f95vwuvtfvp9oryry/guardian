@@ -25,6 +25,7 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.network.Packet;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.collection.IntObjectStorage;
+import net.minecraft.world.chunk.Chunk;
 
 public class EntityTracker {
     private final ServerWorld world;
@@ -143,12 +144,12 @@ public class EntityTracker {
             }
         }
 
-        for (ServerPlayerEntity var8 : var1) {
-            ServerPlayerEntity var4 = var8;
+        for (int var6 = 0; var6 < var1.size(); var6++) {
+            ServerPlayerEntity var7 = (ServerPlayerEntity)var1.get(var6);
 
-            for (TrackedEntityInstance var6 : this.trackedEntities) {
-                if (var6.trackedEntity != var4) {
-                    var6.method_2184(var4);
+            for (TrackedEntityInstance var5 : this.trackedEntities) {
+                if (var5.trackedEntity != var7) {
+                    var5.method_2184(var7);
                 }
             }
         }
@@ -171,6 +172,14 @@ public class EntityTracker {
     public void method_2096(ServerPlayerEntity var1) {
         for (TrackedEntityInstance var3 : this.trackedEntities) {
             var3.removeTrackingPlayer(var1);
+        }
+    }
+
+    public void method_4410(ServerPlayerEntity var1, Chunk var2) {
+        for (TrackedEntityInstance var4 : this.trackedEntities) {
+            if (var4.trackedEntity != var1 && var4.trackedEntity.chunkX == var2.chunkX && var4.trackedEntity.chunkZ == var2.chunkZ) {
+                var4.method_2184(var1);
+            }
         }
     }
 }

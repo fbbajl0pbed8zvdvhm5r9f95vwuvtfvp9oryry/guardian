@@ -31,7 +31,8 @@ public enum GameOption {
     SNOOPER_ENABLED("options.snooper", false, true),
     USE_FULLSCREEN("options.fullscreen", false, true),
     ENABLE_VSYNC("options.vsync", false, true),
-    SHOW_CAPE("options.showCape", false, true);
+    SHOW_CAPE("options.showCape", false, true),
+    TOUCHSCREEN("options.touchscreen", false, true);
 
     private final boolean field_998;
     private final boolean field_999;

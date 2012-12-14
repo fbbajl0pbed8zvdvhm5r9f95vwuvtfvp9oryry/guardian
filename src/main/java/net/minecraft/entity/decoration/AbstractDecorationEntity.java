@@ -168,7 +168,16 @@ public abstract class AbstractDecorationEntity extends Entity {
     }
 
     @Override
+    public boolean handleAttack(Entity var1) {
+        return var1 instanceof PlayerEntity ? this.damage(DamageSource.player((PlayerEntity)var1), 0) : false;
+    }
+
+    @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         if (!this.removed && !this.world.isClient) {
             this.remove();
             this.scheduleVelocityUpdate();

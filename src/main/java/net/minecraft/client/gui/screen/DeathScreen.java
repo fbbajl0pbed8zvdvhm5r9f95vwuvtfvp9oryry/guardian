@@ -64,7 +64,7 @@ public class DeathScreen extends Screen {
         }
 
         this.drawCenteredString(
-            this.textRenderer, CommonI18n.translate("deathScreen.score") + ": §e" + this.mc.playerEntity.method_22524(), this.width / 2, 100, 16777215
+            this.textRenderer, CommonI18n.translate("deathScreen.score") + ": §e" + this.mc.playerEntity.getScore(), this.width / 2, 100, 16777215
         );
         super.render(var1, var2, var3);
     }

@@ -73,7 +73,8 @@ public class PersistentStateManager {
     }
 
     public void save() {
-        for (PersistentState var2 : this.states) {
+        for (int var1 = 0; var1 < this.states.size(); var1++) {
+            PersistentState var2 = (PersistentState)this.states.get(var1);
             if (var2.isDirty()) {
                 this.save(var2);
                 var2.setDirty(false);

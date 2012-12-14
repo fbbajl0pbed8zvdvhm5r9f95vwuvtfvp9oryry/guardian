@@ -53,5 +53,9 @@ public class IntArrayCache {
         allocated.clear();
         tallocated.clear();
     }
+
+    public static synchronized String asString() {
+        return "cache: " + cache.size() + ", tcache: " + tcache.size() + ", allocated: " + allocated.size() + ", tallocated: " + tallocated.size();
+    }
 }
 

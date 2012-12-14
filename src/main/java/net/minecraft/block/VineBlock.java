@@ -290,25 +290,23 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        byte var9 = 0;
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        byte var10 = 0;
         switch (var5) {
             case 2:
-                var9 = 1;
+                var10 = 1;
                 break;
             case 3:
-                var9 = 4;
+                var10 = 4;
                 break;
             case 4:
-                var9 = 8;
+                var10 = 8;
                 break;
             case 5:
-                var9 = 2;
+                var10 = 2;
         }
 
-        if (var9 != 0) {
-            var1.method_3672(var2, var3, var4, var9);
-        }
+        return var10 != 0 ? var10 : var9;
     }
 
     @Override

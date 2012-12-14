@@ -191,7 +191,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             List var6 = this.world.getEntitiesIn(this, this.boundingBox.stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
             double var7 = 0.0;
 
-            for (Entity var10 : var6) {
+            for (int var9 = 0; var9 < var6.size(); var9++) {
+                Entity var10 = (Entity)var6.get(var9);
                 if (var10.collides() && (var10 != this.owner || this.field_4022 >= 5)) {
                     float var11 = 0.3F;
                     Box var12 = var10.boundingBox.expand(var11, var11, var11);
@@ -231,16 +232,20 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
                     if (var4.entity.damage(var28, var26)) {
                         if (var4.entity instanceof MobEntity) {
-                            ((MobEntity)var4.entity).field_23096++;
+                            if (!this.world.isClient) {
+                                MobEntity var31 = (MobEntity)var4.entity;
+                                var31.method_4486(var31.method_4477() + 1);
+                            }
+
                             if (this.punch > 0) {
-                                float var31 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                                if (var31 > 0.0F) {
-                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var31, 0.1, this.velocityZ * this.punch * 0.6F / var31);
+                                float var32 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                                if (var32 > 0.0F) {
+                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var32, 0.1, this.velocityZ * this.punch * 0.6F / var32);
                                 }
                             }
                         }
 
-                        this.world.playSound(this, "random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                        this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                         this.remove();
                     } else {
                         this.velocityX *= -0.1F;
@@ -263,10 +268,13 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     this.x = this.x - this.velocityX / var23 * 0.05F;
                     this.y = this.y - this.velocityY / var23 * 0.05F;
                     this.z = this.z - this.velocityZ / var23 * 0.05F;
-                    this.world.playSound(this, "random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                    this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                     this.inGround = true;
                     this.shake = 7;
                     this.setCritical(false);
+                    if (this.field_4030 != 0) {
+                        Block.BLOCKS[this.field_4030].onEntityCollision(this.world, this.blockX, this.blockY, this.blockZ, this);
+                    }
                 }
             }
 
@@ -313,14 +321,14 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             float var27 = 0.99F;
             float var30 = 0.05F;
             if (this.isTouchingWater()) {
-                for (int var32 = 0; var32 < 4; var32++) {
-                    float var33 = 0.25F;
+                for (int var33 = 0; var33 < 4; var33++) {
+                    float var34 = 0.25F;
                     this.world
                         .spawnParticle(
                             "bubble",
-                            this.x - this.velocityX * var33,
-                            this.y - this.velocityY * var33,
-                            this.z - this.velocityZ * var33,
+                            this.x - this.velocityX * var34,
+                            this.y - this.velocityY * var34,
+                            this.z - this.velocityZ * var34,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
@@ -381,7 +389,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             }
 
             if (var2) {
-                this.world.playSound(this, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 var1.method_3162(this, 1);
                 this.remove();
             }

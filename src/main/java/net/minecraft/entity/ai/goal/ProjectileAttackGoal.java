@@ -23,6 +23,7 @@ public class ProjectileAttackGoal extends Goal {
         this.field_3450 = var2;
         this.maxIntervalTicks = var3;
         this.squaredMaxShootRange = var4 * var4;
+        this.updateCountdownTicks = var3 / 2;
         this.setCategoryBits(3);
     }
 
@@ -46,6 +47,7 @@ public class ProjectileAttackGoal extends Goal {
     public void stop() {
         this.field_3448 = null;
         this.seenTargetTicks = 0;
+        this.updateCountdownTicks = this.maxIntervalTicks / 2;
     }
 
     @Override

@@ -139,7 +139,9 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
 
     @Override
     public boolean method_2537(PlayerEntity var1) {
-        if (this.isAlive() && !this.hasCustomer() && !this.method_2662()) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        boolean var3 = var2 != null && var2.id == Item.SPAWN_EGG.id;
+        if (!var3 && this.isAlive() && !this.hasCustomer() && !this.method_2662()) {
             if (!this.world.isClient) {
                 this.setCurrentCustomer(var1);
                 var1.openTradingScreen(this);
@@ -548,6 +550,10 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
 
     public void method_4567() {
         this.field_5396 = true;
+    }
+
+    public VillagerEntity breed(PassiveEntity var1) {
+        return new VillagerEntity(this.world);
     }
 
     static {

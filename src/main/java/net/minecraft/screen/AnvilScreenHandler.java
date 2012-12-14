@@ -227,7 +227,7 @@ public class AnvilScreenHandler extends ScreenHandler {
                 }
 
                 if (var5.hasCustomName()) {
-                    var25 -= 5;
+                    var25 -= 9;
                 }
 
                 if (var25 < 0) {

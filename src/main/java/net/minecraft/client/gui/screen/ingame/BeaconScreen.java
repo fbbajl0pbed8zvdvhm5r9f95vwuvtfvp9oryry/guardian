@@ -143,6 +143,8 @@ public class BeaconScreen extends HandledScreen {
                 break;
             }
         }
+
+        DiffuseLighting.enable();
     }
 
     @Override
@@ -158,6 +160,7 @@ public class BeaconScreen extends HandledScreen {
         field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.DIAMOND), var5 + 42 + 22, var6 + 109);
         field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.GOLD_INGOT), var5 + 42 + 44, var6 + 109);
         field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.IRON_INGOT), var5 + 42 + 66, var6 + 109);
+        field_1346.zOffset = 0.0F;
     }
 }
 

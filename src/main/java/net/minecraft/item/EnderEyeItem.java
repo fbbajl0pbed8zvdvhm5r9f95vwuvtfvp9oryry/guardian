@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.EndPortalFrameBlock;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.thrown.EyeOfEnderEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -129,7 +130,7 @@ public class EnderEyeItem extends Item {
                 EyeOfEnderEntity var6 = new EyeOfEnderEntity(var2, var3.x, var3.y + 1.62 - var3.heightOffset, var3.z);
                 var6.method_3228(var7.x, var7.y, var7.z);
                 var2.spawnEntity(var6);
-                var2.playSound(var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
+                var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
                 var2.dispatchEvent(null, 1002, (int)var3.x, (int)var3.y, (int)var3.z, 0);
                 if (!var3.abilities.creativeMode) {
                     var1.count--;

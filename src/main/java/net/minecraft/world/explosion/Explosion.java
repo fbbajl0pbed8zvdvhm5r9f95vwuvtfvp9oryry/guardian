@@ -161,12 +161,16 @@ public class Explosion {
                 }
 
                 if (var7 > 0) {
-                    Block.BLOCKS[var7].method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 0.3F, 0);
+                    Block var30 = Block.BLOCKS[var7];
+                    if (var30.shouldDropItemsOnExplosion(this)) {
+                        var30.method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 0.3F, 0);
+                    }
+
                     if (this.world.method_3601(var4, var5, var6, 0, 0, this.world.isClient)) {
                         this.world.updateNeighbors(var4, var5, var6, 0);
                     }
 
-                    Block.BLOCKS[var7].method_468(this.world, var4, var5, var6);
+                    var30.method_468(this.world, var4, var5, var6);
                 }
             }
         }
@@ -177,8 +181,8 @@ public class Explosion {
                 int var27 = var25.y;
                 int var28 = var25.z;
                 int var29 = this.world.getBlock(var26, var27, var28);
-                int var30 = this.world.getBlock(var26, var27 - 1, var28);
-                if (var29 == 0 && Block.field_493[var30] && this.random.nextInt(3) == 0) {
+                int var31 = this.world.getBlock(var26, var27 - 1, var28);
+                if (var29 == 0 && Block.field_493[var31] && this.random.nextInt(3) == 0) {
                     this.world.method_3690(var26, var27, var28, Block.FIRE.id);
                 }
             }

@@ -101,7 +101,7 @@ public class CreeperEntity extends HostileEntity {
             this.lastFuseTime = this.currentFuseTime;
             int var1 = this.getFuseSpeed();
             if (var1 > 0 && this.currentFuseTime == 0) {
-                this.world.playSound(this, "random.fuse", 1.0F, 0.5F);
+                this.playSound("random.fuse", 1.0F, 0.5F);
             }
 
             this.currentFuseTime += var1;
@@ -141,7 +141,8 @@ public class CreeperEntity extends HostileEntity {
     public void dropInventory(DamageSource var1) {
         super.dropInventory(var1);
         if (var1.getAttacker() instanceof SkeletonEntity) {
-            this.method_2526(Item.RECORD_13.id + this.random.nextInt(10), 1);
+            int var2 = Item.RECORD_13.id + this.random.nextInt(Item.RECORD_WAIT.id - Item.RECORD_13.id + 1);
+            this.method_2526(var2, 1);
         }
     }
 

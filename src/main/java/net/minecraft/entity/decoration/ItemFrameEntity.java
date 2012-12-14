@@ -47,9 +47,11 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     @Override
     public void method_4465() {
         this.dropItem(new ItemStack(Item.ITEM_FRAME), 0.0F);
-        if (this.getHeldItemStack() != null && this.random.nextFloat() < this.setDropChance) {
-            this.getHeldItemStack().setInItemFrame(null);
-            this.dropItem(this.getHeldItemStack(), 0.0F);
+        ItemStack var1 = this.getHeldItemStack();
+        if (var1 != null && this.random.nextFloat() < this.setDropChance) {
+            var1 = var1.copy();
+            var1.setInItemFrame(null);
+            this.dropItem(var1, 0.0F);
         }
     }
 

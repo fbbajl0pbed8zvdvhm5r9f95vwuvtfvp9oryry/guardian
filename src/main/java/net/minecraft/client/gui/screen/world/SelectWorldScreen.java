@@ -135,7 +135,9 @@ public class SelectWorldScreen extends Screen {
                 var3 = "World" + var1;
             }
 
-            this.mc.method_2935(var2, var3, null);
+            if (this.mc.getCurrentSave().levelExists(var2)) {
+                this.mc.method_2935(var2, var3, null);
+            }
         }
     }
 

@@ -45,8 +45,8 @@ public abstract class ScreenHandler {
     public List getStacks() {
         ArrayList var1 = new ArrayList();
 
-        for (Slot var3 : this.slots) {
-            var1.add(var3.getStack());
+        for (int var2 = 0; var2 < this.slots.size(); var2++) {
+            var1.add(((Slot)this.slots.get(var2)).getStack());
         }
 
         return var1;
@@ -63,8 +63,8 @@ public abstract class ScreenHandler {
                 var3 = var2 == null ? null : var2.copy();
                 this.trackedStacks.set(var1, var3);
 
-                for (ScreenHandlerListener var5 : this.listeners) {
-                    var5.onScreenHandlerSlotUpdate(this, var1, var3);
+                for (int var4 = 0; var4 < this.listeners.size(); var4++) {
+                    ((ScreenHandlerListener)this.listeners.get(var4)).onScreenHandlerSlotUpdate(this, var1, var3);
                 }
             }
         }
@@ -75,7 +75,8 @@ public abstract class ScreenHandler {
     }
 
     public Slot getSlot(Inventory var1, int var2) {
-        for (Slot var4 : this.slots) {
+        for (int var3 = 0; var3 < this.slots.size(); var3++) {
+            Slot var4 = (Slot)this.slots.get(var3);
             if (var4.equals(var1, var2)) {
                 return var4;
             }
@@ -230,7 +231,7 @@ public abstract class ScreenHandler {
                     var12.setStack(var15);
                 }
             }
-        } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorStack() == null && var1 > 0) {
+        } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorStack() == null && var1 >= 0) {
             Slot var7 = (Slot)this.slots.get(var1);
             if (var7 != null && var7.hasStack()) {
                 ItemStack var8 = var7.getStack().copy();

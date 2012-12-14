@@ -30,7 +30,8 @@ public class class_429 extends DrawableHelper {
     public void method_1165(float var1) {
         this.field_1436.textureManager.bindTexture(this.field_1436.textureManager.getTextureFromPath("/gui/particles.png"));
 
-        for (class_427 var3 : this.field_1435) {
+        for (int var2 = 0; var2 < this.field_1435.size(); var2++) {
+            class_427 var3 = (class_427)this.field_1435.get(var2);
             int var4 = (int)(var3.field_1417 + (var3.field_1415 - var3.field_1417) * var1 - 4.0);
             int var5 = (int)(var3.field_1418 + (var3.field_1416 - var3.field_1418) * var1 - 4.0);
             float var6 = (float)(var3.field_1432 + (var3.field_1428 - var3.field_1432) * var1);

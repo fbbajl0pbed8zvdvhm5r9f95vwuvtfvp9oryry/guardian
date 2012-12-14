@@ -19,7 +19,6 @@ public class AnvilBlock extends SandBlock {
 
     protected AnvilBlock(int var1) {
         super(var1, 215, Material.ANVIL);
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
         this.method_462(0);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -96,6 +95,16 @@ public class AnvilBlock extends SandBlock {
     @Override
     public int method_431(int var1) {
         return var1 >> 2;
+    }
+
+    @Override
+    public void onRender(BlockView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4) & 3;
+        if (var5 != 3 && var5 != 1) {
+            this.setBoundingBox(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F);
+        } else {
+            this.setBoundingBox(0.0F, 0.0F, 0.125F, 1.0F, 1.0F, 0.875F);
+        }
     }
 
     @Environment(EnvType.CLIENT)

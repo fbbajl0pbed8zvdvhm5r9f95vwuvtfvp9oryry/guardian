@@ -68,14 +68,14 @@ public class ResourceDownloadThread extends Thread {
     private void method_800(File var1, String var2) {
         File[] var3 = var1.listFiles();
 
-        for (File var7 : var3) {
-            if (var7.isDirectory()) {
-                this.method_800(var7, var2 + var7.getName() + "/");
+        for (int var4 = 0; var4 < var3.length; var4++) {
+            if (var3[var4].isDirectory()) {
+                this.method_800(var3[var4], var2 + var3[var4].getName() + "/");
             } else {
                 try {
-                    this.client.method_2934(var2 + var7.getName(), var7);
-                } catch (Exception var9) {
-                    System.out.println("Failed to add " + var2 + var7.getName());
+                    this.client.method_2934(var2 + var3[var4].getName(), var3[var4]);
+                } catch (Exception var6) {
+                    System.out.println("Failed to add " + var2 + var3[var4].getName());
                 }
             }
         }

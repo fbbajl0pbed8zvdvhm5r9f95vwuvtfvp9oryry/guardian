@@ -67,5 +67,9 @@ public class ChestScreenHandler extends ScreenHandler {
         super.close(var1);
         this.inventory.method_2387();
     }
+
+    public Inventory getInventory() {
+        return this.inventory;
+    }
 }
 

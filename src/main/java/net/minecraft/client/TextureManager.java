@@ -334,7 +334,8 @@ public class TextureManager {
     public void method_1414() {
         int var1 = -1;
 
-        for (Sprite var3 : this.field_1978) {
+        for (int var2 = 0; var2 < this.field_1978.size(); var2++) {
+            Sprite var3 = (Sprite)this.field_1978.get(var2);
             var3.field_2154 = this.options.anaglyph3d;
             var3.method_1613();
             var1 = this.method_4309(var3, var1);

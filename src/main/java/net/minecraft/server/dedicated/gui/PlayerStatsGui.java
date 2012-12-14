@@ -62,8 +62,8 @@ public class PlayerStatsGui extends JComponent {
     private double average(long[] var1) {
         long var2 = 0L;
 
-        for (long var7 : var1) {
-            var2 += var7;
+        for (int var4 = 0; var4 < var1.length; var4++) {
+            var2 += var1[var4];
         }
 
         return (double)var2 / var1.length;

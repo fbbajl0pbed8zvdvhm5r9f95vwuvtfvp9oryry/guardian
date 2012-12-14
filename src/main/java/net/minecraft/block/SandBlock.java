@@ -64,7 +64,7 @@ public class SandBlock extends Block {
 
     @Override
     public int method_473() {
-        return 3;
+        return 5;
     }
 
     public static boolean method_380(World var0, int var1, int var2, int var3) {

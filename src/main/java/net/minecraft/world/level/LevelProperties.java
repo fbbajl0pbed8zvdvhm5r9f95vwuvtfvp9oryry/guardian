@@ -3,6 +3,16 @@ package net.minecraft.world.level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.world.LevelDimensionProvider;
+import net.minecraft.util.crash.provider.world.LevelGameModeProvider;
+import net.minecraft.util.crash.provider.world.LevelGeneratorOptionsProvider;
+import net.minecraft.util.crash.provider.world.LevelGeneratorProvider;
+import net.minecraft.util.crash.provider.world.LevelSeedProvider;
+import net.minecraft.util.crash.provider.world.LevelSpawnLocationProvider;
+import net.minecraft.util.crash.provider.world.LevelStorageVersionProvider;
+import net.minecraft.util.crash.provider.world.LevelTimeProvider;
+import net.minecraft.util.crash.provider.world.LevelWeatherProvider;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRuleManager;
 
@@ -345,6 +355,18 @@ public class LevelProperties {
 
     public GameRuleManager getGamerules() {
         return this.gameRules;
+    }
+
+    public void addToCrashReport(CrashReportSection var1) {
+        var1.add("Level seed", new LevelSeedProvider(this));
+        var1.add("Level generator", new LevelGeneratorProvider(this));
+        var1.add("Level generator options", new LevelGeneratorOptionsProvider(this));
+        var1.add("Level spawn location", new LevelSpawnLocationProvider(this));
+        var1.add("Level time", new LevelTimeProvider(this));
+        var1.add("Level dimension", new LevelDimensionProvider(this));
+        var1.add("Level storage version", new LevelStorageVersionProvider(this));
+        var1.add("Level weather", new LevelWeatherProvider(this));
+        var1.add("Level game mode", new LevelGameModeProvider(this));
     }
 }
 

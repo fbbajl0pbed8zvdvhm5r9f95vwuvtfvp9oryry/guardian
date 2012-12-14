@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import java.util.Random;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.world.World;
 
 public class BreedGoal extends Goal {
@@ -63,7 +64,7 @@ public class BreedGoal extends Goal {
     }
 
     private void breed() {
-        AnimalEntity var1 = this.animal.method_22516(this.mate);
+        PassiveEntity var1 = this.animal.breed(this.mate);
         if (var1 != null) {
             this.animal.setAge(6000);
             this.mate.setAge(6000);

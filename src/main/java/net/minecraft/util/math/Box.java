@@ -1,7 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.hit.BlockHitResult;
 
 public class Box {
@@ -192,7 +190,6 @@ public class Box {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public double getAverage() {
         double var1 = this.maxX - this.minX;
         double var3 = this.maxY - this.minY;

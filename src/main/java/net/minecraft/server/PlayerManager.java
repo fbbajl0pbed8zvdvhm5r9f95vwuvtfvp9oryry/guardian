@@ -12,7 +12,6 @@ import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.PortalTeleporter;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -142,15 +141,11 @@ public abstract class PlayerManager {
         this.sendToAll(new PlayerListS2CPacket(var1.username, true, 1000));
         this.players.add(var1);
         ServerWorld var2 = this.server.getWorld(var1.dimension);
-
-        while (!var2.doesBoxCollide(var1, var1.boundingBox).isEmpty()) {
-            var1.updatePosition(var1.x, var1.y + 1.0, var1.z);
-        }
-
         var2.spawnEntity(var1);
         this.method_1986(var1, null);
 
-        for (ServerPlayerEntity var4 : this.players) {
+        for (int var3 = 0; var3 < this.players.size(); var3++) {
+            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
             var1.field_2823.sendPacket(new PlayerListS2CPacket(var4.username, true, var4.ping));
         }
     }
@@ -202,7 +197,8 @@ public abstract class PlayerManager {
     public ServerPlayerEntity createPlayer(String var1) {
         ArrayList var2 = new ArrayList();
 
-        for (ServerPlayerEntity var4 : this.players) {
+        for (int var3 = 0; var3 < this.players.size(); var3++) {
+            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
             if (var4.username.equalsIgnoreCase(var1)) {
                 var2.add(var4);
             }
@@ -319,6 +315,7 @@ public abstract class PlayerManager {
         double var13 = var1.y;
         double var15 = var1.z;
         float var17 = var1.yaw;
+        var3.profiler.push("moving");
         if (var1.dimension == -1) {
             var5 /= var9;
             var7 /= var9;
@@ -350,15 +347,19 @@ public abstract class PlayerManager {
             }
         }
 
+        var3.profiler.pop();
         if (var2 != 1) {
+            var3.profiler.push("placing");
             var5 = MathHelper.clamp((int)var5, -29999872, 29999872);
             var7 = MathHelper.clamp((int)var7, -29999872, 29999872);
             if (var1.isAlive()) {
                 var4.spawnEntity(var1);
                 var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
                 var4.checkChunk(var1, false);
-                new PortalTeleporter().method_4699(var4, var1, var11, var13, var15, var17);
+                var4.getPortalTeleporter().method_4699(var1, var11, var13, var15, var17);
             }
+
+            var3.profiler.pop();
         }
 
         var1.setWorld(var4);
@@ -382,7 +383,8 @@ public abstract class PlayerManager {
     }
 
     public void sendToDimension(Packet var1, int var2) {
-        for (ServerPlayerEntity var4 : this.players) {
+        for (int var3 = 0; var3 < this.players.size(); var3++) {
+            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
             if (var4.dimension == var2) {
                 var4.field_2823.sendPacket(var1);
             }
@@ -499,7 +501,8 @@ public abstract class PlayerManager {
     }
 
     public void sendToAround(PlayerEntity var1, double var2, double var4, double var6, double var8, int var10, Packet var11) {
-        for (ServerPlayerEntity var13 : this.players) {
+        for (int var12 = 0; var12 < this.players.size(); var12++) {
+            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
             if (var13 != var1 && var13.dimension == var10) {
                 double var14 = var2 - var13.x;
                 double var16 = var4 - var13.y;
@@ -512,8 +515,8 @@ public abstract class PlayerManager {
     }
 
     public void saveAllPlayerData() {
-        for (ServerPlayerEntity var2 : this.players) {
-            this.savePlayerData(var2);
+        for (int var1 = 0; var1 < this.players.size(); var1++) {
+            this.savePlayerData((ServerPlayerEntity)this.players.get(var1));
         }
     }
 

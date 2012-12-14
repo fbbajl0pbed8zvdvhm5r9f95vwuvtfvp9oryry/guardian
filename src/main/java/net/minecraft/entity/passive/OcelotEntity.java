@@ -159,6 +159,10 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         this.sitGoal.setEnabledWithOwner(false);
         return super.damage(var1, var2);
     }
@@ -203,8 +207,7 @@ public class OcelotEntity extends TameableEntity {
         return super.method_2537(var1);
     }
 
-    @Override
-    public AnimalEntity method_22516(AnimalEntity var1) {
+    public OcelotEntity breed(PassiveEntity var1) {
         OcelotEntity var2 = new OcelotEntity(this.world);
         if (this.isTamed()) {
             var2.method_2713(this.method_2719());

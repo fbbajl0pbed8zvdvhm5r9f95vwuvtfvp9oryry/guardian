@@ -151,5 +151,26 @@ public class Particle extends Entity {
     public boolean isAttackable() {
         return false;
     }
+
+    @Override
+    public String toString() {
+        return this.getClass().getSimpleName()
+            + ", Pos ("
+            + this.x
+            + ","
+            + this.y
+            + ","
+            + this.z
+            + "), RGBA ("
+            + this.red
+            + ","
+            + this.green
+            + ","
+            + this.blue
+            + ","
+            + this.alpha
+            + "), Age "
+            + this.age;
+    }
 }
 

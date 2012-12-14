@@ -64,7 +64,8 @@ public class RedstoneWireBlock extends Block {
         ArrayList var5 = new ArrayList(this.affectedNeighbors);
         this.affectedNeighbors.clear();
 
-        for (Vec3i var7 : var5) {
+        for (int var6 = 0; var6 < var5.size(); var6++) {
+            Vec3i var7 = (Vec3i)var5.get(var6);
             var1.updateNeighbors(var7.x, var7.y, var7.z, this.id);
         }
     }

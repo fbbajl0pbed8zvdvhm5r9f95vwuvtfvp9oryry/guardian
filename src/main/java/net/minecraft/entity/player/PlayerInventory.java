@@ -424,10 +424,10 @@ public class PlayerInventory implements Inventory {
     public int getArmorProtectionValue() {
         int var1 = 0;
 
-        for (ItemStack var5 : this.armor) {
-            if (var5 != null && var5.getItem() instanceof ArmorItem) {
-                int var6 = ((ArmorItem)var5.getItem()).protection;
-                var1 += var6;
+        for (int var2 = 0; var2 < this.armor.length; var2++) {
+            if (this.armor[var2] != null && this.armor[var2].getItem() instanceof ArmorItem) {
+                int var3 = ((ArmorItem)this.armor[var2].getItem()).protection;
+                var1 += var3;
             }
         }
 
@@ -485,14 +485,14 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean contains(ItemStack var1) {
-        for (ItemStack var5 : this.armor) {
-            if (var5 != null && var5.equalsIgnoreNbt(var1)) {
+        for (int var2 = 0; var2 < this.armor.length; var2++) {
+            if (this.armor[var2] != null && this.armor[var2].equalsIgnoreNbt(var1)) {
                 return true;
             }
         }
 
-        for (ItemStack var9 : this.main) {
-            if (var9 != null && var9.equalsIgnoreNbt(var1)) {
+        for (int var3 = 0; var3 < this.main.length; var3++) {
+            if (this.main[var3] != null && this.main[var3].equalsIgnoreNbt(var1)) {
                 return true;
             }
         }

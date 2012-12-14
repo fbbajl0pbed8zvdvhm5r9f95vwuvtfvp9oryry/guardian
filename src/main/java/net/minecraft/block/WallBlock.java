@@ -88,31 +88,9 @@ public class WallBlock extends Block {
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        boolean var5 = this.method_4195(var1, var2, var3, var4 - 1);
-        boolean var6 = this.method_4195(var1, var2, var3, var4 + 1);
-        boolean var7 = this.method_4195(var1, var2 - 1, var3, var4);
-        boolean var8 = this.method_4195(var1, var2 + 1, var3, var4);
-        float var9 = 0.375F;
-        float var10 = 0.625F;
-        float var11 = 0.375F;
-        float var12 = 0.625F;
-        if (var5) {
-            var11 = 0.0F;
-        }
-
-        if (var6) {
-            var12 = 1.0F;
-        }
-
-        if (var7) {
-            var9 = 0.0F;
-        }
-
-        if (var8) {
-            var10 = 1.0F;
-        }
-
-        return Box.getLocalPool().getOrCreate(var2 + var9, var3, var4 + var11, var2 + var10, var3 + 1.5F, var4 + var12);
+        this.onRender(var1, var2, var3, var4);
+        this.boundingBoxMaxY = 1.5;
+        return super.getBoundingBox(var1, var2, var3, var4);
     }
 
     public boolean method_4195(BlockView var1, int var2, int var3, int var4) {

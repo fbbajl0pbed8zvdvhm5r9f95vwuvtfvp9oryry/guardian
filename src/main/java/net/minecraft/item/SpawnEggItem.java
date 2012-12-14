@@ -66,7 +66,7 @@ public class SpawnEggItem extends Item {
         var5 += class_830.field_3063[var7];
         var6 += class_830.field_3064[var7];
         double var12 = 0.0;
-        if (var7 == 1 && var11 == Block.WOODEN_FENCE.id || var11 == Block.NETHER_BRICK_FENCE.id) {
+        if (var7 == 1 && Block.BLOCKS[var11] != null && Block.BLOCKS[var11].getBlockType() == 11) {
             var12 = 0.5;
         }
 

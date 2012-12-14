@@ -112,7 +112,8 @@ public abstract class ExplosiveProjectileEntity extends Entity {
             List var5 = this.world.getEntitiesIn(this, this.boundingBox.stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
             double var6 = 0.0;
 
-            for (Entity var9 : var5) {
+            for (int var8 = 0; var8 < var5.size(); var8++) {
+                Entity var9 = (Entity)var5.get(var8);
                 if (var9.collides() && (!var9.isPartOf(this.field_4040) || this.field_4041 >= 25)) {
                     float var10 = 0.3F;
                     Box var11 = var9.boundingBox.expand(var10, var10, var10);
@@ -237,6 +238,10 @@ public abstract class ExplosiveProjectileEntity extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         this.scheduleVelocityUpdate();
         if (var1.getAttacker() != null) {
             Vec3d var3 = var1.getAttacker().getRotation();

@@ -72,7 +72,7 @@ class class_1322 extends ListWidget {
     protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5) {
         class_1321 var6 = (class_1321)SuperflatPresetScreen.method_4254().get(var1);
         this.method_4256(var2, var3, var6.field_5085);
-        this.field_5089.textRenderer.method_4247(var6.field_5086, var2 + 18 + 5, var3 + 6, 16777215);
+        this.field_5089.textRenderer.draw(var6.field_5086, var2 + 18 + 5, var3 + 6, 16777215);
     }
 }
 

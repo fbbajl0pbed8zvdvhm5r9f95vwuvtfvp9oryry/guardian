@@ -5,6 +5,7 @@ import java.io.DataOutput;
 import java.io.IOException;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 
 public abstract class NbtElement {
     public static final String[] TYPES = new String[]{
@@ -52,10 +53,11 @@ public abstract class NbtElement {
         try {
             var3.read(var0);
             return var3;
-        } catch (IOException var6) {
-            CrashReport var5 = new CrashReport("loading nbt data", var6);
-            var5.method_22517("Tag name", var2);
-            var5.method_22517("Tag type", var1);
+        } catch (IOException var7) {
+            CrashReport var5 = CrashReport.create(var7, "Loading NBT data");
+            CrashReportSection var6 = var5.addElement("NBT Tag");
+            var6.add("Tag name", var2);
+            var6.add("Tag type", var1);
             throw new CrashException(var5);
         }
     }

@@ -3,6 +3,7 @@ package net.minecraft.network;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.InputStream;
 import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.SocketException;
@@ -91,11 +92,7 @@ public class OutboundConnection implements Connection {
         if (!this.disconnecting) {
             synchronized (this.lock) {
                 this.queuedBytes = this.queuedBytes + var1.getSize() + 1;
-                if (var1.affectsWorld) {
-                    this.worldSendQueue.add(var1);
-                } else {
-                    this.sendQueue.add(var1);
-                }
+                this.sendQueue.add(var1);
             }
         }
     }
@@ -104,7 +101,7 @@ public class OutboundConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.field_2318 == 0 || System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).startTime >= this.field_2318) {
+            if (this.field_2318 == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).startTime >= this.field_2318) {
                 Packet var2 = this.pollPacket(false);
                 if (var2 != null) {
                     Packet.writePacket(var2, this.output);
@@ -122,7 +119,10 @@ public class OutboundConnection implements Connection {
             }
 
             if (this.field_2313-- <= 0
-                && (this.field_2318 == 0 || System.currentTimeMillis() - ((Packet)this.worldSendQueue.get(0)).startTime >= this.field_2318)) {
+                && (
+                    this.field_2318 == 0
+                        || !this.worldSendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.worldSendQueue.get(0)).startTime >= this.field_2318
+                )) {
                 Packet var4 = this.pollPacket(true);
                 if (var4 != null) {
                     Packet.writePacket(var4, this.output);
@@ -238,13 +238,22 @@ public class OutboundConnection implements Connection {
 
             try {
                 this.input.close();
-                this.input = null;
+            } catch (Throwable var6) {
+            }
+
+            try {
                 this.output.close();
-                this.output = null;
+            } catch (Throwable var5) {
+            }
+
+            try {
                 this.socket.close();
-                this.socket = null;
             } catch (Throwable var4) {
             }
+
+            this.input = null;
+            this.output = null;
+            this.socket = null;
         }
     }
 
@@ -292,13 +301,15 @@ public class OutboundConnection implements Connection {
 
     private void decryptInput() {
         this.decryptingInput = true;
-        this.input = new DataInputStream(NetworkEncryptionUtils.method_2287(this.field_2339, this.socket.getInputStream()));
+        InputStream var1 = this.socket.getInputStream();
+        this.input = new DataInputStream(NetworkEncryptionUtils.method_2287(this.field_2339, var1));
     }
 
     private void encryptOutput() {
         this.output.flush();
         this.encryptingOutput = true;
-        this.output = new DataOutputStream(new BufferedOutputStream(NetworkEncryptionUtils.method_2288(this.field_2339, this.socket.getOutputStream()), 5120));
+        BufferedOutputStream var1 = new BufferedOutputStream(NetworkEncryptionUtils.method_2288(this.field_2339, this.socket.getOutputStream()), 5120);
+        this.output = new DataOutputStream(var1);
     }
 
     @Override

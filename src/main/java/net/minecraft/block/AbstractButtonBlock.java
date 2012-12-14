@@ -64,23 +64,23 @@ public class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        int var9 = var1.getBlockData(var2, var3, var4);
-        int var10 = var9 & 8;
-        var9 &= 7;
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        int var10 = var1.getBlockData(var2, var3, var4);
+        int var11 = var10 & 8;
+        var10 &= 7;
         if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
-            var9 = 4;
+            var10 = 4;
         } else if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
-            var9 = 3;
+            var10 = 3;
         } else if (var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4)) {
-            var9 = 2;
+            var10 = 2;
         } else if (var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4)) {
-            var9 = 1;
+            var10 = 1;
         } else {
-            var9 = this.method_284(var1, var2, var3, var4);
+            var10 = this.method_284(var1, var2, var3, var4);
         }
 
-        var1.method_3672(var2, var3, var4, var9 + var10);
+        return var10 + var11;
     }
 
     private int method_284(World var1, int var2, int var3, int var4) {

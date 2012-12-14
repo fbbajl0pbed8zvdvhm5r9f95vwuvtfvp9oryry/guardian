@@ -44,7 +44,7 @@ public class SurvivalInventoryScreen extends InventoryScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.textRenderer.method_4247(CommonI18n.translate("container.crafting"), 86, 16, 4210752);
+        this.textRenderer.draw(CommonI18n.translate("container.crafting"), 86, 16, 4210752);
     }
 
     @Override

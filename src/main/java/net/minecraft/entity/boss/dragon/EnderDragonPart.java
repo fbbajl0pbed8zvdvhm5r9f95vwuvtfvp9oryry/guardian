@@ -35,7 +35,7 @@ public class EnderDragonPart extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
-        return this.owner.method_2896(this, var1, var2);
+        return this.method_4447() ? false : this.owner.method_2896(this, var1, var2);
     }
 
     @Override

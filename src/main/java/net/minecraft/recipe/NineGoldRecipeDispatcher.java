@@ -14,11 +14,11 @@ public class NineGoldRecipeDispatcher {
     };
 
     public void register(RecipeDispatcher var1) {
-        for (Object[] var5 : this.recipe) {
-            Block var6 = (Block)var5[0];
-            ItemStack var7 = (ItemStack)var5[1];
-            var1.method_3495(new ItemStack(var6), "###", "###", "###", '#', var7);
-            var1.method_3495(var7, "#", '#', var6);
+        for (int var2 = 0; var2 < this.recipe.length; var2++) {
+            Block var3 = (Block)this.recipe[var2][0];
+            ItemStack var4 = (ItemStack)this.recipe[var2][1];
+            var1.method_3495(new ItemStack(var3), "###", "###", "###", '#', var4);
+            var1.method_3495(var4, "#", '#', var3);
         }
 
         var1.method_3495(new ItemStack(Item.GOLD_INGOT), "###", "###", "###", '#', Item.GOLD_NUGGET);

@@ -11,8 +11,8 @@ public class ServerInfo {
     public String playerCountLabel;
     public String label;
     public long ping;
-    public int protocolVersion = 47;
-    public String version = "1.4.2";
+    public int protocolVersion = 49;
+    public String version = "1.4.4";
     public boolean online = false;
     private boolean field_1692 = true;
     private boolean field_1693 = false;

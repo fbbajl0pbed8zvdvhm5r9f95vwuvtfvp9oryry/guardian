@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -45,8 +46,10 @@ public class BoatItem extends Item {
         Vec3d var25 = var3.method_2666(var4);
         boolean var26 = false;
         float var27 = 1.0F;
+        List var28 = var2.getEntitiesIn(var3, var3.boundingBox.stretch(var25.x * var21, var25.y * var21, var25.z * var21).expand(var27, var27, var27));
 
-        for (Entity var30 : var2.getEntitiesIn(var3, var3.boundingBox.stretch(var25.x * var21, var25.y * var21, var25.z * var21).expand(var27, var27, var27))) {
+        for (int var29 = 0; var29 < var28.size(); var29++) {
+            Entity var30 = (Entity)var28.get(var29);
             if (var30.collides()) {
                 float var31 = var30.getTargetingMargin();
                 Box var32 = var30.boundingBox.expand(var31, var31, var31);
@@ -64,12 +67,17 @@ public class BoatItem extends Item {
             int var33 = var24.x;
             int var34 = var24.y;
             int var35 = var24.z;
-            if (!var2.isClient) {
-                if (var2.getBlock(var33, var34, var35) == Block.SNOW_LAYER.id) {
-                    var34--;
-                }
+            if (var2.getBlock(var33, var34, var35) == Block.SNOW_LAYER.id) {
+                var34--;
+            }
 
-                var2.spawnEntity(new BoatEntity(var2, var33 + 0.5F, var34 + 1.0F, var35 + 0.5F));
+            BoatEntity var36 = new BoatEntity(var2, var33 + 0.5F, var34 + 1.0F, var35 + 0.5F);
+            if (!var2.doesBoxCollide(var36, var36.boundingBox.expand(-0.1, -0.1, -0.1)).isEmpty()) {
+                return var1;
+            }
+
+            if (!var2.isClient) {
+                var2.spawnEntity(var36);
             }
 
             if (!var3.abilities.creativeMode) {

@@ -6,28 +6,31 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.concurrent.Callable;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.crash.provider.BoxPoolSizeProvider;
+import net.minecraft.util.crash.provider.IntCacheProvider;
 import net.minecraft.util.crash.provider.JVMFlagsProvider;
 import net.minecraft.util.crash.provider.JavaVMVersionProvider;
 import net.minecraft.util.crash.provider.JavaVersionProvider;
 import net.minecraft.util.crash.provider.MemoryProvider;
 import net.minecraft.util.crash.provider.MinecraftVersionProvider;
 import net.minecraft.util.crash.provider.OperatingSystemProvider;
+import net.minecraft.util.crash.provider.SuspiciousClassesProvider;
 
 public class CrashReport {
     private final String message;
     private final Throwable cause;
-    private final Map field_23095 = new LinkedHashMap();
+    private final CrashReportSection systemDetailsSection = new CrashReportSection(this, "System Details");
+    private final List otherSections = new ArrayList();
     private File file = null;
+    private boolean hasStackTrace = true;
+    private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
     public CrashReport(String var1, Throwable var2) {
         this.message = var1;
@@ -36,29 +39,15 @@ public class CrashReport {
     }
 
     private void fillSystemDetails() {
-        this.method_22519("Minecraft Version", new MinecraftVersionProvider(this));
-        this.method_22519("Operating System", new OperatingSystemProvider(this));
-        this.method_22519("Java Version", new JavaVersionProvider(this));
-        this.method_22519("Java VM Version", new JavaVMVersionProvider(this));
-        this.method_22519("Memory", new MemoryProvider(this));
-        this.method_22519("JVM Flags", new JVMFlagsProvider(this));
-        this.method_22519("AABB Pool Size", new BoxPoolSizeProvider(this));
-    }
-
-    public void method_22519(String var1, Callable var2) {
-        try {
-            this.method_22517(var1, var2.call());
-        } catch (Throwable var4) {
-            this.method_22518(var1, var4);
-        }
-    }
-
-    public void method_22517(String var1, Object var2) {
-        this.field_23095.put(var1, var2 == null ? "null" : var2.toString());
-    }
-
-    public void method_22518(String var1, Throwable var2) {
-        this.method_22517(var1, "~ERROR~ " + var2.getClass().getSimpleName() + ": " + var2.getMessage());
+        this.systemDetailsSection.add("Minecraft Version", new MinecraftVersionProvider(this));
+        this.systemDetailsSection.add("Operating System", new OperatingSystemProvider(this));
+        this.systemDetailsSection.add("Java Version", new JavaVersionProvider(this));
+        this.systemDetailsSection.add("Java VM Version", new JavaVMVersionProvider(this));
+        this.systemDetailsSection.add("Memory", new MemoryProvider(this));
+        this.systemDetailsSection.add("JVM Flags", new JVMFlagsProvider(this));
+        this.systemDetailsSection.add("AABB Pool Size", new BoxPoolSizeProvider(this));
+        this.systemDetailsSection.add("Suspicious classes", new SuspiciousClassesProvider(this));
+        this.systemDetailsSection.add("IntCache", new IntCacheProvider(this));
     }
 
     public String getMessage() {
@@ -70,26 +59,31 @@ public class CrashReport {
     }
 
     @Environment(EnvType.CLIENT)
-    public String method_22521() {
+    public String getStackTrace() {
         StringBuilder var1 = new StringBuilder();
-        this.method_22520(var1);
+        this.addStackTrace(var1);
         return var1.toString();
     }
 
-    public void method_22520(StringBuilder var1) {
-        boolean var2 = true;
+    public void addStackTrace(StringBuilder var1) {
+        if (this.stackTrace != null && this.stackTrace.length > 0) {
+            var1.append("-- Head --\n");
+            var1.append("Stacktrace:\n");
 
-        for (Entry var4 : this.field_23095.entrySet()) {
-            if (!var2) {
+            for (StackTraceElement var5 : this.stackTrace) {
+                var1.append("\t").append("at ").append(var5.toString());
                 var1.append("\n");
             }
 
-            var1.append("- ");
-            var1.append((String)var4.getKey());
-            var1.append(": ");
-            var1.append((String)var4.getValue());
-            var2 = false;
+            var1.append("\n");
         }
+
+        for (CrashReportSection var7 : this.otherSections) {
+            var7.addStackTrace(var1);
+            var1.append("\n\n");
+        }
+
+        this.systemDetailsSection.addStackTrace(var1);
     }
 
     public String getCauseAsString() {
@@ -131,10 +125,14 @@ public class CrashReport {
         var1.append(this.message);
         var1.append("\n\n");
         var1.append(this.getCauseAsString());
-        var1.append("\n");
-        var1.append("Relevant Details:");
-        var1.append("\n");
-        this.method_22520(var1);
+        var1.append("\n\nA detailed walkthrough of the error, its code path and all known details is as follows:\n");
+
+        for (int var2 = 0; var2 < 87; var2++) {
+            var1.append("-");
+        }
+
+        var1.append("\n\n");
+        this.addStackTrace(var1);
         return var1.toString();
     }
 
@@ -162,6 +160,44 @@ public class CrashReport {
     @Environment(EnvType.CLIENT)
     public File getFile() {
         return this.file;
+    }
+
+    public CrashReportSection getSystemDetailsSection() {
+        return this.systemDetailsSection;
+    }
+
+    public CrashReportSection addElement(String var1) {
+        return this.method_4083(var1, 1);
+    }
+
+    public CrashReportSection method_4083(String var1, int var2) {
+        CrashReportSection var3 = new CrashReportSection(this, var1);
+        if (this.hasStackTrace) {
+            int var4 = var3.initStackTrace(var2);
+            StackTraceElement[] var5 = this.cause.getStackTrace();
+            StackTraceElement var6 = null;
+            StackTraceElement var7 = null;
+            if (var5 != null && var5.length - var4 < var5.length) {
+                var6 = var5[var5.length - var4];
+                if (var5.length + 1 - var4 < var5.length) {
+                    var7 = var5[var5.length + 1 - var4];
+                }
+            }
+
+            this.hasStackTrace = var3.method_4426(var6, var7);
+            if (var4 > 0 && !this.otherSections.isEmpty()) {
+                CrashReportSection var8 = (CrashReportSection)this.otherSections.get(this.otherSections.size() - 1);
+                var8.trimStackTraceEnd(var4);
+            } else if (var5 != null && var5.length >= var4) {
+                this.stackTrace = new StackTraceElement[var5.length - var4];
+                System.arraycopy(var5, 0, this.stackTrace, 0, this.stackTrace.length);
+            } else {
+                this.hasStackTrace = false;
+            }
+        }
+
+        this.otherSections.add(var3);
+        return var3;
     }
 
     private static String generateWittyComment() {
@@ -193,7 +229,12 @@ public class CrashReport {
             "Hi. I'm Minecraft, and I'm a crashaholic.",
             "Ooh. Shiny.",
             "This doesn't make any sense!",
-            "Why is it breaking :("
+            "Why is it breaking :(",
+            "Don't do that.",
+            "Ouch. That hurt :(",
+            "You're mean.",
+            "This is a token for 1 free hug. Redeem at your nearest Mojangsta: [~~HUG~~]",
+            "There are four lights!"
         };
 
         try {
@@ -201,6 +242,17 @@ public class CrashReport {
         } catch (Throwable var2) {
             return "Witty comment unavailable :(";
         }
+    }
+
+    public static CrashReport create(Throwable var0, String var1) {
+        CrashReport var2;
+        if (var0 instanceof CrashException) {
+            var2 = ((CrashException)var0).getReport();
+        } else {
+            var2 = new CrashReport(var1, var0);
+        }
+
+        return var2;
     }
 }
 

@@ -42,7 +42,7 @@ public class ModelBox {
             var4 = var14;
         }
 
-        TexturePosition var32 = new TexturePosition(var4, var5, var6, 0.0F, 0.0F);
+        TexturePosition var29 = new TexturePosition(var4, var5, var6, 0.0F, 0.0F);
         TexturePosition var15 = new TexturePosition(var11, var5, var6, 0.0F, 8.0F);
         TexturePosition var16 = new TexturePosition(var11, var12, var6, 8.0F, 8.0F);
         TexturePosition var17 = new TexturePosition(var4, var12, var6, 8.0F, 0.0F);
@@ -50,7 +50,7 @@ public class ModelBox {
         TexturePosition var19 = new TexturePosition(var11, var5, var13, 0.0F, 8.0F);
         TexturePosition var20 = new TexturePosition(var11, var12, var13, 8.0F, 8.0F);
         TexturePosition var21 = new TexturePosition(var4, var12, var13, 8.0F, 0.0F);
-        this.positions[0] = var32;
+        this.positions[0] = var29;
         this.positions[1] = var15;
         this.positions[2] = var16;
         this.positions[3] = var17;
@@ -68,10 +68,10 @@ public class ModelBox {
             var1.textureHeight
         );
         this.quads[1] = new TexturedQuad(
-            new TexturePosition[]{var32, var18, var21, var17}, var2, var3 + var9, var2 + var9, var3 + var9 + var8, var1.textureWidth, var1.textureHeight
+            new TexturePosition[]{var29, var18, var21, var17}, var2, var3 + var9, var2 + var9, var3 + var9 + var8, var1.textureWidth, var1.textureHeight
         );
         this.quads[2] = new TexturedQuad(
-            new TexturePosition[]{var19, var18, var32, var15}, var2 + var9, var3, var2 + var9 + var7, var3 + var9, var1.textureWidth, var1.textureHeight
+            new TexturePosition[]{var19, var18, var29, var15}, var2 + var9, var3, var2 + var9 + var7, var3 + var9, var1.textureWidth, var1.textureHeight
         );
         this.quads[3] = new TexturedQuad(
             new TexturePosition[]{var16, var17, var21, var20},
@@ -83,7 +83,7 @@ public class ModelBox {
             var1.textureHeight
         );
         this.quads[4] = new TexturedQuad(
-            new TexturePosition[]{var15, var32, var17, var16},
+            new TexturePosition[]{var15, var29, var17, var16},
             var2 + var9,
             var3 + var9,
             var2 + var9 + var7,
@@ -101,15 +101,15 @@ public class ModelBox {
             var1.textureHeight
         );
         if (var1.mirror) {
-            for (TexturedQuad var25 : this.quads) {
-                var25.mirror();
+            for (int var22 = 0; var22 < this.quads.length; var22++) {
+                this.quads[var22].mirror();
             }
         }
     }
 
     public void method_1184(Tessellator var1, float var2) {
-        for (TexturedQuad var6 : this.quads) {
-            var6.method_1179(var1, var2);
+        for (int var3 = 0; var3 < this.quads.length; var3++) {
+            this.quads[var3].method_1179(var1, var2);
         }
     }
 

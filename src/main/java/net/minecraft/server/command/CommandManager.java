@@ -31,6 +31,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new ExperienceCommand());
         this.registerCommand(new TeleportCommand());
         this.registerCommand(new GiveCommand());
+        this.registerCommand(new EnchantCommand());
         this.registerCommand(new MeCommand());
         this.registerCommand(new SeedCommand());
         this.registerCommand(new HelpCommand());

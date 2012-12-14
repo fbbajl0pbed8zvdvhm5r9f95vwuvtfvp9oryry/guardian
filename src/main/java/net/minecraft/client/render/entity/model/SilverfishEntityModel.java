@@ -45,12 +45,12 @@ public class SilverfishEntityModel extends EntityModel {
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         this.setAngles(var2, var3, var4, var5, var6, var7, var1);
 
-        for (ModelPart var11 : this.field_1521) {
-            var11.render(var7);
+        for (int var8 = 0; var8 < this.field_1521.length; var8++) {
+            this.field_1521[var8].render(var7);
         }
 
-        for (ModelPart var15 : this.field_1522) {
-            var15.render(var7);
+        for (int var9 = 0; var9 < this.field_1522.length; var9++) {
+            this.field_1522[var9].render(var7);
         }
     }
 

@@ -41,7 +41,7 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     @Override
     public float method_4444(Explosion var1, Block var2, int var3, int var4, int var5) {
         float var6 = super.method_4444(var1, var2, var3, var4, var5);
-        if (this.isCharged() && var2 != Block.BEDROCK) {
+        if (this.isCharged() && var2 != Block.BEDROCK && var2 != Block.END_PORTAL && var2 != Block.END_PORTAL_FRAME) {
             var6 = Math.min(0.8F, var6);
         }
 

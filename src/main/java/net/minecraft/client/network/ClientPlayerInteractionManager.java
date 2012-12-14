@@ -28,6 +28,7 @@ public class ClientPlayerInteractionManager {
     private int field_1648 = -1;
     private int field_1649 = -1;
     private int field_1650 = -1;
+    private ItemStack selectedStack = null;
     private float currentBreakingProgress = 0.0F;
     private float field_1652 = 0.0F;
     private float blockBreakingSoundCooldown = 0.0F;
@@ -86,6 +87,7 @@ public class ClientPlayerInteractionManager {
             var6.onDestroyed(var5, var1, var2, var3, var7);
         }
 
+        this.field_1649 = -1;
         if (!this.gameMode.isCreative()) {
             ItemStack var9 = this.field_1646.playerEntity.getMainHandStack();
             if (var9 != null) {
@@ -105,9 +107,9 @@ public class ClientPlayerInteractionManager {
                 this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
                 method_1225(this.field_1646, this, var1, var2, var3, var4);
                 this.blockBreakingCooldown = 5;
-            } else if (!this.breakingBlock || var1 != this.field_1648 || var2 != this.field_1649 || var3 != this.field_1650) {
+            } else if (!this.breakingBlock || !this.method_4278(var1, var2, var3)) {
                 if (this.breakingBlock) {
-                    this.field_1647.sendPacket(new PlayerActionC2SPacket(2, var1, var2, var3, var4));
+                    this.field_1647.sendPacket(new PlayerActionC2SPacket(1, this.field_1648, this.field_1649, this.field_1650, var4));
                 }
 
                 this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
@@ -123,6 +125,7 @@ public class ClientPlayerInteractionManager {
                     this.field_1648 = var1;
                     this.field_1649 = var2;
                     this.field_1650 = var3;
+                    this.selectedStack = this.field_1646.playerEntity.method_2640();
                     this.currentBreakingProgress = 0.0F;
                     this.field_1652 = 0.0F;
                     this.blockBreakingSoundCooldown = 0.0F;
@@ -155,7 +158,7 @@ public class ClientPlayerInteractionManager {
             this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
             method_1225(this.field_1646, this, var1, var2, var3, var4);
         } else {
-            if (var1 == this.field_1648 && var2 == this.field_1649 && var3 == this.field_1650) {
+            if (this.method_4278(var1, var2, var3)) {
                 int var5 = this.field_1646.world.getBlock(var1, var2, var3);
                 if (var5 == 0) {
                     this.breakingBlock = false;
@@ -208,6 +211,13 @@ public class ClientPlayerInteractionManager {
         this.syncSelectedSlot();
         this.field_1652 = this.currentBreakingProgress;
         this.field_1646.soundSystem.method_1717();
+    }
+
+    private boolean method_4278(int var1, int var2, int var3) {
+        return var1 == this.field_1648
+            && var2 == this.field_1649
+            && var3 == this.field_1650
+            && this.selectedStack == this.field_1646.playerEntity.method_2640();
     }
 
     private void syncSelectedSlot() {

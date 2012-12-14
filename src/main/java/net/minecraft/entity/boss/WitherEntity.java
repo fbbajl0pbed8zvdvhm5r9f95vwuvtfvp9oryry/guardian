@@ -303,7 +303,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                                 int var9 = var13 + var7;
                                 int var10 = var19 + var23;
                                 int var11 = this.world.getBlock(var24, var9, var10);
-                                if (var11 > 0 && var11 != Block.BEDROCK.id) {
+                                if (var11 > 0 && var11 != Block.BEDROCK.id && var11 != Block.END_PORTAL.id && var11 != Block.END_PORTAL_FRAME.id) {
                                     int var12 = this.world.getBlockData(var24, var9, var10);
                                     this.world.dispatchEvent(2001, var24, var9, var10, var11 + (var12 << 12));
                                     Block.BLOCKS[var11].canStayPlaced(this.world, var24, var9, var10, var12, 0);
@@ -407,6 +407,10 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         if (var1 == DamageSource.DROWN) {
             return false;
         }

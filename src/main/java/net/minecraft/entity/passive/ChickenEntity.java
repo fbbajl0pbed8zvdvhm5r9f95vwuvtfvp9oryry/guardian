@@ -74,7 +74,7 @@ public class ChickenEntity extends AnimalEntity {
 
         this.flapProgress = this.flapProgress + this.flapSpeed * 2.0F;
         if (!this.method_2662() && !this.world.isClient && --this.eggLayTime <= 0) {
-            this.world.playSound(this, "mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.playSound("mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.method_2526(Item.EGG.id, 1);
             this.eggLayTime = this.random.nextInt(6000) + 6000;
         }
@@ -101,7 +101,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.chicken.step", 0.15F, 1.0F);
+        this.playSound("mob.chicken.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -124,8 +124,7 @@ public class ChickenEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity method_22516(AnimalEntity var1) {
+    public ChickenEntity breed(PassiveEntity var1) {
         return new ChickenEntity(this.world);
     }
 

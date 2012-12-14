@@ -45,7 +45,8 @@ public class FurnaceScreenHandler extends ScreenHandler {
     public void sendContentUpdates() {
         super.sendContentUpdates();
 
-        for (ScreenHandlerListener var2 : this.listeners) {
+        for (int var1 = 0; var1 < this.listeners.size(); var1++) {
+            ScreenHandlerListener var2 = (ScreenHandlerListener)this.listeners.get(var1);
             if (this.cookTime != this.field_4122.field_547) {
                 var2.onScreenHandlerPropertyUpdate(this, 0, this.field_4122.field_547);
             }

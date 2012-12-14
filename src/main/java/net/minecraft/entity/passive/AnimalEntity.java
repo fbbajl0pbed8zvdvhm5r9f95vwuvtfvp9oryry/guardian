@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCategoryProvider;
@@ -114,7 +115,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     }
 
     private void method_2854(AnimalEntity var1) {
-        AnimalEntity var2 = this.method_22516(var1);
+        PassiveEntity var2 = this.breed(var1);
         if (var2 != null) {
             this.setAge(6000);
             var1.setAge(6000);
@@ -147,10 +148,12 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
         }
     }
 
-    public abstract AnimalEntity method_22516(AnimalEntity animalEntity);
-
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         this.field_3417 = 60;
         this.field_3415 = null;
         this.loveTicks = 0;
@@ -182,19 +185,28 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
 
         float var1 = 8.0F;
         if (this.loveTicks > 0) {
-            for (AnimalEntity var4 : this.world.getEntitiesInBox(this.getClass(), this.boundingBox.expand(var1, var1, var1))) {
+            List var2 = this.world.getEntitiesInBox(this.getClass(), this.boundingBox.expand(var1, var1, var1));
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                AnimalEntity var4 = (AnimalEntity)var2.get(var3);
                 if (var4 != this && var4.loveTicks > 0) {
                     return var4;
                 }
             }
         } else if (this.age() == 0) {
-            for (PlayerEntity var9 : this.world.getEntitiesInBox(PlayerEntity.class, this.boundingBox.expand(var1, var1, var1))) {
+            List var5 = this.world.getEntitiesInBox(PlayerEntity.class, this.boundingBox.expand(var1, var1, var1));
+
+            for (int var7 = 0; var7 < var5.size(); var7++) {
+                PlayerEntity var9 = (PlayerEntity)var5.get(var7);
                 if (var9.getMainHandStack() != null && this.isBreedingItem(var9.getMainHandStack())) {
                     return var9;
                 }
             }
         } else if (this.age() > 0) {
-            for (AnimalEntity var10 : this.world.getEntitiesInBox(this.getClass(), this.boundingBox.expand(var1, var1, var1))) {
+            List var6 = this.world.getEntitiesInBox(this.getClass(), this.boundingBox.expand(var1, var1, var1));
+
+            for (int var8 = 0; var8 < var6.size(); var8++) {
+                AnimalEntity var10 = (AnimalEntity)var6.get(var8);
                 if (var10 != this && var10.age() < 0) {
                     return var10;
                 }

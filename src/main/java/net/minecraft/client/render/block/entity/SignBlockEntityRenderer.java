@@ -59,9 +59,9 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer {
             String var15 = var1.field_560[var14];
             if (var14 == var1.lineBeingEdited) {
                 var15 = "> " + var15 + " <";
-                var17.method_4247(var15, -var17.getStringWidth(var15) / 2, var14 * 10 - var1.field_560.length * 5, var13);
+                var17.draw(var15, -var17.getStringWidth(var15) / 2, var14 * 10 - var1.field_560.length * 5, var13);
             } else {
-                var17.method_4247(var15, -var17.getStringWidth(var15) / 2, var14 * 10 - var1.field_560.length * 5, var13);
+                var17.draw(var15, -var17.getStringWidth(var15) / 2, var14 * 10 - var1.field_560.length * 5, var13);
             }
         }
 

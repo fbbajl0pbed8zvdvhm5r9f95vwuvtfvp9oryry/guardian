@@ -100,13 +100,12 @@ public class CocoaBlock extends FacingBlock {
     }
 
     @Override
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
         if (var5 == 1 || var5 == 0) {
             var5 = 2;
         }
 
-        int var9 = Axis.OPPOSITE[Axis.DIRECTION_TO_AXIS[var5]];
-        var1.method_3672(var2, var3, var4, var9);
+        return Axis.OPPOSITE[Axis.DIRECTION_TO_AXIS[var5]];
     }
 
     @Override

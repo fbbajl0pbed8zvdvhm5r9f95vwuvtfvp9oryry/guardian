@@ -43,5 +43,10 @@ public class CobwebBlock extends Block {
     public int method_398(int var1, Random var2, int var3) {
         return Item.STRING.id;
     }
+
+    @Override
+    protected boolean requiresSilkTouch() {
+        return true;
+    }
 }
 

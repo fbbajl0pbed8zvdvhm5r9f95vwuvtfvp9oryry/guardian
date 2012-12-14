@@ -69,6 +69,7 @@ public class TrackedEntityInstance {
     private boolean trackVelocity;
     private int field_2879 = 0;
     private Entity field_2880;
+    private boolean field_5303 = false;
     public boolean field_2872 = false;
     public Set players = new HashSet();
 
@@ -117,13 +118,13 @@ public class TrackedEntityInstance {
             if (var27 != null && var27.getItem() instanceof FilledMapItem) {
                 MapState var29 = Item.MAP.getMapState(var27, this.trackedEntity.world);
 
-                for (PlayerEntity var32 : var1) {
-                    ServerPlayerEntity var33 = (ServerPlayerEntity)var32;
-                    var29.update(var33, var27);
-                    if (var33.field_2823.method_2202() <= 5) {
-                        Packet var34 = Item.MAP.createSyncPacket(var27, this.trackedEntity.world, var33);
-                        if (var34 != null) {
-                            var33.field_2823.sendPacket(var34);
+                for (PlayerEntity var33 : var1) {
+                    ServerPlayerEntity var34 = (ServerPlayerEntity)var33;
+                    var29.update(var34, var27);
+                    if (var34.field_2823.method_2202() <= 5) {
+                        Packet var35 = Item.MAP.createSyncPacket(var27, this.trackedEntity.world, var34);
+                        if (var35 != null) {
+                            var34.field_2823.sendPacket(var35);
                         }
                     }
                 }
@@ -139,23 +140,23 @@ public class TrackedEntityInstance {
                 int var23 = this.trackedEntity.field_3232.method_2565(this.trackedEntity.x);
                 int var26 = MathHelper.floor(this.trackedEntity.y * 32.0);
                 int var28 = this.trackedEntity.field_3232.method_2565(this.trackedEntity.z);
-                int var5 = MathHelper.floor(this.trackedEntity.yaw * 256.0F / 360.0F);
+                int var31 = MathHelper.floor(this.trackedEntity.yaw * 256.0F / 360.0F);
                 int var6 = MathHelper.floor(this.trackedEntity.pitch * 256.0F / 360.0F);
                 int var7 = var23 - this.serializedX;
                 int var8 = var26 - this.serializedY;
                 int var9 = var28 - this.serializedZ;
                 Packet var10 = null;
                 boolean var11 = Math.abs(var7) >= 4 || Math.abs(var8) >= 4 || Math.abs(var9) >= 4 || this.field_2871 % 60 == 0;
-                boolean var12 = Math.abs(var5 - this.serializedYaw) >= 4 || Math.abs(var6 - this.serializedPitch) >= 4;
-                if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.field_2879 > 400) {
+                boolean var12 = Math.abs(var31 - this.serializedYaw) >= 4 || Math.abs(var6 - this.serializedPitch) >= 4;
+                if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.field_2879 > 400 || this.field_5303) {
                     this.field_2879 = 0;
-                    var10 = new EntityPositionChangeS2CPacket(this.trackedEntity.id, var23, var26, var28, (byte)var5, (byte)var6);
+                    var10 = new EntityPositionChangeS2CPacket(this.trackedEntity.id, var23, var26, var28, (byte)var31, (byte)var6);
                 } else if (var11 && var12) {
-                    var10 = new class_693(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9, (byte)var5, (byte)var6);
+                    var10 = new class_693(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9, (byte)var31, (byte)var6);
                 } else if (var11) {
                     var10 = new class_692(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9);
                 } else if (var12) {
-                    var10 = new class_694(this.trackedEntity.id, (byte)var5, (byte)var6);
+                    var10 = new class_694(this.trackedEntity.id, (byte)var31, (byte)var6);
                 }
 
                 if (this.trackVelocity) {
@@ -177,9 +178,9 @@ public class TrackedEntityInstance {
                     this.method_2179(var10);
                 }
 
-                DataTracker var35 = this.trackedEntity.getDataTracker();
-                if (var35.isDirty()) {
-                    this.method_2183(new EntityTrackerUpdateS2CPacket(this.trackedEntity.id, var35, false));
+                DataTracker var36 = this.trackedEntity.getDataTracker();
+                if (var36.isDirty()) {
+                    this.method_2183(new EntityTrackerUpdateS2CPacket(this.trackedEntity.id, var36, false));
                 }
 
                 if (var11) {
@@ -189,9 +190,11 @@ public class TrackedEntityInstance {
                 }
 
                 if (var12) {
-                    this.serializedYaw = var5;
+                    this.serializedYaw = var31;
                     this.serializedPitch = var6;
                 }
+
+                this.field_5303 = false;
             } else {
                 int var2 = MathHelper.floor(this.trackedEntity.yaw * 256.0F / 360.0F);
                 int var3 = MathHelper.floor(this.trackedEntity.pitch * 256.0F / 360.0F);
@@ -205,6 +208,12 @@ public class TrackedEntityInstance {
                 this.serializedX = this.trackedEntity.field_3232.method_2565(this.trackedEntity.x);
                 this.serializedY = MathHelper.floor(this.trackedEntity.y * 32.0);
                 this.serializedZ = this.trackedEntity.field_3232.method_2565(this.trackedEntity.z);
+                DataTracker var5 = this.trackedEntity.getDataTracker();
+                if (var5.isDirty()) {
+                    this.method_2183(new EntityTrackerUpdateS2CPacket(this.trackedEntity.id, var5, false));
+                }
+
+                this.field_5303 = true;
             }
 
             int var24 = MathHelper.floor(this.trackedEntity.getHeadRotation() * 256.0F / 360.0F);
@@ -322,8 +331,8 @@ public class TrackedEntityInstance {
     }
 
     public void method_2185(List var1) {
-        for (PlayerEntity var3 : var1) {
-            this.method_2184((ServerPlayerEntity)var3);
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            this.method_2184((ServerPlayerEntity)var1.get(var2));
         }
     }
 

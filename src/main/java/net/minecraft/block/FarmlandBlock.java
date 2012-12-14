@@ -68,7 +68,11 @@ public class FarmlandBlock extends Block {
         for (int var6 = var2 - var5; var6 <= var2 + var5; var6++) {
             for (int var7 = var4 - var5; var7 <= var4 + var5; var7++) {
                 int var8 = var1.getBlock(var6, var3 + 1, var7);
-                if (var8 == Block.WHEAT.id || var8 == Block.MELON_STEM.id || var8 == Block.PUMPKIN_STEM.id) {
+                if (var8 == Block.WHEAT.id
+                    || var8 == Block.MELON_STEM.id
+                    || var8 == Block.PUMPKIN_STEM.id
+                    || var8 == Block.POTATOES.id
+                    || var8 == Block.CARROTS.id) {
                     return true;
                 }
             }

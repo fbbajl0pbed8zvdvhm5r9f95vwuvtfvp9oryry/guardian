@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.ExpectedNbtTypeProvider;
 import net.minecraft.util.crash.provider.FoundNbtTypeProvider;
 
@@ -211,10 +212,15 @@ public class NbtCompound extends NbtElement {
     }
 
     private CrashReport addDetailsToCrashReport(String var1, int var2, ClassCastException var3) {
-        CrashReport var4 = new CrashReport("Reading NBT data", var3);
-        var4.method_22519("Corrupt tag type found", new FoundNbtTypeProvider(this, var1));
-        var4.method_22519("Corrupt tag type expected", new ExpectedNbtTypeProvider(this, var2));
-        var4.method_22517("Corrupt tag name", var1);
+        CrashReport var4 = CrashReport.create(var3, "Reading NBT data");
+        CrashReportSection var5 = var4.method_4083("Corrupt NBT tag", 1);
+        var5.add("Tag type found", new FoundNbtTypeProvider(this, var1));
+        var5.add("Tag type expected", new ExpectedNbtTypeProvider(this, var2));
+        var5.add("Tag name", var1);
+        if (this.getName() != null && this.getName().length() > 0) {
+            var5.add("Tag parent", this.getName());
+        }
+
         return var4;
     }
 

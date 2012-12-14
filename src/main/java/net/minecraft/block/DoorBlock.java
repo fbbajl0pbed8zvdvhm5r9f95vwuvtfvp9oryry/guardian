@@ -232,7 +232,7 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean var8 = var1.isAnyFacePowered(var2, var3, var4) || var1.isAnyFacePowered(var2, var3 + 1, var4);
-                if ((var8 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower() || var5 == 0) && var5 != this.id) {
+                if ((var8 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower()) && var5 != this.id) {
                     this.method_302(var1, var2, var3, var4, var8);
                 }
             }
@@ -295,6 +295,13 @@ public class DoorBlock extends Block {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+    }
+
+    @Override
+    public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+        if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this.id) {
+            var1.method_3690(var2, var3 - 1, var4, 0);
+        }
     }
 }
 

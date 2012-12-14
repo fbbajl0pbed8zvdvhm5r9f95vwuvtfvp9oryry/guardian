@@ -1,7 +1,5 @@
 package net.minecraft.enchantment;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.CommonI18n;
@@ -82,12 +80,10 @@ public abstract class Enchantment {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
         return "enchantment." + this.translationKey;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getTranslatedName(int var1) {
         String var2 = CommonI18n.translate(this.getTranslationKey());
         return var2 + " " + CommonI18n.translate("enchantment.level." + var1);

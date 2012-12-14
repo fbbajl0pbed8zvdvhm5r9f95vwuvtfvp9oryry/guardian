@@ -15,29 +15,33 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.recipe.RecipeDispatcher;
+import net.minecraft.screen.class_1407;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
+    private final CraftingInventory field_5369 = new CraftingInventory(new class_1407(this), 2, 1);
     public static final float[][] field_3706 = new float[][]{
         {1.0F, 1.0F, 1.0F},
-        {0.95F, 0.7F, 0.2F},
-        {0.9F, 0.5F, 0.85F},
-        {0.6F, 0.7F, 0.95F},
+        {0.85F, 0.5F, 0.2F},
+        {0.7F, 0.3F, 0.85F},
+        {0.4F, 0.6F, 0.85F},
         {0.9F, 0.9F, 0.2F},
         {0.5F, 0.8F, 0.1F},
-        {0.95F, 0.7F, 0.8F},
+        {0.95F, 0.5F, 0.65F},
         {0.3F, 0.3F, 0.3F},
         {0.6F, 0.6F, 0.6F},
-        {0.3F, 0.6F, 0.7F},
-        {0.7F, 0.4F, 0.9F},
-        {0.2F, 0.4F, 0.8F},
-        {0.5F, 0.4F, 0.3F},
+        {0.3F, 0.5F, 0.6F},
+        {0.5F, 0.25F, 0.7F},
+        {0.2F, 0.3F, 0.7F},
+        {0.4F, 0.3F, 0.2F},
         {0.4F, 0.5F, 0.2F},
-        {0.8F, 0.3F, 0.3F},
+        {0.6F, 0.2F, 0.2F},
         {0.1F, 0.1F, 0.1F}
     };
     private int eatGrassTimer;
@@ -58,6 +62,8 @@ public class SheepEntity extends AnimalEntity {
         this.goals.add(6, new WanderAroundGoal(this, var2));
         this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.add(8, new LookAroundGoal(this));
+        this.field_5369.setInvStack(0, new ItemStack(Item.DYES, 1, 0));
+        this.field_5369.setInvStack(1, new ItemStack(Item.DYES, 1, 0));
     }
 
     @Override
@@ -151,7 +157,7 @@ public class SheepEntity extends AnimalEntity {
             }
 
             var2.method_3406(1, var1);
-            this.world.playSound(this, "mob.sheep.shear", 1.0F, 1.0F);
+            this.playSound("mob.sheep.shear", 1.0F, 1.0F);
         }
 
         return super.method_2537(var1);
@@ -188,7 +194,7 @@ public class SheepEntity extends AnimalEntity {
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.sheep.step", 0.15F, 1.0F);
+        this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 
     public int method_2866() {
@@ -228,16 +234,11 @@ public class SheepEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity method_22516(AnimalEntity var1) {
+    public SheepEntity breed(PassiveEntity var1) {
         SheepEntity var2 = (SheepEntity)var1;
         SheepEntity var3 = new SheepEntity(this.world);
-        if (this.random.nextBoolean()) {
-            var3.method_2862(this.method_2866());
-        } else {
-            var3.method_2862(var2.method_2866());
-        }
-
+        int var4 = this.method_4524(this, var2);
+        var3.method_2862(15 - var4);
         return var3;
     }
 
@@ -257,6 +258,26 @@ public class SheepEntity extends AnimalEntity {
     @Override
     public void method_4475() {
         this.method_2862(method_2861(this.world.random));
+    }
+
+    private int method_4524(AnimalEntity var1, AnimalEntity var2) {
+        int var3 = this.method_4526(var1);
+        int var4 = this.method_4526(var2);
+        this.field_5369.getInvStack(0).setDamage(var3);
+        this.field_5369.getInvStack(1).setDamage(var4);
+        ItemStack var5 = RecipeDispatcher.getInstance().matches(this.field_5369, ((SheepEntity)var1).world);
+        int var6;
+        if (var5 != null && var5.getItem().id == Item.DYES.id) {
+            var6 = var5.getData();
+        } else {
+            var6 = this.world.random.nextBoolean() ? var3 : var4;
+        }
+
+        return var6;
+    }
+
+    private int method_4526(AnimalEntity var1) {
+        return 15 - ((SheepEntity)var1).method_2866();
     }
 }
 

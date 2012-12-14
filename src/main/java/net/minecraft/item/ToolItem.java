@@ -27,8 +27,8 @@ public class ToolItem extends Item {
 
     @Override
     public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        for (Block var6 : this.field_4194) {
-            if (var6 == var2) {
+        for (int var3 = 0; var3 < this.field_4194.length; var3++) {
+            if (this.field_4194[var3] == var2) {
                 return this.miningSpeed;
             }
         }

@@ -9,7 +9,7 @@ class PlayerProvider implements Callable {
     }
 
     public String call() {
-        return this.world.loadedEntities.size() + " total; " + this.world.loadedEntities.toString();
+        return this.world.playerEntities.size() + " total; " + this.world.playerEntities.toString();
     }
 }
 

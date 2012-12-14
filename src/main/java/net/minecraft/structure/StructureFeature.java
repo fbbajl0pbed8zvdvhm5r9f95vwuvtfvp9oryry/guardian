@@ -4,6 +4,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.ChunkPosHashProvider;
+import net.minecraft.util.crash.provider.world.IsFeatureChunkProvider;
+import net.minecraft.util.crash.provider.world.StructureTypeProvider;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
@@ -18,9 +24,20 @@ public abstract class StructureFeature extends Carver {
     protected void method_4003(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
         if (!this.config.containsKey(ChunkPos.getIdFromCoords(var2, var3))) {
             this.random.nextInt();
-            if (this.shouldStartAt(var2, var3)) {
-                GeneratorConfig var7 = this.getGeneratorConfig(var2, var3);
-                this.config.put(ChunkPos.getIdFromCoords(var2, var3), var7);
+
+            try {
+                if (this.shouldStartAt(var2, var3)) {
+                    GeneratorConfig var7 = this.getGeneratorConfig(var2, var3);
+                    this.config.put(ChunkPos.getIdFromCoords(var2, var3), var7);
+                }
+            } catch (Throwable var10) {
+                CrashReport var8 = CrashReport.create(var10, "Exception preparing structure feature");
+                CrashReportSection var9 = var8.addElement("Feature being prepared");
+                var9.add("Is feature chunk", new IsFeatureChunkProvider(this, var2, var3));
+                var9.add("Chunk location", String.format("%d,%d", var2, var3));
+                var9.add("Chunk pos hash", new ChunkPosHashProvider(this, var2, var3));
+                var9.add("Structure type", new StructureTypeProvider(this));
+                throw new CrashException(var8);
             }
         }
     }

@@ -26,8 +26,8 @@ public class ChestScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.textRenderer.method_4247(CommonI18n.translate(this.inventory.getInvName()), 8, 6, 4210752);
-        this.textRenderer.method_4247(CommonI18n.translate(this.playerInventory.getInvName()), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(CommonI18n.translate(this.inventory.getInvName()), 8, 6, 4210752);
+        this.textRenderer.draw(CommonI18n.translate(this.playerInventory.getInvName()), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

@@ -197,7 +197,7 @@ public abstract class ListWidget {
                 this.field_1253 = var2;
             }
         } else {
-            while (Mouse.next()) {
+            while (!this.field_1241.options.touchscreen && Mouse.next()) {
                 int var7 = Mouse.getEventDWheel();
                 if (var7 != 0) {
                     if (var7 > 0) {

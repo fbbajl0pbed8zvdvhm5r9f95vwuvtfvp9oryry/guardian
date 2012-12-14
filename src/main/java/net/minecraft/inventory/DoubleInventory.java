@@ -27,6 +27,10 @@ public class DoubleInventory implements Inventory {
         return this.field_3110.getInvSize() + this.field_3111.getInvSize();
     }
 
+    public boolean isPart(Inventory var1) {
+        return this.field_3110 == var1 || this.field_3111 == var1;
+    }
+
     @Override
     public String getInvName() {
         return this.translationKey;

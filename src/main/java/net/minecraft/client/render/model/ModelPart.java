@@ -114,8 +114,8 @@ public class ModelPart {
 
                     GL11.glCallList(this.glList);
                     if (this.modelList != null) {
-                        for (ModelPart var7 : this.modelList) {
-                            var7.render(var1);
+                        for (int var4 = 0; var4 < this.modelList.size(); var4++) {
+                            ((ModelPart)this.modelList.get(var4)).render(var1);
                         }
                     }
 
@@ -123,16 +123,16 @@ public class ModelPart {
                 } else if (this.pivotX == 0.0F && this.pivotY == 0.0F && this.pivotZ == 0.0F) {
                     GL11.glCallList(this.glList);
                     if (this.modelList != null) {
-                        for (ModelPart var6 : this.modelList) {
-                            var6.render(var1);
+                        for (int var3 = 0; var3 < this.modelList.size(); var3++) {
+                            ((ModelPart)this.modelList.get(var3)).render(var1);
                         }
                     }
                 } else {
                     GL11.glTranslatef(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
                     GL11.glCallList(this.glList);
                     if (this.modelList != null) {
-                        for (ModelPart var3 : this.modelList) {
-                            var3.render(var1);
+                        for (int var2 = 0; var2 < this.modelList.size(); var2++) {
+                            ((ModelPart)this.modelList.get(var2)).render(var1);
                         }
                     }
 
@@ -203,8 +203,8 @@ public class ModelPart {
         GL11.glNewList(this.glList, 4864);
         Tessellator var2 = Tessellator.INSTANCE;
 
-        for (ModelBox var4 : this.cuboids) {
-            var4.method_1184(var2, var1);
+        for (int var3 = 0; var3 < this.cuboids.size(); var3++) {
+            ((ModelBox)this.cuboids.get(var3)).method_1184(var2, var1);
         }
 
         GL11.glEndList();

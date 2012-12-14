@@ -1,15 +1,20 @@
 package net.minecraft.client.particle;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5115;
 import net.minecraft.block.Block;
 import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -18,6 +23,7 @@ import org.lwjgl.opengl.GL11;
 public class ParticleManager {
     protected World world;
     private List[] field_1735 = new List[4];
+    private List field_23093 = new ArrayList();
     private TextureManager field_1736;
     private Random random = new Random();
 
@@ -33,7 +39,11 @@ public class ParticleManager {
         }
     }
 
-    public void addParticle(Particle var1) {
+    public void method_22512(Particle var1) {
+        this.field_23093.add(var1);
+    }
+
+    private void addParticle(Particle var1) {
         int var2 = var1.getLayer();
         if (this.field_1735[var2].size() >= 4000) {
             this.field_1735[var2].remove(0);
@@ -44,14 +54,33 @@ public class ParticleManager {
 
     public void tick() {
         for (int var1 = 0; var1 < 4; var1++) {
-            for (int var2 = 0; var2 < this.field_1735[var1].size(); var2++) {
-                Particle var3 = (Particle)this.field_1735[var1].get(var2);
-                var3.tick();
-                if (var3.removed) {
-                    this.field_1735[var1].remove(var2--);
+            Particle var2 = null;
+
+            try {
+                for (int var3 = 0; var3 < this.field_1735[var1].size(); var3++) {
+                    var2 = (Particle)this.field_1735[var1].get(var3);
+                    var2.tick();
+                    if (var2.removed) {
+                        this.field_1735[var1].remove(var3--);
+                    }
                 }
+            } catch (Throwable var7) {
+                CrashReport var4 = CrashReport.create(var7, "Uncaught exception while ticking particles");
+                CrashReportSection var5 = var4.addElement("Particle engine details");
+                Particle var6 = var2;
+                var5.add("Last ticked particle", new class_5115(this, var6));
+                var5.add("Texture index", var1);
+                throw new CrashException(var4);
             }
         }
+
+        Iterator var8 = this.field_23093.iterator();
+
+        while (var8.hasNext()) {
+            this.addParticle((Particle)var8.next());
+        }
+
+        this.field_23093.clear();
     }
 
     public void renderParticles(Entity var1, float var2) {
@@ -82,6 +111,8 @@ public class ParticleManager {
                 GL11.glBindTexture(3553, var9);
                 Tessellator var10 = Tessellator.INSTANCE;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glEnable(3042);
+                GL11.glBlendFunc(770, 771);
                 var10.begin();
 
                 for (int var11 = 0; var11 < this.field_1735[var8].size(); var11++) {
@@ -91,6 +122,7 @@ public class ParticleManager {
                 }
 
                 var10.end();
+                GL11.glDisable(3042);
             }
         }
     }
@@ -133,7 +165,7 @@ public class ParticleManager {
                         double var13 = var2 + (var9 + 0.5) / var7;
                         double var15 = var3 + (var10 + 0.5) / var7;
                         int var17 = this.random.nextInt(6);
-                        this.addParticle(
+                        this.method_22512(
                             new BlockDustParticle(
                                     this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var17, var5
                                 )
@@ -177,7 +209,7 @@ public class ParticleManager {
                 var8 = var1 + var6.getMaxX() + var7;
             }
 
-            this.addParticle(
+            this.method_22512(
                 new BlockDustParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockData(var1, var2, var3))
                     .method_1301(var1, var2, var3)
                     .move(0.2F)

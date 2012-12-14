@@ -89,7 +89,7 @@ public class PotionEntity extends ThrowableEntity {
                             for (StatusEffectInstance var12 : var2) {
                                 int var13 = var12.getEffectId();
                                 if (StatusEffect.STATUS_EFFECTS[var13].isInstant()) {
-                                    StatusEffect.STATUS_EFFECTS[var13].method_2438(this.field_4073, var6, var12.getAmplifier(), var9);
+                                    StatusEffect.STATUS_EFFECTS[var13].method_2438(this.method_4585(), var6, var12.getAmplifier(), var9);
                                 } else {
                                     int var14 = (int)(var9 * var12.getDuration() + 0.5);
                                     if (var14 > 20) {

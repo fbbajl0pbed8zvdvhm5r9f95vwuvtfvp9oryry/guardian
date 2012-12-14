@@ -95,7 +95,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     protected void method_2494(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.pig.step", 0.15F, 1.0F);
+        this.playSound("mob.pig.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -164,8 +164,7 @@ public class PigEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity method_22516(AnimalEntity var1) {
+    public PigEntity breed(PassiveEntity var1) {
         return new PigEntity(this.world);
     }
 

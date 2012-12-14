@@ -66,10 +66,12 @@ public class BlockItem extends Item {
 
         if (var3.method_3602(this.blockItemId, var4, var5, var6, false, var7, var2)) {
             Block var12 = Block.BLOCKS[this.blockItemId];
-            if (var3.method_3683(var4, var5, var6, this.blockItemId, this.getMeta(var1.getData()))) {
+            int var13 = this.getMeta(var1.getData());
+            int var14 = Block.BLOCKS[this.blockItemId].method_4185(var3, var4, var5, var6, var7, var8, var9, var10, var13);
+            if (var3.method_3683(var4, var5, var6, this.blockItemId, var14)) {
                 if (var3.getBlock(var4, var5, var6) == this.blockItemId) {
-                    Block.BLOCKS[this.blockItemId].method_4185(var3, var4, var5, var6, var7, var8, var9, var10);
                     Block.BLOCKS[this.blockItemId].method_419(var3, var4, var5, var6, var2);
+                    Block.BLOCKS[this.blockItemId].method_4186(var3, var4, var5, var6, var14);
                 }
 
                 var3.playSound(

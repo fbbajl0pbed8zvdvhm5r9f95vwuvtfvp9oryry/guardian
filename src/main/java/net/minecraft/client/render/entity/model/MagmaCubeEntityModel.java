@@ -54,8 +54,8 @@ public class MagmaCubeEntityModel extends EntityModel {
         this.setAngles(var2, var3, var4, var5, var6, var7, var1);
         this.field_1487.render(var7);
 
-        for (ModelPart var11 : this.field_1486) {
-            var11.render(var7);
+        for (int var8 = 0; var8 < this.field_1486.length; var8++) {
+            this.field_1486[var8].render(var7);
         }
     }
 }

@@ -94,8 +94,8 @@ public class AchievementNotification extends DrawableHelper {
                 if (this.permanent) {
                     this.field_1299.textRenderer.drawTrimmed(this.name, var5 + 30, var6 + 7, 120, -1);
                 } else {
-                    this.field_1299.textRenderer.method_4247(this.title, var5 + 30, var6 + 7, -256);
-                    this.field_1299.textRenderer.method_4247(this.name, var5 + 30, var6 + 18, -1);
+                    this.field_1299.textRenderer.draw(this.title, var5 + 30, var6 + 7, -256);
+                    this.field_1299.textRenderer.draw(this.name, var5 + 30, var6 + 18, -1);
                 }
 
                 DiffuseLighting.enable();

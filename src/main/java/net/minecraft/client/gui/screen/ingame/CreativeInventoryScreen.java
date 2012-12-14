@@ -168,7 +168,10 @@ public class CreativeInventoryScreen extends InventoryScreen {
     @Override
     public void removed() {
         super.removed();
-        this.mc.playerEntity.playerScreenHandler.removeListener(this.listener);
+        if (this.mc.playerEntity != null && this.mc.playerEntity.inventory != null) {
+            this.mc.playerEntity.playerScreenHandler.removeListener(this.listener);
+        }
+
         Keyboard.enableRepeatEvents(false);
     }
 
@@ -233,7 +236,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
     protected void drawForeground(int var1, int var2) {
         ItemGroup var3 = ItemGroup.itemGroups[selectedTab];
         if (var3.hasTooltip()) {
-            this.textRenderer.method_4247(var3.getTranslationKey(), 8, 6, 4210752);
+            this.textRenderer.draw(var3.getTranslationKey(), 8, 6, 4210752);
         }
     }
 

@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.listener.PacketListener;
 
-@Environment(EnvType.CLIENT)
 public class IntegratedConnection implements Connection {
     private static final SocketAddress LOCALHOST = new InetSocketAddress("127.0.0.1", 0);
     private final List packetQueue = Collections.synchronizedList(new ArrayList());
@@ -36,12 +35,14 @@ public class IntegratedConnection implements Connection {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void close() {
         this.oppositeConnection = null;
         this.packetListener = null;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean method_1778() {
         return !this.disconnected && this.oppositeConnection != null;
     }
@@ -90,19 +91,23 @@ public class IntegratedConnection implements Connection {
         return 0;
     }
 
+    @Environment(EnvType.CLIENT)
     public void setOpposite(IntegratedConnection var1) {
         this.oppositeConnection = var1;
         var1.oppositeConnection = this;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean isPaused() {
         return this.paused;
     }
 
+    @Environment(EnvType.CLIENT)
     public void setPaused(boolean var1) {
         this.paused = var1;
     }
 
+    @Environment(EnvType.CLIENT)
     public IntegratedConnection getOppositeConnection() {
         return this.oppositeConnection;
     }

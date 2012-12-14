@@ -57,7 +57,16 @@ public class MapCloningRecipeType implements RecipeType {
             }
         }
 
-        return var3 != null && var2 >= 1 ? new ItemStack(Item.MAP, var2 + 1, var3.getData()) : null;
+        if (var3 != null && var2 >= 1) {
+            ItemStack var6 = new ItemStack(Item.MAP, var2 + 1, var3.getData());
+            if (var3.hasCustomName()) {
+                var6.method_4622(var3.getCustomName());
+            }
+
+            return var6;
+        } else {
+            return null;
+        }
     }
 
     @Override

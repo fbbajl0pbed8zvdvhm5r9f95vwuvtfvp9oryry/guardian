@@ -58,7 +58,7 @@ public class EndermanEntity extends HostileEntity {
         if (var1 != null) {
             if (this.isPlayerStaring(var1)) {
                 if (this.field_3921 == 0) {
-                    this.world.playSound(var1, "mob.endermen.stare", 1.0F, 1.0F);
+                    this.world.playSound((Entity)var1, "mob.endermen.stare", 1.0F, 1.0F);
                 }
 
                 if (this.field_3921++ == 5) {
@@ -250,7 +250,7 @@ public class EndermanEntity extends HostileEntity {
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
-        this.world.playSound(this, "mob.endermen.portal", 1.0F, 1.0F);
+        this.playSound("mob.endermen.portal", 1.0F, 1.0F);
         return true;
     }
 
@@ -304,6 +304,10 @@ public class EndermanEntity extends HostileEntity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         if (var1 instanceof ProjectileDamageSource) {
             for (int var3 = 0; var3 < 64; var3++) {
                 if (this.teleportRandomly()) {

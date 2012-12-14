@@ -220,6 +220,8 @@ public class MultiplayerScreen extends Screen {
                 }
             } else if (var1 == '\r') {
                 this.buttonClicked((ButtonWidget)this.buttons.get(2));
+            } else {
+                super.keyPressed(var1, var2);
             }
         }
     }
@@ -299,7 +301,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.label = "§8???";
-                    var0.protocolVersion = 48;
+                    var0.protocolVersion = 50;
                     var0.playerCountLabel = "§8???";
                 }
             } else {
@@ -322,7 +324,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocolVersion = 46;
+                var0.protocolVersion = 48;
             }
         } finally {
             try {

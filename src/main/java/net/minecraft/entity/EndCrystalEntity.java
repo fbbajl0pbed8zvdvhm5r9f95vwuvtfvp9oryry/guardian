@@ -73,6 +73,10 @@ public class EndCrystalEntity extends Entity {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         if (!this.removed && !this.world.isClient) {
             this.field_3738 = 0;
             if (this.field_3738 <= 0) {

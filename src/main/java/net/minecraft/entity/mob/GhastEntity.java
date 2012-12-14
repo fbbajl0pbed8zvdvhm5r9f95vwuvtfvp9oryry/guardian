@@ -31,7 +31,9 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
-        if ("fireball".equals(var1.getName()) && var1.getAttacker() instanceof PlayerEntity) {
+        if (this.method_4447()) {
+            return false;
+        } else if ("fireball".equals(var1.getName()) && var1.getAttacker() instanceof PlayerEntity) {
             super.damage(var1, 1000);
             ((PlayerEntity)var1.getAttacker()).incrementStat(AchievementsAndCriterions.GHAST);
             return true;

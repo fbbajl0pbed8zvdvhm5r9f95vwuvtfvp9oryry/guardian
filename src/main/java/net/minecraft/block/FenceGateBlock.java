@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -106,6 +108,12 @@ public class FenceGateBlock extends FacingBlock {
 
     public static boolean method_312(int var0) {
         return (var0 & 4) != 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
+        return true;
     }
 }
 

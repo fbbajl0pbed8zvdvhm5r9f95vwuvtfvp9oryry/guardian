@@ -32,109 +32,111 @@ public class ItemRenderer extends EntityRenderer {
     public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
         this.field_2126.setSeed(187L);
         ItemStack var10 = var1.field_23087;
-        GL11.glPushMatrix();
-        float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.hoverHeight) * 0.1F + 0.1F;
-        float var12 = ((var1.age + var9) / 20.0F + var1.hoverHeight) * (180.0F / (float)Math.PI);
-        byte var13 = 1;
-        if (var1.field_23087.count > 1) {
-            var13 = 2;
-        }
-
-        if (var1.field_23087.count > 5) {
-            var13 = 3;
-        }
-
-        if (var1.field_23087.count > 20) {
-            var13 = 4;
-        }
-
-        GL11.glTranslatef((float)var2, (float)var4 + var11, (float)var6);
-        GL11.glEnable(32826);
-        Block var14 = Block.BLOCKS[var10.id];
-        if (var14 != null && BlockRenderer.method_1455(var14.getBlockType())) {
-            GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
-            if (field_5197) {
-                GL11.glScalef(1.25F, 1.25F, 1.25F);
-                GL11.glTranslatef(0.0F, 0.05F, 0.0F);
-                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+        if (var10.getItem() != null) {
+            GL11.glPushMatrix();
+            float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.hoverHeight) * 0.1F + 0.1F;
+            float var12 = ((var1.age + var9) / 20.0F + var1.hoverHeight) * (180.0F / (float)Math.PI);
+            byte var13 = 1;
+            if (var1.field_23087.count > 1) {
+                var13 = 2;
             }
 
-            this.method_1529("/terrain.png");
-            float var23 = 0.25F;
-            int var25 = var14.getBlockType();
-            if (var25 == 1 || var25 == 19 || var25 == 12 || var25 == 2) {
-                var23 = 0.5F;
+            if (var1.field_23087.count > 5) {
+                var13 = 3;
             }
 
-            GL11.glScalef(var23, var23, var23);
+            if (var1.field_23087.count > 20) {
+                var13 = 4;
+            }
 
-            for (int var27 = 0; var27 < var13; var27++) {
-                GL11.glPushMatrix();
-                if (var27 > 0) {
-                    float var29 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
-                    float var32 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
-                    float var34 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
-                    GL11.glTranslatef(var29, var32, var34);
+            GL11.glTranslatef((float)var2, (float)var4 + var11, (float)var6);
+            GL11.glEnable(32826);
+            Block var14 = Block.BLOCKS[var10.id];
+            if (var14 != null && BlockRenderer.method_1455(var14.getBlockType())) {
+                GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
+                if (field_5197) {
+                    GL11.glScalef(1.25F, 1.25F, 1.25F);
+                    GL11.glTranslatef(0.0F, 0.05F, 0.0F);
+                    GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                float var30 = 1.0F;
-                this.field_2125.method_1447(var14, var10.getData(), var30);
-                GL11.glPopMatrix();
-            }
-        } else if (var10.getItem().method_3397()) {
-            if (field_5197) {
-                GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
-                GL11.glTranslatef(0.0F, -0.05F, 0.0F);
-                GL11.glDisable(2896);
-            } else {
-                GL11.glScalef(0.5F, 0.5F, 0.5F);
-            }
-
-            this.method_1529("/gui/items.png");
-
-            for (int var15 = 0; var15 <= 1; var15++) {
-                int var16 = var10.getItem().method_3369(var10.getData(), var15);
-                float var17 = 1.0F;
-                if (this.field_2123) {
-                    int var18 = Item.ITEMS[var10.id].getDisplayColor(var10, var15);
-                    float var19 = (var18 >> 16 & 0xFF) / 255.0F;
-                    float var20 = (var18 >> 8 & 0xFF) / 255.0F;
-                    float var21 = (var18 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var19 * var17, var20 * var17, var21 * var17, 1.0F);
-                }
-
-                this.method_22509(var16, var13);
-            }
-        } else {
-            if (field_5197) {
-                GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
-                GL11.glTranslatef(0.0F, -0.05F, 0.0F);
-                GL11.glDisable(2896);
-            } else {
-                GL11.glScalef(0.5F, 0.5F, 0.5F);
-            }
-
-            int var22 = var10.method_3429();
-            if (var14 != null) {
                 this.method_1529("/terrain.png");
-            } else {
+                float var23 = 0.25F;
+                int var25 = var14.getBlockType();
+                if (var25 == 1 || var25 == 19 || var25 == 12 || var25 == 2) {
+                    var23 = 0.5F;
+                }
+
+                GL11.glScalef(var23, var23, var23);
+
+                for (int var27 = 0; var27 < var13; var27++) {
+                    GL11.glPushMatrix();
+                    if (var27 > 0) {
+                        float var29 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
+                        float var32 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
+                        float var34 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
+                        GL11.glTranslatef(var29, var32, var34);
+                    }
+
+                    float var30 = 1.0F;
+                    this.field_2125.method_1447(var14, var10.getData(), var30);
+                    GL11.glPopMatrix();
+                }
+            } else if (var10.getItem().method_3397()) {
+                if (field_5197) {
+                    GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                    GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                    GL11.glDisable(2896);
+                } else {
+                    GL11.glScalef(0.5F, 0.5F, 0.5F);
+                }
+
                 this.method_1529("/gui/items.png");
+
+                for (int var15 = 0; var15 <= 1; var15++) {
+                    int var16 = var10.getItem().method_3369(var10.getData(), var15);
+                    float var17 = 1.0F;
+                    if (this.field_2123) {
+                        int var18 = Item.ITEMS[var10.id].getDisplayColor(var10, var15);
+                        float var19 = (var18 >> 16 & 0xFF) / 255.0F;
+                        float var20 = (var18 >> 8 & 0xFF) / 255.0F;
+                        float var21 = (var18 & 0xFF) / 255.0F;
+                        GL11.glColor4f(var19 * var17, var20 * var17, var21 * var17, 1.0F);
+                    }
+
+                    this.method_22509(var16, var13);
+                }
+            } else {
+                if (field_5197) {
+                    GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
+                    GL11.glTranslatef(0.0F, -0.05F, 0.0F);
+                    GL11.glDisable(2896);
+                } else {
+                    GL11.glScalef(0.5F, 0.5F, 0.5F);
+                }
+
+                int var22 = var10.method_3429();
+                if (var14 != null) {
+                    this.method_1529("/terrain.png");
+                } else {
+                    this.method_1529("/gui/items.png");
+                }
+
+                if (this.field_2123) {
+                    int var24 = Item.ITEMS[var10.id].getDisplayColor(var10, 0);
+                    float var26 = (var24 >> 16 & 0xFF) / 255.0F;
+                    float var28 = (var24 >> 8 & 0xFF) / 255.0F;
+                    float var31 = (var24 & 0xFF) / 255.0F;
+                    float var33 = 1.0F;
+                    GL11.glColor4f(var26 * var33, var28 * var33, var31 * var33, 1.0F);
+                }
+
+                this.method_22509(var22, var13);
             }
 
-            if (this.field_2123) {
-                int var24 = Item.ITEMS[var10.id].getDisplayColor(var10, 0);
-                float var26 = (var24 >> 16 & 0xFF) / 255.0F;
-                float var28 = (var24 >> 8 & 0xFF) / 255.0F;
-                float var31 = (var24 & 0xFF) / 255.0F;
-                float var33 = 1.0F;
-                GL11.glColor4f(var26 * var33, var28 * var33, var31 * var33, 1.0F);
-            }
-
-            this.method_22509(var22, var13);
+            GL11.glDisable(32826);
+            GL11.glPopMatrix();
         }
-
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
     }
 
     private void method_22509(int var1, int var2) {

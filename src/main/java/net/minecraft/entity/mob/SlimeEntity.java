@@ -31,7 +31,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.dataTracker.track(16, new Byte((byte)1));
     }
 
-    public void setSize(int var1) {
+    protected void setSize(int var1) {
         this.dataTracker.setProperty(16, new Byte((byte)var1));
         this.setBounds(0.6F * var1, 0.6F * var1);
         this.updatePosition(this.x, this.y, this.z);
@@ -91,7 +91,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
 
             if (this.method_3097()) {
-                this.world.playSound(this, this.getSound(), this.method_2602(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+                this.playSound(this.getSound(), this.method_2602(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
             }
 
             this.targetStretch = -0.5F;
@@ -100,6 +100,10 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         this.updateStretch();
+        if (this.world.isClient) {
+            int var8 = this.getSize();
+            this.setBounds(0.6F * var8, 0.6F * var8);
+        }
     }
 
     @Override
@@ -118,7 +122,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
             this.field_3350 = true;
             if (this.makesJumpSound()) {
-                this.world.playSound(this, this.getSound(), this.method_2602(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
+                this.playSound(this.getSound(), this.method_2602(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
             }
 
             this.field_3347 = 1.0F - this.random.nextFloat() * 2.0F;
@@ -169,7 +173,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             if (this.method_2673(var1)
                 && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2)
                 && var1.damage(DamageSource.mob(this), this.getDamageAmount())) {
-                this.world.playSound(this, "mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
         }
     }

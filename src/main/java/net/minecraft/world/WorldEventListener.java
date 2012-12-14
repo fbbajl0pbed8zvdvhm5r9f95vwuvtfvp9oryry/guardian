@@ -12,6 +12,8 @@ public interface WorldEventListener {
 
     void playSound(String name, double x, double y, double z, float volume, float pitch);
 
+    void playSound(PlayerEntity except, String name, double x, double y, double z, float volume, float pitch);
+
     void spawnParticle(String particleName, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
 
     void onEntitySpawned(Entity entity);

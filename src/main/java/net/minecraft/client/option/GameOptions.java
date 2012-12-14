@@ -56,6 +56,7 @@ public class GameOptions {
     public boolean advancedItemTooltips = false;
     public boolean pauseOnLostFocus = true;
     public boolean field_5053 = true;
+    public boolean touchscreen = false;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -242,6 +243,10 @@ public class GameOptions {
             this.field_5053 = !this.field_5053;
         }
 
+        if (var1 == GameOption.TOUCHSCREEN) {
+            this.touchscreen = !this.touchscreen;
+        }
+
         if (var1 == GameOption.USE_FULLSCREEN) {
             this.fullscreen = !this.fullscreen;
             if (this.mc.isWindowFocused() != this.fullscreen) {
@@ -303,6 +308,8 @@ public class GameOptions {
                 return this.vsync;
             case SHOW_CAPE:
                 return this.field_5053;
+            case TOUCHSCREEN:
+                return this.touchscreen;
             default:
                 return false;
         }
@@ -511,21 +518,25 @@ public class GameOptions {
                         this.field_5053 = var3[1].equals("true");
                     }
 
-                    for (KeyBinding var7 : this.allKeys) {
-                        if (var3[0].equals("key_" + var7.translationKey)) {
-                            var7.code = Integer.parseInt(var3[1]);
+                    if (var3[0].equals("touchscreen")) {
+                        this.touchscreen = var3[1].equals("true");
+                    }
+
+                    for (int var4 = 0; var4 < this.allKeys.length; var4++) {
+                        if (var3[0].equals("key_" + this.allKeys[var4].translationKey)) {
+                            this.allKeys[var4].code = Integer.parseInt(var3[1]);
                         }
                     }
-                } catch (Exception var8) {
+                } catch (Exception var5) {
                     System.out.println("Skipping bad option: " + var2);
                 }
             }
 
             KeyBinding.updateKeysByCode();
             var1.close();
-        } catch (Exception var9) {
+        } catch (Exception var6) {
             System.out.println("Failed to load options");
-            var9.printStackTrace();
+            var6.printStackTrace();
         }
     }
 
@@ -573,15 +584,16 @@ public class GameOptions {
             var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
             var1.println("pauseOnLostFocus:" + this.pauseOnLostFocus);
             var1.println("showCape:" + this.field_5053);
+            var1.println("touchscreen:" + this.touchscreen);
 
-            for (KeyBinding var5 : this.allKeys) {
-                var1.println("key_" + var5.translationKey + ":" + var5.code);
+            for (int var2 = 0; var2 < this.allKeys.length; var2++) {
+                var1.println("key_" + this.allKeys[var2].translationKey + ":" + this.allKeys[var2].code);
             }
 
             var1.close();
-        } catch (Exception var6) {
+        } catch (Exception var3) {
             System.out.println("Failed to save options");
-            var6.printStackTrace();
+            var3.printStackTrace();
         }
 
         this.onPlayerModelPartChange();

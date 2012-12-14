@@ -43,6 +43,10 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     public boolean damage(DamageSource var1, int var2) {
+        if (this.method_4447()) {
+            return false;
+        }
+
         if (super.damage(var1, var2)) {
             Entity var3 = var1.getAttacker();
             if (this.rider != var3 && this.vehicle != var3) {
@@ -86,7 +90,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
                 this.velocityZ *= 0.6;
             }
 
-            int var5 = EnchantmentHelper.method_4646(this, (MobEntity)var1);
+            int var5 = EnchantmentHelper.method_4646(this);
             if (var5 > 0) {
                 var1.setOnFireFor(var5 * 4);
             }

@@ -146,7 +146,7 @@ public class EnchantmentHelper {
         return getLevel(Enchantment.KNOCK_BACK.id, var0.method_2640());
     }
 
-    public static int method_4646(MobEntity var0, MobEntity var1) {
+    public static int method_4646(MobEntity var0) {
         return getLevel(Enchantment.FIRE_ASPECT.id, var0.method_2640());
     }
 

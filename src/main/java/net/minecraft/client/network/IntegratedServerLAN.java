@@ -1,7 +1,6 @@
 package net.minecraft.client.network;
 
 import java.io.IOException;
-import java.net.InetAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.NetworkUtils;
@@ -42,7 +41,7 @@ public class IntegratedServerLAN extends PacketListenerManager {
             }
 
             try {
-                this.listenThread = new ListenThread(this, InetAddress.getLocalHost(), var1);
+                this.listenThread = new ListenThread(this, null, var1);
                 this.listenThread.start();
             } catch (IOException var3) {
                 throw var3;

@@ -186,7 +186,8 @@ public class FishingBobberEntity extends Entity {
             List var5 = this.world.getEntitiesIn(this, this.boundingBox.stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
             double var6 = 0.0;
 
-            for (Entity var9 : var5) {
+            for (int var8 = 0; var8 < var5.size(); var8++) {
+                Entity var9 = (Entity)var5.get(var8);
                 if (var9.collides() && (var9 != this.thrower || this.field_4070 >= 5)) {
                     float var10 = 0.3F;
                     Box var11 = var9.boundingBox.expand(var10, var10, var10);
@@ -269,7 +270,7 @@ public class FishingBobberEntity extends Entity {
                         if (this.random.nextInt(var31) == 0) {
                             this.field_4052 = this.random.nextInt(30) + 10;
                             this.velocityY -= 0.2F;
-                            this.world.playSound(this, "random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                            this.playSound("random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                             float var33 = MathHelper.floor(this.boundingBox.minY);
 
                             for (int var15 = 0; var15 < 1.0F + this.width * 20.0F; var15++) {

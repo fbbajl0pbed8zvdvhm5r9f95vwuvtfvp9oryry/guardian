@@ -137,7 +137,7 @@ public class AchievementsScreen extends Screen {
     protected void method_1096() {
         int var1 = (this.width - this.originX) / 2;
         int var2 = (this.height - this.originY) / 2;
-        this.textRenderer.method_4247("Achievements", var1 + 15, var2 + 5, 4210752);
+        this.textRenderer.draw("Achievements", var1 + 15, var2 + 5, 4210752);
     }
 
     protected void method_1095(int var1, int var2, float var3) {

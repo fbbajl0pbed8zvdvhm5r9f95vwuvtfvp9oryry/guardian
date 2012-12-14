@@ -128,15 +128,16 @@ public class LevelStorage implements LevelStorageAccess {
     }
 
     protected static boolean deleteFilesRecursively(File[] var0) {
-        for (File var4 : var0) {
-            System.out.println("Deleting " + var4);
-            if (var4.isDirectory() && !deleteFilesRecursively(var4.listFiles())) {
-                System.out.println("Couldn't delete directory " + var4);
+        for (int var1 = 0; var1 < var0.length; var1++) {
+            File var2 = var0[var1];
+            System.out.println("Deleting " + var2);
+            if (var2.isDirectory() && !deleteFilesRecursively(var2.listFiles())) {
+                System.out.println("Couldn't delete directory " + var2);
                 return false;
             }
 
-            if (!var4.delete()) {
-                System.out.println("Couldn't delete file " + var4);
+            if (!var2.delete()) {
+                System.out.println("Couldn't delete file " + var2);
                 return false;
             }
         }
@@ -157,6 +158,13 @@ public class LevelStorage implements LevelStorageAccess {
     @Override
     public boolean convert(String var1, ProgressListener var2) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean levelExists(String var1) {
+        File var2 = new File(this.file, var1);
+        return var2.isDirectory();
     }
 }
 

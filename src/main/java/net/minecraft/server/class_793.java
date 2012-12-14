@@ -73,7 +73,8 @@ class class_793 {
     }
 
     public void method_2120(Packet var1) {
-        for (ServerPlayerEntity var3 : this.field_2796) {
+        for (int var2 = 0; var2 < this.field_2796.size(); var2++) {
+            ServerPlayerEntity var3 = (ServerPlayerEntity)this.field_2796.get(var2);
             if (!var3.loadedChunks.contains(this.field_2797)) {
                 var3.field_2823.sendPacket(var1);
             }
@@ -91,20 +92,21 @@ class class_793 {
                     this.method_2119(PlayerWorldManager.getWorld(this.field_2795).getBlockEntity(var1, var2, var3));
                 }
             } else if (this.field_2799 == 64) {
-                int var8 = this.field_2797.x * 16;
-                int var10 = this.field_2797.z * 16;
+                int var7 = this.field_2797.x * 16;
+                int var9 = this.field_2797.z * 16;
                 this.method_2120(
                     new ChunkUpdateS2CPacket(
                         PlayerWorldManager.getWorld(this.field_2795).getChunk(this.field_2797.x, this.field_2797.z), false, this.field_2800
                     )
                 );
 
-                for (int var12 = 0; var12 < 16; var12++) {
-                    if ((this.field_2800 & 1 << var12) != 0) {
-                        int var4 = var12 << 4;
+                for (int var11 = 0; var11 < 16; var11++) {
+                    if ((this.field_2800 & 1 << var11) != 0) {
+                        int var4 = var11 << 4;
+                        List var5 = PlayerWorldManager.getWorld(this.field_2795).method_2134(var7, var4, var9, var7 + 16, var4 + 16, var9 + 16);
 
-                        for (BlockEntity var7 : PlayerWorldManager.getWorld(this.field_2795).method_2134(var8, var4, var10, var8 + 16, var4 + 16, var10 + 16)) {
-                            this.method_2119(var7);
+                        for (int var6 = 0; var6 < var5.size(); var6++) {
+                            this.method_2119((BlockEntity)var5.get(var6));
                         }
                     }
                 }
@@ -115,12 +117,12 @@ class class_793 {
                     )
                 );
 
-                for (int var9 = 0; var9 < this.field_2799; var9++) {
-                    int var11 = this.field_2797.x * 16 + (this.field_2798[var9] >> 12 & 15);
-                    int var13 = this.field_2798[var9] & 255;
-                    int var14 = this.field_2797.z * 16 + (this.field_2798[var9] >> 8 & 15);
-                    if (PlayerWorldManager.getWorld(this.field_2795).hasBlockEntity(var11, var13, var14)) {
-                        this.method_2119(PlayerWorldManager.getWorld(this.field_2795).getBlockEntity(var11, var13, var14));
+                for (int var8 = 0; var8 < this.field_2799; var8++) {
+                    int var10 = this.field_2797.x * 16 + (this.field_2798[var8] >> 12 & 15);
+                    int var12 = this.field_2798[var8] & 255;
+                    int var13 = this.field_2797.z * 16 + (this.field_2798[var8] >> 8 & 15);
+                    if (PlayerWorldManager.getWorld(this.field_2795).hasBlockEntity(var10, var12, var13)) {
+                        this.method_2119(PlayerWorldManager.getWorld(this.field_2795).getBlockEntity(var10, var12, var13));
                     }
                 }
             }

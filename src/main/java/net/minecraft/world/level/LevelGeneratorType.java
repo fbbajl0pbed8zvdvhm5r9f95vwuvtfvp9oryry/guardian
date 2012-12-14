@@ -64,16 +64,15 @@ public class LevelGeneratorType {
     }
 
     public static LevelGeneratorType getTypeFromName(String var0) {
-        for (LevelGeneratorType var4 : TYPES) {
-            if (var4 != null && var4.name.equalsIgnoreCase(var0)) {
-                return var4;
+        for (int var1 = 0; var1 < TYPES.length; var1++) {
+            if (TYPES[var1] != null && TYPES[var1].name.equalsIgnoreCase(var0)) {
+                return TYPES[var1];
             }
         }
 
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }

@@ -43,8 +43,8 @@ public class GlAllocationUtils {
 
         field_911.clear();
 
-        for (int var3 : field_912) {
-            GL11.glDeleteTextures(var3);
+        for (int var2 = 0; var2 < field_912.size(); var2++) {
+            GL11.glDeleteTextures((Integer)field_912.get(var2));
         }
 
         field_912.clear();

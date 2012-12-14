@@ -5,8 +5,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import net.minecraft.network.IntegratedConnection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerPacketListener;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 
 public abstract class PacketListenerManager {
     public static Logger LOGGER = Logger.getLogger("Minecraft");
@@ -33,8 +36,13 @@ public abstract class PacketListenerManager {
 
             try {
                 var2.tick();
-            } catch (Exception var4) {
-                LOGGER.log(Level.WARNING, "Failed to handle packet: " + var4, var4);
+            } catch (Exception var5) {
+                if (var2.connection instanceof IntegratedConnection) {
+                    CrashReport var4 = CrashReport.create(var5, "Ticking memory connection");
+                    throw new CrashException(var4);
+                }
+
+                LOGGER.log(Level.WARNING, "Failed to handle packet for " + var2.player.getTranslationKey() + "/" + var2.player.getIp() + ": " + var5, var5);
                 var2.disconnect("Internal server error");
             }
 

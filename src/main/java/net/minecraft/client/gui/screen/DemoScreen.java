@@ -15,8 +15,8 @@ public class DemoScreen extends Screen {
     public void init() {
         this.buttons.clear();
         byte var1 = -16;
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 4 + 132 + var1, 114, 20, CommonI18n.translate("demo.help.buy")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 4 + 132 + var1, 114, 20, CommonI18n.translate("demo.help.later")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + var1, 114, 20, CommonI18n.translate("demo.help.buy")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + var1, 114, 20, CommonI18n.translate("demo.help.later")));
     }
 
     @Override
@@ -59,27 +59,28 @@ public class DemoScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         int var4 = (this.width - 248) / 2 + 10;
-        this.textRenderer.method_4247(CommonI18n.translate("demo.help.title"), var4, 44, 2039583);
-        GameOptions var6 = this.mc.options;
-        byte var7 = 60;
-        String var5 = CommonI18n.translate("demo.help.movementShort");
-        var5 = String.format(
-            var5,
-            Keyboard.getKeyName(var6.forwardKey.code),
-            Keyboard.getKeyName(var6.leftKey.code),
-            Keyboard.getKeyName(var6.backKey.code),
-            Keyboard.getKeyName(var6.rightKey.code)
+        int var5 = (this.height - 166) / 2 + 8;
+        this.textRenderer.draw(CommonI18n.translate("demo.help.title"), var4, var5, 2039583);
+        var5 += 12;
+        GameOptions var7 = this.mc.options;
+        String var6 = CommonI18n.translate("demo.help.movementShort");
+        var6 = String.format(
+            var6,
+            Keyboard.getKeyName(var7.forwardKey.code),
+            Keyboard.getKeyName(var7.leftKey.code),
+            Keyboard.getKeyName(var7.backKey.code),
+            Keyboard.getKeyName(var7.rightKey.code)
         );
-        this.textRenderer.method_4247(var5, var4, var7, 5197647);
-        var5 = CommonI18n.translate("demo.help.movementMouse");
-        this.textRenderer.method_4247(var5, var4, var7 + 12, 5197647);
-        var5 = CommonI18n.translate("demo.help.jump");
-        var5 = String.format(var5, Keyboard.getKeyName(var6.jumpKey.code));
-        this.textRenderer.method_4247(var5, var4, var7 + 24, 5197647);
-        var5 = CommonI18n.translate("demo.help.inventory");
-        var5 = String.format(var5, Keyboard.getKeyName(var6.inventoryKey.code));
-        this.textRenderer.method_4247(var5, var4, var7 + 36, 5197647);
-        this.textRenderer.drawTrimmed(CommonI18n.translate("demo.help.fullWrapped"), var4, var7 + 68, 218, 2039583);
+        this.textRenderer.draw(var6, var4, var5, 5197647);
+        var6 = CommonI18n.translate("demo.help.movementMouse");
+        this.textRenderer.draw(var6, var4, var5 + 12, 5197647);
+        var6 = CommonI18n.translate("demo.help.jump");
+        var6 = String.format(var6, Keyboard.getKeyName(var7.jumpKey.code));
+        this.textRenderer.draw(var6, var4, var5 + 24, 5197647);
+        var6 = CommonI18n.translate("demo.help.inventory");
+        var6 = String.format(var6, Keyboard.getKeyName(var7.inventoryKey.code));
+        this.textRenderer.draw(var6, var4, var5 + 36, 5197647);
+        this.textRenderer.drawTrimmed(CommonI18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
         super.render(var1, var2, var3);
     }
 }

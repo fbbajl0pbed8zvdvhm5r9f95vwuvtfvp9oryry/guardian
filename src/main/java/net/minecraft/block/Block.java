@@ -36,6 +36,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 /**
  * The Block class provides useful methods and fields for creation of Blocks.
@@ -1146,7 +1147,8 @@ public class Block {
     public void method_437(World var1, int var2, int var3, int var4, Entity var5) {
     }
 
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        return var9;
     }
 
     public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
@@ -1292,6 +1294,9 @@ public class Block {
     public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
     }
 
+    public void method_4186(World var1, int var2, int var3, int var4, int var5) {
+    }
+
     /**
      * Sets the block's localization key. Used in registering blocks.
      * @return The Current block
@@ -1347,21 +1352,32 @@ public class Block {
         return this.material.getPistonInteractionType();
     }
 
+    public void method_417(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    }
+
     @Environment(EnvType.CLIENT)
     public float method_465(BlockView var1, int var2, int var3, int var4) {
         return var1.isBlockSolid(var2, var3, var4) ? 0.2F : 1.0F;
     }
 
-    public void method_417(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    @Environment(EnvType.CLIENT)
+    public int method_407(World var1, int var2, int var3, int var4) {
+        return this.id;
     }
 
     public int method_463(World var1, int var2, int var3, int var4) {
         return this.method_431(var1.getBlockData(var2, var3, var4));
     }
 
-    @Environment(EnvType.CLIENT)
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return this.id;
+    /**
+     * Sets the block's ItemGroup. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param group the itemgroup that the block must be added to
+     */
+    public Block setItemGroup(ItemGroup var1) {
+        this.itemGroup = var1;
+        return this;
     }
 
     /**
@@ -1383,17 +1399,6 @@ public class Block {
         return this.itemGroup;
     }
 
-    /**
-     * Sets the block's ItemGroup. Used in registering blocks.
-     * @return The current block
-     * 
-     * @param group the itemgroup that the block must be added to
-     */
-    public Block setItemGroup(ItemGroup var1) {
-        this.itemGroup = var1;
-        return this;
-    }
-
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
     }
 
@@ -1403,16 +1408,26 @@ public class Block {
     public void method_457(World var1, int var2, int var3, int var4) {
     }
 
+    /**
+     * Returns whether the block's onScheduledTick should be called directly if ServerWorld.immediateUpdates is true, or to schedule it and call it later.
+     * Used by Fire (with false) for some reason.
+     */
+    public boolean doImmediateUpdates() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isFlowerPot() {
         return false;
     }
 
     /**
-     * Returns whether the block's onScheduledTick should be called directly if ServerWorld.immediateUpdates is true, or to schedule it and call it later.
-     * Used by Fire (with false) for some reason.
+     * Returns whether the block should drop as an Item during an explosion.
+     * @return Whether the block should drop as an item during an explosion
+     * 
+     * @param explosion the explosion that caused the block to break
      */
-    public boolean doImmediateUpdates() {
+    public boolean shouldDropItemsOnExplosion(Explosion var1) {
         return true;
     }
 

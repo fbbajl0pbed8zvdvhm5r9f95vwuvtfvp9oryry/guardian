@@ -82,8 +82,8 @@ public class SimpleInventory implements Inventory {
     @Override
     public void markDirty() {
         if (this.listeners != null) {
-            for (SimpleInventoryListener var2 : this.listeners) {
-                var2.onChanged(this);
+            for (int var1 = 0; var1 < this.listeners.size(); var1++) {
+                ((SimpleInventoryListener)this.listeners.get(var1)).onChanged(this);
             }
         }
     }

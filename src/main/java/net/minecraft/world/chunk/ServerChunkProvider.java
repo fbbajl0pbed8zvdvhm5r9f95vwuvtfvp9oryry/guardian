@@ -9,6 +9,9 @@ import net.minecraft.entity.EntityCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.collection.LongObjectStorage;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
@@ -68,7 +71,16 @@ public class ServerChunkProvider implements ChunkProvider {
                 if (this.chunkGenerator == null) {
                     var5 = this.empty;
                 } else {
-                    var5 = this.chunkGenerator.getChunk(var1, var2);
+                    try {
+                        var5 = this.chunkGenerator.getChunk(var1, var2);
+                    } catch (Throwable var9) {
+                        CrashReport var7 = CrashReport.create(var9, "Exception generating new chunk");
+                        CrashReportSection var8 = var7.addElement("Chunk to be generated");
+                        var8.add("Location", String.format("%d,%d", var1, var2));
+                        var8.add("Position hash", var3);
+                        var8.add("Generator", this.chunkGenerator.getChunkProviderName());
+                        throw new CrashException(var7);
+                    }
                 }
             }
 
@@ -154,7 +166,8 @@ public class ServerChunkProvider implements ChunkProvider {
     public boolean saveChunks(boolean var1, ProgressListener var2) {
         int var3 = 0;
 
-        for (Chunk var5 : this.chunks) {
+        for (int var4 = 0; var4 < this.chunks.size(); var4++) {
+            Chunk var5 = (Chunk)this.chunks.get(var4);
             if (var1) {
                 this.method_2126(var5);
             }

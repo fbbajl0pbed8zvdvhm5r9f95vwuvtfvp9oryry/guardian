@@ -410,11 +410,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        if (var5 == 0 || var5 != 1 && var7 > 0.5) {
-            int var9 = var1.getBlockData(var2, var3, var4);
-            var1.method_3672(var2, var3, var4, var9 | 4);
-        }
+    public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        return var5 != 0 && (var5 == 1 || !(var7 > 0.5)) ? var9 : var9 | 4;
     }
 
     @Override

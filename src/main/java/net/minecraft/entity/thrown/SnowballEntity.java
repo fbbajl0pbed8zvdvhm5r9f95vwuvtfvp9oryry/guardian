@@ -27,7 +27,7 @@ public class SnowballEntity extends ThrowableEntity {
                 var2 = 3;
             }
 
-            var1.entity.damage(DamageSource.thrownProjectile(this, this.field_4073), var2);
+            var1.entity.damage(DamageSource.thrownProjectile(this, this.method_4585()), var2);
         }
 
         for (int var3 = 0; var3 < 8; var3++) {

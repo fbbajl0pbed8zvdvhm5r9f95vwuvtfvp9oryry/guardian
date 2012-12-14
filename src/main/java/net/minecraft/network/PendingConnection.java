@@ -71,8 +71,8 @@ public class PendingConnection extends PacketListener {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getProtocol() != 47) {
-                if (var1.getProtocol() > 47) {
+            if (var1.getProtocol() != 49) {
+                if (var1.getProtocol() > 49) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -139,7 +139,7 @@ public class PendingConnection extends PacketListener {
             String var3 = null;
             if (var1.field_5274 == 1) {
                 for (Object var6 : Arrays.asList(
-                    1, 47, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
+                    1, 49, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
                 )) {
                     if (var3 == null) {
                         var3 = "§";

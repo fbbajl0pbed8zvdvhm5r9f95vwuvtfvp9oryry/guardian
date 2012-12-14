@@ -31,6 +31,18 @@ public class BlockDustParticle extends Particle {
         return this;
     }
 
+    public BlockDustParticle method_4297(int var1) {
+        if (this.field_1752 == Block.GRASS_BLOCK) {
+            return this;
+        }
+
+        int var2 = this.field_1752.method_459(var1);
+        this.red *= (var2 >> 16 & 0xFF) / 255.0F;
+        this.green *= (var2 >> 8 & 0xFF) / 255.0F;
+        this.blue *= (var2 & 0xFF) / 255.0F;
+        return this;
+    }
+
     @Override
     public int getLayer() {
         return 1;

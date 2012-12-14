@@ -357,6 +357,10 @@ public final class ItemStack {
         ArrayList var3 = new ArrayList();
         Item var4 = Item.ITEMS[this.id];
         String var5 = this.getCustomName();
+        if (this.hasCustomName()) {
+            var5 = "§o" + var5 + "§r";
+        }
+
         if (var2) {
             String var6 = "";
             if (var5.length() > 0) {
@@ -369,12 +373,8 @@ public final class ItemStack {
             } else {
                 var5 = var5 + String.format("#%04d%s", this.id, var6);
             }
-        } else if (!this.hasCustomName()) {
-            if (this.id == Item.MAP.id) {
-                var5 = var5 + " #" + this.damage;
-            }
-        } else {
-            var5 = "§o" + var5;
+        } else if (!this.hasCustomName() && this.id == Item.MAP.id) {
+            var5 = var5 + " #" + this.damage;
         }
 
         var3.add(var5);

@@ -145,7 +145,7 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
 
     @Override
     protected void method_2653(DamageSource var1, int var2) {
-        if (!this.field_23097) {
+        if (!this.method_4447()) {
             this.method_2668(this.method_2600() - var2);
         }
     }

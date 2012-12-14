@@ -130,6 +130,10 @@ public class EntityType {
         return CLASS_ID_MAP.containsKey(var1) ? (Integer)CLASS_ID_MAP.get(var1) : 0;
     }
 
+    public static Class getEntityById(int var0) {
+        return (Class)ID_CLASS_MAP.get(var0);
+    }
+
     public static String getEntityName(Entity var0) {
         return (String)CLASS_NAME_MAP.get(var0.getClass());
     }

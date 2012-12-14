@@ -17,7 +17,9 @@ public class FlowerPatchFeature extends Feature {
             int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
             int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var7, var8, var9) && Block.BLOCKS[this.field_4883].canStayPlaced(var1, var7, var8, var9)) {
+            if (var1.isAir(var7, var8, var9)
+                && (!var1.dimension.hasNoSkylight || var8 < 127)
+                && Block.BLOCKS[this.field_4883].canStayPlaced(var1, var7, var8, var9)) {
                 var1.method_3652(var7, var8, var9, this.field_4883);
             }
         }

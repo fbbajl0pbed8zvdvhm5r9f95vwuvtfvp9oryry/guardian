@@ -612,8 +612,8 @@ public class Chunk {
         this.loaded = true;
         this.world.addBlockEntities(this.blockEntities.values());
 
-        for (List var4 : this.entities) {
-            this.world.loadEntities(var4);
+        for (int var1 = 0; var1 < this.entities.length; var1++) {
+            this.world.loadEntities(this.entities[var1]);
         }
     }
 
@@ -624,8 +624,8 @@ public class Chunk {
             this.world.queueBlockEntity(var2);
         }
 
-        for (List var4 : this.entities) {
-            this.world.unloadEntities(var4);
+        for (int var3 = 0; var3 < this.entities.length; var3++) {
+            this.world.unloadEntities(this.entities[var3]);
         }
     }
 
@@ -645,7 +645,10 @@ public class Chunk {
         }
 
         for (int var6 = var4; var6 <= var5; var6++) {
-            for (Entity var9 : this.entities[var6]) {
+            List var7 = this.entities[var6];
+
+            for (int var8 = 0; var8 < var7.size(); var8++) {
+                Entity var9 = (Entity)var7.get(var8);
                 if (var9 != var1 && var9.boundingBox.intersects(var2)) {
                     var3.add(var9);
                     Entity[] var10 = var9.getParts();
@@ -678,7 +681,10 @@ public class Chunk {
         }
 
         for (int var7 = var5; var7 <= var6; var7++) {
-            for (Entity var10 : this.entities[var7]) {
+            List var8 = this.entities[var7];
+
+            for (int var9 = 0; var9 < var8.size(); var9++) {
+                Entity var10 = (Entity)var8.get(var9);
                 if (var1.isAssignableFrom(var10.getClass()) && var10.boundingBox.intersects(var2) && (var4 == null || var4.test(var10))) {
                     var3.add(var10);
                 }

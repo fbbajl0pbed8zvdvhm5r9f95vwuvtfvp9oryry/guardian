@@ -40,6 +40,7 @@ public class MinecraftApplet extends Applet {
         this.setLayout(new BorderLayout());
         this.add(this.canvas, "Center");
         this.canvas.setFocusable(true);
+        this.canvas.setFocusTraversalKeysEnabled(false);
         this.validate();
     }
 

@@ -27,6 +27,7 @@ public class ChestBlock extends BlockWithEntity {
         super(var1, Material.WOOD);
         this.field_439 = 26;
         this.setItemGroup(ItemGroup.DECORATIONS);
+        this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
 
     @Override
@@ -42,6 +43,21 @@ public class ChestBlock extends BlockWithEntity {
     @Override
     public int getBlockType() {
         return 22;
+    }
+
+    @Override
+    public void onRender(BlockView var1, int var2, int var3, int var4) {
+        if (var1.getBlock(var2, var3, var4 - 1) == this.id) {
+            this.setBoundingBox(0.0625F, 0.0F, 0.0F, 0.9375F, 0.875F, 0.9375F);
+        } else if (var1.getBlock(var2, var3, var4 + 1) == this.id) {
+            this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 1.0F);
+        } else if (var1.getBlock(var2 - 1, var3, var4) == this.id) {
+            this.setBoundingBox(0.0F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
+        } else if (var1.getBlock(var2 + 1, var3, var4) == this.id) {
+            this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 1.0F, 0.875F, 0.9375F);
+        } else {
+            this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
+        }
     }
 
     @Override

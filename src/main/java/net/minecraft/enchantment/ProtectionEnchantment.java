@@ -1,7 +1,5 @@
 package net.minecraft.enchantment;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 
 public class ProtectionEnchantment extends Enchantment {
@@ -54,7 +52,6 @@ public class ProtectionEnchantment extends Enchantment {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getTranslationKey() {
         return "enchantment.protect." + TYPES[this.protectionTypeId];

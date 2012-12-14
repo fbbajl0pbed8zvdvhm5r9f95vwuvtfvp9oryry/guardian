@@ -25,7 +25,7 @@ public class EnderPearlEntity extends ThrowableEntity {
     @Override
     protected void onCollision(BlockHitResult var1) {
         if (var1.entity != null) {
-            var1.entity.damage(DamageSource.thrownProjectile(this, this.field_4073), 0);
+            var1.entity.damage(DamageSource.thrownProjectile(this, this.method_4585()), 0);
         }
 
         for (int var2 = 0; var2 < 32; var2++) {
@@ -34,12 +34,12 @@ public class EnderPearlEntity extends ThrowableEntity {
         }
 
         if (!this.world.isClient) {
-            if (this.field_4073 != null && this.field_4073 instanceof ServerPlayerEntity) {
-                ServerPlayerEntity var3 = (ServerPlayerEntity)this.field_4073;
+            if (this.method_4585() != null && this.method_4585() instanceof ServerPlayerEntity) {
+                ServerPlayerEntity var3 = (ServerPlayerEntity)this.method_4585();
                 if (!var3.field_2823.field_2895 && var3.world == this.world) {
-                    this.field_4073.setPosition(this.x, this.y, this.z);
-                    this.field_4073.fallDistance = 0.0F;
-                    this.field_4073.damage(DamageSource.FALL, 5);
+                    this.method_4585().setPosition(this.x, this.y, this.z);
+                    this.method_4585().fallDistance = 0.0F;
+                    this.method_4585().damage(DamageSource.FALL, 5);
                 }
             }
 

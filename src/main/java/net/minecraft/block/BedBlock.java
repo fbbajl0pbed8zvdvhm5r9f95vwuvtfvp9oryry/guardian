@@ -220,5 +220,17 @@ public class BedBlock extends FacingBlock {
     public int method_407(World var1, int var2, int var3, int var4) {
         return Item.BED.id;
     }
+
+    @Override
+    public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+        if (var6.abilities.creativeMode && method_278(var5)) {
+            int var7 = getRotation(var5);
+            var2 -= field_271[var7][0];
+            var4 -= field_271[var7][1];
+            if (var1.getBlock(var2, var3, var4) == this.id) {
+                var1.method_3690(var2, var3, var4, 0);
+            }
+        }
+    }
 }
 
