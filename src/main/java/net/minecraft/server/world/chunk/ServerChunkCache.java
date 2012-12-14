@@ -170,7 +170,8 @@ public class ServerChunkCache implements ChunkSource {
     public boolean save(boolean var1, ProgressListener var2) {
         int var3 = 0;
 
-        for (WorldChunk var5 : this.chunks) {
+        for (int var4 = 0; var4 < this.chunks.size(); var4++) {
+            WorldChunk var5 = (WorldChunk)this.chunks.get(var4);
             if (var1) {
                 this.saveEntities(var5);
             }

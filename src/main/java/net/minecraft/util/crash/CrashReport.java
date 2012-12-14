@@ -49,6 +49,13 @@ public class CrashReport {
         return this.exception;
     }
 
+    @Environment(EnvType.CLIENT)
+    public String getDetails() {
+        StringBuilder var1 = new StringBuilder();
+        this.addDetails(var1);
+        return var1.toString();
+    }
+
     public void addDetails(StringBuilder var1) {
         if (this.stackTrace != null && this.stackTrace.length > 0) {
             var1.append("-- Head --\n");
@@ -120,11 +127,6 @@ public class CrashReport {
         return var1.toString();
     }
 
-    @Environment(EnvType.CLIENT)
-    public File getFile() {
-        return this.file;
-    }
-
     public boolean save(File var1) {
         if (this.file != null) {
             return false;
@@ -144,6 +146,11 @@ public class CrashReport {
             Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not save crash report to " + var1, var3);
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public File getFile() {
+        return this.file;
     }
 
     public CrashReportCategory getSystemDetails() {

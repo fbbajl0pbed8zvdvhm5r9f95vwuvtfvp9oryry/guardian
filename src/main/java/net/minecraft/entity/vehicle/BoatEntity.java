@@ -277,7 +277,8 @@ public class BoatEntity extends Entity {
             if (!this.world.isMultiplayer) {
                 List var16 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
                 if (var16 != null && !var16.isEmpty()) {
-                    for (Entity var18 : var16) {
+                    for (int var41 = 0; var41 < var16.size(); var41++) {
+                        Entity var18 = (Entity)var16.get(var41);
                         if (var18 != this.rider && var18.isPushable() && var18 instanceof BoatEntity) {
                             var18.push(this);
                         }

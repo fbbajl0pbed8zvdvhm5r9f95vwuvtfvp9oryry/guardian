@@ -21,6 +21,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends GuiElement {
+    public static final boolean IS_MAC_OS = Minecraft.getOs() == Minecraft__OS.MACOS;
     protected Minecraft minecraft;
     public int width;
     public int height;
@@ -33,7 +34,8 @@ public class Screen extends GuiElement {
     private long lastUpdateTime = 0L;
 
     public void render(int var1, int var2, float var3) {
-        for (ButtonWidget var5 : this.buttons) {
+        for (int var4 = 0; var4 < this.buttons.size(); var4++) {
+            ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
             var5.render(this.minecraft, var1, var2);
         }
     }
@@ -132,12 +134,18 @@ public class Screen extends GuiElement {
 
     public void handleKeyboard() {
         if (Keyboard.getEventKeyState()) {
-            if (Keyboard.getEventKey() == 87) {
+            int var1 = Keyboard.getEventKey();
+            char var2 = Keyboard.getEventCharacter();
+            if (var1 == 87) {
                 this.minecraft.toggleFullscreen();
                 return;
             }
 
-            this.keyPressed(Keyboard.getEventCharacter(), Keyboard.getEventKey());
+            if (IS_MAC_OS && var1 == 28 && var2 == 0) {
+                var1 = 29;
+            }
+
+            this.keyPressed(var2, var1);
         }
     }
 
@@ -183,9 +191,8 @@ public class Screen extends GuiElement {
     }
 
     public static boolean isControlDown() {
-        return Keyboard.isKeyDown(29)
-            || Keyboard.isKeyDown(157)
-            || Minecraft.getOs() == Minecraft__OS.MACOS && (Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
+        boolean var0 = Keyboard.isKeyDown(28) && Keyboard.getEventCharacter() == 0;
+        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || IS_MAC_OS && (var0 || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
     }
 
     public static boolean isShiftDown() {

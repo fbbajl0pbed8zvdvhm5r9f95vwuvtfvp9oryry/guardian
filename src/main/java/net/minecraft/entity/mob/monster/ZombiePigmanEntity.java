@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob.monster;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -75,7 +76,10 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
         Entity var3 = var1.getAttacker();
         if (var3 instanceof PlayerEntity) {
-            for (Entity var6 : this.world.getEntities(this, this.shape.grown(32.0, 32.0, 32.0))) {
+            List var4 = this.world.getEntities(this, this.shape.grown(32.0, 32.0, 32.0));
+
+            for (int var5 = 0; var5 < var4.size(); var5++) {
+                Entity var6 = (Entity)var4.get(var5);
                 if (var6 instanceof ZombiePigmanEntity) {
                     ZombiePigmanEntity var7 = (ZombiePigmanEntity)var6;
                     var7.getAngryTo(var3);

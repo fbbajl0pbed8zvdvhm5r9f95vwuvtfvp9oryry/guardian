@@ -329,8 +329,8 @@ public class TrackedEntity {
     }
 
     public void updatePlayers(List var1) {
-        for (PlayerEntity var3 : var1) {
-            this.updatePlayer((ServerPlayerEntity)var3);
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            this.updatePlayer((ServerPlayerEntity)var1.get(var2));
         }
     }
 

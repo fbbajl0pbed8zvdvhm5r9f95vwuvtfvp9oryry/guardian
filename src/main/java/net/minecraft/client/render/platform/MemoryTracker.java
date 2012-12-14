@@ -43,8 +43,8 @@ public class MemoryTracker {
 
         LIST_RANGES.clear();
 
-        for (int var3 : LISTS) {
-            GL11.glDeleteTextures(var3);
+        for (int var2 = 0; var2 < LISTS.size(); var2++) {
+            GL11.glDeleteTextures((Integer)LISTS.get(var2));
         }
 
         LISTS.clear();

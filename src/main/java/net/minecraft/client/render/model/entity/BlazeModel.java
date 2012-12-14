@@ -31,8 +31,8 @@ public class BlazeModel extends Model {
         this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.head.render(var7);
 
-        for (ModelPart var11 : this.rods) {
-            var11.render(var7);
+        for (int var8 = 0; var8 < this.rods.length; var8++) {
+            this.rods[var8].render(var7);
         }
     }
 

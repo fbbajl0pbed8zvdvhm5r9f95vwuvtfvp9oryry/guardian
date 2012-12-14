@@ -74,6 +74,9 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -216,14 +219,41 @@ public class EntityRenderDispatcher {
     }
 
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        EntityRenderer var10 = this.getRenderer(var1);
-        if (var10 != null && this.textureManager != null) {
-            if (renderHitboxes) {
-                this.renderHitbox(var1, var2, var4, var6, var8, var9);
-            }
+        EntityRenderer var10 = null;
 
-            var10.render(var1, var2, var4, var6, var8, var9);
-            var10.postRender(var1, var2, var4, var6, var8, var9);
+        try {
+            var10 = this.getRenderer(var1);
+            if (var10 != null && this.textureManager != null) {
+                if (renderHitboxes) {
+                    try {
+                        this.renderHitbox(var1, var2, var4, var6, var8, var9);
+                    } catch (Throwable var17) {
+                        throw new CrashException(CrashReport.of(var17, "Rendering entity hitbox in world"));
+                    }
+                }
+
+                try {
+                    var10.render(var1, var2, var4, var6, var8, var9);
+                } catch (Throwable var16) {
+                    throw new CrashException(CrashReport.of(var16, "Rendering entity in world"));
+                }
+
+                try {
+                    var10.postRender(var1, var2, var4, var6, var8, var9);
+                } catch (Throwable var15) {
+                    throw new CrashException(CrashReport.of(var15, "Post-rendering entity in world"));
+                }
+            }
+        } catch (Throwable var18) {
+            CrashReport var12 = CrashReport.of(var18, "Rendering entity in world");
+            CrashReportCategory var13 = var12.addCategory("Entity being rendered");
+            var1.populateCrashReport(var13);
+            CrashReportCategory var14 = var12.addCategory("Renderer details");
+            var14.add("Assigned renderer", var10);
+            var14.add("Location", CrashReportCategory.formatPosition(var2, var4, var6));
+            var14.add("Rotation", var8);
+            var14.add("Delta", var9);
+            throw new CrashException(var12);
         }
     }
 

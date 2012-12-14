@@ -350,7 +350,8 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
     }
 
     private void damageMobs(List var1) {
-        for (Entity var3 : var1) {
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            Entity var3 = (Entity)var1.get(var2);
             if (var3 instanceof MobEntity) {
                 var3.takeDamage(DamageSource.mob(this), 10);
             }

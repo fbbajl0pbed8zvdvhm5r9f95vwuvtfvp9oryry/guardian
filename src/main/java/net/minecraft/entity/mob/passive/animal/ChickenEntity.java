@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -124,8 +125,7 @@ public class ChickenEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public ChickenEntity makeChild(PassiveEntity var1) {
         return new ChickenEntity(this.world);
     }
 

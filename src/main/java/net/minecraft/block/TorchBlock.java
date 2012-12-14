@@ -95,16 +95,18 @@ public class TorchBlock extends Block {
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        if (var1.isSolidBlockingCube(var2 - 1, var3, var4, true)) {
-            var1.setBlockMetadata(var2, var3, var4, 1);
-        } else if (var1.isSolidBlockingCube(var2 + 1, var3, var4, true)) {
-            var1.setBlockMetadata(var2, var3, var4, 2);
-        } else if (var1.isSolidBlockingCube(var2, var3, var4 - 1, true)) {
-            var1.setBlockMetadata(var2, var3, var4, 3);
-        } else if (var1.isSolidBlockingCube(var2, var3, var4 + 1, true)) {
-            var1.setBlockMetadata(var2, var3, var4, 4);
-        } else if (this.canSitOnTop(var1, var2, var3 - 1, var4)) {
-            var1.setBlockMetadata(var2, var3, var4, 5);
+        if (var1.getBlockMetadata(var2, var3, var4) == 0) {
+            if (var1.isSolidBlockingCube(var2 - 1, var3, var4, true)) {
+                var1.setBlockMetadata(var2, var3, var4, 1);
+            } else if (var1.isSolidBlockingCube(var2 + 1, var3, var4, true)) {
+                var1.setBlockMetadata(var2, var3, var4, 2);
+            } else if (var1.isSolidBlockingCube(var2, var3, var4 - 1, true)) {
+                var1.setBlockMetadata(var2, var3, var4, 3);
+            } else if (var1.isSolidBlockingCube(var2, var3, var4 + 1, true)) {
+                var1.setBlockMetadata(var2, var3, var4, 4);
+            } else if (this.canSitOnTop(var1, var2, var3 - 1, var4)) {
+                var1.setBlockMetadata(var2, var3, var4, 5);
+            }
         }
 
         this.canSurviveOrBreak(var1, var2, var3, var4);

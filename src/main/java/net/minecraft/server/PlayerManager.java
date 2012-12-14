@@ -143,7 +143,8 @@ public abstract class PlayerManager {
         var2.addEntity(var1);
         this.onChangedDimension(var1, null);
 
-        for (ServerPlayerEntity var4 : this.players) {
+        for (int var3 = 0; var3 < this.players.size(); var3++) {
+            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
             var1.networkHandler.sendPacket(new PlayerInfoPacket(var4.name, true, var4.ping));
         }
     }
@@ -195,7 +196,8 @@ public abstract class PlayerManager {
     public ServerPlayerEntity createForLogin(String var1) {
         ArrayList var2 = new ArrayList();
 
-        for (ServerPlayerEntity var4 : this.players) {
+        for (int var3 = 0; var3 < this.players.size(); var3++) {
+            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
             if (var4.name.equalsIgnoreCase(var1)) {
                 var2.add(var4);
             }
@@ -376,7 +378,8 @@ public abstract class PlayerManager {
     }
 
     public void sendPacket(Packet var1, int var2) {
-        for (ServerPlayerEntity var4 : this.players) {
+        for (int var3 = 0; var3 < this.players.size(); var3++) {
+            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
             if (var4.dimension == var2) {
                 var4.networkHandler.sendPacket(var1);
             }
@@ -491,7 +494,8 @@ public abstract class PlayerManager {
     }
 
     public void sendPacket(PlayerEntity var1, double var2, double var4, double var6, double var8, int var10, Packet var11) {
-        for (ServerPlayerEntity var13 : this.players) {
+        for (int var12 = 0; var12 < this.players.size(); var12++) {
+            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
             if (var13 != var1 && var13.dimension == var10) {
                 double var14 = var2 - var13.x;
                 double var16 = var4 - var13.y;
@@ -504,8 +508,8 @@ public abstract class PlayerManager {
     }
 
     public void saveAll() {
-        for (ServerPlayerEntity var2 : this.players) {
-            this.save(var2);
+        for (int var1 = 0; var1 < this.players.size(); var1++) {
+            this.save((ServerPlayerEntity)this.players.get(var1));
         }
     }
 

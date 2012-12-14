@@ -25,5 +25,8 @@ public interface WorldStorageSource {
     boolean needsConversion(String string);
 
     boolean convert(String string, ProgressListener progressListener);
+
+    @Environment(EnvType.CLIENT)
+    boolean exists(String string);
 }
 

@@ -14,11 +14,11 @@ public class MineralRecipes {
     };
 
     public void register(CraftingManager var1) {
-        for (Object[] var5 : this.recipes) {
-            Block var6 = (Block)var5[0];
-            ItemStack var7 = (ItemStack)var5[1];
-            var1.registerShaped(new ItemStack(var6), "###", "###", "###", '#', var7);
-            var1.registerShaped(var7, "#", '#', var6);
+        for (int var2 = 0; var2 < this.recipes.length; var2++) {
+            Block var3 = (Block)this.recipes[var2][0];
+            ItemStack var4 = (ItemStack)this.recipes[var2][1];
+            var1.registerShaped(new ItemStack(var3), "###", "###", "###", '#', var4);
+            var1.registerShaped(var4, "#", '#', var3);
         }
 
         var1.registerShaped(new ItemStack(Item.GOLD_INGOT), "###", "###", "###", '#', Item.GOLD_NUGGET);

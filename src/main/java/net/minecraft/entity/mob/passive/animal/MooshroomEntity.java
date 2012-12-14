@@ -2,6 +2,7 @@ package net.minecraft.entity.mob.passive.animal;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -50,8 +51,7 @@ public class MooshroomEntity extends CowEntity {
         }
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public MooshroomEntity makeChild(PassiveEntity var1) {
         return new MooshroomEntity(this.world);
     }
 }

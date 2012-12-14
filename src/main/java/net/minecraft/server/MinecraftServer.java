@@ -270,8 +270,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             LOGGER.info("Saving worlds");
             this.saveWorlds(false);
 
-            for (ServerWorld var4 : this.worlds) {
-                var4.forceSave();
+            for (int var1 = 0; var1 < this.worlds.length; var1++) {
+                ServerWorld var2 = this.worlds[var1];
+                var2.forceSave();
             }
 
             if (this.snooper != null && this.snooper.isInitialized()) {
@@ -450,9 +451,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 try {
                     var4.tickEntities();
                 } catch (Throwable var7) {
-                    CrashReport var11 = CrashReport.of(var7, "Exception ticking world entities");
-                    var4.populateCrashReport(var11);
-                    throw new CrashException(var11);
+                    CrashReport var10 = CrashReport.of(var7, "Exception ticking world entities");
+                    var4.populateCrashReport(var10);
+                    throw new CrashException(var10);
                 }
 
                 this.profiler.pop();
@@ -471,8 +472,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (Tickable var10 : this.tickables) {
-            var10.tick();
+        for (int var9 = 0; var9 < this.tickables.size(); var9++) {
+            ((Tickable)this.tickables.get(var9)).tick();
         }
 
         this.profiler.pop();
@@ -602,7 +603,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.4.3";
+        return "1.4.4";
     }
 
     public int getPlayerCount() {

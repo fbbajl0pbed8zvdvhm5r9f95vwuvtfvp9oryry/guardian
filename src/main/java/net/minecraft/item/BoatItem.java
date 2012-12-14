@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -44,8 +45,10 @@ public class BoatItem extends Item {
         Vec3d var25 = var3.getLookVector(var4);
         boolean var26 = false;
         float var27 = 1.0F;
+        List var28 = var2.getEntities(var3, var3.shape.expanded(var25.x * var21, var25.y * var21, var25.z * var21).grown(var27, var27, var27));
 
-        for (Entity var30 : var2.getEntities(var3, var3.shape.expanded(var25.x * var21, var25.y * var21, var25.z * var21).grown(var27, var27, var27))) {
+        for (int var29 = 0; var29 < var28.size(); var29++) {
+            Entity var30 = (Entity)var28.get(var29);
             if (var30.hasCollision()) {
                 float var31 = var30.getPickRadius();
                 Box var32 = var30.shape.grown(var31, var31, var31);

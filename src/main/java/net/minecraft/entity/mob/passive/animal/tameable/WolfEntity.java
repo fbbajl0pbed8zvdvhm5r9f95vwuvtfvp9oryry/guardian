@@ -19,6 +19,7 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WolfBegGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -397,8 +398,7 @@ public class WolfEntity extends TameableEntity {
         this.syncedData.update(20, (byte)(var1 & 15));
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public WolfEntity makeChild(PassiveEntity var1) {
         WolfEntity var2 = new WolfEntity(this.world);
         var2.setOwnerName(this.getOwnerName());
         var2.setTamed(true);

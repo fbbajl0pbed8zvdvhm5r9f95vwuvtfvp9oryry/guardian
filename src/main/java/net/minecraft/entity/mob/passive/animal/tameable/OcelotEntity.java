@@ -16,6 +16,7 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -209,8 +210,7 @@ public class OcelotEntity extends TameableEntity {
         return super.interact(var1);
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public OcelotEntity makeChild(PassiveEntity var1) {
         OcelotEntity var2 = new OcelotEntity(this.world);
         if (this.isTamed()) {
             var2.setOwnerName(this.getOwnerName());

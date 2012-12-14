@@ -27,9 +27,9 @@ public class ListenThread extends Thread {
     public ListenThread(ConnectionListener var1, InetAddress var2, int var3) {
         super("Listen thread");
         this.listener = var1;
-        this.address = var2;
         this.port = var3;
         this.socket = new ServerSocket(var3, 0, var2);
+        this.address = var2 == null ? this.socket.getInetAddress() : var2;
         this.socket.setPerformancePreferences(0, 2, 1);
     }
 

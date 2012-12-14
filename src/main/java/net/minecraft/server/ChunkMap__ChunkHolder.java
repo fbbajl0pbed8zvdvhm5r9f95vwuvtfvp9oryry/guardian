@@ -72,7 +72,8 @@ class ChunkMap__ChunkHolder {
     }
 
     public void sendPacket(Packet var1) {
-        for (ServerPlayerEntity var3 : this.players) {
+        for (int var2 = 0; var2 < this.players.size(); var2++) {
+            ServerPlayerEntity var3 = (ServerPlayerEntity)this.players.get(var2);
             if (!var3.pendingChunks.contains(this.pos)) {
                 var3.networkHandler.sendPacket(var1);
             }
@@ -90,28 +91,29 @@ class ChunkMap__ChunkHolder {
                     this.sendBlockEntityUpdate(ChunkMap.m_2680506(this.f_9189173).getBlockEntity(var1, var2, var3));
                 }
             } else if (this.blocksChanged == 64) {
-                int var8 = this.pos.x * 16;
-                int var10 = this.pos.z * 16;
+                int var7 = this.pos.x * 16;
+                int var9 = this.pos.z * 16;
                 this.sendPacket(new WorldChunkPacket(ChunkMap.m_2680506(this.f_9189173).getChunkAt(this.pos.x, this.pos.z), false, this.dirtySections));
 
-                for (int var12 = 0; var12 < 16; var12++) {
-                    if ((this.dirtySections & 1 << var12) != 0) {
-                        int var4 = var12 << 4;
+                for (int var11 = 0; var11 < 16; var11++) {
+                    if ((this.dirtySections & 1 << var11) != 0) {
+                        int var4 = var11 << 4;
+                        List var5 = ChunkMap.m_2680506(this.f_9189173).getBlockEntities(var7, var4, var9, var7 + 16, var4 + 16, var9 + 16);
 
-                        for (BlockEntity var7 : ChunkMap.m_2680506(this.f_9189173).getBlockEntities(var8, var4, var10, var8 + 16, var4 + 16, var10 + 16)) {
-                            this.sendBlockEntityUpdate(var7);
+                        for (int var6 = 0; var6 < var5.size(); var6++) {
+                            this.sendBlockEntityUpdate((BlockEntity)var5.get(var6));
                         }
                     }
                 }
             } else {
                 this.sendPacket(new BlocksUpdatePacket(this.pos.x, this.pos.z, this.dirtyBlocks, this.blocksChanged, ChunkMap.m_2680506(this.f_9189173)));
 
-                for (int var9 = 0; var9 < this.blocksChanged; var9++) {
-                    int var11 = this.pos.x * 16 + (this.dirtyBlocks[var9] >> 12 & 15);
-                    int var13 = this.dirtyBlocks[var9] & 255;
-                    int var14 = this.pos.z * 16 + (this.dirtyBlocks[var9] >> 8 & 15);
-                    if (ChunkMap.m_2680506(this.f_9189173).hasBlockEntity(var11, var13, var14)) {
-                        this.sendBlockEntityUpdate(ChunkMap.m_2680506(this.f_9189173).getBlockEntity(var11, var13, var14));
+                for (int var8 = 0; var8 < this.blocksChanged; var8++) {
+                    int var10 = this.pos.x * 16 + (this.dirtyBlocks[var8] >> 12 & 15);
+                    int var12 = this.dirtyBlocks[var8] & 255;
+                    int var13 = this.pos.z * 16 + (this.dirtyBlocks[var8] >> 8 & 15);
+                    if (ChunkMap.m_2680506(this.f_9189173).hasBlockEntity(var10, var12, var13)) {
+                        this.sendBlockEntityUpdate(ChunkMap.m_2680506(this.f_9189173).getBlockEntity(var10, var12, var13));
                     }
                 }
             }

@@ -30,8 +30,8 @@ public class NbtList extends NbtElement {
         var1.writeByte(this.type);
         var1.writeInt(this.elements.size());
 
-        for (NbtElement var3 : this.elements) {
-            var3.write(var1);
+        for (int var2 = 0; var2 < this.elements.size(); var2++) {
+            ((NbtElement)this.elements.get(var2)).write(var1);
         }
     }
 

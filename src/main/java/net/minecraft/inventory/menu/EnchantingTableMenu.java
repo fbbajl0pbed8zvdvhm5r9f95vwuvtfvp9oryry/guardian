@@ -54,7 +54,8 @@ public class EnchantingTableMenu extends InventoryMenu {
     public void updateListeners() {
         super.updateListeners();
 
-        for (InventoryMenuListener var2 : this.listeners) {
+        for (int var1 = 0; var1 < this.listeners.size(); var1++) {
+            InventoryMenuListener var2 = (InventoryMenuListener)this.listeners.get(var1);
             var2.onDataChanged(this, 0, this.enchantingCosts[0]);
             var2.onDataChanged(this, 1, this.enchantingCosts[1]);
             var2.onDataChanged(this, 2, this.enchantingCosts[2]);

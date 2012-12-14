@@ -395,7 +395,8 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         if (this.getHealth() > 0) {
             List var3 = this.world.getEntities(this, this.shape.grown(1.0, 0.5, 1.0));
             if (var3 != null) {
-                for (Entity var5 : var3) {
+                for (int var4 = 0; var4 < var3.size(); var4++) {
+                    Entity var5 = (Entity)var3.get(var4);
                     if (!var5.removed) {
                         this.onEntityCollision(var5);
                     }
@@ -830,8 +831,15 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                     }
 
                     var2 += var4;
-                    boolean var6 = var1.takeDamage(DamageSource.player(this), var2);
-                    if (var6) {
+                    boolean var6 = false;
+                    int var7 = EnchantmentHelper.getFireAspectLevel(this);
+                    if (var1 instanceof MobEntity && var7 > 0 && !var1.isOnFire()) {
+                        var6 = true;
+                        var1.setOnFireFor(1);
+                    }
+
+                    boolean var8 = var1.takeDamage(DamageSource.player(this), var2);
+                    if (var8) {
                         if (var3 > 0) {
                             var1.addVelocity(
                                 -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F,
@@ -858,10 +866,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                         this.setLastAttackedMob(var1);
                     }
 
-                    ItemStack var7 = this.getItemInHand();
-                    if (var7 != null && var1 instanceof MobEntity) {
-                        var7.attack((MobEntity)var1, this);
-                        if (var7.size <= 0) {
+                    ItemStack var9 = this.getItemInHand();
+                    if (var9 != null && var1 instanceof MobEntity) {
+                        var9.attack((MobEntity)var1, this);
+                        if (var9.size <= 0) {
                             this.clearItemInHand();
                         }
                     }
@@ -872,9 +880,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                         }
 
                         this.incrementStat(Stats.DAMAGE_DEALT, var2);
-                        int var8 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
-                        if (var8 > 0 && var6) {
-                            var1.setOnFireFor(var8 * 4);
+                        if (var7 > 0 && var8) {
+                            var1.setOnFireFor(var7 * 4);
+                        } else if (var6) {
+                            var1.extinguish();
                         }
                     }
 

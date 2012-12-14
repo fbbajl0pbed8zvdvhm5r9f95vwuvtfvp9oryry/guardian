@@ -31,6 +31,18 @@ public class BlockParticle extends Particle {
         return this;
     }
 
+    public BlockParticle updateColor(int var1) {
+        if (this.block == Block.GRASS) {
+            return this;
+        }
+
+        int var2 = this.block.getColor(var1);
+        this.red *= (var2 >> 16 & 0xFF) / 255.0F;
+        this.green *= (var2 >> 8 & 0xFF) / 255.0F;
+        this.blue *= (var2 & 0xFF) / 255.0F;
+        return this;
+    }
+
     @Override
     public int getAtlasType() {
         return 1;

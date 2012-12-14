@@ -151,12 +151,12 @@ public class EntityMap {
             }
         }
 
-        for (ServerPlayerEntity var8 : var1) {
-            ServerPlayerEntity var4 = var8;
+        for (int var6 = 0; var6 < var1.size(); var6++) {
+            ServerPlayerEntity var7 = (ServerPlayerEntity)var1.get(var6);
 
-            for (TrackedEntity var6 : this.entities) {
-                if (var6.entity != var4) {
-                    var6.updatePlayer(var4);
+            for (TrackedEntity var5 : this.entities) {
+                if (var5.entity != var7) {
+                    var5.updatePlayer(var7);
                 }
             }
         }

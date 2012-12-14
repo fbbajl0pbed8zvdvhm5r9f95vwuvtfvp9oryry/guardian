@@ -192,7 +192,8 @@ public class ArrowEntity extends Entity implements Dispensable {
             List var6 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var7 = 0.0;
 
-            for (Entity var10 : var6) {
+            for (int var9 = 0; var9 < var6.size(); var9++) {
+                Entity var10 = (Entity)var6.get(var9);
                 if (var10.hasCollision() && (var10 != this.shooter || this.inAirTicks >= 5)) {
                     float var11 = 0.3F;
                     Box var12 = var10.shape.grown(var11, var11, var11);

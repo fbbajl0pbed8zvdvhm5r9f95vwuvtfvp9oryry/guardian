@@ -1,12 +1,36 @@
 package net.minecraft.entity.mob.passive;
 
+import net.minecraft.entity.Entities;
 import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathFinderMobEntity {
     public PassiveEntity(World var1) {
         super(var1);
+    }
+
+    public abstract PassiveEntity makeChild(PassiveEntity passiveEntity);
+
+    @Override
+    public boolean interact(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getSelectedItem();
+        if (var2 != null && var2.id == Item.SPAWN_EGG.id && !this.world.isMultiplayer) {
+            Class var3 = Entities.getType(var2.getMetadata());
+            if (var3 != null && var3.isAssignableFrom(this.getClass())) {
+                PassiveEntity var4 = this.makeChild(this);
+                if (var4 != null) {
+                    var4.setBreedingAge(-24000);
+                    var4.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                    this.world.addEntity(var4);
+                }
+            }
+        }
+
+        return super.interact(var1);
     }
 
     @Override

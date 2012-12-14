@@ -437,8 +437,8 @@ public abstract class Entity {
 
             List var35 = this.world.getCollisions(this, this.shape.expanded(var1, var3, var5));
 
-            for (Box var23 : var35) {
-                var3 = var23.intersectY(this.shape, var3);
+            for (int var22 = 0; var22 < var35.size(); var22++) {
+                var3 = ((Box)var35.get(var22)).intersectY(this.shape, var3);
             }
 
             this.shape.move(0.0, var3, 0.0);
@@ -450,8 +450,8 @@ public abstract class Entity {
 
             boolean var37 = this.onGround || var15 != var3 && var15 < 0.0;
 
-            for (Box var24 : var35) {
-                var1 = var24.intersectX(this.shape, var1);
+            for (int var23 = 0; var23 < var35.size(); var23++) {
+                var1 = ((Box)var35.get(var23)).intersectX(this.shape, var1);
             }
 
             this.shape.move(var1, 0.0, 0.0);
@@ -461,8 +461,8 @@ public abstract class Entity {
                 var1 = 0.0;
             }
 
-            for (Box var42 : var35) {
-                var5 = var42.intersectZ(this.shape, var5);
+            for (int var38 = 0; var38 < var35.size(); var38++) {
+                var5 = ((Box)var35.get(var38)).intersectZ(this.shape, var5);
             }
 
             this.shape.move(0.0, 0.0, var5);
@@ -473,7 +473,7 @@ public abstract class Entity {
             }
 
             if (this.stepHeight > 0.0F && var37 && (var20 || this.eyeHeightSneakOffset < 0.05F) && (var13 != var1 || var17 != var5)) {
-                double var40 = var1;
+                double var39 = var1;
                 double var25 = var3;
                 double var27 = var5;
                 var1 = var13;
@@ -483,8 +483,8 @@ public abstract class Entity {
                 this.shape.set(var19);
                 var35 = this.world.getCollisions(this, this.shape.expanded(var1, var3, var5));
 
-                for (Box var31 : var35) {
-                    var3 = var31.intersectY(this.shape, var3);
+                for (int var30 = 0; var30 < var35.size(); var30++) {
+                    var3 = ((Box)var35.get(var30)).intersectY(this.shape, var3);
                 }
 
                 this.shape.move(0.0, var3, 0.0);
@@ -494,8 +494,8 @@ public abstract class Entity {
                     var1 = 0.0;
                 }
 
-                for (Box var52 : var35) {
-                    var1 = var52.intersectX(this.shape, var1);
+                for (int var45 = 0; var45 < var35.size(); var45++) {
+                    var1 = ((Box)var35.get(var45)).intersectX(this.shape, var1);
                 }
 
                 this.shape.move(var1, 0.0, 0.0);
@@ -505,8 +505,8 @@ public abstract class Entity {
                     var1 = 0.0;
                 }
 
-                for (Box var53 : var35) {
-                    var5 = var53.intersectZ(this.shape, var5);
+                for (int var46 = 0; var46 < var35.size(); var46++) {
+                    var5 = ((Box)var35.get(var46)).intersectZ(this.shape, var5);
                 }
 
                 this.shape.move(0.0, 0.0, var5);
@@ -523,22 +523,22 @@ public abstract class Entity {
                 } else {
                     var3 = -this.stepHeight;
 
-                    for (Box var54 : var35) {
-                        var3 = var54.intersectY(this.shape, var3);
+                    for (int var47 = 0; var47 < var35.size(); var47++) {
+                        var3 = ((Box)var35.get(var47)).intersectY(this.shape, var3);
                     }
 
                     this.shape.move(0.0, var3, 0.0);
                 }
 
-                if (var40 * var40 + var27 * var27 >= var1 * var1 + var5 * var5) {
-                    var1 = var40;
+                if (var39 * var39 + var27 * var27 >= var1 * var1 + var5 * var5) {
+                    var1 = var39;
                     var3 = var25;
                     var5 = var27;
                     this.shape.set(var29);
                 } else {
-                    double var50 = this.shape.minY - (int)this.shape.minY;
-                    if (var50 > 0.0) {
-                        this.eyeHeightSneakOffset = (float)(this.eyeHeightSneakOffset + (var50 + 0.01));
+                    double var48 = this.shape.minY - (int)this.shape.minY;
+                    if (var48 > 0.0) {
+                        this.eyeHeightSneakOffset = (float)(this.eyeHeightSneakOffset + (var48 + 0.01));
                     }
                 }
             }
@@ -565,51 +565,51 @@ public abstract class Entity {
                 this.velocityZ = 0.0;
             }
 
-            double var41 = this.x - var7;
-            double var43 = this.y - var9;
-            double var44 = this.z - var11;
+            double var40 = this.x - var7;
+            double var41 = this.y - var9;
+            double var42 = this.z - var11;
             if (this.makesSteps() && !var20 && this.vehicle == null) {
-                int var45 = MathHelper.floor(this.x);
-                int var51 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
-                int var55 = MathHelper.floor(this.z);
-                int var32 = this.world.getBlock(var45, var51, var55);
+                int var43 = MathHelper.floor(this.x);
+                int var49 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+                int var31 = MathHelper.floor(this.z);
+                int var32 = this.world.getBlock(var43, var49, var31);
                 if (var32 == 0) {
-                    int var33 = this.world.getRenderType(var45, var51 - 1, var55);
+                    int var33 = this.world.getRenderType(var43, var49 - 1, var31);
                     if (var33 == 11 || var33 == 32 || var33 == 21) {
-                        var32 = this.world.getBlock(var45, var51 - 1, var55);
+                        var32 = this.world.getBlock(var43, var49 - 1, var31);
                     }
                 }
 
                 if (var32 != Block.LADDER.id) {
-                    var43 = 0.0;
+                    var41 = 0.0;
                 }
 
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var41 * var41 + var44 * var44) * 0.6);
-                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var41 * var41 + var43 * var43 + var44 * var44) * 0.6);
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var40 * var40 + var42 * var42) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var40 * var40 + var41 * var41 + var42 * var42) * 0.6);
                 if (this.distanceMoved > this.blocksWalkedOn && var32 > 0) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
-                        float var56 = MathHelper.sqrt(
+                        float var50 = MathHelper.sqrt(
                                 this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
                             )
                             * 0.35F;
-                        if (var56 > 1.0F) {
-                            var56 = 1.0F;
+                        if (var50 > 1.0F) {
+                            var50 = 1.0F;
                         }
 
-                        this.playSound("liquid.swim", var56, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound("liquid.swim", var50, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
-                    this.playStepSound(var45, var51, var55, var32);
-                    Block.BY_ID[var32].onSteppedOn(this.world, var45, var51, var55, this);
+                    this.playStepSound(var43, var49, var31, var32);
+                    Block.BY_ID[var32].onSteppedOn(this.world, var43, var49, var31, this);
                 }
             }
 
             this.checkBlockCollisions();
-            boolean var46 = this.isInWaterOrRain();
+            boolean var44 = this.isInWaterOrRain();
             if (this.world.containsFireSource(this.shape.contract(0.001, 0.001, 0.001))) {
                 this.takeFireDamage(1);
-                if (!var46) {
+                if (!var44) {
                     this.onFireTimer++;
                     if (this.onFireTimer == 0) {
                         this.setOnFireFor(8);
@@ -619,7 +619,7 @@ public abstract class Entity {
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
-            if (var46 && this.onFireTimer > 0) {
+            if (var44 && this.onFireTimer > 0) {
                 this.playSound("random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }
@@ -1251,7 +1251,8 @@ public abstract class Entity {
         if (!var10.isEmpty()) {
             double var11 = 0.0;
 
-            for (Box var14 : var10) {
+            for (int var13 = 0; var13 < var10.size(); var13++) {
+                Box var14 = (Box)var10.get(var13);
                 if (var14.maxY > var11) {
                     var11 = var14.maxY;
                 }
@@ -1578,6 +1579,11 @@ public abstract class Entity {
         var1.add("Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
         var1.add("Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));
         var1.add("Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderOnFire() {
+        return this.isOnFire();
     }
 }
 

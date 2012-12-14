@@ -18,10 +18,7 @@ public class Mouse {
     }
 
     public void lock() {
-        if (!this.options.touchscreen) {
-            org.lwjgl.input.Mouse.setGrabbed(true);
-        }
-
+        org.lwjgl.input.Mouse.setGrabbed(true);
         this.x = 0;
         this.y = 0;
     }

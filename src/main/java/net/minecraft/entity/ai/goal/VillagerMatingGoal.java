@@ -92,7 +92,7 @@ public class VillagerMatingGoal extends Goal {
     }
 
     private void breed() {
-        VillagerEntity var1 = new VillagerEntity(this.world);
+        VillagerEntity var1 = this.villager.makeChild(this.mate);
         this.mate.setBreedingAge(6000);
         this.villager.setBreedingAge(6000);
         var1.setBreedingAge(-24000);

@@ -11,6 +11,7 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -164,8 +165,7 @@ public class PigEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public PigEntity makeChild(PassiveEntity var1) {
         return new PigEntity(this.world);
     }
 

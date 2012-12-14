@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob.passive.animal;
 
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnableEntity;
@@ -115,7 +116,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     private void breed(AnimalEntity var1) {
-        AnimalEntity var2 = this.makeChild(var1);
+        PassiveEntity var2 = this.makeChild(var1);
         if (var2 != null) {
             this.setBreedingAge(6000);
             var1.setBreedingAge(6000);
@@ -147,8 +148,6 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
             this.world.addEntity(var2);
         }
     }
-
-    public abstract AnimalEntity makeChild(AnimalEntity animalEntity);
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
@@ -187,19 +186,28 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
         float var1 = 8.0F;
         if (this.inLoveTimer > 0) {
-            for (AnimalEntity var4 : this.world.getEntitiesOfType(this.getClass(), this.shape.grown(var1, var1, var1))) {
+            List var2 = this.world.getEntitiesOfType(this.getClass(), this.shape.grown(var1, var1, var1));
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                AnimalEntity var4 = (AnimalEntity)var2.get(var3);
                 if (var4 != this && var4.inLoveTimer > 0) {
                     return var4;
                 }
             }
         } else if (this.getBreedingAge() == 0) {
-            for (PlayerEntity var9 : this.world.getEntitiesOfType(PlayerEntity.class, this.shape.grown(var1, var1, var1))) {
+            List var5 = this.world.getEntitiesOfType(PlayerEntity.class, this.shape.grown(var1, var1, var1));
+
+            for (int var7 = 0; var7 < var5.size(); var7++) {
+                PlayerEntity var9 = (PlayerEntity)var5.get(var7);
                 if (var9.getItemInHand() != null && this.isBreedingItem(var9.getItemInHand())) {
                     return var9;
                 }
             }
         } else if (this.getBreedingAge() > 0) {
-            for (AnimalEntity var10 : this.world.getEntitiesOfType(this.getClass(), this.shape.grown(var1, var1, var1))) {
+            List var6 = this.world.getEntitiesOfType(this.getClass(), this.shape.grown(var1, var1, var1));
+
+            for (int var8 = 0; var8 < var6.size(); var8++) {
+                AnimalEntity var10 = (AnimalEntity)var6.get(var8);
                 if (var10 != this && var10.getBreedingAge() < 0) {
                     return var10;
                 }

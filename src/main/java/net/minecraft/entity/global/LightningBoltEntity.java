@@ -1,5 +1,6 @@
 package net.minecraft.entity.global;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -69,9 +70,11 @@ public class LightningBoltEntity extends GlobalEntity {
 
         if (!this.world.isMultiplayer && this.stage >= 0) {
             double var6 = 3.0;
+            List var7 = this.world
+                .getEntities(this, Box.getPool().create(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
 
-            for (Entity var5 : this.world
-                .getEntities(this, Box.getPool().create(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6))) {
+            for (int var4 = 0; var4 < var7.size(); var4++) {
+                Entity var5 = (Entity)var7.get(var4);
                 var5.struckByLightning(this);
             }
 

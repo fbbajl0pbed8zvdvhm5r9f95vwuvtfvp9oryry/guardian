@@ -182,16 +182,16 @@ public class SoundEngine {
     }
 
     public boolean isPlaying(Entity var1) {
-        if (var1 == null) {
+        if (var1 != null && started) {
+            String var2 = "entity_" + var1.networkId;
+            return system.playing(var2);
+        } else {
             return false;
         }
-
-        String var2 = "entity_" + var1.networkId;
-        return system.playing(var2);
     }
 
     public void stop(Entity var1) {
-        if (var1 != null) {
+        if (var1 != null && started) {
             String var2 = "entity_" + var1.networkId;
             if (this.movingEvents.contains(var2)) {
                 if (system.playing(var2)) {
@@ -204,7 +204,7 @@ public class SoundEngine {
     }
 
     public void setVolume(Entity var1, float var2) {
-        if (var1 != null) {
+        if (var1 != null && started) {
             if (started && this.options.soundVolume != 0.0F) {
                 String var3 = "entity_" + var1.networkId;
                 if (system.playing(var3)) {
@@ -215,7 +215,7 @@ public class SoundEngine {
     }
 
     public void setPitch(Entity var1, float var2) {
-        if (var1 != null) {
+        if (var1 != null && started) {
             if (started && this.options.soundVolume != 0.0F) {
                 String var3 = "entity_" + var1.networkId;
                 if (system.playing(var3)) {

@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.item.ItemStack;
@@ -127,6 +128,34 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         this.doubleChest = false;
     }
 
+    private void combineWithNeighbor(ChestBlockEntity var1, int var2) {
+        if (var1.isRemoved()) {
+            this.doubleChest = false;
+        } else if (this.doubleChest) {
+            switch (var2) {
+                case 0:
+                    if (this.southNeighbor != var1) {
+                        this.doubleChest = false;
+                    }
+                    break;
+                case 1:
+                    if (this.westNeighbor != var1) {
+                        this.doubleChest = false;
+                    }
+                    break;
+                case 2:
+                    if (this.northNeighbor != var1) {
+                        this.doubleChest = false;
+                    }
+                    break;
+                case 3:
+                    if (this.eastNeighbor != var1) {
+                        this.doubleChest = false;
+                    }
+            }
+        }
+    }
+
     public void updateShape() {
         if (!this.doubleChest) {
             this.doubleChest = true;
@@ -151,19 +180,19 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             }
 
             if (this.northNeighbor != null) {
-                this.northNeighbor.clearBlockCache();
+                this.northNeighbor.combineWithNeighbor(this, 0);
             }
 
             if (this.southNeighbor != null) {
-                this.southNeighbor.clearBlockCache();
+                this.southNeighbor.combineWithNeighbor(this, 2);
             }
 
             if (this.eastNeighbor != null) {
-                this.eastNeighbor.clearBlockCache();
+                this.eastNeighbor.combineWithNeighbor(this, 1);
             }
 
             if (this.westNeighbor != null) {
-                this.westNeighbor.clearBlockCache();
+                this.westNeighbor.combineWithNeighbor(this, 3);
             }
         }
     }
@@ -182,8 +211,11 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                     PlayerEntity.class,
                     Box.getPool().create(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
                 )) {
-                if (var4.menu instanceof ChestMenu && ((ChestMenu)var4.menu).getChest() == this) {
-                    this.viewerCount++;
+                if (var4.menu instanceof ChestMenu) {
+                    Inventory var5 = ((ChestMenu)var4.menu).getChest();
+                    if (var5 == this || var5 instanceof DoubleInventory && ((DoubleInventory)var5).contains(this)) {
+                        this.viewerCount++;
+                    }
                 }
             }
         }
@@ -258,9 +290,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void markRemoved() {
+        super.markRemoved();
         this.clearBlockCache();
         this.updateShape();
-        super.markRemoved();
     }
 }
 

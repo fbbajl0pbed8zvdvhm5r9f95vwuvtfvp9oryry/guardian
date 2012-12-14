@@ -424,8 +424,8 @@ public abstract class World implements WorldView {
     }
 
     public void notifyBlockChanged(int var1, int var2, int var3) {
-        for (WorldEventListener var5 : this.eventListeners) {
-            var5.notifyBlockChanged(var1, var2, var3);
+        for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
+            ((WorldEventListener)this.eventListeners.get(var4)).notifyBlockChanged(var1, var2, var3);
         }
     }
 
@@ -450,14 +450,14 @@ public abstract class World implements WorldView {
     }
 
     public void notifyRegionChanged(int var1, int var2, int var3) {
-        for (WorldEventListener var5 : this.eventListeners) {
-            var5.notifyRegionChanged(var1, var2, var3, var1, var2, var3);
+        for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
+            ((WorldEventListener)this.eventListeners.get(var4)).notifyRegionChanged(var1, var2, var3, var1, var2, var3);
         }
     }
 
     public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
-        for (WorldEventListener var8 : this.eventListeners) {
-            var8.notifyRegionChanged(var1, var2, var3, var4, var5, var6);
+        for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
+            ((WorldEventListener)this.eventListeners.get(var7)).notifyRegionChanged(var1, var2, var3, var4, var5, var6);
         }
     }
 
@@ -677,8 +677,8 @@ public abstract class World implements WorldView {
                         WorldChunk var6 = this.getChunkAt(var2 >> 4, var4 >> 4);
                         var6.setLightAt(var1, var2 & 15, var3, var4 & 15, var5);
 
-                        for (WorldEventListener var8 : this.eventListeners) {
-                            var8.notifyLightChanged(var2, var3, var4);
+                        for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
+                            ((WorldEventListener)this.eventListeners.get(var7)).notifyLightChanged(var2, var3, var4);
                         }
                     }
                 }
@@ -687,8 +687,8 @@ public abstract class World implements WorldView {
     }
 
     public void notifyLightChanged(int var1, int var2, int var3) {
-        for (WorldEventListener var5 : this.eventListeners) {
-            var5.notifyLightChanged(var1, var2, var3);
+        for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
+            ((WorldEventListener)this.eventListeners.get(var4)).notifyLightChanged(var1, var2, var3);
         }
     }
 
@@ -884,24 +884,24 @@ public abstract class World implements WorldView {
 
     public void playSound(Entity var1, String var2, float var3, float var4) {
         if (var1 != null && var2 != null) {
-            for (WorldEventListener var6 : this.eventListeners) {
-                var6.playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
+            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+                ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
             }
         }
     }
 
     public void playSound(PlayerEntity var1, String var2, float var3, float var4) {
         if (var1 != null && var2 != null) {
-            for (WorldEventListener var6 : this.eventListeners) {
-                var6.playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
+            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+                ((WorldEventListener)this.eventListeners.get(var5)).playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
             }
         }
     }
 
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9) {
         if (var7 != null) {
-            for (WorldEventListener var11 : this.eventListeners) {
-                var11.playSound(var7, var1, var3, var5, var8, var9);
+            for (int var10 = 0; var10 < this.eventListeners.size(); var10++) {
+                ((WorldEventListener)this.eventListeners.get(var10)).playSound(var7, var1, var3, var5, var8, var9);
             }
         }
     }
@@ -910,14 +910,14 @@ public abstract class World implements WorldView {
     }
 
     public void playRecordMusic(String var1, int var2, int var3, int var4) {
-        for (WorldEventListener var6 : this.eventListeners) {
-            var6.playRecordMusic(var1, var2, var3, var4);
+        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+            ((WorldEventListener)this.eventListeners.get(var5)).playRecordMusic(var1, var2, var3, var4);
         }
     }
 
     public void addParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        for (WorldEventListener var15 : this.eventListeners) {
-            var15.addParticle(var1, var2, var4, var6, var8, var10, var12);
+        for (int var14 = 0; var14 < this.eventListeners.size(); var14++) {
+            ((WorldEventListener)this.eventListeners.get(var14)).addParticle(var1, var2, var4, var6, var8, var10, var12);
         }
     }
 
@@ -951,14 +951,14 @@ public abstract class World implements WorldView {
     }
 
     protected void notifyEntityAdded(Entity var1) {
-        for (WorldEventListener var3 : this.eventListeners) {
-            var3.notifyEntityAdded(var1);
+        for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
+            ((WorldEventListener)this.eventListeners.get(var2)).notifyEntityAdded(var1);
         }
     }
 
     protected void notifyEntityRemoved(Entity var1) {
-        for (WorldEventListener var3 : this.eventListeners) {
-            var3.notifyEntityRemoved(var1);
+        for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
+            ((WorldEventListener)this.eventListeners.get(var2)).notifyEntityRemoved(var1);
         }
     }
 
@@ -1026,17 +1026,18 @@ public abstract class World implements WorldView {
             }
         }
 
-        double var15 = 0.25;
+        double var14 = 0.25;
+        List var15 = this.getEntities(var1, var2.grown(var14, var14, var14));
 
-        for (Entity var13 : this.getEntities(var1, var2.grown(var15, var15, var15))) {
-            Box var14 = var13.getCollisionShape();
-            if (var14 != null && var14.intersects(var2)) {
-                this.collisions.add(var14);
+        for (int var16 = 0; var16 < var15.size(); var16++) {
+            Box var13 = ((Entity)var15.get(var16)).getCollisionShape();
+            if (var13 != null && var13.intersects(var2)) {
+                this.collisions.add(var13);
             }
 
-            var14 = var1.getCollisionAgainstShape(var13);
-            if (var14 != null && var14.intersects(var2)) {
-                this.collisions.add(var14);
+            var13 = var1.getCollisionAgainstShape((Entity)var15.get(var16));
+            if (var13 != null && var13.intersects(var2)) {
+                this.collisions.add(var13);
             }
         }
 
@@ -1295,60 +1296,61 @@ public abstract class World implements WorldView {
         this.profiler.swap("remove");
         this.entities.removeAll(this.entitiesToRemove);
 
-        for (Entity var13 : this.entitiesToRemove) {
+        for (int var9 = 0; var9 < this.entitiesToRemove.size(); var9++) {
+            Entity var13 = (Entity)this.entitiesToRemove.get(var9);
             int var3 = var13.chunkX;
-            int var21 = var13.chunkZ;
-            if (var13.inChunk && this.isChunkLoadedAt(var3, var21)) {
-                this.getChunkAt(var3, var21).removeEntity(var13);
+            int var20 = var13.chunkZ;
+            if (var13.inChunk && this.isChunkLoadedAt(var3, var20)) {
+                this.getChunkAt(var3, var20).removeEntity(var13);
             }
         }
 
-        for (Entity var14 : this.entitiesToRemove) {
-            this.notifyEntityRemoved(var14);
+        for (int var10 = 0; var10 < this.entitiesToRemove.size(); var10++) {
+            this.notifyEntityRemoved((Entity)this.entitiesToRemove.get(var10));
         }
 
         this.entitiesToRemove.clear();
         this.profiler.swap("regular");
 
         for (int var11 = 0; var11 < this.entities.size(); var11++) {
-            Entity var15 = (Entity)this.entities.get(var11);
-            if (var15.vehicle != null) {
-                if (!var15.vehicle.removed && var15.vehicle.rider == var15) {
+            Entity var14 = (Entity)this.entities.get(var11);
+            if (var14.vehicle != null) {
+                if (!var14.vehicle.removed && var14.vehicle.rider == var14) {
                     continue;
                 }
 
-                var15.vehicle.rider = null;
-                var15.vehicle = null;
+                var14.vehicle.rider = null;
+                var14.vehicle = null;
             }
 
             this.profiler.push("tick");
-            if (!var15.removed) {
+            if (!var14.removed) {
                 try {
-                    this.tickEntity(var15);
+                    this.tickEntity(var14);
                 } catch (Throwable var7) {
-                    CrashReport var22 = CrashReport.of(var7, "Ticking entity");
-                    CrashReportCategory var26 = var22.addCategory("Entity being ticked");
-                    if (var15 == null) {
-                        var26.add("Entity", "~~NULL~~");
+                    CrashReport var21 = CrashReport.of(var7, "Ticking entity");
+                    CrashReportCategory var25 = var21.addCategory("Entity being ticked");
+                    if (var14 == null) {
+                        var25.add("Entity", "~~NULL~~");
                     } else {
-                        var15.populateCrashReport(var26);
+                        var14.populateCrashReport(var25);
                     }
 
-                    throw new CrashException(var22);
+                    throw new CrashException(var21);
                 }
             }
 
             this.profiler.pop();
             this.profiler.push("remove");
-            if (var15.removed) {
-                int var18 = var15.chunkX;
-                int var23 = var15.chunkZ;
-                if (var15.inChunk && this.isChunkLoadedAt(var18, var23)) {
-                    this.getChunkAt(var18, var23).removeEntity(var15);
+            if (var14.removed) {
+                int var17 = var14.chunkX;
+                int var22 = var14.chunkZ;
+                if (var14.inChunk && this.isChunkLoadedAt(var17, var22)) {
+                    this.getChunkAt(var17, var22).removeEntity(var14);
                 }
 
                 this.entities.remove(var11--);
-                this.notifyEntityRemoved(var15);
+                this.notifyEntityRemoved(var14);
             }
 
             this.profiler.pop();
@@ -1359,29 +1361,29 @@ public abstract class World implements WorldView {
         Iterator var12 = this.blockEntities.iterator();
 
         while (var12.hasNext()) {
-            BlockEntity var16 = (BlockEntity)var12.next();
-            if (!var16.isRemoved() && var16.hasWorld() && this.isChunkLoaded(var16.x, var16.y, var16.z)) {
+            BlockEntity var15 = (BlockEntity)var12.next();
+            if (!var15.isRemoved() && var15.hasWorld() && this.isChunkLoaded(var15.x, var15.y, var15.z)) {
                 try {
-                    var16.tick();
+                    var15.tick();
                 } catch (Throwable var6) {
-                    CrashReport var24 = CrashReport.of(var6, "Ticking tile entity");
-                    CrashReportCategory var27 = var24.addCategory("Tile entity being ticked");
-                    if (var16 == null) {
-                        var27.add("Tile entity", "~~NULL~~");
+                    CrashReport var23 = CrashReport.of(var6, "Ticking tile entity");
+                    CrashReportCategory var26 = var23.addCategory("Tile entity being ticked");
+                    if (var15 == null) {
+                        var26.add("Tile entity", "~~NULL~~");
                     } else {
-                        var16.populateCrashReport(var27);
+                        var15.populateCrashReport(var26);
                     }
 
-                    throw new CrashException(var24);
+                    throw new CrashException(var23);
                 }
             }
 
-            if (var16.isRemoved()) {
+            if (var15.isRemoved()) {
                 var12.remove();
-                if (this.isChunkLoadedAt(var16.x >> 4, var16.z >> 4)) {
-                    WorldChunk var19 = this.getChunkAt(var16.x >> 4, var16.z >> 4);
-                    if (var19 != null) {
-                        var19.removeBlockEntityAt(var16.x & 15, var16.y, var16.z & 15);
+                if (this.isChunkLoadedAt(var15.x >> 4, var15.z >> 4)) {
+                    WorldChunk var18 = this.getChunkAt(var15.x >> 4, var15.z >> 4);
+                    if (var18 != null) {
+                        var18.removeBlockEntityAt(var15.x & 15, var15.y, var15.z & 15);
                     }
                 }
             }
@@ -1395,20 +1397,21 @@ public abstract class World implements WorldView {
 
         this.profiler.swap("pendingTileEntities");
         if (!this.pendingBlockEntities.isEmpty()) {
-            for (BlockEntity var20 : this.pendingBlockEntities) {
-                if (!var20.isRemoved()) {
-                    if (!this.blockEntities.contains(var20)) {
-                        this.blockEntities.add(var20);
+            for (int var16 = 0; var16 < this.pendingBlockEntities.size(); var16++) {
+                BlockEntity var19 = (BlockEntity)this.pendingBlockEntities.get(var16);
+                if (!var19.isRemoved()) {
+                    if (!this.blockEntities.contains(var19)) {
+                        this.blockEntities.add(var19);
                     }
 
-                    if (this.isChunkLoadedAt(var20.x >> 4, var20.z >> 4)) {
-                        WorldChunk var25 = this.getChunkAt(var20.x >> 4, var20.z >> 4);
-                        if (var25 != null) {
-                            var25.setBlockEntityAt(var20.x & 15, var20.y, var20.z & 15, var20);
+                    if (this.isChunkLoadedAt(var19.x >> 4, var19.z >> 4)) {
+                        WorldChunk var24 = this.getChunkAt(var19.x >> 4, var19.z >> 4);
+                        if (var24 != null) {
+                            var24.setBlockEntityAt(var19.x & 15, var19.y, var19.z & 15, var19);
                         }
                     }
 
-                    this.notifyBlockChanged(var20.x, var20.y, var20.z);
+                    this.notifyBlockChanged(var19.x, var19.y, var19.z);
                 }
             }
 
@@ -1503,7 +1506,10 @@ public abstract class World implements WorldView {
     }
 
     public boolean isUnobstructed(Box var1, Entity var2) {
-        for (Entity var5 : this.getEntities(null, var1)) {
+        List var3 = this.getEntities(null, var1);
+
+        for (int var4 = 0; var4 < var3.size(); var4++) {
+            Entity var5 = (Entity)var3.get(var4);
             if (!var5.removed && var5.blocksBuilding && var5 != var2) {
                 return false;
             }
@@ -1778,7 +1784,8 @@ public abstract class World implements WorldView {
 
         BlockEntity var5 = var4.getBlockEntityAt(var1 & 15, var2, var3 & 15);
         if (var5 == null) {
-            for (BlockEntity var7 : this.pendingBlockEntities) {
+            for (int var6 = 0; var6 < this.pendingBlockEntities.size(); var6++) {
+                BlockEntity var7 = (BlockEntity)this.pendingBlockEntities.get(var6);
                 if (!var7.isRemoved() && var7.x == var1 && var7.y == var2 && var7.z == var3) {
                     var5 = var7;
                     break;
@@ -2410,7 +2417,8 @@ public abstract class World implements WorldView {
         Entity var5 = null;
         double var6 = Double.MAX_VALUE;
 
-        for (Entity var9 : var4) {
+        for (int var8 = 0; var8 < var4.size(); var8++) {
+            Entity var9 = (Entity)var4.get(var8);
             if (var9 != var3) {
                 double var10 = var3.squaredDistanceTo(var9);
                 if (!(var10 > var6)) {
@@ -2845,7 +2853,8 @@ public abstract class World implements WorldView {
     }
 
     public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {
-        for (WorldEventListener var7 : this.eventListeners) {
+        for (int var6 = 0; var6 < this.eventListeners.size(); var6++) {
+            WorldEventListener var7 = (WorldEventListener)this.eventListeners.get(var6);
             var7.updateBlockMiningProgress(var1, var2, var3, var4, var5);
         }
     }

@@ -145,7 +145,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             double var6 = 0.0;
             MobEntity var8 = this.getThrower();
 
-            for (Entity var10 : var5) {
+            for (int var9 = 0; var9 < var5.size(); var9++) {
+                Entity var10 = (Entity)var5.get(var9);
                 if (var10.hasCollision() && (var10 != var8 || this.ticksInAir >= 5)) {
                     float var11 = 0.3F;
                     Box var12 = var10.shape.grown(var11, var11, var11);

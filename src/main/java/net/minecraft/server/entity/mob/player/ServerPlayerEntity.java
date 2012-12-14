@@ -160,45 +160,46 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
         this.menu.updateListeners();
-        if (!this.pendingChunks.isEmpty()) {
-            ArrayList var1 = new ArrayList();
-            Iterator var2 = this.pendingChunks.iterator();
-            ArrayList var3 = new ArrayList();
 
-            while (var2.hasNext() && var1.size() < 5) {
-                ChunkPos var4 = (ChunkPos)var2.next();
-                var2.remove();
-                if (var4 != null && this.world.isChunkLoaded(var4.x << 4, 0, var4.z << 4)) {
-                    var1.add(this.world.getChunkAt(var4.x, var4.z));
-                    var3.addAll(((ServerWorld)this.world).getBlockEntities(var4.x * 16, 0, var4.z * 16, var4.x * 16 + 16, 256, var4.z * 16 + 16));
+        while (!this.removedEntities.isEmpty()) {
+            int var1 = Math.min(this.removedEntities.size(), 127);
+            int[] var2 = new int[var1];
+            Iterator var3 = this.removedEntities.iterator();
+            int var4 = 0;
+
+            while (var3.hasNext() && var4 < var1) {
+                var2[var4++] = (Integer)var3.next();
+                var3.remove();
+            }
+
+            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var2));
+        }
+
+        if (!this.pendingChunks.isEmpty()) {
+            ArrayList var6 = new ArrayList();
+            Iterator var7 = this.pendingChunks.iterator();
+            ArrayList var8 = new ArrayList();
+
+            while (var7.hasNext() && var6.size() < 5) {
+                ChunkPos var9 = (ChunkPos)var7.next();
+                var7.remove();
+                if (var9 != null && this.world.isChunkLoaded(var9.x << 4, 0, var9.z << 4)) {
+                    var6.add(this.world.getChunkAt(var9.x, var9.z));
+                    var8.addAll(((ServerWorld)this.world).getBlockEntities(var9.x * 16, 0, var9.z * 16, var9.x * 16 + 16, 256, var9.z * 16 + 16));
                 }
             }
 
-            if (!var1.isEmpty()) {
-                this.networkHandler.sendPacket(new WorldChunksPacket(var1));
+            if (!var6.isEmpty()) {
+                this.networkHandler.sendPacket(new WorldChunksPacket(var6));
 
-                for (BlockEntity var5 : var3) {
+                for (BlockEntity var5 : var8) {
                     this.updateBlockEntity(var5);
                 }
 
-                for (WorldChunk var12 : var1) {
+                for (WorldChunk var12 : var6) {
                     this.getServerWorld().getEntityMap().addPlayer(this, var12);
                 }
             }
-        }
-
-        if (!this.removedEntities.isEmpty()) {
-            int var6 = Math.min(this.removedEntities.size(), 127);
-            int[] var7 = new int[var6];
-            Iterator var8 = this.removedEntities.iterator();
-            int var11 = 0;
-
-            while (var8.hasNext() && var11 < var6) {
-                var7[var11++] = (Integer)var8.next();
-                var8.remove();
-            }
-
-            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var7));
         }
     }
 

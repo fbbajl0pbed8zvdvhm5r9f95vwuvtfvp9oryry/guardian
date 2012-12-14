@@ -27,6 +27,10 @@ public class DoubleInventory implements Inventory {
         return this.inventory1.getSize() + this.inventory2.getSize();
     }
 
+    public boolean contains(Inventory var1) {
+        return this.inventory1 == var1 || this.inventory2 == var1;
+    }
+
     @Override
     public String getInventoryName() {
         return this.name;

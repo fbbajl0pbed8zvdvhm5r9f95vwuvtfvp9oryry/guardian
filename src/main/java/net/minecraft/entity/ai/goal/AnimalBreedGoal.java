@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.passive.animal.AnimalEntity;
 import net.minecraft.world.World;
 
@@ -63,7 +64,7 @@ public class AnimalBreedGoal extends Goal {
     }
 
     private void breed() {
-        AnimalEntity var1 = this.animal.makeChild(this.mate);
+        PassiveEntity var1 = this.animal.makeChild(this.mate);
         if (var1 != null) {
             this.animal.setBreedingAge(6000);
             this.mate.setBreedingAge(6000);
@@ -71,7 +72,6 @@ public class AnimalBreedGoal extends Goal {
             this.mate.resetLoveTicks();
             var1.setBreedingAge(-24000);
             var1.setPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
-            this.afterChildMade(this.animal, this.mate, var1);
             this.world.addEntity(var1);
             Random var2 = this.animal.getRandom();
 
@@ -93,9 +93,6 @@ public class AnimalBreedGoal extends Goal {
 
             this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var2.nextInt(4) + 1));
         }
-    }
-
-    protected void afterChildMade(AnimalEntity var1, AnimalEntity var2, AnimalEntity var3) {
     }
 }
 

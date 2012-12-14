@@ -100,7 +100,8 @@ public class SavedVillageData extends SavedData {
     }
 
     private void addPendingDoors() {
-        for (VillageDoor var2 : this.pendingDoors) {
+        for (int var1 = 0; var1 < this.pendingDoors.size(); var1++) {
+            VillageDoor var2 = (VillageDoor)this.pendingDoors.get(var1);
             boolean var3 = false;
 
             for (Village var5 : this.villages) {

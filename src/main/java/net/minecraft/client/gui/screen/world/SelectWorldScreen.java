@@ -135,7 +135,9 @@ public class SelectWorldScreen extends Screen {
                 var3 = "World" + var1;
             }
 
-            this.minecraft.startGame(var2, var3, null);
+            if (this.minecraft.getWorldStorageSource().exists(var2)) {
+                this.minecraft.startGame(var2, var3, null);
+            }
         }
     }
 

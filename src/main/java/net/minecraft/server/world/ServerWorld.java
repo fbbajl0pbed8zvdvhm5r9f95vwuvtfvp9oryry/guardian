@@ -477,7 +477,8 @@ public class ServerWorld extends World {
     public List getBlockEntities(int var1, int var2, int var3, int var4, int var5, int var6) {
         ArrayList var7 = new ArrayList();
 
-        for (BlockEntity var9 : this.blockEntities) {
+        for (int var8 = 0; var8 < this.blockEntities.size(); var8++) {
+            BlockEntity var9 = (BlockEntity)this.blockEntities.get(var8);
             if (var9.x >= var1 && var9.y >= var2 && var9.z >= var3 && var9.x < var4 && var9.y < var5 && var9.z < var6) {
                 var7.add(var9);
             }
@@ -596,8 +597,8 @@ public class ServerWorld extends World {
         this.entitiesById.put(var1.networkId, var1);
         Entity[] var2 = var1.getParts();
         if (var2 != null) {
-            for (Entity var6 : var2) {
-                this.entitiesById.put(var6.networkId, var6);
+            for (int var3 = 0; var3 < var2.length; var3++) {
+                this.entitiesById.put(var2[var3].networkId, var2[var3]);
             }
         }
     }
@@ -608,8 +609,8 @@ public class ServerWorld extends World {
         this.entitiesById.remove(var1.networkId);
         Entity[] var2 = var1.getParts();
         if (var2 != null) {
-            for (Entity var6 : var2) {
-                this.entitiesById.remove(var6.networkId);
+            for (int var3 = 0; var3 < var2.length; var3++) {
+                this.entitiesById.remove(var2[var3].networkId);
             }
         }
     }

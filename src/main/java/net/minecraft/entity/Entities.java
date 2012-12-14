@@ -129,6 +129,10 @@ public class Entities {
         return TYPE_TO_ID.containsKey(var1) ? (Integer)TYPE_TO_ID.get(var1) : 0;
     }
 
+    public static Class getType(int var0) {
+        return (Class)ID_TO_TYPE.get(var0);
+    }
+
     public static String getKey(Entity var0) {
         return (String)TYPE_TO_KEY.get(var0.getClass());
     }

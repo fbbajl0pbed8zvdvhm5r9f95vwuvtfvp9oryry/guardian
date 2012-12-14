@@ -112,7 +112,8 @@ public abstract class ProjectileEntity extends Entity {
             List var5 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var6 = 0.0;
 
-            for (Entity var9 : var5) {
+            for (int var8 = 0; var8 < var5.size(); var8++) {
+                Entity var9 = (Entity)var5.get(var8);
                 if (var9.hasCollision() && (!var9.is(this.shooter) || this.inAirTicks >= 25)) {
                     float var10 = 0.3F;
                     Box var11 = var9.shape.grown(var10, var10, var10);

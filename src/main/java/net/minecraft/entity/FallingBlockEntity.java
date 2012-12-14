@@ -186,8 +186,9 @@ public class FallingBlockEntity extends Entity {
         this.hurtingEntities = var1;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean isOnFire() {
+    public boolean shouldRenderOnFire() {
         return false;
     }
 }

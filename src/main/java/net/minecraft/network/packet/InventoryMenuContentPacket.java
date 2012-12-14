@@ -39,8 +39,8 @@ public class InventoryMenuContentPacket extends Packet {
         var1.writeByte(this.menuId);
         var1.writeShort(this.items.length);
 
-        for (ItemStack var5 : this.items) {
-            writeItem(var5, var1);
+        for (int var2 = 0; var2 < this.items.length; var2++) {
+            writeItem(this.items[var2], var1);
         }
     }
 

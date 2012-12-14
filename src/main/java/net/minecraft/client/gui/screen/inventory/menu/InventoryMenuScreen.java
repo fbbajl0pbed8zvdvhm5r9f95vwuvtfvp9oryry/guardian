@@ -12,6 +12,7 @@ import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -25,6 +26,7 @@ public abstract class InventoryMenuScreen extends Screen {
     protected int y;
     private InventorySlot hoveredSlot;
     private InventorySlot touchDragSlotStart = null;
+    private boolean touchIsRightClickDrag = false;
     private ItemStack touchDraggedItem = null;
     private int touchDropX = 0;
     private int touchDropY = 0;
@@ -86,6 +88,11 @@ public abstract class InventoryMenuScreen extends Screen {
         ItemStack var16 = this.touchDraggedItem == null ? var14.getCursorItem() : this.touchDraggedItem;
         if (var16 != null) {
             int var17 = this.touchDraggedItem == null ? 8 : 0;
+            if (this.touchDraggedItem != null && this.touchIsRightClickDrag) {
+                var16 = var16.copy();
+                var16.size = MathHelper.ceil(var16.size / 2.0F);
+            }
+
             this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var17);
         }
 
@@ -133,16 +140,16 @@ public abstract class InventoryMenuScreen extends Screen {
         if (!var4.isEmpty()) {
             int var5 = 0;
 
-            for (String var7 : var4) {
-                int var8 = this.textRenderer.getWidth(var7);
-                if (var8 > var5) {
-                    var5 = var8;
+            for (int var6 = 0; var6 < var4.size(); var6++) {
+                int var7 = this.textRenderer.getWidth((String)var4.get(var6));
+                if (var7 > var5) {
+                    var5 = var7;
                 }
             }
 
             int var15 = var2 + 12;
             int var16 = var3 - 12;
-            int var17 = var5;
+            int var8 = var5;
             int var9 = 8;
             if (var4.size() > 1) {
                 var9 += 2 + (var4.size() - 1) * 10;
@@ -151,17 +158,17 @@ public abstract class InventoryMenuScreen extends Screen {
             this.drawOffset = 300.0F;
             itemRenderer.zOffset = 300.0F;
             int var10 = -267386864;
-            this.fillGradient(var15 - 3, var16 - 4, var15 + var17 + 3, var16 - 3, var10, var10);
-            this.fillGradient(var15 - 3, var16 + var9 + 3, var15 + var17 + 3, var16 + var9 + 4, var10, var10);
-            this.fillGradient(var15 - 3, var16 - 3, var15 + var17 + 3, var16 + var9 + 3, var10, var10);
+            this.fillGradient(var15 - 3, var16 - 4, var15 + var8 + 3, var16 - 3, var10, var10);
+            this.fillGradient(var15 - 3, var16 + var9 + 3, var15 + var8 + 3, var16 + var9 + 4, var10, var10);
+            this.fillGradient(var15 - 3, var16 - 3, var15 + var8 + 3, var16 + var9 + 3, var10, var10);
             this.fillGradient(var15 - 4, var16 - 3, var15 - 3, var16 + var9 + 3, var10, var10);
-            this.fillGradient(var15 + var17 + 3, var16 - 3, var15 + var17 + 4, var16 + var9 + 3, var10, var10);
+            this.fillGradient(var15 + var8 + 3, var16 - 3, var15 + var8 + 4, var16 + var9 + 3, var10, var10);
             int var11 = 1347420415;
             int var12 = (var11 & 16711422) >> 1 | var11 & 0xFF000000;
             this.fillGradient(var15 - 3, var16 - 3 + 1, var15 - 3 + 1, var16 + var9 + 3 - 1, var11, var12);
-            this.fillGradient(var15 + var17 + 2, var16 - 3 + 1, var15 + var17 + 3, var16 + var9 + 3 - 1, var11, var12);
-            this.fillGradient(var15 - 3, var16 - 3, var15 + var17 + 3, var16 - 3 + 1, var11, var11);
-            this.fillGradient(var15 - 3, var16 + var9 + 2, var15 + var17 + 3, var16 + var9 + 3, var12, var12);
+            this.fillGradient(var15 + var8 + 2, var16 - 3 + 1, var15 + var8 + 3, var16 + var9 + 3 - 1, var11, var12);
+            this.fillGradient(var15 - 3, var16 - 3, var15 + var8 + 3, var16 - 3 + 1, var11, var11);
+            this.fillGradient(var15 - 3, var16 + var9 + 2, var15 + var8 + 3, var16 + var9 + 3, var12, var12);
 
             for (int var13 = 0; var13 < var4.size(); var13++) {
                 String var14 = (String)var4.get(var13);
@@ -226,7 +233,12 @@ public abstract class InventoryMenuScreen extends Screen {
         int var2 = var1.x;
         int var3 = var1.y;
         ItemStack var4 = var1.getItem();
-        boolean var5 = var1 == this.touchDragSlotStart && this.touchDraggedItem != null;
+        boolean var5 = var1 == this.touchDragSlotStart && this.touchDraggedItem != null && !this.touchIsRightClickDrag;
+        if (var1 == this.touchDragSlotStart && this.touchDraggedItem != null && this.touchIsRightClickDrag && var4 != null) {
+            var4 = var4.copy();
+            var4.size /= 2;
+        }
+
         this.drawOffset = 100.0F;
         itemRenderer.zOffset = 100.0F;
         if (var4 == null) {
@@ -289,6 +301,7 @@ public abstract class InventoryMenuScreen extends Screen {
                     if (var5 != null && var5.hasItem()) {
                         this.touchDragSlotStart = var5;
                         this.touchDraggedItem = null;
+                        this.touchIsRightClickDrag = var3 == 1;
                     } else {
                         this.touchDragSlotStart = null;
                     }

@@ -91,7 +91,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
                 this.velocityZ *= 0.6;
             }
 
-            int var5 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
+            int var5 = EnchantmentHelper.getFireAspectLevel(this);
             if (var5 > 0) {
                 var1.setOnFireFor(var5 * 4);
             }

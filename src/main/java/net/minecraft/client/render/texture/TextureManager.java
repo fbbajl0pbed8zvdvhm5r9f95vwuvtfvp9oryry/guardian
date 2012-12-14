@@ -332,7 +332,8 @@ public class TextureManager {
     public void tick() {
         int var1 = -1;
 
-        for (DynamicTexture var3 : this.dynamicTextures) {
+        for (int var2 = 0; var2 < this.dynamicTextures.size(); var2++) {
+            DynamicTexture var3 = (DynamicTexture)this.dynamicTextures.get(var2);
             var3.anaglyph = this.options.anaglyph;
             var3.tick();
             var1 = this.bind(var3, var1);

@@ -1,11 +1,11 @@
-package net.minecraft.entity.ai.goal;
+package net.minecraft.entity.mob.passive.animal;
 
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 
-class SheepBreedGoal__8171201 extends InventoryMenu {
-    SheepBreedGoal__8171201(SheepBreedGoal var1) {
-        this.f_0577109 = var1;
+class SheepEntity__8171201 extends InventoryMenu {
+    SheepEntity__8171201(SheepEntity var1) {
+        this.sheep = var1;
     }
 
     @Override

@@ -26,6 +26,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -184,7 +187,8 @@ public class GameRenderer {
                     );
                 double var11 = var4;
 
-                for (Entity var14 : var10) {
+                for (int var13 = 0; var13 < var10.size(); var13++) {
+                    Entity var14 = (Entity)var10.get(var13);
                     if (var14.hasCollision()) {
                         float var15 = var14.getPickRadius();
                         Box var16 = var14.shape.grown(var15, var15, var15);
@@ -682,24 +686,24 @@ public class GameRenderer {
         this.minecraft.profiler.pop();
         if (!this.minecraft.skipGameRender) {
             anaglyphEnabled = this.minecraft.options.anaglyph;
-            Window var9 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
-            int var10 = var9.getWidth();
-            int var12 = var9.getHeight();
-            int var14 = Mouse.getX() * var10 / this.minecraft.width;
-            int var15 = var12 - Mouse.getY() * var12 / this.minecraft.height - 1;
-            int var16 = getTargetFrameRate(this.minecraft.options.fpsLimit);
+            Window var13 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+            int var14 = var13.getWidth();
+            int var16 = var13.getHeight();
+            int var18 = Mouse.getX() * var14 / this.minecraft.width;
+            int var19 = var16 - Mouse.getY() * var16 / this.minecraft.height - 1;
+            int var20 = getTargetFrameRate(this.minecraft.options.fpsLimit);
             if (this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
                 if (this.minecraft.options.fpsLimit == 0) {
                     this.renderWorld(var1, 0L);
                 } else {
-                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var16);
+                    this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var20);
                 }
 
                 this.lastWorldRenderTime = System.nanoTime();
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
-                    this.minecraft.gui.render(var1, this.minecraft.screen != null, var14, var15);
+                    this.minecraft.gui.render(var1, this.minecraft.screen != null, var18, var19);
                 }
 
                 this.minecraft.profiler.pop();
@@ -715,7 +719,18 @@ public class GameRenderer {
 
             if (this.minecraft.screen != null) {
                 GL11.glClear(256);
-                this.minecraft.screen.render(var14, var15, var1);
+
+                try {
+                    this.minecraft.screen.render(var18, var19, var1);
+                } catch (Throwable var12) {
+                    CrashReport var10 = CrashReport.of(var12, "Rendering screen");
+                    CrashReportCategory var11 = var10.addCategory("Screen render details");
+                    var11.add("Screen name", new GameRenderer__2718498(this));
+                    var11.add("Mouse location", new GameRenderer__5995231(this, var18, var19));
+                    var11.add("Screen size", new GameRenderer__0251248(this, var13));
+                    throw new CrashException(var10);
+                }
+
                 if (this.minecraft.screen != null && this.minecraft.screen.particlesGui != null) {
                     this.minecraft.screen.particlesGui.render(var1);
                 }
@@ -959,7 +974,7 @@ public class GameRenderer {
                         if (Block.BY_ID[var20].material == Material.LAVA) {
                             this.minecraft
                                 .particleManager
-                                .add(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0));
+                                .m_4599247(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0));
                         } else {
                             if (this.random.nextInt(++var14) == 0) {
                                 var8 = var17 + var22;
@@ -969,7 +984,7 @@ public class GameRenderer {
 
                             this.minecraft
                                 .particleManager
-                                .add(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23));
+                                .m_4599247(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23));
                         }
                     }
                 }

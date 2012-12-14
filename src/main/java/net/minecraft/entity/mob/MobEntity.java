@@ -250,7 +250,10 @@ public abstract class MobEntity extends Entity {
 
     @Override
     protected void checkFallDamage(double var1, boolean var3) {
-        this.checkWaterCollisions();
+        if (!this.isInWater()) {
+            this.checkWaterCollisions();
+        }
+
         if (var3 && this.fallDistance > 0.0F) {
             int var4 = MathHelper.floor(this.x);
             int var5 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
@@ -992,7 +995,7 @@ public abstract class MobEntity extends Entity {
                 }
 
                 if (this.world.isMultiplayer
-                    && (!this.world.isChunkLoaded((int)this.x, (int)this.y, (int)this.z) || !this.world.getChunk((int)this.x, (int)this.z).loaded)) {
+                    && (!this.world.isChunkLoaded((int)this.x, 0, (int)this.z) || !this.world.getChunk((int)this.x, (int)this.z).loaded)) {
                     if (this.y > 0.0) {
                         this.velocityY = -0.1;
                     } else {
@@ -1287,7 +1290,8 @@ public abstract class MobEntity extends Entity {
     protected void pushAwayCollidingEntities() {
         List var1 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
         if (var1 != null && !var1.isEmpty()) {
-            for (Entity var3 : var1) {
+            for (int var2 = 0; var2 < var1.size(); var2++) {
+                Entity var3 = (Entity)var1.get(var2);
                 if (var3.isPushable()) {
                     this.pushAway(var3);
                 }

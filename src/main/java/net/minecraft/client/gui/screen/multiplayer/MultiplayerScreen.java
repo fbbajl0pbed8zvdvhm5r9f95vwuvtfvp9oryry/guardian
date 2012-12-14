@@ -300,7 +300,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "§8???";
-                    var0.protocol = 49;
+                    var0.protocol = 50;
                     var0.status = "§8???";
                 }
             } else {
@@ -323,7 +323,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 47;
+                var0.protocol = 48;
             }
         } finally {
             try {
