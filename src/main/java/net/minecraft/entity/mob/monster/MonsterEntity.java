@@ -1,14 +1,13 @@
 package net.minecraft.entity.mob.monster;
 
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathFinderMobEntity;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -99,16 +98,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
             }
 
             if (var1 instanceof MobEntity) {
-                MobEntity var6 = (MobEntity)var1;
-                int var7 = EnchantmentHelper.getLureLevel(var6);
-                if (var7 > 0 && this.random.nextFloat() < var7 * 0.15) {
-                    this.takeDamage(DamageSource.thorns(var1), this.random.nextInt(3) + 1);
-                    this.playSound("damage.thorns", 0.5F, 1.0F);
-                    ItemStack var8 = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, var6);
-                    if (var8 != null) {
-                        var8.takeDamageAndBreak(3, var6);
-                    }
-                }
+                ThornsEnchantment.applyDamageWildcard(this, (MobEntity)var1, this.random);
             }
         }
 

@@ -954,7 +954,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleCloseInventoryMenu(CloseInventoryMenuPacket var1) {
-        this.minecraft.player.closeMenu();
+        this.minecraft.player.doCloseMenu();
     }
 
     @Override

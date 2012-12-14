@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -234,18 +235,20 @@ public class ArrowEntity extends Entity implements Dispensable {
 
                     if (var4.entity.takeDamage(var28, var26)) {
                         if (var4.entity instanceof MobEntity) {
+                            MobEntity var31 = (MobEntity)var4.entity;
                             if (!this.world.isMultiplayer) {
-                                MobEntity var31 = (MobEntity)var4.entity;
                                 var31.setStuckArrows(var31.getStuckArrows() + 1);
                             }
 
                             if (this.punchLevel > 0) {
-                                float var32 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                                if (var32 > 0.0F) {
+                                float var33 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                                if (var33 > 0.0F) {
                                     var4.entity
-                                        .addVelocity(this.velocityX * this.punchLevel * 0.6F / var32, 0.1, this.velocityZ * this.punchLevel * 0.6F / var32);
+                                        .addVelocity(this.velocityX * this.punchLevel * 0.6F / var33, 0.1, this.velocityZ * this.punchLevel * 0.6F / var33);
                                 }
                             }
+
+                            ThornsEnchantment.applyDamageWildcard(this.shooter, var31, this.random);
                         }
 
                         this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
@@ -326,7 +329,7 @@ public class ArrowEntity extends Entity implements Dispensable {
             float var27 = 0.99F;
             float var30 = 0.05F;
             if (this.isInWater()) {
-                for (int var33 = 0; var33 < 4; var33++) {
+                for (int var32 = 0; var32 < 4; var32++) {
                     float var34 = 0.25F;
                     this.world
                         .addParticle(

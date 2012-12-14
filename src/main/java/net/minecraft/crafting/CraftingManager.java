@@ -101,7 +101,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 1));
         this.registerShaped(new ItemStack(Block.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 3));
         this.registerShaped(new ItemStack(Item.FISHING_ROD, 1), "  #", " #X", "# X", '#', Item.STICK, 'X', Item.STRING);
-        this.registerShaped(new ItemStack(Item.CARROT_ON_A_STICK, 1), "# ", " X", '#', Item.FISHING_ROD, 'X', Item.CARROT);
+        this.registerShaped(new ItemStack(Item.CARROT_ON_A_STICK, 1), "# ", " X", '#', Item.FISHING_ROD, 'X', Item.CARROT).setCopyNbt();
         this.registerShaped(new ItemStack(Block.STONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.COBBLESTONE);
         this.registerShaped(new ItemStack(Block.BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.BRICKS);
         this.registerShaped(new ItemStack(Block.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICKS);
@@ -138,7 +138,7 @@ public class CraftingManager {
         System.out.println(this.recipes.size() + " recipes");
     }
 
-    void registerShaped(ItemStack var1, Object... var2) {
+    ShapedRecipe registerShaped(ItemStack var1, Object... var2) {
         String var3 = "";
         int var4 = 0;
         int var5 = 0;
@@ -189,7 +189,9 @@ public class CraftingManager {
             }
         }
 
-        this.recipes.add(new ShapedRecipe(var5, var6, var14, var1));
+        ShapedRecipe var17 = new ShapedRecipe(var5, var6, var14, var1);
+        this.recipes.add(var17);
+        return var17;
     }
 
     void registerShapeless(ItemStack var1, Object... var2) {

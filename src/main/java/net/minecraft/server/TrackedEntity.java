@@ -272,7 +272,7 @@ public class TrackedEntity {
                     this.players.add(var1);
                     Packet var6 = this.createAddEntityPacket();
                     var1.networkHandler.sendPacket(var6);
-                    if (this.entity instanceof ItemFrameEntity || this.entity instanceof ItemEntity) {
+                    if (!this.entity.getSyncedData().isEmpty()) {
                         var1.networkHandler.sendPacket(new EntityDataPacket(this.entity.networkId, this.entity.getSyncedData(), true));
                     }
 

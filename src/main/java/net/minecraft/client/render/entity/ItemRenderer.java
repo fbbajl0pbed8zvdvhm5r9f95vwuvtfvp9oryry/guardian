@@ -106,9 +106,10 @@ public class ItemRenderer extends EntityRenderer {
                         float var20 = (var18 >> 8 & 0xFF) / 255.0F;
                         float var21 = (var18 & 0xFF) / 255.0F;
                         GL11.glColor4f(var19 * var17, var20 * var17, var21 * var17, 1.0F);
+                        this.render(var1, var16, var13, var9, var19 * var17, var20 * var17, var21 * var17);
+                    } else {
+                        this.render(var1, var16, var13, var9, 1.0F, 1.0F, 1.0F);
                     }
-
-                    this.render(var1, var16, var13, var9);
                 }
             } else {
                 if (forceRotation) {
@@ -131,10 +132,10 @@ public class ItemRenderer extends EntityRenderer {
                     float var28 = (var24 >> 8 & 0xFF) / 255.0F;
                     float var31 = (var24 & 0xFF) / 255.0F;
                     float var33 = 1.0F;
-                    GL11.glColor4f(var26 * var33, var28 * var33, var31 * var33, 1.0F);
+                    this.render(var1, var22, var13, var9, var26 * var33, var28 * var33, var31 * var33);
+                } else {
+                    this.render(var1, var22, var13, var9, 1.0F, 1.0F, 1.0F);
                 }
-
-                this.render(var1, var22, var13, var9);
             }
 
             GL11.glDisable(32826);
@@ -142,15 +143,15 @@ public class ItemRenderer extends EntityRenderer {
         }
     }
 
-    private void render(ItemEntity var1, int var2, int var3, float var4) {
-        Tesselator var5 = Tesselator.INSTANCE;
-        float var6 = (var2 % 16 * 16 + 0) / 256.0F;
-        float var7 = (var2 % 16 * 16 + 16) / 256.0F;
-        float var8 = (var2 / 16 * 16 + 0) / 256.0F;
-        float var9 = (var2 / 16 * 16 + 16) / 256.0F;
-        float var10 = 1.0F;
-        float var11 = 0.5F;
-        float var12 = 0.25F;
+    private void render(ItemEntity var1, int var2, int var3, float var4, float var5, float var6, float var7) {
+        Tesselator var8 = Tesselator.INSTANCE;
+        float var9 = (var2 % 16 * 16 + 0) / 256.0F;
+        float var10 = (var2 % 16 * 16 + 16) / 256.0F;
+        float var11 = (var2 / 16 * 16 + 0) / 256.0F;
+        float var12 = (var2 / 16 * 16 + 16) / 256.0F;
+        float var13 = 1.0F;
+        float var14 = 0.5F;
+        float var15 = 0.25F;
         if (this.dispatcher.options.fancyGraphics) {
             GL11.glPushMatrix();
             if (forceRotation) {
@@ -159,55 +160,56 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glRotatef(((var1.age + var4) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
             }
 
-            float var13 = 0.0625F;
-            float var14 = 0.021875F;
-            ItemStack var15 = var1.getItem();
-            int var16 = var15.size;
-            byte var21;
-            if (var16 < 2) {
-                var21 = 1;
-            } else if (var16 < 16) {
-                var21 = 2;
-            } else if (var16 < 32) {
-                var21 = 3;
+            float var16 = 0.0625F;
+            float var17 = 0.021875F;
+            ItemStack var18 = var1.getItem();
+            int var19 = var18.size;
+            byte var24;
+            if (var19 < 2) {
+                var24 = 1;
+            } else if (var19 < 16) {
+                var24 = 2;
+            } else if (var19 < 32) {
+                var24 = 3;
             } else {
-                var21 = 4;
+                var24 = 4;
             }
 
-            GL11.glTranslatef(-var11, -var12, -((var13 + var14) * var21 / 2.0F));
+            GL11.glTranslatef(-var14, -var15, -((var16 + var17) * var24 / 2.0F));
 
-            for (int var17 = 0; var17 < var21; var17++) {
-                GL11.glTranslatef(0.0F, 0.0F, var13 + var14);
-                if (Block.BY_ID[var15.id] != null) {
+            for (int var20 = 0; var20 < var24; var20++) {
+                GL11.glTranslatef(0.0F, 0.0F, var16 + var17);
+                if (Block.BY_ID[var18.id] != null) {
                     this.bindTexture("/terrain.png");
                 } else {
                     this.bindTexture("/gui/items.png");
                 }
 
-                ItemInHandRenderer.draw(var5, var7, var8, var6, var9, var13);
-                if (var15 != null && var15.hasEnchantmentGlint()) {
+                GL11.glColor4f(var5, var6, var7, 1.0F);
+                ItemInHandRenderer.draw(var8, var10, var11, var9, var12, var16);
+                if (var18 != null && var18.hasEnchantmentGlint()) {
                     GL11.glDepthFunc(514);
                     GL11.glDisable(2896);
                     this.dispatcher.textureManager.bind(this.dispatcher.textureManager.load("%blur%/misc/glint.png"));
                     GL11.glEnable(3042);
                     GL11.glBlendFunc(768, 1);
-                    float var18 = 0.76F;
-                    GL11.glColor4f(0.5F * var18, 0.25F * var18, 0.8F * var18, 1.0F);
+                    float var21 = 0.76F;
+                    GL11.glColor4f(0.5F * var21, 0.25F * var21, 0.8F * var21, 1.0F);
                     GL11.glMatrixMode(5890);
                     GL11.glPushMatrix();
-                    float var19 = 0.125F;
-                    GL11.glScalef(var19, var19, var19);
-                    float var20 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
-                    GL11.glTranslatef(var20, 0.0F, 0.0F);
+                    float var22 = 0.125F;
+                    GL11.glScalef(var22, var22, var22);
+                    float var23 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
+                    GL11.glTranslatef(var23, 0.0F, 0.0F);
                     GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                    ItemInHandRenderer.draw(var5, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
+                    ItemInHandRenderer.draw(var8, 0.0F, 0.0F, 1.0F, 1.0F, var16);
                     GL11.glPopMatrix();
                     GL11.glPushMatrix();
-                    GL11.glScalef(var19, var19, var19);
-                    var20 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
-                    GL11.glTranslatef(-var20, 0.0F, 0.0F);
+                    GL11.glScalef(var22, var22, var22);
+                    var23 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
+                    GL11.glTranslatef(-var23, 0.0F, 0.0F);
                     GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                    ItemInHandRenderer.draw(var5, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
+                    ItemInHandRenderer.draw(var8, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
                     GL11.glPopMatrix();
                     GL11.glMatrixMode(5888);
                     GL11.glDisable(3042);
@@ -218,26 +220,27 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glPopMatrix();
         } else {
-            for (int var22 = 0; var22 < var3; var22++) {
+            for (int var25 = 0; var25 < var3; var25++) {
                 GL11.glPushMatrix();
-                if (var22 > 0) {
-                    float var23 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                    float var24 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                    float var25 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                    GL11.glTranslatef(var23, var24, var25);
+                if (var25 > 0) {
+                    float var26 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    float var27 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    float var28 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    GL11.glTranslatef(var26, var27, var28);
                 }
 
                 if (!forceRotation) {
                     GL11.glRotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
                 }
 
-                var5.begin();
-                var5.normal(0.0F, 1.0F, 0.0F);
-                var5.vertex(0.0F - var11, 0.0F - var12, 0.0, var6, var9);
-                var5.vertex(var10 - var11, 0.0F - var12, 0.0, var7, var9);
-                var5.vertex(var10 - var11, 1.0F - var12, 0.0, var7, var8);
-                var5.vertex(0.0F - var11, 1.0F - var12, 0.0, var6, var8);
-                var5.end();
+                GL11.glColor4f(var5, var6, var7, 1.0F);
+                var8.begin();
+                var8.normal(0.0F, 1.0F, 0.0F);
+                var8.vertex(0.0F - var14, 0.0F - var15, 0.0, var9, var12);
+                var8.vertex(var13 - var14, 0.0F - var15, 0.0, var10, var12);
+                var8.vertex(var13 - var14, 1.0F - var15, 0.0, var10, var11);
+                var8.vertex(0.0F - var14, 1.0F - var15, 0.0, var9, var11);
+                var8.end();
                 GL11.glPopMatrix();
             }
         }

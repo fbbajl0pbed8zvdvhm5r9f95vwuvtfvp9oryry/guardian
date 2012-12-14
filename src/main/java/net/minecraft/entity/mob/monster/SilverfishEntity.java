@@ -69,7 +69,7 @@ public class SilverfishEntity extends MonsterEntity {
     protected void targetInSight(Entity var1, float var2) {
         if (this.attackTimer <= 0 && var2 < 1.2F && var1.shape.maxY > this.shape.minY && var1.shape.minY < this.shape.maxY) {
             this.attackTimer = 20;
-            var1.takeDamage(DamageSource.mob(this), this.getAttackDamage(var1));
+            this.tryDamage(var1);
         }
     }
 

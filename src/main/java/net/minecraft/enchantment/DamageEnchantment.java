@@ -4,6 +4,7 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TARGET_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -35,11 +36,11 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public int getExtraDamage(int var1, MobEntity var2) {
         if (this.target == 0) {
-            return var1 * 3;
+            return MathHelper.floor(var1 * 2.75F);
         } else if (this.target == 1 && var2.getMobType() == MobType.UNDEAD) {
-            return var1 * 4;
+            return MathHelper.floor(var1 * 4.5F);
         } else {
-            return this.target == 2 && var2.getMobType() == MobType.ARTHROPOD ? var1 * 4 : 0;
+            return this.target == 2 && var2.getMobType() == MobType.ARTHROPOD ? MathHelper.floor(var1 * 4.5F) : 0;
         }
     }
 

@@ -338,7 +338,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 12w50a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 12w50b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -626,10 +626,15 @@ public class GameGui extends GuiElement {
             ItemStack var1 = this.minecraft.player.inventory.getSelectedItem();
             if (var1 == null) {
                 this.mainHandMessageTimer = 0;
-            } else if (this.itemInMainHand != var1) {
+            } else if (this.itemInMainHand != null
+                && var1.id == this.itemInMainHand.id
+                && ItemStack.matchesNbt(var1, this.itemInMainHand)
+                && (var1.isDamageable() || var1.getMetadata() == this.itemInMainHand.getMetadata())) {
+                if (this.mainHandMessageTimer > 0) {
+                    this.mainHandMessageTimer--;
+                }
+            } else {
                 this.mainHandMessageTimer = 40;
-            } else if (this.mainHandMessageTimer > 0) {
-                this.mainHandMessageTimer--;
             }
 
             this.itemInMainHand = var1;
