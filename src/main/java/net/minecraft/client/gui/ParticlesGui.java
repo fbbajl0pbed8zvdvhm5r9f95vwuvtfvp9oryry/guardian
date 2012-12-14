@@ -30,7 +30,8 @@ public class ParticlesGui extends GuiElement {
     public void render(float var1) {
         this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/gui/particles.png"));
 
-        for (GuiParticle var3 : this.particles) {
+        for (int var2 = 0; var2 < this.particles.size(); var2++) {
+            GuiParticle var3 = (GuiParticle)this.particles.get(var2);
             int var4 = (int)(var3.lastX + (var3.x - var3.lastX) * var1 - 4.0);
             int var5 = (int)(var3.lastY + (var3.y - var3.lastY) * var1 - 4.0);
             float var6 = (float)(var3.lastA + (var3.a - var3.lastA) * var1);

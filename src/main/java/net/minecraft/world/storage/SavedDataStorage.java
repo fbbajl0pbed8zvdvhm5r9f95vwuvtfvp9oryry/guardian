@@ -74,7 +74,8 @@ public class SavedDataStorage {
     }
 
     public void save() {
-        for (SavedData var2 : this.savedData) {
+        for (int var1 = 0; var1 < this.savedData.size(); var1++) {
+            SavedData var2 = (SavedData)this.savedData.get(var1);
             if (var2.isDirty()) {
                 this.save(var2);
                 var2.setDirty(false);

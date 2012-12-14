@@ -22,7 +22,7 @@ public class EggEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult var1) {
         if (var1.entity != null) {
-            var1.entity.takeDamage(DamageSource.thrown(this, this.thrower), 0);
+            var1.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0);
         }
 
         if (!this.world.isMultiplayer && this.random.nextInt(8) == 0) {

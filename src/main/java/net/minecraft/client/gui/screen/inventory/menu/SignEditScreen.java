@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.network.packet.SignUpdatePacket;
 import org.lwjgl.input.Keyboard;
@@ -35,7 +36,11 @@ public class SignEditScreen extends Screen {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        this.minecraft.getNetworkHandler().sendPacket(new SignUpdatePacket(this.sign.x, this.sign.y, this.sign.z, this.sign.lines));
+        ClientNetworkHandler var1 = this.minecraft.getNetworkHandler();
+        if (var1 != null) {
+            var1.sendPacket(new SignUpdatePacket(this.sign.x, this.sign.y, this.sign.z, this.sign.lines));
+        }
+
         this.sign.setEditable(true);
     }
 

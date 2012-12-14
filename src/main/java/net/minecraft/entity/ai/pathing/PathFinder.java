@@ -217,7 +217,8 @@ public class PathFinder {
 
                         Block var13 = Block.BY_ID[var12];
                         if (!var13.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
-                            if (var12 == Block.FENCE.id || var12 == Block.FENCE_GATE.id || var12 == Block.COBBLESTONE_WALL.id) {
+                            int var14 = var13.getRenderType();
+                            if (var14 == 11 || var12 == Block.FENCE_GATE.id || var14 == 32) {
                                 return -3;
                             }
 
@@ -225,8 +226,8 @@ public class PathFinder {
                                 return -4;
                             }
 
-                            Material var14 = var13.material;
-                            if (var14 != Material.LAVA) {
+                            Material var15 = var13.material;
+                            if (var15 != Material.LAVA) {
                                 return 0;
                             }
 

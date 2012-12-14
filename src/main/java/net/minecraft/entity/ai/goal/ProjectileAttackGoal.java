@@ -23,6 +23,7 @@ public class ProjectileAttackGoal extends Goal {
         this.speed = var2;
         this.cooldown = var3;
         this.squaredAttackRange = var4 * var4;
+        this.ticksUntilNextAttack = var3 / 2;
         this.setControls(3);
     }
 
@@ -46,6 +47,7 @@ public class ProjectileAttackGoal extends Goal {
     public void stop() {
         this.target = null;
         this.seenTargetTicks = 0;
+        this.ticksUntilNextAttack = this.cooldown / 2;
     }
 
     @Override

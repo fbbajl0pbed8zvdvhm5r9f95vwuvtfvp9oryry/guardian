@@ -38,9 +38,9 @@ public class AnvilChunkStorage implements ChunkIoTask, ChunkStorage {
         ChunkPos var5 = new ChunkPos(var2, var3);
         synchronized (this.lock) {
             if (this.queuedChunks.contains(var5)) {
-                for (AnvilChunkStorage__ChunkNbt var8 : this.chunkSaveQueue) {
-                    if (var8.pos.equals(var5)) {
-                        var4 = var8.data;
+                for (int var7 = 0; var7 < this.chunkSaveQueue.size(); var7++) {
+                    if (((AnvilChunkStorage__ChunkNbt)this.chunkSaveQueue.get(var7)).pos.equals(var5)) {
+                        var4 = ((AnvilChunkStorage__ChunkNbt)this.chunkSaveQueue.get(var7)).data;
                         break;
                     }
                 }
@@ -48,12 +48,12 @@ public class AnvilChunkStorage implements ChunkIoTask, ChunkStorage {
         }
 
         if (var4 == null) {
-            DataInputStream var11 = RegionIo.getChunkInputStream(this.dir, var2, var3);
-            if (var11 == null) {
+            DataInputStream var10 = RegionIo.getChunkInputStream(this.dir, var2, var3);
+            if (var10 == null) {
                 return null;
             }
 
-            var4 = NbtIo.read(var11);
+            var4 = NbtIo.read(var10);
         }
 
         return this.loadChunk(var1, var2, var3, var4);

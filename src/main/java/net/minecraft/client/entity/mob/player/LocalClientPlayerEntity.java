@@ -147,7 +147,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     protected void applyDamage(DamageSource var1, int var2) {
-        if (!this.f_87279407) {
+        if (!this.isInvulnerable()) {
             this.setHealth(this.getHealth() - var2);
         }
     }

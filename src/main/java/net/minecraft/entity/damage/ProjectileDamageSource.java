@@ -24,7 +24,7 @@ public class ProjectileDamageSource extends EntityDamageSource {
 
     @Override
     public String getDeathMessage(PlayerEntity var1) {
-        return I18n.translate("death." + this.name, var1.name, this.shooter.getName());
+        return I18n.translate("death." + this.name, var1.name, this.shooter == null ? this.source.getName() : this.shooter.getName());
     }
 }
 

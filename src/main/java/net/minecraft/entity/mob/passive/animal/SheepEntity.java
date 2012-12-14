@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EatGrassGoal;
@@ -14,7 +15,9 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -22,22 +25,23 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
+    private final CraftingInventory inventory = new CraftingInventory(new SheepEntity__85534830(this), 2, 1);
     public static final float[][] DYE_COLORS = new float[][]{
         {1.0F, 1.0F, 1.0F},
-        {0.95F, 0.7F, 0.2F},
-        {0.9F, 0.5F, 0.85F},
-        {0.6F, 0.7F, 0.95F},
+        {0.85F, 0.5F, 0.2F},
+        {0.7F, 0.3F, 0.85F},
+        {0.4F, 0.6F, 0.85F},
         {0.9F, 0.9F, 0.2F},
         {0.5F, 0.8F, 0.1F},
-        {0.95F, 0.7F, 0.8F},
+        {0.95F, 0.5F, 0.65F},
         {0.3F, 0.3F, 0.3F},
         {0.6F, 0.6F, 0.6F},
-        {0.3F, 0.6F, 0.7F},
-        {0.7F, 0.4F, 0.9F},
-        {0.2F, 0.4F, 0.8F},
-        {0.5F, 0.4F, 0.3F},
+        {0.3F, 0.5F, 0.6F},
+        {0.5F, 0.25F, 0.7F},
+        {0.2F, 0.3F, 0.7F},
+        {0.4F, 0.3F, 0.2F},
         {0.4F, 0.5F, 0.2F},
-        {0.8F, 0.3F, 0.3F},
+        {0.6F, 0.2F, 0.2F},
         {0.1F, 0.1F, 0.1F}
     };
     private int eatGrassTimer;
@@ -58,6 +62,8 @@ public class SheepEntity extends AnimalEntity {
         this.goals.addGoal(6, new WanderAroundGoal(this, var2));
         this.goals.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.addGoal(8, new LookAroundGoal(this));
+        this.inventory.setItem(0, new ItemStack(Item.DYE, 1, 0));
+        this.inventory.setItem(1, new ItemStack(Item.DYE, 1, 0));
     }
 
     @Override
@@ -151,7 +157,7 @@ public class SheepEntity extends AnimalEntity {
             }
 
             var2.takeDamageAndBreak(1, var1);
-            this.world.playSound(this, "mob.sheep.shear", 1.0F, 1.0F);
+            this.playSound("mob.sheep.shear", 1.0F, 1.0F);
         }
 
         return super.interact(var1);
@@ -188,7 +194,7 @@ public class SheepEntity extends AnimalEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.sheep.step", 0.15F, 1.0F);
+        this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 
     public int getColor() {
@@ -228,16 +234,11 @@ public class SheepEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public SheepEntity makeChild(PassiveEntity var1) {
         SheepEntity var2 = (SheepEntity)var1;
         SheepEntity var3 = new SheepEntity(this.world);
-        if (this.random.nextBoolean()) {
-            var3.setColor(this.getColor());
-        } else {
-            var3.setColor(var2.getColor());
-        }
-
+        int var4 = this.getColorForOffspring(this, var2);
+        var3.setColor(15 - var4);
         return var3;
     }
 
@@ -257,6 +258,26 @@ public class SheepEntity extends AnimalEntity {
     @Override
     public void setEntityVariety() {
         this.setColor(pickColor(this.world.random));
+    }
+
+    private int getColorForOffspring(AnimalEntity var1, AnimalEntity var2) {
+        int var3 = this.getColorMetadata(var1);
+        int var4 = this.getColorMetadata(var2);
+        this.inventory.getItem(0).setDamage(var3);
+        this.inventory.getItem(1).setDamage(var4);
+        ItemStack var5 = CraftingManager.getInstance().getResult(this.inventory, ((SheepEntity)var1).world);
+        int var6;
+        if (var5 != null && var5.getItem().id == Item.DYE.id) {
+            var6 = var5.getMetadata();
+        } else {
+            var6 = this.world.random.nextBoolean() ? var3 : var4;
+        }
+
+        return var6;
+    }
+
+    private int getColorMetadata(AnimalEntity var1) {
+        return 15 - ((SheepEntity)var1).getColor();
     }
 }
 

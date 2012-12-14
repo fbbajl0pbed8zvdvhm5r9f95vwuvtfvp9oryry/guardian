@@ -11,6 +11,7 @@ import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -95,7 +96,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.pig.step", 0.15F, 1.0F);
+        this.playSound("mob.pig.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -164,8 +165,7 @@ public class PigEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public PigEntity makeChild(PassiveEntity var1) {
         return new PigEntity(this.world);
     }
 

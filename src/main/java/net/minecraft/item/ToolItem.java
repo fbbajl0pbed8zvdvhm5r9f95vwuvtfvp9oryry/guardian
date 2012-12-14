@@ -26,8 +26,8 @@ public class ToolItem extends Item {
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        for (Block var6 : this.effectiveBlocks) {
-            if (var6 == var2) {
+        for (int var3 = 0; var3 < this.effectiveBlocks.length; var3++) {
+            if (this.effectiveBlocks[var3] == var2) {
                 return this.miningSpeed;
             }
         }

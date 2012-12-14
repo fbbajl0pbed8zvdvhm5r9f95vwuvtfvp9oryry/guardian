@@ -43,8 +43,8 @@ public class SquidModel extends Model {
         this.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         this.body.render(var7);
 
-        for (ModelPart var11 : this.tentacles) {
-            var11.render(var7);
+        for (int var8 = 0; var8 < this.tentacles.length; var8++) {
+            this.tentacles[var8].render(var7);
         }
     }
 }

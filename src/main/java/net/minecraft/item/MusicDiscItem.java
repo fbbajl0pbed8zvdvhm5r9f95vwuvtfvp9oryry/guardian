@@ -1,6 +1,8 @@
 package net.minecraft.item;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -9,6 +11,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
+    private static final Map RECORD_TYPES = new HashMap();
     public final String record;
 
     protected MusicDiscItem(int var1, String var2) {
@@ -16,6 +19,7 @@ public class MusicDiscItem extends Item {
         this.record = var2;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
+        RECORD_TYPES.put(var2, this);
     }
 
     @Override
@@ -28,7 +32,7 @@ public class MusicDiscItem extends Item {
             return true;
         }
 
-        ((JukeboxBlock)Block.JUKEBOX).setRecord(var3, var4, var5, var6, this.id);
+        ((JukeboxBlock)Block.JUKEBOX).setRecord(var3, var4, var5, var6, var1);
         var3.doEvent(null, 1005, var4, var5, var6, this.id);
         var1.size--;
         return true;
@@ -37,13 +41,23 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        var3.add("C418 - " + this.record);
+        var3.add(this.getDescription());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDescription() {
+        return "C418 - " + this.record;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Rarity getRarity(ItemStack var1) {
         return Rarity.RARE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static MusicDiscItem getByName(String var0) {
+        return (MusicDiscItem)RECORD_TYPES.get(var0);
     }
 }
 

@@ -111,8 +111,8 @@ public class ModelPart {
 
                     GL11.glCallList(this.glList);
                     if (this.children != null) {
-                        for (ModelPart var7 : this.children) {
-                            var7.render(var1);
+                        for (int var4 = 0; var4 < this.children.size(); var4++) {
+                            ((ModelPart)this.children.get(var4)).render(var1);
                         }
                     }
 
@@ -120,16 +120,16 @@ public class ModelPart {
                 } else if (this.x == 0.0F && this.y == 0.0F && this.z == 0.0F) {
                     GL11.glCallList(this.glList);
                     if (this.children != null) {
-                        for (ModelPart var6 : this.children) {
-                            var6.render(var1);
+                        for (int var3 = 0; var3 < this.children.size(); var3++) {
+                            ((ModelPart)this.children.get(var3)).render(var1);
                         }
                     }
                 } else {
                     GL11.glTranslatef(this.x * var1, this.y * var1, this.z * var1);
                     GL11.glCallList(this.glList);
                     if (this.children != null) {
-                        for (ModelPart var3 : this.children) {
-                            var3.render(var1);
+                        for (int var2 = 0; var2 < this.children.size(); var2++) {
+                            ((ModelPart)this.children.get(var2)).render(var1);
                         }
                     }
 
@@ -200,8 +200,8 @@ public class ModelPart {
         GL11.glNewList(this.glList, 4864);
         Tesselator var2 = Tesselator.INSTANCE;
 
-        for (Box var4 : this.boxes) {
-            var4.compile(var2, var1);
+        for (int var3 = 0; var3 < this.boxes.size(); var3++) {
+            ((Box)this.boxes.get(var3)).compile(var2, var1);
         }
 
         GL11.glEndList();

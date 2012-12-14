@@ -16,6 +16,7 @@ import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.World;
@@ -295,11 +296,11 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public CrashReport populateCrashReport(CrashReport var1) {
-        var1 = super.populateCrashReport(var1);
-        var1.add("Forced Entities", new ClientWorld__93727647(this));
-        var1.add("Retry Entities", new ClientWorld__02347192(this));
-        return var1;
+    public CrashReportCategory populateCrashReport(CrashReport var1) {
+        CrashReportCategory var2 = super.populateCrashReport(var1);
+        var2.add("Forced entities", new ClientWorld__93727647(this));
+        var2.add("Retry entities", new ClientWorld__02347192(this));
+        return var2;
     }
 
     @Override

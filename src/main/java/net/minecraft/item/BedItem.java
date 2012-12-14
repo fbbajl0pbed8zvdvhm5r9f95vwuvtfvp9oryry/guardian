@@ -14,6 +14,10 @@ public class BedItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+        if (var3.isMultiplayer) {
+            return true;
+        }
+
         if (var7 != 1) {
             return false;
         }

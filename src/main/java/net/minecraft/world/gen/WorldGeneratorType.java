@@ -64,16 +64,15 @@ public class WorldGeneratorType {
     }
 
     public static WorldGeneratorType byKey(String var0) {
-        for (WorldGeneratorType var4 : BY_ID) {
-            if (var4 != null && var4.key.equalsIgnoreCase(var0)) {
-                return var4;
+        for (int var1 = 0; var1 < BY_ID.length; var1++) {
+            if (BY_ID[var1] != null && BY_ID[var1].key.equalsIgnoreCase(var0)) {
+                return BY_ID[var1];
             }
         }
 
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
     }

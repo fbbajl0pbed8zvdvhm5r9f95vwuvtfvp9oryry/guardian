@@ -32,6 +32,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.world.chunk.WorldChunk;
 
 public class EntityMap {
     private final ServerWorld world;
@@ -150,12 +151,12 @@ public class EntityMap {
             }
         }
 
-        for (ServerPlayerEntity var8 : var1) {
-            ServerPlayerEntity var4 = var8;
+        for (int var6 = 0; var6 < var1.size(); var6++) {
+            ServerPlayerEntity var7 = (ServerPlayerEntity)var1.get(var6);
 
-            for (TrackedEntity var6 : this.entities) {
-                if (var6.entity != var4) {
-                    var6.updatePlayer(var4);
+            for (TrackedEntity var5 : this.entities) {
+                if (var5.entity != var7) {
+                    var5.updatePlayer(var7);
                 }
             }
         }
@@ -178,6 +179,14 @@ public class EntityMap {
     public void onPlayerRespawn(ServerPlayerEntity var1) {
         for (TrackedEntity var3 : this.entities) {
             var3.onPlayerRespawn(var1);
+        }
+    }
+
+    public void addPlayer(ServerPlayerEntity var1, WorldChunk var2) {
+        for (TrackedEntity var4 : this.entities) {
+            if (var4.entity != var1 && var4.entity.chunkX == var2.chunkX && var4.entity.chunkZ == var2.chunkZ) {
+                var4.updatePlayer(var1);
+            }
         }
     }
 }

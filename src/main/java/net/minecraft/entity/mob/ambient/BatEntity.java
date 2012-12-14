@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob.ambient;
 
 import java.util.Calendar;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -29,8 +30,13 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
+    protected float getSoundPitch() {
+        return super.getSoundPitch() * 0.95F;
+    }
+
+    @Override
     protected String getAmbientSound() {
-        return "mob.bat.idle";
+        return this.isRoosting() && this.random.nextInt(4) != 0 ? null : "mob.bat.idle";
     }
 
     @Override
@@ -41,6 +47,19 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     protected String getDeathSound() {
         return "mob.bat.death";
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void pushAway(Entity var1) {
+    }
+
+    @Override
+    protected void pushAwayCollidingEntities() {
     }
 
     @Override
@@ -143,6 +162,10 @@ public class BatEntity extends AmbientMobEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (!this.world.isMultiplayer && this.isRoosting()) {
             this.setRoosting(false);
         }

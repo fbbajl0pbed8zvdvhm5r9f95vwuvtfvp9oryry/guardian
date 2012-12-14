@@ -4,6 +4,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -16,9 +19,20 @@ public abstract class StructureFeature extends Generator {
     protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
         if (!this.structures.containsKey(ChunkPos.toLong(var2, var3))) {
             this.random.nextInt();
-            if (this.isFeatureChunk(var2, var3)) {
-                StructureStart var7 = this.createStructure(var2, var3);
-                this.structures.put(ChunkPos.toLong(var2, var3), var7);
+
+            try {
+                if (this.isFeatureChunk(var2, var3)) {
+                    StructureStart var7 = this.createStructure(var2, var3);
+                    this.structures.put(ChunkPos.toLong(var2, var3), var7);
+                }
+            } catch (Throwable var10) {
+                CrashReport var8 = CrashReport.of(var10, "Exception preparing structure feature");
+                CrashReportCategory var9 = var8.addCategory("Feature being prepared");
+                var9.add("Is feature chunk", new StructureFeature__61251464(this, var2, var3));
+                var9.add("Chunk location", String.format("%d,%d", var2, var3));
+                var9.add("Chunk pos hash", new StructureFeature__43132236(this, var2, var3));
+                var9.add("Structure type", new StructureFeature__15661572(this));
+                throw new CrashException(var8);
             }
         }
     }

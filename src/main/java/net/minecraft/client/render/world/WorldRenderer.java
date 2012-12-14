@@ -58,6 +58,9 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -246,8 +249,8 @@ public class WorldRenderer implements WorldEventListener {
             Block.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.viewDistance;
             if (this.chunks != null) {
-                for (RenderChunk var4 : this.chunks) {
-                    var4.delete();
+                for (int var1 = 0; var1 < this.chunks.length; var1++) {
+                    this.chunks[var1].delete();
                 }
             }
 
@@ -261,8 +264,8 @@ public class WorldRenderer implements WorldEventListener {
             this.chunkCountZ = var7 / 16 + 1;
             this.chunks = new RenderChunk[this.chunkCountX * this.chunkCountY * this.chunkCountZ];
             this.sortedChunks = new RenderChunk[this.chunkCountX * this.chunkCountY * this.chunkCountZ];
-            byte var8 = 0;
-            int var9 = 0;
+            byte var2 = 0;
+            int var3 = 0;
             this.minChunkX = 0;
             this.minChunkY = 0;
             this.minChunkZ = 0;
@@ -270,42 +273,42 @@ public class WorldRenderer implements WorldEventListener {
             this.maxChunkY = this.chunkCountY;
             this.maxChunkZ = this.chunkCountZ;
 
-            for (RenderChunk var5 : this.dirtyChunks) {
-                var5.dirty = false;
+            for (int var4 = 0; var4 < this.dirtyChunks.size(); var4++) {
+                ((RenderChunk)this.dirtyChunks.get(var4)).dirty = false;
             }
 
             this.dirtyChunks.clear();
             this.blockEntitiesToBeRendered.clear();
 
-            for (int var11 = 0; var11 < this.chunkCountX; var11++) {
-                for (int var13 = 0; var13 < this.chunkCountY; var13++) {
+            for (int var8 = 0; var8 < this.chunkCountX; var8++) {
+                for (int var5 = 0; var5 < this.chunkCountY; var5++) {
                     for (int var6 = 0; var6 < this.chunkCountZ; var6++) {
-                        this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11] = new RenderChunk(
-                            this.world, this.blockEntitiesToBeRendered, var11 * 16, var13 * 16, var6 * 16, this.chunksGlList + var8
+                        this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8] = new RenderChunk(
+                            this.world, this.blockEntitiesToBeRendered, var8 * 16, var5 * 16, var6 * 16, this.chunksGlList + var2
                         );
                         if (this.occlusion) {
-                            this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11].occlusionQuery = this.occlusionBuffer.get(var9);
+                            this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8].occlusionQuery = this.occlusionBuffer.get(var3);
                         }
 
-                        this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11].occlusionQueryPending = false;
-                        this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11].occlusionVisible = true;
-                        this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11].visible = true;
-                        this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11].id = var9++;
-                        this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11].markDirty();
-                        this.sortedChunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11] = this.chunks[(var6 * this.chunkCountY + var13)
+                        this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8].occlusionQueryPending = false;
+                        this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8].occlusionVisible = true;
+                        this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8].visible = true;
+                        this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8].id = var3++;
+                        this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8].markDirty();
+                        this.sortedChunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8] = this.chunks[(var6 * this.chunkCountY + var5)
                                 * this.chunkCountX
-                            + var11];
-                        this.dirtyChunks.add(this.chunks[(var6 * this.chunkCountY + var13) * this.chunkCountX + var11]);
-                        var8 += 3;
+                            + var8];
+                        this.dirtyChunks.add(this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8]);
+                        var2 += 3;
                     }
                 }
             }
 
             if (this.world != null) {
-                MobEntity var12 = this.minecraft.camera;
-                if (var12 != null) {
-                    this.sortChunks(MathHelper.floor(var12.x), MathHelper.floor(var12.y), MathHelper.floor(var12.z));
-                    Arrays.sort(this.sortedChunks, new DistanceChunkSorter(var12));
+                MobEntity var9 = this.minecraft.camera;
+                if (var9 != null) {
+                    this.sortChunks(MathHelper.floor(var9.x), MathHelper.floor(var9.y), MathHelper.floor(var9.z));
+                    Arrays.sort(this.sortedChunks, new DistanceChunkSorter(var9));
                 }
             }
 
@@ -349,7 +352,7 @@ public class WorldRenderer implements WorldEventListener {
             for (int var8 = 0; var8 < var5.size(); var8++) {
                 Entity var10 = (Entity)var5.get(var8);
                 if (var10.shouldRender(var1)
-                    && (var10.ignoreCameraFrustum || var2.isVisible(var10.shape))
+                    && (var10.ignoreCameraFrustum || var2.isVisible(var10.shape) || var10.rider == this.minecraft.player)
                     && (var10 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
                     && this.world.isChunkLoaded(MathHelper.floor(var10.x), 0, MathHelper.floor(var10.z))) {
                     this.renderedEntityCount++;
@@ -360,8 +363,8 @@ public class WorldRenderer implements WorldEventListener {
             this.world.profiler.swap("tileentities");
             Lighting.turnOn();
 
-            for (BlockEntity var11 : this.blockEntitiesToBeRendered) {
-                BlockEntityRenderDispatcher.INSTANCE.render(var11, var3);
+            for (int var9 = 0; var9 < this.blockEntitiesToBeRendered.size(); var9++) {
+                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var9), var3);
             }
 
             this.minecraft.gameRenderer.disableLightMap(var3);
@@ -647,25 +650,26 @@ public class WorldRenderer implements WorldEventListener {
         double var12 = var19.prevZ + (var19.z - var19.prevZ) * var4;
         int var14 = 0;
 
-        for (ChunkRenderer var18 : this.chunkRenderers) {
-            var18.clear();
+        for (int var15 = 0; var15 < this.chunkRenderers.length; var15++) {
+            this.chunkRenderers[var15].clear();
         }
 
-        for (RenderChunk var22 : this.chunksInCurrentLayer) {
-            int var23 = -1;
+        for (int var21 = 0; var21 < this.chunksInCurrentLayer.size(); var21++) {
+            RenderChunk var16 = (RenderChunk)this.chunksInCurrentLayer.get(var21);
+            int var17 = -1;
 
-            for (int var24 = 0; var24 < var14; var24++) {
-                if (this.chunkRenderers[var24].isAt(var22.renderX, var22.renderY, var22.renderZ)) {
-                    var23 = var24;
+            for (int var18 = 0; var18 < var14; var18++) {
+                if (this.chunkRenderers[var18].isAt(var16.renderX, var16.renderY, var16.renderZ)) {
+                    var17 = var18;
                 }
             }
 
-            if (var23 < 0) {
-                var23 = var14++;
-                this.chunkRenderers[var23].init(var22.renderX, var22.renderY, var22.renderZ, var20, var10, var12);
+            if (var17 < 0) {
+                var17 = var14++;
+                this.chunkRenderers[var17].init(var16.renderX, var16.renderY, var16.renderZ, var20, var10, var12);
             }
 
-            this.chunkRenderers[var23].addGlList(var22.getGlList(var3));
+            this.chunkRenderers[var17].addGlList(var16.getGlList(var3));
         }
 
         this.renderLastChunks(var3, var4);
@@ -675,8 +679,8 @@ public class WorldRenderer implements WorldEventListener {
     public void renderLastChunks(int var1, double var2) {
         this.minecraft.gameRenderer.enableLightMap(var2);
 
-        for (ChunkRenderer var7 : this.chunkRenderers) {
-            var7.render();
+        for (int var4 = 0; var4 < this.chunkRenderers.length; var4++) {
+            this.chunkRenderers[var4].render();
         }
 
         this.minecraft.gameRenderer.disableLightMap(var2);
@@ -1465,8 +1469,9 @@ public class WorldRenderer implements WorldEventListener {
 
     @Override
     public void playRecordMusic(String var1, int var2, int var3, int var4) {
-        if (var1 != null) {
-            this.minecraft.gui.setRecordPlayingOverlay("C418 - " + var1);
+        MusicDiscItem var5 = MusicDiscItem.getByName(var1);
+        if (var1 != null && var5 != null) {
+            this.minecraft.gui.setRecordPlayingOverlay(var5.getDescription());
         }
 
         this.minecraft.soundEngine.playRecord(var1, var2, var3, var4);
@@ -1477,8 +1482,20 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     @Override
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
+    }
+
+    @Override
     public void addParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this.tryAddParticle(var1, var2, var4, var6, var8, var10, var12);
+        try {
+            this.tryAddParticle(var1, var2, var4, var6, var8, var10, var12);
+        } catch (Throwable var17) {
+            CrashReport var15 = CrashReport.of(var17, "Exception while adding particle");
+            CrashReportCategory var16 = var15.addCategory("Particle being added");
+            var16.add("Name", var1);
+            var16.add("Position", new WorldRenderer__01582041(this, var2, var4, var6));
+            throw new CrashException(var15);
+        }
     }
 
     public Particle tryAddParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
@@ -1493,9 +1510,11 @@ public class WorldRenderer implements WorldEventListener {
             double var19 = this.minecraft.camera.z - var6;
             Particle var21 = null;
             if (var1.equals("hugeexplosion")) {
-                this.minecraft.particleManager.add(var21 = new HugeExplosionParticle(this.world, var2, var4, var6, var8, var10, var12));
+                this.minecraft.particleManager.m_94589438(var21 = new HugeExplosionParticle(this.world, var2, var4, var6, var8, var10, var12));
             } else if (var1.equals("largeexplode")) {
-                this.minecraft.particleManager.add(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
+                this.minecraft
+                    .particleManager
+                    .m_94589438(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
             }
 
             if (var21 != null) {
@@ -1587,15 +1606,17 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setSprite(82);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
-                int var25 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25]);
+                int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
+                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27]);
             } else if (var1.startsWith("tilecrack_")) {
-                int var26 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var26], 0, 0);
+                String[] var28 = var1.split("_", 3);
+                int var25 = Integer.parseInt(var28[1]);
+                int var26 = Integer.parseInt(var28[2]);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], 0, var26).updateColor(var26);
             }
 
             if (var21 != null) {
-                this.minecraft.particleManager.add(var21);
+                this.minecraft.particleManager.m_94589438(var21);
             }
 
             return var21;

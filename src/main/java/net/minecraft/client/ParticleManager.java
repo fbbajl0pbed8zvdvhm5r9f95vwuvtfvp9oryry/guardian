@@ -1,6 +1,7 @@
 package net.minecraft.client;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -12,6 +13,9 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -20,6 +24,7 @@ import org.lwjgl.opengl.GL11;
 public class ParticleManager {
     protected World world;
     private List[] particles = new List[4];
+    private List f_07414915 = new ArrayList();
     private TextureManager textureManager;
     private Random random = new Random();
 
@@ -35,7 +40,11 @@ public class ParticleManager {
         }
     }
 
-    public void add(Particle var1) {
+    public void m_94589438(Particle var1) {
+        this.f_07414915.add(var1);
+    }
+
+    private void add(Particle var1) {
         int var2 = var1.getAtlasType();
         if (this.particles[var2].size() >= 4000) {
             this.particles[var2].remove(0);
@@ -46,14 +55,33 @@ public class ParticleManager {
 
     public void tick() {
         for (int var1 = 0; var1 < 4; var1++) {
-            for (int var2 = 0; var2 < this.particles[var1].size(); var2++) {
-                Particle var3 = (Particle)this.particles[var1].get(var2);
-                var3.tick();
-                if (var3.removed) {
-                    this.particles[var1].remove(var2--);
+            Particle var2 = null;
+
+            try {
+                for (int var3 = 0; var3 < this.particles[var1].size(); var3++) {
+                    var2 = (Particle)this.particles[var1].get(var3);
+                    var2.tick();
+                    if (var2.removed) {
+                        this.particles[var1].remove(var3--);
+                    }
                 }
+            } catch (Throwable var7) {
+                CrashReport var4 = CrashReport.of(var7, "Uncaught exception while ticking particles");
+                CrashReportCategory var5 = var4.addCategory("Particle engine details");
+                Particle var6 = var2;
+                var5.add("Last ticked particle", new ParticleManager__21532809(this, var6));
+                var5.add("Texture index", var1);
+                throw new CrashException(var4);
             }
         }
+
+        Iterator var8 = this.f_07414915.iterator();
+
+        while (var8.hasNext()) {
+            this.add((Particle)var8.next());
+        }
+
+        this.f_07414915.clear();
     }
 
     public void render(Entity var1, float var2) {
@@ -84,6 +112,8 @@ public class ParticleManager {
                 GL11.glBindTexture(3553, var9);
                 Tesselator var10 = Tesselator.INSTANCE;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glEnable(3042);
+                GL11.glBlendFunc(770, 771);
                 var10.begin();
 
                 for (int var11 = 0; var11 < this.particles[var8].size(); var11++) {
@@ -93,6 +123,7 @@ public class ParticleManager {
                 }
 
                 var10.end();
+                GL11.glDisable(3042);
             }
         }
     }
@@ -135,7 +166,7 @@ public class ParticleManager {
                         double var13 = var2 + (var9 + 0.5) / var7;
                         double var15 = var3 + (var10 + 0.5) / var7;
                         int var17 = this.random.nextInt(6);
-                        this.add(
+                        this.m_94589438(
                             new BlockParticle(this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var17, var5)
                                 .init(var1, var2, var3)
                         );
@@ -177,7 +208,7 @@ public class ParticleManager {
                 var8 = var1 + var6.getMaxX() + var7;
             }
 
-            this.add(
+            this.m_94589438(
                 new BlockParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockMetadata(var1, var2, var3))
                     .init(var1, var2, var3)
                     .multiplyVelocity(0.2F)

@@ -44,6 +44,10 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (super.takeDamage(var1, var2)) {
             Entity var3 = var1.getAttacker();
             if (this.rider != var3 && this.vehicle != var3) {
@@ -87,7 +91,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
                 this.velocityZ *= 0.6;
             }
 
-            int var5 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
+            int var5 = EnchantmentHelper.getFireAspectLevel(this);
             if (var5 > 0) {
                 var1.setOnFireFor(var5 * 4);
             }

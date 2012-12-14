@@ -4,8 +4,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.lang.ref.Reference;
-import java.lang.ref.SoftReference;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,12 +13,9 @@ public class RegionIo {
     public static synchronized RegionFile getRegionFile(File var0, int var1, int var2) {
         File var3 = new File(var0, "region");
         File var4 = new File(var3, "r." + (var1 >> 5) + "." + (var2 >> 5) + ".mca");
-        Reference var5 = (Reference)REGION_FILES.get(var4);
+        RegionFile var5 = (RegionFile)REGION_FILES.get(var4);
         if (var5 != null) {
-            RegionFile var6 = (RegionFile)var5.get();
-            if (var6 != null) {
-                return var6;
-            }
+            return var5;
         }
 
         if (!var3.exists()) {
@@ -31,17 +26,16 @@ public class RegionIo {
             flush();
         }
 
-        RegionFile var7 = new RegionFile(var4);
-        REGION_FILES.put(var4, new SoftReference<>(var7));
-        return var7;
+        RegionFile var6 = new RegionFile(var4);
+        REGION_FILES.put(var4, var6);
+        return var6;
     }
 
     public static synchronized void flush() {
-        for (Reference var1 : REGION_FILES.values()) {
+        for (RegionFile var1 : REGION_FILES.values()) {
             try {
-                RegionFile var2 = (RegionFile)var1.get();
-                if (var2 != null) {
-                    var2.close();
+                if (var1 != null) {
+                    var1.close();
                 }
             } catch (IOException var3) {
                 var3.printStackTrace();

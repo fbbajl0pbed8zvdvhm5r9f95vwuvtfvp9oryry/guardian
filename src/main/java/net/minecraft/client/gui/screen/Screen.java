@@ -21,6 +21,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends GuiElement {
+    public static final boolean IS_MAC_OS = Minecraft.getOs() == Minecraft__OS.MACOS;
     protected Minecraft minecraft;
     public int width;
     public int height;
@@ -29,9 +30,12 @@ public class Screen extends GuiElement {
     protected TextRenderer textRenderer;
     public ParticlesGui particlesGui;
     private ButtonWidget lastClickedButton = null;
+    private int lastButton = 0;
+    private long lastUpdateTime = 0L;
 
     public void render(int var1, int var2, float var3) {
-        for (ButtonWidget var5 : this.buttons) {
+        for (int var4 = 0; var4 < this.buttons.size(); var4++) {
+            ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
             var5.render(this.minecraft, var1, var2);
         }
     }
@@ -83,6 +87,9 @@ public class Screen extends GuiElement {
         }
     }
 
+    protected void mouseDragged(int var1, int var2, int var3, long var4) {
+    }
+
     protected void buttonClicked(ButtonWidget var1) {
     }
 
@@ -110,25 +117,35 @@ public class Screen extends GuiElement {
     }
 
     public void handleMouse() {
+        int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
+        int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
         if (Mouse.getEventButtonState()) {
-            int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
-            int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
-            this.mouseClicked(var1, var2, Mouse.getEventButton());
-        } else {
-            int var3 = Mouse.getEventX() * this.width / this.minecraft.width;
-            int var4 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
-            this.mouseReleased(var3, var4, Mouse.getEventButton());
+            this.lastButton = Mouse.getEventButton();
+            this.lastUpdateTime = Minecraft.getTime();
+            this.mouseClicked(var1, var2, this.lastButton);
+        } else if (Mouse.getEventButton() != -1) {
+            this.lastButton = -1;
+            this.mouseReleased(var1, var2, Mouse.getEventButton());
+        } else if (this.minecraft.options.touchscreen && this.lastButton != -1 && this.lastUpdateTime > 0L) {
+            long var3 = Minecraft.getTime() - this.lastUpdateTime;
+            this.mouseDragged(var1, var2, this.lastButton, var3);
         }
     }
 
     public void handleKeyboard() {
         if (Keyboard.getEventKeyState()) {
-            if (Keyboard.getEventKey() == 87) {
+            int var1 = Keyboard.getEventKey();
+            char var2 = Keyboard.getEventCharacter();
+            if (var1 == 87) {
                 this.minecraft.toggleFullscreen();
                 return;
             }
 
-            this.keyPressed(Keyboard.getEventCharacter(), Keyboard.getEventKey());
+            if (IS_MAC_OS && var1 == 28 && var2 == 0) {
+                var1 = 29;
+            }
+
+            this.keyPressed(var2, var1);
         }
     }
 
@@ -174,9 +191,8 @@ public class Screen extends GuiElement {
     }
 
     public static boolean isControlDown() {
-        return Keyboard.isKeyDown(29)
-            || Keyboard.isKeyDown(157)
-            || Minecraft.getOs() == Minecraft__OS.MACOS && (Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
+        boolean var0 = Keyboard.isKeyDown(28) && Keyboard.getEventCharacter() == 0;
+        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || IS_MAC_OS && (var0 || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
     }
 
     public static boolean isShiftDown() {

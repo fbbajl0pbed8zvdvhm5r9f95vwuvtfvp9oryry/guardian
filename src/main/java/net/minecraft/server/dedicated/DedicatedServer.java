@@ -46,7 +46,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         var1.setDaemon(true);
         var1.start();
         ServerLog.init();
-        LOGGER.info("Starting minecraft server version 1.4.2");
+        LOGGER.info("Starting minecraft server version 1.4.4");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -66,6 +66,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
         this.setResourcePack(this.properties.getString("texture-pack", ""));
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
+        if (this.properties.getInt("difficulty", 1) < 0) {
+            this.properties.set("difficulty", 0);
+        } else if (this.properties.getInt("difficulty", 1) > 3) {
+            this.properties.set("difficulty", 3);
+        }
+
         this.generateStructures = this.properties.getBoolean("generate-structures", true);
         int var2 = this.properties.getInt("gamemode", WorldSettings__GameMode.SURVIVAL.getId());
         this.defaultGameMode = WorldSettings.getGameModeById(var2);
@@ -187,7 +193,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.add("Type", new DedicatedServer__38655539(this));
+        var1.getSystemDetails().add("Is Modded", new DedicatedServer__77014452(this));
+        var1.getSystemDetails().add("Type", new DedicatedServer__38655539(this));
         return var1;
     }
 

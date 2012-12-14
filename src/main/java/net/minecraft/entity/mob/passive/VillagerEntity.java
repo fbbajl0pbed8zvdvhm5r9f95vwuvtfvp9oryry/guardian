@@ -138,7 +138,9 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     @Override
     public boolean interact(PlayerEntity var1) {
-        if (this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
+        ItemStack var2 = var1.inventory.getSelectedItem();
+        boolean var3 = var2 != null && var2.id == Item.SPAWN_EGG.id;
+        if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isMultiplayer) {
                 this.setCustomer(var1);
                 var1.openTraderMenu(this);
@@ -547,6 +549,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     public void setConvertedZombie() {
         this.convertedZombie = true;
+    }
+
+    public VillagerEntity makeChild(PassiveEntity var1) {
+        return new VillagerEntity(this.world);
     }
 
     static {

@@ -45,8 +45,8 @@ public abstract class InventoryMenu {
     public List getItems() {
         ArrayList var1 = new ArrayList();
 
-        for (InventorySlot var3 : this.slots) {
-            var1.add(var3.getItem());
+        for (int var2 = 0; var2 < this.slots.size(); var2++) {
+            var1.add(((InventorySlot)this.slots.get(var2)).getItem());
         }
 
         return var1;
@@ -60,8 +60,8 @@ public abstract class InventoryMenu {
                 var3 = var2 == null ? null : var2.copy();
                 this.items.set(var1, var3);
 
-                for (InventoryMenuListener var5 : this.listeners) {
-                    var5.onSlotChanged(this, var1, var3);
+                for (int var4 = 0; var4 < this.listeners.size(); var4++) {
+                    ((InventoryMenuListener)this.listeners.get(var4)).onSlotChanged(this, var1, var3);
                 }
             }
         }
@@ -72,7 +72,8 @@ public abstract class InventoryMenu {
     }
 
     public InventorySlot getSlot(Inventory var1, int var2) {
-        for (InventorySlot var4 : this.slots) {
+        for (int var3 = 0; var3 < this.slots.size(); var3++) {
+            InventorySlot var4 = (InventorySlot)this.slots.get(var3);
             if (var4.equals(var1, var2)) {
                 return var4;
             }
@@ -227,7 +228,7 @@ public abstract class InventoryMenu {
                     var12.setItem(var15);
                 }
             }
-        } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 > 0) {
+        } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 >= 0) {
             InventorySlot var7 = (InventorySlot)this.slots.get(var1);
             if (var7 != null && var7.hasItem()) {
                 ItemStack var8 = var7.getItem().copy();

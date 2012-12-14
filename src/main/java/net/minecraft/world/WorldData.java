@@ -3,6 +3,7 @@ package net.minecraft.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldData {
@@ -344,6 +345,18 @@ public class WorldData {
 
     public GameRules getGameRules() {
         return this.gameRules;
+    }
+
+    public void populateCrashReport(CrashReportCategory var1) {
+        var1.add("Level seed", new WorldData__33182898(this));
+        var1.add("Level generator", new WorldData__58165851(this));
+        var1.add("Level generator options", new WorldData__28280214(this));
+        var1.add("Level spawn location", new WorldData__64370928(this));
+        var1.add("Level time", new WorldData__54775284(this));
+        var1.add("Level dimension", new WorldData__85761579(this));
+        var1.add("Level storage version", new WorldData__69617916(this));
+        var1.add("Level weather", new WorldData__38668081(this));
+        var1.add("Level game mode", new WorldData__18062868(this));
     }
 }
 

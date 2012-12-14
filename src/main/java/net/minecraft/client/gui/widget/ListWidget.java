@@ -197,7 +197,7 @@ public abstract class ListWidget {
                 this.mouseYStart = var2;
             }
         } else {
-            while (Mouse.next()) {
+            while (!this.minecraft.options.touchscreen && Mouse.next()) {
                 int var7 = Mouse.getEventDWheel();
                 if (var7 != 0) {
                     if (var7 > 0) {

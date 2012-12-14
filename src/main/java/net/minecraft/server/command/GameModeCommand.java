@@ -31,6 +31,7 @@ public class GameModeCommand extends AbstractCommand {
             WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
             ServerPlayerEntity var4 = var2.length >= 2 ? parsePlayer(var1, var2[1]) : asPlayer(var1);
             var4.setGameMode(var3);
+            var4.fallDistance = 0.0F;
             String var5 = I18n.translate("gameMode." + var3.getKey());
             if (var4 != var1) {
                 sendSuccess(var1, 1, "commands.gamemode.success.other", var4.getName(), var5);

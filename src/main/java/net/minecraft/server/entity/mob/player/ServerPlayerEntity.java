@@ -71,6 +71,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
@@ -159,41 +160,46 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
         this.menu.updateListeners();
-        if (!this.pendingChunks.isEmpty()) {
-            ArrayList var1 = new ArrayList();
-            Iterator var2 = this.pendingChunks.iterator();
-            ArrayList var3 = new ArrayList();
 
-            while (var2.hasNext() && var1.size() < 5) {
-                ChunkPos var4 = (ChunkPos)var2.next();
-                var2.remove();
-                if (var4 != null && this.world.isChunkLoaded(var4.x << 4, 0, var4.z << 4)) {
-                    var1.add(this.world.getChunkAt(var4.x, var4.z));
-                    var3.addAll(((ServerWorld)this.world).getBlockEntities(var4.x * 16, 0, var4.z * 16, var4.x * 16 + 16, 256, var4.z * 16 + 16));
-                }
+        while (!this.removedEntities.isEmpty()) {
+            int var1 = Math.min(this.removedEntities.size(), 127);
+            int[] var2 = new int[var1];
+            Iterator var3 = this.removedEntities.iterator();
+            int var4 = 0;
+
+            while (var3.hasNext() && var4 < var1) {
+                var2[var4++] = (Integer)var3.next();
+                var3.remove();
             }
 
-            if (!var1.isEmpty()) {
-                this.networkHandler.sendPacket(new WorldChunksPacket(var1));
-
-                for (BlockEntity var5 : var3) {
-                    this.updateBlockEntity(var5);
-                }
-            }
+            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var2));
         }
 
-        if (!this.removedEntities.isEmpty()) {
-            int var6 = Math.min(this.removedEntities.size(), 127);
-            int[] var7 = new int[var6];
-            Iterator var8 = this.removedEntities.iterator();
-            int var10 = 0;
+        if (!this.pendingChunks.isEmpty()) {
+            ArrayList var6 = new ArrayList();
+            Iterator var7 = this.pendingChunks.iterator();
+            ArrayList var8 = new ArrayList();
 
-            while (var8.hasNext() && var10 < var6) {
-                var7[var10++] = (Integer)var8.next();
-                var8.remove();
+            while (var7.hasNext() && var6.size() < 5) {
+                ChunkPos var9 = (ChunkPos)var7.next();
+                var7.remove();
+                if (var9 != null && this.world.isChunkLoaded(var9.x << 4, 0, var9.z << 4)) {
+                    var6.add(this.world.getChunkAt(var9.x, var9.z));
+                    var8.addAll(((ServerWorld)this.world).getBlockEntities(var9.x * 16, 0, var9.z * 16, var9.x * 16 + 16, 256, var9.z * 16 + 16));
+                }
             }
 
-            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var7));
+            if (!var6.isEmpty()) {
+                this.networkHandler.sendPacket(new WorldChunksPacket(var6));
+
+                for (BlockEntity var5 : var8) {
+                    this.updateBlockEntity(var5);
+                }
+
+                for (WorldChunk var12 : var6) {
+                    this.getServerWorld().getEntityMap().addPlayer(this, var12);
+                }
+            }
         }
     }
 
@@ -236,19 +242,24 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
-        if (this.spawnProtectionTicks > 0) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
+        boolean var3 = this.server.isDedicated() && this.server.isPvpEnabled() && "fall".equals(var1.name);
+        if (!var3 && this.spawnProtectionTicks > 0) {
             return false;
         }
 
         if (!this.server.isPvpEnabled() && var1 instanceof EntityDamageSource) {
-            Entity var3 = var1.getAttacker();
-            if (var3 instanceof PlayerEntity) {
+            Entity var4 = var1.getAttacker();
+            if (var4 instanceof PlayerEntity) {
                 return false;
             }
 
-            if (var3 instanceof ArrowEntity) {
-                ArrowEntity var4 = (ArrowEntity)var3;
-                if (var4.shooter instanceof PlayerEntity) {
+            if (var4 instanceof ArrowEntity) {
+                ArrowEntity var5 = (ArrowEntity)var4;
+                if (var5.shooter instanceof PlayerEntity) {
                     return false;
                 }
             }

@@ -99,7 +99,8 @@ class RailBlock__RailNode {
     }
 
     private boolean connectsTo(RailBlock__RailNode var1) {
-        for (BlockPos var3 : this.connections) {
+        for (int var2 = 0; var2 < this.connections.size(); var2++) {
+            BlockPos var3 = (BlockPos)this.connections.get(var2);
             if (var3.x == var1.x && var3.z == var1.z) {
                 return true;
             }
@@ -109,7 +110,8 @@ class RailBlock__RailNode {
     }
 
     private boolean hasConnection(int var1, int var2, int var3) {
-        for (BlockPos var5 : this.connections) {
+        for (int var4 = 0; var4 < this.connections.size(); var4++) {
+            BlockPos var5 = (BlockPos)this.connections.get(var4);
             if (var5.x == var1 && var5.z == var3) {
                 return true;
             }
@@ -342,12 +344,12 @@ class RailBlock__RailNode {
         if (var2 || this.world.getBlockMetadata(this.x, this.y, this.z) != var8) {
             this.world.setBlockMetadata(this.x, this.y, this.z, var8);
 
-            for (BlockPos var10 : this.connections) {
-                RailBlock__RailNode var11 = this.getNeighborRail(var10);
-                if (var11 != null) {
-                    var11.removeSoftConnections();
-                    if (var11.canConnectTo(this)) {
-                        var11.addConnection(this);
+            for (int var9 = 0; var9 < this.connections.size(); var9++) {
+                RailBlock__RailNode var10 = this.getNeighborRail((BlockPos)this.connections.get(var9));
+                if (var10 != null) {
+                    var10.removeSoftConnections();
+                    if (var10.canConnectTo(this)) {
+                        var10.addConnection(this);
                     }
                 }
             }

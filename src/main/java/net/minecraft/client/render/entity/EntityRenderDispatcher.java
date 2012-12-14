@@ -21,6 +21,7 @@ import net.minecraft.client.render.model.entity.WolfModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -73,6 +74,9 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -95,6 +99,7 @@ public class EntityRenderDispatcher {
     public double cameraX;
     public double cameraY;
     public double cameraZ;
+    public static boolean renderHitboxes = false;
 
     private EntityRenderDispatcher() {
         this.renderers.put(SpiderEntity.class, new SpiderRenderer());
@@ -214,11 +219,86 @@ public class EntityRenderDispatcher {
     }
 
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        EntityRenderer var10 = this.getRenderer(var1);
-        if (var10 != null && this.textureManager != null) {
-            var10.render(var1, var2, var4, var6, var8, var9);
-            var10.postRender(var1, var2, var4, var6, var8, var9);
+        EntityRenderer var10 = null;
+
+        try {
+            var10 = this.getRenderer(var1);
+            if (var10 != null && this.textureManager != null) {
+                if (renderHitboxes) {
+                    try {
+                        this.renderHitbox(var1, var2, var4, var6, var8, var9);
+                    } catch (Throwable var17) {
+                        throw new CrashException(CrashReport.of(var17, "Rendering entity hitbox in world"));
+                    }
+                }
+
+                try {
+                    var10.render(var1, var2, var4, var6, var8, var9);
+                } catch (Throwable var16) {
+                    throw new CrashException(CrashReport.of(var16, "Rendering entity in world"));
+                }
+
+                try {
+                    var10.postRender(var1, var2, var4, var6, var8, var9);
+                } catch (Throwable var15) {
+                    throw new CrashException(CrashReport.of(var15, "Post-rendering entity in world"));
+                }
+            }
+        } catch (Throwable var18) {
+            CrashReport var12 = CrashReport.of(var18, "Rendering entity in world");
+            CrashReportCategory var13 = var12.addCategory("Entity being rendered");
+            var1.populateCrashReport(var13);
+            CrashReportCategory var14 = var12.addCategory("Renderer details");
+            var14.add("Assigned renderer", var10);
+            var14.add("Location", CrashReportCategory.formatPosition(var2, var4, var6));
+            var14.add("Rotation", var8);
+            var14.add("Delta", var9);
+            throw new CrashException(var12);
         }
+    }
+
+    private void renderHitbox(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        GL11.glDepthMask(false);
+        GL11.glDisable(3553);
+        GL11.glDisable(2896);
+        GL11.glDisable(2884);
+        GL11.glDisable(3042);
+        GL11.glPushMatrix();
+        Tesselator var10 = Tesselator.INSTANCE;
+        var10.begin();
+        var10.color(255, 255, 255, 32);
+        double var11 = -var1.width / 2.0F;
+        double var13 = -var1.width / 2.0F;
+        double var15 = var1.width / 2.0F;
+        double var17 = -var1.width / 2.0F;
+        double var19 = -var1.width / 2.0F;
+        double var21 = var1.width / 2.0F;
+        double var23 = var1.width / 2.0F;
+        double var25 = var1.width / 2.0F;
+        double var27 = var1.height;
+        var10.vertex(var2 + var11, var4 + var27, var6 + var13);
+        var10.vertex(var2 + var11, var4, var6 + var13);
+        var10.vertex(var2 + var15, var4, var6 + var17);
+        var10.vertex(var2 + var15, var4 + var27, var6 + var17);
+        var10.vertex(var2 + var23, var4 + var27, var6 + var25);
+        var10.vertex(var2 + var23, var4, var6 + var25);
+        var10.vertex(var2 + var19, var4, var6 + var21);
+        var10.vertex(var2 + var19, var4 + var27, var6 + var21);
+        var10.vertex(var2 + var15, var4 + var27, var6 + var17);
+        var10.vertex(var2 + var15, var4, var6 + var17);
+        var10.vertex(var2 + var23, var4, var6 + var25);
+        var10.vertex(var2 + var23, var4 + var27, var6 + var25);
+        var10.vertex(var2 + var19, var4 + var27, var6 + var21);
+        var10.vertex(var2 + var19, var4, var6 + var21);
+        var10.vertex(var2 + var11, var4, var6 + var13);
+        var10.vertex(var2 + var11, var4 + var27, var6 + var13);
+        var10.end();
+        GL11.glPopMatrix();
+        GL11.glEnable(3553);
+        GL11.glEnable(2896);
+        GL11.glEnable(2884);
+        GL11.glDisable(3042);
+        GL11.glDepthMask(true);
     }
 
     public void setWorld(World var1) {

@@ -205,22 +205,28 @@ public class TextRenderer {
     }
 
     public int drawWithShadow(String var1, int var2, int var3, int var4) {
-        this.reset();
-        if (this.bidirectional) {
-            var1 = this.bidirectionalShaping(var1);
-        }
-
-        int var5 = this.drawLayer(var1, var2 + 1, var3 + 1, var4, true);
-        return Math.max(var5, this.drawLayer(var1, var2, var3, var4, false));
+        return this.draw(var1, var2, var3, var4, true);
     }
 
-    public void draw(String var1, int var2, int var3, int var4) {
+    public int draw(String var1, int var2, int var3, int var4) {
+        return this.draw(var1, var2, var3, var4, false);
+    }
+
+    public int draw(String var1, int var2, int var3, int var4, boolean var5) {
         this.reset();
         if (this.bidirectional) {
             var1 = this.bidirectionalShaping(var1);
         }
 
-        this.drawLayer(var1, var2, var3, var4, false);
+        int var7;
+        if (var5) {
+            var7 = this.drawLayer(var1, var2 + 1, var3 + 1, var4, true);
+            var7 = Math.max(var7, this.drawLayer(var1, var2, var3, var4, false));
+        } else {
+            var7 = this.drawLayer(var1, var2, var3, var4, false);
+        }
+
+        return var7;
     }
 
     private String bidirectionalShaping(String var1) {
@@ -384,28 +390,28 @@ public class TextRenderer {
     }
 
     private int drawLayer(String var1, int var2, int var3, int var4, boolean var5) {
-        if (var1 != null) {
-            this.boundPage = 0;
-            if ((var4 & -67108864) == 0) {
-                var4 |= -16777216;
-            }
-
-            if (var5) {
-                var4 = (var4 & 16579836) >> 2 | var4 & 0xFF000000;
-            }
-
-            this.r = (var4 >> 16 & 0xFF) / 255.0F;
-            this.g = (var4 >> 8 & 0xFF) / 255.0F;
-            this.b = (var4 & 0xFF) / 255.0F;
-            this.a = (var4 >> 24 & 0xFF) / 255.0F;
-            GL11.glColor4f(this.r, this.g, this.b, this.a);
-            this.x = var2;
-            this.y = var3;
-            this.drawLayer(var1, var5);
-            return (int)this.x;
-        } else {
+        if (var1 == null) {
             return 0;
         }
+
+        this.boundPage = 0;
+        if ((var4 & -67108864) == 0) {
+            var4 |= -16777216;
+        }
+
+        if (var5) {
+            var4 = (var4 & 16579836) >> 2 | var4 & 0xFF000000;
+        }
+
+        this.r = (var4 >> 16 & 0xFF) / 255.0F;
+        this.g = (var4 >> 8 & 0xFF) / 255.0F;
+        this.b = (var4 & 0xFF) / 255.0F;
+        this.a = (var4 >> 24 & 0xFF) / 255.0F;
+        GL11.glColor4f(this.r, this.g, this.b, this.a);
+        this.x = var2;
+        this.y = var3;
+        this.drawLayer(var1, var5);
+        return (int)this.x;
     }
 
     public int getWidth(String var1) {
@@ -525,137 +531,18 @@ public class TextRenderer {
         this.reset();
         this.color = var5;
         var1 = this.removeTrailingLineBreaks(var1);
-        this.splitAndDrawLayers(var1, var2, var3, var4, var5);
-    }
-
-    private void splitAndDrawLayers(String var1, int var2, int var3, int var4, int var5) {
-        this.color = var5;
         this.splitAndDrawLayers(var1, var2, var3, var4, false);
     }
 
     private void splitAndDrawLayers(String var1, int var2, int var3, int var4, boolean var5) {
-        String[] var6 = var1.split("\n");
-        if (var6.length > 1) {
-            boolean var12 = false;
-
-            for (String var16 : var6) {
-                if (var12) {
-                    var16 = "§" + var16;
-                    var12 = false;
-                }
-
-                if (var16.endsWith("§")) {
-                    var12 = true;
-                    var16 = var16.substring(0, var16.length() - 1);
-                }
-
-                this.splitAndDrawLayers(var16, var2, var3, var4, var5);
-                var3 += this.splitAndGetHeight(var16, var4);
-            }
-        } else {
-            String[] var7 = var1.split(" ");
-            int var8 = 0;
-            String var9 = "";
-
-            while (var8 < var7.length) {
-                String var10 = var7[var8];
-                if (this.getWidth(var10) < var4) {
-                    if (this.getWidth(var9 + " " + var10) >= var4) {
-                        this.drawLayerAligned(var9, var2, var3, var4, this.color, var5);
-                        var3 += this.fontHeight;
-                        var9 = var10;
-                    } else {
-                        if (var9.length() > 0) {
-                            var9 = var9 + " ";
-                        }
-
-                        var9 = var9 + var10;
-                    }
-                } else {
-                    if (var9.length() > 0) {
-                        this.drawLayerAligned(var9, var2, var3, var4, this.color, var5);
-                        var3 += this.fontHeight;
-                    }
-
-                    do {
-                        int var11 = 1;
-
-                        while (this.getWidth(var10.substring(0, var11)) < var4) {
-                            var11++;
-                        }
-
-                        this.drawLayerAligned(var10.substring(0, var11 - 1), var2, var3, var4, this.color, var5);
-                        var3 += this.fontHeight;
-                        var10 = var10.substring(var11 - 1);
-                    } while (this.getWidth(var10) >= var4);
-
-                    var9 = var10;
-                }
-
-                var8++;
-            }
-
-            this.drawLayerAligned(var9, var2, var3, var4, this.color, var5);
+        for (String var8 : this.split(var1, var4)) {
+            this.drawLayerAligned(var8, var2, var3, var4, this.color, var5);
+            var3 += this.fontHeight;
         }
     }
 
     public int splitAndGetHeight(String var1, int var2) {
-        String[] var3 = var1.split("\n");
-        if (var3.length > 1) {
-            int var10 = 0;
-
-            for (String var14 : var3) {
-                var10 += this.splitAndGetHeight(var14, var2);
-            }
-
-            return var10;
-        } else {
-            String[] var4 = var1.split(" ");
-            int var5 = 0;
-            int var6 = 0;
-            String var7 = "";
-
-            while (var6 < var4.length) {
-                String var8 = var4[var6];
-                if (this.getWidth(var8) < var2) {
-                    if (this.getWidth(var7 + " " + var8) >= var2) {
-                        var5 += this.fontHeight;
-                        var7 = var8;
-                    } else {
-                        if (var7.length() > 0) {
-                            var7 = var7 + " ";
-                        }
-
-                        var7 = var7 + var8;
-                    }
-                } else {
-                    if (var7.length() > 0) {
-                        var5 += this.fontHeight;
-                    }
-
-                    do {
-                        int var9 = 1;
-
-                        while (this.getWidth(var8.substring(0, var9)) < var2) {
-                            var9++;
-                        }
-
-                        var5 += this.fontHeight;
-                        var8 = var8.substring(var9 - 1);
-                    } while (this.getWidth(var8) >= var2);
-
-                    var7 = var8;
-                }
-
-                var6++;
-            }
-
-            if (var7.length() > 0) {
-                var5 += this.fontHeight;
-            }
-
-            return var5;
-        }
+        return this.fontHeight * this.split(var1, var2).size();
     }
 
     public void setUnicode(boolean var1) {
@@ -681,8 +568,10 @@ public class TextRenderer {
         }
 
         String var4 = var1.substring(0, var3);
-        String var5 = isolateFormatting(var4) + var1.substring(var3 + (var1.charAt(var3) == ' ' ? 1 : 0));
-        return var4 + "\n" + this.insertLineBreaks(var5, var2);
+        char var5 = var1.charAt(var3);
+        boolean var6 = var5 == ' ' || var5 == '\n';
+        String var7 = isolateFormatting(var4) + var1.substring(var3 + (var6 ? 1 : 0));
+        return var4 + "\n" + this.insertLineBreaks(var7, var2);
     }
 
     private int indexAtWidth(String var1, int var2) {
@@ -695,6 +584,9 @@ public class TextRenderer {
         while (var5 < var3) {
             char var8 = var1.charAt(var5);
             switch (var8) {
+                case '\n':
+                    var5--;
+                    break;
                 case ' ':
                     var6 = var5;
                 default:

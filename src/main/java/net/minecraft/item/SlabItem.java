@@ -62,7 +62,7 @@ public class SlabItem extends BlockItem {
                     var4 + 0.5F,
                     var5 + 0.5F,
                     var6 + 0.5F,
-                    this.doubleSlab.sounds.getStepping(),
+                    this.doubleSlab.sounds.getPlacing(),
                     (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
                     this.doubleSlab.sounds.getPitch() * 0.8F
                 );
@@ -112,7 +112,7 @@ public class SlabItem extends BlockItem {
                     var4 + 0.5F,
                     var5 + 0.5F,
                     var6 + 0.5F,
-                    this.doubleSlab.sounds.getStepping(),
+                    this.doubleSlab.sounds.getPlacing(),
                     (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
                     this.doubleSlab.sounds.getPitch() * 0.8F
                 );

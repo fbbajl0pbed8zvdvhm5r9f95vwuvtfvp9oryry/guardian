@@ -1,5 +1,6 @@
 package net.minecraft.entity.global;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -21,7 +22,7 @@ public class LightningBoltEntity extends GlobalEntity {
         this.stage = 2;
         this.seed = this.random.nextLong();
         this.fireAttempts = this.random.nextInt(3) + 1;
-        if (var1.difficulty >= 2 && var1.isAreaLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
+        if (!var1.isMultiplayer && var1.difficulty >= 2 && var1.isAreaLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
             int var8 = MathHelper.floor(var2);
             int var9 = MathHelper.floor(var4);
             int var10 = MathHelper.floor(var6);
@@ -56,7 +57,7 @@ public class LightningBoltEntity extends GlobalEntity {
                 this.fireAttempts--;
                 this.stage = 1;
                 this.seed = this.random.nextLong();
-                if (this.world.isAreaLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
+                if (!this.world.isMultiplayer && this.world.isAreaLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
                     int var1 = MathHelper.floor(this.x);
                     int var2 = MathHelper.floor(this.y);
                     int var3 = MathHelper.floor(this.z);
@@ -67,11 +68,13 @@ public class LightningBoltEntity extends GlobalEntity {
             }
         }
 
-        if (this.stage >= 0) {
+        if (!this.world.isMultiplayer && this.stage >= 0) {
             double var6 = 3.0;
+            List var7 = this.world
+                .getEntities(this, Box.getPool().create(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
 
-            for (Entity var5 : this.world
-                .getEntities(this, Box.getPool().create(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6))) {
+            for (int var4 = 0; var4 < var7.size(); var4++) {
+                Entity var5 = (Entity)var7.get(var4);
                 var5.struckByLightning(this);
             }
 

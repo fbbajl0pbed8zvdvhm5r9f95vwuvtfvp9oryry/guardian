@@ -295,11 +295,13 @@ public class BlockRenderer {
             this.topFaceRotation = 0;
             return true;
         } else {
+            this.renderFaceAlways = true;
             this.prepare(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
             this.tesselateBlock(var1, var2, var3, var4);
             this.forcedSprite = 174;
             this.prepare(0.25, 0.8125, 0.25, 0.75, 1.0, 0.75);
             this.tesselateBlock(var1, var2, var3, var4);
+            this.renderFaceAlways = false;
             this.clearForcedSprite();
             this.topFaceRotation = 0;
             return true;
@@ -606,6 +608,7 @@ public class BlockRenderer {
             if (var17 != null) {
                 this.tesselateInWorld(var17, var2, var3, var4);
             } else if (var24 == 9) {
+                this.renderFaceAlways = true;
                 float var18 = 0.125F;
                 this.prepare(0.5F - var18, 0.0, 0.5F - var18, 0.5F + var18, 0.25, 0.5F + var18);
                 this.tesselateBlock(Block.CACTUS, var2, var3, var4);
@@ -613,6 +616,7 @@ public class BlockRenderer {
                 this.tesselateBlock(Block.CACTUS, var2, var3, var4);
                 this.prepare(0.5F - var18, 0.5, 0.5F - var18, 0.5F + var18, 0.75, 0.5F + var18);
                 this.tesselateBlock(Block.CACTUS, var2, var3, var4);
+                this.renderFaceAlways = false;
                 this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (var24 == 3) {
                 this.tesselateCross(Block.SAPLING, 0, var2, var3, var4, 0.75F);
@@ -640,24 +644,28 @@ public class BlockRenderer {
     }
 
     private boolean tesselateAnvil(AnvilBlock var1, int var2, int var3, int var4) {
-        Tesselator var5 = Tesselator.INSTANCE;
-        var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
-        float var6 = 1.0F;
-        int var7 = var1.getColor(this.world, var2, var3, var4);
-        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
-        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
-        float var10 = (var7 & 0xFF) / 255.0F;
+        return this.tesselateAnvil(var1, var2, var3, var4, this.world.getBlockMetadata(var2, var3, var4));
+    }
+
+    public boolean tesselateAnvil(AnvilBlock var1, int var2, int var3, int var4, int var5) {
+        Tesselator var6 = Tesselator.INSTANCE;
+        var6.brightness(var1.getLightColor(this.world, var2, var3, var4));
+        float var7 = 1.0F;
+        int var8 = var1.getColor(this.world, var2, var3, var4);
+        float var9 = (var8 >> 16 & 0xFF) / 255.0F;
+        float var10 = (var8 >> 8 & 0xFF) / 255.0F;
+        float var11 = (var8 & 0xFF) / 255.0F;
         if (GameRenderer.anaglyphEnabled) {
-            float var11 = (var8 * 30.0F + var9 * 59.0F + var10 * 11.0F) / 100.0F;
-            float var12 = (var8 * 30.0F + var9 * 70.0F) / 100.0F;
-            float var13 = (var8 * 30.0F + var10 * 70.0F) / 100.0F;
-            var8 = var11;
+            float var12 = (var9 * 30.0F + var10 * 59.0F + var11 * 11.0F) / 100.0F;
+            float var13 = (var9 * 30.0F + var10 * 70.0F) / 100.0F;
+            float var14 = (var9 * 30.0F + var11 * 70.0F) / 100.0F;
             var9 = var12;
             var10 = var13;
+            var11 = var14;
         }
 
-        var5.color(var6 * var8, var6 * var9, var6 * var10);
-        return this.tesselateAnvil(var1, var2, var3, var4, this.world.getBlockMetadata(var2, var3, var4), false);
+        var6.color(var7 * var9, var7 * var10, var7 * var11);
+        return this.tesselateAnvil(var1, var2, var3, var4, var5, false);
     }
 
     private boolean tesselateAnvil(AnvilBlock var1, int var2, int var3, int var4, int var5, boolean var6) {
@@ -719,6 +727,10 @@ public class BlockRenderer {
         this.prepare(0.5F - var7, var6, 0.5F - var9, 0.5F + var7, var6 + var8, 0.5F + var9);
         if (var11) {
             Tesselator var16 = Tesselator.INSTANCE;
+            var16.begin();
+            var16.normal(0.0F, -1.0F, 0.0F);
+            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var1.getSprite(0, var12));
+            var16.end();
             var16.begin();
             var16.normal(0.0F, 1.0F, 0.0F);
             this.tesselateTopFace(var1, 0.0, 0.0, 0.0, var1.getSprite(1, var12));
@@ -2814,34 +2826,42 @@ public class BlockRenderer {
         double var22 = var18 + 0.0234375;
         double var24 = var16 + 0.03515625;
         double var26 = var18 + 0.03125;
+        double var28 = var16 + 0.02734375;
+        double var30 = var18 + 0.05078125;
+        double var32 = var16 + 0.03515625;
+        double var34 = var18 + 0.05859375;
         var2 += 0.5;
         var6 += 0.5;
-        double var28 = var2 - 0.5;
-        double var30 = var2 + 0.5;
-        double var32 = var6 - 0.5;
-        double var34 = var6 + 0.5;
-        double var36 = 0.0625;
-        double var38 = 0.625;
-        var12.vertex(var2 + var8 * (1.0 - var38) - var36, var4 + var38, var6 + var10 * (1.0 - var38) - var36, var20, var22);
-        var12.vertex(var2 + var8 * (1.0 - var38) - var36, var4 + var38, var6 + var10 * (1.0 - var38) + var36, var20, var26);
-        var12.vertex(var2 + var8 * (1.0 - var38) + var36, var4 + var38, var6 + var10 * (1.0 - var38) + var36, var24, var26);
-        var12.vertex(var2 + var8 * (1.0 - var38) + var36, var4 + var38, var6 + var10 * (1.0 - var38) - var36, var24, var22);
-        var12.vertex(var2 - var36, var4 + 1.0, var32, var16, var18);
-        var12.vertex(var2 - var36 + var8, var4 + 0.0, var32 + var10, var16, var19);
-        var12.vertex(var2 - var36 + var8, var4 + 0.0, var34 + var10, var17, var19);
-        var12.vertex(var2 - var36, var4 + 1.0, var34, var17, var18);
-        var12.vertex(var2 + var36, var4 + 1.0, var34, var16, var18);
-        var12.vertex(var2 + var8 + var36, var4 + 0.0, var34 + var10, var16, var19);
-        var12.vertex(var2 + var8 + var36, var4 + 0.0, var32 + var10, var17, var19);
-        var12.vertex(var2 + var36, var4 + 1.0, var32, var17, var18);
-        var12.vertex(var28, var4 + 1.0, var6 + var36, var16, var18);
-        var12.vertex(var28 + var8, var4 + 0.0, var6 + var36 + var10, var16, var19);
-        var12.vertex(var30 + var8, var4 + 0.0, var6 + var36 + var10, var17, var19);
-        var12.vertex(var30, var4 + 1.0, var6 + var36, var17, var18);
-        var12.vertex(var30, var4 + 1.0, var6 - var36, var16, var18);
-        var12.vertex(var30 + var8, var4 + 0.0, var6 - var36 + var10, var16, var19);
-        var12.vertex(var28 + var8, var4 + 0.0, var6 - var36 + var10, var17, var19);
-        var12.vertex(var28, var4 + 1.0, var6 - var36, var17, var18);
+        double var36 = var2 - 0.5;
+        double var38 = var2 + 0.5;
+        double var40 = var6 - 0.5;
+        double var42 = var6 + 0.5;
+        double var44 = 0.0625;
+        double var46 = 0.625;
+        var12.vertex(var2 + var8 * (1.0 - var46) - var44, var4 + var46, var6 + var10 * (1.0 - var46) - var44, var20, var22);
+        var12.vertex(var2 + var8 * (1.0 - var46) - var44, var4 + var46, var6 + var10 * (1.0 - var46) + var44, var20, var26);
+        var12.vertex(var2 + var8 * (1.0 - var46) + var44, var4 + var46, var6 + var10 * (1.0 - var46) + var44, var24, var26);
+        var12.vertex(var2 + var8 * (1.0 - var46) + var44, var4 + var46, var6 + var10 * (1.0 - var46) - var44, var24, var22);
+        var12.vertex(var2 + var44 + var8, var4, var6 - var44 + var10, var32, var30);
+        var12.vertex(var2 + var44 + var8, var4, var6 + var44 + var10, var32, var34);
+        var12.vertex(var2 - var44 + var8, var4, var6 + var44 + var10, var28, var34);
+        var12.vertex(var2 - var44 + var8, var4, var6 - var44 + var10, var28, var30);
+        var12.vertex(var2 - var44, var4 + 1.0, var40, var16, var18);
+        var12.vertex(var2 - var44 + var8, var4 + 0.0, var40 + var10, var16, var19);
+        var12.vertex(var2 - var44 + var8, var4 + 0.0, var42 + var10, var17, var19);
+        var12.vertex(var2 - var44, var4 + 1.0, var42, var17, var18);
+        var12.vertex(var2 + var44, var4 + 1.0, var42, var16, var18);
+        var12.vertex(var2 + var8 + var44, var4 + 0.0, var42 + var10, var16, var19);
+        var12.vertex(var2 + var8 + var44, var4 + 0.0, var40 + var10, var17, var19);
+        var12.vertex(var2 + var44, var4 + 1.0, var40, var17, var18);
+        var12.vertex(var36, var4 + 1.0, var6 + var44, var16, var18);
+        var12.vertex(var36 + var8, var4 + 0.0, var6 + var44 + var10, var16, var19);
+        var12.vertex(var38 + var8, var4 + 0.0, var6 + var44 + var10, var17, var19);
+        var12.vertex(var38, var4 + 1.0, var6 + var44, var17, var18);
+        var12.vertex(var38, var4 + 1.0, var6 - var44, var16, var18);
+        var12.vertex(var38 + var8, var4 + 0.0, var6 - var44 + var10, var16, var19);
+        var12.vertex(var36 + var8, var4 + 0.0, var6 - var44 + var10, var17, var19);
+        var12.vertex(var36, var4 + 1.0, var6 - var44, var17, var18);
     }
 
     public void tesselateCross(Block var1, int var2, double var3, double var5, double var7, float var9) {
@@ -4745,6 +4765,7 @@ public class BlockRenderer {
             var14 -= 0.1875F;
         }
 
+        this.renderFaceAlways = true;
         if (var8 != 3 && var8 != 1) {
             float var22 = 0.0F;
             float var29 = 0.125F;
@@ -4757,6 +4778,7 @@ public class BlockRenderer {
             this.prepare(var22, var13, var37, var29, var14, var44);
             this.tesselateBlock(var1, var2, var3, var4);
         } else {
+            this.topFaceRotation = 1;
             float var15 = 0.4375F;
             float var16 = 0.5625F;
             float var17 = 0.0F;
@@ -4767,9 +4789,14 @@ public class BlockRenderer {
             var18 = 1.0F;
             this.prepare(var15, var13, var17, var16, var14, var18);
             this.tesselateBlock(var1, var2, var3, var4);
+            this.topFaceRotation = 0;
         }
 
         if (var7) {
+            if (var8 == 2 || var8 == 0) {
+                this.topFaceRotation = 1;
+            }
+
             if (var8 == 3) {
                 this.prepare(0.8125, var9, 0.0, 0.9375, var12, 0.125);
                 this.tesselateBlock(var1, var2, var3, var4);
@@ -4847,6 +4874,7 @@ public class BlockRenderer {
             this.prepare(var25, var11, var42, var32, var12, var49);
             this.tesselateBlock(var1, var2, var3, var4);
         } else {
+            this.topFaceRotation = 1;
             float var24 = 0.4375F;
             float var31 = 0.5625F;
             float var38 = 0.375F;
@@ -4871,6 +4899,8 @@ public class BlockRenderer {
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
+        this.renderFaceAlways = false;
+        this.topFaceRotation = 0;
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         return var5;
     }

@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.entity.EnderEyeEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Facings;
@@ -128,7 +129,7 @@ public class EnderEyeItem extends Item {
                 EnderEyeEntity var6 = new EnderEyeEntity(var2, var3.x, var3.y + 1.62 - var3.eyeHeight, var3.z);
                 var6.setTarget(var7.x, var7.y, var7.z);
                 var2.addEntity(var6);
-                var2.playSound(var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+                var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
                 var2.doEvent(null, 1002, (int)var3.x, (int)var3.y, (int)var3.z, 0);
                 if (!var3.abilities.creativeMode) {
                     var1.size--;

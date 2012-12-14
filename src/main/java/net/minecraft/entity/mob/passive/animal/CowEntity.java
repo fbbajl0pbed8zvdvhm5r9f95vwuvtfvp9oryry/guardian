@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.mob.passive.PassiveEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -56,7 +57,7 @@ public class CowEntity extends AnimalEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.cow.step", 0.15F, 1.0F);
+        this.playSound("mob.cow.step", 0.15F, 1.0F);
     }
 
     @Override
@@ -104,8 +105,7 @@ public class CowEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public AnimalEntity makeChild(AnimalEntity var1) {
+    public CowEntity makeChild(PassiveEntity var1) {
         return new CowEntity(this.world);
     }
 }

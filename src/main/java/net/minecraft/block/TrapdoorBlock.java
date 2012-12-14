@@ -149,7 +149,7 @@ public class TrapdoorBlock extends Block {
             }
 
             boolean var9 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var9 || var5 > 0 && Block.BY_ID[var5].isSignalSource() || var5 == 0) {
+            if (var9 || var5 > 0 && Block.BY_ID[var5].isSignalSource()) {
                 this.setOpenState(var1, var2, var3, var4, var9);
             }
         }
@@ -162,30 +162,29 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public void updateMetadataOnPlaced(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        byte var9 = 0;
+    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        byte var10 = 0;
         if (var5 == 2) {
-            var9 = 0;
+            var10 = 0;
         }
 
         if (var5 == 3) {
-            var9 = 1;
+            var10 = 1;
         }
 
         if (var5 == 4) {
-            var9 = 2;
+            var10 = 2;
         }
 
         if (var5 == 5) {
-            var9 = 3;
+            var10 = 3;
         }
 
-        int var10 = Block.TRAPDOOR.id;
         if (var5 != 1 && var5 != 0 && var7 > 0.5F) {
-            var9 |= 8;
+            var10 |= 8;
         }
 
-        var1.setBlockWithMetadata(var2, var3, var4, var10, var9);
+        return var10;
     }
 
     @Override
@@ -227,7 +226,10 @@ public class TrapdoorBlock extends Block {
         }
 
         Block var1 = Block.BY_ID[var0];
-        return var1 != null && var1.material.isSolidBlocking() && var1.isCube() || var1 == Block.GLOWSTONE;
+        return var1 != null && var1.material.isSolidBlocking() && var1.isCube()
+            || var1 == Block.GLOWSTONE
+            || var1 instanceof SlabBlock
+            || var1 instanceof StairsBlock;
     }
 }
 

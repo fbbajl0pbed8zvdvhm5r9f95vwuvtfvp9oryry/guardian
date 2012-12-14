@@ -349,12 +349,12 @@ public class ClientNetworkHandler extends PacketHandler {
                 var8.pitch = 0.0F;
             }
 
-            Entity[] var16 = var8.getParts();
-            if (var16 != null) {
+            Entity[] var13 = var8.getParts();
+            if (var13 != null) {
                 int var11 = var1.id - var8.networkId;
 
-                for (Entity var15 : var16) {
-                    var15.networkId += var11;
+                for (int var12 = 0; var12 < var13.length; var12++) {
+                    var13[var12].networkId += var11;
                 }
             }
 
@@ -362,10 +362,10 @@ public class ClientNetworkHandler extends PacketHandler {
             this.world.forceEntity(var1.id, var8);
             if (var1.data > 0) {
                 if (var1.type == 60) {
-                    Entity var17 = this.getEntity(var1.data);
-                    if (var17 instanceof MobEntity) {
-                        ArrowEntity var18 = (ArrowEntity)var8;
-                        var18.shooter = var17;
+                    Entity var14 = this.getEntity(var1.data);
+                    if (var14 instanceof MobEntity) {
+                        ArrowEntity var15 = (ArrowEntity)var8;
+                        var15.shooter = var14;
                     }
                 }
 
@@ -634,12 +634,12 @@ public class ClientNetworkHandler extends PacketHandler {
 
         if (var2 != null) {
             if (var2 instanceof ExperienceOrbEntity) {
-                this.world.playSound(var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var2, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             } else {
-                this.world.playSound(var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var2, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
-            this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
+            this.minecraft.particleManager.m_94589438(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
             this.world.removeEntity(var1.id);
         }
     }
@@ -663,10 +663,10 @@ public class ClientNetworkHandler extends PacketHandler {
                 var4.wakeUp(false, false, false);
             } else if (var1.action != 4) {
                 if (var1.action == 6) {
-                    this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var2));
+                    this.minecraft.particleManager.m_94589438(new EmitterParticle(this.minecraft.world, var2));
                 } else if (var1.action == 7) {
                     EmitterParticle var5 = new EmitterParticle(this.minecraft.world, var2, "magicCrit");
-                    this.minecraft.particleManager.add(var5);
+                    this.minecraft.particleManager.m_94589438(var5);
                 } else if (var1.action == 5 && var2 instanceof RemoteClientPlayerEntity) {
                 }
             }
@@ -706,8 +706,8 @@ public class ClientNetworkHandler extends PacketHandler {
         if (var11 != null) {
             int var12 = var1.id - var10.networkId;
 
-            for (Entity var16 : var11) {
-                var16.networkId += var12;
+            for (int var13 = 0; var13 < var11.length; var13++) {
+                var11[var13].networkId += var12;
             }
         }
 
@@ -717,9 +717,9 @@ public class ClientNetworkHandler extends PacketHandler {
         var10.velocityY = var1.velocityY / 8000.0F;
         var10.velocityZ = var1.velocityZ / 8000.0F;
         this.world.forceEntity(var1.id, var10);
-        List var17 = var1.getDataEntries();
-        if (var17 != null) {
-            var10.getSyncedData().update(var17);
+        List var14 = var1.getDataEntries();
+        if (var14 != null) {
+            var10.getSyncedData().update(var14);
         }
     }
 
@@ -902,18 +902,25 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleSignBlockEntityUpdate(SignUpdatePacket var1) {
+        boolean var2 = false;
         if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
-            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
-            if (var2 instanceof SignBlockEntity) {
-                SignBlockEntity var3 = (SignBlockEntity)var2;
-                if (var3.isEditable()) {
-                    for (int var4 = 0; var4 < 4; var4++) {
-                        var3.lines[var4] = var1.lines[var4];
+            BlockEntity var3 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
+            if (var3 instanceof SignBlockEntity) {
+                SignBlockEntity var4 = (SignBlockEntity)var3;
+                if (var4.isEditable()) {
+                    for (int var5 = 0; var5 < 4; var5++) {
+                        var4.lines[var5] = var1.lines[var5];
                     }
 
-                    var3.markDirty();
+                    var4.markDirty();
                 }
+
+                var2 = true;
             }
+        }
+
+        if (!var2 && this.minecraft.player != null) {
+            this.minecraft.player.sendMessage("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z);
         }
     }
 

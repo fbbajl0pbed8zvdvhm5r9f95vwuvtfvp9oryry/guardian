@@ -24,7 +24,7 @@ public class MapDataPacket extends Packet {
     public void read(DataInputStream var1) {
         this.type = var1.readShort();
         this.id = var1.readShort();
-        this.data = new byte[var1.readByte() & 0xFF];
+        this.data = new byte[var1.readUnsignedShort()];
         var1.readFully(this.data);
     }
 
@@ -32,7 +32,7 @@ public class MapDataPacket extends Packet {
     public void write(DataOutputStream var1) {
         var1.writeShort(this.type);
         var1.writeShort(this.id);
-        var1.writeByte(this.data.length);
+        var1.writeShort(this.data.length);
         var1.write(this.data);
     }
 

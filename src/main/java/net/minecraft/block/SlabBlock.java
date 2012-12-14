@@ -66,12 +66,11 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void updateMetadataOnPlaced(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8) {
-        if (!this.doubleSlab) {
-            if (var5 == 0 || var5 != 1 && var7 > 0.5) {
-                int var9 = var1.getBlockMetadata(var2, var3, var4) & 7;
-                var1.setBlockMetadata(var2, var3, var4, var9 | 8);
-            }
+    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        if (this.doubleSlab) {
+            return 0;
+        } else {
+            return var5 != 0 && (var5 == 1 || !(var7 > 0.5)) ? var9 : var9 | 8;
         }
     }
 

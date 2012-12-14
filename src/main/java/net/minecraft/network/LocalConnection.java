@@ -9,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.packet.Packet;
 
-@Environment(EnvType.CLIENT)
 public class LocalConnection implements Connection {
     private static final SocketAddress LOCAL_ADDRESS = new InetSocketAddress("127.0.0.1", 0);
     private final List readQueue = Collections.synchronizedList(new ArrayList());
@@ -36,12 +35,14 @@ public class LocalConnection implements Connection {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void stop() {
         this.boundConnection = null;
         this.listener = null;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean isOpen() {
         return !this.closed && this.boundConnection != null;
     }
@@ -90,19 +91,23 @@ public class LocalConnection implements Connection {
         return 0;
     }
 
+    @Environment(EnvType.CLIENT)
     public void bind(LocalConnection var1) {
         this.boundConnection = var1;
         var1.boundConnection = this;
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean isPaused() {
         return this.paused;
     }
 
+    @Environment(EnvType.CLIENT)
     public void setPaused(boolean var1) {
         this.paused = var1;
     }
 
+    @Environment(EnvType.CLIENT)
     public LocalConnection getBoundConnection() {
         return this.boundConnection;
     }

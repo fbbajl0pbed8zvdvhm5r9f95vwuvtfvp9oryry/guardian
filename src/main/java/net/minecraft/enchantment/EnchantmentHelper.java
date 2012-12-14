@@ -128,7 +128,7 @@ public class EnchantmentHelper {
         return getLevel(Enchantment.KNOCKBACK.id, var0.getDisplayItemInHand());
     }
 
-    public static int getFireAspectLevel(MobEntity var0, MobEntity var1) {
+    public static int getFireAspectLevel(MobEntity var0) {
         return getLevel(Enchantment.FIRE_ASPECT.id, var0.getDisplayItemInHand());
     }
 

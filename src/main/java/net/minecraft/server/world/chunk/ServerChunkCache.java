@@ -9,6 +9,9 @@ import net.minecraft.entity.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
@@ -72,7 +75,16 @@ public class ServerChunkCache implements ChunkSource {
                 if (this.generator == null) {
                     var5 = this.empty;
                 } else {
-                    var5 = this.generator.getChunk(var1, var2);
+                    try {
+                        var5 = this.generator.getChunk(var1, var2);
+                    } catch (Throwable var9) {
+                        CrashReport var7 = CrashReport.of(var9, "Exception generating new chunk");
+                        CrashReportCategory var8 = var7.addCategory("Chunk to be generated");
+                        var8.add("Location", String.format("%d,%d", var1, var2));
+                        var8.add("Position hash", var3);
+                        var8.add("Generator", this.generator.getDebugInfo());
+                        throw new CrashException(var7);
+                    }
                 }
             }
 
@@ -158,7 +170,8 @@ public class ServerChunkCache implements ChunkSource {
     public boolean save(boolean var1, ProgressListener var2) {
         int var3 = 0;
 
-        for (WorldChunk var5 : this.chunks) {
+        for (int var4 = 0; var4 < this.chunks.size(); var4++) {
+            WorldChunk var5 = (WorldChunk)this.chunks.get(var4);
             if (var1) {
                 this.saveEntities(var5);
             }

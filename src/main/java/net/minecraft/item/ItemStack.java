@@ -355,6 +355,10 @@ public final class ItemStack {
         ArrayList var3 = new ArrayList();
         Item var4 = Item.BY_ID[this.id];
         String var5 = this.getHoverName();
+        if (this.hasCustomHoverName()) {
+            var5 = "§o" + var5 + "§r";
+        }
+
         if (var2) {
             String var6 = "";
             if (var5.length() > 0) {
@@ -367,12 +371,8 @@ public final class ItemStack {
             } else {
                 var5 = var5 + String.format("#%04d%s", this.id, var6);
             }
-        } else if (!this.hasCustomHoverName()) {
-            if (this.id == Item.FILLED_MAP.id) {
-                var5 = var5 + " #" + this.metadata;
-            }
-        } else {
-            var5 = "§o" + var5;
+        } else if (!this.hasCustomHoverName() && this.id == Item.FILLED_MAP.id) {
+            var5 = var5 + " #" + this.metadata;
         }
 
         var3.add(var5);

@@ -114,7 +114,7 @@ public class IronGolemEntity extends GolemEntity {
             if (var4 > 0) {
                 this.world
                     .addParticle(
-                        "tilecrack_" + var4,
+                        "tilecrack_" + var4 + "_" + this.world.getBlockMetadata(var1, var2, var3),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -152,7 +152,7 @@ public class IronGolemEntity extends GolemEntity {
             var1.velocityY += 0.4F;
         }
 
-        this.world.playSound(this, "mob.irongolem.throw", 1.0F, 1.0F);
+        this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
         return var2;
     }
 
@@ -161,7 +161,7 @@ public class IronGolemEntity extends GolemEntity {
     public void doEvent(byte var1) {
         if (var1 == 4) {
             this.attackTicksLeft = 10;
-            this.world.playSound(this, "mob.irongolem.throw", 1.0F, 1.0F);
+            this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
         } else if (var1 == 11) {
             this.lookingAtVillagerTicksLeft = 400;
         } else {
@@ -200,7 +200,7 @@ public class IronGolemEntity extends GolemEntity {
 
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
-        this.world.playSound(this, "mob.irongolem.walk", 1.0F, 1.0F);
+        this.playSound("mob.irongolem.walk", 1.0F, 1.0F);
     }
 
     @Override

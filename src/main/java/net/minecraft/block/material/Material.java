@@ -18,11 +18,11 @@ public class Material {
     public static final Material FIRE = new AirMaterial(MapColor.AIR).setDestroyOnPistonMove();
     public static final Material SAND = new Material(MapColor.SAND);
     public static final Material DECORATION = new PlantMaterial(MapColor.AIR).setDestroyOnPistonMove();
-    public static final Material GLASS = new Material(MapColor.AIR).setTranslucent();
-    public static final Material REDSTONE_LAMP = new Material(MapColor.AIR);
+    public static final Material GLASS = new Material(MapColor.AIR).setTranslucent().setCanBeBrokenInAdventureMode();
+    public static final Material REDSTONE_LAMP = new Material(MapColor.AIR).setCanBeBrokenInAdventureMode();
     public static final Material TNT = new Material(MapColor.LAVA).setFlammable().setTranslucent();
     public static final Material CORAL = new Material(MapColor.FOLIAGE).setDestroyOnPistonMove();
-    public static final Material ICE = new Material(MapColor.ICE).setTranslucent();
+    public static final Material ICE = new Material(MapColor.ICE).setTranslucent().setCanBeBrokenInAdventureMode();
     public static final Material SNOW_LAYER = new PlantMaterial(MapColor.WHITE).setReplaceable().setTranslucent().setRequiresTool().setDestroyOnPistonMove();
     public static final Material SNOW = new Material(MapColor.WHITE).setRequiresTool();
     public static final Material CACTUS = new Material(MapColor.FOLIAGE).setTranslucent().setDestroyOnPistonMove();
@@ -39,6 +39,7 @@ public class Material {
     public final MapColor color;
     private boolean toolNotRequired = true;
     private int pistonMoveBehavior;
+    private boolean canBeBrokenInAdventureMode;
 
     public Material(MapColor var1) {
         this.color = var1;
@@ -108,6 +109,15 @@ public class Material {
     protected Material setBlocksPistonMove() {
         this.pistonMoveBehavior = 2;
         return this;
+    }
+
+    protected Material setCanBeBrokenInAdventureMode() {
+        this.canBeBrokenInAdventureMode = true;
+        return this;
+    }
+
+    public boolean canBeBrokenInAdventureMode() {
+        return this.canBeBrokenInAdventureMode;
     }
 }
 

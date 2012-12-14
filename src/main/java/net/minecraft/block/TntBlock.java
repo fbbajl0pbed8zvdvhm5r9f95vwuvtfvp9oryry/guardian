@@ -9,6 +9,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
     public TntBlock(int var1, int var2) {
@@ -87,6 +88,11 @@ public class TntBlock extends Block {
                 var1.setBlock(var2, var3, var4, 0);
             }
         }
+    }
+
+    @Override
+    public boolean shouldDropItemsOnExplosion(Explosion var1) {
+        return false;
     }
 }
 

@@ -24,14 +24,16 @@ public class RedstoneTorchBlock extends TorchBlock {
             RECENT_TOGGLES.put(var1, new ArrayList());
         }
 
+        List var6 = (List)RECENT_TOGGLES.get(var1);
         if (var5) {
-            ((List)RECENT_TOGGLES.get(var1)).add(new RedstoneTorchBlock__ToggleEntry(var2, var3, var4, var1.getTime()));
+            var6.add(new RedstoneTorchBlock__ToggleEntry(var2, var3, var4, var1.getTime()));
         }
 
-        int var6 = 0;
+        int var7 = 0;
 
-        for (RedstoneTorchBlock__ToggleEntry var8 : (List)RECENT_TOGGLES.get(var1)) {
-            if (var8.x == var2 && var8.y == var3 && var8.z == var4 && ++var6 >= 8) {
+        for (int var8 = 0; var8 < var6.size(); var8++) {
+            RedstoneTorchBlock__ToggleEntry var9 = (RedstoneTorchBlock__ToggleEntry)var6.get(var8);
+            if (var9.x == var2 && var9.y == var3 && var9.z == var4 && ++var7 >= 8) {
                 return true;
             }
         }

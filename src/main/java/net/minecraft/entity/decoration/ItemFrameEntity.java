@@ -47,9 +47,11 @@ public class ItemFrameEntity extends DecorationEntity {
     @Override
     public void onAttack() {
         this.dropItem(new ItemStack(Item.ITEM_FRAME), 0.0F);
-        if (this.getDisplayItem() != null && this.random.nextFloat() < this.setDropChance) {
-            this.getDisplayItem().setItemFrame(null);
-            this.dropItem(this.getDisplayItem(), 0.0F);
+        ItemStack var1 = this.getDisplayItem();
+        if (var1 != null && this.random.nextFloat() < this.setDropChance) {
+            var1 = var1.copy();
+            var1.setItemFrame(null);
+            this.dropItem(var1, 0.0F);
         }
     }
 

@@ -45,7 +45,8 @@ public class FurnaceMenu extends InventoryMenu {
     public void updateListeners() {
         super.updateListeners();
 
-        for (InventoryMenuListener var2 : this.listeners) {
+        for (int var1 = 0; var1 < this.listeners.size(); var1++) {
+            InventoryMenuListener var2 = (InventoryMenuListener)this.listeners.get(var1);
             if (this.cookTime != this.furnace.cookTime) {
                 var2.onDataChanged(this, 0, this.furnace.cookTime);
             }

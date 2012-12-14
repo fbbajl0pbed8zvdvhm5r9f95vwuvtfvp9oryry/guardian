@@ -281,7 +281,7 @@ public abstract class EntityRenderer {
             }
         }
 
-        if (var1.isOnFire()) {
+        if (var1.shouldRenderOnFire()) {
             this.renderOnFire(var1, var2, var4, var6, var9);
         }
     }

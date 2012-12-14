@@ -58,7 +58,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     protected HungerManager hungerManager = new HungerManager();
     protected int pressedJumpTwiceTimer = 0;
     public byte userType = 0;
-    public int score = 0;
     public float lastBob;
     public float bob;
     public String name;
@@ -115,6 +114,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.registerSyncedData();
         this.syncedData.register(16, (byte)0);
         this.syncedData.register(17, (byte)0);
+        this.syncedData.register(18, 0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -262,9 +262,14 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return 10;
     }
 
+    @Override
+    protected void playSound(String var1, float var2, float var3) {
+        this.world.playSound(this, var1, var2, var3);
+    }
+
     protected void onConsumeItem(ItemStack var1, int var2) {
         if (var1.getUseAction() == UseAction.DRINK) {
-            this.world.playSound(this, "random.drink", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.playSound("random.drink", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (var1.getUseAction() == UseAction.EAT) {
@@ -279,7 +284,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                 this.world.addParticle("iconcrack_" + var1.getItem().id, var5.x, var5.y, var5.z, var4.x, var4.y + 0.05, var4.z);
             }
 
-            this.world.playSound(this, "random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.playSound("random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
         }
     }
 
@@ -299,11 +304,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    @Override
-    protected boolean isDead() {
-        return this.getHealth() <= 0 || this.isSleeping();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -312,6 +312,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         } else {
             super.doEvent(var1);
         }
+    }
+
+    @Override
+    protected boolean isDead() {
+        return this.getHealth() <= 0 || this.isSleeping();
     }
 
     protected void closeMenu() {
@@ -336,6 +341,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
+    @Override
+    protected void aiTick() {
+        this.updateArmSwing();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void resetPos() {
@@ -344,11 +354,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.resetPos();
         this.setHealth(this.getMaxHealth());
         this.deathTicks = 0;
-    }
-
-    @Override
-    protected void aiTick() {
-        this.updateArmSwing();
     }
 
     @Override
@@ -388,9 +393,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.bob = this.bob + (var1 - this.bob) * 0.4F;
         this.tilt = this.tilt + (var2 - this.tilt) * 0.8F;
         if (this.getHealth() > 0) {
-            List var3 = this.world.getEntities(this, this.shape.grown(1.0, 0.0, 1.0));
+            List var3 = this.world.getEntities(this, this.shape.grown(1.0, 0.5, 1.0));
             if (var3 != null) {
-                for (Entity var5 : var3) {
+                for (int var4 = 0; var4 < var3.size(); var4++) {
+                    Entity var5 = (Entity)var3.get(var4);
                     if (!var5.removed) {
                         this.onEntityCollision(var5);
                     }
@@ -401,6 +407,19 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     private void onEntityCollision(Entity var1) {
         var1.onPlayerCollision(this);
+    }
+
+    public int getScore() {
+        return this.syncedData.getInt(18);
+    }
+
+    public void setScore(int var1) {
+        this.syncedData.update(18, var1);
+    }
+
+    public void addToScore(int var1) {
+        int var2 = this.getScore();
+        this.syncedData.update(18, var2 + var1);
     }
 
     @Override
@@ -428,14 +447,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.incrementStat(Stats.DEATHS, 1);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getScore() {
-        return this.score;
-    }
-
     @Override
     public void takeKillScore(Entity var1, int var2) {
-        this.score += var2;
+        this.addToScore(var2);
         if (var1 instanceof PlayerEntity) {
             this.incrementStat(Stats.PLAYERS_KILLED, 1);
         } else {
@@ -527,6 +541,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.xpProgress = var1.getFloat("XpP");
         this.xpLevel = var1.getInt("XpLevel");
         this.xp = var1.getInt("XpTotal");
+        this.setScore(var1.getInt("Score"));
         if (this.sleeping) {
             this.sleepingPos = new Vec3i(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
             this.wakeUp(true, true, false);
@@ -554,6 +569,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         var1.putFloat("XpP", this.xpProgress);
         var1.putInt("XpLevel", this.xpLevel);
         var1.putInt("XpTotal", this.xp);
+        var1.putInt("Score", this.getScore());
         if (this.spawnPoint != null) {
             var1.putInt("SpawnX", this.spawnPoint.x);
             var1.putInt("SpawnY", this.spawnPoint.y);
@@ -589,6 +605,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         if (this.abilities.invulnerable && !var1.isOutOfWorld()) {
             return false;
         }
@@ -706,7 +726,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Override
     protected void applyDamage(DamageSource var1, int var2) {
-        if (!this.f_87279407) {
+        if (!this.isInvulnerable()) {
             if (!var1.bypassesArmor() && this.shouldShowNameTag()) {
                 var2 = 1 + var2 >> 1;
             }
@@ -777,88 +797,98 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     public void attack(Entity var1) {
         if (var1.canBePunched()) {
-            int var2 = this.inventory.getAttackDamage(var1);
-            if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
-                var2 += 3 << this.getEffectInstance(StatusEffect.STRENGTH).getAmplifier();
-            }
-
-            if (this.hasStatusEffect(StatusEffect.WEAKNESS)) {
-                var2 -= 2 << this.getEffectInstance(StatusEffect.WEAKNESS).getAmplifier();
-            }
-
-            int var3 = 0;
-            int var4 = 0;
-            if (var1 instanceof MobEntity) {
-                var4 = EnchantmentHelper.modifyDamage(this, (MobEntity)var1);
-                var3 += EnchantmentHelper.getKnockbackLevel(this, (MobEntity)var1);
-            }
-
-            if (this.isSprinting()) {
-                var3++;
-            }
-
-            if (var2 > 0 || var4 > 0) {
-                boolean var5 = this.fallDistance > 0.0F
-                    && !this.onGround
-                    && !this.isClimbing()
-                    && !this.isInWater()
-                    && !this.hasStatusEffect(StatusEffect.BLINDNESS)
-                    && this.vehicle == null
-                    && var1 instanceof MobEntity;
-                if (var5) {
-                    var2 += this.random.nextInt(var2 / 2 + 2);
+            if (!var1.onPunched(this)) {
+                int var2 = this.inventory.getAttackDamage(var1);
+                if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
+                    var2 += 3 << this.getEffectInstance(StatusEffect.STRENGTH).getAmplifier();
                 }
 
-                var2 += var4;
-                boolean var6 = var1.takeDamage(DamageSource.player(this), var2);
-                if (var6) {
-                    if (var3 > 0) {
-                        var1.addVelocity(
-                            -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F,
-                            0.1,
-                            MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F
-                        );
-                        this.velocityX *= 0.6;
-                        this.velocityZ *= 0.6;
-                        this.setSprinting(false);
-                    }
-
-                    if (var5) {
-                        this.addCritParticles(var1);
-                    }
-
-                    if (var4 > 0) {
-                        this.addEnchantedCritParticles(var1);
-                    }
-
-                    if (var2 >= 18) {
-                        this.incrementStat(Achievements.DEAL_OVERKILL_DAMAGE);
-                    }
-
-                    this.setLastAttackedMob(var1);
+                if (this.hasStatusEffect(StatusEffect.WEAKNESS)) {
+                    var2 -= 2 << this.getEffectInstance(StatusEffect.WEAKNESS).getAmplifier();
                 }
 
-                ItemStack var7 = this.getItemInHand();
-                if (var7 != null && var1 instanceof MobEntity) {
-                    var7.attack((MobEntity)var1, this);
-                    if (var7.size <= 0) {
-                        this.clearItemInHand();
-                    }
-                }
-
+                int var3 = 0;
+                int var4 = 0;
                 if (var1 instanceof MobEntity) {
-                    if (var1.isAlive()) {
-                        this.wolvesAttack((MobEntity)var1, true);
-                    }
-
-                    this.incrementStat(Stats.DAMAGE_DEALT, var2);
-                    int var8 = EnchantmentHelper.getFireAspectLevel(this, (MobEntity)var1);
-                    if (var8 > 0 && var6) {
-                        var1.setOnFireFor(var8 * 4);
-                    }
+                    var4 = EnchantmentHelper.modifyDamage(this, (MobEntity)var1);
+                    var3 += EnchantmentHelper.getKnockbackLevel(this, (MobEntity)var1);
                 }
 
-                this.addFatigue(0.3F);
+                if (this.isSprinting()) {
+                    var3++;
+                }
+
+                if (var2 > 0 || var4 > 0) {
+                    boolean var5 = this.fallDistance > 0.0F
+                        && !this.onGround
+                        && !this.isClimbing()
+                        && !this.isInWater()
+                        && !this.hasStatusEffect(StatusEffect.BLINDNESS)
+                        && this.vehicle == null
+                        && var1 instanceof MobEntity;
+                    if (var5) {
+                        var2 += this.random.nextInt(var2 / 2 + 2);
+                    }
+
+                    var2 += var4;
+                    boolean var6 = false;
+                    int var7 = EnchantmentHelper.getFireAspectLevel(this);
+                    if (var1 instanceof MobEntity && var7 > 0 && !var1.isOnFire()) {
+                        var6 = true;
+                        var1.setOnFireFor(1);
+                    }
+
+                    boolean var8 = var1.takeDamage(DamageSource.player(this), var2);
+                    if (var8) {
+                        if (var3 > 0) {
+                            var1.addVelocity(
+                                -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F,
+                                0.1,
+                                MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F
+                            );
+                            this.velocityX *= 0.6;
+                            this.velocityZ *= 0.6;
+                            this.setSprinting(false);
+                        }
+
+                        if (var5) {
+                            this.addCritParticles(var1);
+                        }
+
+                        if (var4 > 0) {
+                            this.addEnchantedCritParticles(var1);
+                        }
+
+                        if (var2 >= 18) {
+                            this.incrementStat(Achievements.DEAL_OVERKILL_DAMAGE);
+                        }
+
+                        this.setLastAttackedMob(var1);
+                    }
+
+                    ItemStack var9 = this.getItemInHand();
+                    if (var9 != null && var1 instanceof MobEntity) {
+                        var9.attack((MobEntity)var1, this);
+                        if (var9.size <= 0) {
+                            this.clearItemInHand();
+                        }
+                    }
+
+                    if (var1 instanceof MobEntity) {
+                        if (var1.isAlive()) {
+                            this.wolvesAttack((MobEntity)var1, true);
+                        }
+
+                        this.incrementStat(Stats.DAMAGE_DEALT, var2);
+                        if (var7 > 0 && var8) {
+                            var1.setOnFireFor(var7 * 4);
+                        } else if (var6) {
+                            var1.extinguish();
+                        }
+                    }
+
+                    this.addFatigue(0.3F);
+                }
             }
         }
     }
@@ -1015,11 +1045,15 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         var3.loadChunk(var1.x + 3 >> 4, var1.z - 3 >> 4);
         var3.loadChunk(var1.x - 3 >> 4, var1.z + 3 >> 4);
         var3.loadChunk(var1.x + 3 >> 4, var1.z + 3 >> 4);
-        if (var0.getBlock(var1.x, var1.y, var1.z) != Block.BED.id) {
-            return var2 && var0.isAir(var1.x, var1.y, var1.z) && var0.isAir(var1.x, var1.y + 1, var1.z) ? var1 : null;
-        } else {
+        if (var0.getBlock(var1.x, var1.y, var1.z) == Block.BED.id) {
             return BedBlock.getSpawnPoint(var0, var1.x, var1.y, var1.z, 0);
         }
+
+        Material var4 = var0.getMaterial(var1.x, var1.y, var1.z);
+        Material var5 = var0.getMaterial(var1.x, var1.y + 1, var1.z);
+        boolean var6 = !var4.isSolid() && !var4.isLiquid();
+        boolean var7 = !var5.isSolid() && !var5.isLiquid();
+        return var2 && var6 && var7 ? var1 : null;
     }
 
     @Override
@@ -1204,6 +1238,18 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
+    @Override
+    public void onCobwebCollision() {
+        if (!this.abilities.flying) {
+            super.onCobwebCollision();
+        }
+    }
+
+    @Override
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getItemSprite(ItemStack var1, int var2) {
@@ -1235,11 +1281,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     @Override
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
-    }
-
-    @Override
     protected void addRandomEquipment() {
     }
 
@@ -1248,7 +1289,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     public void increaseXp(int var1) {
-        this.score += var1;
+        this.addToScore(var1);
         int var2 = Integer.MAX_VALUE - this.xp;
         if (var1 > var2) {
             var1 = var2;
@@ -1270,7 +1311,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
         if (var1 > 0 && this.xpLevel % 5 == 0 && this.lastXpSoundTime < this.ticks - 100.0F) {
             float var2 = this.xpLevel > 30 ? 1.0F : this.xpLevel / 30.0F;
-            this.world.playSound(this, "random.levelup", var2 * 0.75F, 1.0F);
+            this.playSound("random.levelup", var2 * 0.75F, 1.0F);
             this.lastXpSoundTime = this.ticks;
         }
     }
@@ -1319,11 +1360,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         int var4 = this.world.getBlock(var1, var2, var3);
-        if (var4 > 0 && this.getItemInHand() != null) {
+        if (var4 > 0) {
             Block var5 = Block.BY_ID[var4];
-            ItemStack var6 = this.getItemInHand();
-            if (var6.canMineBlock(var5) || var6.getMiningSpeed(var5) > 1.0F) {
+            if (var5.material.canBeBrokenInAdventureMode()) {
                 return true;
+            }
+
+            if (this.getItemInHand() != null) {
+                ItemStack var6 = this.getItemInHand();
+                if (var6.canMineBlock(var5) || var6.getMiningSpeed(var5) > 1.0F) {
+                    return true;
+                }
             }
         }
 
@@ -1366,14 +1413,14 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             this.xpLevel = var1.xpLevel;
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
-            this.score = var1.score;
+            this.setScore(var1.getScore());
             this.facing = var1.facing;
         } else if (this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.copy(var1.inventory);
             this.xpLevel = var1.xpLevel;
             this.xp = var1.xp;
             this.xpProgress = var1.xpProgress;
-            this.score = var1.score;
+            this.setScore(var1.getScore());
         }
 
         this.enderchest = var1.enderchest;

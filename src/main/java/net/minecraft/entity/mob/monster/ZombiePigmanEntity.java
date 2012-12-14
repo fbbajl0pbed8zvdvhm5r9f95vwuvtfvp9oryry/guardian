@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob.monster;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -30,10 +31,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     public void tick() {
         this.walkSpeed = this.walkTarget != null ? 0.95F : 0.5F;
         if (this.angerSoundDelay > 0 && --this.angerSoundDelay == 0) {
-            this.world
-                .playSound(
-                    this, "mob.zombiepig.zpigangry", this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F
-                );
+            this.playSound("mob.zombiepig.zpigangry", this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F);
         }
 
         super.tick();
@@ -72,9 +70,16 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
         Entity var3 = var1.getAttacker();
         if (var3 instanceof PlayerEntity) {
-            for (Entity var6 : this.world.getEntities(this, this.shape.grown(32.0, 32.0, 32.0))) {
+            List var4 = this.world.getEntities(this, this.shape.grown(32.0, 32.0, 32.0));
+
+            for (int var5 = 0; var5 < var4.size(); var5++) {
+                Entity var6 = (Entity)var4.get(var5);
                 if (var6 instanceof ZombiePigmanEntity) {
                     ZombiePigmanEntity var7 = (ZombiePigmanEntity)var6;
                     var7.getAngryTo(var3);

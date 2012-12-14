@@ -1,8 +1,9 @@
 package net.minecraft.server.command;
 
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.world.World;
 
 public class SeedCommand extends AbstractCommand {
     @Override
@@ -22,8 +23,8 @@ public class SeedCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        ServerPlayerEntity var3 = asPlayer(var1);
-        var1.sendMessage("Seed: " + var3.world.getSeed());
+        World var3 = var1 instanceof PlayerEntity ? ((PlayerEntity)var1).world : MinecraftServer.getInstance().getWorld(0);
+        var1.sendMessage("Seed: " + var3.getSeed());
     }
 }
 

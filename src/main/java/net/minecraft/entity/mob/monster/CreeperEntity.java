@@ -101,7 +101,7 @@ public class CreeperEntity extends MonsterEntity {
             this.lastFuse = this.fuse;
             int var1 = this.getFuseDirection();
             if (var1 > 0 && this.fuse == 0) {
-                this.world.playSound(this, "random.fuse", 1.0F, 0.5F);
+                this.playSound("random.fuse", 1.0F, 0.5F);
             }
 
             this.fuse += var1;
@@ -141,7 +141,8 @@ public class CreeperEntity extends MonsterEntity {
     public void die(DamageSource var1) {
         super.die(var1);
         if (var1.getAttacker() instanceof SkeletonEntity) {
-            this.dropItem(Item.RECORD_13.id + this.random.nextInt(10), 1);
+            int var2 = Item.RECORD_13.id + this.random.nextInt(Item.RECORD_WAIT.id - Item.RECORD_13.id + 1);
+            this.dropItem(var2, 1);
         }
     }
 

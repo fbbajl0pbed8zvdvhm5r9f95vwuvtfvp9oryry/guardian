@@ -7,6 +7,7 @@ import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
+import net.minecraft.server.command.EnchantCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.GameModeCommand;
 import net.minecraft.server.command.GameRuleCommand;
@@ -52,6 +53,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new ExperienceCommand());
         this.register(new TpCommand());
         this.register(new GiveCommand());
+        this.register(new EnchantCommand());
         this.register(new MeCommand());
         this.register(new SeedCommand());
         this.register(new HelpCommand());

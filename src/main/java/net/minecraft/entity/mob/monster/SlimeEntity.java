@@ -32,7 +32,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.syncedData.register(16, new Byte((byte)1));
     }
 
-    public void setSize(int var1) {
+    protected void setSize(int var1) {
         this.syncedData.update(16, new Byte((byte)var1));
         this.setSize(0.6F * var1, 0.6F * var1);
         this.setPosition(this.x, this.y, this.z);
@@ -92,8 +92,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
 
             if (this.makesLandSound()) {
-                this.world
-                    .playSound(this, this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+                this.playSound(this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
             }
 
             this.targetStretch = -0.5F;
@@ -102,6 +101,10 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         this.updateStretch();
+        if (this.world.isMultiplayer) {
+            int var8 = this.getSize();
+            this.setSize(0.6F * var8, 0.6F * var8);
+        }
     }
 
     @Override
@@ -120,8 +123,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
             this.jumping = true;
             if (this.makesJumpSound()) {
-                this.world
-                    .playSound(this, this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
+                this.playSound(this.getSoundName(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
             }
 
             this.sidewaysSpeed = 1.0F - this.random.nextFloat() * 2.0F;
@@ -172,7 +174,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             if (this.canSee(var1)
                 && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2)
                 && var1.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
-                this.world.playSound(this, "mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
         }
     }

@@ -29,10 +29,10 @@ public class CrashReportPanel extends Panel {
         try {
             var5 = var5 + "Generated " + new SimpleDateFormat().format(new Date()) + "\n";
             var5 = var5 + "\n";
-            var5 = var5 + var1.buildString();
+            var5 = var5 + var1.getDetails();
             var4 = GL11.glGetString(7936);
-        } catch (Throwable var8) {
-            var5 = var5 + "[failed to get system properties (" + var8 + ")]\n";
+        } catch (Throwable var9) {
+            var5 = var5 + "[failed to get system properties (" + var9 + ")]\n";
         }
 
         var5 = var5 + "\n\n";
@@ -59,7 +59,7 @@ public class CrashReportPanel extends Panel {
             var6 = var6 + "      Minecraft has crashed!      \n";
             var6 = var6 + "      ----------------------      \n";
             var6 = var6 + "\n";
-            var6 = var6 + "Minecraft has stopped running because it encountered a problem; " + var1.getDescription() + "\n";
+            var6 = var6 + "Minecraft has stopped running because it encountered a problem; " + var1.getDescription() + "\n\n";
             File var7 = var1.getFile();
             if (var7 == null) {
                 var1.save(
@@ -72,10 +72,12 @@ public class CrashReportPanel extends Panel {
             }
 
             if (var7 != null) {
+                String var8 = var7.getAbsolutePath();
                 var6 = var6
-                    + "This error has been saved to "
-                    + var7.getAbsolutePath()
-                    + " for your convenience. Please include a copy of this file if you report this crash to anyone.";
+                    + "A full error report has been saved to "
+                    + var8
+                    + " - Please include a copy of that file (Not this screen!) if you report this crash to anyone; without it, they will not be able to help fix the crash :(";
+                var5 = "Full report at:\n" + var8 + "\nPlease show that file to Mojang, NOT just this screen!\n\n" + var5;
             } else {
                 var6 = var6 + "We were unable to save this report to a file.";
             }
@@ -91,13 +93,13 @@ public class CrashReportPanel extends Panel {
         var6 = var6 + "--- END ERROR REPORT " + Integer.toHexString(var6.hashCode()) + " ----------\n";
         var6 = var6 + "\n";
         var6 = var6 + "\n";
-        TextArea var35 = new TextArea(var6, 0, 0, 1);
-        var35.setFont(new Font("Monospaced", 0, 12));
+        TextArea var36 = new TextArea(var6, 0, 0, 1);
+        var36.setFont(new Font("Monospaced", 0, 12));
         this.add(new CrashReportPanel__LogoCanvas(), "North");
         this.add(new CrashReportPanel__BorderCanvas(80), "East");
         this.add(new CrashReportPanel__BorderCanvas(80), "West");
         this.add(new CrashReportPanel__BorderCanvas(100), "South");
-        this.add(var35, "Center");
+        this.add(var36, "Center");
     }
 }
 

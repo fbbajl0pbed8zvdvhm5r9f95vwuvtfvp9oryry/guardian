@@ -20,8 +20,8 @@ public class NbtIntArray extends NbtElement {
     void write(DataOutput var1) {
         var1.writeInt(this.value.length);
 
-        for (int var5 : this.value) {
-            var1.writeInt(var5);
+        for (int var2 = 0; var2 < this.value.length; var2++) {
+            var1.writeInt(this.value[var2]);
         }
     }
 

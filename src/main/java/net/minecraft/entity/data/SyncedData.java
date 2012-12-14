@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Vec3i;
 
 public class SyncedData {
@@ -75,9 +76,10 @@ public class SyncedData {
         SyncedData__Entry var2;
         try {
             var2 = (SyncedData__Entry)this.entries.get(var1);
-        } catch (Throwable var5) {
-            CrashReport var4 = new CrashReport("getting synched entity data", var5);
-            var4.add("EntityData ID", var1);
+        } catch (Throwable var6) {
+            CrashReport var4 = CrashReport.of(var6, "Getting synched entity data");
+            CrashReportCategory var5 = var4.addCategory("Synched entity data");
+            var5.add("Data ID", var1);
             throw new CrashException(var4);
         }
 
@@ -184,13 +186,7 @@ public class SyncedData {
                 break;
             case 5:
                 ItemStack var4 = (ItemStack)var1.getValue();
-                if (var4 == null) {
-                    var0.writeShort(-1);
-                } else {
-                    var0.writeShort(var4.getItem().id);
-                    var0.writeByte(var4.size);
-                    var0.writeShort(var4.getMetadata());
-                }
+                Packet.writeItem(var4, var0);
                 break;
             case 6:
                 Vec3i var3 = (Vec3i)var1.getValue();
@@ -228,20 +224,13 @@ public class SyncedData {
                     var5 = new SyncedData__Entry(var3, var4, Packet.readString(var0, 64));
                     break;
                 case 5:
-                    short var6 = var0.readShort();
-                    if (var6 > -1) {
-                        byte var10 = var0.readByte();
-                        short var11 = var0.readShort();
-                        var5 = new SyncedData__Entry(var3, var4, new ItemStack(var6, var10, var11));
-                    } else {
-                        var5 = new SyncedData__Entry(var3, var4, null);
-                    }
+                    var5 = new SyncedData__Entry(var3, var4, Packet.readItem(var0));
                     break;
                 case 6:
+                    int var6 = var0.readInt();
                     int var7 = var0.readInt();
                     int var8 = var0.readInt();
-                    int var9 = var0.readInt();
-                    var5 = new SyncedData__Entry(var3, var4, new Vec3i(var7, var8, var9));
+                    var5 = new SyncedData__Entry(var3, var4, new Vec3i(var6, var7, var8));
             }
 
             var1.add(var5);

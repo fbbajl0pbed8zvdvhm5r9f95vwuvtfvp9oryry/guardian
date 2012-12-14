@@ -46,7 +46,7 @@ import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.SessionLockException;
 
-public abstract class MinecraftServer implements Runnable, SnooperPopulator, CommandSource {
+public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
     public static Logger LOGGER = Logger.getLogger("Minecraft");
     private static MinecraftServer instance = null;
     private final WorldStorageSource worldStorageSource;
@@ -270,8 +270,9 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
             LOGGER.info("Saving worlds");
             this.saveWorlds(false);
 
-            for (ServerWorld var4 : this.worlds) {
-                var4.forceSave();
+            for (int var1 = 0; var1 < this.worlds.length; var1++) {
+                ServerWorld var2 = this.worlds[var1];
+                var2.forceSave();
             }
 
             if (this.snooper != null && this.snooper.isInitialized()) {
@@ -438,8 +439,23 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
                 }
 
                 this.profiler.push("tick");
-                var4.tick();
-                var4.tickEntities();
+
+                try {
+                    var4.tick();
+                } catch (Throwable var8) {
+                    CrashReport var6 = CrashReport.of(var8, "Exception ticking world");
+                    var4.populateCrashReport(var6);
+                    throw new CrashException(var6);
+                }
+
+                try {
+                    var4.tickEntities();
+                } catch (Throwable var7) {
+                    CrashReport var10 = CrashReport.of(var7, "Exception ticking world entities");
+                    var4.populateCrashReport(var10);
+                    throw new CrashException(var10);
+                }
+
                 this.profiler.pop();
                 this.profiler.push("tracker");
                 var4.getEntityMap().tick();
@@ -456,8 +472,8 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
         this.playerManager.tick();
         this.profiler.swap("tickables");
 
-        for (Tickable var6 : this.tickables) {
-            var6.tick();
+        for (int var9 = 0; var9 < this.tickables.size(); var9++) {
+            ((Tickable)this.tickables.get(var9)).tick();
         }
 
         this.profiler.pop();
@@ -587,7 +603,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "1.4.2";
+        return "1.4.4";
     }
 
     public int getPlayerCount() {
@@ -631,22 +647,13 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
-        var1.add("Is Modded", new MinecraftServer__77014452(this));
-        var1.add("Profiler Position", new MinecraftServer__28951039(this));
+        var1.getSystemDetails().add("Profiler Position", new MinecraftServer__28951039(this));
         if (this.worlds != null && this.worlds.length > 0 && this.worlds[0] != null) {
-            var1.add("Vec3 Pool Size", new MinecraftServer__98243300(this));
+            var1.getSystemDetails().add("Vec3 Pool Size", new MinecraftServer__98243300(this));
         }
 
         if (this.playerManager != null) {
-            var1.add("Player Count", new MinecraftServer__08098790(this));
-        }
-
-        if (this.worlds != null) {
-            for (ServerWorld var5 : this.worlds) {
-                if (var5 != null) {
-                    var5.populateCrashReport(var1);
-                }
-            }
+            var1.getSystemDetails().add("Player Count", new MinecraftServer__08098790(this));
         }
 
         return var1;

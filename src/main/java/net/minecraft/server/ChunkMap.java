@@ -34,14 +34,14 @@ public class ChunkMap {
     }
 
     public void tick() {
-        for (ChunkMap__ChunkHolder var2 : this.dirty) {
-            var2.sendChanges();
+        for (int var1 = 0; var1 < this.dirty.size(); var1++) {
+            ((ChunkMap__ChunkHolder)this.dirty.get(var1)).sendChanges();
         }
 
         this.dirty.clear();
         if (this.players.isEmpty()) {
-            Dimension var3 = this.world.dimension;
-            if (!var3.hasSpawnPoint()) {
+            Dimension var2 = this.world.dimension;
+            if (!var2.hasSpawnPoint()) {
                 this.world.chunkCache.unloadAllChunks();
             }
         }

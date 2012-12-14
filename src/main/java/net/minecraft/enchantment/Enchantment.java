@@ -1,7 +1,5 @@
 package net.minecraft.enchantment;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.locale.I18n;
@@ -82,12 +80,10 @@ public abstract class Enchantment {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
         return "enchantment." + this.key;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getName(int var1) {
         String var2 = I18n.translate(this.getTranslationKey());
         return var2 + " " + I18n.translate("enchantment.level." + var1);

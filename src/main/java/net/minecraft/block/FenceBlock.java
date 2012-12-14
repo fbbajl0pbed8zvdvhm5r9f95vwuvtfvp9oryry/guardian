@@ -114,7 +114,7 @@ public class FenceBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var5 != 1 && var5 != 0 ? true : super.shouldRenderFace(var1, var2, var3, var4, var5);
+        return true;
     }
 }
 

@@ -27,9 +27,9 @@ public class ListenThread extends Thread {
     public ListenThread(ConnectionListener var1, InetAddress var2, int var3) {
         super("Listen thread");
         this.listener = var1;
-        this.address = var2;
         this.port = var3;
         this.socket = new ServerSocket(var3, 0, var2);
+        this.address = var2 == null ? this.socket.getInetAddress() : var2;
         this.socket.setPerformancePreferences(0, 2, 1);
     }
 
@@ -42,7 +42,7 @@ public class ListenThread extends Thread {
                     var3.tick();
                 } catch (Exception var6) {
                     var3.disconnect("Internal server error");
-                    LOGGER.log(Level.WARNING, "Failed to handle packet: " + var6, var6);
+                    LOGGER.log(Level.WARNING, "Failed to handle packet for " + var3.getConnectionInfo() + ": " + var6, var6);
                 }
 
                 if (var3.disconnected) {

@@ -79,7 +79,7 @@ public class MinecartEntity extends Entity implements Inventory {
 
     @Override
     public Box getCollisionAgainstShape(Entity var1) {
-        return var1.shape;
+        return var1.isPushable() ? var1.shape : null;
     }
 
     @Override
@@ -111,61 +111,65 @@ public class MinecartEntity extends Entity implements Inventory {
 
     @Override
     public boolean takeDamage(DamageSource var1, int var2) {
-        if (!this.world.isMultiplayer && !this.removed) {
-            this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
-            this.setDamagedTimer(10);
-            this.markDamaged();
-            this.setDamage(this.getDamage() + var2 * 10);
-            if (var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode) {
-                this.setDamage(100);
-            }
-
-            if (this.getDamage() > 40) {
-                if (this.rider != null) {
-                    this.rider.startRiding(this);
-                }
-
-                this.remove();
-                this.dropItem(Item.MINECART.id, 1, 0.0F);
-                if (this.type == 1) {
-                    MinecartEntity var3 = this;
-
-                    for (int var4 = 0; var4 < var3.getSize(); var4++) {
-                        ItemStack var5 = var3.getItem(var4);
-                        if (var5 != null) {
-                            float var6 = this.random.nextFloat() * 0.8F + 0.1F;
-                            float var7 = this.random.nextFloat() * 0.8F + 0.1F;
-                            float var8 = this.random.nextFloat() * 0.8F + 0.1F;
-
-                            while (var5.size > 0) {
-                                int var9 = this.random.nextInt(21) + 10;
-                                if (var9 > var5.size) {
-                                    var9 = var5.size;
-                                }
-
-                                var5.size -= var9;
-                                ItemEntity var10 = new ItemEntity(
-                                    this.world, this.x + var6, this.y + var7, this.z + var8, new ItemStack(var5.id, var9, var5.getMetadata())
-                                );
-                                float var11 = 0.05F;
-                                var10.velocityX = (float)this.random.nextGaussian() * var11;
-                                var10.velocityY = (float)this.random.nextGaussian() * var11 + 0.2F;
-                                var10.velocityZ = (float)this.random.nextGaussian() * var11;
-                                this.world.addEntity(var10);
-                            }
-                        }
-                    }
-
-                    this.dropItem(Block.CHEST.id, 1, 0.0F);
-                } else if (this.type == 2) {
-                    this.dropItem(Block.FURNACE.id, 1, 0.0F);
-                }
-            }
-
-            return true;
-        } else {
+        if (this.world.isMultiplayer || this.removed) {
             return true;
         }
+
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
+        this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
+        this.setDamagedTimer(10);
+        this.markDamaged();
+        this.setDamage(this.getDamage() + var2 * 10);
+        if (var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode) {
+            this.setDamage(100);
+        }
+
+        if (this.getDamage() > 40) {
+            if (this.rider != null) {
+                this.rider.startRiding(this);
+            }
+
+            this.remove();
+            this.dropItem(Item.MINECART.id, 1, 0.0F);
+            if (this.type == 1) {
+                MinecartEntity var3 = this;
+
+                for (int var4 = 0; var4 < var3.getSize(); var4++) {
+                    ItemStack var5 = var3.getItem(var4);
+                    if (var5 != null) {
+                        float var6 = this.random.nextFloat() * 0.8F + 0.1F;
+                        float var7 = this.random.nextFloat() * 0.8F + 0.1F;
+                        float var8 = this.random.nextFloat() * 0.8F + 0.1F;
+
+                        while (var5.size > 0) {
+                            int var9 = this.random.nextInt(21) + 10;
+                            if (var9 > var5.size) {
+                                var9 = var5.size;
+                            }
+
+                            var5.size -= var9;
+                            ItemEntity var10 = new ItemEntity(
+                                this.world, this.x + var6, this.y + var7, this.z + var8, new ItemStack(var5.id, var9, var5.getMetadata())
+                            );
+                            float var11 = 0.05F;
+                            var10.velocityX = (float)this.random.nextGaussian() * var11;
+                            var10.velocityY = (float)this.random.nextGaussian() * var11 + 0.2F;
+                            var10.velocityZ = (float)this.random.nextGaussian() * var11;
+                            this.world.addEntity(var10);
+                        }
+                    }
+                }
+
+                this.dropItem(Block.CHEST.id, 1, 0.0F);
+            } else if (this.type == 2) {
+                this.dropItem(Block.FURNACE.id, 1, 0.0F);
+            }
+        }
+
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -280,6 +284,7 @@ public class MinecartEntity extends Entity implements Inventory {
             double var6 = 0.0078125;
             int var8 = this.world.getBlock(var1, var2, var3);
             if (RailBlock.isRail(var8)) {
+                this.fallDistance = 0.0F;
                 Vec3d var9 = this.snapPositionToRail(this.x, this.y, this.z);
                 int var10 = this.world.getBlockMetadata(var1, var2, var3);
                 this.y = var2;

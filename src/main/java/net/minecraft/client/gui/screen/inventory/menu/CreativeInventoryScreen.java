@@ -173,7 +173,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     @Override
     public void removed() {
         super.removed();
-        this.minecraft.player.playerMenu.removeListener(this.listener);
+        if (this.minecraft.player != null && this.minecraft.player.inventory != null) {
+            this.minecraft.player.playerMenu.removeListener(this.listener);
+        }
+
         Keyboard.enableRepeatEvents(false);
     }
 
