@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
@@ -341,6 +342,7 @@ public abstract class Entity {
 
     public void setOnFireFor(int var1) {
         int var2 = var1 * 20;
+        var2 = ProtectionEnchantment.modifyOnFireTimer(this, var2);
         if (this.onFireTimer < var2) {
             this.onFireTimer = var2;
         }
@@ -658,7 +660,7 @@ public abstract class Entity {
         }
     }
 
-    protected void playSound(String var1, float var2, float var3) {
+    public void playSound(String var1, float var2, float var3) {
         this.world.playSound(this, var1, var2, var3);
     }
 

@@ -156,6 +156,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void closeMenu() {
         this.networkHandler.sendPacket(new CloseInventoryMenuPacket(this.menu.networkId));
+        this.doCloseMenu();
+    }
+
+    public void doCloseMenu() {
         this.inventory.setCursorItem(null);
         super.closeMenu();
     }

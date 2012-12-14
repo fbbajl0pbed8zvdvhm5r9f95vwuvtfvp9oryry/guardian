@@ -77,7 +77,11 @@ public class EnchantmentHelper {
         }
     }
 
-    private static int getHighestEnchantmentLevel(int var0, ItemStack[] var1) {
+    public static int getHighestEnchantmentLevel(int var0, ItemStack[] var1) {
+        if (var1 == null) {
+            return 0;
+        }
+
         int var2 = 0;
 
         for (ItemStack var6 : var1) {
@@ -143,10 +147,6 @@ public class EnchantmentHelper {
 
     public static int getEfficiencyLevel(MobEntity var0) {
         return getLevel(Enchantment.EFFICIENCY.id, var0.getDisplayItemInHand());
-    }
-
-    public static int getUnbreakingLevel(MobEntity var0) {
-        return getLevel(Enchantment.UNBREAKING.id, var0.getDisplayItemInHand());
     }
 
     public static boolean hasSilkTouch(MobEntity var0) {

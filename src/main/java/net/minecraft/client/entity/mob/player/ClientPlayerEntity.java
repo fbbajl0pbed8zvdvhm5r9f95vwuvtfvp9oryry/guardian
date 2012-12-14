@@ -471,7 +471,7 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    protected void playSound(String var1, float var2, float var3) {
+    public void playSound(String var1, float var2, float var3) {
         this.world.playSound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3, false);
     }
 }

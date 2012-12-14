@@ -18,6 +18,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Vec3i;
 
 public class SyncedData {
+    private boolean empty = true;
     private static final HashMap DATA_TYPES = new HashMap();
     private final Map entries = new HashMap();
     private boolean dirty;
@@ -41,6 +42,7 @@ public class SyncedData {
         this.lock.writeLock().lock();
         this.entries.put(var1, var4);
         this.lock.writeLock().unlock();
+        this.empty = false;
     }
 
     public void add(int var1, int var2) {
@@ -48,6 +50,7 @@ public class SyncedData {
         this.lock.writeLock().lock();
         this.entries.put(var1, var3);
         this.lock.writeLock().unlock();
+        this.empty = false;
     }
 
     public byte getByte(int var1) {
@@ -251,6 +254,10 @@ public class SyncedData {
         }
 
         this.lock.writeLock().unlock();
+    }
+
+    public boolean isEmpty() {
+        return this.empty;
     }
 
     static {
