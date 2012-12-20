@@ -240,37 +240,41 @@ public class ChunkCache implements BlockView {
             var3 = 255;
         }
 
-        if (var3 >= 0 && var3 < 256 && var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 <= 30000000) {
-            if (Block.field_498[this.getBlock(var2, var3, var4)]) {
-                int var10 = this.method_3807(var1, var2, var3 + 1, var4);
-                int var11 = this.method_3807(var1, var2 + 1, var3, var4);
-                int var7 = this.method_3807(var1, var2 - 1, var3, var4);
-                int var8 = this.method_3807(var1, var2, var3, var4 + 1);
-                int var9 = this.method_3807(var1, var2, var3, var4 - 1);
-                if (var11 > var10) {
-                    var10 = var11;
-                }
-
-                if (var7 > var10) {
-                    var10 = var7;
-                }
-
-                if (var8 > var10) {
-                    var10 = var8;
-                }
-
-                if (var9 > var10) {
-                    var10 = var9;
-                }
-
-                return var10;
-            } else {
-                int var5 = (var2 >> 4) - this.minX;
-                int var6 = (var4 >> 4) - this.minZ;
-                return this.chunks[var5][var6].method_3890(var1, var2 & 15, var3, var4 & 15);
-            }
-        } else {
+        if (var3 < 0 || var3 >= 256 || var2 < -30000000 || var4 < -30000000 || var2 >= 30000000 || var4 > 30000000) {
             return var1.defaultValue;
+        }
+
+        if (var1 == LightType.SKY && this.world.dimension.hasNoSkylight) {
+            return 0;
+        }
+
+        if (Block.field_498[this.getBlock(var2, var3, var4)]) {
+            int var10 = this.method_3807(var1, var2, var3 + 1, var4);
+            int var11 = this.method_3807(var1, var2 + 1, var3, var4);
+            int var7 = this.method_3807(var1, var2 - 1, var3, var4);
+            int var8 = this.method_3807(var1, var2, var3, var4 + 1);
+            int var9 = this.method_3807(var1, var2, var3, var4 - 1);
+            if (var11 > var10) {
+                var10 = var11;
+            }
+
+            if (var7 > var10) {
+                var10 = var7;
+            }
+
+            if (var8 > var10) {
+                var10 = var8;
+            }
+
+            if (var9 > var10) {
+                var10 = var9;
+            }
+
+            return var10;
+        } else {
+            int var5 = (var2 >> 4) - this.minX;
+            int var6 = (var4 >> 4) - this.minZ;
+            return this.chunks[var5][var6].method_3890(var1, var2 & 15, var3, var4 & 15);
         }
     }
 

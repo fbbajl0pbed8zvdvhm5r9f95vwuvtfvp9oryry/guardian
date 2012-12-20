@@ -66,7 +66,7 @@ public class HeldItemRenderer {
             GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
-            this.method_4306(var5, var8, var9, var7, var10);
+            method_4306(var5, var8, var9, var7, var10, 0.0625F);
             if (var2 != null && var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
@@ -82,14 +82,14 @@ public class HeldItemRenderer {
                 float var16 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
                 GL11.glTranslatef(var16, 0.0F, 0.0F);
                 GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                this.method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F);
+                method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
                 GL11.glPopMatrix();
                 GL11.glPushMatrix();
                 GL11.glScalef(var15, var15, var15);
                 var16 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
                 GL11.glTranslatef(-var16, 0.0F, 0.0F);
                 GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                this.method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F);
+                method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
                 GL11.glPopMatrix();
                 GL11.glMatrixMode(5888);
                 GL11.glDisable(3042);
@@ -103,79 +103,78 @@ public class HeldItemRenderer {
         GL11.glPopMatrix();
     }
 
-    private void method_4306(Tessellator var1, float var2, float var3, float var4, float var5) {
+    public static void method_4306(Tessellator var0, float var1, float var2, float var3, float var4, float var5) {
         float var6 = 1.0F;
-        float var7 = 0.0625F;
-        var1.begin();
-        var1.normal(0.0F, 0.0F, 1.0F);
-        var1.vertex(0.0, 0.0, 0.0, var2, var5);
-        var1.vertex(var6, 0.0, 0.0, var4, var5);
-        var1.vertex(var6, 1.0, 0.0, var4, var3);
-        var1.vertex(0.0, 1.0, 0.0, var2, var3);
-        var1.end();
-        var1.begin();
-        var1.normal(0.0F, 0.0F, -1.0F);
-        var1.vertex(0.0, 1.0, 0.0F - var7, var2, var3);
-        var1.vertex(var6, 1.0, 0.0F - var7, var4, var3);
-        var1.vertex(var6, 0.0, 0.0F - var7, var4, var5);
-        var1.vertex(0.0, 0.0, 0.0F - var7, var2, var5);
-        var1.end();
-        var1.begin();
-        var1.normal(-1.0F, 0.0F, 0.0F);
+        var0.begin();
+        var0.normal(0.0F, 0.0F, 1.0F);
+        var0.vertex(0.0, 0.0, 0.0, var1, var4);
+        var0.vertex(var6, 0.0, 0.0, var3, var4);
+        var0.vertex(var6, 1.0, 0.0, var3, var2);
+        var0.vertex(0.0, 1.0, 0.0, var1, var2);
+        var0.end();
+        var0.begin();
+        var0.normal(0.0F, 0.0F, -1.0F);
+        var0.vertex(0.0, 1.0, 0.0F - var5, var1, var2);
+        var0.vertex(var6, 1.0, 0.0F - var5, var3, var2);
+        var0.vertex(var6, 0.0, 0.0F - var5, var3, var4);
+        var0.vertex(0.0, 0.0, 0.0F - var5, var1, var4);
+        var0.end();
+        var0.begin();
+        var0.normal(-1.0F, 0.0F, 0.0F);
 
-        for (int var8 = 0; var8 < 16; var8++) {
-            float var9 = var8 / 16.0F;
-            float var10 = var2 + (var4 - var2) * var9 - 0.001953125F;
-            float var11 = var6 * var9;
-            var1.vertex(var11, 0.0, 0.0F - var7, var10, var5);
-            var1.vertex(var11, 0.0, 0.0, var10, var5);
-            var1.vertex(var11, 1.0, 0.0, var10, var3);
-            var1.vertex(var11, 1.0, 0.0F - var7, var10, var3);
+        for (int var7 = 0; var7 < 16; var7++) {
+            float var8 = var7 / 16.0F;
+            float var9 = var1 + (var3 - var1) * var8 - 0.001953125F;
+            float var10 = var6 * var8;
+            var0.vertex(var10, 0.0, 0.0F - var5, var9, var4);
+            var0.vertex(var10, 0.0, 0.0, var9, var4);
+            var0.vertex(var10, 1.0, 0.0, var9, var2);
+            var0.vertex(var10, 1.0, 0.0F - var5, var9, var2);
         }
 
-        var1.end();
-        var1.begin();
-        var1.normal(1.0F, 0.0F, 0.0F);
+        var0.end();
+        var0.begin();
+        var0.normal(1.0F, 0.0F, 0.0F);
+
+        for (int var11 = 0; var11 < 16; var11++) {
+            float var14 = var11 / 16.0F;
+            float var17 = var1 + (var3 - var1) * var14 - 0.001953125F;
+            float var20 = var6 * var14 + 0.0625F;
+            var0.vertex(var20, 1.0, 0.0F - var5, var17, var2);
+            var0.vertex(var20, 1.0, 0.0, var17, var2);
+            var0.vertex(var20, 0.0, 0.0, var17, var4);
+            var0.vertex(var20, 0.0, 0.0F - var5, var17, var4);
+        }
+
+        var0.end();
+        var0.begin();
+        var0.normal(0.0F, 1.0F, 0.0F);
 
         for (int var12 = 0; var12 < 16; var12++) {
             float var15 = var12 / 16.0F;
-            float var18 = var2 + (var4 - var2) * var15 - 0.001953125F;
+            float var18 = var4 + (var2 - var4) * var15 - 0.001953125F;
             float var21 = var6 * var15 + 0.0625F;
-            var1.vertex(var21, 1.0, 0.0F - var7, var18, var3);
-            var1.vertex(var21, 1.0, 0.0, var18, var3);
-            var1.vertex(var21, 0.0, 0.0, var18, var5);
-            var1.vertex(var21, 0.0, 0.0F - var7, var18, var5);
+            var0.vertex(0.0, var21, 0.0, var1, var18);
+            var0.vertex(var6, var21, 0.0, var3, var18);
+            var0.vertex(var6, var21, 0.0F - var5, var3, var18);
+            var0.vertex(0.0, var21, 0.0F - var5, var1, var18);
         }
 
-        var1.end();
-        var1.begin();
-        var1.normal(0.0F, 1.0F, 0.0F);
+        var0.end();
+        var0.begin();
+        var0.normal(0.0F, -1.0F, 0.0F);
 
         for (int var13 = 0; var13 < 16; var13++) {
             float var16 = var13 / 16.0F;
-            float var19 = var5 + (var3 - var5) * var16 - 0.001953125F;
-            float var22 = var6 * var16 + 0.0625F;
-            var1.vertex(0.0, var22, 0.0, var2, var19);
-            var1.vertex(var6, var22, 0.0, var4, var19);
-            var1.vertex(var6, var22, 0.0F - var7, var4, var19);
-            var1.vertex(0.0, var22, 0.0F - var7, var2, var19);
+            float var19 = var4 + (var2 - var4) * var16 - 0.001953125F;
+            float var22 = var6 * var16;
+            var0.vertex(var6, var22, 0.0, var3, var19);
+            var0.vertex(0.0, var22, 0.0, var1, var19);
+            var0.vertex(0.0, var22, 0.0F - var5, var1, var19);
+            var0.vertex(var6, var22, 0.0F - var5, var3, var19);
         }
 
-        var1.end();
-        var1.begin();
-        var1.normal(0.0F, -1.0F, 0.0F);
-
-        for (int var14 = 0; var14 < 16; var14++) {
-            float var17 = var14 / 16.0F;
-            float var20 = var5 + (var3 - var5) * var17 - 0.001953125F;
-            float var23 = var6 * var17;
-            var1.vertex(var6, var23, 0.0, var4, var20);
-            var1.vertex(0.0, var23, 0.0, var2, var20);
-            var1.vertex(0.0, var23, 0.0F - var7, var2, var20);
-            var1.vertex(var6, var23, 0.0F - var7, var4, var20);
-        }
-
-        var1.end();
+        var0.end();
     }
 
     public void renderArmHoldingItem(float var1) {

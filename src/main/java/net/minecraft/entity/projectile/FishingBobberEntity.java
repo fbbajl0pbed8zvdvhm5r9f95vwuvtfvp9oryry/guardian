@@ -396,7 +396,7 @@ public class FishingBobberEntity extends Entity {
             this.thrower
                 .world
                 .spawnEntity(
-                    new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(3) + 1)
+                    new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1)
                 );
             var1 = 1;
         }

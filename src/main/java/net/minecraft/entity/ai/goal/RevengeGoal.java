@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
@@ -45,6 +46,15 @@ public class RevengeGoal extends TrackTargetGoal {
         }
 
         super.start();
+    }
+
+    @Override
+    public void stop() {
+        if (this.field_3640.method_2623() != null
+            && this.field_3640.method_2623() instanceof PlayerEntity
+            && ((PlayerEntity)this.field_3640.method_2623()).abilities.invulnerable) {
+            super.stop();
+        }
     }
 }
 

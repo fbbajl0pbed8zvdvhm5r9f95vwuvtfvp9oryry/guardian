@@ -21,10 +21,5 @@ public class SpawnEggDispenserBehavior extends ItemDispenserBehavior {
         var2.split(1);
         return var2;
     }
-
-    @Override
-    protected void playSound(BlockPointer var1) {
-        var1.getWorld().dispatchEvent(1002, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
-    }
 }
 

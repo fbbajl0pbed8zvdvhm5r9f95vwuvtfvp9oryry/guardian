@@ -320,8 +320,8 @@ public class ZombieEntity extends HostileEntity {
     public void handleStatus(byte var1) {
         if (var1 == 16) {
             this.world
-                .method_3648(
-                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.remedy", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F
+                .playSound(
+                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.remedy", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false
                 );
         } else {
             super.handleStatus(var1);

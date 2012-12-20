@@ -119,8 +119,9 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public ItemEntity method_4580() {
-        this.field_1667.sendPacket(new PlayerActionC2SPacket(4, 0, 0, 0, 0));
+    public ItemEntity dropSelectedItem(boolean var1) {
+        int var2 = var1 ? 3 : 4;
+        this.field_1667.sendPacket(new PlayerActionC2SPacket(var2, 0, 0, 0, 0));
         return null;
     }
 
@@ -153,6 +154,10 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     @Override
     public void closeHandledScreen() {
         this.field_1667.sendPacket(new CloseHandledScreenS2CPacket(this.openScreenHandler.syncId));
+        this.method_4279();
+    }
+
+    public void method_4279() {
         this.inventory.setCursorStack(null);
         super.closeHandledScreen();
     }

@@ -14,6 +14,7 @@ import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.command.CommandSource;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -264,7 +265,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     @Override
-    protected void playSound(String var1, float var2, float var3) {
+    public void playSound(String var1, float var2, float var3) {
         this.world.playSound(this, var1, var2, var3);
     }
 
@@ -458,8 +459,12 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    public ItemEntity method_4580() {
-        return this.dropStack(this.inventory.takeInvStack(this.inventory.selectedSlot, 1), false);
+    public ItemEntity dropSelectedItem(boolean var1) {
+        return this.dropStack(
+            this.inventory
+                .takeInvStack(this.inventory.selectedSlot, var1 && this.inventory.getMainHandStack() != null ? this.inventory.getMainHandStack().count : 1),
+            false
+        );
     }
 
     public ItemEntity dropStack(ItemStack var1) {
@@ -505,8 +510,14 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public float getMiningSpeed(Block var1) {
         float var2 = this.inventory.getMiningSpeed(var1);
         int var3 = EnchantmentHelper.method_4652(this);
-        if (var3 > 0 && this.inventory.canToolBreak(var1)) {
-            var2 += var3 * var3 + 1;
+        ItemStack var4 = this.inventory.getMainHandStack();
+        if (var3 > 0 && var4 != null) {
+            float var5 = var3 * var3 + 1;
+            if (!var4.isEffectiveOn(var1) && !(var2 > 1.0F)) {
+                var2 += var5 * 0.08F;
+            } else {
+                var2 += var5;
+            }
         }
 
         if (this.hasStatusEffect(StatusEffect.HASTE)) {
@@ -537,6 +548,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.readCustomDataFromNbt(var1);
         NbtList var2 = var1.getList("Inventory");
         this.inventory.deserialize(var2);
+        this.inventory.selectedSlot = var1.getInt("SelectedItemSlot");
         this.inBed = var1.getBoolean("Sleeping");
         this.sleepTimer = var1.getShort("SleepTimer");
         this.experienceProgress = var1.getFloat("XpP");
@@ -565,6 +577,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
         var1.put("Inventory", this.inventory.serialize(new NbtList()));
+        var1.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         var1.putBoolean("Sleeping", this.inBed);
         var1.putShort("SleepTimer", (short)this.sleepTimer);
         var1.putFloat("XpP", this.experienceProgress);
@@ -866,6 +879,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                         }
 
                         this.method_2669(var1);
+                        if (var1 instanceof MobEntity) {
+                            ThornsEnchantment.method_4661(this, (MobEntity)var1, this.random);
+                        }
                     }
 
                     ItemStack var9 = this.getMainHandStack();
@@ -1310,11 +1326,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.experienceLevel += var1;
         if (this.experienceLevel < 0) {
             this.experienceLevel = 0;
+            this.experienceProgress = 0.0F;
+            this.totalExperience = 0;
         }
 
         if (var1 > 0 && this.experienceLevel % 5 == 0 && this.lastPlayedLevelUpSoundTime < this.ticksAlive - 100.0F) {
             float var2 = this.experienceLevel > 30 ? 1.0F : this.experienceLevel / 30.0F;
-            this.playSound("random.levelup", var2 * 0.75F, 1.0F);
+            this.world.playSound((Entity)this, "random.levelup", var2 * 0.75F, 1.0F);
             this.lastPlayedLevelUpSoundTime = this.ticksAlive;
         }
     }

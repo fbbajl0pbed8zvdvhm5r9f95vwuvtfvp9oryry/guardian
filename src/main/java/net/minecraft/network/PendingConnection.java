@@ -33,6 +33,7 @@ public class PendingConnection extends PacketListener {
     private String username = null;
     private volatile boolean field_2889 = false;
     private String field_2890 = "";
+    private boolean field_5304 = false;
     private SecretKey field_2891 = null;
 
     public PendingConnection(MinecraftServer var1, Socket var2, String var3) {
@@ -71,8 +72,8 @@ public class PendingConnection extends PacketListener {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getProtocol() != 49) {
-                if (var1.getProtocol() > 49) {
+            if (var1.getProtocol() != 51) {
+                if (var1.getProtocol() > 51) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -100,6 +101,12 @@ public class PendingConnection extends PacketListener {
     @Override
     public void onClientStatus(ClientStatusC2SPacket var1) {
         if (var1.mode == 0) {
+            if (this.field_5304) {
+                this.disconnect("Duplicate login");
+                return;
+            }
+
+            this.field_5304 = true;
             if (this.server.isOnlineMode()) {
                 new class_802(this).start();
             } else {
@@ -139,7 +146,7 @@ public class PendingConnection extends PacketListener {
             String var3 = null;
             if (var1.field_5274 == 1) {
                 for (Object var6 : Arrays.asList(
-                    1, 49, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
+                    1, 51, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
                 )) {
                     if (var3 == null) {
                         var3 = "§";

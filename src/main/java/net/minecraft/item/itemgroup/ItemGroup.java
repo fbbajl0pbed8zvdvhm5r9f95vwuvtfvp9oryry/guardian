@@ -3,6 +3,9 @@ package net.minecraft.item.itemgroup;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentLevelEntry;
+import net.minecraft.enchantment.EnchantmentTarget;
 import net.minecraft.item.Item;
 import net.minecraft.util.Language;
 
@@ -102,6 +105,25 @@ public class ItemGroup {
         for (Item var5 : Item.ITEMS) {
             if (var5 != null && var5.getItemGroup() == this) {
                 var5.method_3345(var5.id, this, var1);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void showBooks(List var1, EnchantmentTarget... var2) {
+        for (Enchantment var6 : Enchantment.ALL_ENCHANTMENTS) {
+            if (var6 != null && var6.target != null) {
+                boolean var7 = false;
+
+                for (int var8 = 0; var8 < var2.length && !var7; var8++) {
+                    if (var6.target == var2[var8]) {
+                        var7 = true;
+                    }
+                }
+
+                if (var7) {
+                    var1.add(Item.ENCHANTED_BOOK.getAsItemStack(new EnchantmentLevelEntry(var6, var6.getMaximumLevel())));
+                }
             }
         }
     }

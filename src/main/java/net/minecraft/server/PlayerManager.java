@@ -19,6 +19,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Connection;
 import net.minecraft.network.Packet;
 import net.minecraft.network.class_716;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.network.packet.s2c.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
@@ -89,6 +90,7 @@ public abstract class PlayerManager {
         );
         var6.sendPacket(new PlayerSpawnPositionChangeS2CPacket(var5.x, var5.y, var5.z));
         var6.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
+        var6.sendPacket(new UpdateSelectedSlotC2SPacket(var2.inventory.selectedSlot));
         this.sendWorldInfo(var2, var4);
         this.sendToAll(new ChatMessageS2CPacket("§e" + var2.username + " joined the game."));
         this.sendPlayerList(var2);
@@ -549,6 +551,7 @@ public abstract class PlayerManager {
     public void method_2009(ServerPlayerEntity var1) {
         var1.refreshScreenHandler(var1.playerScreenHandler);
         var1.markHealthDirty();
+        var1.field_2823.sendPacket(new UpdateSelectedSlotC2SPacket(var1.inventory.selectedSlot));
     }
 
     public int getCurrentPlayerCount() {
@@ -619,6 +622,11 @@ public abstract class PlayerManager {
     @Environment(EnvType.CLIENT)
     public void setCheatsAllowed(boolean var1) {
         this.cheatsAllowed = var1;
+    }
+
+    public void method_4401(String var1) {
+        this.server.info(var1);
+        this.sendToAll(new ChatMessageS2CPacket(var1));
     }
 }
 

@@ -170,7 +170,9 @@ public class class_6 extends class_8 {
         this.method_56(var1, Block.VINE.id, 15, 8, -1, 3, var3);
         this.method_56(var1, Block.VINE.id, 15, 8, -2, 3, var3);
         if (!this.field_7) {
-            this.field_7 = this.method_69(var1, var3, var2, 8, -3, 3, field_11, 2 + var2.nextInt(5));
+            this.field_7 = this.method_69(
+                var1, var3, var2, 8, -3, 3, WeightedRandomChestContent.union(field_11, Item.ENCHANTED_BOOK.getLootTable(var2)), 2 + var2.nextInt(5)
+            );
         }
 
         this.method_56(var1, Block.MOSSY_COBBLESTONE.id, 0, 9, -3, 2, var3);
@@ -201,7 +203,9 @@ public class class_6 extends class_8 {
         this.method_56(var1, Block.field_355.id, this.method_75(Block.field_355.id, 4), 10, -1, 8, var3);
         this.method_56(var1, Block.field_447.id, this.method_75(Block.field_447.id, 2), 10, -2, 10, var3);
         if (!this.field_8) {
-            this.field_8 = this.method_69(var1, var3, var2, 9, -3, 10, field_11, 2 + var2.nextInt(5));
+            this.field_8 = this.method_69(
+                var1, var3, var2, 9, -3, 10, WeightedRandomChestContent.union(field_11, Item.ENCHANTED_BOOK.getLootTable(var2)), 2 + var2.nextInt(5)
+            );
         }
 
         return true;

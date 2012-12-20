@@ -16,6 +16,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -204,7 +206,7 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                         var2.count -= var6;
                         ItemEntity var7 = new ItemEntity(this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getData()));
                         if (var2.hasNbt()) {
-                            var7.field_23087.setNbt((NbtCompound)var2.getNbt().copy());
+                            var7.method_4548().setNbt((NbtCompound)var2.getNbt().copy());
                         }
 
                         float var8 = 0.05F;
@@ -251,16 +253,54 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
             this.world.spawnParticle("largesmoke", this.x, this.y + 0.8, this.z, 0.0, 0.0, 0.0);
         }
 
+        if (!this.world.isClient && this.world instanceof ServerWorld) {
+            this.world.profiler.push("portal");
+            MinecraftServer var1 = ((ServerWorld)this.world).getServer();
+            int var2 = this.getMaxNetherPortalTime();
+            if (this.changingDimension) {
+                if (var1.isNetherAllowed()) {
+                    if (this.vehicle == null && this.netherPortalTime++ >= var2) {
+                        this.netherPortalTime = var2;
+                        this.netherPortalCooldown = this.getDefaultNetherPortalCooldown();
+                        byte var3;
+                        if (this.world.dimension.dimensionType == -1) {
+                            var3 = 0;
+                        } else {
+                            var3 = -1;
+                        }
+
+                        this.teleportToDimension(var3);
+                    }
+
+                    this.changingDimension = false;
+                }
+            } else {
+                if (this.netherPortalTime > 0) {
+                    this.netherPortalTime -= 4;
+                }
+
+                if (this.netherPortalTime < 0) {
+                    this.netherPortalTime = 0;
+                }
+            }
+
+            if (this.netherPortalCooldown > 0) {
+                this.netherPortalCooldown--;
+            }
+
+            this.world.profiler.pop();
+        }
+
         if (this.world.isClient) {
             if (this.clientInterpolationSteps > 0) {
-                double var45 = this.x + (this.clientX - this.x) / this.clientInterpolationSteps;
-                double var46 = this.y + (this.clientY - this.y) / this.clientInterpolationSteps;
+                double var46 = this.x + (this.clientX - this.x) / this.clientInterpolationSteps;
+                double var49 = this.y + (this.clientY - this.y) / this.clientInterpolationSteps;
                 double var5 = this.z + (this.clientZ - this.z) / this.clientInterpolationSteps;
                 double var7 = MathHelper.wrapDegrees(this.clientYaw - this.yaw);
                 this.yaw = (float)(this.yaw + var7 / this.clientInterpolationSteps);
                 this.pitch = (float)(this.pitch + (this.clientPitch - this.pitch) / this.clientInterpolationSteps);
                 this.clientInterpolationSteps--;
-                this.updatePosition(var45, var46, var5);
+                this.updatePosition(var46, var49, var5);
                 this.setRotation(this.yaw, this.pitch);
             } else {
                 this.updatePosition(this.x, this.y, this.z);
@@ -271,21 +311,21 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
             this.prevY = this.y;
             this.prevZ = this.z;
             this.velocityY -= 0.04F;
-            int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.y);
-            int var3 = MathHelper.floor(this.z);
-            if (RailBlock.method_355(this.world, var1, var2 - 1, var3)) {
-                var2--;
+            int var45 = MathHelper.floor(this.x);
+            int var47 = MathHelper.floor(this.y);
+            int var48 = MathHelper.floor(this.z);
+            if (RailBlock.method_355(this.world, var45, var47 - 1, var48)) {
+                var47--;
             }
 
             double var4 = 0.4;
             double var6 = 0.0078125;
-            int var8 = this.world.getBlock(var1, var2, var3);
+            int var8 = this.world.getBlock(var45, var47, var48);
             if (RailBlock.method_354(var8)) {
                 this.fallDistance = 0.0F;
                 Vec3d var9 = this.snapPositionToRail(this.x, this.y, this.z);
-                int var10 = this.world.getBlockData(var1, var2, var3);
-                this.y = var2;
+                int var10 = this.world.getBlockData(var45, var47, var48);
+                this.y = var47;
                 boolean var11 = false;
                 boolean var12 = false;
                 if (var8 == Block.POWERED_RAIL.id) {
@@ -298,7 +338,7 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                 }
 
                 if (var10 >= 2 && var10 <= 5) {
-                    this.y = var2 + 1;
+                    this.y = var47 + 1;
                 }
 
                 if (var10 == 2) {
@@ -341,8 +381,8 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                 }
 
                 if (var12) {
-                    double var55 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                    if (var55 < 0.03) {
+                    double var58 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                    if (var58 < 0.03) {
                         this.velocityX *= 0.0;
                         this.velocityY *= 0.0;
                         this.velocityZ *= 0.0;
@@ -353,55 +393,55 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                     }
                 }
 
-                double var56 = 0.0;
-                double var58 = var1 + 0.5 + var13[0][0] * 0.5;
-                double var28 = var3 + 0.5 + var13[0][2] * 0.5;
-                double var30 = var1 + 0.5 + var13[1][0] * 0.5;
-                double var32 = var3 + 0.5 + var13[1][2] * 0.5;
-                var14 = var30 - var58;
+                double var59 = 0.0;
+                double var61 = var45 + 0.5 + var13[0][0] * 0.5;
+                double var28 = var48 + 0.5 + var13[0][2] * 0.5;
+                double var30 = var45 + 0.5 + var13[1][0] * 0.5;
+                double var32 = var48 + 0.5 + var13[1][2] * 0.5;
+                var14 = var30 - var61;
                 var16 = var32 - var28;
                 if (var14 == 0.0) {
-                    this.x = var1 + 0.5;
-                    var56 = this.z - var3;
+                    this.x = var45 + 0.5;
+                    var59 = this.z - var48;
                 } else if (var16 == 0.0) {
-                    this.z = var3 + 0.5;
-                    var56 = this.x - var1;
+                    this.z = var48 + 0.5;
+                    var59 = this.x - var45;
                 } else {
-                    double var34 = this.x - var58;
+                    double var34 = this.x - var61;
                     double var36 = this.z - var28;
-                    var56 = (var34 * var14 + var36 * var16) * 2.0;
+                    var59 = (var34 * var14 + var36 * var16) * 2.0;
                 }
 
-                this.x = var58 + var14 * var56;
-                this.z = var28 + var16 * var56;
+                this.x = var61 + var14 * var59;
+                this.z = var28 + var16 * var59;
                 this.updatePosition(this.x, this.y + this.heightOffset, this.z);
-                double var59 = this.velocityX;
-                double var60 = this.velocityZ;
+                double var62 = this.velocityX;
+                double var63 = this.velocityZ;
                 if (this.rider != null) {
-                    var59 *= 0.75;
-                    var60 *= 0.75;
+                    var62 *= 0.75;
+                    var63 *= 0.75;
                 }
 
-                if (var59 < -var4) {
-                    var59 = -var4;
+                if (var62 < -var4) {
+                    var62 = -var4;
                 }
 
-                if (var59 > var4) {
-                    var59 = var4;
+                if (var62 > var4) {
+                    var62 = var4;
                 }
 
-                if (var60 < -var4) {
-                    var60 = -var4;
+                if (var63 < -var4) {
+                    var63 = -var4;
                 }
 
-                if (var60 > var4) {
-                    var60 = var4;
+                if (var63 > var4) {
+                    var63 = var4;
                 }
 
-                this.move(var59, 0.0, var60);
-                if (var13[0][1] != 0 && MathHelper.floor(this.x) - var1 == var13[0][0] && MathHelper.floor(this.z) - var3 == var13[0][2]) {
+                this.move(var62, 0.0, var63);
+                if (var13[0][1] != 0 && MathHelper.floor(this.x) - var45 == var13[0][0] && MathHelper.floor(this.z) - var48 == var13[0][2]) {
                     this.updatePosition(this.x, this.y + var13[0][1], this.z);
-                } else if (var13[1][1] != 0 && MathHelper.floor(this.x) - var1 == var13[1][0] && MathHelper.floor(this.z) - var3 == var13[1][2]) {
+                } else if (var13[1][1] != 0 && MathHelper.floor(this.x) - var45 == var13[1][0] && MathHelper.floor(this.z) - var48 == var13[1][2]) {
                     this.updatePosition(this.x, this.y + var13[1][1], this.z);
                 }
 
@@ -434,24 +474,24 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                     this.velocityZ *= 0.96F;
                 }
 
-                Vec3d var62 = this.snapPositionToRail(this.x, this.y, this.z);
-                if (var62 != null && var9 != null) {
-                    double var39 = (var9.y - var62.y) * 0.05;
+                Vec3d var65 = this.snapPositionToRail(this.x, this.y, this.z);
+                if (var65 != null && var9 != null) {
+                    double var39 = (var9.y - var65.y) * 0.05;
                     var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
                     if (var22 > 0.0) {
                         this.velocityX = this.velocityX / var22 * (var22 + var39);
                         this.velocityZ = this.velocityZ / var22 * (var22 + var39);
                     }
 
-                    this.updatePosition(this.x, var62.y, this.z);
+                    this.updatePosition(this.x, var65.y, this.z);
                 }
 
-                int var63 = MathHelper.floor(this.x);
-                int var64 = MathHelper.floor(this.z);
-                if (var63 != var1 || var64 != var3) {
+                int var66 = MathHelper.floor(this.x);
+                int var67 = MathHelper.floor(this.z);
+                if (var66 != var45 || var67 != var48) {
                     var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                    this.velocityX = var22 * (var63 - var1);
-                    this.velocityZ = var22 * (var64 - var3);
+                    this.velocityX = var22 * (var66 - var45);
+                    this.velocityZ = var22 * (var67 - var48);
                 }
 
                 if (this.field_3897 == 2) {
@@ -471,21 +511,21 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
                 }
 
                 if (var11) {
-                    double var66 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                    if (var66 > 0.01) {
+                    double var69 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                    if (var69 > 0.01) {
                         double var43 = 0.06;
-                        this.velocityX = this.velocityX + this.velocityX / var66 * var43;
-                        this.velocityZ = this.velocityZ + this.velocityZ / var66 * var43;
+                        this.velocityX = this.velocityX + this.velocityX / var69 * var43;
+                        this.velocityZ = this.velocityZ + this.velocityZ / var69 * var43;
                     } else if (var10 == 1) {
-                        if (this.world.isBlockSolid(var1 - 1, var2, var3)) {
+                        if (this.world.isBlockSolid(var45 - 1, var47, var48)) {
                             this.velocityX = 0.02;
-                        } else if (this.world.isBlockSolid(var1 + 1, var2, var3)) {
+                        } else if (this.world.isBlockSolid(var45 + 1, var47, var48)) {
                             this.velocityX = -0.02;
                         }
                     } else if (var10 == 0) {
-                        if (this.world.isBlockSolid(var1, var2, var3 - 1)) {
+                        if (this.world.isBlockSolid(var45, var47, var48 - 1)) {
                             this.velocityZ = 0.02;
-                        } else if (this.world.isBlockSolid(var1, var2, var3 + 1)) {
+                        } else if (this.world.isBlockSolid(var45, var47, var48 + 1)) {
                             this.velocityZ = -0.02;
                         }
                     }
@@ -523,17 +563,17 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
 
             this.checkBlockCollision();
             this.pitch = 0.0F;
-            double var47 = this.prevX - this.x;
-            double var48 = this.prevZ - this.z;
-            if (var47 * var47 + var48 * var48 > 0.001) {
-                this.yaw = (float)(Math.atan2(var48, var47) * 180.0 / Math.PI);
+            double var50 = this.prevX - this.x;
+            double var51 = this.prevZ - this.z;
+            if (var50 * var50 + var51 * var51 > 0.001) {
+                this.yaw = (float)(Math.atan2(var51, var50) * 180.0 / Math.PI);
                 if (this.yawFlipped) {
                     this.yaw += 180.0F;
                 }
             }
 
-            double var49 = MathHelper.wrapDegrees(this.yaw - this.prevYaw);
-            if (var49 < -170.0 || var49 >= 170.0) {
+            double var52 = MathHelper.wrapDegrees(this.yaw - this.prevYaw);
+            if (var52 < -170.0 || var52 >= 170.0) {
                 this.yaw += 180.0F;
                 this.yawFlipped = !this.yawFlipped;
             }
@@ -541,8 +581,8 @@ public class AbstractMinecartEntity extends Entity implements Inventory {
             this.setRotation(this.yaw, this.pitch);
             List var15 = this.world.getEntitiesIn(this, this.boundingBox.expand(0.2F, 0.0, 0.2F));
             if (var15 != null && !var15.isEmpty()) {
-                for (int var52 = 0; var52 < var15.size(); var52++) {
-                    Entity var17 = (Entity)var15.get(var52);
+                for (int var55 = 0; var55 < var15.size(); var55++) {
+                    Entity var17 = (Entity)var15.get(var55);
                     if (var17 != this.rider && var17.isPushable() && var17 instanceof AbstractMinecartEntity) {
                         var17.pushAwayFrom(this);
                     }

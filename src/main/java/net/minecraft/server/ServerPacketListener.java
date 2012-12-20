@@ -311,70 +311,70 @@ public class ServerPacketListener extends PacketListener {
     public void onPlayerAction(PlayerActionC2SPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         if (var1.action == 4) {
-            this.player.method_4580();
+            this.player.dropSelectedItem(false);
+        } else if (var1.action == 3) {
+            this.player.dropSelectedItem(true);
         } else if (var1.action == 5) {
             this.player.stopUsingItem();
         } else {
-            boolean var3 = var2.dimension.dimensionType != 0
+            int var3 = this.server.getSpawnProtectionRadius();
+            boolean var4 = var2.dimension.dimensionType != 0
                 || this.server.getPlayerManager().getAdmins().isEmpty()
                 || this.server.getPlayerManager().canCheat(this.player.username)
+                || var3 <= 0
                 || this.server.isSinglePlayer();
-            boolean var4 = false;
+            boolean var5 = false;
             if (var1.action == 0) {
-                var4 = true;
+                var5 = true;
+            }
+
+            if (var1.action == 1) {
+                var5 = true;
             }
 
             if (var1.action == 2) {
-                var4 = true;
+                var5 = true;
             }
 
-            int var5 = var1.x;
-            int var6 = var1.y;
-            int var7 = var1.z;
-            if (var4) {
-                double var8 = this.player.x - (var5 + 0.5);
-                double var10 = this.player.y - (var6 + 0.5) + 1.5;
-                double var12 = this.player.z - (var7 + 0.5);
-                double var14 = var8 * var8 + var10 * var10 + var12 * var12;
-                if (var14 > 36.0) {
+            int var6 = var1.x;
+            int var7 = var1.y;
+            int var8 = var1.z;
+            if (var5) {
+                double var9 = this.player.x - (var6 + 0.5);
+                double var11 = this.player.y - (var7 + 0.5) + 1.5;
+                double var13 = this.player.z - (var8 + 0.5);
+                double var15 = var9 * var9 + var11 * var11 + var13 * var13;
+                if (var15 > 36.0) {
                     return;
                 }
 
-                if (var6 >= this.server.getWorldHeight()) {
+                if (var7 >= this.server.getWorldHeight()) {
                     return;
                 }
             }
 
-            BlockPos var19 = var2.getWorldSpawnPos();
-            int var9 = MathHelper.abs(var5 - var19.x);
-            int var20 = MathHelper.abs(var7 - var19.z);
-            if (var9 > var20) {
-                var20 = var9;
+            BlockPos var17 = var2.getWorldSpawnPos();
+            int var10 = MathHelper.abs(var6 - var17.x);
+            int var18 = MathHelper.abs(var8 - var17.z);
+            if (var10 > var18) {
+                var18 = var10;
             }
 
             if (var1.action == 0) {
-                if (var20 <= this.server.getSpawnProtectionRadius() && !var3) {
-                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
+                if (var18 <= var3 && !var4) {
+                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var6, var7, var8, var2));
                 } else {
-                    this.player.interactionManager.method_2167(var5, var6, var7, var1.side);
+                    this.player.interactionManager.method_2167(var6, var7, var8, var1.side);
                 }
             } else if (var1.action == 2) {
-                this.player.interactionManager.method_2166(var5, var6, var7);
-                if (var2.getBlock(var5, var6, var7) != 0) {
-                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
+                this.player.interactionManager.method_2166(var6, var7, var8);
+                if (var2.getBlock(var6, var7, var8) != 0) {
+                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var6, var7, var8, var2));
                 }
             } else if (var1.action == 1) {
-                this.player.interactionManager.method_2175(var5, var6, var7);
-                if (var2.getBlock(var5, var6, var7) != 0) {
-                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
-                }
-            } else if (var1.action == 3) {
-                double var11 = this.player.x - (var5 + 0.5);
-                double var13 = this.player.y - (var6 + 0.5);
-                double var15 = this.player.z - (var7 + 0.5);
-                double var17 = var11 * var11 + var13 * var13 + var15 * var15;
-                if (var17 < 256.0) {
-                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
+                this.player.interactionManager.method_2175(var6, var7, var8);
+                if (var2.getBlock(var6, var7, var8) != 0) {
+                    this.player.field_2823.sendPacket(new BlockUpdateS2CPacket(var6, var7, var8, var2));
                 }
             }
         }
@@ -389,9 +389,11 @@ public class ServerPacketListener extends PacketListener {
         int var6 = var1.getY();
         int var7 = var1.getZ();
         int var8 = var1.getSide();
-        boolean var9 = var2.dimension.dimensionType != 0
+        int var9 = this.server.getSpawnProtectionRadius();
+        boolean var10 = var2.dimension.dimensionType != 0
             || this.server.getPlayerManager().getAdmins().isEmpty()
             || this.server.getPlayerManager().canCheat(this.player.username)
+            || var9 <= 0
             || this.server.isSinglePlayer();
         if (var1.getSide() == 255) {
             if (var3 == null) {
@@ -400,16 +402,14 @@ public class ServerPacketListener extends PacketListener {
 
             this.player.interactionManager.interactItem(this.player, var2, var3);
         } else if (var1.getY() < this.server.getWorldHeight() - 1 || var1.getSide() != 1 && var1.getY() < this.server.getWorldHeight()) {
-            BlockPos var10 = var2.getWorldSpawnPos();
-            int var11 = MathHelper.abs(var5 - var10.x);
-            int var12 = MathHelper.abs(var7 - var10.z);
-            if (var11 > var12) {
-                var12 = var11;
+            BlockPos var11 = var2.getWorldSpawnPos();
+            int var12 = MathHelper.abs(var5 - var11.x);
+            int var13 = MathHelper.abs(var7 - var11.z);
+            if (var12 > var13) {
+                var13 = var12;
             }
 
-            if (this.field_2910
-                && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0
-                && (var12 > this.server.getSpawnProtectionRadius() || var9)) {
+            if (this.field_2910 && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0 && (var13 > var9 || var10)) {
                 this.player
                     .interactionManager
                     .method_2170(this.player, var2, var3, var5, var6, var7, var8, var1.method_1949(), var1.method_1950(), var1.method_1951());
@@ -459,11 +459,11 @@ public class ServerPacketListener extends PacketListener {
         if (var3 == null || var3.getMaxUseTime() == 0) {
             this.player.skipPacketSlotUpdates = true;
             this.player.inventory.main[this.player.inventory.selectedSlot] = ItemStack.copyOf(this.player.inventory.main[this.player.inventory.selectedSlot]);
-            Slot var14 = this.player.openScreenHandler.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
+            Slot var15 = this.player.openScreenHandler.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
             this.player.openScreenHandler.sendContentUpdates();
             this.player.skipPacketSlotUpdates = false;
             if (!ItemStack.equalsAll(this.player.inventory.getMainHandStack(), var1.getStack())) {
-                this.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(this.player.openScreenHandler.syncId, var14.id, this.player.inventory.getMainHandStack()));
+                this.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(this.player.openScreenHandler.syncId, var15.id, this.player.inventory.getMainHandStack()));
             }
         }
     }

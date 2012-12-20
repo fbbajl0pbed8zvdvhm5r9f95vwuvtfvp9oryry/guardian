@@ -351,7 +351,7 @@ public abstract class AbstractFluidBlock extends Block {
         if (this.material == Material.WATER && var5.nextInt(64) == 0) {
             int var22 = var1.getBlockData(var2, var3, var4);
             if (var22 > 0 && var22 < 8) {
-                var1.method_3648(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "liquid.water", var5.nextFloat() * 0.25F + 0.75F, var5.nextFloat() * 1.0F + 0.5F);
+                var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "liquid.water", var5.nextFloat() * 0.25F + 0.75F, var5.nextFloat() * 1.0F + 0.5F, false);
             }
         }
 
@@ -361,11 +361,11 @@ public abstract class AbstractFluidBlock extends Block {
                 double var25 = var3 + this.boundingBoxMaxY;
                 double var27 = var4 + var5.nextFloat();
                 var1.spawnParticle("lava", var23, var25, var27, 0.0, 0.0, 0.0);
-                var1.method_3648(var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F);
+                var1.playSound(var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
             }
 
             if (var5.nextInt(200) == 0) {
-                var1.method_3648(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F);
+                var1.playSound(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
             }
         }
 

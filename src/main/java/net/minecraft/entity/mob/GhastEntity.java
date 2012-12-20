@@ -6,6 +6,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -20,6 +21,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     private int field_3929 = 0;
     public int field_3926 = 0;
     public int field_3927 = 0;
+    private int fireballStrength = 1;
 
     public GhastEntity(World var1) {
         super(var1);
@@ -118,6 +120,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
                 if (this.field_3927 == 20) {
                     this.world.dispatchEvent(null, 1008, (int)this.x, (int)this.y, (int)this.z, 0);
                     FireballEntity var17 = new FireballEntity(this.world, this, var11, var13, var15);
+                    var17.explosionPower = this.fireballStrength;
                     double var18 = 4.0;
                     Vec3d var20 = this.method_2666(1.0F);
                     var17.x = this.x + var20.x * var18;
@@ -209,6 +212,20 @@ public class GhastEntity extends FlyingEntity implements Monster {
     @Override
     public int getLimitPerChunk() {
         return 1;
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        var1.putInt("ExplosionPower", this.fireballStrength);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        if (var1.contains("ExplosionPower")) {
+            this.fireballStrength = var1.getInt("ExplosionPower");
+        }
     }
 }
 

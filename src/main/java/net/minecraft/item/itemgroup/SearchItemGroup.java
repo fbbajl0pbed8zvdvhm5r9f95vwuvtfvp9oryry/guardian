@@ -1,7 +1,9 @@
 package net.minecraft.item.itemgroup;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.enchantment.EnchantmentTarget;
 import net.minecraft.item.Item;
 
 final class SearchItemGroup extends ItemGroup {
@@ -13,6 +15,13 @@ final class SearchItemGroup extends ItemGroup {
     @Override
     public int getIconMeta() {
         return Item.LAVA_BUCKET.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void showItems(List var1) {
+        super.showItems(var1);
+        this.showBooks(var1, EnchantmentTarget.ALL);
     }
 }
 

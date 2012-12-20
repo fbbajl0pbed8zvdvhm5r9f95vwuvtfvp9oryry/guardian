@@ -20,7 +20,7 @@ public class ArmorRecipeDispatcher {
 
             for (int var4 = 0; var4 < this.field_4429.length - 1; var4++) {
                 Item var5 = (Item)this.field_4429[var4 + 1][var2];
-                var1.method_3495(new ItemStack(var5), this.pattern[var4], 'X', var3);
+                var1.registerShapedRecipe(new ItemStack(var5), this.pattern[var4], 'X', var3);
             }
         }
     }

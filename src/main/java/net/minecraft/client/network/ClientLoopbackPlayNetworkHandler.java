@@ -19,7 +19,6 @@ import java.util.Random;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5114;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
@@ -50,6 +49,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.FireworkRocketEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.entity.TntEntity;
@@ -62,6 +62,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.ControllablePlayerEntity;
 import net.minecraft.entity.player.OtherClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
@@ -96,6 +97,7 @@ import net.minecraft.network.packet.c2s.login.LoginKeyC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.network.packet.s2c.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.class_665;
 import net.minecraft.network.packet.s2c.login.LoginHelloS2CPacket;
@@ -264,27 +266,11 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
     }
 
     @Override
-    public void method_22510(class_5114 var1) {
-        double var2 = var1.field_23078 / 32.0;
-        double var4 = var1.field_23079 / 32.0;
-        double var6 = var1.field_23080 / 32.0;
-        ItemEntity var8 = new ItemEntity(this.world, var2, var4, var6, var1.field_23084);
-        var8.velocityX = var1.field_23081 / 128.0;
-        var8.velocityY = var1.field_23082 / 128.0;
-        var8.velocityZ = var1.field_23083 / 128.0;
-        var8.trackedX = var1.field_23078;
-        var8.trackedY = var1.field_23079;
-        var8.trackedZ = var1.field_23080;
-        this.world.method_1253(var1.field_23077, var8);
-    }
-
-    @Override
     public void onEntitySpawn(EntitySpawnS2CPacket var1) {
         double var2 = var1.x / 32.0;
         double var4 = var1.y / 32.0;
         double var6 = var1.z / 32.0;
         Entity var8 = null;
-        boolean var9 = true;
         if (var1.type == 10) {
             var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 0);
         } else if (var1.type == 11) {
@@ -292,9 +278,9 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         } else if (var1.type == 12) {
             var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 2);
         } else if (var1.type == 90) {
-            Entity var10 = this.getEntityById(var1.ownerId);
-            if (var10 instanceof PlayerEntity) {
-                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var10);
+            Entity var9 = this.getEntityById(var1.ownerId);
+            if (var9 instanceof PlayerEntity) {
+                var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var9);
             }
 
             var1.ownerId = 0;
@@ -305,11 +291,12 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         } else if (var1.type == 71) {
             var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.ownerId);
             var1.ownerId = 0;
-            var9 = false;
         } else if (var1.type == 65) {
             var8 = new EnderPearlEntity(this.world, var2, var4, var6);
         } else if (var1.type == 72) {
             var8 = new EyeOfEnderEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 76) {
+            var8 = new FireworkRocketEntity(this.world, var2, var4, var6, null);
         } else if (var1.type == 63) {
             var8 = new FireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
             var1.ownerId = 0;
@@ -333,6 +320,8 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             var8 = new TntEntity(this.world, var2, var4, var6);
         } else if (var1.type == 51) {
             var8 = new EndCrystalEntity(this.world, var2, var4, var6);
+        } else if (var1.type == 2) {
+            var8 = new ItemEntity(this.world, var2, var4, var6);
         } else if (var1.type == 70) {
             var8 = new FallingBlockEntity(this.world, var2, var4, var6, var1.ownerId & 65535, var1.ownerId >> 16);
             var1.ownerId = 0;
@@ -342,17 +331,14 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             var8.trackedX = var1.x;
             var8.trackedY = var1.y;
             var8.trackedZ = var1.z;
-            if (var9) {
-                var8.yaw = 0.0F;
-                var8.pitch = 0.0F;
-            }
+            var8.pitch = var1.pitch * 360 / 256.0F;
+            var8.yaw = var1.yaw * 360 / 256.0F;
+            Entity[] var12 = var8.getParts();
+            if (var12 != null) {
+                int var10 = var1.id - var8.id;
 
-            Entity[] var13 = var8.getParts();
-            if (var13 != null) {
-                int var11 = var1.id - var8.id;
-
-                for (int var12 = 0; var12 < var13.length; var12++) {
-                    var13[var12].id += var11;
+                for (int var11 = 0; var11 < var12.length; var11++) {
+                    var12[var11].id += var10;
                 }
             }
 
@@ -360,10 +346,10 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             this.world.method_1253(var1.id, var8);
             if (var1.ownerId > 0) {
                 if (var1.type == 60) {
-                    Entity var14 = this.getEntityById(var1.ownerId);
-                    if (var14 instanceof MobEntity) {
-                        AbstractArrowEntity var15 = (AbstractArrowEntity)var8;
-                        var15.owner = var14;
+                    Entity var13 = this.getEntityById(var1.ownerId);
+                    if (var13 instanceof MobEntity) {
+                        AbstractArrowEntity var14 = (AbstractArrowEntity)var8;
+                        var14.owner = var13;
                     }
                 }
 
@@ -466,6 +452,13 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             float var9 = var1.yaw * 360 / 256.0F;
             float var10 = var1.pitch * 360 / 256.0F;
             var2.method_2488(var3, var5, var7, var9, var10, 3);
+        }
+    }
+
+    @Override
+    public void onUpdateSelectedSlot(UpdateSelectedSlotC2SPacket var1) {
+        if (var1.slot >= 0 && var1.slot < PlayerInventory.getHotbarSize()) {
+            this.mc.playerEntity.inventory.selectedSlot = var1.slot;
         }
     }
 
@@ -964,7 +957,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
 
     @Override
     public void onCloseHandledScreen(CloseHandledScreenS2CPacket var1) {
-        this.mc.playerEntity.closeHandledScreen();
+        this.mc.playerEntity.method_4279();
     }
 
     @Override
@@ -1044,6 +1037,8 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             } else if (var4 == 103) {
                 this.mc.inGameHud.getChatHud().method_900("demo.help.inventory", Keyboard.getKeyName(var5.inventoryKey.code));
             }
+        } else if (var3 == 6) {
+            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.15F, 0.45F, false);
         }
     }
 
@@ -1137,7 +1132,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
 
     @Override
     public void onPlaySound(PlaySoundS2CPacket var1) {
-        this.mc.world.method_3648(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch());
+        this.mc.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false);
     }
 
     @Override

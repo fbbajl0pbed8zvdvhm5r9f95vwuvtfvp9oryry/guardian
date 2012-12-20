@@ -1,11 +1,15 @@
 package net.minecraft.client.sound;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.class_1362;
 import net.minecraft.client.class_619;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.entity.Entity;
@@ -25,6 +29,7 @@ public class SoundSystem {
     private int field_2263 = 0;
     private GameOptions options;
     private Set field_5238 = new HashSet();
+    private List field_5239 = new ArrayList();
     private static boolean started = false;
     private Random rnd = new Random();
     private int field_2267 = this.rnd.nextInt(12000);
@@ -315,6 +320,25 @@ public class SoundSystem {
         for (String var2 : this.field_5238) {
             soundSystem.play(var2);
         }
+    }
+
+    public void method_4377() {
+        if (!this.field_5239.isEmpty()) {
+            Iterator var1 = this.field_5239.iterator();
+
+            while (var1.hasNext()) {
+                class_1362 var2 = (class_1362)var1.next();
+                var2.field_5246--;
+                if (var2.field_5246 <= 0) {
+                    this.playSound(var2.field_5240, var2.field_5241, var2.field_5242, var2.field_5243, var2.field_5244, var2.field_5245);
+                    var1.remove();
+                }
+            }
+        }
+    }
+
+    public void method_4366(String var1, float var2, float var3, float var4, float var5, float var6, int var7) {
+        this.field_5239.add(new class_1362(var1, var2, var3, var4, var5, var6, var7));
     }
 }
 

@@ -68,6 +68,8 @@ public class EntityTracker {
             this.startTracking(var1, 64, 10, true);
         } else if (var1 instanceof ExperienceBottleEntity) {
             this.startTracking(var1, 64, 10, true);
+        } else if (var1 instanceof FireworkRocketEntity) {
+            this.startTracking(var1, 64, 10, true);
         } else if (var1 instanceof ItemEntity) {
             this.startTracking(var1, 64, 20, true);
         } else if (var1 instanceof AbstractMinecartEntity) {

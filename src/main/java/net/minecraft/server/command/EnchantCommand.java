@@ -35,7 +35,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
-        int var4 = getClampedInt(var1, var2[1], 1, Enchantment.ALL_ENCHANTMENTS.length - 1);
+        int var4 = getClampedInt(var1, var2[1], 0, Enchantment.ALL_ENCHANTMENTS.length - 1);
         int var5 = 1;
         ItemStack var6 = var3.getMainHandStack();
         if (var6 == null) {
@@ -46,7 +46,7 @@ public class EnchantCommand extends AbstractCommand {
                 throw new InvalidNumberException("commands.enchant.notFound", var4);
             }
 
-            if (!var7.target.method_3518(var6.getItem())) {
+            if (!var7.isAcceptableItem(var6)) {
                 method_2890(var1, "commands.enchant.cantEnchant");
             } else {
                 if (var2.length >= 3) {

@@ -1,6 +1,5 @@
 package net.minecraft.network.listener;
 
-import net.minecraft.class_5114;
 import net.minecraft.network.Packet;
 import net.minecraft.network.class_640;
 import net.minecraft.network.class_642;
@@ -128,10 +127,6 @@ public abstract class PacketListener {
     }
 
     public void onEntitiesDestroy(DestroyEntityS2CPacket var1) {
-        this.onPacketError(var1);
-    }
-
-    public void method_22510(class_5114 var1) {
         this.onPacketError(var1);
     }
 

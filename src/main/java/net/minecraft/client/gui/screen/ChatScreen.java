@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5113;
 import net.minecraft.client.class_373;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.network.packet.s2c.play.ChatSuggestionS2CPacket;
@@ -118,7 +117,7 @@ public class ChatScreen extends Screen {
                 if (var5 != null) {
                     if (this.mc.options.chatLinkPrompt) {
                         this.field_1073 = var5;
-                        this.mc.openScreen(new class_5113(this, this, var4.method_994(), 0, var4));
+                        this.mc.openScreen(new ConfirmChatLinkScreen(this, var4.method_994(), 0));
                     } else {
                         this.method_909(var5);
                     }

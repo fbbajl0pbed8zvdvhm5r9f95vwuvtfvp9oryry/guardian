@@ -1010,9 +1010,9 @@ public class GameRenderer {
             if (var14 > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (var10 > var2.y + 1.0 && var3.getSurfaceY(MathHelper.floor(var2.x), MathHelper.floor(var2.z)) > MathHelper.floor(var2.y)) {
-                    this.client.world.method_3648(var8, var10, var12, "ambient.weather.rain", 0.1F, 0.5F);
+                    this.client.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.1F, 0.5F, false);
                 } else {
-                    this.client.world.method_3648(var8, var10, var12, "ambient.weather.rain", 0.2F, 1.0F);
+                    this.client.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.2F, 1.0F, false);
                 }
             }
         }

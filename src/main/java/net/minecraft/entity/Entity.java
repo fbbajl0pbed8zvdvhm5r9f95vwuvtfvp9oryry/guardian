@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.mob.MobEntity;
@@ -106,7 +107,7 @@ public abstract class Entity {
     public boolean velocityDirty;
     public int netherPortalCooldown;
     protected boolean changingDimension;
-    private int netherPortalTime;
+    protected int netherPortalTime;
     public int dimension;
     protected int lastNetherPortalAxis = 0;
     private boolean invulnerable = false;
@@ -230,7 +231,6 @@ public abstract class Entity {
             this.vehicle = null;
         }
 
-        this.ticksAlive++;
         this.prevHorizontalSpeed = this.horizontalSpeed;
         this.prevX = this.x;
         this.prevY = this.y;
@@ -343,6 +343,7 @@ public abstract class Entity {
 
     public void setOnFireFor(int var1) {
         int var2 = var1 * 20;
+        var2 = ProtectionEnchantment.method_4659(this, var2);
         if (this.fireTicks < var2) {
             this.fireTicks = var2;
         }
@@ -660,7 +661,7 @@ public abstract class Entity {
         }
     }
 
-    protected void playSound(String var1, float var2, float var3) {
+    public void playSound(String var1, float var2, float var3) {
         this.world.playSound(this, var1, var2, var3);
     }
 

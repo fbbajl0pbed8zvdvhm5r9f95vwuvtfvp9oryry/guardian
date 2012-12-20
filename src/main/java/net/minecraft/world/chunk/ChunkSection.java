@@ -14,12 +14,14 @@ public class ChunkSection {
     private ChunkNibbleArray blockLight;
     private ChunkNibbleArray skyLight;
 
-    public ChunkSection(int var1) {
+    public ChunkSection(int var1, boolean var2) {
         this.yOffset = var1;
         this.blocks = new byte[4096];
         this.blockData = new ChunkNibbleArray(this.blocks.length, 4);
-        this.skyLight = new ChunkNibbleArray(this.blocks.length, 4);
         this.blockLight = new ChunkNibbleArray(this.blocks.length, 4);
+        if (var2) {
+            this.skyLight = new ChunkNibbleArray(this.blocks.length, 4);
+        }
     }
 
     public int getBlock(int var1, int var2, int var3) {

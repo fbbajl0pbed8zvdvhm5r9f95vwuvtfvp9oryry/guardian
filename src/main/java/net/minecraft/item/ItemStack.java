@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.UnbreakingEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -167,8 +168,17 @@ public final class ItemStack {
     public void method_3406(int var1, MobEntity var2) {
         if (this.isDamageable()) {
             if (var1 > 0 && var2 instanceof PlayerEntity) {
-                int var3 = EnchantmentHelper.method_22507(var2);
-                if (var3 > 0 && var2.world.random.nextInt(var3 + 1) > 0) {
+                int var3 = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
+                int var4 = 0;
+
+                for (int var5 = 0; var3 > 0 && var5 < var1; var5++) {
+                    if (UnbreakingEnchantment.shouldPreventDamage(this, var3, var2.world.random)) {
+                        var4++;
+                    }
+                }
+
+                var1 -= var4;
+                if (var1 <= 0) {
                     return;
                 }
             }

@@ -84,6 +84,8 @@ public class FlatWorldHelper {
                     var1.append(")");
                 }
             }
+        } else {
+            var1.append(";");
         }
 
         return var1.toString();

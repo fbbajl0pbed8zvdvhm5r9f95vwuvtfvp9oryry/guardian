@@ -17,12 +17,12 @@ public class CombatItemRecipeDispatcher {
 
             for (int var4 = 0; var4 < this.items.length - 1; var4++) {
                 Item var5 = (Item)this.items[var4 + 1][var2];
-                var1.method_3495(new ItemStack(var5), this.pattern[var4], '#', Item.STICK, 'X', var3);
+                var1.registerShapedRecipe(new ItemStack(var5), this.pattern[var4], '#', Item.STICK, 'X', var3);
             }
         }
 
-        var1.method_3495(new ItemStack(Item.field_4349, 1), " #X", "# X", " #X", 'X', Item.STRING, '#', Item.STICK);
-        var1.method_3495(new ItemStack(Item.ARROW, 4), "X", "#", "Y", 'Y', Item.FEATHER, 'X', Item.FLINT, '#', Item.STICK);
+        var1.registerShapedRecipe(new ItemStack(Item.field_4349, 1), " #X", "# X", " #X", 'X', Item.STRING, '#', Item.STICK);
+        var1.registerShapedRecipe(new ItemStack(Item.ARROW, 4), "X", "#", "Y", 'Y', Item.FEATHER, 'X', Item.FLINT, '#', Item.STICK);
     }
 }
 

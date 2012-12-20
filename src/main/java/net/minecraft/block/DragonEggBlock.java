@@ -12,6 +12,7 @@ import net.minecraft.world.World;
 public class DragonEggBlock extends Block {
     public DragonEggBlock(int var1, int var2) {
         super(var1, var2, Material.EGG);
+        this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 1.0F, 0.9375F);
     }
 
     @Override

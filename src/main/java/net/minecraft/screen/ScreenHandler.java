@@ -159,43 +159,41 @@ public abstract class ScreenHandler {
                             }
 
                             var14.onTakeItem(var4, var6.getCursorStack());
-                        } else if (!var14.canInsert(var20)) {
-                            if (var17.id == var20.id
-                                && var20.getMaxCount() > 1
-                                && (!var17.isUnbreakable() || var17.getData() == var20.getData())
-                                && ItemStack.equalsIgnoreDamage(var17, var20)) {
-                                int var22 = var17.count;
-                                if (var22 > 0 && var22 + var20.count <= var20.getMaxCount()) {
-                                    var20.count += var22;
-                                    var17 = var14.takeStack(var22);
-                                    if (var17.count == 0) {
-                                        var14.setStack(null);
-                                    }
-
-                                    var14.onTakeItem(var4, var6.getCursorStack());
+                        } else if (var14.canInsert(var20)) {
+                            if (var17.id == var20.id && var17.getData() == var20.getData() && ItemStack.equalsIgnoreDamage(var17, var20)) {
+                                int var22 = var2 == 0 ? var20.count : 1;
+                                if (var22 > var14.getMaxStackAmount() - var17.count) {
+                                    var22 = var14.getMaxStackAmount() - var17.count;
                                 }
+
+                                if (var22 > var20.getMaxCount() - var17.count) {
+                                    var22 = var20.getMaxCount() - var17.count;
+                                }
+
+                                var20.split(var22);
+                                if (var20.count == 0) {
+                                    var6.setCursorStack(null);
+                                }
+
+                                var17.count += var22;
+                            } else if (var20.count <= var14.getMaxStackAmount()) {
+                                var14.setStack(var20);
+                                var6.setCursorStack(var17);
                             }
                         } else if (var17.id == var20.id
+                            && var20.getMaxCount() > 1
                             && (!var17.isUnbreakable() || var17.getData() == var20.getData())
                             && ItemStack.equalsIgnoreDamage(var17, var20)) {
-                            int var21 = var2 == 0 ? var20.count : 1;
-                            if (var21 > var14.getMaxStackAmount() - var17.count) {
-                                var21 = var14.getMaxStackAmount() - var17.count;
-                            }
+                            int var21 = var17.count;
+                            if (var21 > 0 && var21 + var20.count <= var20.getMaxCount()) {
+                                var20.count += var21;
+                                var17 = var14.takeStack(var21);
+                                if (var17.count == 0) {
+                                    var14.setStack(null);
+                                }
 
-                            if (var21 > var20.getMaxCount() - var17.count) {
-                                var21 = var20.getMaxCount() - var17.count;
+                                var14.onTakeItem(var4, var6.getCursorStack());
                             }
-
-                            var20.split(var21);
-                            if (var20.count == 0) {
-                                var6.setCursorStack(null);
-                            }
-
-                            var17.count += var21;
-                        } else if (var20.count <= var14.getMaxStackAmount()) {
-                            var14.setStack(var20);
-                            var6.setCursorStack(var17);
                         }
                     }
 
@@ -219,10 +217,12 @@ public abstract class ScreenHandler {
                     if ((var12.inventory != var6 || !var12.canInsert(var15)) && var15 != null) {
                         if (var10 > -1) {
                             var6.insertStack(var15);
+                            var12.takeStack(var11.count);
                             var12.setStack(null);
                             var12.onTakeItem(var4, var11);
                         }
                     } else {
+                        var12.takeStack(var11.count);
                         var12.setStack(var15);
                         var12.onTakeItem(var4, var11);
                     }

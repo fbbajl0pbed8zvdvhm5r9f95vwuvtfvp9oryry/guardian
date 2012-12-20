@@ -2,6 +2,7 @@ package net.minecraft.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class ShapedRecipeType implements RecipeType {
@@ -10,6 +11,7 @@ public class ShapedRecipeType implements RecipeType {
     private ItemStack[] ingredients;
     private ItemStack result;
     public final int field_4437;
+    private boolean copyIngredientsNbt = false;
 
     public ShapedRecipeType(int var1, int var2, ItemStack[] var3, ItemStack var4) {
         this.field_4437 = var4.id;
@@ -77,12 +79,27 @@ public class ShapedRecipeType implements RecipeType {
 
     @Override
     public ItemStack getResult(CraftingInventory var1) {
-        return this.getOutput().copy();
+        ItemStack var2 = this.getOutput().copy();
+        if (this.copyIngredientsNbt) {
+            for (int var3 = 0; var3 < var1.getInvSize(); var3++) {
+                ItemStack var4 = var1.getInvStack(var3);
+                if (var4 != null && var4.hasNbt()) {
+                    var2.setNbt((NbtCompound)var4.nbt.copy());
+                }
+            }
+        }
+
+        return var2;
     }
 
     @Override
     public int getSize() {
         return this.width * this.height;
+    }
+
+    public ShapedRecipeType method_4641() {
+        this.copyIngredientsNbt = true;
+        return this;
     }
 }
 

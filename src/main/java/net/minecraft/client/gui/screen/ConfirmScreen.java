@@ -8,12 +8,12 @@ import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
-    private Screen field_1077;
+    protected Screen field_1077;
     private String title;
     private String subtitle;
     protected String yesText;
     protected String noText;
-    private int identifier;
+    protected int identifier;
 
     public ConfirmScreen(Screen var1, String var2, String var3, int var4) {
         this.field_1077 = var1;

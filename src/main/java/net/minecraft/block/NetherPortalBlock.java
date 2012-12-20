@@ -196,7 +196,7 @@ public class NetherPortalBlock extends TransparentBlock {
     @Override
     public void spawnParticles(World var1, int var2, int var3, int var4, Random var5) {
         if (var5.nextInt(100) == 0) {
-            var1.method_3648(var2 + 0.5, var3 + 0.5, var4 + 0.5, "portal.portal", 0.5F, var5.nextFloat() * 0.4F + 0.8F);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "portal.portal", 0.5F, var5.nextFloat() * 0.4F + 0.8F, false);
         }
 
         for (int var6 = 0; var6 < 4; var6++) {

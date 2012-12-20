@@ -7,10 +7,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.class_1341;
 import net.minecraft.client.class_1361;
 import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.collection.IntObjectStorage;
@@ -202,10 +204,6 @@ public class ClientWorld extends World {
     @Override
     protected void tickWeather() {
         if (!this.dimension.hasNoSkylight) {
-            if (this.field_23088 > 0) {
-                this.field_23088--;
-            }
-
             this.rainGradientPrev = this.rainGradient;
             if (this.levelProperties.isRaining()) {
                 this.rainGradient = (float)(this.rainGradient + 0.01);
@@ -308,15 +306,26 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void method_3648(double var1, double var3, double var5, String var7, float var8, float var9) {
-        float var10 = 16.0F;
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
+        float var11 = 16.0F;
         if (var8 > 1.0F) {
-            var10 *= var8;
+            var11 *= var8;
         }
 
-        if (this.field_1659.cameraEntity.squaredDistanceTo(var1, var3, var5) < var10 * var10) {
-            this.field_1659.soundSystem.playSound(var7, (float)var1, (float)var3, (float)var5, var8, var9);
+        double var12 = this.field_1659.cameraEntity.squaredDistanceTo(var1, var3, var5);
+        if (var12 < var11 * var11) {
+            if (var10 && var12 > 100.0) {
+                double var14 = Math.sqrt(var12) / 40.0;
+                this.field_1659.soundSystem.method_4366(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var14 * 20.0));
+            } else {
+                this.field_1659.soundSystem.playSound(var7, (float)var1, (float)var3, (float)var5, var8, var9);
+            }
         }
+    }
+
+    @Override
+    public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
+        this.field_1659.particleManager.addParticle(new class_1341(this, var1, var3, var5, var7, var9, var11, this.field_1659.particleManager, var13));
     }
 }
 

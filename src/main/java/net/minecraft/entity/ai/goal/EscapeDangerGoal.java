@@ -19,7 +19,7 @@ public class EscapeDangerGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.mob.method_2619() == null) {
+        if (this.mob.method_2619() == null && !this.mob.isOnFire()) {
             return false;
         }
 

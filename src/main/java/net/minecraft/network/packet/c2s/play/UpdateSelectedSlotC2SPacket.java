@@ -2,8 +2,6 @@ package net.minecraft.network.packet.c2s.play;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -13,7 +11,6 @@ public class UpdateSelectedSlotC2SPacket extends Packet {
     public UpdateSelectedSlotC2SPacket() {
     }
 
-    @Environment(EnvType.CLIENT)
     public UpdateSelectedSlotC2SPacket(int var1) {
         this.slot = var1;
     }

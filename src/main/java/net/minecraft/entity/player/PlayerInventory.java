@@ -516,6 +516,8 @@ public class PlayerInventory implements Inventory {
         for (int var3 = 0; var3 < this.armor.length; var3++) {
             this.armor[var3] = ItemStack.copyOf(var1.armor[var3]);
         }
+
+        this.selectedSlot = var1.selectedSlot;
     }
 }
 

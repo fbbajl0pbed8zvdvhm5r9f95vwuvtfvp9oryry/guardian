@@ -31,7 +31,7 @@ class class_377 extends ListWidget {
             ServerInfo var4 = MultiplayerScreen.method_999(this.field_1200).size() > var1 ? MultiplayerScreen.method_999(this.field_1200).get(var1) : null;
             boolean var5 = MultiplayerScreen.method_1008(this.field_1200) >= 0
                 && MultiplayerScreen.method_1008(this.field_1200) < this.getEntryCount()
-                && (var4 == null || var4.protocolVersion == 49);
+                && (var4 == null || var4.protocolVersion == 51);
             boolean var6 = MultiplayerScreen.method_1008(this.field_1200) < MultiplayerScreen.method_999(this.field_1200).size();
             MultiplayerScreen.method_1009(this.field_1200).active = var5;
             MultiplayerScreen.method_1010(this.field_1200).active = var6;
@@ -114,8 +114,8 @@ class class_377 extends ListWidget {
             }
         }
 
-        boolean var7 = var6.protocolVersion > 49;
-        boolean var8 = var6.protocolVersion < 49;
+        boolean var7 = var6.protocolVersion > 51;
+        boolean var8 = var6.protocolVersion < 51;
         boolean var9 = var7 || var8;
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.label, var2 + 2, var3 + 12, 8421504);

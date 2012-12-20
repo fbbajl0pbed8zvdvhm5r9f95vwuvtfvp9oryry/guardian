@@ -6,9 +6,11 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
-public abstract class ConfirmChatLinkScreen extends ConfirmScreen {
+public class ConfirmChatLinkScreen extends ConfirmScreen {
     private String warning;
     private String copy;
+    private String link;
+    private boolean drawWarning = true;
 
     public ConfirmChatLinkScreen(Screen var1, String var2, int var3) {
         super(var1, Language.getInstance().translate("chat.link.confirm"), var2, var3);
@@ -17,6 +19,7 @@ public abstract class ConfirmChatLinkScreen extends ConfirmScreen {
         this.noText = var4.translate("gui.no");
         this.copy = var4.translate("chat.copy");
         this.warning = var4.translate("chat.link.warning");
+        this.link = var2;
     }
 
     @Override
@@ -29,19 +32,26 @@ public abstract class ConfirmChatLinkScreen extends ConfirmScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 2) {
-            this.method_22508();
-            super.buttonClicked((ButtonWidget)this.buttons.get(1));
-        } else {
-            super.buttonClicked(var1);
+            this.copyToClipboard();
         }
+
+        this.field_1077.confirmResult(var1.id == 0, this.identifier);
     }
 
-    public abstract void method_22508();
+    public void copyToClipboard() {
+        setClipboard(this.link);
+    }
 
     @Override
     public void render(int var1, int var2, float var3) {
         super.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, this.warning, this.width / 2, 110, 16764108);
+        if (this.drawWarning) {
+            this.drawCenteredString(this.textRenderer, this.warning, this.width / 2, 110, 16764108);
+        }
+    }
+
+    public void disableWarning() {
+        this.drawWarning = false;
     }
 }
 

@@ -47,10 +47,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends Entity {
-    private static final float[] field_5338 = new float[]{0.0F, 0.0F, 0.005F, 0.01F};
-    private static final float[] field_5343 = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
-    private static final float[] field_5344 = new float[]{0.0F, 0.0F, 0.005F, 0.02F};
-    public static final float[] field_5334 = new float[]{0.0F, 0.01F, 0.07F, 0.2F};
+    private static final float[] field_5338 = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
+    private static final float[] field_5343 = new float[]{0.0F, 0.0F, 0.05F, 0.2F};
+    private static final float[] field_5344 = new float[]{0.0F, 0.0F, 0.05F, 0.02F};
+    public static final float[] field_5334 = new float[]{0.0F, 0.1F, 0.15F, 0.45F};
     public int field_3310 = 20;
     public float field_3311;
     public float field_3312;
@@ -372,16 +372,17 @@ public abstract class MobEntity extends Entity {
             this.extinguish();
         }
 
-        if (this.isAlive() && this.isSubmergedIn(Material.WATER) && !this.method_2607() && !this.effects.containsKey(StatusEffect.WATER_BREATHING.id)) {
+        boolean var1 = this instanceof PlayerEntity && ((PlayerEntity)this).abilities.invulnerable;
+        if (this.isAlive() && this.isSubmergedIn(Material.WATER) && !this.method_2607() && !this.effects.containsKey(StatusEffect.WATER_BREATHING.id) && !var1) {
             this.setAir(this.method_2664(this.getAir()));
             if (this.getAir() == -20) {
                 this.setAir(0);
 
-                for (int var1 = 0; var1 < 8; var1++) {
-                    float var2 = this.random.nextFloat() - this.random.nextFloat();
+                for (int var2 = 0; var2 < 8; var2++) {
                     float var3 = this.random.nextFloat() - this.random.nextFloat();
                     float var4 = this.random.nextFloat() - this.random.nextFloat();
-                    this.world.spawnParticle("bubble", this.x + var2, this.y + var3, this.z + var4, this.velocityX, this.velocityY, this.velocityZ);
+                    float var5 = this.random.nextFloat() - this.random.nextFloat();
+                    this.world.spawnParticle("bubble", this.x + var3, this.y + var4, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
                 }
 
                 this.damage(DamageSource.DROWN, 2);
@@ -477,7 +478,20 @@ public abstract class MobEntity extends Entity {
     }
 
     protected int method_2585(PlayerEntity var1) {
-        return this.experiencePoints;
+        if (this.experiencePoints > 0) {
+            int var2 = this.experiencePoints;
+            ItemStack[] var3 = this.getArmorStacks();
+
+            for (int var4 = 0; var4 < var3.length; var4++) {
+                if (var3[var4] != null && this.armorDropChances[var4] <= 1.0F) {
+                    var2 += 1 + this.random.nextInt(3);
+                }
+            }
+
+            return var2;
+        } else {
+            return this.experiencePoints;
+        }
     }
 
     protected boolean method_2597() {
@@ -680,7 +694,8 @@ public abstract class MobEntity extends Entity {
         }
 
         if ((var1 == DamageSource.ANVIL || var1 == DamageSource.FALLING_BLOCK) && this.method_4484(4) != null) {
-            var2 = (int)(var2 * 0.55F);
+            this.method_4484(4).method_3406(var2 * 4 + this.random.nextInt(var2 * 2), this);
+            var2 = (int)(var2 * 0.75F);
         }
 
         this.field_3309 = 1.5F;
@@ -1162,6 +1177,10 @@ public abstract class MobEntity extends Entity {
             this.field_3338--;
             this.updatePosition(var1, var3, var5);
             this.setRotation(this.yaw, this.pitch);
+        } else if (!this.isRemote()) {
+            this.velocityX *= 0.98;
+            this.velocityY *= 0.98;
+            this.velocityZ *= 0.98;
         }
 
         if (Math.abs(this.velocityX) < 0.005) {
@@ -1227,8 +1246,8 @@ public abstract class MobEntity extends Entity {
         this.world.profiler.push("looting");
         if (!this.world.isClient && this.pickUpLoot && !this.field_3304 && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity var4 : this.world.getEntitiesInBox(ItemEntity.class, this.boundingBox.expand(1.0, 0.0, 1.0))) {
-                if (!var4.removed && var4.field_23087 != null) {
-                    ItemStack var13 = var4.field_23087;
+                if (!var4.removed && var4.method_4548() != null) {
+                    ItemStack var13 = var4.method_4548();
                     int var6 = method_4471(var13);
                     if (var6 > -1) {
                         boolean var14 = true;
@@ -1830,15 +1849,15 @@ public abstract class MobEntity extends Entity {
         if (this.random.nextFloat() < field_5344[this.world.difficulty]) {
             int var1 = this.random.nextInt(2);
             float var2 = this.world.difficulty == 3 ? 0.1F : 0.25F;
-            if (this.random.nextFloat() < 0.07F) {
+            if (this.random.nextFloat() < 0.1F) {
                 var1++;
             }
 
-            if (this.random.nextFloat() < 0.07F) {
+            if (this.random.nextFloat() < 0.1F) {
                 var1++;
             }
 
-            if (this.random.nextFloat() < 0.07F) {
+            if (this.random.nextFloat() < 0.1F) {
                 var1++;
             }
 
@@ -1953,13 +1972,13 @@ public abstract class MobEntity extends Entity {
 
     protected void method_4474() {
         if (this.method_2640() != null && this.random.nextFloat() < field_5338[this.world.difficulty]) {
-            EnchantmentHelper.method_3522(this.random, this.method_2640(), 5);
+            EnchantmentHelper.method_3522(this.random, this.method_2640(), 5 + this.world.difficulty * this.random.nextInt(6));
         }
 
         for (int var1 = 0; var1 < 4; var1++) {
             ItemStack var2 = this.method_4485(var1);
             if (var2 != null && this.random.nextFloat() < field_5343[this.world.difficulty]) {
-                EnchantmentHelper.method_3522(this.random, var2, 5);
+                EnchantmentHelper.method_3522(this.random, var2, 5 + this.world.difficulty * this.random.nextInt(6));
             }
         }
     }

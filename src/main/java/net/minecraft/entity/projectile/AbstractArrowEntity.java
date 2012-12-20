@@ -4,13 +4,17 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -34,11 +38,13 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
     public AbstractArrowEntity(World var1) {
         super(var1);
+        this.renderDistanceMultiplier = 10.0;
         this.setBounds(0.5F, 0.5F);
     }
 
     public AbstractArrowEntity(World var1, double var2, double var4, double var6) {
         super(var1);
+        this.renderDistanceMultiplier = 10.0;
         this.setBounds(0.5F, 0.5F);
         this.updatePosition(var2, var4, var6);
         this.heightOffset = 0.0F;
@@ -46,6 +52,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
     public AbstractArrowEntity(World var1, MobEntity var2, MobEntity var3, float var4, float var5) {
         super(var1);
+        this.renderDistanceMultiplier = 10.0;
         this.owner = var2;
         if (var2 instanceof PlayerEntity) {
             this.pickup = 1;
@@ -70,6 +77,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
     public AbstractArrowEntity(World var1, MobEntity var2, float var3) {
         super(var1);
+        this.renderDistanceMultiplier = 10.0;
         this.owner = var2;
         if (var2 instanceof PlayerEntity) {
             this.pickup = 1;
@@ -226,27 +234,37 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                         var28 = DamageSource.arrow(this, this.owner);
                     }
 
-                    if (this.isOnFire()) {
+                    if (this.isOnFire() && !(var4.entity instanceof EndermanEntity)) {
                         var4.entity.setOnFireFor(5);
                     }
 
                     if (var4.entity.damage(var28, var26)) {
                         if (var4.entity instanceof MobEntity) {
+                            MobEntity var31 = (MobEntity)var4.entity;
                             if (!this.world.isClient) {
-                                MobEntity var31 = (MobEntity)var4.entity;
                                 var31.method_4486(var31.method_4477() + 1);
                             }
 
                             if (this.punch > 0) {
-                                float var32 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                                if (var32 > 0.0F) {
-                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var32, 0.1, this.velocityZ * this.punch * 0.6F / var32);
+                                float var33 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                                if (var33 > 0.0F) {
+                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var33, 0.1, this.velocityZ * this.punch * 0.6F / var33);
                                 }
+                            }
+
+                            ThornsEnchantment.method_4661(this.owner, var31, this.random);
+                            if (this.owner != null
+                                && var4.entity != this.owner
+                                && var4.entity instanceof PlayerEntity
+                                && this.owner instanceof ServerPlayerEntity) {
+                                ((ServerPlayerEntity)this.owner).field_2823.sendPacket(new GameStateChangeS2CPacket(6, 0));
                             }
                         }
 
                         this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
-                        this.remove();
+                        if (!(var4.entity instanceof EndermanEntity)) {
+                            this.remove();
+                        }
                     } else {
                         this.velocityX *= -0.1F;
                         this.velocityY *= -0.1F;
@@ -321,7 +339,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             float var27 = 0.99F;
             float var30 = 0.05F;
             if (this.isTouchingWater()) {
-                for (int var33 = 0; var33 < 4; var33++) {
+                for (int var32 = 0; var32 < 4; var32++) {
                     float var34 = 0.25F;
                     this.world
                         .spawnParticle(

@@ -129,7 +129,9 @@ public class class_24 extends class_31 {
                 this.method_56(var1, Block.LADDER_BLOCK.id, this.method_75(Block.LADDER_BLOCK.id, 4), 9, 1, 3, var3);
                 this.method_56(var1, Block.LADDER_BLOCK.id, this.method_75(Block.LADDER_BLOCK.id, 4), 9, 2, 3, var3);
                 this.method_56(var1, Block.LADDER_BLOCK.id, this.method_75(Block.LADDER_BLOCK.id, 4), 9, 3, 3, var3);
-                this.method_69(var1, var3, var2, 3, 4, 8, field_48, 1 + var2.nextInt(4));
+                this.method_69(
+                    var1, var3, var2, 3, 4, 8, WeightedRandomChestContent.union(field_48, Item.ENCHANTED_BOOK.getLootTable(var2)), 1 + var2.nextInt(4)
+                );
         }
 
         return true;

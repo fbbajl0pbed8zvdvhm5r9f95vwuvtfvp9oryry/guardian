@@ -92,7 +92,7 @@ public class FlatChunkGenerator implements ChunkProvider {
             int var5 = var4 >> 4;
             ChunkSection var6 = var3.getBlockStorage()[var5];
             if (var6 == null) {
-                var6 = new ChunkSection(var4);
+                var6 = new ChunkSection(var4, !this.world.dimension.hasNoSkylight);
                 var3.getBlockStorage()[var5] = var6;
             }
 

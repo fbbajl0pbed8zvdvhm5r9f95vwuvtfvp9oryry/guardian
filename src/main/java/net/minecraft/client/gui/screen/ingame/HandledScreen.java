@@ -33,6 +33,8 @@ public abstract class HandledScreen extends Screen {
     private Slot touchDropOriginSlot = null;
     private long touchDropTime = 0L;
     private ItemStack touchDropReturningStack = null;
+    private Slot touchHoveredSlot = null;
+    private long touchDropTimer = 0L;
 
     public HandledScreen(ScreenHandler var1) {
         this.screenHandler = var1;
@@ -87,13 +89,14 @@ public abstract class HandledScreen extends Screen {
         PlayerInventory var14 = this.mc.playerEntity.inventory;
         ItemStack var16 = this.touchDragStack == null ? var14.getCursorStack() : this.touchDragStack;
         if (var16 != null) {
-            int var17 = this.touchDragStack == null ? 8 : 0;
+            byte var17 = 8;
+            int var20 = this.touchDragStack == null ? 8 : 16;
             if (this.touchDragStack != null && this.touchIsRightClickDrag) {
                 var16 = var16.copy();
                 var16.count = MathHelper.ceil(var16.count / 2.0F);
             }
 
-            this.method_4264(var16, var1 - var4 - var17, var2 - var5 - var17);
+            this.method_4264(var16, var1 - var4 - var17, var2 - var5 - var20);
         }
 
         if (this.touchDropReturningStack != null) {
@@ -103,9 +106,9 @@ public abstract class HandledScreen extends Screen {
                 this.touchDropReturningStack = null;
             }
 
-            int var20 = this.touchDropOriginSlot.x - this.touchDropX;
+            int var21 = this.touchDropOriginSlot.x - this.touchDropX;
             int var10 = this.touchDropOriginSlot.y - this.touchDropY;
-            int var11 = this.touchDropX + (int)(var20 * var18);
+            int var11 = this.touchDropX + (int)(var21 * var18);
             int var12 = this.touchDropY + (int)(var10 * var18);
             this.method_4264(this.touchDropReturningStack, var11, var12);
         }
@@ -126,7 +129,7 @@ public abstract class HandledScreen extends Screen {
         this.zOffset = 200.0F;
         field_1346.zOffset = 200.0F;
         field_1346.method_4336(this.textRenderer, this.mc.textureManager, var1, var2, var3);
-        field_1346.renderItem(this.textRenderer, this.mc.textureManager, var1, var2, var3);
+        field_1346.renderItem(this.textRenderer, this.mc.textureManager, var1, var2, var3 - (this.touchDragStack == null ? 0 : 8));
         this.zOffset = 0.0F;
         field_1346.zOffset = 0.0F;
     }
@@ -153,6 +156,10 @@ public abstract class HandledScreen extends Screen {
             int var9 = 8;
             if (var4.size() > 1) {
                 var9 += 2 + (var4.size() - 1) * 10;
+            }
+
+            if (this.y + var16 + var9 + 6 > this.height) {
+                var16 = this.height - var9 - this.y - 6;
             }
 
             this.zOffset = 300.0F;
@@ -317,11 +324,27 @@ public abstract class HandledScreen extends Screen {
 
     @Override
     protected void mouseDragged(int var1, int var2, int var3, long var4) {
-        if (this.touchDragSlotStart != null && this.mc.options.touchscreen && this.touchDragStack == null) {
+        if (this.touchDragSlotStart != null && this.mc.options.touchscreen) {
             if (var3 == 0 || var3 == 1) {
                 Slot var6 = this.getSlotAt(var1, var2);
-                if (var6 != this.touchDragSlotStart) {
-                    this.touchDragStack = this.touchDragSlotStart.getStack();
+                if (this.touchDragStack == null) {
+                    if (var6 != this.touchDragSlotStart) {
+                        this.touchDragStack = this.touchDragSlotStart.getStack().copy();
+                    }
+                } else if (this.touchDragStack.count > 1 && var6 != null && this.method_4263(var6)) {
+                    long var7 = Minecraft.getTime();
+                    if (this.touchHoveredSlot == var6) {
+                        if (var7 - this.touchDropTimer > 500L) {
+                            this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, 0, 0);
+                            this.onMouseClick(var6, var6.id, 1, 0);
+                            this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, 0, 0);
+                            this.touchDropTimer = var7 + 750L;
+                            this.touchDragStack.count--;
+                        }
+                    } else {
+                        this.touchHoveredSlot = var6;
+                        this.touchDropTimer = var7;
+                    }
                 }
             }
         }
@@ -348,11 +371,7 @@ public abstract class HandledScreen extends Screen {
                     this.touchDragStack = this.touchDragSlotStart.getStack();
                 }
 
-                boolean var9 = var4 == null || !var4.hasStack();
-                if (var4 != null && var4.hasStack() && this.touchDragStack != null && ItemStack.equalsIgnoreDamage(var4.getStack(), this.touchDragStack)) {
-                    var9 |= var4.getStack().count + this.touchDragStack.count <= this.touchDragStack.getMaxCount();
-                }
-
+                boolean var9 = this.method_4263(var4);
                 if (var8 != -1 && this.touchDragStack != null && var9) {
                     this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
                     this.onMouseClick(var4, var8, 0, 0);
@@ -378,6 +397,15 @@ public abstract class HandledScreen extends Screen {
                 this.touchDragSlotStart = null;
             }
         }
+    }
+
+    private boolean method_4263(Slot var1) {
+        boolean var2 = var1 == null || !var1.hasStack();
+        if (var1 != null && var1.hasStack() && this.touchDragStack != null && ItemStack.equalsIgnoreDamage(var1.getStack(), this.touchDragStack)) {
+            var2 |= var1.getStack().count + this.touchDragStack.count <= this.touchDragStack.getMaxCount();
+        }
+
+        return var2;
     }
 
     private boolean isPointOverSlot(Slot var1, int var2, int var3) {

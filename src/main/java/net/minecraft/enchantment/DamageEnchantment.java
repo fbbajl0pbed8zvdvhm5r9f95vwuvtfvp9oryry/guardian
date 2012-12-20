@@ -2,6 +2,9 @@ package net.minecraft.enchantment;
 
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TYPE_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -33,11 +36,11 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public int method_3510(int var1, MobEntity var2) {
         if (this.typeIndex == 0) {
-            return var1 * 3;
+            return MathHelper.floor(var1 * 2.75F);
         } else if (this.typeIndex == 1 && var2.getEntityGroup() == EntityGroup.UNDEAD) {
-            return var1 * 4;
+            return MathHelper.floor(var1 * 4.5F);
         } else {
-            return this.typeIndex == 2 && var2.getEntityGroup() == EntityGroup.ARTHROPOD ? var1 * 4 : 0;
+            return this.typeIndex == 2 && var2.getEntityGroup() == EntityGroup.ARTHROPOD ? MathHelper.floor(var1 * 4.5F) : 0;
         }
     }
 
@@ -49,6 +52,11 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public boolean differs(Enchantment var1) {
         return !(var1 instanceof DamageEnchantment);
+    }
+
+    @Override
+    public boolean isAcceptableItem(ItemStack var1) {
+        return var1.getItem() instanceof AxeItem ? true : super.isAcceptableItem(var1);
     }
 }
 

@@ -159,6 +159,7 @@ public class EntityType {
         registerEntity(WitherSkullEntity.class, "WitherSkull", 19);
         registerEntity(TntEntity.class, "PrimedTnt", 20);
         registerEntity(FallingBlockEntity.class, "FallingSand", 21);
+        registerEntity(FireworkRocketEntity.class, "FireworksRocketEntity", 22);
         registerEntity(AbstractMinecartEntity.class, "Minecart", 40);
         registerEntity(BoatEntity.class, "Boat", 41);
         registerEntity(MobEntity.class, "Mob", 48);

@@ -32,6 +32,7 @@ public class Screen extends DrawableHelper {
     private ButtonWidget prevClickedButton = null;
     private int pressedMouseButton = 0;
     private long lastClicked = 0L;
+    private int touchHeld = 0;
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
@@ -120,10 +121,18 @@ public class Screen extends DrawableHelper {
         int var1 = Mouse.getEventX() * this.width / this.mc.width;
         int var2 = this.height - Mouse.getEventY() * this.height / this.mc.height - 1;
         if (Mouse.getEventButtonState()) {
+            if (this.mc.options.touchscreen && this.touchHeld++ > 0) {
+                return;
+            }
+
             this.pressedMouseButton = Mouse.getEventButton();
             this.lastClicked = Minecraft.getTime();
             this.mouseClicked(var1, var2, this.pressedMouseButton);
         } else if (Mouse.getEventButton() != -1) {
+            if (this.mc.options.touchscreen && --this.touchHeld > 0) {
+                return;
+            }
+
             this.pressedMouseButton = -1;
             this.mouseReleased(var1, var2, Mouse.getEventButton());
         } else if (this.mc.options.touchscreen && this.pressedMouseButton != -1 && this.lastClicked > 0L) {

@@ -294,7 +294,7 @@ public class ChestBlock extends BlockWithEntity {
                         var14.velocityY = (float)this.field_273.nextGaussian() * var15 + 0.2F;
                         var14.velocityZ = (float)this.field_273.nextGaussian() * var15;
                         if (var9.hasNbt()) {
-                            var14.field_23087.setNbt((NbtCompound)var9.getNbt().copy());
+                            var14.method_4548().setNbt((NbtCompound)var9.getNbt().copy());
                         }
 
                         var1.spawnEntity(var14);

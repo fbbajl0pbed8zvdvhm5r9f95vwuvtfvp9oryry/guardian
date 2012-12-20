@@ -224,10 +224,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
             this.method_4474();
         }
 
-        if (!(this.random.nextFloat() < field_5334[this.world.difficulty])) {
-        }
-
-        this.pickUpLoot = true;
+        this.pickUpLoot = this.random.nextFloat() < field_5334[this.world.difficulty];
         if (this.method_4484(4) == null) {
             Calendar var1 = this.world.getCalenderInstance();
             if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {

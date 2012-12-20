@@ -25,7 +25,14 @@ public class MouseInput {
     }
 
     public void grabMouse() {
-        Mouse.setCursorPosition(this.origin.getWidth() / 2, this.origin.getHeight() / 2);
+        int var1 = this.origin.getWidth();
+        int var2 = this.origin.getHeight();
+        if (this.origin.getParent() != null) {
+            var1 = this.origin.getParent().getWidth();
+            var2 = this.origin.getParent().getHeight();
+        }
+
+        Mouse.setCursorPosition(var1 / 2, var2 / 2);
         Mouse.setGrabbed(false);
     }
 

@@ -13,22 +13,25 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ItemEntity extends Entity {
-    public ItemStack field_23087;
     public int age = 0;
     public int pickupDelay;
     private int health = 5;
     public float hoverHeight = (float)(Math.random() * Math.PI * 2.0);
 
-    public ItemEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
+    public ItemEntity(World var1, double var2, double var4, double var6) {
         super(var1);
         this.setBounds(0.25F, 0.25F);
         this.heightOffset = this.height / 2.0F;
         this.updatePosition(var2, var4, var6);
-        this.field_23087 = var8;
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F);
         this.velocityY = 0.2F;
         this.velocityZ = (float)(Math.random() * 0.2F - 0.1F);
+    }
+
+    public ItemEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
+        this(var1, var2, var4, var6);
+        this.setItemStack(var8);
     }
 
     @Override
@@ -44,6 +47,7 @@ public class ItemEntity extends Entity {
 
     @Override
     protected void initDataTracker() {
+        this.getDataTracker().addEntry(10, 5);
     }
 
     @Override
@@ -60,7 +64,7 @@ public class ItemEntity extends Entity {
         this.noClip = this.pushOutOfBlocks(this.x, (this.boundingBox.minY + this.boundingBox.maxY) / 2.0, this.z);
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         boolean var1 = (int)this.prevX != (int)this.x || (int)this.prevY != (int)this.y || (int)this.prevZ != (int)this.z;
-        if (var1) {
+        if (var1 || this.ticksAlive % 25 == 0) {
             if (this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) == Material.LAVA) {
                 this.velocityY = 0.2F;
                 this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -107,33 +111,36 @@ public class ItemEntity extends Entity {
         }
 
         if (var1.isAlive() && this.isAlive()) {
-            if (var1.field_23087.getItem() != this.field_23087.getItem()) {
+            ItemStack var2 = this.method_4548();
+            ItemStack var3 = var1.method_4548();
+            if (var3.getItem() != var2.getItem()) {
                 return false;
             }
 
-            if (var1.field_23087.hasNbt() ^ this.field_23087.hasNbt()) {
+            if (var3.hasNbt() ^ var2.hasNbt()) {
                 return false;
             }
 
-            if (var1.field_23087.hasNbt() && !var1.field_23087.getNbt().equals(this.field_23087.getNbt())) {
+            if (var3.hasNbt() && !var3.getNbt().equals(var2.getNbt())) {
                 return false;
             }
 
-            if (var1.field_23087.getItem().isUnbreakable() && var1.field_23087.getData() != this.field_23087.getData()) {
+            if (var3.getItem().isUnbreakable() && var3.getData() != var2.getData()) {
                 return false;
             }
 
-            if (var1.field_23087.count < this.field_23087.count) {
+            if (var3.count < var2.count) {
                 return var1.tryMerge(this);
             }
 
-            if (var1.field_23087.count + this.field_23087.count > var1.field_23087.getMaxCount()) {
+            if (var3.count + var2.count > var3.getMaxCount()) {
                 return false;
             }
 
-            var1.field_23087.count = var1.field_23087.count + this.field_23087.count;
+            var3.count = var3.count + var2.count;
             var1.pickupDelay = Math.max(var1.pickupDelay, this.pickupDelay);
             var1.age = Math.min(var1.age, this.age);
+            var1.setItemStack(var3);
             this.remove();
             return true;
         } else {
@@ -161,6 +168,10 @@ public class ItemEntity extends Entity {
             return false;
         }
 
+        if (this.method_4548() != null && this.method_4548().id == Item.NETHER_STAR.id && var1 == DamageSource.field_3138) {
+            return false;
+        }
+
         this.scheduleVelocityUpdate();
         this.health -= var2;
         if (this.health <= 0) {
@@ -174,8 +185,8 @@ public class ItemEntity extends Entity {
     public void writeCustomDataToNbt(NbtCompound var1) {
         var1.putShort("Health", (byte)this.health);
         var1.putShort("Age", (short)this.age);
-        if (this.field_23087 != null) {
-            var1.put("Item", this.field_23087.toNbt(new NbtCompound()));
+        if (this.method_4548() != null) {
+            var1.put("Item", this.method_4548().toNbt(new NbtCompound()));
         }
     }
 
@@ -184,8 +195,8 @@ public class ItemEntity extends Entity {
         this.health = var1.getShort("Health") & 255;
         this.age = var1.getShort("Age");
         NbtCompound var2 = var1.getCompound("Item");
-        this.field_23087 = ItemStack.fromNbt(var2);
-        if (this.field_23087 == null) {
+        this.setItemStack(ItemStack.fromNbt(var2));
+        if (this.method_4548() == null) {
             this.remove();
         }
     }
@@ -193,27 +204,28 @@ public class ItemEntity extends Entity {
     @Override
     public void onPlayerCollision(PlayerEntity var1) {
         if (!this.world.isClient) {
-            int var2 = this.field_23087.count;
-            if (this.pickupDelay == 0 && var1.inventory.insertStack(this.field_23087)) {
-                if (this.field_23087.id == Block.LOG.id) {
+            ItemStack var2 = this.method_4548();
+            int var3 = var2.count;
+            if (this.pickupDelay == 0 && var1.inventory.insertStack(var2)) {
+                if (var2.id == Block.LOG.id) {
                     var1.incrementStat(AchievementsAndCriterions.GETTING_WOOD);
                 }
 
-                if (this.field_23087.id == Item.LEATHER.id) {
+                if (var2.id == Item.LEATHER.id) {
                     var1.incrementStat(AchievementsAndCriterions.KILL_COW);
                 }
 
-                if (this.field_23087.id == Item.DIAMOND.id) {
+                if (var2.id == Item.DIAMOND.id) {
                     var1.incrementStat(AchievementsAndCriterions.DIAMONDS);
                 }
 
-                if (this.field_23087.id == Item.BLAZE_ROD.id) {
+                if (var2.id == Item.BLAZE_ROD.id) {
                     var1.incrementStat(AchievementsAndCriterions.BLAZE_ROD);
                 }
 
                 this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
-                var1.method_3162(this, var2);
-                if (this.field_23087.count <= 0) {
+                var1.method_3162(this, var3);
+                if (var2.count <= 0) {
                     this.remove();
                 }
             }
@@ -222,7 +234,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public String getTranslationKey() {
-        return CommonI18n.translate("item." + this.field_23087.getTranslationKey());
+        return CommonI18n.translate("item." + this.method_4548().getTranslationKey());
     }
 
     @Override
@@ -236,6 +248,21 @@ public class ItemEntity extends Entity {
         if (!this.world.isClient) {
             this.tryMerge();
         }
+    }
+
+    public ItemStack method_4548() {
+        ItemStack var1 = this.getDataTracker().getStack(10);
+        if (var1 == null) {
+            System.out.println("Item entity " + this.id + " has no item?!");
+            return new ItemStack(Block.STONE_BLOCK);
+        } else {
+            return var1;
+        }
+    }
+
+    public void setItemStack(ItemStack var1) {
+        this.getDataTracker().setProperty(10, var1);
+        this.getDataTracker().markDirty(10);
     }
 }
 

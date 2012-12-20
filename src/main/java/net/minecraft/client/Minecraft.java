@@ -249,7 +249,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.4.5");
+        Display.setTitle("Minecraft Minecraft 1.4.6");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -610,6 +610,10 @@ public abstract class Minecraft implements Runnable, Snoopable {
             BlockRenderer.field_2047 = this.options.fancyGraphics;
             this.profiler.swap("sound");
             this.soundSystem.updateListener(this.playerEntity, this.ticker.tickDelta);
+            if (!this.paused) {
+                this.soundSystem.method_4377();
+            }
+
             this.profiler.pop();
             this.profiler.push("render");
             this.profiler.push("display");
@@ -1250,7 +1254,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             }
 
             while (this.options.dropKey.wasPressed()) {
-                this.playerEntity.method_4580();
+                this.playerEntity.dropSelectedItem(Screen.hasControlDown());
             }
 
             while (this.options.chatKey.wasPressed() && var11) {

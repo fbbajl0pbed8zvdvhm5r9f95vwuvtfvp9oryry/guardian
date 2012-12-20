@@ -301,7 +301,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.label = "§8???";
-                    var0.protocolVersion = 50;
+                    var0.protocolVersion = 52;
                     var0.playerCountLabel = "§8???";
                 }
             } else {
@@ -324,7 +324,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocolVersion = 48;
+                var0.protocolVersion = 50;
             }
         } finally {
             try {

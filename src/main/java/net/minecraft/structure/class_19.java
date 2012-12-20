@@ -125,10 +125,14 @@ public class class_19 extends class_31 {
             this.method_56(var1, Block.TORCH.id, 0, var8, 8, var9 + 1, var3);
         }
 
-        this.method_69(var1, var3, var2, 3, 3, 5, field_38, 1 + var2.nextInt(4));
+        this.method_69(
+            var1, var3, var2, 3, 3, 5, WeightedRandomChestContent.union(field_38, Item.ENCHANTED_BOOK.method_4606(var2, 1, 5, 2)), 1 + var2.nextInt(4)
+        );
         if (this.field_39) {
             this.method_56(var1, 0, 0, 12, 9, 1, var3);
-            this.method_69(var1, var3, var2, 12, 8, 1, field_38, 1 + var2.nextInt(4));
+            this.method_69(
+                var1, var3, var2, 12, 8, 1, WeightedRandomChestContent.union(field_38, Item.ENCHANTED_BOOK.method_4606(var2, 1, 5, 2)), 1 + var2.nextInt(4)
+            );
         }
 
         return true;

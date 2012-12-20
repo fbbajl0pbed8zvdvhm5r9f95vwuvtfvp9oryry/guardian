@@ -252,7 +252,6 @@ public class ServerWorld extends World {
                 int var11 = this.getSurfaceY(var9, var10);
                 if (this.isBeingRainedOn(var9, var11, var10)) {
                     this.addEntity(new LightningBoltEntity(this, var9, var11, var10));
-                    this.field_23088 = 2;
                 }
             }
 

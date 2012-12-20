@@ -26,6 +26,12 @@ public abstract class PassiveEntity extends PathAwareEntity {
                     var4.setAge(-24000);
                     var4.refreshPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
                     this.world.spawnEntity(var4);
+                    if (!var1.abilities.creativeMode) {
+                        var2.count--;
+                        if (var2.count <= 0) {
+                            var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                        }
+                    }
                 }
             }
         }

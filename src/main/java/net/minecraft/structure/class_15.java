@@ -71,7 +71,9 @@ public class class_15 extends class_31 {
             int var6 = this.applyZTransform(3, 3);
             if (var3.intersects(var5, var7, var6)) {
                 this.field_29 = true;
-                this.method_69(var1, var3, var2, 3, 2, 3, field_27, 2 + var2.nextInt(2));
+                this.method_69(
+                    var1, var3, var2, 3, 2, 3, WeightedRandomChestContent.union(field_27, Item.ENCHANTED_BOOK.getLootTable(var2)), 2 + var2.nextInt(2)
+                );
             }
         }
 

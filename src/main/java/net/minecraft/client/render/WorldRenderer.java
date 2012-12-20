@@ -19,6 +19,7 @@ import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.GLHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.TextureManager;
+import net.minecraft.client.class_1340;
 import net.minecraft.client.class_521;
 import net.minecraft.client.class_522;
 import net.minecraft.client.particle.BlockDustParticle;
@@ -1509,6 +1510,8 @@ public class WorldRenderer implements WorldEventListener {
                 this.client
                     .particleManager
                     .addParticle(var21 = new LargeExplosionParticle(this.textureManager, this.world, var2, var4, var6, var8, var10, var12));
+            } else if (var1.equals("fireworksSpark")) {
+                this.client.particleManager.addParticle(var21 = new class_1340(this.world, var2, var4, var6, var8, var10, var12, this.client.particleManager));
             }
 
             if (var21 != null) {
@@ -1667,9 +1670,9 @@ public class WorldRenderer implements WorldEventListener {
                     }
 
                     if (var1 == 1013) {
-                        this.world.method_3648(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F);
+                        this.world.playSound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F, false);
                     } else if (var1 == 1018) {
-                        this.world.method_3648(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F);
+                        this.world.playSound(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F, false);
                     }
                 }
         }
@@ -1680,23 +1683,23 @@ public class WorldRenderer implements WorldEventListener {
         Random var7 = this.world.random;
         switch (var2) {
             case 1000:
-                this.world.method_3648(var3, var4, var5, "random.click", 1.0F, 1.0F);
+                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.0F, false);
                 break;
             case 1001:
-                this.world.method_3648(var3, var4, var5, "random.click", 1.0F, 1.2F);
+                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.2F, false);
                 break;
             case 1002:
-                this.world.method_3648(var3, var4, var5, "random.bow", 1.0F, 1.2F);
+                this.world.playSound(var3, var4, var5, "random.bow", 1.0F, 1.2F, false);
                 break;
             case 1003:
                 if (Math.random() < 0.5) {
-                    this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_open", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                    this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_open", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 } else {
-                    this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_close", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                    this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_close", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 }
                 break;
             case 1004:
-                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.fizz", 0.5F, 2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F);
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.fizz", 0.5F, 2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F, false);
                 break;
             case 1005:
                 if (Item.ITEMS[var6] instanceof MusicDiscItem) {
@@ -1706,43 +1709,46 @@ public class WorldRenderer implements WorldEventListener {
                 }
                 break;
             case 1007:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.charge", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.charge", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1008:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world
+                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1009:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world
+                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1010:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.wood", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.wood", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1011:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.metal", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.metal", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1012:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world
+                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1014:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.wither.shoot", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.wither.shoot", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1015:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.bat.takeoff", 0.05F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.bat.takeoff", 0.05F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1016:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.infect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.infect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1017:
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.unfect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.unfect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1020:
-                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1021:
-                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1022:
-                this.world.method_3648(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2000:
                 int var34 = var6 % 3 - 1;
@@ -1813,7 +1819,7 @@ public class WorldRenderer implements WorldEventListener {
                     }
                 }
 
-                this.world.method_3648(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
                 double var8 = var3 + 0.5;

@@ -67,19 +67,21 @@ public class LightningBoltEntity extends WeatherEntity {
             }
         }
 
-        if (!this.world.isClient && this.ambientTick >= 0) {
-            double var6 = 3.0;
-            List var7 = this.world
-                .getEntitiesIn(
-                    this, Box.getLocalPool().getOrCreate(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6)
-                );
+        if (this.ambientTick >= 0) {
+            if (this.world.isClient) {
+                this.world.field_4553 = 2;
+            } else {
+                double var6 = 3.0;
+                List var7 = this.world
+                    .getEntitiesIn(
+                        this, Box.getLocalPool().getOrCreate(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6)
+                    );
 
-            for (int var4 = 0; var4 < var7.size(); var4++) {
-                Entity var5 = (Entity)var7.get(var4);
-                var5.onLightningStrike(this);
+                for (int var4 = 0; var4 < var7.size(); var4++) {
+                    Entity var5 = (Entity)var7.get(var4);
+                    var5.onLightningStrike(this);
+                }
             }
-
-            this.world.field_4553 = 2;
         }
     }
 

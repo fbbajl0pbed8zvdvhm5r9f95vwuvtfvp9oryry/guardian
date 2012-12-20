@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.item.Item;
+import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
@@ -182,11 +184,29 @@ public class class_1254 extends StructurePiece {
             this.method_65(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Block.TORCH.id, 0);
             this.method_65(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Block.TORCH.id, 0);
             if (var2.nextInt(100) == 0) {
-                this.method_69(var1, var3, var2, 2, 0, var10 - 1, MineshaftPieces.method_4047(), 3 + var2.nextInt(4));
+                this.method_69(
+                    var1,
+                    var3,
+                    var2,
+                    2,
+                    0,
+                    var10 - 1,
+                    WeightedRandomChestContent.union(MineshaftPieces.method_4047(), Item.ENCHANTED_BOOK.getLootTable(var2)),
+                    3 + var2.nextInt(4)
+                );
             }
 
             if (var2.nextInt(100) == 0) {
-                this.method_69(var1, var3, var2, 0, 0, var10 + 1, MineshaftPieces.method_4047(), 3 + var2.nextInt(4));
+                this.method_69(
+                    var1,
+                    var3,
+                    var2,
+                    0,
+                    0,
+                    var10 + 1,
+                    WeightedRandomChestContent.union(MineshaftPieces.method_4047(), Item.ENCHANTED_BOOK.getLootTable(var2)),
+                    3 + var2.nextInt(4)
+                );
             }
 
             if (this.field_4912 && !this.field_4913) {

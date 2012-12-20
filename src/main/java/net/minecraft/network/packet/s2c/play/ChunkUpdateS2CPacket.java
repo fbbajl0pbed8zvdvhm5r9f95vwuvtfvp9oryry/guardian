@@ -158,11 +158,13 @@ public class ChunkUpdateS2CPacket extends Packet {
             }
         }
 
-        for (int var13 = 0; var13 < var4.length; var13++) {
-            if (var4[var13] != null && (!var1 || !var4[var13].isEmpty()) && (var2 & 1 << var13) != 0) {
-                ChunkNibbleArray var18 = var4[var13].getSkyLight();
-                System.arraycopy(var18.bytes, 0, var7, var3, var18.bytes.length);
-                var3 += var18.bytes.length;
+        if (!var0.world.dimension.hasNoSkylight) {
+            for (int var13 = 0; var13 < var4.length; var13++) {
+                if (var4[var13] != null && (!var1 || !var4[var13].isEmpty()) && (var2 & 1 << var13) != 0) {
+                    ChunkNibbleArray var18 = var4[var13].getSkyLight();
+                    System.arraycopy(var18.bytes, 0, var7, var3, var18.bytes.length);
+                    var3 += var18.bytes.length;
+                }
             }
         }
 

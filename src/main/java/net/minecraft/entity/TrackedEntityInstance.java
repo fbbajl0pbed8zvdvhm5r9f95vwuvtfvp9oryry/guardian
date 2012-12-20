@@ -3,7 +3,6 @@ package net.minecraft.entity;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.class_5114;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -266,7 +265,7 @@ public class TrackedEntityInstance {
                     this.players.add(var1);
                     Packet var6 = this.method_2182();
                     var1.field_2823.sendPacket(var6);
-                    if (this.trackedEntity instanceof ItemFrameEntity) {
+                    if (!this.trackedEntity.getDataTracker().isEmpty()) {
                         var1.field_2823.sendPacket(new EntityTrackerUpdateS2CPacket(this.trackedEntity.id, this.trackedEntity.getDataTracker(), true));
                     }
 
@@ -342,12 +341,7 @@ public class TrackedEntityInstance {
         }
 
         if (this.trackedEntity instanceof ItemEntity) {
-            ItemEntity var9 = (ItemEntity)this.trackedEntity;
-            class_5114 var12 = new class_5114(var9);
-            var9.x = var12.field_23078 / 32.0;
-            var9.y = var12.field_23079 / 32.0;
-            var9.z = var12.field_23080 / 32.0;
-            return var12;
+            return new EntitySpawnS2CPacket(this.trackedEntity, 2, 1);
         }
 
         if (this.trackedEntity instanceof ServerPlayerEntity) {
@@ -408,9 +402,13 @@ public class TrackedEntityInstance {
             return new EntitySpawnS2CPacket(this.trackedEntity, 72);
         }
 
+        if (this.trackedEntity instanceof FireworkRocketEntity) {
+            return new EntitySpawnS2CPacket(this.trackedEntity, 76);
+        }
+
         if (this.trackedEntity instanceof ExplosiveProjectileEntity) {
             ExplosiveProjectileEntity var6 = (ExplosiveProjectileEntity)this.trackedEntity;
-            EntitySpawnS2CPacket var10 = null;
+            EntitySpawnS2CPacket var9 = null;
             byte var3 = 63;
             if (this.trackedEntity instanceof SmallFireballEntity) {
                 var3 = 64;
@@ -419,15 +417,15 @@ public class TrackedEntityInstance {
             }
 
             if (var6.field_4040 != null) {
-                var10 = new EntitySpawnS2CPacket(this.trackedEntity, var3, ((ExplosiveProjectileEntity)this.trackedEntity).field_4040.id);
+                var9 = new EntitySpawnS2CPacket(this.trackedEntity, var3, ((ExplosiveProjectileEntity)this.trackedEntity).field_4040.id);
             } else {
-                var10 = new EntitySpawnS2CPacket(this.trackedEntity, var3, 0);
+                var9 = new EntitySpawnS2CPacket(this.trackedEntity, var3, 0);
             }
 
-            var10.velocityX = (int)(var6.powerX * 8000.0);
-            var10.velocityY = (int)(var6.powerY * 8000.0);
-            var10.velocityZ = (int)(var6.powerZ * 8000.0);
-            return var10;
+            var9.velocityX = (int)(var6.powerX * 8000.0);
+            var9.velocityY = (int)(var6.powerY * 8000.0);
+            var9.velocityZ = (int)(var6.powerZ * 8000.0);
+            return var9;
         } else if (this.trackedEntity instanceof EggEntity) {
             return new EntitySpawnS2CPacket(this.trackedEntity, 62);
         } else if (this.trackedEntity instanceof TntEntity) {

@@ -211,7 +211,16 @@ public class class_5 extends class_8 {
             if (!this.field_5[var18]) {
                 int var11 = Axis.OFFSET_X[var18] * 2;
                 int var12 = Axis.OFFSET_Z[var18] * 2;
-                this.field_5[var18] = this.method_69(var1, var3, var2, 10 + var11, -11, 10 + var12, field_6, 2 + var2.nextInt(5));
+                this.field_5[var18] = this.method_69(
+                    var1,
+                    var3,
+                    var2,
+                    10 + var11,
+                    -11,
+                    10 + var12,
+                    WeightedRandomChestContent.union(field_6, Item.ENCHANTED_BOOK.getLootTable(var2)),
+                    2 + var2.nextInt(5)
+                );
             }
         }
 

@@ -234,14 +234,16 @@ public class ClientPlayerInteractionManager {
         float var10 = (float)var8.y - var5;
         float var11 = (float)var8.z - var6;
         boolean var12 = false;
-        int var13 = var2.getBlock(var4, var5, var6);
-        if (var13 > 0 && Block.BLOCKS[var13].onActivated(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
-            var12 = true;
+        if (!var1.isSneaking() || var1.method_2640() == null) {
+            int var13 = var2.getBlock(var4, var5, var6);
+            if (var13 > 0 && Block.BLOCKS[var13].onActivated(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
+                var12 = true;
+            }
         }
 
         if (!var12 && var3 != null && var3.getItem() instanceof BlockItem) {
-            BlockItem var14 = (BlockItem)var3.getItem();
-            if (!var14.method_3463(var2, var4, var5, var6, var7, var1, var3)) {
+            BlockItem var16 = (BlockItem)var3.getItem();
+            if (!var16.method_3463(var2, var4, var5, var6, var7, var1, var3)) {
                 return false;
             }
         }
@@ -253,11 +255,11 @@ public class ClientPlayerInteractionManager {
             return false;
         } else if (this.gameMode.isCreative()) {
             int var17 = var3.getData();
-            int var15 = var3.count;
-            boolean var16 = var3.method_3413(var1, var2, var4, var5, var6, var7, var9, var10, var11);
+            int var14 = var3.count;
+            boolean var15 = var3.method_3413(var1, var2, var4, var5, var6, var7, var9, var10, var11);
             var3.setDamage(var17);
-            var3.count = var15;
-            return var16;
+            var3.count = var14;
+            return var15;
         } else {
             return var3.method_3413(var1, var2, var4, var5, var6, var7, var9, var10, var11);
         }

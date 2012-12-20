@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URI;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -34,6 +35,7 @@ public class TitleScreen extends Screen {
     private ButtonWidget resetDemoButton;
     private int ticks = 0;
     private int field_2278;
+    private String oldGl1;
     private static final String[] field_2279 = new String[]{
         "/title/bg/panorama0.png",
         "/title/bg/panorama1.png",
@@ -42,6 +44,12 @@ public class TitleScreen extends Screen {
         "/title/bg/panorama4.png",
         "/title/bg/panorama5.png"
     };
+    private int oldGl2Width;
+    private int oldGl1Width;
+    private int oldGlLeft;
+    private int oldGlTop;
+    private int oldGlRight;
+    private int oldGlBottom;
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -123,6 +131,22 @@ public class TitleScreen extends Screen {
         }
 
         this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var4 + 72 + 12));
+        this.oldGl1 = "";
+        String var5 = System.getProperty("os_architecture");
+        String var6 = System.getProperty("java_version");
+        if ("ppc".equalsIgnoreCase(var5)) {
+            this.oldGl1 = "§lNotice!§r PowerPC compatibility will be dropped in Minecraft 1.6";
+        } else if (var6 != null && var6.startsWith("1.5")) {
+            this.oldGl1 = "§lNotice!§r Java 1.5 compatibility will be dropped in Minecraft 1.6";
+        }
+
+        this.oldGl1Width = this.textRenderer.getStringWidth(this.oldGl1);
+        this.oldGl2Width = this.textRenderer.getStringWidth("Please click §nhere§r for more information.");
+        int var7 = Math.max(this.oldGl1Width, this.oldGl2Width);
+        this.oldGlLeft = (this.width - var7) / 2;
+        this.oldGlTop = ((ButtonWidget)this.buttons.get(0)).y - 24;
+        this.oldGlRight = this.oldGlLeft + var7;
+        this.oldGlBottom = this.oldGlTop + 24;
     }
 
     private void method_1724(int var1, int var2, Language var3) {
@@ -183,9 +207,21 @@ public class TitleScreen extends Screen {
     @Override
     public void confirmResult(boolean var1, int var2) {
         if (var1 && var2 == 12) {
-            LevelStorageAccess var3 = this.mc.getCurrentSave();
-            var3.clearAll();
-            var3.deleteLevel("Demo_World");
+            LevelStorageAccess var6 = this.mc.getCurrentSave();
+            var6.clearAll();
+            var6.deleteLevel("Demo_World");
+            this.mc.openScreen(this);
+        } else if (var2 == 13) {
+            if (var1) {
+                try {
+                    Class var3 = Class.forName("java.awt.Desktop");
+                    Object var4 = var3.getMethod("getDesktop").invoke(null);
+                    var3.getMethod("browse", URI.class).invoke(var4, new URI("http://tinyurl.com/javappc"));
+                } catch (Throwable var5) {
+                    var5.printStackTrace();
+                }
+            }
+
             this.mc.openScreen(this);
         }
     }
@@ -354,7 +390,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.4.5";
+        String var9 = "Minecraft 1.4.6";
         if (this.mc.isDemo()) {
             var9 = var9 + " Demo";
         }
@@ -362,7 +398,29 @@ public class TitleScreen extends Screen {
         this.drawWithShadow(this.textRenderer, var9, 2, this.height - 10, 16777215);
         String var10 = "Copyright Mojang AB. Do not distribute!";
         this.drawWithShadow(this.textRenderer, var10, this.width - this.textRenderer.getStringWidth(var10) - 2, this.height - 10, 16777215);
+        if (this.oldGl1 != null && this.oldGl1.length() > 0) {
+            fill(this.oldGlLeft - 2, this.oldGlTop - 2, this.oldGlRight + 2, this.oldGlBottom - 1, 1428160512);
+            this.drawWithShadow(this.textRenderer, this.oldGl1, this.oldGlLeft, this.oldGlTop, 16777215);
+            this.drawWithShadow(
+                this.textRenderer,
+                "Please click §nhere§r for more information.",
+                (this.width - this.oldGl2Width) / 2,
+                ((ButtonWidget)this.buttons.get(0)).y - 12,
+                16777215
+            );
+        }
+
         super.render(var1, var2, var3);
+    }
+
+    @Override
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
+        if (this.oldGl1.length() > 0 && var1 >= this.oldGlLeft && var1 <= this.oldGlRight && var2 >= this.oldGlTop && var2 <= this.oldGlBottom) {
+            ConfirmChatLinkScreen var4 = new ConfirmChatLinkScreen(this, "http://tinyurl.com/javappc", 13);
+            var4.disableWarning();
+            this.mc.openScreen(var4);
+        }
     }
 }
 

@@ -17,6 +17,7 @@ import net.minecraft.block.dispenser.BoatDispenserBehavior;
 import net.minecraft.block.dispenser.BucketDispenserBehavior;
 import net.minecraft.block.dispenser.EggDispenserBehavior;
 import net.minecraft.block.dispenser.FireballDispenserBehavior;
+import net.minecraft.block.dispenser.FireworksDispenserBehavior;
 import net.minecraft.block.dispenser.FluidDispenserBehavior;
 import net.minecraft.block.dispenser.MinecartDispenserBehavior;
 import net.minecraft.block.dispenser.PotionDispenserBehavior;
@@ -126,6 +127,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         DispenserBlock.BEHAVIOR_REGISTRY.put(Item.XP_BOTTLE, new XPBottleDispenserBehavior(this));
         DispenserBlock.BEHAVIOR_REGISTRY.put(Item.POTION, new PotionDispenserBehavior(this));
         DispenserBlock.BEHAVIOR_REGISTRY.put(Item.SPAWN_EGG, new SpawnEggDispenserBehavior(this));
+        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.FIREWORKS, new FireworksDispenserBehavior(this));
         DispenserBlock.BEHAVIOR_REGISTRY.put(Item.FIREBALL, new FireballDispenserBehavior(this));
         MinecartDispenserBehavior var1 = new MinecartDispenserBehavior(this);
         DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART, var1);
@@ -620,7 +622,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "1.4.5";
+        return "1.4.6";
     }
 
     public int getCurrentPlayerCount() {

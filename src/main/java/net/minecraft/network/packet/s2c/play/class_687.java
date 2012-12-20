@@ -22,6 +22,7 @@ public class class_687 extends Packet {
     private byte[] field_2534;
     private byte[][] field_2535;
     private int field_2536;
+    private boolean field_5275;
     private static byte[] field_2537 = new byte[0];
 
     public class_687() {
@@ -34,6 +35,7 @@ public class class_687 extends Packet {
         this.field_2530 = new int[var2];
         this.field_2531 = new int[var2];
         this.field_2535 = new byte[var2][];
+        this.field_5275 = !var1.isEmpty() && !((Chunk)var1.get(0)).world.dimension.hasNoSkylight;
         int var3 = 0;
 
         for (int var4 = 0; var4 < var2; var4++) {
@@ -70,6 +72,7 @@ public class class_687 extends Packet {
     public void readFrom(DataInputStream var1) {
         short var2 = var1.readShort();
         this.field_2536 = var1.readInt();
+        this.field_5275 = var1.readBoolean();
         this.field_2532 = new int[var2];
         this.field_2533 = new int[var2];
         this.field_2530 = new int[var2];
@@ -86,7 +89,7 @@ public class class_687 extends Packet {
 
         try {
             var4.inflate(var3);
-        } catch (DataFormatException var11) {
+        } catch (DataFormatException var12) {
             throw new IOException("Bad compressed data format");
         } finally {
             var4.end();
@@ -100,15 +103,22 @@ public class class_687 extends Packet {
             this.field_2530[var6] = var1.readShort();
             this.field_2531[var6] = var1.readShort();
             int var7 = 0;
+            int var8 = 0;
 
-            for (int var8 = 0; var8 < 16; var8++) {
-                var7 += this.field_2530[var6] >> var8 & 1;
+            for (int var9 = 0; var9 < 16; var9++) {
+                var7 += this.field_2530[var6] >> var9 & 1;
+                var8 += this.field_2531[var6] >> var9 & 1;
             }
 
-            int var13 = 2048 * 5 * var7 + 256;
-            this.field_2535[var6] = new byte[var13];
-            System.arraycopy(var3, var5, this.field_2535[var6], 0, var13);
-            var5 += var13;
+            int var14 = 2048 * 4 * var7 + 256;
+            var14 += 2048 * var8;
+            if (this.field_5275) {
+                var14 += 2048 * var7;
+            }
+
+            this.field_2535[var6] = new byte[var14];
+            System.arraycopy(var3, var5, this.field_2535[var6], 0, var14);
+            var5 += var14;
         }
     }
 
@@ -116,6 +126,7 @@ public class class_687 extends Packet {
     public void writeTo(DataOutputStream var1) {
         var1.writeShort(this.field_2532.length);
         var1.writeInt(this.field_2536);
+        var1.writeBoolean(this.field_5275);
         var1.write(this.field_2534, 0, this.field_2536);
 
         for (int var2 = 0; var2 < this.field_2532.length; var2++) {

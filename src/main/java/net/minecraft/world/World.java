@@ -22,6 +22,7 @@ import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -67,7 +68,6 @@ public abstract class World implements BlockView {
     protected float rainGradient;
     protected float thunderGradientPrev;
     protected float thunderGradient;
-    protected int field_23088 = 0;
     public int field_4553 = 0;
     public boolean field_4555 = false;
     public int difficulty;
@@ -909,7 +909,7 @@ public abstract class World implements BlockView {
         }
     }
 
-    public void method_3648(double var1, double var3, double var5, String var7, float var8, float var9) {
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
     }
 
     public void playRecord(String var1, int var2, int var3, int var4) {
@@ -1278,6 +1278,7 @@ public abstract class World implements BlockView {
             Entity var2 = (Entity)this.entities.get(var1);
 
             try {
+                var2.ticksAlive++;
                 var2.tick();
             } catch (Throwable var8) {
                 CrashReport var4 = CrashReport.create(var8, "Ticking entity");
@@ -1451,6 +1452,7 @@ public abstract class World implements BlockView {
                 if (var1.vehicle != null) {
                     var1.tickRiding();
                 } else {
+                    var1.ticksAlive++;
                     var1.tick();
                 }
             }
@@ -1924,10 +1926,6 @@ public abstract class World implements BlockView {
 
     protected void tickWeather() {
         if (!this.dimension.hasNoSkylight) {
-            if (this.field_23088 > 0) {
-                this.field_23088--;
-            }
-
             int var1 = this.levelProperties.getThunderTime();
             if (var1 <= 0) {
                 if (this.levelProperties.isThundering()) {
@@ -2611,7 +2609,7 @@ public abstract class World implements BlockView {
 
         for (int var12 = 0; var12 < this.playerEntities.size(); var12++) {
             PlayerEntity var13 = (PlayerEntity)this.playerEntities.get(var12);
-            if (!var13.abilities.invulnerable) {
+            if (!var13.abilities.invulnerable && var13.isAlive()) {
                 double var14 = var13.squaredDistanceTo(var1, var3, var5);
                 double var16 = var7;
                 if (var13.isSneaking()) {
@@ -2801,8 +2799,18 @@ public abstract class World implements BlockView {
     }
 
     public void dispatchEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
-        for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
-            ((WorldEventListener)this.eventListeners.get(var7)).dispatchEvent(var1, var2, var3, var4, var5, var6);
+        try {
+            for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
+                ((WorldEventListener)this.eventListeners.get(var7)).dispatchEvent(var1, var2, var3, var4, var5, var6);
+            }
+        } catch (Throwable var10) {
+            CrashReport var8 = CrashReport.create(var10, "Playing level event");
+            CrashReportSection var9 = var8.addElement("Level event being played");
+            var9.add("Block coordinates", CrashReportSection.createPositionStringInt(var3, var4, var5));
+            var9.add("Event source", var1);
+            var9.add("Event type", var2);
+            var9.add("Event data", var6);
+            throw new CrashException(var8);
         }
     }
 
@@ -2873,6 +2881,10 @@ public abstract class World implements BlockView {
         }
 
         return this.calender;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
     }
 }
 

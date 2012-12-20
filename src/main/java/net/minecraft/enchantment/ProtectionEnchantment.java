@@ -1,6 +1,8 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.util.math.MathHelper;
 
 public class ProtectionEnchantment extends Enchantment {
     private static final String[] TYPES = new String[]{"all", "fire", "fall", "explosion", "projectile"};
@@ -37,17 +39,17 @@ public class ProtectionEnchantment extends Enchantment {
         if (var2.isOutOfWorld()) {
             return 0;
         } else {
-            int var3 = (6 + var1 * var1) / 2;
+            float var3 = (6 + var1 * var1) / 3.0F;
             if (this.protectionTypeId == 0) {
-                return var3;
+                return MathHelper.floor(var3 * 0.75F);
             } else if (this.protectionTypeId == 1 && var2.isFire()) {
-                return var3;
+                return MathHelper.floor(var3 * 1.25F);
             } else if (this.protectionTypeId == 2 && var2 == DamageSource.FALL) {
-                return var3 * 2;
+                return MathHelper.floor(var3 * 2.5F);
             } else if ((this.protectionTypeId != 3 || var2 != DamageSource.field_3138) && var2 != DamageSource.EXPLOSION) {
-                return this.protectionTypeId == 4 && var2.isProjectile() ? var3 : 0;
+                return this.protectionTypeId == 4 && var2.isProjectile() ? MathHelper.floor(var3 * 1.5F) : 0;
             } else {
-                return var3;
+                return MathHelper.floor(var3 * 1.5F);
             }
         }
     }
@@ -65,6 +67,24 @@ public class ProtectionEnchantment extends Enchantment {
         } else {
             return super.differs(var1);
         }
+    }
+
+    public static int method_4659(Entity var0, int var1) {
+        int var2 = EnchantmentHelper.getLevel(Enchantment.FIRE_PROTECTION.id, var0.getArmorStacks());
+        if (var2 > 0) {
+            var1 -= MathHelper.floor(var1 * (var2 * 0.15F));
+        }
+
+        return var1;
+    }
+
+    public static double method_4658(Entity var0, double var1) {
+        int var3 = EnchantmentHelper.getLevel(Enchantment.BLAST_PROTECTION.id, var0.getArmorStacks());
+        if (var3 > 0) {
+            var1 -= MathHelper.floor(var1 * (var3 * 0.15F));
+        }
+
+        return var1;
     }
 }
 

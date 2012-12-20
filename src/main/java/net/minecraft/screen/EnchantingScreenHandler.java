@@ -13,6 +13,7 @@ import net.minecraft.inventory.EnchantingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.inventory.slot.class_1015;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -137,11 +138,24 @@ public class EnchantingScreenHandler extends ScreenHandler {
         if (this.enchantmentId[var2] > 0 && var3 != null && (var1.experienceLevel >= this.enchantmentId[var2] || var1.abilities.creativeMode)) {
             if (!this.world.isClient) {
                 List var4 = EnchantmentHelper.getEnchantmentInfoEntries(this.random, var3, this.enchantmentId[var2]);
+                boolean var5 = var3.id == Item.BOOK.id;
                 if (var4 != null) {
                     var1.incrementXp(-this.enchantmentId[var2]);
+                    if (var5) {
+                        var3.id = Item.ENCHANTED_BOOK.id;
+                    }
 
-                    for (EnchantmentLevelEntry var6 : var4) {
-                        var3.addEnchantment(var6.enchantment, var6.level);
+                    int var6 = var5 ? this.random.nextInt(var4.size()) : -1;
+
+                    for (int var7 = 0; var7 < var4.size(); var7++) {
+                        EnchantmentLevelEntry var8 = (EnchantmentLevelEntry)var4.get(var7);
+                        if (!var5 || var7 == var6) {
+                            if (var5) {
+                                Item.ENCHANTED_BOOK.addEnchantment(var3, var8);
+                            } else {
+                                var3.addEnchantment(var8.enchantment, var8.level);
+                            }
+                        }
                     }
 
                     this.onContentChanged(this.inventory);

@@ -59,6 +59,10 @@ public class DamageSource {
         return new ProjectileDamageSource("indirectMagic", var0, var1).setBypassesArmor().setUsesMagic();
     }
 
+    public static DamageSource thorns(Entity var0) {
+        return new EntityDamageSource("thorns", var0).setUsesMagic();
+    }
+
     public boolean isProjectile() {
         return this.projectile;
     }

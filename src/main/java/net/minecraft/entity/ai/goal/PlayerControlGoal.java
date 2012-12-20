@@ -83,10 +83,10 @@ public class PlayerControlGoal extends Goal {
             }
         }
 
-        float var21 = 0.16277136F / (var8 * var8 * var8);
+        float var22 = 0.16277136F / (var8 * var8 * var8);
         float var10 = MathHelper.sin(var2.yaw * (float) Math.PI / 180.0F);
         float var11 = MathHelper.cos(var2.yaw * (float) Math.PI / 180.0F);
-        float var12 = var2.method_2622() * var21;
+        float var12 = var2.method_2622() * var22;
         float var13 = Math.max(var7, 1.0F);
         var13 = var12 / var13;
         float var14 = var7 * var13;
@@ -130,7 +130,9 @@ public class PlayerControlGoal extends Goal {
             if (var20 != null && var20.id == Item.CARROT_ON_A_STICK.id) {
                 var20.method_3406(1, var1);
                 if (var20.count == 0) {
-                    var1.inventory.main[var1.inventory.selectedSlot] = new ItemStack(Item.field_4253);
+                    ItemStack var21 = new ItemStack(Item.field_4253);
+                    var21.setNbt(var20.nbt);
+                    var1.inventory.main[var1.inventory.selectedSlot] = var21;
                 }
             }
         }

@@ -118,7 +118,7 @@ public class DungeonFeature extends Feature {
     }
 
     private ItemStack method_4030(Random var1) {
-        int var2 = var1.nextInt(11);
+        int var2 = var1.nextInt(12);
         if (var2 == 0) {
             return new ItemStack(Item.SADDLE);
         } else if (var2 == 1) {
@@ -139,8 +139,10 @@ public class DungeonFeature extends Feature {
             return new ItemStack(Item.REDSTONE, var1.nextInt(4) + 1);
         } else if (var2 == 9 && var1.nextInt(10) == 0) {
             return new ItemStack(Item.ITEMS[Item.RECORD_13.id + var1.nextInt(2)]);
+        } else if (var2 == 10) {
+            return new ItemStack(Item.DYES, 1, 3);
         } else {
-            return var2 == 10 ? new ItemStack(Item.DYES, 1, 3) : null;
+            return var2 == 11 ? Item.ENCHANTED_BOOK.method_4605(var1) : null;
         }
     }
 

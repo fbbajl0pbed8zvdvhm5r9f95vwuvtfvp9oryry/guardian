@@ -16,7 +16,7 @@ import net.minecraft.util.Language;
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
     private static final GameOption[] field_1216 = new GameOption[]{
-        GameOption.MUSIC, GameOption.SOUND, GameOption.INVERT_MOUSE, GameOption.SENSITIVITY, GameOption.FOV, GameOption.DIFFICULTY
+        GameOption.MUSIC, GameOption.SOUND, GameOption.INVERT_MOUSE, GameOption.SENSITIVITY, GameOption.FOV, GameOption.DIFFICULTY, GameOption.TOUCHSCREEN
     };
     private final Screen parent;
     private final GameOptions options;
@@ -40,7 +40,7 @@ public class SettingsScreen extends Screen {
                         new class_394(
                             var6.method_882(),
                             this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
+                            this.height / 6 - 12 + 24 * (var2 >> 1),
                             var6,
                             this.options.getStringOption(var6),
                             this.options.getFLoatOption(var6)
@@ -48,7 +48,7 @@ public class SettingsScreen extends Screen {
                     );
             } else {
                 OptionButtonWidget var7 = new OptionButtonWidget(
-                    var6.method_882(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), var6, this.options.getStringOption(var6)
+                    var6.method_882(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 - 12 + 24 * (var2 >> 1), var6, this.options.getStringOption(var6)
                 );
                 if (var6 == GameOption.DIFFICULTY && this.mc.world != null && this.mc.world.getLevelProperties().isHardcore()) {
                     var7.active = false;
@@ -112,7 +112,7 @@ public class SettingsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 15, 16777215);
         super.render(var1, var2, var3);
     }
 }

@@ -147,7 +147,7 @@ public class EndermanEntity extends HostileEntity {
             }
         }
 
-        if (this.tickFire()) {
+        if (this.tickFire() || this.isOnFire()) {
             this.field_3415 = null;
             this.method_3080(false);
             this.teleportRandomly();
@@ -308,6 +308,7 @@ public class EndermanEntity extends HostileEntity {
             return false;
         }
 
+        this.method_3080(true);
         if (var1 instanceof ProjectileDamageSource) {
             for (int var3 = 0; var3 < 64; var3++) {
                 if (this.teleportRandomly()) {
@@ -317,10 +318,6 @@ public class EndermanEntity extends HostileEntity {
 
             return false;
         } else {
-            if (var1.getAttacker() instanceof PlayerEntity) {
-                this.method_3080(true);
-            }
-
             return super.damage(var1, var2);
         }
     }

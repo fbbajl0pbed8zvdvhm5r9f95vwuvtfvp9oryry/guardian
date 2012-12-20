@@ -125,7 +125,7 @@ public class Item {
     public static Item CLAY = new Item(81).method_3364(9, 3).setName("clay").setItemGroup(ItemGroup.MATERIALS);
     public static Item SUGARCANE = new PlaceableItem(82, Block.SUGARCANE).method_3364(11, 1).setName("reeds").setItemGroup(ItemGroup.MATERIALS);
     public static Item PAPER = new Item(83).method_3364(10, 3).setName("paper").setItemGroup(ItemGroup.MISC);
-    public static Item BOOK = new Item(84).method_3364(11, 3).setName("book").setItemGroup(ItemGroup.MISC);
+    public static Item BOOK = new BookItem(84).method_3364(11, 3).setName("book").setItemGroup(ItemGroup.MISC);
     public static Item SLIMEBALL = new Item(85).method_3364(14, 1).setName("slimeball").setItemGroup(ItemGroup.MISC);
     public static Item MINECART_CHEST = new MinecartItem(86, 1).method_3364(7, 9).setName("minecartChest");
     public static Item MINECART_FURNACE = new MinecartItem(87, 2).method_3364(7, 10).setName("minecartFurnace");
@@ -217,6 +217,9 @@ public class Item {
     public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).method_3364(6, 6).setName("carrotOnAStick");
     public static Item NETHER_STAR = new NetherStarItem(143).method_3364(9, 11).setName("netherStar").setItemGroup(ItemGroup.MATERIALS);
     public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).method_3364(8, 9).setName("pumpkinPie").setItemGroup(ItemGroup.FOOD);
+    public static Item FIREWORKS = new FireworkItem(145).method_3364(9, 12).setName("fireworks");
+    public static Item FIREWORKS_CHARGE = new FireworkChargeItem(146).method_3364(10, 12).setName("fireworksCharge").setItemGroup(ItemGroup.MISC);
+    public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147).method_3364(15, 12).setMaxCount(1).setName("enchantedBook");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").method_3364(0, 15).setName("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").method_3364(1, 15).setName("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").method_3364(2, 15).setName("record");

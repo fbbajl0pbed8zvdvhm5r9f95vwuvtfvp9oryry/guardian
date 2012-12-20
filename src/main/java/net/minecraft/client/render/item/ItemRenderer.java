@@ -31,22 +31,26 @@ public class ItemRenderer extends EntityRenderer {
 
     public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
         this.field_2126.setSeed(187L);
-        ItemStack var10 = var1.field_23087;
+        ItemStack var10 = var1.method_4548();
         if (var10.getItem() != null) {
             GL11.glPushMatrix();
             float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.hoverHeight) * 0.1F + 0.1F;
             float var12 = ((var1.age + var9) / 20.0F + var1.hoverHeight) * (180.0F / (float)Math.PI);
             byte var13 = 1;
-            if (var1.field_23087.count > 1) {
+            if (var1.method_4548().count > 1) {
                 var13 = 2;
             }
 
-            if (var1.field_23087.count > 5) {
+            if (var1.method_4548().count > 5) {
                 var13 = 3;
             }
 
-            if (var1.field_23087.count > 20) {
+            if (var1.method_4548().count > 20) {
                 var13 = 4;
+            }
+
+            if (var1.method_4548().count > 40) {
+                var13 = 5;
             }
 
             GL11.glTranslatef((float)var2, (float)var4 + var11, (float)var6);
@@ -86,7 +90,6 @@ public class ItemRenderer extends EntityRenderer {
                 if (field_5197) {
                     GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
                     GL11.glTranslatef(0.0F, -0.05F, 0.0F);
-                    GL11.glDisable(2896);
                 } else {
                     GL11.glScalef(0.5F, 0.5F, 0.5F);
                 }
@@ -94,6 +97,7 @@ public class ItemRenderer extends EntityRenderer {
                 this.method_1529("/gui/items.png");
 
                 for (int var15 = 0; var15 <= 1; var15++) {
+                    this.field_2126.setSeed(187L);
                     int var16 = var10.getItem().method_3369(var10.getData(), var15);
                     float var17 = 1.0F;
                     if (this.field_2123) {
@@ -102,15 +106,15 @@ public class ItemRenderer extends EntityRenderer {
                         float var20 = (var18 >> 8 & 0xFF) / 255.0F;
                         float var21 = (var18 & 0xFF) / 255.0F;
                         GL11.glColor4f(var19 * var17, var20 * var17, var21 * var17, 1.0F);
+                        this.method_4335(var1, var16, var13, var9, var19 * var17, var20 * var17, var21 * var17);
+                    } else {
+                        this.method_4335(var1, var16, var13, var9, 1.0F, 1.0F, 1.0F);
                     }
-
-                    this.method_22509(var16, var13);
                 }
             } else {
                 if (field_5197) {
                     GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
                     GL11.glTranslatef(0.0F, -0.05F, 0.0F);
-                    GL11.glDisable(2896);
                 } else {
                     GL11.glScalef(0.5F, 0.5F, 0.5F);
                 }
@@ -128,10 +132,10 @@ public class ItemRenderer extends EntityRenderer {
                     float var28 = (var24 >> 8 & 0xFF) / 255.0F;
                     float var31 = (var24 & 0xFF) / 255.0F;
                     float var33 = 1.0F;
-                    GL11.glColor4f(var26 * var33, var28 * var33, var31 * var33, 1.0F);
+                    this.method_4335(var1, var22, var13, var9, var26 * var33, var28 * var33, var31 * var33);
+                } else {
+                    this.method_4335(var1, var22, var13, var9, 1.0F, 1.0F, 1.0F);
                 }
-
-                this.method_22509(var22, var13);
             }
 
             GL11.glDisable(32826);
@@ -139,34 +143,106 @@ public class ItemRenderer extends EntityRenderer {
         }
     }
 
-    private void method_22509(int var1, int var2) {
-        Tessellator var3 = Tessellator.INSTANCE;
-        float var4 = (var1 % 16 * 16 + 0) / 256.0F;
-        float var5 = (var1 % 16 * 16 + 16) / 256.0F;
-        float var6 = (var1 / 16 * 16 + 0) / 256.0F;
-        float var7 = (var1 / 16 * 16 + 16) / 256.0F;
-        float var8 = 1.0F;
-        float var9 = 0.5F;
-        float var10 = 0.25F;
-
-        for (int var11 = 0; var11 < var2; var11++) {
+    private void method_4335(ItemEntity var1, int var2, int var3, float var4, float var5, float var6, float var7) {
+        Tessellator var8 = Tessellator.INSTANCE;
+        float var9 = (var2 % 16 * 16 + 0) / 256.0F;
+        float var10 = (var2 % 16 * 16 + 16) / 256.0F;
+        float var11 = (var2 / 16 * 16 + 0) / 256.0F;
+        float var12 = (var2 / 16 * 16 + 16) / 256.0F;
+        float var13 = 1.0F;
+        float var14 = 0.5F;
+        float var15 = 0.25F;
+        if (this.dispatcher.options.fancyGraphics) {
             GL11.glPushMatrix();
-            if (var11 > 0) {
-                float var12 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                float var13 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                float var14 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                GL11.glTranslatef(var12, var13, var14);
+            if (field_5197) {
+                GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            } else {
+                GL11.glRotatef(((var1.age + var4) / 20.0F + var1.hoverHeight) * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
             }
 
-            GL11.glRotatef(180.0F - this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
-            var3.begin();
-            var3.normal(0.0F, 1.0F, 0.0F);
-            var3.vertex(0.0F - var9, 0.0F - var10, 0.0, var4, var7);
-            var3.vertex(var8 - var9, 0.0F - var10, 0.0, var5, var7);
-            var3.vertex(var8 - var9, 1.0F - var10, 0.0, var5, var6);
-            var3.vertex(0.0F - var9, 1.0F - var10, 0.0, var4, var6);
-            var3.end();
+            float var16 = 0.0625F;
+            float var17 = 0.021875F;
+            ItemStack var18 = var1.method_4548();
+            int var19 = var18.count;
+            byte var24;
+            if (var19 < 2) {
+                var24 = 1;
+            } else if (var19 < 16) {
+                var24 = 2;
+            } else if (var19 < 32) {
+                var24 = 3;
+            } else {
+                var24 = 4;
+            }
+
+            GL11.glTranslatef(-var14, -var15, -((var16 + var17) * var24 / 2.0F));
+
+            for (int var20 = 0; var20 < var24; var20++) {
+                GL11.glTranslatef(0.0F, 0.0F, var16 + var17);
+                if (Block.BLOCKS[var18.id] != null) {
+                    this.method_1529("/terrain.png");
+                } else {
+                    this.method_1529("/gui/items.png");
+                }
+
+                GL11.glColor4f(var5, var6, var7, 1.0F);
+                HeldItemRenderer.method_4306(var8, var10, var11, var9, var12, var16);
+                if (var18 != null && var18.hasEnchantmentGlint()) {
+                    GL11.glDepthFunc(514);
+                    GL11.glDisable(2896);
+                    this.dispatcher.textureManager.bindTexture(this.dispatcher.textureManager.getTextureFromPath("%blur%/misc/glint.png"));
+                    GL11.glEnable(3042);
+                    GL11.glBlendFunc(768, 1);
+                    float var21 = 0.76F;
+                    GL11.glColor4f(0.5F * var21, 0.25F * var21, 0.8F * var21, 1.0F);
+                    GL11.glMatrixMode(5890);
+                    GL11.glPushMatrix();
+                    float var22 = 0.125F;
+                    GL11.glScalef(var22, var22, var22);
+                    float var23 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
+                    GL11.glTranslatef(var23, 0.0F, 0.0F);
+                    GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
+                    HeldItemRenderer.method_4306(var8, 0.0F, 0.0F, 1.0F, 1.0F, var16);
+                    GL11.glPopMatrix();
+                    GL11.glPushMatrix();
+                    GL11.glScalef(var22, var22, var22);
+                    var23 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
+                    GL11.glTranslatef(-var23, 0.0F, 0.0F);
+                    GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
+                    HeldItemRenderer.method_4306(var8, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
+                    GL11.glPopMatrix();
+                    GL11.glMatrixMode(5888);
+                    GL11.glDisable(3042);
+                    GL11.glEnable(2896);
+                    GL11.glDepthFunc(515);
+                }
+            }
+
             GL11.glPopMatrix();
+        } else {
+            for (int var25 = 0; var25 < var3; var25++) {
+                GL11.glPushMatrix();
+                if (var25 > 0) {
+                    float var26 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    float var27 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    float var28 = (this.field_2126.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    GL11.glTranslatef(var26, var27, var28);
+                }
+
+                if (!field_5197) {
+                    GL11.glRotatef(180.0F - this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
+                }
+
+                GL11.glColor4f(var5, var6, var7, 1.0F);
+                var8.begin();
+                var8.normal(0.0F, 1.0F, 0.0F);
+                var8.vertex(0.0F - var14, 0.0F - var15, 0.0, var9, var12);
+                var8.vertex(var13 - var14, 0.0F - var15, 0.0, var10, var12);
+                var8.vertex(var13 - var14, 1.0F - var15, 0.0, var10, var11);
+                var8.vertex(0.0F - var14, 1.0F - var15, 0.0, var9, var11);
+                var8.end();
+                GL11.glPopMatrix();
+            }
         }
     }
 

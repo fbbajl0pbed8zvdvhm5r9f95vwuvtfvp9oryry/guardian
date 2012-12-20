@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -87,35 +88,36 @@ public class Explosion {
 
         this.affectedBlocks.addAll(var2);
         this.power *= 2.0F;
-        int var28 = MathHelper.floor(this.x - this.power - 1.0);
-        int var29 = MathHelper.floor(this.x + this.power + 1.0);
-        int var30 = MathHelper.floor(this.y - this.power - 1.0);
-        int var32 = MathHelper.floor(this.y + this.power + 1.0);
+        int var29 = MathHelper.floor(this.x - this.power - 1.0);
+        int var30 = MathHelper.floor(this.x + this.power + 1.0);
+        int var31 = MathHelper.floor(this.y - this.power - 1.0);
+        int var33 = MathHelper.floor(this.y + this.power + 1.0);
         int var7 = MathHelper.floor(this.z - this.power - 1.0);
-        int var34 = MathHelper.floor(this.z + this.power + 1.0);
-        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.getLocalPool().getOrCreate(var28, var30, var7, var29, var32, var34));
-        Vec3d var36 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+        int var35 = MathHelper.floor(this.z + this.power + 1.0);
+        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.getLocalPool().getOrCreate(var29, var31, var7, var30, var33, var35));
+        Vec3d var37 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
 
         for (int var11 = 0; var11 < var9.size(); var11++) {
-            Entity var37 = (Entity)var9.get(var11);
-            double var13 = var37.distanceTo(this.x, this.y, this.z) / this.power;
+            Entity var38 = (Entity)var9.get(var11);
+            double var13 = var38.distanceTo(this.x, this.y, this.z) / this.power;
             if (var13 <= 1.0) {
-                double var38 = var37.x - this.x;
-                double var40 = var37.y + var37.getEyeHeight() - this.y;
-                double var42 = var37.z - this.z;
-                double var44 = MathHelper.sqrt(var38 * var38 + var40 * var40 + var42 * var42);
-                if (var44 != 0.0) {
-                    var38 /= var44;
-                    var40 /= var44;
-                    var42 /= var44;
-                    double var45 = this.world.method_3612(var36, var37.boundingBox);
-                    double var46 = (1.0 - var13) * var45;
-                    var37.damage(DamageSource.field_3138, (int)((var46 * var46 + var46) / 2.0 * 8.0 * this.power + 1.0));
-                    var37.velocityX += var38 * var46;
-                    var37.velocityY += var40 * var46;
-                    var37.velocityZ += var42 * var46;
-                    if (var37 instanceof PlayerEntity) {
-                        this.affectedPlayers.put((PlayerEntity)var37, this.world.getVectorPool().getOrCreate(var38 * var46, var40 * var46, var42 * var46));
+                double var39 = var38.x - this.x;
+                double var41 = var38.y + var38.getEyeHeight() - this.y;
+                double var43 = var38.z - this.z;
+                double var45 = MathHelper.sqrt(var39 * var39 + var41 * var41 + var43 * var43);
+                if (var45 != 0.0) {
+                    var39 /= var45;
+                    var41 /= var45;
+                    var43 /= var45;
+                    double var46 = this.world.method_3612(var37, var38.boundingBox);
+                    double var47 = (1.0 - var13) * var46;
+                    var38.damage(DamageSource.field_3138, (int)((var47 * var47 + var47) / 2.0 * 8.0 * this.power + 1.0));
+                    double var48 = ProtectionEnchantment.method_4658(var38, var47);
+                    var38.velocityX += var39 * var48;
+                    var38.velocityY += var41 * var48;
+                    var38.velocityZ += var43 * var48;
+                    if (var38 instanceof PlayerEntity) {
+                        this.affectedPlayers.put((PlayerEntity)var38, this.world.getVectorPool().getOrCreate(var39 * var47, var41 * var47, var43 * var47));
                     }
                 }
             }

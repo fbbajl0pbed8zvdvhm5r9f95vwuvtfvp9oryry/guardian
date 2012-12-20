@@ -20,7 +20,7 @@ import net.minecraft.util.ScheduledTick;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
-public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
+public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     private List field_4779 = new ArrayList();
     private Set chunksBeingSaved = new HashSet();
     private Object field_4781 = new Object();
@@ -175,64 +175,70 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
         var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
         ChunkSection[] var4 = var1.getBlockStorage();
         NbtList var5 = new NbtList("Sections");
+        boolean var6 = !var2.dimension.hasNoSkylight;
 
-        for (ChunkSection var9 : var4) {
-            if (var9 != null) {
-                NbtCompound var10 = new NbtCompound();
-                var10.putByte("Y", (byte)(var9.getYOffset() >> 4 & 0xFF));
-                var10.putByteArray("Blocks", var9.getBlocks());
-                if (var9.method_3944() != null) {
-                    var10.putByteArray("Add", var9.method_3944().bytes);
+        for (ChunkSection var10 : var4) {
+            if (var10 != null) {
+                NbtCompound var11 = new NbtCompound();
+                var11.putByte("Y", (byte)(var10.getYOffset() >> 4 & 0xFF));
+                var11.putByteArray("Blocks", var10.getBlocks());
+                if (var10.method_3944() != null) {
+                    var11.putByteArray("Add", var10.method_3944().bytes);
                 }
 
-                var10.putByteArray("Data", var9.getBlockData().bytes);
-                var10.putByteArray("SkyLight", var9.getSkyLight().bytes);
-                var10.putByteArray("BlockLight", var9.getBlockLight().bytes);
-                var5.addItem(var10);
+                var11.putByteArray("Data", var10.getBlockData().bytes);
+                var11.putByteArray("BlockLight", var10.getBlockLight().bytes);
+                if (var6) {
+                    var11.putByteArray("SkyLight", var10.getSkyLight().bytes);
+                } else {
+                    var11.putByteArray("SkyLight", new byte[var10.getBlockLight().bytes.length]);
+                }
+
+                var5.addItem(var11);
             }
         }
 
         var3.put("Sections", var5);
         var3.putByteArray("Biomes", var1.getBiomeArray());
         var1.containsEntities = false;
-        NbtList var15 = new NbtList();
+        NbtList var16 = new NbtList();
 
-        for (int var16 = 0; var16 < var1.entities.length; var16++) {
-            for (Entity var21 : var1.entities[var16]) {
+        for (int var17 = 0; var17 < var1.entities.length; var17++) {
+            for (Entity var22 : var1.entities[var17]) {
                 var1.containsEntities = true;
-                NbtCompound var24 = new NbtCompound();
-                if (var21.saveToNbt(var24)) {
-                    var15.addItem(var24);
+                NbtCompound var25 = new NbtCompound();
+                if (var22.saveToNbt(var25)) {
+                    var16.addItem(var25);
                 }
             }
         }
 
-        var3.put("Entities", var15);
-        NbtList var17 = new NbtList();
+        var3.put("Entities", var16);
+        NbtList var18 = new NbtList();
 
-        for (BlockEntity var22 : var1.blockEntities.values()) {
-            NbtCompound var25 = new NbtCompound();
-            var22.toNbt(var25);
-            var17.addItem(var25);
+        for (BlockEntity var23 : var1.blockEntities.values()) {
+            NbtCompound var26 = new NbtCompound();
+            var23.toNbt(var26);
+            var18.addItem(var26);
         }
 
-        var3.put("TileEntities", var17);
-        List var20 = var2.getScheduledTicks(var1, false);
-        if (var20 != null) {
-            long var23 = var2.getLastUpdateTime();
-            NbtList var11 = new NbtList();
+        var3.put("TileEntities", var18);
+        List var21 = var2.getScheduledTicks(var1, false);
+        if (var21 != null) {
+            long var24 = var2.getLastUpdateTime();
+            NbtList var12 = new NbtList();
 
-            for (ScheduledTick var13 : var20) {
-                NbtCompound var14 = new NbtCompound();
-                var14.putInt("i", var13.blockId);
-                var14.putInt("x", var13.x);
-                var14.putInt("y", var13.y);
-                var14.putInt("z", var13.z);
-                var14.putInt("t", (int)(var13.time - var23));
-                var11.addItem(var14);
+            for (ScheduledTick var14 : var21) {
+                NbtCompound var15 = new NbtCompound();
+                var15.putInt("i", var14.blockId);
+                var15.putInt("x", var14.x);
+                var15.putInt("y", var14.y);
+                var15.putInt("z", var14.z);
+                var15.putInt("t", (int)(var14.time - var24));
+                var12.addItem(var15);
             }
 
-            var3.put("TileTicks", var11);
+            var3.put("TileTicks", var12);
         }
     }
 
@@ -245,21 +251,25 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
         NbtList var6 = var2.getList("Sections");
         byte var7 = 16;
         ChunkSection[] var8 = new ChunkSection[var7];
+        boolean var9 = !var1.dimension.hasNoSkylight;
 
-        for (int var9 = 0; var9 < var6.size(); var9++) {
-            NbtCompound var10 = (NbtCompound)var6.getItem(var9);
-            byte var11 = var10.getByte("Y");
-            ChunkSection var12 = new ChunkSection(var11 << 4);
-            var12.setBlocks(var10.getByteArray("Blocks"));
-            if (var10.contains("Add")) {
-                var12.method_3928(new ChunkNibbleArray(var10.getByteArray("Add"), 4));
+        for (int var10 = 0; var10 < var6.size(); var10++) {
+            NbtCompound var11 = (NbtCompound)var6.getItem(var10);
+            byte var12 = var11.getByte("Y");
+            ChunkSection var13 = new ChunkSection(var12 << 4, var9);
+            var13.setBlocks(var11.getByteArray("Blocks"));
+            if (var11.contains("Add")) {
+                var13.method_3928(new ChunkNibbleArray(var11.getByteArray("Add"), 4));
             }
 
-            var12.setBlockData(new ChunkNibbleArray(var10.getByteArray("Data"), 4));
-            var12.setSkyLight(new ChunkNibbleArray(var10.getByteArray("SkyLight"), 4));
-            var12.setBlockLight(new ChunkNibbleArray(var10.getByteArray("BlockLight"), 4));
-            var12.calculateCounts();
-            var8[var11] = var12;
+            var13.setBlockData(new ChunkNibbleArray(var11.getByteArray("Data"), 4));
+            var13.setBlockLight(new ChunkNibbleArray(var11.getByteArray("BlockLight"), 4));
+            if (var9) {
+                var13.setSkyLight(new ChunkNibbleArray(var11.getByteArray("SkyLight"), 4));
+            }
+
+            var13.calculateCounts();
+            var8[var12] = var13;
         }
 
         var5.setLevelChunkSections(var8);
@@ -267,35 +277,35 @@ public class ThreadedAnvilChunkStorage implements FileIoCallback, ChunkStorage {
             var5.setBiomeArray(var2.getByteArray("Biomes"));
         }
 
-        NbtList var14 = var2.getList("Entities");
-        if (var14 != null) {
-            for (int var15 = 0; var15 < var14.size(); var15++) {
-                NbtCompound var17 = (NbtCompound)var14.getItem(var15);
-                Entity var20 = EntityType.createInstanceFromNbt(var17, var1);
+        NbtList var15 = var2.getList("Entities");
+        if (var15 != null) {
+            for (int var16 = 0; var16 < var15.size(); var16++) {
+                NbtCompound var18 = (NbtCompound)var15.getItem(var16);
+                Entity var21 = EntityType.createInstanceFromNbt(var18, var1);
                 var5.containsEntities = true;
-                if (var20 != null) {
-                    var5.addEntity(var20);
+                if (var21 != null) {
+                    var5.addEntity(var21);
                 }
             }
         }
 
-        NbtList var16 = var2.getList("TileEntities");
-        if (var16 != null) {
-            for (int var18 = 0; var18 < var16.size(); var18++) {
-                NbtCompound var21 = (NbtCompound)var16.getItem(var18);
-                BlockEntity var13 = BlockEntity.createFromNbt(var21);
-                if (var13 != null) {
-                    var5.addBlockEntity(var13);
+        NbtList var17 = var2.getList("TileEntities");
+        if (var17 != null) {
+            for (int var19 = 0; var19 < var17.size(); var19++) {
+                NbtCompound var22 = (NbtCompound)var17.getItem(var19);
+                BlockEntity var14 = BlockEntity.createFromNbt(var22);
+                if (var14 != null) {
+                    var5.addBlockEntity(var14);
                 }
             }
         }
 
         if (var2.contains("TileTicks")) {
-            NbtList var19 = var2.getList("TileTicks");
-            if (var19 != null) {
-                for (int var22 = 0; var22 < var19.size(); var22++) {
-                    NbtCompound var23 = (NbtCompound)var19.getItem(var22);
-                    var1.method_3653(var23.getInt("x"), var23.getInt("y"), var23.getInt("z"), var23.getInt("i"), var23.getInt("t"));
+            NbtList var20 = var2.getList("TileTicks");
+            if (var20 != null) {
+                for (int var23 = 0; var23 < var20.size(); var23++) {
+                    NbtCompound var24 = (NbtCompound)var20.getItem(var23);
+                    var1.method_3653(var24.getInt("x"), var24.getInt("y"), var24.getInt("z"), var24.getInt("i"), var24.getInt("t"));
                 }
             }
         }

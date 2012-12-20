@@ -4276,7 +4276,7 @@ public class BlockRenderer {
     private boolean method_4317(BeaconBlock var1, int var2, int var3, int var4) {
         float var5 = 0.1875F;
         this.method_4312(Block.OBSIDIAN.field_439);
-        this.method_4311(0.125, 0.0, 0.125, 0.875, var5, 0.875);
+        this.method_4311(0.125, 0.00625F, 0.125, 0.875, var5, 0.875);
         this.renderCube(var1, var2, var3, var4);
         this.method_4312(Block.GLASS_BLOCK.field_439);
         this.method_4311(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);

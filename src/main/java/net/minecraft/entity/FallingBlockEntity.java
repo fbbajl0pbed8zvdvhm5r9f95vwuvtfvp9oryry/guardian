@@ -8,6 +8,7 @@ import net.minecraft.block.SandBlock;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -18,7 +19,7 @@ public class FallingBlockEntity extends Entity {
     public boolean dropping = true;
     private boolean destroyedOnLanding = false;
     private boolean hurtEntities = false;
-    private int fallHurtMax = 20;
+    private int fallHurtMax = 40;
     private float fallHurtAmount = 2.0F;
 
     public FallingBlockEntity(World var1) {
@@ -78,11 +79,12 @@ public class FallingBlockEntity extends Entity {
                 int var2 = MathHelper.floor(this.y);
                 int var3 = MathHelper.floor(this.z);
                 if (this.timeFalling == 1) {
-                    if (this.timeFalling == 1 && this.world.getBlock(var1, var2, var3) == this.field_3888) {
-                        this.world.method_3690(var1, var2, var3, 0);
-                    } else {
+                    if (this.timeFalling != 1 || this.world.getBlock(var1, var2, var3) != this.field_3888) {
                         this.remove();
+                        return;
                     }
+
+                    this.world.method_3690(var1, var2, var3, 0);
                 }
 
                 if (this.onGround) {
@@ -184,6 +186,13 @@ public class FallingBlockEntity extends Entity {
 
     public void setHurtingEntities(boolean var1) {
         this.hurtEntities = var1;
+    }
+
+    @Override
+    public void populateCrashReport(CrashReportSection var1) {
+        super.populateCrashReport(var1);
+        var1.add("Immitating block ID", this.field_3888);
+        var1.add("Immitating block data", this.field_3889);
     }
 
     @Environment(EnvType.CLIENT)

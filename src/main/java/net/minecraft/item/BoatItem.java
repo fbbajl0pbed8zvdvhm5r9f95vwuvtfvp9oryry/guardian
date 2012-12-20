@@ -72,6 +72,7 @@ public class BoatItem extends Item {
             }
 
             BoatEntity var36 = new BoatEntity(var2, var33 + 0.5F, var34 + 1.0F, var35 + 0.5F);
+            var36.yaw = ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
             if (!var2.doesBoxCollide(var36, var36.boundingBox.expand(-0.1, -0.1, -0.1)).isEmpty()) {
                 return var1;
             }

@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -93,6 +94,10 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
             int var5 = EnchantmentHelper.method_4646(this);
             if (var5 > 0) {
                 var1.setOnFireFor(var5 * 4);
+            }
+
+            if (var1 instanceof MobEntity) {
+                ThornsEnchantment.method_4661(this, (MobEntity)var1, this.random);
             }
         }
 

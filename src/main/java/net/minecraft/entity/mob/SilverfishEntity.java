@@ -69,7 +69,7 @@ public class SilverfishEntity extends HostileEntity {
     protected void method_2685(Entity var1, float var2) {
         if (this.attackTime <= 0 && var2 < 1.2F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
             this.attackTime = 20;
-            var1.damage(DamageSource.mob(this), this.method_4551(var1));
+            this.method_2671(var1);
         }
     }
 

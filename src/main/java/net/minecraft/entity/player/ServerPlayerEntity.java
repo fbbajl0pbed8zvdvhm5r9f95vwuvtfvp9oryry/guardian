@@ -233,7 +233,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     @Override
     public void dropInventory(DamageSource var1) {
-        this.server.getPlayerManager().sendToAll(new ChatMessageS2CPacket(var1.method_2420(this)));
+        this.server.getPlayerManager().method_4401(var1.method_2420(this));
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
         }
@@ -246,7 +246,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
 
         boolean var3 = this.server.isDedicated() && this.server.isPvpEnabled() && "fall".equals(var1.name);
-        if (!var3 && this.spawnProtectionTicks > 0) {
+        if (!var3 && this.spawnProtectionTicks > 0 && var1 != DamageSource.OUT_OF_WORLD) {
             return false;
         }
 

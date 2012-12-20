@@ -57,6 +57,9 @@ public class GameOptions {
     public boolean pauseOnLostFocus = true;
     public boolean field_5053 = true;
     public boolean touchscreen = false;
+    public int overrideWidth = 0;
+    public int overrideHeight = 0;
+    public boolean heldItemTooltips = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -522,6 +525,18 @@ public class GameOptions {
                         this.touchscreen = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("overrideHeight")) {
+                        this.overrideHeight = Integer.parseInt(var3[1]);
+                    }
+
+                    if (var3[0].equals("overrideWidth")) {
+                        this.overrideWidth = Integer.parseInt(var3[1]);
+                    }
+
+                    if (var3[0].equals("heldItemTooltips")) {
+                        this.heldItemTooltips = var3[1].equals("true");
+                    }
+
                     for (int var4 = 0; var4 < this.allKeys.length; var4++) {
                         if (var3[0].equals("key_" + this.allKeys[var4].translationKey)) {
                             this.allKeys[var4].code = Integer.parseInt(var3[1]);
@@ -585,6 +600,9 @@ public class GameOptions {
             var1.println("pauseOnLostFocus:" + this.pauseOnLostFocus);
             var1.println("showCape:" + this.field_5053);
             var1.println("touchscreen:" + this.touchscreen);
+            var1.println("overrideWidth:" + this.overrideWidth);
+            var1.println("overrideHeight:" + this.overrideHeight);
+            var1.println("heldItemTooltips:" + this.heldItemTooltips);
 
             for (int var2 = 0; var2 < this.allKeys.length; var2++) {
                 var1.println("key_" + this.allKeys[var2].translationKey + ":" + this.allKeys[var2].code);
