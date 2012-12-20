@@ -19,7 +19,7 @@ public class FallingBlockEntity extends Entity {
     public boolean dropping = true;
     private boolean brokeAnvil = false;
     private boolean hurtingEntities = false;
-    private int maxFallHurt = 30;
+    private int maxFallHurt = 40;
     private float fallHurtAmount = 2.0F;
 
     public FallingBlockEntity(World var1) {

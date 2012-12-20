@@ -153,7 +153,7 @@ public class PathNavigation {
 
         float var8 = this.mob.width * this.mob.width;
 
-        for (int var4 = this.path.getCurrentIndex(); var4 < var2 - 1; var4++) {
+        for (int var4 = this.path.getCurrentIndex(); var4 < var2; var4++) {
             if (var1.squaredDistanceTo(this.path.getPos(this.mob, var4)) < var8) {
                 this.path.setCurrentIndex(var4 + 1);
             }

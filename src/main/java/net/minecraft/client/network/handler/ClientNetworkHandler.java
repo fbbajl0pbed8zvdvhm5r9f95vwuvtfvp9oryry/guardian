@@ -1034,6 +1034,8 @@ public class ClientNetworkHandler extends PacketHandler {
             } else if (var4 == 103) {
                 this.minecraft.gui.getChat().addTranslatableMessage("demo.help.inventory", Keyboard.getKeyName(var5.inventoryKey.keyCode));
             }
+        } else if (var3 == 6) {
+            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.15F, 0.45F, false);
         }
     }
 

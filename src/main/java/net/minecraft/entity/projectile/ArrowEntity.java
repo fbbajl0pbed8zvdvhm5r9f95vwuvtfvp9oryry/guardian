@@ -14,6 +14,8 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.GameEventPacket;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -37,11 +39,13 @@ public class ArrowEntity extends Entity implements Dispensable {
 
     public ArrowEntity(World var1) {
         super(var1);
+        this.viewDistanceScaling = 10.0;
         this.setSize(0.5F, 0.5F);
     }
 
     public ArrowEntity(World var1, double var2, double var4, double var6) {
         super(var1);
+        this.viewDistanceScaling = 10.0;
         this.setSize(0.5F, 0.5F);
         this.setPosition(var2, var4, var6);
         this.eyeHeight = 0.0F;
@@ -49,6 +53,7 @@ public class ArrowEntity extends Entity implements Dispensable {
 
     public ArrowEntity(World var1, MobEntity var2, MobEntity var3, float var4, float var5) {
         super(var1);
+        this.viewDistanceScaling = 10.0;
         this.shooter = var2;
         if (var2 instanceof PlayerEntity) {
             this.pickup = 1;
@@ -73,6 +78,7 @@ public class ArrowEntity extends Entity implements Dispensable {
 
     public ArrowEntity(World var1, MobEntity var2, float var3) {
         super(var1);
+        this.viewDistanceScaling = 10.0;
         this.shooter = var2;
         if (var2 instanceof PlayerEntity) {
             this.pickup = 1;
@@ -249,6 +255,12 @@ public class ArrowEntity extends Entity implements Dispensable {
                             }
 
                             ThornsEnchantment.applyDamageWildcard(this.shooter, var31, this.random);
+                            if (this.shooter != null
+                                && var4.entity != this.shooter
+                                && var4.entity instanceof PlayerEntity
+                                && this.shooter instanceof ServerPlayerEntity) {
+                                ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventPacket(6, 0));
+                            }
                         }
 
                         this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));

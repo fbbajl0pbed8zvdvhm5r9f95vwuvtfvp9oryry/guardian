@@ -21,7 +21,8 @@ public class OptionsScreen extends Screen {
         GameOptions__Option.INVERT_MOUSE,
         GameOptions__Option.SENSITIVITY,
         GameOptions__Option.FOV,
-        GameOptions__Option.DIFFICULTY
+        GameOptions__Option.DIFFICULTY,
+        GameOptions__Option.TOUCHSCREEN
     };
     private final Screen parent;
     private final GameOptions options;
@@ -45,7 +46,7 @@ public class OptionsScreen extends Screen {
                         new OptionSliderWidget(
                             var6.getId(),
                             this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
+                            this.height / 6 - 12 + 24 * (var2 >> 1),
                             var6,
                             this.options.getAsString(var6),
                             this.options.getFloat(var6)
@@ -53,7 +54,7 @@ public class OptionsScreen extends Screen {
                     );
             } else {
                 OptionButtonWidget var7 = new OptionButtonWidget(
-                    var6.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), var6, this.options.getAsString(var6)
+                    var6.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 - 12 + 24 * (var2 >> 1), var6, this.options.getAsString(var6)
                 );
                 if (var6 == GameOptions__Option.DIFFICULTY && this.minecraft.world != null && this.minecraft.world.getData().isHardcore()) {
                     var7.active = false;
@@ -117,7 +118,7 @@ public class OptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 15, 16777215);
         super.render(var1, var2, var3);
     }
 }
