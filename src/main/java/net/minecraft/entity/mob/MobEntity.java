@@ -49,9 +49,9 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends Entity {
-    private static final float[] WEAPON_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.005F, 0.01F};
-    private static final float[] ARMOR_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
-    private static final float[] ARMOR_CHANCE = new float[]{0.0F, 0.0F, 0.005F, 0.02F};
+    private static final float[] WEAPON_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
+    private static final float[] ARMOR_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.2F};
+    private static final float[] ARMOR_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.02F};
     public static final float[] INVENTORY_DROP_CHANCE = new float[]{0.0F, 0.1F, 0.15F, 0.45F};
     public int invulnerableTicks = 20;
     public float f_26584770;
@@ -700,7 +700,8 @@ public abstract class MobEntity extends Entity {
         }
 
         if ((var1 == DamageSource.ANVIL || var1 == DamageSource.FALLING_BLOCK) && this.getEquipment(4) != null) {
-            var2 = (int)(var2 * 0.55F);
+            this.getEquipment(4).takeDamageAndBreak(var2 * 4 + this.random.nextInt(var2 * 2), this);
+            var2 = (int)(var2 * 0.75F);
         }
 
         this.walkAnimationSpeed = 1.5F;
@@ -1848,15 +1849,15 @@ public abstract class MobEntity extends Entity {
         if (this.random.nextFloat() < ARMOR_CHANCE[this.world.difficulty]) {
             int var1 = this.random.nextInt(2);
             float var2 = this.world.difficulty == 3 ? 0.1F : 0.25F;
-            if (this.random.nextFloat() < 0.07F) {
+            if (this.random.nextFloat() < 0.1F) {
                 var1++;
             }
 
-            if (this.random.nextFloat() < 0.07F) {
+            if (this.random.nextFloat() < 0.1F) {
                 var1++;
             }
 
-            if (this.random.nextFloat() < 0.07F) {
+            if (this.random.nextFloat() < 0.1F) {
                 var1++;
             }
 

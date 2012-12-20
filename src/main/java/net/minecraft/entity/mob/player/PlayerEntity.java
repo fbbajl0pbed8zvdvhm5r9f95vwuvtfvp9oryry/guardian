@@ -510,8 +510,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         float var2 = this.inventory.getMiningSpeed(var1);
         int var3 = EnchantmentHelper.getEfficiencyLevel(this);
         ItemStack var4 = this.inventory.getSelectedItem();
-        if (var3 > 0 && var4 != null && (var4.canMineBlock(var1) || var2 > 1.0F)) {
-            var2 += var3 * var3 + 1;
+        if (var3 > 0 && var4 != null) {
+            float var5 = var3 * var3 + 1;
+            if (!var4.canMineBlock(var1) && !(var2 > 1.0F)) {
+                var2 += var5 * 0.08F;
+            } else {
+                var2 += var5;
+            }
         }
 
         if (this.hasStatusEffect(StatusEffect.HASTE)) {

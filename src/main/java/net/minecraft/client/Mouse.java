@@ -24,7 +24,14 @@ public class Mouse {
     }
 
     public void unlock() {
-        org.lwjgl.input.Mouse.setCursorPosition(this.component.getWidth() / 2, this.component.getHeight() / 2);
+        int var1 = this.component.getWidth();
+        int var2 = this.component.getHeight();
+        if (this.component.getParent() != null) {
+            var1 = this.component.getParent().getWidth();
+            var2 = this.component.getParent().getHeight();
+        }
+
+        org.lwjgl.input.Mouse.setCursorPosition(var1 / 2, var2 / 2);
         org.lwjgl.input.Mouse.setGrabbed(false);
     }
 
