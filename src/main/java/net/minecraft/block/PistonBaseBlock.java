@@ -70,7 +70,7 @@ public class PistonBaseBlock extends Block {
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
         int var6 = getFacingForPlacement(var1, var2, var3, var4, (PlayerEntity)var5);
-        var1.setBlockMetadata(var2, var3, var4, var6);
+        var1.setBlockMetadata(var2, var3, var4, var6, 2);
         if (!var1.isMultiplayer) {
             this.checkExtended(var1, var2, var3, var4);
         }
@@ -134,17 +134,17 @@ public class PistonBaseBlock extends Block {
     @Override
     public void doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
         if (var5 == 0) {
-            var1.setBlockMetadataQuietly(var2, var3, var4, var6 | 8);
+            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
         } else {
-            var1.setBlockMetadataQuietly(var2, var3, var4, var6);
+            var1.setBlockMetadata(var2, var3, var4, var6, 2);
         }
 
         if (var5 == 0) {
             if (this.push(var1, var2, var3, var4, var6)) {
-                var1.setBlockMetadata(var2, var3, var4, var6 | 8);
+                var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
                 var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F);
             } else {
-                var1.setBlockMetadataQuietly(var2, var3, var4, var6);
+                var1.setBlockMetadata(var2, var3, var4, var6, 2);
             }
         } else if (var5 == 1) {
             BlockEntity var7 = var1.getBlockEntity(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
@@ -152,7 +152,7 @@ public class PistonBaseBlock extends Block {
                 ((MovingBlockEntity)var7).finish();
             }
 
-            var1.setBlockWithMetadataQuietly(var2, var3, var4, Block.MOVING_BLOCK.id, var6);
+            var1.setBlockWithMetadata(var2, var3, var4, Block.MOVING_BLOCK.id, var6, 3);
             var1.setBlockEntity(var2, var3, var4, MovingBlock.createMovingBlockEntity(this.id, var6, var6, false, true));
             if (this.sticky) {
                 int var8 = var2 + Directions.X_OFFSET[var6] * 2;
@@ -179,18 +179,18 @@ public class PistonBaseBlock extends Block {
                     || !canMoveBlock(var11, var1, var8, var9, var10, false)
                     || Block.BY_ID[var11].getPistonMoveBehavior() != 0 && var11 != Block.PISTON.id && var11 != Block.STICKY_PISTON.id) {
                     if (!var13) {
-                        var1.setBlock(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6], 0);
+                        var1.removeBlock(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
                     }
                 } else {
                     var2 += Directions.X_OFFSET[var6];
                     var3 += Directions.Y_OFFSET[var6];
                     var4 += Directions.Z_OFFSET[var6];
-                    var1.setBlockWithMetadataQuietly(var2, var3, var4, Block.MOVING_BLOCK.id, var12);
+                    var1.setBlockWithMetadata(var2, var3, var4, Block.MOVING_BLOCK.id, var12, 3);
                     var1.setBlockEntity(var2, var3, var4, MovingBlock.createMovingBlockEntity(var11, var12, var6, false, false));
-                    var1.setBlock(var8, var9, var10, 0);
+                    var1.removeBlock(var8, var9, var10);
                 }
             } else {
-                var1.setBlock(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6], 0);
+                var1.removeBlock(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
             }
 
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.in", 0.5F, var1.random.nextFloat() * 0.15F + 0.6F);
@@ -367,7 +367,7 @@ public class PistonBaseBlock extends Block {
                 var9++;
             } else {
                 Block.BY_ID[var10].dropItems(var1, var6, var7, var8, var1.getBlockMetadata(var6, var7, var8), 0);
-                var1.setBlock(var6, var7, var8, 0);
+                var1.removeBlock(var6, var7, var8);
                 break;
             }
         }
@@ -379,12 +379,12 @@ public class PistonBaseBlock extends Block {
             int var12 = var1.getBlock(var9, var15, var11);
             int var13 = var1.getBlockMetadata(var9, var15, var11);
             if (var12 == this.id && var9 == var2 && var15 == var3 && var11 == var4) {
-                var1.setBlockWithMetadataQuietly(var6, var7, var8, Block.MOVING_BLOCK.id, var5 | (this.sticky ? 8 : 0), false);
+                var1.setBlockWithMetadata(var6, var7, var8, Block.MOVING_BLOCK.id, var5 | (this.sticky ? 8 : 0), 1);
                 var1.setBlockEntity(
                     var6, var7, var8, MovingBlock.createMovingBlockEntity(Block.PISTON_HEAD.id, var5 | (this.sticky ? 8 : 0), var5, true, false)
                 );
             } else {
-                var1.setBlockWithMetadataQuietly(var6, var7, var8, Block.MOVING_BLOCK.id, var13, false);
+                var1.setBlockWithMetadata(var6, var7, var8, Block.MOVING_BLOCK.id, var13, 1);
                 var1.setBlockEntity(var6, var7, var8, MovingBlock.createMovingBlockEntity(var12, var13, var5, true, false));
             }
 

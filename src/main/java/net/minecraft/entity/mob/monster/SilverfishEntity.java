@@ -106,15 +106,7 @@ public class SilverfishEntity extends MonsterEntity {
                             for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
                                 int var8 = this.world.getBlock(var1 + var6, var2 + var5, var3 + var7);
                                 if (var8 == Block.MONSTER_EGG.id) {
-                                    this.world
-                                        .doEvent(
-                                            2001,
-                                            var1 + var6,
-                                            var2 + var5,
-                                            var3 + var7,
-                                            Block.MONSTER_EGG.id + (this.world.getBlockMetadata(var1 + var6, var2 + var5, var3 + var7) << 12)
-                                        );
-                                    this.world.setBlock(var1 + var6, var2 + var5, var3 + var7, 0);
+                                    this.world.breakBlock(var1 + var6, var2 + var5, var3 + var7, false);
                                     Block.MONSTER_EGG.onBroken(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
                                     if (this.random.nextBoolean()) {
                                         var4 = true;
@@ -140,7 +132,8 @@ public class SilverfishEntity extends MonsterEntity {
                             var10 + Directions.Y_OFFSET[var12],
                             var11 + Directions.Z_OFFSET[var12],
                             Block.MONSTER_EGG.id,
-                            InfestedBlock.getVariant(var13)
+                            InfestedBlock.getVariant(var13),
+                            3
                         );
                     this.animateSpawn();
                     this.remove();

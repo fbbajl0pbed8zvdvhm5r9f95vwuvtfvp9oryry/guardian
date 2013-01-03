@@ -116,6 +116,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Block.PLANKS, 'S', Item.STICK, 'I', Item.IRON_INGOT);
         this.registerShaped(new ItemStack(Block.REDSTONE_TORCH, 1), "X", "#", '#', Item.STICK, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Item.REPEATER, 1), "#X#", "III", '#', Block.REDSTONE_TORCH, 'X', Item.REDSTONE, 'I', Block.STONE);
+        this.registerShaped(new ItemStack(Item.COMPARATOR, 1), " # ", "#X#", "III", '#', Block.REDSTONE_TORCH, 'X', Item.QUARTZ, 'I', Block.STONE);
         this.registerShaped(new ItemStack(Item.CLOCK, 1), " # ", "#X#", " # ", '#', Item.GOLD_INGOT, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Item.COMPASS, 1), " # ", "#X#", " # ", '#', Item.IRON_INGOT, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Item.EMPTY_MAP, 1), "###", "#X#", "###", '#', Item.PAPER, 'X', Item.COMPASS);
@@ -123,6 +124,8 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.WOODEN_BUTTON, 1), "#", '#', Block.PLANKS);
         this.registerShaped(new ItemStack(Block.STONE_PRESSURE_PLATE, 1), "##", '#', Block.STONE);
         this.registerShaped(new ItemStack(Block.WOODEN_PRESSURE_PLATE, 1), "##", '#', Block.PLANKS);
+        this.registerShaped(new ItemStack(Block.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.IRON_INGOT);
+        this.registerShaped(new ItemStack(Block.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.GOLD_INGOT);
         this.registerShaped(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.BOW, 'R', Item.REDSTONE);
         this.registerShaped(
             new ItemStack(Block.PISTON, 1), "TTT", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, 'T', Block.PLANKS
@@ -134,6 +137,8 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Item.EYE_OF_ENDER, 1), Item.ENDER_PEARL, Item.BLAZE_POWDER);
         this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, Item.COAL);
         this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
+        this.registerShaped(new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS, 'Q', Item.QUARTZ, 'W', Block.WOODEN_SLAB);
+        this.registerShaped(new ItemStack(Block.HOPPER), "S S", "SCS", " S ", 'S', Block.STONE, 'C', Block.CHEST);
         Collections.sort(this.recipes, new CraftingManager__8163995(this));
         System.out.println(this.recipes.size() + " recipes");
     }

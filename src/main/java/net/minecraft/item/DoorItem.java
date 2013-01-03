@@ -74,10 +74,8 @@ public class DoorItem extends Item {
             var12 = true;
         }
 
-        var0.suppressNeighborChangedUpdates = true;
-        var0.setBlockWithMetadata(var1, var2, var3, var5.id, var4);
-        var0.setBlockWithMetadata(var1, var2 + 1, var3, var5.id, 8 | (var12 ? 1 : 0));
-        var0.suppressNeighborChangedUpdates = false;
+        var0.setBlockWithMetadata(var1, var2, var3, var5.id, var4, 2);
+        var0.setBlockWithMetadata(var1, var2 + 1, var3, var5.id, 8 | (var12 ? 1 : 0), 2);
         var0.updateNeighbors(var1, var2, var3, var5.id);
         var0.updateNeighbors(var1, var2 + 1, var3, var5.id);
     }

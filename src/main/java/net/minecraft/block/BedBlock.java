@@ -42,12 +42,12 @@ public class BedBlock extends HorizontalFacingBlock {
             double var22 = var2 + 0.5;
             double var24 = var3 + 0.5;
             double var15 = var4 + 0.5;
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
             int var17 = getFacing(var10);
             var2 += BED_OFFSETS[var17][0];
             var4 += BED_OFFSETS[var17][1];
             if (var1.getBlock(var2, var3, var4) == this.id) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
                 var22 = (var22 + var2 + 0.5) / 2.0;
                 var24 = (var24 + var3 + 0.5) / 2.0;
                 var15 = (var15 + var4 + 0.5) / 2.0;
@@ -139,10 +139,10 @@ public class BedBlock extends HorizontalFacingBlock {
         int var7 = getFacing(var6);
         if (isHeadOfBed(var6)) {
             if (var1.getBlock(var2 - BED_OFFSETS[var7][0], var3, var4 - BED_OFFSETS[var7][1]) != this.id) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         } else if (var1.getBlock(var2 + BED_OFFSETS[var7][0], var3, var4 + BED_OFFSETS[var7][1]) != this.id) {
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
             if (!var1.isMultiplayer) {
                 this.dropItems(var1, var2, var3, var4, var6, 0);
             }
@@ -174,7 +174,7 @@ public class BedBlock extends HorizontalFacingBlock {
             var5 &= -5;
         }
 
-        var0.setBlockMetadata(var1, var2, var3, var5);
+        var0.setBlockMetadata(var1, var2, var3, var5, 4);
     }
 
     public static Vec3i getSpawnPoint(World var0, int var1, int var2, int var3, int var4) {
@@ -228,7 +228,7 @@ public class BedBlock extends HorizontalFacingBlock {
             var2 -= BED_OFFSETS[var7][0];
             var4 -= BED_OFFSETS[var7][1];
             if (var1.getBlock(var2, var3, var4) == this.id) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         }
     }

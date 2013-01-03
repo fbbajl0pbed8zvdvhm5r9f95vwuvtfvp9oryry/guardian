@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FurnaceBlock extends BlockWithBlockEntity {
-    private Random random = new Random();
+    private final Random random = new Random();
     private final boolean lit;
     private static boolean ignoreBlockRemoval = false;
 
@@ -60,7 +60,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
                 var9 = 4;
             }
 
-            var1.setBlockMetadata(var2, var3, var4, var9);
+            var1.setBlockMetadata(var2, var3, var4, var9, 2);
         }
     }
 
@@ -143,7 +143,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         }
 
         ignoreBlockRemoval = false;
-        var1.setBlockMetadata(var2, var3, var4, var5);
+        var1.setBlockMetadata(var2, var3, var4, var5, 2);
         if (var6 != null) {
             var6.cancelRemoval();
             var1.setBlockEntity(var2, var3, var4, var6);
@@ -159,19 +159,19 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
         int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
         if (var6 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, 2);
+            var1.setBlockMetadata(var2, var3, var4, 2, 2);
         }
 
         if (var6 == 1) {
-            var1.setBlockMetadata(var2, var3, var4, 5);
+            var1.setBlockMetadata(var2, var3, var4, 5, 2);
         }
 
         if (var6 == 2) {
-            var1.setBlockMetadata(var2, var3, var4, 3);
+            var1.setBlockMetadata(var2, var3, var4, 3, 2);
         }
 
         if (var6 == 3) {
-            var1.setBlockMetadata(var2, var3, var4, 4);
+            var1.setBlockMetadata(var2, var3, var4, 4, 2);
         }
     }
 

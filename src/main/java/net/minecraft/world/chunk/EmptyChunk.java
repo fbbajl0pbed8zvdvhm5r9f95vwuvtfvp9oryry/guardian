@@ -51,11 +51,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean setBlockAt(int var1, int var2, int var3, int var4) {
-        return true;
-    }
-
-    @Override
     public int getBlockMetadataAt(int var1, int var2, int var3) {
         return 0;
     }
@@ -126,7 +121,7 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void getEntities(Entity var1, Box var2, List var3) {
+    public void getEntities(Entity var1, Box var2, List var3, EntityFilter var4) {
     }
 
     @Override

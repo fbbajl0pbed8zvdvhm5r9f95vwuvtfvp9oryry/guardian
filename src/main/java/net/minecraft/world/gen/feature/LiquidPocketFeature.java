@@ -64,7 +64,7 @@ public class LiquidPocketFeature extends Feature {
         }
 
         if (var6 == 4 && var7 == 1) {
-            var1.setBlock(var3, var4, var5, this.liquidId);
+            var1.setBlockWithMetadata(var3, var4, var5, this.liquidId, 0, 4);
             var1.doTicksImmediately = true;
             Block.BY_ID[this.liquidId].tick(var1, var3, var4, var5, var2);
             var1.doTicksImmediately = false;

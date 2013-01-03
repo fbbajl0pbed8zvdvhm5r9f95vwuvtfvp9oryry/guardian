@@ -107,7 +107,7 @@ public class TrapdoorBlock extends Block {
         }
 
         int var10 = var1.getBlockMetadata(var2, var3, var4);
-        var1.setBlockMetadata(var2, var3, var4, var10 ^ 4);
+        var1.setBlockMetadata(var2, var3, var4, var10 ^ 4, 2);
         var1.doEvent(var5, 1003, var2, var3, var4, 0);
         return true;
     }
@@ -116,7 +116,7 @@ public class TrapdoorBlock extends Block {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         boolean var7 = (var6 & 4) > 0;
         if (var7 != var5) {
-            var1.setBlockMetadata(var2, var3, var4, var6 ^ 4);
+            var1.setBlockMetadata(var2, var3, var4, var6 ^ 4, 2);
             var1.doEvent(null, 1003, var2, var3, var4, 0);
         }
     }
@@ -144,7 +144,7 @@ public class TrapdoorBlock extends Block {
             }
 
             if (!canBePlacedOn(var1.getBlock(var7, var3, var8))) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
                 this.dropItems(var1, var2, var3, var4, var6, 0);
             }
 

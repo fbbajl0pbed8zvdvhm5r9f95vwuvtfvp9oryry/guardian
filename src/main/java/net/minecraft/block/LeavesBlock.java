@@ -83,7 +83,7 @@ public class LeavesBlock extends TranslucentBlock {
                         int var12 = var1.getBlock(var2 + var9, var3 + var10, var4 + var11);
                         if (var12 == Block.LEAVES.id) {
                             int var13 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
-                            var1.setBlockMetadataQuietly(var2 + var9, var3 + var10, var4 + var11, var13 | 8);
+                            var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var13 | 8, 4);
                         }
                     }
                 }
@@ -158,7 +158,7 @@ public class LeavesBlock extends TranslucentBlock {
 
                 int var17 = this.decayRegion[var11 * var10 + var11 * var9 + var11];
                 if (var17 >= 0) {
-                    var1.setBlockMetadataQuietly(var2, var3, var4, var6 & -9);
+                    var1.setBlockMetadata(var2, var3, var4, var6 & -9, 4);
                 } else {
                     this.breakLeaves(var1, var2, var3, var4);
                 }
@@ -179,7 +179,7 @@ public class LeavesBlock extends TranslucentBlock {
 
     private void breakLeaves(World var1, int var2, int var3, int var4) {
         this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-        var1.setBlock(var2, var3, var4, 0);
+        var1.removeBlock(var2, var3, var4);
     }
 
     @Override

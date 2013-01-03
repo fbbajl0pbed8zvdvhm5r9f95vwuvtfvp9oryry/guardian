@@ -33,7 +33,7 @@ public class StemBlock extends PlantBlock {
             if (var5.nextInt((int)(25.0F / var6) + 1) == 0) {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
                 if (var7 < 7) {
-                    var1.setBlockMetadata(var2, var3, var4, ++var7);
+                    var1.setBlockMetadata(var2, var3, var4, ++var7, 2);
                 } else {
                     if (var1.getBlock(var2 - 1, var3, var4) == this.plant.id) {
                         return;
@@ -80,7 +80,7 @@ public class StemBlock extends PlantBlock {
     }
 
     public void grow(World var1, int var2, int var3, int var4) {
-        var1.setBlockMetadata(var2, var3, var4, 7);
+        var1.setBlockMetadata(var2, var3, var4, 7, 2);
     }
 
     private float getGrowthChance(World var1, int var2, int var3, int var4) {

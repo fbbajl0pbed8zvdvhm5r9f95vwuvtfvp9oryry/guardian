@@ -97,10 +97,9 @@ public class CakeBlock extends Block {
             var5.getHungerManager().add(2, 0.1F);
             int var6 = var1.getBlockMetadata(var2, var3, var4) + 1;
             if (var6 >= 6) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             } else {
-                var1.setBlockMetadata(var2, var3, var4, var6);
-                var1.notifyRegionChanged(var2, var3, var4);
+                var1.setBlockMetadata(var2, var3, var4, var6, 2);
             }
         }
     }
@@ -113,8 +112,7 @@ public class CakeBlock extends Block {
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 

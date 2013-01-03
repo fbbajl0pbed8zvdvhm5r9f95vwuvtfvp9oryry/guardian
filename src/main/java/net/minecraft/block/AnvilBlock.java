@@ -61,19 +61,19 @@ public class AnvilBlock extends FallingBlock {
         int var7 = var1.getBlockMetadata(var2, var3, var4) >> 2;
         var6 = ++var6 % 4;
         if (var6 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, 2 | var7 << 2);
+            var1.setBlockMetadata(var2, var3, var4, 2 | var7 << 2, 2);
         }
 
         if (var6 == 1) {
-            var1.setBlockMetadata(var2, var3, var4, 3 | var7 << 2);
+            var1.setBlockMetadata(var2, var3, var4, 3 | var7 << 2, 2);
         }
 
         if (var6 == 2) {
-            var1.setBlockMetadata(var2, var3, var4, 0 | var7 << 2);
+            var1.setBlockMetadata(var2, var3, var4, 0 | var7 << 2, 2);
         }
 
         if (var6 == 3) {
-            var1.setBlockMetadata(var2, var3, var4, 1 | var7 << 2);
+            var1.setBlockMetadata(var2, var3, var4, 1 | var7 << 2, 2);
         }
     }
 

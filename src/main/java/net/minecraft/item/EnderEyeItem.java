@@ -29,7 +29,7 @@ public class EnderEyeItem extends Item {
             return true;
         }
 
-        var3.setBlockMetadata(var4, var5, var6, var12 + 4);
+        var3.setBlockMetadata(var4, var5, var6, var12 + 4, 2);
         var1.size--;
 
         for (int var13 = 0; var13 < 16; var13++) {
@@ -104,7 +104,7 @@ public class EnderEyeItem extends Item {
                         int var48 = var6 + Facings.Z_OFFSET[var29] * var32;
                         var42 += Facings.X_OFFSET[var26] * var37;
                         var48 += Facings.Z_OFFSET[var26] * var37;
-                        var3.setBlock(var42, var5, var48, Block.END_PORTAL.id);
+                        var3.setBlockWithMetadata(var42, var5, var48, Block.END_PORTAL.id, 0, 2);
                     }
                 }
             }

@@ -72,7 +72,7 @@ public class MushroomPlantBlock extends PlantBlock {
 
     public boolean grow(World var1, int var2, int var3, int var4, Random var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
-        var1.setBlockQuietly(var2, var3, var4, 0);
+        var1.removeBlock(var2, var3, var4);
         HugeMushroomFeature var7 = null;
         if (this.id == Block.BROWN_MUSHROOM.id) {
             var7 = new HugeMushroomFeature(0);
@@ -84,7 +84,7 @@ public class MushroomPlantBlock extends PlantBlock {
             return true;
         }
 
-        var1.setBlockWithMetadataQuietly(var2, var3, var4, this.id, var6);
+        var1.setBlockWithMetadata(var2, var3, var4, this.id, var6, 3);
         return false;
     }
 }

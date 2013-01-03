@@ -52,7 +52,6 @@ public class Block {
     public static final int[] OPACITIES = new int[4096];
     public static final boolean[] IS_TRANSLUCENT = new boolean[4096];
     public static final int[] LIGHT = new int[4096];
-    public static final boolean[] UPDATE_CLIENTS = new boolean[4096];
     public static boolean[] USES_NEIGHBOR_LIGHT = new boolean[4096];
     public static final Block STONE = new StoneBlock(1, 1).setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stone");
     public static final GrassBlock GRASS = (GrassBlock)new GrassBlock(2).setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("grass");
@@ -63,8 +62,8 @@ public class Block {
         .setSounds(STONE_SOUNDS)
         .setKey("stonebrick")
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    public static final Block PLANKS = new PlanksBlock(5).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("wood").updateClients();
-    public static final Block SAPLING = new SaplingBlock(6, 15).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("sapling").updateClients();
+    public static final Block PLANKS = new PlanksBlock(5).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("wood");
+    public static final Block SAPLING = new SaplingBlock(6, 15).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("sapling");
     public static final Block BEDROCK = new Block(7, 17, Material.STONE)
         .setUnbreakable()
         .setBlastResistance(6000000.0F)
@@ -72,39 +71,22 @@ public class Block {
         .setKey("bedrock")
         .disableStats()
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    public static final Block FLOWING_WATER = new FlowingLiquidBlock(8, Material.WATER)
-        .setStrength(100.0F)
-        .setOpacity(3)
-        .setKey("water")
-        .disableStats()
-        .updateClients();
-    public static final Block WATER = new LiquidSourceBlock(9, Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats().updateClients();
+    public static final Block FLOWING_WATER = new FlowingLiquidBlock(8, Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats();
+    public static final Block WATER = new LiquidSourceBlock(9, Material.WATER).setStrength(100.0F).setOpacity(3).setKey("water").disableStats();
     public static final Block FLOWING_LAVA = new FlowingLiquidBlock(10, Material.LAVA)
         .setStrength(0.0F)
         .setLight(1.0F)
         .setOpacity(255)
         .setKey("lava")
-        .disableStats()
-        .updateClients();
-    public static final Block LAVA = new LiquidSourceBlock(11, Material.LAVA)
-        .setStrength(100.0F)
-        .setLight(1.0F)
-        .setOpacity(255)
-        .setKey("lava")
-        .disableStats()
-        .updateClients();
+        .disableStats();
+    public static final Block LAVA = new LiquidSourceBlock(11, Material.LAVA).setStrength(100.0F).setLight(1.0F).setOpacity(255).setKey("lava").disableStats();
     public static final Block SAND = new FallingBlock(12, 18).setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("sand");
     public static final Block GRAVEL = new GravelBlock(13, 19).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("gravel");
     public static final Block GOLD_ORE = new OreBlock(14, 32).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreGold");
     public static final Block IRON_ORE = new OreBlock(15, 33).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreIron");
     public static final Block COAL_ORE = new OreBlock(16, 34).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreCoal");
-    public static final Block LOG = new LogBlock(17).setStrength(2.0F).setSounds(WOOD_SOUNDS).setKey("log").updateClients();
-    public static final LeavesBlock LEAVES = (LeavesBlock)new LeavesBlock(18, 52)
-        .setStrength(0.2F)
-        .setOpacity(1)
-        .setSounds(GRASS_SOUNDS)
-        .setKey("leaves")
-        .updateClients();
+    public static final Block LOG = new LogBlock(17).setStrength(2.0F).setSounds(WOOD_SOUNDS).setKey("log");
+    public static final LeavesBlock LEAVES = (LeavesBlock)new LeavesBlock(18, 52).setStrength(0.2F).setOpacity(1).setSounds(GRASS_SOUNDS).setKey("leaves");
     public static final Block SPONGE = new SpongeBlock(19).setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("sponge");
     public static final Block GLASS = new GlassBlock(20, 49, Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("glass");
     public static final Block LAPIS_ORE = new OreBlock(21, 160).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreLapis");
@@ -114,19 +96,19 @@ public class Block {
         .setSounds(STONE_SOUNDS)
         .setKey("blockLapis")
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    public static final Block DISPENSER = new DispenserBlock(23).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dispenser").updateClients();
-    public static final Block SANDSTONE = new SandstoneBlock(24).setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone").updateClients();
-    public static final Block NOTEBLOCK = new NoteBlock(25).setStrength(0.8F).setKey("musicBlock").updateClients();
-    public static final Block BED = new BedBlock(26).setStrength(0.2F).setKey("bed").disableStats().updateClients();
-    public static final Block POWERED_RAIL = new RailBlock(27, 179, true).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("goldenRail").updateClients();
-    public static final Block DETECTOR_RAIL = new DetectorRailBlock(28, 195).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("detectorRail").updateClients();
-    public static final Block STICKY_PISTON = new PistonBaseBlock(29, 106, true).setKey("pistonStickyBase").updateClients();
+    public static final Block DISPENSER = new DispenserBlock(23).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dispenser");
+    public static final Block SANDSTONE = new SandstoneBlock(24).setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("sandStone");
+    public static final Block NOTEBLOCK = new NoteBlock(25).setStrength(0.8F).setKey("musicBlock");
+    public static final Block BED = new BedBlock(26).setStrength(0.2F).setKey("bed").disableStats();
+    public static final Block POWERED_RAIL = new AbstractRailBlock(27, 179, true).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("goldenRail");
+    public static final Block DETECTOR_RAIL = new DetectorRailBlock(28, 195).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("detectorRail");
+    public static final Block STICKY_PISTON = new PistonBaseBlock(29, 106, true).setKey("pistonStickyBase");
     public static final Block WEB = new CobwebBlock(30, 11).setOpacity(1).setStrength(4.0F).setKey("web");
     public static final TallPlantBlock TALLGRASS = (TallPlantBlock)new TallPlantBlock(31, 39).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("tallgrass");
     public static final DeadBushBlock DEADBUSH = (DeadBushBlock)new DeadBushBlock(32, 55).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("deadbush");
-    public static final Block PISTON = new PistonBaseBlock(33, 107, false).setKey("pistonBase").updateClients();
-    public static final PistonHeadBlock PISTON_HEAD = (PistonHeadBlock)new PistonHeadBlock(34, 107).updateClients();
-    public static final Block WOOL = new WoolBlock().setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth").updateClients();
+    public static final Block PISTON = new PistonBaseBlock(33, 107, false).setKey("pistonBase");
+    public static final PistonHeadBlock PISTON_HEAD = new PistonHeadBlock(34, 107);
+    public static final Block WOOL = new WoolBlock().setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth");
     public static final MovingBlock MOVING_BLOCK = new MovingBlock(36);
     public static final PlantBlock YELLOW_FLOWER = (PlantBlock)new PlantBlock(37, 13).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower");
     public static final PlantBlock RED_FLOWER = (PlantBlock)new PlantBlock(38, 12).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("rose");
@@ -163,17 +145,12 @@ public class Block {
         .setKey("stoneMoss")
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     public static final Block OBSIDIAN = new ObsidianBlock(49, 37).setStrength(50.0F).setBlastResistance(2000.0F).setSounds(STONE_SOUNDS).setKey("obsidian");
-    public static final Block TORCH = new TorchBlock(50, 80).setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("torch").updateClients();
+    public static final Block TORCH = new TorchBlock(50, 80).setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("torch");
     public static final FireBlock FIRE = (FireBlock)new FireBlock(51, 31).setStrength(0.0F).setLight(1.0F).setSounds(WOOD_SOUNDS).setKey("fire").disableStats();
     public static final Block MOB_SPAWNER = new MobSpawnerBlock(52, 65).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("mobSpawner").disableStats();
-    public static final Block OAK_STAIRS = new StairsBlock(53, PLANKS, 0).setKey("stairsWood").updateClients();
-    public static final Block CHEST = new ChestBlock(54).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest").updateClients();
-    public static final Block REDSTONE_WIRE = new RedstoneWireBlock(55, 164)
-        .setStrength(0.0F)
-        .setSounds(DEFAULT_SOUNDS)
-        .setKey("redstoneDust")
-        .disableStats()
-        .updateClients();
+    public static final Block OAK_STAIRS = new StairsBlock(53, PLANKS, 0).setKey("stairsWood");
+    public static final Block CHEST = new ChestBlock(54, 0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest");
+    public static final Block REDSTONE_WIRE = new RedstoneWireBlock(55, 164).setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("redstoneDust").disableStats();
     public static final Block DIAMOND_ORE = new OreBlock(56, 50).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreDiamond");
     public static final Block DIAMOND_BLOCK = new MineralBlock(57, 24)
         .setStrength(5.0F)
@@ -182,90 +159,60 @@ public class Block {
         .setKey("blockDiamond");
     public static final Block CRAFTING_TABLE = new CraftingTableBlock(58).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("workbench");
     public static final Block WHEAT = new WheatBlock(59, 88).setKey("crops");
-    public static final Block FARMLAND = new FarmlandBlock(60).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland").updateClients();
+    public static final Block FARMLAND = new FarmlandBlock(60).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("farmland");
     public static final Block FURNACE = new FurnaceBlock(61, false)
         .setStrength(3.5F)
         .setSounds(STONE_SOUNDS)
         .setKey("furnace")
-        .updateClients()
         .setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    public static final Block LIT_FURNACE = new FurnaceBlock(62, true)
-        .setStrength(3.5F)
-        .setSounds(STONE_SOUNDS)
-        .setLight(0.875F)
-        .setKey("furnace")
-        .updateClients();
+    public static final Block LIT_FURNACE = new FurnaceBlock(62, true).setStrength(3.5F).setSounds(STONE_SOUNDS).setLight(0.875F).setKey("furnace");
     public static final Block STANDING_SIGN = new SignBlock(63, SignBlockEntity.class, true)
         .setStrength(1.0F)
         .setSounds(WOOD_SOUNDS)
         .setKey("sign")
-        .disableStats()
-        .updateClients();
-    public static final Block WOODEN_DOOR = new DoorBlock(64, Material.WOOD)
-        .setStrength(3.0F)
-        .setSounds(WOOD_SOUNDS)
-        .setKey("doorWood")
-        .disableStats()
-        .updateClients();
-    public static final Block LADDER = new LadderBlock(65, 83).setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder").updateClients();
-    public static final Block RAIL = new RailBlock(66, 128, false).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail").updateClients();
-    public static final Block STONE_STAIRS = new StairsBlock(67, COBBLESTONE, 0).setKey("stairsStone").updateClients();
+        .disableStats();
+    public static final Block WOODEN_DOOR = new DoorBlock(64, Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorWood").disableStats();
+    public static final Block LADDER = new LadderBlock(65, 83).setStrength(0.4F).setSounds(LADDER_SOUNDS).setKey("ladder");
+    public static final Block RAIL = new AbstractRailBlock(66, 128, false).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("rail");
+    public static final Block STONE_STAIRS = new StairsBlock(67, COBBLESTONE, 0).setKey("stairsStone");
     public static final Block WALL_SIGN = new SignBlock(68, SignBlockEntity.class, false)
         .setStrength(1.0F)
         .setSounds(WOOD_SOUNDS)
         .setKey("sign")
-        .disableStats()
-        .updateClients();
-    public static final Block LEVER = new LeverBlock(69, 96).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("lever").updateClients();
+        .disableStats();
+    public static final Block LEVER = new LeverBlock(69, 96).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("lever");
     public static final Block STONE_PRESSURE_PLATE;
-    public static final Block IRON_DOOR = new DoorBlock(71, Material.IRON)
-        .setStrength(5.0F)
-        .setSounds(METAL_SOUNDS)
-        .setKey("doorIron")
-        .disableStats()
-        .updateClients();
+    public static final Block IRON_DOOR = new DoorBlock(71, Material.IRON).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("doorIron").disableStats();
     public static final Block WOODEN_PRESSURE_PLATE;
     public static final Block REDSTONE_ORE = new RedstoneOreBlock(73, 51, false)
         .setStrength(3.0F)
         .setBlastResistance(5.0F)
         .setSounds(STONE_SOUNDS)
         .setKey("oreRedstone")
-        .updateClients()
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     public static final Block LIT_REDSTONE_ORE = new RedstoneOreBlock(74, 51, true)
         .setLight(0.625F)
         .setStrength(3.0F)
         .setBlastResistance(5.0F)
         .setSounds(STONE_SOUNDS)
-        .setKey("oreRedstone")
-        .updateClients();
-    public static final Block UNLIT_REDSTONE_TORCH = new RedstoneTorchBlock(75, 115, false)
-        .setStrength(0.0F)
-        .setSounds(WOOD_SOUNDS)
-        .setKey("notGate")
-        .updateClients();
+        .setKey("oreRedstone");
+    public static final Block UNLIT_REDSTONE_TORCH = new RedstoneTorchBlock(75, 115, false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("notGate");
     public static final Block REDSTONE_TORCH = new RedstoneTorchBlock(76, 99, true)
         .setStrength(0.0F)
         .setLight(0.5F)
         .setSounds(WOOD_SOUNDS)
         .setKey("notGate")
-        .updateClients()
         .setCreativeModeTab(CreativeModeTab.REDSTONE);
     public static final Block STONE_BUTTON;
-    public static final Block SNOW_LAYER = new SnowLayerBlock(78, 66).setStrength(0.1F).setSounds(SNOW_SOUNDS).setKey("snow").updateClients().setOpacity(0);
+    public static final Block SNOW_LAYER = new SnowLayerBlock(78, 66).setStrength(0.1F).setSounds(SNOW_SOUNDS).setKey("snow").setOpacity(0);
     public static final Block ICE = new IceBlock(79, 67).setStrength(0.5F).setOpacity(3).setSounds(GLASS_SOUNDS).setKey("ice");
     public static final Block SNOW = new SnowBlock(80, 66).setStrength(0.2F).setSounds(SNOW_SOUNDS).setKey("snow");
     public static final Block CACTUS = new CactusBlock(81, 70).setStrength(0.4F).setSounds(CLOTH_SOUNDS).setKey("cactus");
     public static final Block CLAY = new ClayBlock(82, 72).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("clay");
     public static final Block REEDS = new SugarCaneBlock(83, 73).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("reeds").disableStats();
-    public static final Block JUKEBOX = new JukeboxBlock(84, 74)
-        .setStrength(2.0F)
-        .setBlastResistance(10.0F)
-        .setSounds(STONE_SOUNDS)
-        .setKey("jukebox")
-        .updateClients();
+    public static final Block JUKEBOX = new JukeboxBlock(84, 74).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("jukebox");
     public static final Block FENCE = new FenceBlock(85, 4).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fence");
-    public static final Block PUMPKIN = new PumpkinBlock(86, 102, false).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin").updateClients();
+    public static final Block PUMPKIN = new PumpkinBlock(86, 102, false).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("pumpkin");
     public static final Block NETHERRACK = new NetherrackBlock(87, 103).setStrength(0.4F).setSounds(STONE_SOUNDS).setKey("hellrock");
     public static final Block SOUL_SAND = new SoulSandBlock(88, 104).setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("hellsand");
     public static final Block GLOWSTONE = new GlowstoneBlock(89, 105, Material.GLASS)
@@ -278,50 +225,34 @@ public class Block {
         .setSounds(GLASS_SOUNDS)
         .setLight(0.75F)
         .setKey("portal");
-    public static final Block LIT_PUMPKIN = new PumpkinBlock(91, 102, true)
-        .setStrength(1.0F)
+    public static final Block LIT_PUMPKIN = new PumpkinBlock(91, 102, true).setStrength(1.0F).setSounds(WOOD_SOUNDS).setLight(1.0F).setKey("litpumpkin");
+    public static final Block CAKE = new CakeBlock(92, 121).setStrength(0.5F).setSounds(CLOTH_SOUNDS).setKey("cake").disableStats();
+    public static final RepeaterBlock REPEATER = (RepeaterBlock)new RepeaterBlock(93, false)
+        .setStrength(0.0F)
         .setSounds(WOOD_SOUNDS)
-        .setLight(1.0F)
-        .setKey("litpumpkin")
-        .updateClients();
-    public static final Block CAKE = new CakeBlock(92, 121).setStrength(0.5F).setSounds(CLOTH_SOUNDS).setKey("cake").disableStats().updateClients();
-    public static final Block REPEATER = new RepeaterBlock(93, false).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats().updateClients();
-    public static final Block POWERED_REPEATER = new RepeaterBlock(94, true)
+        .setKey("diode")
+        .disableStats();
+    public static final RepeaterBlock POWERED_REPEATER = (RepeaterBlock)new RepeaterBlock(94, true)
         .setStrength(0.0F)
         .setLight(0.625F)
         .setSounds(WOOD_SOUNDS)
         .setKey("diode")
-        .disableStats()
-        .updateClients();
+        .disableStats();
     public static final Block CHEST_LOCKED_APRIL_FOOLS = new AprilFoolsChestBlock(95)
         .setStrength(0.0F)
         .setLight(1.0F)
         .setSounds(WOOD_SOUNDS)
         .setKey("lockedchest")
-        .setTicksRandomly(true)
-        .updateClients();
-    public static final Block TRAPDOOR = new TrapdoorBlock(96, Material.WOOD)
-        .setStrength(3.0F)
-        .setSounds(WOOD_SOUNDS)
-        .setKey("trapdoor")
-        .disableStats()
-        .updateClients();
+        .setTicksRandomly(true);
+    public static final Block TRAPDOOR = new TrapdoorBlock(96, Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("trapdoor").disableStats();
     public static final Block MONSTER_EGG = new InfestedBlock(97).setStrength(0.75F).setKey("monsterStoneEgg");
     public static final Block STONE_BRICKS = new StonebrickBlock(98)
         .setStrength(1.5F)
         .setBlastResistance(10.0F)
         .setSounds(STONE_SOUNDS)
         .setKey("stonebricksmooth");
-    public static final Block BROWN_MUSHROOM_BLOCK = new MushroomBlock(99, Material.WOOD, 142, 0)
-        .setStrength(0.2F)
-        .setSounds(WOOD_SOUNDS)
-        .setKey("mushroom")
-        .updateClients();
-    public static final Block RED_MUSHROOM_BLOCK = new MushroomBlock(100, Material.WOOD, 142, 1)
-        .setStrength(0.2F)
-        .setSounds(WOOD_SOUNDS)
-        .setKey("mushroom")
-        .updateClients();
+    public static final Block BROWN_MUSHROOM_BLOCK = new MushroomBlock(99, Material.WOOD, 142, 0).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom");
+    public static final Block RED_MUSHROOM_BLOCK = new MushroomBlock(100, Material.WOOD, 142, 1).setStrength(0.2F).setSounds(WOOD_SOUNDS).setKey("mushroom");
     public static final Block IRON_BARS = new PaneBlock(101, 85, 85, Material.IRON, true)
         .setStrength(5.0F)
         .setBlastResistance(10.0F)
@@ -329,17 +260,12 @@ public class Block {
         .setKey("fenceIron");
     public static final Block GLASS_PANE = new PaneBlock(102, 49, 148, Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinGlass");
     public static final Block MELON_BLOCK = new MelonBlock(103).setStrength(1.0F).setSounds(WOOD_SOUNDS).setKey("melon");
-    public static final Block PUMPKIN_STEM = new StemBlock(104, PUMPKIN).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem").updateClients();
-    public static final Block MELON_STEM = new StemBlock(105, MELON_BLOCK).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem").updateClients();
-    public static final Block VINE = new VineBlock(106).setStrength(0.2F).setSounds(GRASS_SOUNDS).setKey("vine").updateClients();
-    public static final Block FENCE_GATE = new FenceGateBlock(107, 4)
-        .setStrength(2.0F)
-        .setBlastResistance(5.0F)
-        .setSounds(WOOD_SOUNDS)
-        .setKey("fenceGate")
-        .updateClients();
-    public static final Block BRICK_STAIRS = new StairsBlock(108, BRICKS, 0).setKey("stairsBrick").updateClients();
-    public static final Block STONE_BRICK_STAIRS = new StairsBlock(109, STONE_BRICKS, 0).setKey("stairsStoneBrickSmooth").updateClients();
+    public static final Block PUMPKIN_STEM = new StemBlock(104, PUMPKIN).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem");
+    public static final Block MELON_STEM = new StemBlock(105, MELON_BLOCK).setStrength(0.0F).setSounds(WOOD_SOUNDS).setKey("pumpkinStem");
+    public static final Block VINE = new VineBlock(106).setStrength(0.2F).setSounds(GRASS_SOUNDS).setKey("vine");
+    public static final Block FENCE_GATE = new FenceGateBlock(107, 4).setStrength(2.0F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("fenceGate");
+    public static final Block BRICK_STAIRS = new StairsBlock(108, BRICKS, 0).setKey("stairsBrick");
+    public static final Block STONE_BRICK_STAIRS = new StairsBlock(109, STONE_BRICKS, 0).setKey("stairsStoneBrickSmooth");
     public static final MyceliumBlock MYCELIUM = (MyceliumBlock)new MyceliumBlock(110).setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("mycel");
     public static final Block LILY_PAD = new LilyPadBlock(111, 76).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("waterlily");
     public static final Block NETHER_BRICKS = new Block(112, 224, Material.STONE)
@@ -353,18 +279,17 @@ public class Block {
         .setBlastResistance(10.0F)
         .setSounds(STONE_SOUNDS)
         .setKey("netherFence");
-    public static final Block NETHER_BRICK_STAIRS = new StairsBlock(114, NETHER_BRICKS, 0).setKey("stairsNetherBrick").updateClients();
-    public static final Block NETHER_WART = new NetherWartBlock(115).setKey("netherStalk").updateClients();
+    public static final Block NETHER_BRICK_STAIRS = new StairsBlock(114, NETHER_BRICKS, 0).setKey("stairsNetherBrick");
+    public static final Block NETHER_WART = new NetherWartBlock(115).setKey("netherStalk");
     public static final Block ENCHANTING_TABLE = new EnchantingTableBlock(116).setStrength(5.0F).setBlastResistance(2000.0F).setKey("enchantmentTable");
-    public static final Block BREWING_STAND = new BrewingStandBlock(117).setStrength(0.5F).setLight(0.125F).setKey("brewingStand").updateClients();
-    public static final Block CAULDRON = new CauldronBlock(118).setStrength(2.0F).setKey("cauldron").updateClients();
+    public static final Block BREWING_STAND = new BrewingStandBlock(117).setStrength(0.5F).setLight(0.125F).setKey("brewingStand");
+    public static final Block CAULDRON = new CauldronBlock(118).setStrength(2.0F).setKey("cauldron");
     public static final Block END_PORTAL = new EndPortalBlock(119, Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F);
     public static final Block END_PORTAL_FRAME = new EndPortalFrameBlock(120)
         .setSounds(GLASS_SOUNDS)
         .setLight(0.125F)
         .setStrength(-1.0F)
         .setKey("endPortalFrame")
-        .updateClients()
         .setBlastResistance(6000000.0F)
         .setCreativeModeTab(CreativeModeTab.DECORATIONS);
     public static final Block END_STONE = new Block(121, 175, Material.STONE)
@@ -395,26 +320,25 @@ public class Block {
         .setBlastResistance(5.0F)
         .setSounds(WOOD_SOUNDS)
         .setKey("woodSlab");
-    public static final Block COCOA = new CocoaBlock(127).setStrength(0.2F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("cocoa").updateClients();
-    public static final Block SANDSTONE_STAIRS = new StairsBlock(128, SANDSTONE, 0).setKey("stairsSandStone").updateClients();
+    public static final Block COCOA = new CocoaBlock(127).setStrength(0.2F).setBlastResistance(5.0F).setSounds(WOOD_SOUNDS).setKey("cocoa");
+    public static final Block SANDSTONE_STAIRS = new StairsBlock(128, SANDSTONE, 0).setKey("stairsSandStone");
     public static final Block EMERALD_ORE = new OreBlock(129, 171).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreEmerald");
     public static final Block ENDER_CHEST = new EnderChestBlock(130)
         .setStrength(22.5F)
         .setBlastResistance(1000.0F)
         .setSounds(STONE_SOUNDS)
         .setKey("enderChest")
-        .updateClients()
         .setLight(0.5F);
-    public static final TripwireHookBlock TRIPWIRE_HOOK = (TripwireHookBlock)new TripwireHookBlock(131).setKey("tripWireSource").updateClients();
-    public static final Block TRIPWIRE = new TripwireBlock(132).setKey("tripWire").updateClients();
+    public static final TripwireHookBlock TRIPWIRE_HOOK = (TripwireHookBlock)new TripwireHookBlock(131).setKey("tripWireSource");
+    public static final Block TRIPWIRE = new TripwireBlock(132).setKey("tripWire");
     public static final Block EMERALD_BLOCK = new MineralBlock(133, 25)
         .setStrength(5.0F)
         .setBlastResistance(10.0F)
         .setSounds(METAL_SOUNDS)
         .setKey("blockEmerald");
-    public static final Block SPRUCE_STAIRS = new StairsBlock(134, PLANKS, 1).setKey("stairsWoodSpruce").updateClients();
-    public static final Block BIRCH_STAIRS = new StairsBlock(135, PLANKS, 2).setKey("stairsWoodBirch").updateClients();
-    public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setKey("stairsWoodJungle").updateClients();
+    public static final Block SPRUCE_STAIRS = new StairsBlock(134, PLANKS, 1).setKey("stairsWoodSpruce");
+    public static final Block BIRCH_STAIRS = new StairsBlock(135, PLANKS, 2).setKey("stairsWoodBirch");
+    public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setKey("stairsWoodJungle");
     public static final Block COMMAND_BLOCK = new CommandBlock(137).setKey("commandBlock");
     public static final Block BEACON = new BeaconBlock(138).setKey("beacon").setLight(1.0F);
     public static final Block COBBLESTONE_WALL = new WallBlock(139, COBBLESTONE).setKey("cobbleWall");
@@ -422,8 +346,37 @@ public class Block {
     public static final Block CARROTS = new CarrotsBlock(141).setKey("carrots");
     public static final Block POTATOES = new PotatoesBlock(142).setKey("potatoes");
     public static final Block WOODEN_BUTTON;
-    public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull").updateClients();
-    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setSounds(ANVIL_SOUNDS).setBlastResistance(2000.0F).setKey("anvil").updateClients();
+    public static final Block SKULL = new SkullBlock(144).setStrength(1.0F).setSounds(STONE_SOUNDS).setKey("skull");
+    public static final Block ANVIL = new AnvilBlock(145).setStrength(5.0F).setSounds(ANVIL_SOUNDS).setBlastResistance(2000.0F).setKey("anvil");
+    public static final Block TRAPPED_CHEST = new ChestBlock(146, 1)
+        .setStrength(2.5F)
+        .setSounds(WOOD_SOUNDS)
+        .setKey("chestTrap")
+        .setCreativeModeTab(CreativeModeTab.REDSTONE);
+    public static final Block LIGHT_WEIGHTED_PRESSURE_PLATE;
+    public static final Block HEAVY_WEIGHTED_PRESSURE_PLATE;
+    public static final ComparatorBlock COMPARATOR = (ComparatorBlock)new ComparatorBlock(149, false)
+        .setStrength(0.0F)
+        .setSounds(WOOD_SOUNDS)
+        .setKey("comparator")
+        .disableStats();
+    public static final ComparatorBlock POWERED_COMPARATOR = (ComparatorBlock)new ComparatorBlock(150, true)
+        .setStrength(0.0F)
+        .setLight(0.625F)
+        .setSounds(WOOD_SOUNDS)
+        .setKey("comparator")
+        .disableStats();
+    public static final DaylightDetectorBlock DAYLIGHT_DETECTOR = (DaylightDetectorBlock)new DaylightDetectorBlock(151)
+        .setStrength(0.0F)
+        .setSounds(STONE_SOUNDS)
+        .setKey("daylightDetector");
+    public static final Block REDSTONE_BLOCK = new RedstoneBlock(152, 26)
+        .setStrength(5.0F)
+        .setBlastResistance(10.0F)
+        .setSounds(METAL_SOUNDS)
+        .setKey("blockRedstone");
+    public static final Block QUARTZ_ORE = new OreBlock(153, 191).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("netherquartz");
+    public static final Block HOPPER = new HopperBlock(154).setStrength(3.0F).setBlastResistance(8.0F).setSounds(WOOD_SOUNDS).setKey("hopper");
     public int sprite;
     public final int id;
     protected float miningTime;
@@ -458,11 +411,6 @@ public class Block {
         IS_TRANSLUCENT[var1] = !var2.isOpaque();
     }
 
-    protected Block updateClients() {
-        UPDATE_CLIENTS[this.id] = true;
-        return this;
-    }
-
     protected void init() {
     }
 
@@ -493,7 +441,7 @@ public class Block {
 
     public static boolean isSolid(int var0) {
         Block var1 = BY_ID[var0];
-        return var1 == null ? false : var1.material.isSolidBlocking() && var1.isCube();
+        return var1 == null ? false : var1.material.isSolidBlocking() && var1.isCube() && !var1.isSignalSource();
     }
 
     public boolean isCube() {
@@ -888,8 +836,8 @@ public class Block {
         return 16777215;
     }
 
-    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return false;
+    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return 0;
     }
 
     public boolean isSignalSource() {
@@ -899,8 +847,8 @@ public class Block {
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
     }
 
-    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return false;
+    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return 0;
     }
 
     public void resetShape() {
@@ -1030,19 +978,37 @@ public class Block {
         return true;
     }
 
+    public boolean is(int var1) {
+        return this.id == var1;
+    }
+
+    public static boolean areEqual(int var0, int var1) {
+        if (var0 == var1) {
+            return true;
+        } else {
+            return var0 != 0 && var1 != 0 && BY_ID[var0] != null && BY_ID[var1] != null ? BY_ID[var0].is(var1) : false;
+        }
+    }
+
     static {
-        STONE_PRESSURE_PLATE = new PressurePlateBlock(70, STONE.sprite, PressurePlateBlock__ActivationRule.MOBS, Material.STONE)
+        STONE_PRESSURE_PLATE = new PressurePlateBlock(70, STONE.sprite, Material.STONE, PressurePlateBlock__ActivationRule.MOBS)
             .setStrength(0.5F)
             .setSounds(STONE_SOUNDS)
-            .setKey("pressurePlate")
-            .updateClients();
-        WOODEN_PRESSURE_PLATE = new PressurePlateBlock(72, PLANKS.sprite, PressurePlateBlock__ActivationRule.EVERYTHING, Material.WOOD)
+            .setKey("pressurePlate");
+        WOODEN_PRESSURE_PLATE = new PressurePlateBlock(72, PLANKS.sprite, Material.WOOD, PressurePlateBlock__ActivationRule.EVERYTHING)
             .setStrength(0.5F)
             .setSounds(WOOD_SOUNDS)
-            .setKey("pressurePlate")
-            .updateClients();
-        STONE_BUTTON = new ButtonBlock(77, STONE.sprite, false).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("button").updateClients();
-        WOODEN_BUTTON = new ButtonBlock(143, PLANKS.sprite, true).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("button").updateClients();
+            .setKey("pressurePlate");
+        STONE_BUTTON = new ButtonBlock(77, STONE.sprite, false).setStrength(0.5F).setSounds(STONE_SOUNDS).setKey("button");
+        WOODEN_BUTTON = new ButtonBlock(143, PLANKS.sprite, true).setStrength(0.5F).setSounds(WOOD_SOUNDS).setKey("button");
+        LIGHT_WEIGHTED_PRESSURE_PLATE = new WeightedPressurePlateBlock(147, GOLD_BLOCK.sprite, Material.IRON, 64)
+            .setStrength(0.5F)
+            .setSounds(WOOD_SOUNDS)
+            .setKey("weightedPlate_light");
+        HEAVY_WEIGHTED_PRESSURE_PLATE = new WeightedPressurePlateBlock(148, IRON_BLOCK.sprite, Material.IRON, 640)
+            .setStrength(0.5F)
+            .setSounds(WOOD_SOUNDS)
+            .setKey("weightedPlate_heavy");
         Item.BY_ID[WOOL.id] = new WoolBlockItem(WOOL.id - 256).setKey("cloth");
         Item.BY_ID[LOG.id] = new VariantBlockItem(LOG.id - 256, LOG, LogBlock.VARIANTS).setKey("log");
         Item.BY_ID[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS, PlanksBlock.VARIANTS).setKey("wood");

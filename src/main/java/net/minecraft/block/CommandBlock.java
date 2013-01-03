@@ -24,10 +24,10 @@ public class CommandBlock extends BlockWithBlockEntity {
             int var7 = var1.getBlockMetadata(var2, var3, var4);
             boolean var8 = (var7 & 1) != 0;
             if (var6 && !var8) {
-                var1.setBlockMetadataQuietly(var2, var3, var4, var7 | 1);
+                var1.setBlockMetadata(var2, var3, var4, var7 | 1, 4);
                 var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
             } else if (!var6 && var8) {
-                var1.setBlockMetadataQuietly(var2, var3, var4, var7 & -2);
+                var1.setBlockMetadata(var2, var3, var4, var7 & -2, 4);
             }
         }
     }

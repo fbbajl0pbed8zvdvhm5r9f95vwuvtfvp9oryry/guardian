@@ -34,26 +34,26 @@ public class BonusChestFeature extends Feature {
             int var9 = var4 + var2.nextInt(3) - var2.nextInt(3);
             int var10 = var5 + var2.nextInt(4) - var2.nextInt(4);
             if (var1.isAir(var8, var9, var10) && var1.hasSolidTop(var8, var9 - 1, var10)) {
-                var1.setBlock(var8, var9, var10, Block.CHEST.id);
+                var1.setBlockWithMetadata(var8, var9, var10, Block.CHEST.id, 0, 4);
                 ChestBlockEntity var11 = (ChestBlockEntity)var1.getBlockEntity(var8, var9, var10);
                 if (var11 != null && var11 != null) {
                     LootEntry.addLoot(var2, this.lootEntries, var11, this.amountOfLoot);
                 }
 
                 if (var1.isAir(var8 - 1, var9, var10) && var1.hasSolidTop(var8 - 1, var9 - 1, var10)) {
-                    var1.setBlock(var8 - 1, var9, var10, Block.TORCH.id);
+                    var1.setBlockWithMetadata(var8 - 1, var9, var10, Block.TORCH.id, 0, 4);
                 }
 
                 if (var1.isAir(var8 + 1, var9, var10) && var1.hasSolidTop(var8 - 1, var9 - 1, var10)) {
-                    var1.setBlock(var8 + 1, var9, var10, Block.TORCH.id);
+                    var1.setBlockWithMetadata(var8 + 1, var9, var10, Block.TORCH.id, 0, 4);
                 }
 
                 if (var1.isAir(var8, var9, var10 - 1) && var1.hasSolidTop(var8 - 1, var9 - 1, var10)) {
-                    var1.setBlock(var8, var9, var10 - 1, Block.TORCH.id);
+                    var1.setBlockWithMetadata(var8, var9, var10 - 1, Block.TORCH.id, 0, 4);
                 }
 
                 if (var1.isAir(var8, var9, var10 + 1) && var1.hasSolidTop(var8 - 1, var9 - 1, var10)) {
-                    var1.setBlock(var8, var9, var10 + 1, Block.TORCH.id);
+                    var1.setBlockWithMetadata(var8, var9, var10 + 1, Block.TORCH.id, 0, 4);
                 }
 
                 return true;

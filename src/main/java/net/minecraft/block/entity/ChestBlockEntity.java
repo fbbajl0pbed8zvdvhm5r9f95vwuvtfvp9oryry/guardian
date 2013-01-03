@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
@@ -21,6 +22,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public float lastAnimationProgress;
     public int viewerCount;
     private int ticks;
+    public int chestType;
 
     @Override
     public int getSize() {
@@ -163,19 +165,19 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             this.eastNeighbor = null;
             this.westNeighbor = null;
             this.southNeighbor = null;
-            if (this.world.getBlock(this.x - 1, this.y, this.z) == Block.CHEST.id) {
+            if (this.isChestOfSameType(this.x - 1, this.y, this.z)) {
                 this.westNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x - 1, this.y, this.z);
             }
 
-            if (this.world.getBlock(this.x + 1, this.y, this.z) == Block.CHEST.id) {
+            if (this.isChestOfSameType(this.x + 1, this.y, this.z)) {
                 this.eastNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x + 1, this.y, this.z);
             }
 
-            if (this.world.getBlock(this.x, this.y, this.z - 1) == Block.CHEST.id) {
+            if (this.isChestOfSameType(this.x, this.y, this.z - 1)) {
                 this.northNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z - 1);
             }
 
-            if (this.world.getBlock(this.x, this.y, this.z + 1) == Block.CHEST.id) {
+            if (this.isChestOfSameType(this.x, this.y, this.z + 1)) {
                 this.southNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z + 1);
             }
 
@@ -195,6 +197,11 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                 this.westNeighbor.combineWithNeighbor(this, 3);
             }
         }
+    }
+
+    private boolean isChestOfSameType(int var1, int var2, int var3) {
+        Block var4 = Block.BY_ID[this.world.getBlock(var1, var2, var3)];
+        return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.chestType : false;
     }
 
     @Override
@@ -279,13 +286,15 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     @Override
     public void onOpen() {
         this.viewerCount++;
-        this.world.addBlockEvent(this.x, this.y, this.z, Block.CHEST.id, 1, this.viewerCount);
+        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
+        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
     }
 
     @Override
     public void onClose() {
         this.viewerCount--;
-        this.world.addBlockEvent(this.x, this.y, this.z, Block.CHEST.id, 1, this.viewerCount);
+        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
+        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
     }
 
     @Override

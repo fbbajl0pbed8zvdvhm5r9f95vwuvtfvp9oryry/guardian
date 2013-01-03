@@ -50,7 +50,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         int var1 = this.findHasPotion();
         if (var1 != this.hasPotion) {
             this.hasPotion = var1;
-            this.world.setBlockMetadata(this.x, this.y, this.z, var1);
+            this.world.setBlockMetadata(this.x, this.y, this.z, var1, 2);
         }
 
         super.tick();

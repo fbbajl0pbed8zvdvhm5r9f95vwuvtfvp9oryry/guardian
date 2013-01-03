@@ -37,7 +37,7 @@ public class MinecraftServer__1370944 extends DispenseItemBehavior {
             var10 = Item.LAVA_BUCKET;
         }
 
-        var4.setBlock(var5, var6, var7, 0);
+        var4.removeBlock(var5, var6, var7);
         if (--var2.size == 0) {
             var2.id = var10.id;
             var2.size = 1;

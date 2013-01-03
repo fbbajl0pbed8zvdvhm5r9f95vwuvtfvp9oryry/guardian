@@ -148,7 +148,9 @@ public class BlockEntity {
 
     public void populateCrashReport(CrashReportCategory var1) {
         var1.add("Name", new BlockEntity__3121119(this));
-        CrashReportCategory.addBlockDetails(var1, this.x, this.y, this.z, this.block.id, this.metadata);
+        CrashReportCategory.addBlockDetails(var1, this.x, this.y, this.z, this.getBlock().id, this.getBlockMetadata());
+        var1.add("Actual block type", new BlockEntity__9280240(this));
+        var1.add("Actual block data value", new BlockEntity__6805889(this));
     }
 
     static {
@@ -167,6 +169,8 @@ public class BlockEntity {
         register(CommandBlockBlockEntity.class, "Control");
         register(BeaconBlockEntity.class, "Beacon");
         register(SkullBlockEntity.class, "Skull");
+        register(DaylightDetectorBlockEntity.class, "DLDetector");
+        register(HopperBlockEntity.class, "Hopper");
     }
 }
 

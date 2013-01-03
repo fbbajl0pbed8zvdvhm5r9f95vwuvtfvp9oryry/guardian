@@ -85,7 +85,7 @@ public class CauldronBlock extends Block {
                     var5.inventory.setItem(var5.inventory.selectedSlot, new ItemStack(Item.BUCKET));
                 }
 
-                var1.setBlockMetadata(var2, var3, var4, 3);
+                var1.setBlockMetadata(var2, var3, var4, 3, 2);
             }
 
             return true;
@@ -104,12 +104,12 @@ public class CauldronBlock extends Block {
                         var5.inventory.setItem(var5.inventory.selectedSlot, null);
                     }
 
-                    var1.setBlockMetadata(var2, var3, var4, var11 - 1);
+                    var1.setBlockMetadata(var2, var3, var4, var11 - 1, 2);
                 }
             } else if (var11 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
                 ArmorItem var13 = (ArmorItem)var10.getItem();
                 var13.removeColor(var10);
-                var1.setBlockMetadata(var2, var3, var4, var11 - 1);
+                var1.setBlockMetadata(var2, var3, var4, var11 - 1, 2);
                 return true;
             }
 
@@ -122,7 +122,7 @@ public class CauldronBlock extends Block {
         if (var1.random.nextInt(20) == 1) {
             int var5 = var1.getBlockMetadata(var2, var3, var4);
             if (var5 < 3) {
-                var1.setBlockMetadata(var2, var3, var4, var5 + 1);
+                var1.setBlockMetadata(var2, var3, var4, var5 + 1, 2);
             }
         }
     }

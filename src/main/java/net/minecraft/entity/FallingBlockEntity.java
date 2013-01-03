@@ -84,7 +84,7 @@ public class FallingBlockEntity extends Entity {
                         return;
                     }
 
-                    this.world.setBlock(var1, var2, var3, 0);
+                    this.world.removeBlock(var1, var2, var3);
                 }
 
                 if (this.onGround) {
@@ -96,7 +96,7 @@ public class FallingBlockEntity extends Entity {
                         if (!this.brokeAnvil
                             && this.world.canPlace(this.block, var1, var2, var3, true, 1, null)
                             && !FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
-                            && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata)) {
+                            && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata, 3)) {
                             if (Block.BY_ID[this.block] instanceof FallingBlock) {
                                 ((FallingBlock)Block.BY_ID[this.block]).onTickFallingBlockEntity(this.world, var1, var2, var3, this.metadata);
                             }

@@ -302,9 +302,9 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public boolean hasDirectSignal(int var1, int var2, int var3, int var4) {
+    public int getDirectSignal(int var1, int var2, int var3, int var4) {
         int var5 = this.getBlock(var1, var2, var3);
-        return var5 == 0 ? false : Block.BY_ID[var5].hasDirectSignal(this, var1, var2, var3, var4);
+        return var5 == 0 ? 0 : Block.BY_ID[var5].getDirectSignal(this, var1, var2, var3, var4);
     }
 }
 

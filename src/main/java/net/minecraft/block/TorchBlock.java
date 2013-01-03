@@ -97,15 +97,15 @@ public class TorchBlock extends Block {
     public void onAdded(World var1, int var2, int var3, int var4) {
         if (var1.getBlockMetadata(var2, var3, var4) == 0) {
             if (var1.isSolidBlockingCube(var2 - 1, var3, var4, true)) {
-                var1.setBlockMetadata(var2, var3, var4, 1);
+                var1.setBlockMetadata(var2, var3, var4, 1, 2);
             } else if (var1.isSolidBlockingCube(var2 + 1, var3, var4, true)) {
-                var1.setBlockMetadata(var2, var3, var4, 2);
+                var1.setBlockMetadata(var2, var3, var4, 2, 2);
             } else if (var1.isSolidBlockingCube(var2, var3, var4 - 1, true)) {
-                var1.setBlockMetadata(var2, var3, var4, 3);
+                var1.setBlockMetadata(var2, var3, var4, 3, 2);
             } else if (var1.isSolidBlockingCube(var2, var3, var4 + 1, true)) {
-                var1.setBlockMetadata(var2, var3, var4, 4);
+                var1.setBlockMetadata(var2, var3, var4, 4, 2);
             } else if (this.canSitOnTop(var1, var2, var3 - 1, var4)) {
-                var1.setBlockMetadata(var2, var3, var4, 5);
+                var1.setBlockMetadata(var2, var3, var4, 5, 2);
             }
         }
 
@@ -139,16 +139,16 @@ public class TorchBlock extends Block {
 
             if (var7) {
                 this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         }
     }
 
-    private boolean canSurviveOrBreak(World var1, int var2, int var3, int var4) {
+    protected boolean canSurviveOrBreak(World var1, int var2, int var3, int var4) {
         if (!this.canBePlaced(var1, var2, var3, var4)) {
             if (var1.getBlock(var2, var3, var4) == this.id) {
                 this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
 
             return false;

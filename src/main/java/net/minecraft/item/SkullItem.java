@@ -61,7 +61,7 @@ public class SkullItem extends Item {
             return false;
         }
 
-        var3.setBlockWithMetadata(var4, var5, var6, Block.SKULL.id, var7);
+        var3.setBlockWithMetadata(var4, var5, var6, Block.SKULL.id, var7, 2);
         int var11 = 0;
         if (var7 == 1) {
             var11 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;

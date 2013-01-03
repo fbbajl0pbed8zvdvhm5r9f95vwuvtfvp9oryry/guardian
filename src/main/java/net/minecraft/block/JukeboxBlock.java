@@ -35,7 +35,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
             if (var6 != null) {
                 var6.record = var5.copy();
                 var6.markDirty();
-                var1.setBlockMetadata(var2, var3, var4, 1);
+                var1.setBlockMetadata(var2, var3, var4, 1, 2);
             }
         }
     }
@@ -50,7 +50,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
                     var1.playRecordMusic(null, var2, var3, var4);
                     var5.record = null;
                     var5.markDirty();
-                    var1.setBlockMetadata(var2, var3, var4, 0);
+                    var1.setBlockMetadata(var2, var3, var4, 0, 2);
                     float var7 = 0.7F;
                     double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
                     double var10 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.2 + 0.6;

@@ -11,12 +11,16 @@ import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 
 public abstract class InventoryMenu {
     public List items = new ArrayList();
     public List slots = new ArrayList();
     public int networkId = 0;
     private short nextInteractionId = 0;
+    private int clickDragMode = -1;
+    private int clickDragStage = 0;
+    private final Set clickDragSlots = new HashSet();
     protected List listeners = new ArrayList();
     private Set restrictedPlayers = new HashSet();
 
@@ -94,7 +98,72 @@ public abstract class InventoryMenu {
     public ItemStack onClickSlot(int var1, int var2, int var3, PlayerEntity var4) {
         ItemStack var5 = null;
         PlayerInventory var6 = var4.inventory;
-        if ((var3 == 0 || var3 == 1) && (var2 == 0 || var2 == 1)) {
+        if (var3 == 5) {
+            int var7 = this.clickDragStage;
+            this.clickDragStage = unpackClickDragStage(var2);
+            if ((var7 != 1 || this.clickDragStage != 2) && var7 != this.clickDragStage) {
+                this.dropClickDragging();
+            } else if (var6.getCursorItem() == null) {
+                this.dropClickDragging();
+            } else if (this.clickDragStage == 0) {
+                this.clickDragMode = unpackClickDragMode(var2);
+                if (isValidClickDragMode(this.clickDragMode)) {
+                    this.clickDragStage = 1;
+                    this.clickDragSlots.clear();
+                } else {
+                    this.dropClickDragging();
+                }
+            } else if (this.clickDragStage == 1) {
+                InventorySlot var8 = (InventorySlot)this.slots.get(var1);
+                if (var8 != null
+                    && canClickDragInto(var8, var6.getCursorItem(), true)
+                    && var8.isItemAllowed(var6.getCursorItem())
+                    && var6.getCursorItem().size > this.clickDragSlots.size()
+                    && this.canClickDragInto(var8)) {
+                    this.clickDragSlots.add(var8);
+                }
+            } else if (this.clickDragStage == 2) {
+                if (!this.clickDragSlots.isEmpty()) {
+                    ItemStack var22 = var6.getCursorItem().copy();
+                    int var9 = var6.getCursorItem().size;
+
+                    for (InventorySlot var11 : this.clickDragSlots) {
+                        if (var11 != null
+                            && canClickDragInto(var11, var6.getCursorItem(), true)
+                            && var11.isItemAllowed(var6.getCursorItem())
+                            && var6.getCursorItem().size >= this.clickDragSlots.size()
+                            && this.canClickDragInto(var11)) {
+                            ItemStack var12 = var22.copy();
+                            int var13 = var11.hasItem() ? var11.getItem().size : 0;
+                            updateClickDragStackSize(this.clickDragSlots, this.clickDragMode, var12, var13);
+                            if (var12.size > var12.getMaxSize()) {
+                                var12.size = var12.getMaxSize();
+                            }
+
+                            if (var12.size > var11.getMaxStackSize()) {
+                                var12.size = var11.getMaxStackSize();
+                            }
+
+                            var9 -= var12.size - var13;
+                            var11.setItem(var12);
+                        }
+                    }
+
+                    var22.size = var9;
+                    if (var22.size <= 0) {
+                        var22 = null;
+                    }
+
+                    var6.setCursorItem(var22);
+                }
+
+                this.dropClickDragging();
+            } else {
+                this.dropClickDragging();
+            }
+        } else if (this.clickDragStage != 0) {
+            this.dropClickDragging();
+        } else if ((var3 == 0 || var3 == 1) && (var2 == 0 || var2 == 1)) {
             if (var1 == -999) {
                 if (var6.getCursorItem() != null && var1 == -999) {
                     if (var2 == 0) {
@@ -110,13 +179,17 @@ public abstract class InventoryMenu {
                     }
                 }
             } else if (var3 == 1) {
-                InventorySlot var13 = (InventorySlot)this.slots.get(var1);
-                if (var13 != null && var13.canPickUp(var4)) {
-                    ItemStack var16 = this.quickMoveItem(var4, var1);
-                    if (var16 != null) {
-                        int var19 = var16.id;
-                        var5 = var16.copy();
-                        if (var13 != null && var13.getItem() != null && var13.getItem().id == var19) {
+                if (var1 < 0) {
+                    return null;
+                }
+
+                InventorySlot var20 = (InventorySlot)this.slots.get(var1);
+                if (var20 != null && var20.canPickUp(var4)) {
+                    ItemStack var27 = this.quickMoveItem(var4, var1);
+                    if (var27 != null) {
+                        int var32 = var27.id;
+                        var5 = var27.copy();
+                        if (var20 != null && var20.getItem() != null && var20.getItem().id == var32) {
                             this.clickSlot(var1, var2, true, var4);
                         }
                     }
@@ -126,118 +199,157 @@ public abstract class InventoryMenu {
                     return null;
                 }
 
-                InventorySlot var14 = (InventorySlot)this.slots.get(var1);
-                if (var14 != null) {
-                    ItemStack var17 = var14.getItem();
-                    ItemStack var20 = var6.getCursorItem();
-                    if (var17 != null) {
-                        var5 = var17.copy();
+                InventorySlot var21 = (InventorySlot)this.slots.get(var1);
+                if (var21 != null) {
+                    ItemStack var28 = var21.getItem();
+                    ItemStack var33 = var6.getCursorItem();
+                    if (var28 != null) {
+                        var5 = var28.copy();
                     }
 
-                    if (var17 == null) {
-                        if (var20 != null && var14.isItemAllowed(var20)) {
-                            int var24 = var2 == 0 ? var20.size : 1;
-                            if (var24 > var14.getMaxStackSize()) {
-                                var24 = var14.getMaxStackSize();
+                    if (var28 == null) {
+                        if (var33 != null && var21.isItemAllowed(var33)) {
+                            int var39 = var2 == 0 ? var33.size : 1;
+                            if (var39 > var21.getMaxStackSize()) {
+                                var39 = var21.getMaxStackSize();
                             }
 
-                            var14.setItem(var20.split(var24));
-                            if (var20.size == 0) {
+                            var21.setItem(var33.split(var39));
+                            if (var33.size == 0) {
                                 var6.setCursorItem(null);
                             }
                         }
-                    } else if (var14.canPickUp(var4)) {
-                        if (var20 == null) {
-                            int var23 = var2 == 0 ? var17.size : (var17.size + 1) / 2;
-                            ItemStack var25 = var14.removeItem(var23);
-                            var6.setCursorItem(var25);
-                            if (var17.size == 0) {
-                                var14.setItem(null);
+                    } else if (var21.canPickUp(var4)) {
+                        if (var33 == null) {
+                            int var38 = var2 == 0 ? var28.size : (var28.size + 1) / 2;
+                            ItemStack var42 = var21.removeItem(var38);
+                            var6.setCursorItem(var42);
+                            if (var28.size == 0) {
+                                var21.setItem(null);
                             }
 
-                            var14.onItemRemoved(var4, var6.getCursorItem());
-                        } else if (var14.isItemAllowed(var20)) {
-                            if (var17.id == var20.id && var17.getMetadata() == var20.getMetadata() && ItemStack.matchesNbt(var17, var20)) {
-                                int var22 = var2 == 0 ? var20.size : 1;
-                                if (var22 > var14.getMaxStackSize() - var17.size) {
-                                    var22 = var14.getMaxStackSize() - var17.size;
+                            var21.onItemRemoved(var4, var6.getCursorItem());
+                        } else if (var21.isItemAllowed(var33)) {
+                            if (var28.id == var33.id && var28.getMetadata() == var33.getMetadata() && ItemStack.matchesNbt(var28, var33)) {
+                                int var37 = var2 == 0 ? var33.size : 1;
+                                if (var37 > var21.getMaxStackSize() - var28.size) {
+                                    var37 = var21.getMaxStackSize() - var28.size;
                                 }
 
-                                if (var22 > var20.getMaxSize() - var17.size) {
-                                    var22 = var20.getMaxSize() - var17.size;
+                                if (var37 > var33.getMaxSize() - var28.size) {
+                                    var37 = var33.getMaxSize() - var28.size;
                                 }
 
-                                var20.split(var22);
-                                if (var20.size == 0) {
+                                var33.split(var37);
+                                if (var33.size == 0) {
                                     var6.setCursorItem(null);
                                 }
 
-                                var17.size += var22;
-                            } else if (var20.size <= var14.getMaxStackSize()) {
-                                var14.setItem(var20);
-                                var6.setCursorItem(var17);
+                                var28.size += var37;
+                            } else if (var33.size <= var21.getMaxStackSize()) {
+                                var21.setItem(var33);
+                                var6.setCursorItem(var28);
                             }
-                        } else if (var17.id == var20.id
-                            && var20.getMaxSize() > 1
-                            && (!var17.hasCustomData() || var17.getMetadata() == var20.getMetadata())
-                            && ItemStack.matchesNbt(var17, var20)) {
-                            int var21 = var17.size;
-                            if (var21 > 0 && var21 + var20.size <= var20.getMaxSize()) {
-                                var20.size += var21;
-                                var17 = var14.removeItem(var21);
-                                if (var17.size == 0) {
-                                    var14.setItem(null);
+                        } else if (var28.id == var33.id
+                            && var33.getMaxSize() > 1
+                            && (!var28.hasCustomData() || var28.getMetadata() == var33.getMetadata())
+                            && ItemStack.matchesNbt(var28, var33)) {
+                            int var36 = var28.size;
+                            if (var36 > 0 && var36 + var33.size <= var33.getMaxSize()) {
+                                var33.size += var36;
+                                var28 = var21.removeItem(var36);
+                                if (var28.size == 0) {
+                                    var21.setItem(null);
                                 }
 
-                                var14.onItemRemoved(var4, var6.getCursorItem());
+                                var21.onItemRemoved(var4, var6.getCursorItem());
                             }
                         }
                     }
 
-                    var14.markDirty();
+                    var21.markDirty();
                 }
             }
         } else if (var3 == 2 && var2 >= 0 && var2 < 9) {
-            InventorySlot var12 = (InventorySlot)this.slots.get(var1);
-            if (var12.canPickUp(var4)) {
-                ItemStack var15 = var6.getItem(var2);
-                boolean var9 = var15 == null || var12.inventory == var6 && var12.isItemAllowed(var15);
-                int var10 = -1;
-                if (!var9) {
-                    var10 = var6.getEmptySlot();
-                    var9 |= var10 > -1;
+            InventorySlot var19 = (InventorySlot)this.slots.get(var1);
+            if (var19.canPickUp(var4)) {
+                ItemStack var26 = var6.getItem(var2);
+                boolean var31 = var26 == null || var19.inventory == var6 && var19.isItemAllowed(var26);
+                int var35 = -1;
+                if (!var31) {
+                    var35 = var6.getEmptySlot();
+                    var31 |= var35 > -1;
                 }
 
-                if (var12.hasItem() && var9) {
-                    ItemStack var11 = var12.getItem();
-                    var6.setItem(var2, var11);
-                    if ((var12.inventory != var6 || !var12.isItemAllowed(var15)) && var15 != null) {
-                        if (var10 > -1) {
-                            var6.addItem(var15);
-                            var12.removeItem(var11.size);
-                            var12.setItem(null);
-                            var12.onItemRemoved(var4, var11);
+                if (var19.hasItem() && var31) {
+                    ItemStack var41 = var19.getItem();
+                    var6.setItem(var2, var41);
+                    if ((var19.inventory != var6 || !var19.isItemAllowed(var26)) && var26 != null) {
+                        if (var35 > -1) {
+                            var6.addItem(var26);
+                            var19.removeItem(var41.size);
+                            var19.setItem(null);
+                            var19.onItemRemoved(var4, var41);
                         }
                     } else {
-                        var12.removeItem(var11.size);
-                        var12.setItem(var15);
-                        var12.onItemRemoved(var4, var11);
+                        var19.removeItem(var41.size);
+                        var19.setItem(var26);
+                        var19.onItemRemoved(var4, var41);
                     }
-                } else if (!var12.hasItem() && var15 != null && var12.isItemAllowed(var15)) {
+                } else if (!var19.hasItem() && var26 != null && var19.isItemAllowed(var26)) {
                     var6.setItem(var2, null);
-                    var12.setItem(var15);
+                    var19.setItem(var26);
                 }
             }
         } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 >= 0) {
-            InventorySlot var7 = (InventorySlot)this.slots.get(var1);
-            if (var7 != null && var7.hasItem()) {
-                ItemStack var8 = var7.getItem().copy();
-                var8.size = var8.getMaxSize();
-                var6.setCursorItem(var8);
+            InventorySlot var18 = (InventorySlot)this.slots.get(var1);
+            if (var18 != null && var18.hasItem()) {
+                ItemStack var25 = var18.getItem().copy();
+                var25.size = var25.getMaxSize();
+                var6.setCursorItem(var25);
             }
+        } else if (var3 == 4 && var6.getCursorItem() == null && var1 >= 0) {
+            InventorySlot var17 = (InventorySlot)this.slots.get(var1);
+            if (var17 != null && var17.hasItem()) {
+                ItemStack var24 = var17.removeItem(var2 == 0 ? 1 : var17.getItem().size);
+                var17.onItemRemoved(var4, var24);
+                var4.dropItem(var24);
+            }
+        } else if (var3 == 6 && var1 >= 0) {
+            InventorySlot var16 = (InventorySlot)this.slots.get(var1);
+            ItemStack var23 = var6.getCursorItem();
+            if (var23 != null && (var16 == null || !var16.hasItem() || !var16.canPickUp(var4))) {
+                int var30 = var2 == 0 ? 0 : this.slots.size() - 1;
+                int var34 = var2 == 0 ? 1 : -1;
+
+                for (int var40 = 0; var40 < 2; var40++) {
+                    for (int var43 = var30; var43 >= 0 && var43 < this.slots.size() && var23.size < var23.getMaxSize(); var43 += var34) {
+                        InventorySlot var44 = (InventorySlot)this.slots.get(var43);
+                        if (var44.hasItem()
+                            && canClickDragInto(var44, var23, true)
+                            && var44.canPickUp(var4)
+                            && this.canRemoveForPickupAll(var23, var44)
+                            && (var40 != 0 || var44.getItem().size != var44.getItem().getMaxSize())) {
+                            int var14 = Math.min(var23.getMaxSize() - var23.size, var44.getItem().size);
+                            ItemStack var15 = var44.removeItem(var14);
+                            var23.size += var14;
+                            if (var15.size <= 0) {
+                                var44.setItem(null);
+                                var44.onItemRemoved(var4, var15);
+                            }
+                        }
+                    }
+                }
+            }
+
+            this.updateListeners();
         }
 
         return var5;
+    }
+
+    protected boolean canRemoveForPickupAll(ItemStack var1, InventorySlot var2) {
+        return true;
     }
 
     protected void clickSlot(int var1, int var2, boolean var3, PlayerEntity var4) {
@@ -260,10 +372,6 @@ public abstract class InventoryMenu {
         this.getSlot(var1).setItem(var2);
     }
 
-    public boolean isSynced(PlayerEntity var1) {
-        return !this.restrictedPlayers.contains(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setItems(ItemStack[] var1) {
         for (int var2 = 0; var2 < var1.length; var2++) {
@@ -279,6 +387,10 @@ public abstract class InventoryMenu {
     public short nextInteractionId(PlayerInventory var1) {
         this.nextInteractionId++;
         return this.nextInteractionId;
+    }
+
+    public boolean isSynced(PlayerEntity var1) {
+        return !this.restrictedPlayers.contains(var1);
     }
 
     public void setSynced(PlayerEntity var1, boolean var2) {
@@ -355,6 +467,54 @@ public abstract class InventoryMenu {
         }
 
         return var5;
+    }
+
+    public static int unpackClickDragMode(int var0) {
+        return var0 >> 2 & 3;
+    }
+
+    public static int unpackClickDragStage(int var0) {
+        return var0 & 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int var0, int var1) {
+        return var0 & 3 | (var1 & 3) << 2;
+    }
+
+    public static boolean isValidClickDragMode(int var0) {
+        return var0 == 0 || var0 == 1;
+    }
+
+    protected void dropClickDragging() {
+        this.clickDragStage = 0;
+        this.clickDragSlots.clear();
+    }
+
+    public static boolean canClickDragInto(InventorySlot var0, ItemStack var1, boolean var2) {
+        boolean var3 = var0 == null || !var0.hasItem();
+        if (var0 != null && var0.hasItem() && var1 != null && var1.matchesItem(var0.getItem()) && ItemStack.matchesNbt(var0.getItem(), var1)) {
+            int var10002 = var2 ? 0 : var1.size;
+            var3 |= var0.getItem().size + var10002 <= var1.getMaxSize();
+        }
+
+        return var3;
+    }
+
+    public static void updateClickDragStackSize(Set var0, int var1, ItemStack var2, int var3) {
+        switch (var1) {
+            case 0:
+                var2.size = MathHelper.floor((float)var2.size / var0.size());
+                break;
+            case 1:
+                var2.size = 1;
+        }
+
+        var2.size += var3;
+    }
+
+    public boolean canClickDragInto(InventorySlot var1) {
+        return true;
     }
 }
 

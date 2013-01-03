@@ -71,7 +71,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
             var6 = 4;
         }
 
-        var1.setBlockMetadata(var2, var3, var4, var6);
+        var1.setBlockMetadata(var2, var3, var4, var6, 2);
     }
 
     @Override

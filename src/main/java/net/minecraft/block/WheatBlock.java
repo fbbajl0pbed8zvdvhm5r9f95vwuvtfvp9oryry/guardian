@@ -18,7 +18,6 @@ public class WheatBlock extends PlantBlock {
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
         this.disableStats();
-        this.updateClients();
     }
 
     @Override
@@ -34,14 +33,14 @@ public class WheatBlock extends PlantBlock {
             if (var6 < 7) {
                 float var7 = this.getGrowthSpeed(var1, var2, var3, var4);
                 if (var5.nextInt((int)(25.0F / var7) + 1) == 0) {
-                    var1.setBlockMetadata(var2, var3, var4, ++var6);
+                    var1.setBlockMetadata(var2, var3, var4, ++var6, 2);
                 }
             }
         }
     }
 
     public void growFully(World var1, int var2, int var3, int var4) {
-        var1.setBlockMetadata(var2, var3, var4, 7);
+        var1.setBlockMetadata(var2, var3, var4, 7, 2);
     }
 
     private float getGrowthSpeed(World var1, int var2, int var3, int var4) {

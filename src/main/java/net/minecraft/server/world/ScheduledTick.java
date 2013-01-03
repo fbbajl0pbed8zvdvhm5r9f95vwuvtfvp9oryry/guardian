@@ -1,5 +1,7 @@
 package net.minecraft.server.world;
 
+import net.minecraft.block.Block;
+
 public class ScheduledTick implements Comparable {
     private static long idCounter = 0L;
     public int x;
@@ -24,12 +26,12 @@ public class ScheduledTick implements Comparable {
         }
 
         ScheduledTick var2 = (ScheduledTick)var1;
-        return this.x == var2.x && this.y == var2.y && this.z == var2.z && this.block == var2.block;
+        return this.x == var2.x && this.y == var2.y && this.z == var2.z && Block.areEqual(this.block, var2.block);
     }
 
     @Override
     public int hashCode() {
-        return (this.x * 1024 * 1024 + this.z * 1024 + this.y) * 256 + this.block;
+        return (this.x * 1024 * 1024 + this.z * 1024 + this.y) * 256;
     }
 
     public ScheduledTick setTime(long var1) {
@@ -53,6 +55,11 @@ public class ScheduledTick implements Comparable {
         } else {
             return this.id > var1.id ? 1 : 0;
         }
+    }
+
+    @Override
+    public String toString() {
+        return this.block + ": (" + this.x + ", " + this.y + ", " + this.z + "), " + this.time + ", " + this.priority + ", " + this.id;
     }
 }
 

@@ -73,5 +73,15 @@ class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
 
         return null;
     }
+
+    @Override
+    protected boolean canRemoveForPickupAll(ItemStack var1, InventorySlot var2) {
+        return var2.y > 90;
+    }
+
+    @Override
+    public boolean canClickDragInto(InventorySlot var1) {
+        return var1.inventory instanceof PlayerInventory || var1.y > 90 && var1.x <= 162;
+    }
 }
 

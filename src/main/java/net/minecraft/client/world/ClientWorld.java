@@ -186,7 +186,7 @@ public class ClientWorld extends World {
 
     public boolean setBlockWithMetadataFromPacket(int var1, int var2, int var3, int var4, int var5) {
         this.clearBlockResets(var1, var2, var3, var1, var2, var3);
-        return super.setBlockWithMetadata(var1, var2, var3, var4, var5);
+        return super.setBlockWithMetadata(var1, var2, var3, var4, var5, 3);
     }
 
     @Override

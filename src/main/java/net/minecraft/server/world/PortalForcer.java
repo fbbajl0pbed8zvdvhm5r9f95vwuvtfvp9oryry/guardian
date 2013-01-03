@@ -342,19 +342,15 @@ public class PortalForcer {
         }
 
         for (int var39 = 0; var39 < 4; var39++) {
-            this.world.suppressNeighborChangedUpdates = true;
-
             for (int var42 = 0; var42 < 4; var42++) {
                 for (int var46 = -1; var46 < 4; var46++) {
                     int var50 = var32 + (var42 - 1) * var36;
                     int var56 = var15 + var46;
                     int var60 = var34 + (var42 - 1) * var18;
                     boolean var66 = var42 == 0 || var42 == 3 || var46 == -1 || var46 == 3;
-                    this.world.setBlock(var50, var56, var60, var66 ? Block.OBSIDIAN.id : Block.NETHER_PORTAL.id);
+                    this.world.setBlockWithMetadata(var50, var56, var60, var66 ? Block.OBSIDIAN.id : Block.NETHER_PORTAL.id, 0, 2);
                 }
             }
-
-            this.world.suppressNeighborChangedUpdates = false;
 
             for (int var43 = 0; var43 < 4; var43++) {
                 for (int var47 = -1; var47 < 4; var47++) {

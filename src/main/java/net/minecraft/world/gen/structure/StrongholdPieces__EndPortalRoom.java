@@ -107,7 +107,7 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
             int var11 = this.transformZ(5, 6);
             if (var3.contains(var10, var4, var11)) {
                 this.hasSpawner = true;
-                var1.setBlock(var10, var4, var11, Block.MOB_SPAWNER.id);
+                var1.setBlockWithMetadata(var10, var4, var11, Block.MOB_SPAWNER.id, 0, 4);
                 MobSpawnerBlockEntity var12 = (MobSpawnerBlockEntity)var1.getBlockEntity(var10, var4, var11);
                 if (var12 != null) {
                     var12.setType("Silverfish");

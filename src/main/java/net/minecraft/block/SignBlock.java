@@ -127,7 +127,7 @@ public class SignBlock extends BlockWithBlockEntity {
 
         if (var6) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
 
         super.neighborChanged(var1, var2, var3, var4, var5);

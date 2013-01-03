@@ -57,10 +57,10 @@ public class GiantTreeFeature extends Feature {
 
             int var14 = var1.getBlock(var3, var4 - 1, var5);
             if ((var14 == Block.GRASS.id || var14 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
-                var1.setBlockQuietly(var3, var4 - 1, var5, Block.DIRT.id);
-                var1.setBlockQuietly(var3 + 1, var4 - 1, var5, Block.DIRT.id);
-                var1.setBlockQuietly(var3, var4 - 1, var5 + 1, Block.DIRT.id);
-                var1.setBlockQuietly(var3 + 1, var4 - 1, var5 + 1, Block.DIRT.id);
+                var1.setBlockWithMetadata(var3, var4 - 1, var5, Block.DIRT.id, 0, 4);
+                var1.setBlockWithMetadata(var3 + 1, var4 - 1, var5, Block.DIRT.id, 0, 4);
+                var1.setBlockWithMetadata(var3, var4 - 1, var5 + 1, Block.DIRT.id, 0, 4);
+                var1.setBlockWithMetadata(var3 + 1, var4 - 1, var5 + 1, Block.DIRT.id, 0, 4);
                 this.placeLeavesRing(var1, var3, var5, var4 + var6, 2, var2);
 
                 for (int var15 = var4 + var6 - 2 - var2.nextInt(4); var15 > var4 + var6 / 2; var15 -= 2 + var2.nextInt(4)) {

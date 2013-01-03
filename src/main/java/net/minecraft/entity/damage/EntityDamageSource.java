@@ -3,6 +3,7 @@ package net.minecraft.entity.damage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 
 public class EntityDamageSource extends DamageSource {
@@ -20,7 +21,10 @@ public class EntityDamageSource extends DamageSource {
 
     @Override
     public String getDeathMessage(PlayerEntity var1) {
-        return I18n.translate("death." + this.name, var1.name, this.source.getName());
+        ItemStack var2 = this.source instanceof MobEntity ? ((MobEntity)this.source).getDisplayItemInHand() : null;
+        return var2 != null && var2.hasCustomHoverName()
+            ? I18n.translate("death.fancyItem", var1.name, this.source.getName(), var2.getHoverName())
+            : I18n.translate("death." + this.name, var1.name, this.source.getName());
     }
 
     @Override

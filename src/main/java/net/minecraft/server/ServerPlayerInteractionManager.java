@@ -158,7 +158,7 @@ public class ServerPlayerInteractionManager {
             var4.beforeMinedByPlayer(this.world, var1, var2, var3, var5, this.player);
         }
 
-        boolean var6 = this.world.setBlock(var1, var2, var3, 0);
+        boolean var6 = this.world.removeBlock(var1, var2, var3);
         if (var4 != null && var6) {
             var4.onBroken(this.world, var1, var2, var3, var5);
         }

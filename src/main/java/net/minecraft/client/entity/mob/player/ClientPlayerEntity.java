@@ -8,6 +8,7 @@ import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
@@ -23,6 +24,7 @@ import net.minecraft.client.gui.screen.inventory.menu.CraftingTableScreen;
 import net.minecraft.client.gui.screen.inventory.menu.DispenserScreen;
 import net.minecraft.client.gui.screen.inventory.menu.EnchantingTableScreen;
 import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
+import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.util.SmoothUtil;
@@ -277,6 +279,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void openChestMenu(Inventory var1) {
         this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void openHopperMenu(HopperBlockEntity var1) {
+        this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
     }
 
     @Override

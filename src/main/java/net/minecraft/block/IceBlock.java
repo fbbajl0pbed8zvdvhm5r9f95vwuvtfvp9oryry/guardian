@@ -44,7 +44,7 @@ public class IceBlock extends TransparentBlock {
             }
         } else {
             if (var1.dimension.yeetsWater) {
-                var1.setBlock(var3, var4, var5, 0);
+                var1.removeBlock(var3, var4, var5);
                 return;
             }
 
@@ -66,7 +66,7 @@ public class IceBlock extends TransparentBlock {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.getLight(LightType.BLOCK, var2, var3, var4) > 11 - Block.OPACITIES[this.id]) {
             if (var1.dimension.yeetsWater) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
                 return;
             }
 

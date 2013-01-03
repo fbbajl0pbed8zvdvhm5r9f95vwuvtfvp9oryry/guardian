@@ -29,11 +29,8 @@ public class LiquidSourceBlock extends LiquidBlock {
 
     private void convertToFlowing(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
-        var1.suppressNeighborChangedUpdates = true;
-        var1.setBlockWithMetadataQuietly(var2, var3, var4, this.id - 1, var5);
-        var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+        var1.setBlockWithMetadata(var2, var3, var4, this.id - 1, var5, 2);
         var1.scheduleTick(var2, var3, var4, this.id - 1, this.getTickRate());
-        var1.suppressNeighborChangedUpdates = false;
     }
 
     @Override

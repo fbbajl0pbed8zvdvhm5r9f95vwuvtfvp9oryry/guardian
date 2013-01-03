@@ -57,7 +57,7 @@ public class SlabItem extends BlockItem {
         boolean var14 = (var12 & 8) != 0;
         if ((var7 == 1 && !var14 || var7 == 0 && var14) && var11 == this.singleSlab.id && var13 == var1.getMetadata()) {
             if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var5, var6))
-                && var3.setBlockWithMetadata(var4, var5, var6, this.doubleSlab.id, var13)) {
+                && var3.setBlockWithMetadata(var4, var5, var6, this.doubleSlab.id, var13, 3)) {
                 var3.playSound(
                     var4 + 0.5F,
                     var5 + 0.5F,
@@ -107,7 +107,7 @@ public class SlabItem extends BlockItem {
         int var10 = var9 & 7;
         if (var8 == this.singleSlab.id && var10 == var1.getMetadata()) {
             if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var5, var6))
-                && var3.setBlockWithMetadata(var4, var5, var6, this.doubleSlab.id, var10)) {
+                && var3.setBlockWithMetadata(var4, var5, var6, this.doubleSlab.id, var10, 3)) {
                 var3.playSound(
                     var4 + 0.5F,
                     var5 + 0.5F,

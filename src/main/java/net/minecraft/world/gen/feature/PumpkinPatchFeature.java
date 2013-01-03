@@ -12,7 +12,7 @@ public class PumpkinPatchFeature extends Feature {
             int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(var7, var8, var9) && var1.getBlock(var7, var8 - 1, var9) == Block.GRASS.id && Block.PUMPKIN.canBePlaced(var1, var7, var8, var9)) {
-                var1.setBlockWithMetadataQuietly(var7, var8, var9, Block.PUMPKIN.id, var2.nextInt(4));
+                var1.setBlockWithMetadata(var7, var8, var9, Block.PUMPKIN.id, var2.nextInt(4), 4);
             }
         }
 

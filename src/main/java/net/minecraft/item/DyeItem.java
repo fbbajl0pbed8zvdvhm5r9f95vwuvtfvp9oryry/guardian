@@ -79,7 +79,7 @@ public class DyeItem extends Item {
 
                     if (var17 == Block.COCOA.id) {
                         if (!var3.isMultiplayer) {
-                            var3.setBlockMetadata(var4, var5, var6, 8 | HorizontalFacingBlock.getFacing(var3.getBlockMetadata(var4, var5, var6)));
+                            var3.setBlockMetadata(var4, var5, var6, 8 | HorizontalFacingBlock.getFacing(var3.getBlockMetadata(var4, var5, var6)), 2);
                             var1.size--;
                         }
 
@@ -108,7 +108,7 @@ public class DyeItem extends Item {
                                 if (var3.getBlock(var19, var14, var15) == 0) {
                                     if (random.nextInt(10) != 0) {
                                         if (Block.TALLGRASS.canSurvive(var3, var19, var14, var15)) {
-                                            var3.setBlockWithMetadata(var19, var14, var15, Block.TALLGRASS.id, 1);
+                                            var3.setBlockWithMetadata(var19, var14, var15, Block.TALLGRASS.id, 1, 3);
                                         }
                                     } else if (random.nextInt(3) != 0) {
                                         if (Block.YELLOW_FLOWER.canSurvive(var3, var19, var14, var15)) {
@@ -174,7 +174,7 @@ public class DyeItem extends Item {
 
                 if (var3.isAir(var4, var5, var6)) {
                     int var13 = Block.BY_ID[Block.COCOA.id].getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, 0);
-                    var3.setBlockWithMetadata(var4, var5, var6, Block.COCOA.id, var13);
+                    var3.setBlockWithMetadata(var4, var5, var6, Block.COCOA.id, var13, 2);
                     if (!var2.abilities.creativeMode) {
                         var1.size--;
                     }

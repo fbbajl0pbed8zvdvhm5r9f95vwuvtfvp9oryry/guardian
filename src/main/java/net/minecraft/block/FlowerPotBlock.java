@@ -14,7 +14,6 @@ public class FlowerPotBlock extends Block {
         super(var1, Material.DECORATION);
         this.sprite = 186;
         this.resetShape();
-        this.updateClients();
     }
 
     @Override
@@ -52,7 +51,7 @@ public class FlowerPotBlock extends Block {
 
         int var11 = getMetadata(var10);
         if (var11 > 0) {
-            var1.setBlockMetadata(var2, var3, var4, var11);
+            var1.setBlockMetadata(var2, var3, var4, var11, 2);
             if (!var5.abilities.creativeMode && --var10.size <= 0) {
                 var5.inventory.setItem(var5.inventory.selectedSlot, null);
             }
@@ -91,7 +90,7 @@ public class FlowerPotBlock extends Block {
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 

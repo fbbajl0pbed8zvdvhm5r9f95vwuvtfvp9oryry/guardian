@@ -47,12 +47,12 @@ public class FarmlandBlock extends Block {
         if (!this.isNearWater(var1, var2, var3, var4) && !var1.isRaining(var2, var3 + 1, var4)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             if (var6 > 0) {
-                var1.setBlockMetadata(var2, var3, var4, var6 - 1);
+                var1.setBlockMetadata(var2, var3, var4, var6 - 1, 2);
             } else if (!this.isUnderCrop(var1, var2, var3, var4)) {
                 var1.setBlock(var2, var3, var4, Block.DIRT.id);
             }
         } else {
-            var1.setBlockMetadata(var2, var3, var4, 7);
+            var1.setBlockMetadata(var2, var3, var4, 7, 2);
         }
     }
 

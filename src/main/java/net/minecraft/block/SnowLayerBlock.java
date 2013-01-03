@@ -59,7 +59,7 @@ public class SnowLayerBlock extends Block {
     private boolean canBePlacedOrBreak(World var1, int var2, int var3, int var4) {
         if (!this.canBePlaced(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -70,7 +70,7 @@ public class SnowLayerBlock extends Block {
     public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         int var7 = Item.SNOWBALL.id;
         this.dropItem(var1, var3, var4, var5, new ItemStack(var7, 1, 0));
-        var1.setBlock(var3, var4, var5, 0);
+        var1.removeBlock(var3, var4, var5);
         var2.incrementStat(Stats.BLOCKS_MINED[this.id], 1);
     }
 
@@ -88,7 +88,7 @@ public class SnowLayerBlock extends Block {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.getLight(LightType.BLOCK, var2, var3, var4) > 11) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 

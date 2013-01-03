@@ -83,6 +83,7 @@ public class ServerWorld extends World {
         new LootEntry(Item.APPLE.id, 0, 2, 3, 5),
         new LootEntry(Item.BREAD.id, 0, 2, 3, 3)
     };
+    private ArrayList scheduledTicksThisTick = new ArrayList();
     private Int2ObjectHashMap entitiesById;
 
     public ServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, WorldSettings var5, Profiler var6) {
@@ -306,6 +307,12 @@ public class ServerWorld extends World {
     }
 
     @Override
+    public boolean willTickThisTick(int var1, int var2, int var3, int var4) {
+        ScheduledTick var5 = new ScheduledTick(var1, var2, var3, var4);
+        return this.scheduledTicksThisTick.contains(var5);
+    }
+
+    @Override
     public void scheduleTick(int var1, int var2, int var3, int var4, int var5) {
         this.scheduleTick(var1, var2, var3, var4, var5, 0);
     }
@@ -383,6 +390,8 @@ public class ServerWorld extends World {
             var2 = 1000;
         }
 
+        this.profiler.push("cleaning");
+
         for (int var3 = 0; var3 < var2; var3++) {
             ScheduledTick var4 = (ScheduledTick)this.scheduledTicksInOrder.first();
             if (!var1 && var4.time > this.data.getTime()) {
@@ -391,30 +400,42 @@ public class ServerWorld extends World {
 
             this.scheduledTicksInOrder.remove(var4);
             this.scheduledTicks.remove(var4);
+            this.scheduledTicksThisTick.add(var4);
+        }
+
+        this.profiler.pop();
+        this.profiler.push("ticking");
+        Iterator var14 = this.scheduledTicksThisTick.iterator();
+
+        while (var14.hasNext()) {
+            ScheduledTick var15 = (ScheduledTick)var14.next();
+            var14.remove();
             byte var5 = 8;
-            if (this.isAreaLoaded(var4.x - var5, var4.y - var5, var4.z - var5, var4.x + var5, var4.y + var5, var4.z + var5)) {
-                int var6 = this.getBlock(var4.x, var4.y, var4.z);
-                if (var6 == var4.block && var6 > 0) {
+            if (this.isAreaLoaded(var15.x - var5, var15.y - var5, var15.z - var5, var15.x + var5, var15.y + var5, var15.z + var5)) {
+                int var6 = this.getBlock(var15.x, var15.y, var15.z);
+                if (var6 > 0 && Block.areEqual(var6, var15.block)) {
                     try {
-                        Block.BY_ID[var6].tick(this, var4.x, var4.y, var4.z, this.random);
+                        Block.BY_ID[var6].tick(this, var15.x, var15.y, var15.z, this.random);
                     } catch (Throwable var13) {
                         CrashReport var8 = CrashReport.of(var13, "Exception while ticking a block");
                         CrashReportCategory var9 = var8.addCategory("Block being ticked");
 
                         int var10;
                         try {
-                            var10 = this.getBlockMetadata(var4.x, var4.y, var4.z);
+                            var10 = this.getBlockMetadata(var15.x, var15.y, var15.z);
                         } catch (Throwable var12) {
                             var10 = -1;
                         }
 
-                        CrashReportCategory.addBlockDetails(var9, var4.x, var4.y, var4.z, var6, var10);
+                        CrashReportCategory.addBlockDetails(var9, var15.x, var15.y, var15.z, var6, var10);
                         throw new CrashException(var8);
                     }
                 }
             }
         }
 
+        this.profiler.pop();
+        this.scheduledTicksThisTick.clear();
         return !this.scheduledTicksInOrder.isEmpty();
     }
 

@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import net.minecraft.block.RailBlock;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
@@ -29,10 +29,10 @@ public class MinecraftServer__7123234 extends DispenseItemBehavior {
         int var13 = var1.getBlockZ() + var3.getOffsetZ();
         int var14 = var4.getBlock(var11, var12, var13);
         double var15;
-        if (RailBlock.isRail(var14)) {
+        if (AbstractRailBlock.isRail(var14)) {
             var15 = 0.0;
         } else {
-            if (var14 != 0 || !RailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
+            if (var14 != 0 || !AbstractRailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
                 return this.fallback.dispense(var1, var2);
             }
 

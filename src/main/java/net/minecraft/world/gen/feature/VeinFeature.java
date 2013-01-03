@@ -8,10 +8,16 @@ import net.minecraft.world.World;
 public class VeinFeature extends Feature {
     private int block;
     private int size;
+    private int replaceable;
 
     public VeinFeature(int var1, int var2) {
+        this(var1, var2, Block.STONE.id);
+    }
+
+    public VeinFeature(int var1, int var2, int var3) {
         this.block = var1;
         this.size = var2;
+        this.replaceable = var3;
     }
 
     @Override
@@ -46,8 +52,8 @@ public class VeinFeature extends Feature {
                         if (var39 * var39 + var42 * var42 < 1.0) {
                             for (int var44 = var34; var44 <= var37; var44++) {
                                 double var45 = (var44 + 0.5 - var24) / (var28 / 2.0);
-                                if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0 && var1.getBlock(var38, var41, var44) == Block.STONE.id) {
-                                    var1.setBlockQuietly(var38, var41, var44, this.block);
+                                if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0 && var1.getBlock(var38, var41, var44) == this.replaceable) {
+                                    var1.setBlockWithMetadata(var38, var41, var44, this.block, 0, 4);
                                 }
                             }
                         }

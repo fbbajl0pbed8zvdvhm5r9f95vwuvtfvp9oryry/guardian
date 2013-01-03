@@ -1,7 +1,9 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 
 public class ProjectileDamageSource extends EntityDamageSource {
@@ -24,7 +26,11 @@ public class ProjectileDamageSource extends EntityDamageSource {
 
     @Override
     public String getDeathMessage(PlayerEntity var1) {
-        return I18n.translate("death." + this.name, var1.name, this.shooter == null ? this.source.getName() : this.shooter.getName());
+        String var2 = this.shooter == null ? this.source.getName() : this.shooter.getName();
+        ItemStack var3 = this.shooter instanceof MobEntity ? ((MobEntity)this.shooter).getDisplayItemInHand() : null;
+        return var3 != null && var3.hasCustomHoverName()
+            ? I18n.translate("death.fancyItem", var1.name, var2, var3.getHoverName())
+            : I18n.translate("death." + this.name, var1.name, var2);
     }
 }
 

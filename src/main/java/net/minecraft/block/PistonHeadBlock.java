@@ -42,7 +42,7 @@ public class PistonHeadBlock extends Block {
             var6 = var1.getBlockMetadata(var2, var3, var4);
             if (PistonBaseBlock.isExtended(var6)) {
                 Block.BY_ID[var8].dropItems(var1, var2, var3, var4, var6, 0);
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         }
     }
@@ -164,7 +164,7 @@ public class PistonHeadBlock extends Block {
         int var6 = getFacing(var1.getBlockMetadata(var2, var3, var4));
         int var7 = var1.getBlock(var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6]);
         if (var7 != Block.PISTON.id && var7 != Block.STICKY_PISTON.id) {
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         } else {
             Block.BY_ID[var7].neighborChanged(var1, var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6], var5);
         }
