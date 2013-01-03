@@ -31,7 +31,7 @@ public class BlockPatchFeature extends Feature {
                     for (int var12 = var4 - var7; var12 <= var4 + var7; var12++) {
                         int var13 = var1.getBlock(var8, var12, var9);
                         if (var13 == Block.DIRT.id || var13 == Block.GRASS.id) {
-                            var1.setBlockQuietly(var8, var12, var9, this.block);
+                            var1.setBlockWithMetadata(var8, var12, var9, this.block, 0, 4);
                         }
                     }
                 }

@@ -30,9 +30,9 @@ public class CactusBlock extends Block {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
                 if (var7 == 15) {
                     var1.setBlock(var2, var3 + 1, var4, this.id);
-                    var1.setBlockMetadata(var2, var3, var4, 0);
+                    var1.setBlockMetadata(var2, var3, var4, 0, 4);
                 } else {
-                    var1.setBlockMetadata(var2, var3, var4, var7 + 1);
+                    var1.setBlockMetadata(var2, var3, var4, var7 + 1, 4);
                 }
             }
         }
@@ -83,8 +83,7 @@ public class CactusBlock extends Block {
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.breakBlock(var2, var3, var4, true);
         }
     }
 

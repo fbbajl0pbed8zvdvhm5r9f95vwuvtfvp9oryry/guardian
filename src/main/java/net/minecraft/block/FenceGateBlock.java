@@ -67,14 +67,14 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
         int var6 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var6);
+        var1.setBlockMetadata(var2, var3, var4, var6, 2);
     }
 
     @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         int var10 = var1.getBlockMetadata(var2, var3, var4);
         if (isOpen(var10)) {
-            var1.setBlockMetadata(var2, var3, var4, var10 & -5);
+            var1.setBlockMetadata(var2, var3, var4, var10 & -5, 2);
         } else {
             int var11 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
             int var12 = getFacing(var10);
@@ -82,7 +82,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
                 var10 = var11;
             }
 
-            var1.setBlockMetadata(var2, var3, var4, var10 | 4);
+            var1.setBlockMetadata(var2, var3, var4, var10 | 4, 2);
         }
 
         var1.doEvent(var5, 1003, var2, var3, var4, 0);
@@ -96,10 +96,10 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             boolean var7 = var1.hasNeighborSignal(var2, var3, var4);
             if (var7 || var5 > 0 && Block.BY_ID[var5].isSignalSource() || var5 == 0) {
                 if (var7 && !isOpen(var6)) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 | 4);
+                    var1.setBlockMetadata(var2, var3, var4, var6 | 4, 2);
                     var1.doEvent(null, 1003, var2, var3, var4, 0);
                 } else if (!var7 && isOpen(var6)) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 & -5);
+                    var1.setBlockMetadata(var2, var3, var4, var6 & -5, 2);
                     var1.doEvent(null, 1003, var2, var3, var4, 0);
                 }
             }

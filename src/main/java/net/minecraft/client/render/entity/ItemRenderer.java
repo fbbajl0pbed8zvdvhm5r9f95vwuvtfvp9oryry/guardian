@@ -366,28 +366,32 @@ public class ItemRenderer extends EntityRenderer {
     }
 
     public void renderGuiItemDecoration(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
+        this.renderGuiItemDecoration(var1, var2, var3, var4, var5, null);
+    }
+
+    public void renderGuiItemDecoration(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5, String var6) {
         if (var3 != null) {
-            if (var3.size > 1) {
-                String var6 = "" + var3.size;
+            if (var3.size > 1 || var6 != null) {
+                String var7 = var6 == null ? String.valueOf(var3.size) : var6;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
-                var1.drawWithShadow(var6, var4 + 19 - 2 - var1.getWidth(var6), var5 + 6 + 3, 16777215);
+                var1.drawWithShadow(var7, var4 + 19 - 2 - var1.getWidth(var7), var5 + 6 + 3, 16777215);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
             }
 
             if (var3.isDamaged()) {
-                int var11 = (int)Math.round(13.0 - var3.getDamage() * 13.0 / var3.getMaxDamage());
-                int var7 = (int)Math.round(255.0 - var3.getDamage() * 255.0 / var3.getMaxDamage());
+                int var12 = (int)Math.round(13.0 - var3.getDamage() * 13.0 / var3.getMaxDamage());
+                int var8 = (int)Math.round(255.0 - var3.getDamage() * 255.0 / var3.getMaxDamage());
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
                 GL11.glDisable(3553);
-                Tesselator var8 = Tesselator.INSTANCE;
-                int var9 = 255 - var7 << 16 | var7 << 8;
-                int var10 = (255 - var7) / 4 << 16 | 16128;
-                this.fillRect(var8, var4 + 2, var5 + 13, 13, 2, 0);
-                this.fillRect(var8, var4 + 2, var5 + 13, 12, 1, var10);
-                this.fillRect(var8, var4 + 2, var5 + 13, var11, 1, var9);
+                Tesselator var9 = Tesselator.INSTANCE;
+                int var10 = 255 - var8 << 16 | var8 << 8;
+                int var11 = (255 - var8) / 4 << 16 | 16128;
+                this.fillRect(var9, var4 + 2, var5 + 13, 13, 2, 0);
+                this.fillRect(var9, var4 + 2, var5 + 13, 12, 1, var11);
+                this.fillRect(var9, var4 + 2, var5 + 13, var12, 1, var10);
                 GL11.glEnable(3553);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);

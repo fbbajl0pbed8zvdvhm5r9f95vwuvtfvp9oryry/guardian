@@ -34,7 +34,7 @@ public class EndPillarFeature extends Feature {
                         int var17 = var15 - var3;
                         int var12 = var16 - var5;
                         if (var17 * var17 + var12 * var12 <= var7 * var7 + 1) {
-                            var1.setBlock(var15, var13, var16, Block.OBSIDIAN.id);
+                            var1.setBlockWithMetadata(var15, var13, var16, Block.OBSIDIAN.id, 0, 4);
                         }
                     }
                 }
@@ -43,7 +43,7 @@ public class EndPillarFeature extends Feature {
             EnderCrystalEntity var14 = new EnderCrystalEntity(var1);
             var14.setPositionAndAngles(var3 + 0.5F, var4 + var6, var5 + 0.5F, var2.nextFloat() * 360.0F, 0.0F);
             var1.addEntity(var14);
-            var1.setBlock(var3, var4 + var6, var5, Block.BEDROCK.id);
+            var1.setBlockWithMetadata(var3, var4 + var6, var5, Block.BEDROCK.id, 0, 4);
             return true;
         } else {
             return false;

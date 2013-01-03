@@ -12,6 +12,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -28,6 +29,7 @@ import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.inventory.menu.FurnaceMenu;
+import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.menu.TraderMenu;
@@ -395,6 +397,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 0, var1.getInventoryName(), var1.getSize()));
         this.menu = new ChestMenu(this.inventory, var1);
+        this.menu.networkId = this.menuId;
+        this.menu.addListener(this);
+    }
+
+    @Override
+    public void openHopperMenu(HopperBlockEntity var1) {
+        this.incrementSyncId();
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize()));
+        this.menu = new HopperMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }

@@ -65,7 +65,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (!var1.isMultiplayer && var1.getBlockEntity(var2, var3, var4) == null) {
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
             return true;
         } else {
             return false;

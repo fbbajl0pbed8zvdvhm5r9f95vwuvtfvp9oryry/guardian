@@ -9,7 +9,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class RailBlock extends Block {
+public class AbstractRailBlock extends Block {
     private final boolean alwaysStraight;
 
     public static final boolean isRail(World var0, int var1, int var2, int var3) {
@@ -21,7 +21,7 @@ public class RailBlock extends Block {
         return var0 == Block.RAIL.id || var0 == Block.POWERED_RAIL.id || var0 == Block.DETECTOR_RAIL.id;
     }
 
-    protected RailBlock(int var1, int var2, boolean var3) {
+    protected AbstractRailBlock(int var1, int var2, boolean var3) {
         super(var1, var2, Material.DECORATION);
         this.alwaysStraight = var3;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
@@ -133,7 +133,7 @@ public class RailBlock extends Block {
 
             if (var8) {
                 this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             } else if (this.id == Block.POWERED_RAIL.id) {
                 boolean var9 = var1.hasNeighborSignal(var2, var3, var4);
                 var9 = var9
@@ -141,10 +141,10 @@ public class RailBlock extends Block {
                     || this.isPoweredByConnectedRails(var1, var2, var3, var4, var6, false, 0);
                 boolean var10 = false;
                 if (var9 && (var6 & 8) == 0) {
-                    var1.setBlockMetadata(var2, var3, var4, var7 | 8);
+                    var1.setBlockMetadata(var2, var3, var4, var7 | 8, 3);
                     var10 = true;
                 } else if (!var9 && (var6 & 8) != 0) {
-                    var1.setBlockMetadata(var2, var3, var4, var7);
+                    var1.setBlockMetadata(var2, var3, var4, var7, 3);
                     var10 = true;
                 }
 
@@ -157,7 +157,7 @@ public class RailBlock extends Block {
             } else if (var5 > 0
                 && Block.BY_ID[var5].isSignalSource()
                 && !this.alwaysStraight
-                && RailBlock__RailNode.m_40175913(new RailBlock__RailNode(this, var1, var2, var3, var4)) == 3) {
+                && AbstractRailBlock__RailNode.m_40175913(new AbstractRailBlock__RailNode(this, var1, var2, var3, var4)) == 3) {
                 this.updateShape(var1, var2, var3, var4, false);
             }
         }
@@ -165,7 +165,7 @@ public class RailBlock extends Block {
 
     private void updateShape(World var1, int var2, int var3, int var4, boolean var5) {
         if (!var1.isMultiplayer) {
-            new RailBlock__RailNode(this, var1, var2, var3, var4).updateState(var1.hasNeighborSignal(var2, var3, var4), var5);
+            new AbstractRailBlock__RailNode(this, var1, var2, var3, var4).updateState(var1.hasNeighborSignal(var2, var3, var4), var5);
         }
     }
 

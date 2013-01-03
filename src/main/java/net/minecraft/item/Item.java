@@ -211,6 +211,9 @@ public class Item {
     public static Item FIREWORKS = new FireworksItem(145).setSprite(9, 12).setKey("fireworks");
     public static Item FIREWORKS_CHARGE = new FireworksChargeItem(146).setSprite(10, 12).setKey("fireworksCharge").setCreativeModeTab(CreativeModeTab.MISC);
     public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147).setSprite(15, 12).setMaxStackSize(1).setKey("enchantedBook");
+    public static Item COMPARATOR = new PlaceableItem(148, Block.COMPARATOR).setSprite(5, 9).setKey("comparator").setCreativeModeTab(CreativeModeTab.REDSTONE);
+    public static Item NETHERBRICK = new Item(149).setKey("netherbrick").setSprite(5, 10).setCreativeModeTab(CreativeModeTab.MATERIALS);
+    public static Item QUARTZ = new Item(150).setKey("netherquartz").setSprite(12, 12).setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setSprite(0, 15).setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setSprite(1, 15).setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setSprite(2, 15).setKey("record");

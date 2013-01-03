@@ -155,7 +155,7 @@ public class VineBlock extends Block {
         }
 
         if (var6 != var5) {
-            var1.setBlockMetadata(var2, var3, var4, var6);
+            var1.setBlockMetadata(var2, var3, var4, var6, 2);
         }
 
         return true;
@@ -183,7 +183,7 @@ public class VineBlock extends Block {
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.isMultiplayer && !this.hasConnections(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 
@@ -223,7 +223,7 @@ public class VineBlock extends Block {
                     }
 
                     if (var19 > 0) {
-                        var1.setBlockWithMetadata(var2, var3 + 1, var4, this.id, var19);
+                        var1.setBlockWithMetadata(var2, var3 + 1, var4, this.id, var19, 2);
                     }
                 }
             } else if (var16 >= 2 && var16 <= 5 && (var15 & 1 << var17) == 0) {
@@ -241,14 +241,14 @@ public class VineBlock extends Block {
                                 var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var21], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var21]
                             )
                         )) {
-                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this.id, 1 << var21);
+                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this.id, 1 << var21, 2);
                     } else if ((var15 & 1 << var23) != 0
                         && this.canGrowOn(
                             var1.getBlock(
                                 var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var23], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var23]
                             )
                         )) {
-                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this.id, 1 << var23);
+                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this.id, 1 << var23, 2);
                     } else if ((var15 & 1 << var21) != 0
                         && var1.isAir(var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var21], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var21])
                         && this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var21], var3, var4 + Facings.Z_OFFSET[var21]))) {
@@ -257,7 +257,8 @@ public class VineBlock extends Block {
                             var3,
                             var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var21],
                             this.id,
-                            1 << (var17 + 2 & 3)
+                            1 << (var17 + 2 & 3),
+                            2
                         );
                     } else if ((var15 & 1 << var23) != 0
                         && var1.isAir(var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var23], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var23])
@@ -267,26 +268,27 @@ public class VineBlock extends Block {
                             var3,
                             var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var23],
                             this.id,
-                            1 << (var17 + 2 & 3)
+                            1 << (var17 + 2 & 3),
+                            2
                         );
                     } else if (this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var17], var3 + 1, var4 + Facings.Z_OFFSET[var17]))) {
-                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this.id, 0);
+                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this.id, 0, 2);
                     }
                 } else if (Block.BY_ID[var18].material.isSolidBlocking() && Block.BY_ID[var18].isCube()) {
-                    var1.setBlockMetadata(var2, var3, var4, var15 | 1 << var17);
+                    var1.setBlockMetadata(var2, var3, var4, var15 | 1 << var17, 2);
                 }
             } else if (var3 > 1) {
                 int var12 = var1.getBlock(var2, var3 - 1, var4);
                 if (var12 == 0) {
                     int var13 = var1.random.nextInt(16) & var15;
                     if (var13 > 0) {
-                        var1.setBlockWithMetadata(var2, var3 - 1, var4, this.id, var13);
+                        var1.setBlockWithMetadata(var2, var3 - 1, var4, this.id, var13, 2);
                     }
                 } else if (var12 == this.id) {
                     int var20 = var1.random.nextInt(16) & var15;
                     int var14 = var1.getBlockMetadata(var2, var3 - 1, var4);
                     if (var14 != (var14 | var20)) {
-                        var1.setBlockMetadata(var2, var3 - 1, var4, var14 | var20);
+                        var1.setBlockMetadata(var2, var3 - 1, var4, var14 | var20, 2);
                     }
                 }
             }

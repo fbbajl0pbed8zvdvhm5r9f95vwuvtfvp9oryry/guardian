@@ -37,14 +37,14 @@ public class DragonEggBlock extends Block {
                 FallingBlockEntity var6 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id);
                 var1.addEntity(var6);
             } else {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
 
                 while (FallingBlock.canFallThrough(var1, var2, var3 - 1, var4) && var3 > 0) {
                     var3--;
                 }
 
                 if (var3 > 0) {
-                    var1.setBlock(var2, var3, var4, this.id);
+                    var1.setBlockWithMetadata(var2, var3, var4, this.id, 0, 2);
                 }
             }
         }
@@ -69,8 +69,8 @@ public class DragonEggBlock extends Block {
                 int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
                 if (var1.getBlock(var6, var7, var8) == 0) {
                     if (!var1.isMultiplayer) {
-                        var1.setBlockWithMetadata(var6, var7, var8, this.id, var1.getBlockMetadata(var2, var3, var4));
-                        var1.setBlock(var2, var3, var4, 0);
+                        var1.setBlockWithMetadata(var6, var7, var8, this.id, var1.getBlockMetadata(var2, var3, var4), 2);
+                        var1.removeBlock(var2, var3, var4);
                     } else {
                         short var9 = 128;
 

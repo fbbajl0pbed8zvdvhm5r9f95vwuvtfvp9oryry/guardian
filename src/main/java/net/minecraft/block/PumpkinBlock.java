@@ -61,9 +61,9 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         super.onAdded(var1, var2, var3, var4);
         if (var1.getBlock(var2, var3 - 1, var4) == Block.SNOW.id && var1.getBlock(var2, var3 - 2, var4) == Block.SNOW.id) {
             if (!var1.isMultiplayer) {
-                var1.setBlockQuietly(var2, var3, var4, 0);
-                var1.setBlockQuietly(var2, var3 - 1, var4, 0);
-                var1.setBlockQuietly(var2, var3 - 2, var4, 0);
+                var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 4);
+                var1.setBlockWithMetadata(var2, var3 - 1, var4, 0, 0, 4);
+                var1.setBlockWithMetadata(var2, var3 - 2, var4, 0, 0, 4);
                 SnowGolemEntity var9 = new SnowGolemEntity(var1);
                 var9.setPositionAndAngles(var2 + 0.5, var3 - 1.95, var4 + 0.5, 0.0F, 0.0F);
                 var1.addEntity(var9);
@@ -81,15 +81,15 @@ public class PumpkinBlock extends HorizontalFacingBlock {
             boolean var5 = var1.getBlock(var2 - 1, var3 - 1, var4) == Block.IRON_BLOCK.id && var1.getBlock(var2 + 1, var3 - 1, var4) == Block.IRON_BLOCK.id;
             boolean var6 = var1.getBlock(var2, var3 - 1, var4 - 1) == Block.IRON_BLOCK.id && var1.getBlock(var2, var3 - 1, var4 + 1) == Block.IRON_BLOCK.id;
             if (var5 || var6) {
-                var1.setBlockQuietly(var2, var3, var4, 0);
-                var1.setBlockQuietly(var2, var3 - 1, var4, 0);
-                var1.setBlockQuietly(var2, var3 - 2, var4, 0);
+                var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 4);
+                var1.setBlockWithMetadata(var2, var3 - 1, var4, 0, 0, 4);
+                var1.setBlockWithMetadata(var2, var3 - 2, var4, 0, 0, 4);
                 if (var5) {
-                    var1.setBlockQuietly(var2 - 1, var3 - 1, var4, 0);
-                    var1.setBlockQuietly(var2 + 1, var3 - 1, var4, 0);
+                    var1.setBlockWithMetadata(var2 - 1, var3 - 1, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + 1, var3 - 1, var4, 0, 0, 4);
                 } else {
-                    var1.setBlockQuietly(var2, var3 - 1, var4 - 1, 0);
-                    var1.setBlockQuietly(var2, var3 - 1, var4 + 1, 0);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 - 1, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + 1, 0, 0, 4);
                 }
 
                 IronGolemEntity var7 = new IronGolemEntity(var1);
@@ -132,7 +132,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
         int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.setBlockMetadata(var2, var3, var4, var6);
+        var1.setBlockMetadata(var2, var3, var4, var6, 2);
     }
 }
 

@@ -3,8 +3,8 @@ package net.minecraft.entity.vehicle;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.RailBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -316,14 +316,14 @@ public class MinecartEntity extends Entity implements Inventory {
             int var45 = MathHelper.floor(this.x);
             int var47 = MathHelper.floor(this.y);
             int var48 = MathHelper.floor(this.z);
-            if (RailBlock.isRail(this.world, var45, var47 - 1, var48)) {
+            if (AbstractRailBlock.isRail(this.world, var45, var47 - 1, var48)) {
                 var47--;
             }
 
             double var4 = 0.4;
             double var6 = 0.0078125;
             int var8 = this.world.getBlock(var45, var47, var48);
-            if (RailBlock.isRail(var8)) {
+            if (AbstractRailBlock.isRail(var8)) {
                 this.fallDistance = 0.0F;
                 Vec3d var9 = this.snapPositionToRail(this.x, this.y, this.z);
                 int var10 = this.world.getBlockMetadata(var45, var47, var48);
@@ -335,7 +335,7 @@ public class MinecartEntity extends Entity implements Inventory {
                     var12 = !var11;
                 }
 
-                if (((RailBlock)Block.BY_ID[var8]).isAlwaysStraight()) {
+                if (((AbstractRailBlock)Block.BY_ID[var8]).isAlwaysStraight()) {
                     var10 &= 7;
                 }
 
@@ -616,17 +616,17 @@ public class MinecartEntity extends Entity implements Inventory {
         int var9 = MathHelper.floor(var1);
         int var10 = MathHelper.floor(var3);
         int var11 = MathHelper.floor(var5);
-        if (RailBlock.isRail(this.world, var9, var10 - 1, var11)) {
+        if (AbstractRailBlock.isRail(this.world, var9, var10 - 1, var11)) {
             var10--;
         }
 
         int var12 = this.world.getBlock(var9, var10, var11);
-        if (!RailBlock.isRail(var12)) {
+        if (!AbstractRailBlock.isRail(var12)) {
             return null;
         }
 
         int var13 = this.world.getBlockMetadata(var9, var10, var11);
-        if (((RailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
+        if (((AbstractRailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
             var13 &= 7;
         }
 
@@ -656,15 +656,15 @@ public class MinecartEntity extends Entity implements Inventory {
         int var7 = MathHelper.floor(var1);
         int var8 = MathHelper.floor(var3);
         int var9 = MathHelper.floor(var5);
-        if (RailBlock.isRail(this.world, var7, var8 - 1, var9)) {
+        if (AbstractRailBlock.isRail(this.world, var7, var8 - 1, var9)) {
             var8--;
         }
 
         int var10 = this.world.getBlock(var7, var8, var9);
-        if (RailBlock.isRail(var10)) {
+        if (AbstractRailBlock.isRail(var10)) {
             int var11 = this.world.getBlockMetadata(var7, var8, var9);
             var3 = var8;
-            if (((RailBlock)Block.BY_ID[var10]).isAlwaysStraight()) {
+            if (((AbstractRailBlock)Block.BY_ID[var10]).isAlwaysStraight()) {
                 var11 &= 7;
             }
 

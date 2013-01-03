@@ -67,7 +67,7 @@ public class BlockItem extends Item {
             Block var12 = Block.BY_ID[this.block];
             int var13 = this.getBlockMetadata(var1.getMetadata());
             int var14 = Block.BY_ID[this.block].getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, var13);
-            if (var3.setBlockWithMetadata(var4, var5, var6, this.block, var14)) {
+            if (var3.setBlockWithMetadata(var4, var5, var6, this.block, var14, 3)) {
                 if (var3.getBlock(var4, var5, var6) == this.block) {
                     Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var2);
                     Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var14);

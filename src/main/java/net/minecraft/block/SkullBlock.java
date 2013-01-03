@@ -70,7 +70,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
         int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.setBlockMetadata(var2, var3, var4, var6);
+        var1.setBlockMetadata(var2, var3, var4, var6, 2);
     }
 
     @Override
@@ -103,7 +103,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (var6.abilities.creativeMode) {
             var5 |= 8;
-            var1.setBlockMetadata(var2, var3, var4, var5);
+            var1.setBlockMetadata(var2, var3, var4, var5, 4);
         }
 
         super.beforeMinedByPlayer(var1, var2, var3, var4, var5, var6);
@@ -144,16 +144,16 @@ public class SkullBlock extends BlockWithBlockEntity {
                     && this.isSkull(var1, var2, var3, var4 + var7, 1)
                     && this.isSkull(var1, var2, var3, var4 + var7 + 1, 1)
                     && this.isSkull(var1, var2, var3, var4 + var7 + 2, 1)) {
-                    var1.setBlockMetadataQuietly(var2, var3, var4 + var7, 8);
-                    var1.setBlockMetadataQuietly(var2, var3, var4 + var7 + 1, 8);
-                    var1.setBlockMetadataQuietly(var2, var3, var4 + var7 + 2, 8);
-                    var1.setBlockQuietly(var2, var3, var4 + var7, 0);
-                    var1.setBlockQuietly(var2, var3, var4 + var7 + 1, 0);
-                    var1.setBlockQuietly(var2, var3, var4 + var7 + 2, 0);
-                    var1.setBlockQuietly(var2, var3 - 1, var4 + var7, 0);
-                    var1.setBlockQuietly(var2, var3 - 1, var4 + var7 + 1, 0);
-                    var1.setBlockQuietly(var2, var3 - 1, var4 + var7 + 2, 0);
-                    var1.setBlockQuietly(var2, var3 - 2, var4 + var7 + 1, 0);
+                    var1.setBlockMetadata(var2, var3, var4 + var7, 8, 4);
+                    var1.setBlockMetadata(var2, var3, var4 + var7 + 1, 8, 4);
+                    var1.setBlockMetadata(var2, var3, var4 + var7 + 2, 8, 4);
+                    var1.setBlockWithMetadata(var2, var3, var4 + var7, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3, var4 + var7 + 1, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3, var4 + var7 + 2, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7 + 1, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7 + 2, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3 - 2, var4 + var7 + 1, 0, 0, 4);
                     if (!var1.isMultiplayer) {
                         WitherEntity var8 = new WitherEntity(var1);
                         var8.setPositionAndAngles(var2 + 0.5, var3 - 1.45, var4 + var7 + 1.5, 90.0F, 0.0F);
@@ -193,16 +193,16 @@ public class SkullBlock extends BlockWithBlockEntity {
                     && this.isSkull(var1, var2 + var9, var3, var4, 1)
                     && this.isSkull(var1, var2 + var9 + 1, var3, var4, 1)
                     && this.isSkull(var1, var2 + var9 + 2, var3, var4, 1)) {
-                    var1.setBlockMetadataQuietly(var2 + var9, var3, var4, 8);
-                    var1.setBlockMetadataQuietly(var2 + var9 + 1, var3, var4, 8);
-                    var1.setBlockMetadataQuietly(var2 + var9 + 2, var3, var4, 8);
-                    var1.setBlockQuietly(var2 + var9, var3, var4, 0);
-                    var1.setBlockQuietly(var2 + var9 + 1, var3, var4, 0);
-                    var1.setBlockQuietly(var2 + var9 + 2, var3, var4, 0);
-                    var1.setBlockQuietly(var2 + var9, var3 - 1, var4, 0);
-                    var1.setBlockQuietly(var2 + var9 + 1, var3 - 1, var4, 0);
-                    var1.setBlockQuietly(var2 + var9 + 2, var3 - 1, var4, 0);
-                    var1.setBlockQuietly(var2 + var9 + 1, var3 - 2, var4, 0);
+                    var1.setBlockMetadata(var2 + var9, var3, var4, 8, 4);
+                    var1.setBlockMetadata(var2 + var9 + 1, var3, var4, 8, 4);
+                    var1.setBlockMetadata(var2 + var9 + 2, var3, var4, 8, 4);
+                    var1.setBlockWithMetadata(var2 + var9, var3, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + var9 + 1, var3, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + var9 + 2, var3, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + var9, var3 - 1, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + var9 + 1, var3 - 1, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + var9 + 2, var3 - 1, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 + var9 + 1, var3 - 2, var4, 0, 0, 4);
                     if (!var1.isMultiplayer) {
                         WitherEntity var11 = new WitherEntity(var1);
                         var11.setPositionAndAngles(var2 + var9 + 1.5, var3 - 1.45, var4 + 0.5, 0.0F, 0.0F);

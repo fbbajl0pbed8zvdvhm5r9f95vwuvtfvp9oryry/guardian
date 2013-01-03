@@ -376,19 +376,19 @@ public class StairsBlock extends Block {
         int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
         int var7 = var1.getBlockMetadata(var2, var3, var4) & 4;
         if (var6 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, 2 | var7);
+            var1.setBlockMetadata(var2, var3, var4, 2 | var7, 2);
         }
 
         if (var6 == 1) {
-            var1.setBlockMetadata(var2, var3, var4, 1 | var7);
+            var1.setBlockMetadata(var2, var3, var4, 1 | var7, 2);
         }
 
         if (var6 == 2) {
-            var1.setBlockMetadata(var2, var3, var4, 3 | var7);
+            var1.setBlockMetadata(var2, var3, var4, 3 | var7, 2);
         }
 
         if (var6 == 3) {
-            var1.setBlockMetadata(var2, var3, var4, 0 | var7);
+            var1.setBlockMetadata(var2, var3, var4, 0 | var7, 2);
         }
     }
 

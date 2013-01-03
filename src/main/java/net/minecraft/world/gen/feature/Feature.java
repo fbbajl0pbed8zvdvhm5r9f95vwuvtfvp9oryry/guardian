@@ -5,7 +5,6 @@ import net.minecraft.world.World;
 
 public abstract class Feature {
     private final boolean notifyNeighbors;
-    private int f_90815573 = 1;
 
     public Feature() {
         this.notifyNeighbors = false;
@@ -26,9 +25,9 @@ public abstract class Feature {
 
     protected void setBlockWithMetadata(World var1, int var2, int var3, int var4, int var5, int var6) {
         if (this.notifyNeighbors) {
-            var1.setBlockWithMetadata(var2, var3, var4, var5, var6);
+            var1.setBlockWithMetadata(var2, var3, var4, var5, var6, 3);
         } else {
-            var1.setBlockWithMetadataQuietly(var2, var3, var4, var5, var6);
+            var1.setBlockWithMetadata(var2, var3, var4, var5, var6, 4);
         }
     }
 }

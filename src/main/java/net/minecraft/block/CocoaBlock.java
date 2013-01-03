@@ -23,12 +23,12 @@ public class CocoaBlock extends HorizontalFacingBlock {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         } else if (var1.random.nextInt(5) == 0) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = getNextGrowthStage(var6);
             if (var7 < 2) {
-                var1.setBlockMetadata(var2, var3, var4, ++var7 << 2 | getFacing(var6));
+                var1.setBlockMetadata(var2, var3, var4, ++var7 << 2 | getFacing(var6), 2);
             }
         }
     }
@@ -96,7 +96,7 @@ public class CocoaBlock extends HorizontalFacingBlock {
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
         int var6 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 0) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var6);
+        var1.setBlockMetadata(var2, var3, var4, var6, 2);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class CocoaBlock extends HorizontalFacingBlock {
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 

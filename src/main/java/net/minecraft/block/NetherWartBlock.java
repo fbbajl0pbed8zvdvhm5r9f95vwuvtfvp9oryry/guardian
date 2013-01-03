@@ -30,7 +30,7 @@ public class NetherWartBlock extends PlantBlock {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         if (var6 < 3 && var5.nextInt(10) == 0) {
-            var1.setBlockMetadata(var2, var3, var4, ++var6);
+            var1.setBlockMetadata(var2, var3, var4, ++var6, 2);
         }
 
         super.tick(var1, var2, var3, var4, var5);

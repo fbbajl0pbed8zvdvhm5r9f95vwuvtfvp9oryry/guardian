@@ -46,7 +46,7 @@ public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece 
             int var6 = this.transformZ(3, 5);
             if (var3.contains(var5, var4, var6)) {
                 this.shouldGenerateMobSpawner = true;
-                var1.setBlock(var5, var4, var6, Block.MOB_SPAWNER.id);
+                var1.setBlockWithMetadata(var5, var4, var6, Block.MOB_SPAWNER.id, 0, 4);
                 MobSpawnerBlockEntity var7 = (MobSpawnerBlockEntity)var1.getBlockEntity(var5, var4, var6);
                 if (var7 != null) {
                     var7.setType("Blaze");

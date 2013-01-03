@@ -115,7 +115,7 @@ public class EndermanEntity extends MonsterEntity {
                 int var11 = this.world.getBlock(var6, var9, var10);
                 int var5 = this.world.getBlock(var6, var9 - 1, var10);
                 if (var11 == 0 && var5 > 0 && Block.BY_ID[var5].isCube()) {
-                    this.world.setBlockWithMetadata(var6, var9, var10, this.getCarriedBlock(), this.getCarriedBlockMetadata());
+                    this.world.setBlockWithMetadata(var6, var9, var10, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
                     this.setCarriedBlock(0);
                 }
             }

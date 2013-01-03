@@ -49,14 +49,14 @@ public class DungeonFeature extends Feature {
                             && var19 != var3 + var7 + 1
                             && var22 != var4 + var6 + 1
                             && var24 != var5 + var8 + 1) {
-                            var1.setBlock(var19, var22, var24, 0);
+                            var1.removeBlock(var19, var22, var24);
                         } else if (var22 >= 0 && !var1.getMaterial(var19, var22 - 1, var24).isSolid()) {
-                            var1.setBlock(var19, var22, var24, 0);
+                            var1.removeBlock(var19, var22, var24);
                         } else if (var1.getMaterial(var19, var22, var24).isSolid()) {
                             if (var22 == var4 - 1 && var2.nextInt(4) != 0) {
-                                var1.setBlock(var19, var22, var24, Block.MOSSY_COBBLESTONE.id);
+                                var1.setBlockWithMetadata(var19, var22, var24, Block.MOSSY_COBBLESTONE.id, 0, 4);
                             } else {
-                                var1.setBlock(var19, var22, var24, Block.COBBLESTONE.id);
+                                var1.setBlockWithMetadata(var19, var22, var24, Block.COBBLESTONE.id, 0, 4);
                             }
                         }
                     }
@@ -87,7 +87,7 @@ public class DungeonFeature extends Feature {
                         }
 
                         if (var15 == 1) {
-                            var1.setBlock(var25, var26, var14, Block.CHEST.id);
+                            var1.setBlockWithMetadata(var25, var26, var14, Block.CHEST.id, 0, 4);
                             ChestBlockEntity var16 = (ChestBlockEntity)var1.getBlockEntity(var25, var26, var14);
                             if (var16 != null) {
                                 for (int var17 = 0; var17 < 8; var17++) {
@@ -103,7 +103,7 @@ public class DungeonFeature extends Feature {
                 }
             }
 
-            var1.setBlock(var3, var4, var5, Block.MOB_SPAWNER.id);
+            var1.setBlockWithMetadata(var3, var4, var5, Block.MOB_SPAWNER.id, 0, 4);
             MobSpawnerBlockEntity var21 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
             if (var21 != null) {
                 var21.setType(this.pickDungeonType(var2));

@@ -42,7 +42,7 @@ public class FallingBlock extends Block {
         if (canFallThrough(var1, var5, var6 - 1, var7) && var6 >= 0) {
             byte var8 = 32;
             if (fallImmediately || !var1.isAreaLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
 
                 while (canFallThrough(var1, var2, var3 - 1, var4) && var3 > 0) {
                     var3--;
@@ -64,7 +64,7 @@ public class FallingBlock extends Block {
 
     @Override
     public int getTickRate() {
-        return 5;
+        return 2;
     }
 
     public static boolean canFallThrough(World var0, int var1, int var2, int var3) {

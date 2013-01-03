@@ -25,6 +25,7 @@ import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -839,6 +840,10 @@ public class ClientNetworkHandler extends PacketHandler {
                 break;
             case 8:
                 var2.openAnvilMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 9:
+                var2.openHopperMenu(new HopperBlockEntity());
                 var2.menu.networkId = var1.menuId;
         }
     }

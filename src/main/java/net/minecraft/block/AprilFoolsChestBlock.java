@@ -66,7 +66,7 @@ public class AprilFoolsChestBlock extends Block {
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        var1.setBlock(var2, var3, var4, 0);
+        var1.removeBlock(var2, var3, var4);
     }
 }
 

@@ -45,7 +45,7 @@ public class LogBlock extends Block {
                         if (var12 == Block.LEAVES.id) {
                             int var13 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
                             if ((var13 & 8) == 0) {
-                                var1.setBlockMetadataQuietly(var2 + var9, var3 + var10, var4 + var11, var13 | 8);
+                                var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var13 | 8, 4);
                             }
                         }
                     }

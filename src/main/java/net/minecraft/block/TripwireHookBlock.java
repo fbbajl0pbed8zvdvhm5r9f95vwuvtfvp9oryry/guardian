@@ -114,7 +114,7 @@ public class TripwireHookBlock extends Block {
 
                 if (var8) {
                     this.dropItems(var1, var2, var3, var4, var6, 0);
-                    var1.setBlock(var2, var3, var4, 0);
+                    var1.removeBlock(var2, var3, var4);
                 }
             }
         }
@@ -170,14 +170,14 @@ public class TripwireHookBlock extends Block {
             int var32 = var2 + var16 * var18;
             int var34 = var4 + var17 * var18;
             int var36 = Facings.OPPOSITE[var10];
-            var1.setBlockMetadata(var32, var3, var34, var36 | var31);
+            var1.setBlockMetadata(var32, var3, var34, var36 | var31, 3);
             this.updateNeighbors(var1, var32, var3, var34, var36);
             this.playClickSound(var1, var32, var3, var34, var13, var14, var11, var12);
         }
 
         this.playClickSound(var1, var2, var3, var4, var13, var14, var11, var12);
         if (var5 > 0) {
-            var1.setBlockMetadata(var2, var3, var4, var6);
+            var1.setBlockMetadata(var2, var3, var4, var6, 3);
             if (var7) {
                 this.updateNeighbors(var1, var2, var3, var4, var10);
             }
@@ -195,7 +195,7 @@ public class TripwireHookBlock extends Block {
                         var39 &= -5;
                     }
 
-                    var1.setBlockMetadata(var35, var3, var37, var39);
+                    var1.setBlockMetadata(var35, var3, var37, var39, 3);
                 }
             }
         }
@@ -234,7 +234,7 @@ public class TripwireHookBlock extends Block {
     private boolean canSurviveOrBreak(World var1, int var2, int var3, int var4) {
         if (!this.canBePlaced(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -282,23 +282,25 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockMetadata(var2, var3, var4) & 8) == 8;
+    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockMetadata(var2, var3, var4) & 8) == 8 ? 15 : 0;
     }
 
     @Override
-    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         if ((var6 & 8) != 8) {
-            return false;
+            return 0;
         } else {
             int var7 = var6 & 3;
             if (var7 == 2 && var5 == 2) {
-                return true;
+                return 15;
             } else if (var7 == 0 && var5 == 3) {
-                return true;
+                return 15;
+            } else if (var7 == 1 && var5 == 4) {
+                return 15;
             } else {
-                return var7 == 1 && var5 == 4 ? true : var7 == 3 && var5 == 5;
+                return var7 == 3 && var5 == 5 ? 15 : 0;
             }
         }
     }

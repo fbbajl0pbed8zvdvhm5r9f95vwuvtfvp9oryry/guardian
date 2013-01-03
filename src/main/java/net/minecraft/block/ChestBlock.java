@@ -21,11 +21,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ChestBlock extends BlockWithBlockEntity {
-    private Random random = new Random();
+    private final Random random = new Random();
+    public final int type;
 
-    protected ChestBlock(int var1) {
+    protected ChestBlock(int var1, int var2) {
         super(var1, Material.WOOD);
         this.sprite = 26;
+        this.type = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -110,26 +112,26 @@ public class ChestBlock extends BlockWithBlockEntity {
         }
 
         if (var6 != this.id && var7 != this.id && var8 != this.id && var9 != this.id) {
-            var1.setBlockMetadata(var2, var3, var4, var10);
+            var1.setBlockMetadata(var2, var3, var4, var10, 3);
         } else {
             if ((var6 == this.id || var7 == this.id) && (var10 == 4 || var10 == 5)) {
                 if (var6 == this.id) {
-                    var1.setBlockMetadata(var2, var3, var4 - 1, var10);
+                    var1.setBlockMetadata(var2, var3, var4 - 1, var10, 3);
                 } else {
-                    var1.setBlockMetadata(var2, var3, var4 + 1, var10);
+                    var1.setBlockMetadata(var2, var3, var4 + 1, var10, 3);
                 }
 
-                var1.setBlockMetadata(var2, var3, var4, var10);
+                var1.setBlockMetadata(var2, var3, var4, var10, 3);
             }
 
             if ((var8 == this.id || var9 == this.id) && (var10 == 2 || var10 == 3)) {
                 if (var8 == this.id) {
-                    var1.setBlockMetadata(var2 - 1, var3, var4, var10);
+                    var1.setBlockMetadata(var2 - 1, var3, var4, var10, 3);
                 } else {
-                    var1.setBlockMetadata(var2 + 1, var3, var4, var10);
+                    var1.setBlockMetadata(var2 + 1, var3, var4, var10, 3);
                 }
 
-                var1.setBlockMetadata(var2, var3, var4, var10);
+                var1.setBlockMetadata(var2, var3, var4, var10, 3);
             }
         }
     }
@@ -204,7 +206,7 @@ public class ChestBlock extends BlockWithBlockEntity {
                 }
             }
 
-            var1.setBlockMetadata(var2, var3, var4, var9);
+            var1.setBlockMetadata(var2, var3, var4, var9, 3);
         }
     }
 
@@ -367,7 +369,24 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockEntity createBlockEntity(World var1) {
-        return new ChestBlockEntity();
+        ChestBlockEntity var2 = new ChestBlockEntity();
+        var2.chestType = this.type;
+        return var2;
+    }
+
+    @Override
+    public boolean isSignalSource() {
+        return this.type == 1;
+    }
+
+    @Override
+    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        if (!this.isSignalSource()) {
+            return 0;
+        }
+
+        int var6 = ((ChestBlockEntity)var1.getBlockEntity(var2, var3, var4)).viewerCount;
+        return MathHelper.clamp(var6, 0, 15);
     }
 
     private static boolean isLockedByOcelot(World var0, int var1, int var2, int var3) {

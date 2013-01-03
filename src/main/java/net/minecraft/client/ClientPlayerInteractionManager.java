@@ -30,7 +30,6 @@ public class ClientPlayerInteractionManager {
     private int targetBlockZ = -1;
     private ItemStack miningTool = null;
     private float miningProgress = 0.0F;
-    private float lastMiningProgress = 0.0F;
     private float miningSoundTimer = 0.0F;
     private int miningCooldown = 0;
     private boolean isMiningBlock = false;
@@ -82,7 +81,7 @@ public class ClientPlayerInteractionManager {
 
         var5.doEvent(2001, var1, var2, var3, var6.id + (var5.getBlockMetadata(var1, var2, var3) << 12));
         int var7 = var5.getBlockMetadata(var1, var2, var3);
-        boolean var8 = var5.setBlock(var1, var2, var3, 0);
+        boolean var8 = var5.removeBlock(var1, var2, var3);
         if (var8) {
             var6.onBroken(var5, var1, var2, var3, var7);
         }
@@ -127,7 +126,6 @@ public class ClientPlayerInteractionManager {
                     this.targetBlockZ = var3;
                     this.miningTool = this.minecraft.player.getDisplayItemInHand();
                     this.miningProgress = 0.0F;
-                    this.lastMiningProgress = 0.0F;
                     this.miningSoundTimer = 0.0F;
                     this.minecraft
                         .world
@@ -186,7 +184,6 @@ public class ClientPlayerInteractionManager {
                     this.networkHandler.sendPacket(new PlayerHandActionPacket(2, var1, var2, var3, var4));
                     this.finishMiningBlock(var1, var2, var3, var4);
                     this.miningProgress = 0.0F;
-                    this.lastMiningProgress = 0.0F;
                     this.miningSoundTimer = 0.0F;
                     this.miningCooldown = 5;
                 }
@@ -208,7 +205,6 @@ public class ClientPlayerInteractionManager {
 
     public void tick() {
         this.updateSelectedHotbarSlot();
-        this.lastMiningProgress = this.miningProgress;
         this.minecraft.soundEngine.tickMusic();
     }
 

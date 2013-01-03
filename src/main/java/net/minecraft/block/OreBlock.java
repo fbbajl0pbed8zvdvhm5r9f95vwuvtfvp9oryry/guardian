@@ -21,8 +21,10 @@ public class OreBlock extends Block {
             return Item.DIAMOND.id;
         } else if (this.id == Block.LAPIS_ORE.id) {
             return Item.DYE.id;
+        } else if (this.id == Block.EMERALD_ORE.id) {
+            return Item.EMERALD.id;
         } else {
-            return this.id == Block.EMERALD_ORE.id ? Item.EMERALD.id : this.id;
+            return this.id == Block.QUARTZ_ORE.id ? Item.QUARTZ.id : this.id;
         }
     }
 
@@ -57,6 +59,8 @@ public class OreBlock extends Block {
             } else if (this.id == Block.EMERALD_ORE.id) {
                 var8 = MathHelper.nextInt(var1.random, 3, 7);
             } else if (this.id == Block.LAPIS_ORE.id) {
+                var8 = MathHelper.nextInt(var1.random, 2, 5);
+            } else if (this.id == Block.QUARTZ_ORE.id) {
                 var8 = MathHelper.nextInt(var1.random, 2, 5);
             }
 

@@ -84,7 +84,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     public void onAdded(World var1, int var2, int var3, int var4) {
         if (!forcePlace) {
             if (var1.dimension.id != 0) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         }
     }

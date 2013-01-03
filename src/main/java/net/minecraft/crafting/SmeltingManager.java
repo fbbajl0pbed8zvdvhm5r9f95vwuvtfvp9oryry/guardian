@@ -30,6 +30,7 @@ public class SmeltingManager {
         this.register(Block.LOG.id, new ItemStack(Item.COAL, 1, 1), 0.15F);
         this.register(Block.EMERALD_ORE.id, new ItemStack(Item.EMERALD), 1.0F);
         this.register(Item.POTATO.id, new ItemStack(Item.BAKED_POTATO), 0.35F);
+        this.register(Block.NETHERRACK.id, new ItemStack(Item.NETHERBRICK), 0.1F);
         this.register(Block.COAL_ORE.id, new ItemStack(Item.COAL), 0.1F);
         this.register(Block.REDSTONE_ORE.id, new ItemStack(Item.REDSTONE), 0.7F);
         this.register(Block.LAPIS_ORE.id, new ItemStack(Item.DYE, 1, 4), 0.2F);

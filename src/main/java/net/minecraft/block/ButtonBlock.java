@@ -118,7 +118,7 @@ public class ButtonBlock extends Block {
 
             if (var7) {
                 this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         }
     }
@@ -126,7 +126,7 @@ public class ButtonBlock extends Block {
     private boolean canSurviveOrBreak(World var1, int var2, int var3, int var4) {
         if (!this.canBePlaced(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -174,7 +174,7 @@ public class ButtonBlock extends Block {
             return true;
         }
 
-        var1.setBlockMetadata(var2, var3, var4, var11 + var12);
+        var1.setBlockMetadata(var2, var3, var4, var11 + var12, 3);
         var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         this.updateNeighbors(var1, var2, var3, var4, var11);
@@ -193,25 +193,27 @@ public class ButtonBlock extends Block {
     }
 
     @Override
-    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockMetadata(var2, var3, var4) & 8) > 0;
+    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockMetadata(var2, var3, var4) & 8) > 0 ? 15 : 0;
     }
 
     @Override
-    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         if ((var6 & 8) == 0) {
-            return false;
+            return 0;
         } else {
             int var7 = var6 & 7;
             if (var7 == 5 && var5 == 1) {
-                return true;
+                return 15;
             } else if (var7 == 4 && var5 == 2) {
-                return true;
+                return 15;
             } else if (var7 == 3 && var5 == 3) {
-                return true;
+                return 15;
+            } else if (var7 == 2 && var5 == 4) {
+                return 15;
             } else {
-                return var7 == 2 && var5 == 4 ? true : var7 == 1 && var5 == 5;
+                return var7 == 1 && var5 == 5 ? 15 : 0;
             }
         }
     }
@@ -229,7 +231,7 @@ public class ButtonBlock extends Block {
                 if (this.wooden) {
                     this.updatePressed(var1, var2, var3, var4);
                 } else {
-                    var1.setBlockMetadata(var2, var3, var4, var6 & 7);
+                    var1.setBlockMetadata(var2, var3, var4, var6 & 7, 3);
                     int var7 = var6 & 7;
                     this.updateNeighbors(var1, var2, var3, var4, var7);
                     var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
@@ -268,14 +270,14 @@ public class ButtonBlock extends Block {
         );
         boolean var8 = !var9.isEmpty();
         if (var8 && !var7) {
-            var1.setBlockMetadata(var2, var3, var4, var6 | 8);
+            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 3);
             this.updateNeighbors(var1, var2, var3, var4, var6);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         }
 
         if (!var8 && var7) {
-            var1.setBlockMetadata(var2, var3, var4, var6);
+            var1.setBlockMetadata(var2, var3, var4, var6, 3);
             this.updateNeighbors(var1, var2, var3, var4, var6);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);

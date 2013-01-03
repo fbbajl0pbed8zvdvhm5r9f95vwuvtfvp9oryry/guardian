@@ -341,10 +341,6 @@ public class WorldChunk {
         return var4 != null ? var4.getBlockMetadata(var1, var2 & 15, var3) : 0;
     }
 
-    public boolean setBlockAt(int var1, int var2, int var3, int var4) {
-        return this.setBlockWithMetadataAt(var1, var2, var3, var4, 0);
-    }
-
     public boolean setBlockWithMetadataAt(int var1, int var2, int var3, int var4, int var5) {
         int var6 = var3 << 4 | var1;
         if (var2 >= this.precipitationHeight[var6] - 1) {
@@ -630,30 +626,30 @@ public class WorldChunk {
         this.dirty = true;
     }
 
-    public void getEntities(Entity var1, Box var2, List var3) {
-        int var4 = MathHelper.floor((var2.minY - 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
-        if (var4 < 0) {
-            var4 = 0;
+    public void getEntities(Entity var1, Box var2, List var3, EntityFilter var4) {
+        int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
+        int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
+        if (var5 < 0) {
+            var5 = 0;
         }
 
-        if (var5 >= this.entities.length) {
-            var5 = this.entities.length - 1;
+        if (var6 >= this.entities.length) {
+            var6 = this.entities.length - 1;
         }
 
-        for (int var6 = var4; var6 <= var5; var6++) {
-            List var7 = this.entities[var6];
+        for (int var7 = var5; var7 <= var6; var7++) {
+            List var8 = this.entities[var7];
 
-            for (int var8 = 0; var8 < var7.size(); var8++) {
-                Entity var9 = (Entity)var7.get(var8);
-                if (var9 != var1 && var9.shape.intersects(var2)) {
-                    var3.add(var9);
-                    Entity[] var10 = var9.getParts();
-                    if (var10 != null) {
-                        for (int var11 = 0; var11 < var10.length; var11++) {
-                            var9 = var10[var11];
-                            if (var9 != var1 && var9.shape.intersects(var2)) {
-                                var3.add(var9);
+            for (int var9 = 0; var9 < var8.size(); var9++) {
+                Entity var10 = (Entity)var8.get(var9);
+                if (var10 != var1 && var10.shape.intersects(var2) && (var4 == null || var4.apply(var10))) {
+                    var3.add(var10);
+                    Entity[] var11 = var10.getParts();
+                    if (var11 != null) {
+                        for (int var12 = 0; var12 < var11.length; var12++) {
+                            var10 = var11[var12];
+                            if (var10 != var1 && var10.shape.intersects(var2) && (var4 == null || var4.apply(var10))) {
+                                var3.add(var10);
                             }
                         }
                     }
@@ -797,17 +793,6 @@ public class WorldChunk {
         this.sections = var1;
     }
 
-    public Biome getBiomeAt(int var1, int var2, BiomeSource var3) {
-        int var4 = this.biomes[var2 << 4 | var1] & 255;
-        if (var4 == 255) {
-            Biome var5 = var3.getBiome((this.chunkX << 4) + var1, (this.chunkZ << 4) + var2);
-            var4 = var5.id;
-            this.biomes[var2 << 4 | var1] = (byte)(var4 & 0xFF);
-        }
-
-        return Biome.BY_ID[var4] == null ? Biome.PLAINS : Biome.BY_ID[var4];
-    }
-
     @Environment(EnvType.CLIENT)
     public void update(byte[] var1, int var2, int var3, boolean var4) {
         int var5 = 0;
@@ -887,6 +872,17 @@ public class WorldChunk {
         for (BlockEntity var20 : this.blockEntities.values()) {
             var20.clearBlockCache();
         }
+    }
+
+    public Biome getBiomeAt(int var1, int var2, BiomeSource var3) {
+        int var4 = this.biomes[var2 << 4 | var1] & 255;
+        if (var4 == 255) {
+            Biome var5 = var3.getBiome((this.chunkX << 4) + var1, (this.chunkZ << 4) + var2);
+            var4 = var5.id;
+            this.biomes[var2 << 4 | var1] = (byte)(var4 & 0xFF);
+        }
+
+        return Biome.BY_ID[var4] == null ? Biome.PLAINS : Biome.BY_ID[var4];
     }
 
     public byte[] getBiomes() {

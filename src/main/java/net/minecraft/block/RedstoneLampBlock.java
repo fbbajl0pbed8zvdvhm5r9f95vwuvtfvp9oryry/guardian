@@ -24,7 +24,7 @@ public class RedstoneLampBlock extends Block {
             if (this.lit && !var1.hasNeighborSignal(var2, var3, var4)) {
                 var1.scheduleTick(var2, var3, var4, this.id, 4);
             } else if (!this.lit && var1.hasNeighborSignal(var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, Block.LIT_REDSTONE_LAMP.id);
+                var1.setBlockWithMetadata(var2, var3, var4, Block.LIT_REDSTONE_LAMP.id, 0, 2);
             }
         }
     }
@@ -35,7 +35,7 @@ public class RedstoneLampBlock extends Block {
             if (this.lit && !var1.hasNeighborSignal(var2, var3, var4)) {
                 var1.scheduleTick(var2, var3, var4, this.id, 4);
             } else if (!this.lit && var1.hasNeighborSignal(var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, Block.LIT_REDSTONE_LAMP.id);
+                var1.setBlockWithMetadata(var2, var3, var4, Block.LIT_REDSTONE_LAMP.id, 0, 2);
             }
         }
     }
@@ -43,7 +43,7 @@ public class RedstoneLampBlock extends Block {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (!var1.isMultiplayer && this.lit && !var1.hasNeighborSignal(var2, var3, var4)) {
-            var1.setBlock(var2, var3, var4, Block.REDSTONE_LAMP.id);
+            var1.setBlockWithMetadata(var2, var3, var4, Block.REDSTONE_LAMP.id, 0, 2);
         }
     }
 

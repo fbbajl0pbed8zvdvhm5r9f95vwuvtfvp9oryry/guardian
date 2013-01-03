@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ThornsEnchantment;
@@ -598,6 +599,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void openChestMenu(Inventory var1) {
     }
 
+    public void openHopperMenu(HopperBlockEntity var1) {
+    }
+
     public void openEnchantingTableMenu(int var1, int var2, int var3) {
     }
 
@@ -915,6 +919,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void addEnchantedCritParticles(Entity var1) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -922,10 +930,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         if (this.menu != null) {
             this.menu.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
     }
 
     @Override
@@ -1072,11 +1076,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return var2 && var6 && var7 ? var1 : null;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1097,17 +1096,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
-    protected void setHidesCape(int var1, boolean var2) {
-        byte var3 = this.syncedData.getByte(16);
-        if (var2) {
-            this.syncedData.update(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
-        }
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1118,6 +1113,15 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Environment(EnvType.CLIENT)
     protected boolean hidesCape(int var1) {
         return (this.syncedData.getByte(16) & 1 << var1) != 0;
+    }
+
+    protected void setHidesCape(int var1, boolean var2) {
+        byte var3 = this.syncedData.getByte(16);
+        if (var2) {
+            this.syncedData.update(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
+        }
     }
 
     public void addMessage(String var1) {
@@ -1261,11 +1265,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    @Override
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getItemSprite(ItemStack var1, int var2) {
@@ -1294,6 +1293,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         return var3;
+    }
+
+    @Override
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
     }
 
     @Override

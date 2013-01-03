@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 public class BlockRecipes {
     public void register(CraftingManager var1) {
         var1.registerShaped(new ItemStack(Block.CHEST), "###", "# #", "###", '#', Block.PLANKS);
+        var1.registerShaped(new ItemStack(Block.TRAPPED_CHEST), "#-", '#', Block.CHEST, '-', Block.TRIPWIRE_HOOK);
         var1.registerShaped(new ItemStack(Block.ENDER_CHEST), "###", "#E#", "###", '#', Block.OBSIDIAN, 'E', Item.EYE_OF_ENDER);
         var1.registerShaped(new ItemStack(Block.FURNACE), "###", "# #", "###", '#', Block.COBBLESTONE);
         var1.registerShaped(new ItemStack(Block.CRAFTING_TABLE), "##", "##", '#', Block.PLANKS);
@@ -18,6 +19,7 @@ public class BlockRecipes {
         var1.registerShaped(new ItemStack(Block.GLASS_PANE, 16), "###", "###", '#', Block.GLASS);
         var1.registerShaped(new ItemStack(Block.REDSTONE_LAMP, 1), " R ", "RGR", " R ", 'R', Item.REDSTONE, 'G', Block.GLOWSTONE);
         var1.registerShaped(new ItemStack(Block.BEACON, 1), "GGG", "GSG", "OOO", 'G', Block.GLASS, 'S', Item.NETHER_STAR, 'O', Block.OBSIDIAN);
+        var1.registerShaped(new ItemStack(Block.NETHER_BRICKS, 1), "NN", "NN", 'N', Item.NETHERBRICK);
     }
 }
 

@@ -16,8 +16,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
     private void convertToSource(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
-        var1.setBlockWithMetadataQuietly(var2, var3, var4, this.id + 1, var5);
-        var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+        var1.setBlockWithMetadata(var2, var3, var4, this.id + 1, var5, 2);
     }
 
     @Override
@@ -75,9 +74,9 @@ public class FlowingLiquidBlock extends LiquidBlock {
             } else {
                 var6 = var10;
                 if (var6 < 0) {
-                    var1.setBlock(var2, var3, var4, 0);
+                    var1.removeBlock(var2, var3, var4);
                 } else {
-                    var1.setBlockMetadata(var2, var3, var4, var6);
+                    var1.setBlockMetadata(var2, var3, var4, var6, 2);
                     var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
                     var1.updateNeighbors(var2, var3, var4, this.id);
                 }
@@ -138,7 +137,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                 }
             }
 
-            var1.setBlockWithMetadata(var2, var3, var4, this.id, var5);
+            var1.setBlockWithMetadata(var2, var3, var4, this.id, var5, 3);
         }
     }
 

@@ -179,10 +179,10 @@ public class DoorBlock extends Block {
         int var11 = var10 & 7;
         var11 ^= 4;
         if ((var10 & 8) == 0) {
-            var1.setBlockMetadata(var2, var3, var4, var11);
+            var1.setBlockMetadata(var2, var3, var4, var11, 2);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         } else {
-            var1.setBlockMetadata(var2, var3 - 1, var4, var11);
+            var1.setBlockMetadata(var2, var3 - 1, var4, var11, 2);
             var1.notifyRegionChanged(var2, var3 - 1, var4, var2, var3, var4);
         }
 
@@ -197,10 +197,10 @@ public class DoorBlock extends Block {
             int var8 = var6 & 7;
             var8 ^= 4;
             if ((var6 & 8) == 0) {
-                var1.setBlockMetadata(var2, var3, var4, var8);
+                var1.setBlockMetadata(var2, var3, var4, var8, 2);
                 var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
             } else {
-                var1.setBlockMetadata(var2, var3 - 1, var4, var8);
+                var1.setBlockMetadata(var2, var3 - 1, var4, var8, 2);
                 var1.notifyRegionChanged(var2, var3 - 1, var4, var2, var3, var4);
             }
 
@@ -214,15 +214,15 @@ public class DoorBlock extends Block {
         if ((var6 & 8) == 0) {
             boolean var7 = false;
             if (var1.getBlock(var2, var3 + 1, var4) != this.id) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
                 var7 = true;
             }
 
             if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
                 var7 = true;
                 if (var1.getBlock(var2, var3 + 1, var4) == this.id) {
-                    var1.setBlock(var2, var3 + 1, var4, 0);
+                    var1.removeBlock(var2, var3 + 1, var4);
                 }
             }
 
@@ -238,7 +238,7 @@ public class DoorBlock extends Block {
             }
         } else {
             if (var1.getBlock(var2, var3 - 1, var4) != this.id) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
 
             if (var5 > 0 && var5 != this.id) {
@@ -300,7 +300,7 @@ public class DoorBlock extends Block {
     @Override
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this.id) {
-            var1.setBlock(var2, var3 - 1, var4, 0);
+            var1.removeBlock(var2, var3 - 1, var4);
         }
     }
 }

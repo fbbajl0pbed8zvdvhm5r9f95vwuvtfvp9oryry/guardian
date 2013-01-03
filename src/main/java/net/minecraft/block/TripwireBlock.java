@@ -69,7 +69,7 @@ public class TripwireBlock extends Block {
         boolean var8 = !var1.hasSolidTop(var2, var3 - 1, var4);
         if (var7 != var8) {
             this.dropItems(var1, var2, var3, var4, var6, 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 
@@ -90,7 +90,7 @@ public class TripwireBlock extends Block {
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         int var5 = var1.hasSolidTop(var2, var3 - 1, var4) ? 0 : 2;
-        var1.setBlockMetadata(var2, var3, var4, var5);
+        var1.setBlockMetadata(var2, var3, var4, var5, 3);
         this.updateTripwireHooks(var1, var2, var3, var4, var5);
     }
 
@@ -103,7 +103,7 @@ public class TripwireBlock extends Block {
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (!var1.isMultiplayer) {
             if (var6.getItemInHand() != null && var6.getItemInHand().id == Item.SHEARS.id) {
-                var1.setBlockMetadata(var2, var3, var4, var5 | 8);
+                var1.setBlockMetadata(var2, var3, var4, var5 | 8, 4);
             }
         }
     }
@@ -172,7 +172,7 @@ public class TripwireBlock extends Block {
         }
 
         if (var7 != var6) {
-            var1.setBlockMetadata(var2, var3, var4, var5);
+            var1.setBlockMetadata(var2, var3, var4, var5, 3);
             this.updateTripwireHooks(var1, var2, var3, var4, var5);
         }
 

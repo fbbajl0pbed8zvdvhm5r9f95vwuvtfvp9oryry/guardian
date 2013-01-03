@@ -81,7 +81,7 @@ public class FireBlock extends Block {
             }
 
             if (!this.canBePlaced(var1, var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
 
             if (var6
@@ -93,16 +93,16 @@ public class FireBlock extends Block {
                     && !var1.isRaining(var2, var3, var4 + 1)) {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
                 if (var7 < 15) {
-                    var1.setBlockMetadataQuietly(var2, var3, var4, var7 + var5.nextInt(3) / 2);
+                    var1.setBlockMetadata(var2, var3, var4, var7 + var5.nextInt(3) / 2, 4);
                 }
 
                 var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate() + var5.nextInt(10));
                 if (!var6 && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                     if (!var1.hasSolidTop(var2, var3 - 1, var4) || var7 > 3) {
-                        var1.setBlock(var2, var3, var4, 0);
+                        var1.removeBlock(var2, var3, var4);
                     }
                 } else if (!var6 && !this.isFlammable(var1, var2, var3 - 1, var4) && var7 == 15 && var5.nextInt(4) == 0) {
-                    var1.setBlock(var2, var3, var4, 0);
+                    var1.removeBlock(var2, var3, var4);
                 } else {
                     boolean var8 = var1.isHumid(var2, var3, var4);
                     byte var9 = 0;
@@ -145,7 +145,7 @@ public class FireBlock extends Block {
                                                 var16 = 15;
                                             }
 
-                                            var1.setBlockWithMetadata(var10, var12, var11, this.id, var16);
+                                            var1.setBlockWithMetadata(var10, var12, var11, this.id, var16, 3);
                                         }
                                     }
                                 }
@@ -154,7 +154,7 @@ public class FireBlock extends Block {
                     }
                 }
             } else {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
         }
     }
@@ -174,9 +174,9 @@ public class FireBlock extends Block {
                     var10 = 15;
                 }
 
-                var1.setBlockWithMetadata(var2, var3, var4, this.id, var10);
+                var1.setBlockWithMetadata(var2, var3, var4, this.id, var10, 3);
             } else {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             }
 
             if (var9) {
@@ -235,7 +235,7 @@ public class FireBlock extends Block {
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
     }
 
@@ -243,7 +243,7 @@ public class FireBlock extends Block {
     public void onAdded(World var1, int var2, int var3, int var4) {
         if (var1.dimension.id > 0 || var1.getBlock(var2, var3 - 1, var4) != Block.OBSIDIAN.id || !Block.NETHER_PORTAL.create(var1, var2, var3, var4)) {
             if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, 0);
+                var1.removeBlock(var2, var3, var4);
             } else {
                 var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate() + var1.random.nextInt(10));
             }

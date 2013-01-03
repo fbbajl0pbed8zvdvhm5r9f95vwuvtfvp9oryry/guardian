@@ -31,7 +31,7 @@ public class SaplingBlock extends PlantBlock {
             if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9 && var5.nextInt(7) == 0) {
                 int var6 = var1.getBlockMetadata(var2, var3, var4);
                 if ((var6 & 8) == 0) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 | 8);
+                    var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
                 } else {
                     this.grow(var1, var2, var3, var4, var5);
                 }
@@ -92,22 +92,22 @@ public class SaplingBlock extends PlantBlock {
         }
 
         if (var10) {
-            var1.setBlockQuietly(var2 + var8, var3, var4 + var9, 0);
-            var1.setBlockQuietly(var2 + var8 + 1, var3, var4 + var9, 0);
-            var1.setBlockQuietly(var2 + var8, var3, var4 + var9 + 1, 0);
-            var1.setBlockQuietly(var2 + var8 + 1, var3, var4 + var9 + 1, 0);
+            var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9, 0, 0, 4);
+            var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9, 0, 0, 4);
+            var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9 + 1, 0, 0, 4);
+            var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9 + 1, 0, 0, 4);
         } else {
-            var1.setBlockQuietly(var2, var3, var4, 0);
+            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 4);
         }
 
         if (!var7.place(var1, var5, var2 + var8, var3, var4 + var9)) {
             if (var10) {
-                var1.setBlockWithMetadataQuietly(var2 + var8, var3, var4 + var9, this.id, var6);
-                var1.setBlockWithMetadataQuietly(var2 + var8 + 1, var3, var4 + var9, this.id, var6);
-                var1.setBlockWithMetadataQuietly(var2 + var8, var3, var4 + var9 + 1, this.id, var6);
-                var1.setBlockWithMetadataQuietly(var2 + var8 + 1, var3, var4 + var9 + 1, this.id, var6);
+                var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9, this.id, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9, this.id, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9 + 1, this.id, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9 + 1, this.id, var6, 4);
             } else {
-                var1.setBlockWithMetadataQuietly(var2, var3, var4, this.id, var6);
+                var1.setBlockWithMetadata(var2, var3, var4, this.id, var6, 4);
             }
         }
     }

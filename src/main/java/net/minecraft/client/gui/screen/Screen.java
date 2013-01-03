@@ -135,7 +135,7 @@ public class Screen extends GuiElement {
 
             this.lastButton = -1;
             this.mouseReleased(var1, var2, Mouse.getEventButton());
-        } else if (this.minecraft.options.touchscreen && this.lastButton != -1 && this.lastUpdateTime > 0L) {
+        } else if (this.lastButton != -1 && this.lastUpdateTime > 0L) {
             long var3 = Minecraft.getTime() - this.lastUpdateTime;
             this.mouseDragged(var1, var2, this.lastButton, var3);
         }

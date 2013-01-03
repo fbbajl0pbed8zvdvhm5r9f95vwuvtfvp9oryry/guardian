@@ -8,7 +8,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class DetectorRailBlock extends RailBlock {
+public class DetectorRailBlock extends AbstractRailBlock {
     public DetectorRailBlock(int var1, int var2) {
         super(var1, var2, true);
         this.setTicksRandomly(true);
@@ -45,13 +45,17 @@ public class DetectorRailBlock extends RailBlock {
     }
 
     @Override
-    public boolean hasSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockMetadata(var2, var3, var4) & 8) != 0;
+    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockMetadata(var2, var3, var4) & 8) != 0 ? 15 : 0;
     }
 
     @Override
-    public boolean hasDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockMetadata(var2, var3, var4) & 8) == 0 ? false : var5 == 1;
+    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        if ((var1.getBlockMetadata(var2, var3, var4) & 8) == 0) {
+            return 15;
+        } else {
+            return var5 == 1 ? 15 : 0;
+        }
     }
 
     private void updateOutputState(World var1, int var2, int var3, int var4, int var5) {
@@ -66,14 +70,14 @@ public class DetectorRailBlock extends RailBlock {
         }
 
         if (var7 && !var6) {
-            var1.setBlockMetadata(var2, var3, var4, var5 | 8);
+            var1.setBlockMetadata(var2, var3, var4, var5 | 8, 3);
             var1.updateNeighbors(var2, var3, var4, this.id);
             var1.updateNeighbors(var2, var3 - 1, var4, this.id);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         }
 
         if (!var7 && var6) {
-            var1.setBlockMetadata(var2, var3, var4, var5 & 7);
+            var1.setBlockMetadata(var2, var3, var4, var5 & 7, 3);
             var1.updateNeighbors(var2, var3, var4, this.id);
             var1.updateNeighbors(var2, var3 - 1, var4, this.id);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);

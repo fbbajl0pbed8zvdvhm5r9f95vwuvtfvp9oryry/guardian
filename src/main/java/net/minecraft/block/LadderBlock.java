@@ -123,7 +123,7 @@ public class LadderBlock extends Block {
 
         if (!var7) {
             this.dropItems(var1, var2, var3, var4, var6, 0);
-            var1.setBlock(var2, var3, var4, 0);
+            var1.removeBlock(var2, var3, var4);
         }
 
         super.neighborChanged(var1, var2, var3, var4, var5);

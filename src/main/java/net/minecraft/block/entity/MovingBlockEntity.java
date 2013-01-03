@@ -110,7 +110,7 @@ public class MovingBlockEntity extends BlockEntity {
             this.world.removeBlockEntity(this.x, this.y, this.z);
             this.markRemoved();
             if (this.world.getBlock(this.x, this.y, this.z) == Block.MOVING_BLOCK.id) {
-                this.world.setBlockWithMetadata(this.x, this.y, this.z, this.movedBlock, this.movedMetadata);
+                this.world.setBlockWithMetadata(this.x, this.y, this.z, this.movedBlock, this.movedMetadata, 3);
             }
         }
     }
@@ -123,7 +123,7 @@ public class MovingBlockEntity extends BlockEntity {
             this.world.removeBlockEntity(this.x, this.y, this.z);
             this.markRemoved();
             if (this.world.getBlock(this.x, this.y, this.z) == Block.MOVING_BLOCK.id) {
-                this.world.setBlockWithMetadata(this.x, this.y, this.z, this.movedBlock, this.movedMetadata);
+                this.world.setBlockWithMetadata(this.x, this.y, this.z, this.movedBlock, this.movedMetadata, 3);
             }
         } else {
             this.progress += 0.5F;

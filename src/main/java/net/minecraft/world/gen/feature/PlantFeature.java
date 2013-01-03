@@ -18,7 +18,7 @@ public class PlantFeature extends Feature {
             int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(var7, var8, var9) && (!var1.dimension.noSky || var8 < 127) && Block.BY_ID[this.flower].canSurvive(var1, var7, var8, var9)) {
-                var1.setBlockQuietly(var7, var8, var9, this.flower);
+                var1.setBlockWithMetadata(var7, var8, var9, this.flower, 0, 4);
             }
         }
 

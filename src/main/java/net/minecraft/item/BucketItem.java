@@ -44,7 +44,7 @@ public class BucketItem extends Item {
                 }
 
                 if (var2.getMaterial(var13, var14, var15) == Material.WATER && var2.getBlockMetadata(var13, var14, var15) == 0) {
-                    var2.setBlock(var13, var14, var15, 0);
+                    var2.removeBlock(var13, var14, var15);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -61,7 +61,7 @@ public class BucketItem extends Item {
                 }
 
                 if (var2.getMaterial(var13, var14, var15) == Material.LAVA && var2.getBlockMetadata(var13, var14, var15) == 0) {
-                    var2.setBlock(var13, var14, var15, 0);
+                    var2.removeBlock(var13, var14, var15);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -136,7 +136,7 @@ public class BucketItem extends Item {
                 var1.addParticle("largesmoke", var8 + Math.random(), var9 + Math.random(), var10 + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
-            var1.setBlockWithMetadata(var8, var9, var10, this.liquid, 0);
+            var1.setBlockWithMetadata(var8, var9, var10, this.liquid, 0, 3);
         }
 
         return true;

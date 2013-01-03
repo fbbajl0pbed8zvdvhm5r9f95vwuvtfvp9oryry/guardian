@@ -168,10 +168,7 @@ public class Explosion {
                         var30.dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 0.3F, 0);
                     }
 
-                    if (this.world.setBlockWithMetadataQuietly(var4, var5, var6, 0, 0, this.world.isMultiplayer)) {
-                        this.world.updateNeighbors(var4, var5, var6, 0);
-                    }
-
+                    this.world.setBlockWithMetadata(var4, var5, var6, 0, 0, 1);
                     var30.onExploded(this.world, var4, var5, var6);
                 }
             }
