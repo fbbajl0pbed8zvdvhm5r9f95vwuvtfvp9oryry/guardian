@@ -270,5 +270,14 @@ public class FurnaceBlockEntity extends BlockEntity implements Inventory {
     @Override
     public void onClose() {
     }
+
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        if (var1 == 2) {
+            return false;
+        } else {
+            return var1 == 1 ? isFuel(var2) : true;
+        }
+    }
 }
 

@@ -292,9 +292,16 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void onClose() {
-        this.viewerCount--;
-        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
-        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
+        if (this.getBlock() != null && this.getBlock() instanceof ChestBlock) {
+            this.viewerCount--;
+            this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
+            this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
+        }
+    }
+
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
     }
 
     @Override

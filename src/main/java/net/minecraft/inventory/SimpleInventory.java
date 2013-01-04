@@ -100,5 +100,10 @@ public class SimpleInventory implements Inventory {
     @Override
     public void onClose() {
     }
+
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
+    }
 }
 

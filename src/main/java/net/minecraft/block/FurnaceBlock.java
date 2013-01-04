@@ -9,6 +9,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -211,6 +213,11 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         }
 
         super.onRemoved(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
     }
 }
 

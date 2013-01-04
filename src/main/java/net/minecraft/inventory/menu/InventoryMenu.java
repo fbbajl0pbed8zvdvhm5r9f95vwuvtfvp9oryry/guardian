@@ -516,5 +516,26 @@ public abstract class InventoryMenu {
     public boolean canClickDragInto(InventorySlot var1) {
         return true;
     }
+
+    public static int getAnalogSignal(Inventory var0) {
+        int var1 = 0;
+        int var2 = 0;
+        int var3 = 0;
+        int var4 = 0;
+
+        for (int var5 = 0; var5 < var0.getSize(); var5++) {
+            ItemStack var6 = var0.getItem(var5);
+            if (var6 == null) {
+                var4++;
+            } else {
+                var3 += Math.min(var0.getMaxStackSize(), var6.getMaxSize());
+                var2 += var6.size;
+                var1++;
+            }
+        }
+
+        var3 += var4 * MathHelper.floor((float)var3 / var1);
+        return MathHelper.floor((float)(var2 * 15) / var3);
+    }
 }
 

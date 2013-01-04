@@ -11,6 +11,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.HopperBlock;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
@@ -1848,7 +1849,7 @@ public abstract class World implements WorldView {
         } else if (var4 instanceof StairsBlock) {
             return (this.getBlockMetadata(var1, var2, var3) & 4) == 4;
         } else {
-            return var4 instanceof SlabBlock ? (this.getBlockMetadata(var1, var2, var3) & 8) == 8 : false;
+            return var4 instanceof SlabBlock ? (this.getBlockMetadata(var1, var2, var3) & 8) == 8 : var4 instanceof HopperBlock;
         }
     }
 

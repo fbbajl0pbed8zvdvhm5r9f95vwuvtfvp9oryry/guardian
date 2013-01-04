@@ -8,6 +8,7 @@ import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.BlockEntityUpdatePacket;
@@ -255,6 +256,11 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void onClose() {
+    }
+
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return var2.id == Item.EMERALD.id || var2.id == Item.DIAMOND.id || var2.id == Item.GOLD_INGOT.id || var2.id == Item.IRON_INGOT.id;
     }
 }
 

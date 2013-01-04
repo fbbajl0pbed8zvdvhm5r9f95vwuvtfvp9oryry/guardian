@@ -25,5 +25,7 @@ public interface Inventory {
     void onOpen();
 
     void onClose();
+
+    boolean isItemAllowed(int i, ItemStack itemStack);
 }
 

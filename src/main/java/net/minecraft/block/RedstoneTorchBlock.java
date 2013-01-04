@@ -146,9 +146,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (!this.canSurviveOrBreak(var1, var2, var3, var4)) {
-            super.neighborChanged(var1, var2, var3, var4, var5);
-        } else {
+        if (!this.tryBreak(var1, var2, var3, var4, var5)) {
             boolean var6 = this.hasNeighborSignal(var1, var2, var3, var4);
             if (this.lit && var6 || !this.lit && !var6) {
                 var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());

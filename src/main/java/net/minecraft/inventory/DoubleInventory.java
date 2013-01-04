@@ -89,5 +89,10 @@ public class DoubleInventory implements Inventory {
         this.inventory1.onClose();
         this.inventory2.onClose();
     }
+
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
+    }
 }
 

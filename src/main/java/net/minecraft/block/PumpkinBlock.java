@@ -61,9 +61,9 @@ public class PumpkinBlock extends HorizontalFacingBlock {
         super.onAdded(var1, var2, var3, var4);
         if (var1.getBlock(var2, var3 - 1, var4) == Block.SNOW.id && var1.getBlock(var2, var3 - 2, var4) == Block.SNOW.id) {
             if (!var1.isMultiplayer) {
-                var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 4);
-                var1.setBlockWithMetadata(var2, var3 - 1, var4, 0, 0, 4);
-                var1.setBlockWithMetadata(var2, var3 - 2, var4, 0, 0, 4);
+                var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
+                var1.setBlockWithMetadata(var2, var3 - 1, var4, 0, 0, 2);
+                var1.setBlockWithMetadata(var2, var3 - 2, var4, 0, 0, 2);
                 SnowGolemEntity var9 = new SnowGolemEntity(var1);
                 var9.setPositionAndAngles(var2 + 0.5, var3 - 1.95, var4 + 0.5, 0.0F, 0.0F);
                 var1.addEntity(var9);
@@ -81,15 +81,15 @@ public class PumpkinBlock extends HorizontalFacingBlock {
             boolean var5 = var1.getBlock(var2 - 1, var3 - 1, var4) == Block.IRON_BLOCK.id && var1.getBlock(var2 + 1, var3 - 1, var4) == Block.IRON_BLOCK.id;
             boolean var6 = var1.getBlock(var2, var3 - 1, var4 - 1) == Block.IRON_BLOCK.id && var1.getBlock(var2, var3 - 1, var4 + 1) == Block.IRON_BLOCK.id;
             if (var5 || var6) {
-                var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 4);
-                var1.setBlockWithMetadata(var2, var3 - 1, var4, 0, 0, 4);
-                var1.setBlockWithMetadata(var2, var3 - 2, var4, 0, 0, 4);
+                var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
+                var1.setBlockWithMetadata(var2, var3 - 1, var4, 0, 0, 2);
+                var1.setBlockWithMetadata(var2, var3 - 2, var4, 0, 0, 2);
                 if (var5) {
-                    var1.setBlockWithMetadata(var2 - 1, var3 - 1, var4, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2 + 1, var3 - 1, var4, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2 - 1, var3 - 1, var4, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2 + 1, var3 - 1, var4, 0, 0, 2);
                 } else {
-                    var1.setBlockWithMetadata(var2, var3 - 1, var4 - 1, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + 1, 0, 0, 4);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 - 1, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + 1, 0, 0, 2);
                 }
 
                 IronGolemEntity var7 = new IronGolemEntity(var1);

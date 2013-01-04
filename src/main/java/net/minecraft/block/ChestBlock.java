@@ -12,6 +12,7 @@ import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -398,6 +399,11 @@ public class ChestBlock extends BlockWithBlockEntity {
         }
 
         return false;
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
     }
 }
 

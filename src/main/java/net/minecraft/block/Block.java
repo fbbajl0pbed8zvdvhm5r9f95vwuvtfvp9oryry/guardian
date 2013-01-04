@@ -990,6 +990,10 @@ public class Block {
         }
     }
 
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        return 0;
+    }
+
     static {
         STONE_PRESSURE_PLATE = new PressurePlateBlock(70, STONE.sprite, Material.STONE, PressurePlateBlock__ActivationRule.MOBS)
             .setStrength(0.5F)
