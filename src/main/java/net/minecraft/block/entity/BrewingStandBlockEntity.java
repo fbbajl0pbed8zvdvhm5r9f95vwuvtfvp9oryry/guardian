@@ -219,6 +219,11 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
     public void onClose() {
     }
 
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return var1 == 3 ? Item.BY_ID[var2.id].isPotionIngredient() : var2.id == Item.POTION.id || var2.id == Item.GLASS_BOTTLE.id;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setTimer(int var1) {
         this.timer = var1;

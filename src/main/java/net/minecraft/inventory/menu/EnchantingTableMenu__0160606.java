@@ -1,6 +1,7 @@
 package net.minecraft.inventory.menu;
 
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.ItemStack;
 
 class EnchantingTableMenu__0160606 extends SimpleInventory {
     EnchantingTableMenu__0160606(EnchantingTableMenu var1, String var2, int var3) {
@@ -17,6 +18,11 @@ class EnchantingTableMenu__0160606 extends SimpleInventory {
     public void markDirty() {
         super.markDirty();
         this.f_9732692.onContentsChanged(this);
+    }
+
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
     }
 }
 

@@ -34,6 +34,7 @@ public class SmeltingManager {
         this.register(Block.COAL_ORE.id, new ItemStack(Item.COAL), 0.1F);
         this.register(Block.REDSTONE_ORE.id, new ItemStack(Item.REDSTONE), 0.7F);
         this.register(Block.LAPIS_ORE.id, new ItemStack(Item.DYE, 1, 4), 0.2F);
+        this.register(Block.QUARTZ_ORE.id, new ItemStack(Item.QUARTZ), 0.2F);
     }
 
     public void register(int var1, ItemStack var2, float var3) {

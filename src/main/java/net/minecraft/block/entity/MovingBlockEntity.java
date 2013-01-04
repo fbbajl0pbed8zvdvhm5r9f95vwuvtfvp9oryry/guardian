@@ -111,6 +111,7 @@ public class MovingBlockEntity extends BlockEntity {
             this.markRemoved();
             if (this.world.getBlock(this.x, this.y, this.z) == Block.MOVING_BLOCK.id) {
                 this.world.setBlockWithMetadata(this.x, this.y, this.z, this.movedBlock, this.movedMetadata, 3);
+                this.world.neighborChanged(this.x, this.y, this.z, this.movedBlock);
             }
         }
     }
@@ -124,6 +125,7 @@ public class MovingBlockEntity extends BlockEntity {
             this.markRemoved();
             if (this.world.getBlock(this.x, this.y, this.z) == Block.MOVING_BLOCK.id) {
                 this.world.setBlockWithMetadata(this.x, this.y, this.z, this.movedBlock, this.movedMetadata, 3);
+                this.world.neighborChanged(this.x, this.y, this.z, this.movedBlock);
             }
         } else {
             this.progress += 0.5F;

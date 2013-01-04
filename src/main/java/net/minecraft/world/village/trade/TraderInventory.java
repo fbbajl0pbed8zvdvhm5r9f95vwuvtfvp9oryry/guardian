@@ -111,6 +111,11 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
+    }
+
+    @Override
     public void markDirty() {
         this.updateOffer();
     }

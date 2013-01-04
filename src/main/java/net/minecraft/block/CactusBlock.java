@@ -28,9 +28,10 @@ public class CactusBlock extends Block {
 
             if (var6 < 3) {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
-                if (var7 == 15) {
+                if (var7 != 15) {
                     var1.setBlock(var2, var3 + 1, var4, this.id);
                     var1.setBlockMetadata(var2, var3, var4, 0, 4);
+                    this.neighborChanged(var1, var2, var3 + 1, var4, this.id);
                 } else {
                     var1.setBlockMetadata(var2, var3, var4, var7 + 1, 4);
                 }

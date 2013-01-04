@@ -316,6 +316,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         int var2 = selectedTab;
         selectedTab = var1.getId();
         CreativeInventoryScreen__CreativePlayerMenu var3 = (CreativeInventoryScreen__CreativePlayerMenu)this.menu;
+        this.draggedInvSlots.clear();
         var3.items.clear();
         var1.addItems(var3.items);
         if (var1 == CreativeModeTab.INVENTORY) {

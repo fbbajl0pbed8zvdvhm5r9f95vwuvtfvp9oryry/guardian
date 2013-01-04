@@ -508,6 +508,11 @@ public class PlayerInventory implements Inventory {
     public void onClose() {
     }
 
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
+    }
+
     public void copy(PlayerInventory var1) {
         for (int var2 = 0; var2 < this.items.length; var2++) {
             this.items[var2] = ItemStack.copyOf(var1.items[var2]);

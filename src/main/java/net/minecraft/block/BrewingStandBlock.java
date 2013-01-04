@@ -10,6 +10,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
@@ -122,6 +124,11 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.BREWING_STAND.id;
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
     }
 }
 

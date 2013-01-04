@@ -144,16 +144,16 @@ public class SkullBlock extends BlockWithBlockEntity {
                     && this.isSkull(var1, var2, var3, var4 + var7, 1)
                     && this.isSkull(var1, var2, var3, var4 + var7 + 1, 1)
                     && this.isSkull(var1, var2, var3, var4 + var7 + 2, 1)) {
-                    var1.setBlockMetadata(var2, var3, var4 + var7, 8, 4);
-                    var1.setBlockMetadata(var2, var3, var4 + var7 + 1, 8, 4);
-                    var1.setBlockMetadata(var2, var3, var4 + var7 + 2, 8, 4);
-                    var1.setBlockWithMetadata(var2, var3, var4 + var7, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3, var4 + var7 + 1, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3, var4 + var7 + 2, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7 + 1, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7 + 2, 0, 0, 4);
-                    var1.setBlockWithMetadata(var2, var3 - 2, var4 + var7 + 1, 0, 0, 4);
+                    var1.setBlockMetadata(var2, var3, var4 + var7, 8, 2);
+                    var1.setBlockMetadata(var2, var3, var4 + var7 + 1, 8, 2);
+                    var1.setBlockMetadata(var2, var3, var4 + var7 + 2, 8, 2);
+                    var1.setBlockWithMetadata(var2, var3, var4 + var7, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3, var4 + var7 + 1, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3, var4 + var7 + 2, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7 + 1, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3 - 1, var4 + var7 + 2, 0, 0, 2);
+                    var1.setBlockWithMetadata(var2, var3 - 2, var4 + var7 + 1, 0, 0, 2);
                     if (!var1.isMultiplayer) {
                         WitherEntity var8 = new WitherEntity(var1);
                         var8.setPositionAndAngles(var2 + 0.5, var3 - 1.45, var4 + var7 + 1.5, 90.0F, 0.0F);

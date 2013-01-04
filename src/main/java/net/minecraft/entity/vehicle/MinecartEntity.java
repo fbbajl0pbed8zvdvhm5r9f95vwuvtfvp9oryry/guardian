@@ -983,6 +983,11 @@ public class MinecartEntity extends Entity implements Inventory {
     public void onClose() {
     }
 
+    @Override
+    public boolean isItemAllowed(int var1, ItemStack var2) {
+        return true;
+    }
+
     public void setDamage(int var1) {
         this.syncedData.update(19, var1);
     }

@@ -37,8 +37,8 @@ public abstract class InventoryMenuScreen extends Screen {
     private ItemStack touchDropReturningItem = null;
     private InventorySlot draggedInvSlot = null;
     private long touchDropTimer = 0L;
-    private final Set draggedInvSlots = new HashSet();
-    private boolean isDraggingItem;
+    protected final Set draggedInvSlots = new HashSet();
+    protected boolean isDraggingItem;
     private int clickDragMode = 0;
     private int clickDragButton = 0;
     private boolean cancelNextMouseRelease = false;
@@ -109,7 +109,7 @@ public abstract class InventoryMenuScreen extends Screen {
             if (this.touchDraggedItem != null && this.touchIsRightClickDrag) {
                 var16 = var16.copy();
                 var16.size = MathHelper.ceil(var16.size / 2.0F);
-            } else if (this.isDraggingItem && this.draggedInvSlots.size() > 0) {
+            } else if (this.isDraggingItem && this.draggedInvSlots.size() > 1) {
                 var16 = var16.copy();
                 var16.size = this.draggedItemRemainder;
                 if (var16.size == 0) {
@@ -269,6 +269,10 @@ public abstract class InventoryMenuScreen extends Screen {
             var4 = var4.copy();
             var4.size /= 2;
         } else if (this.isDraggingItem && this.draggedInvSlots.contains(var1) && var7 != null) {
+            if (this.draggedInvSlots.size() == 1) {
+                return;
+            }
+
             if (InventoryMenu.canClickDragInto(var1, var7, true) && this.menu.canClickDragInto(var1)) {
                 var4 = var7.copy();
                 var5 = true;
