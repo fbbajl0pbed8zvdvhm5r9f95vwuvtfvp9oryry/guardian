@@ -254,7 +254,10 @@ public class ArrowEntity extends Entity implements Dispensable {
                                 }
                             }
 
-                            ThornsEnchantment.applyDamageWildcard(this.shooter, var31, this.random);
+                            if (this.shooter != null) {
+                                ThornsEnchantment.applyDamageWildcard(this.shooter, var31, this.random);
+                            }
+
                             if (this.shooter != null
                                 && var4.entity != this.shooter
                                 && var4.entity instanceof PlayerEntity
