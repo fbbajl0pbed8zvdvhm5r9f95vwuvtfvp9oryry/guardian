@@ -347,7 +347,7 @@ public class InGameHud extends DrawableHelper {
         if (this.mc.options.debugEnabled) {
             this.mc.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 1.4.6 (" + this.mc.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956("Minecraft 1.4.7 (" + this.mc.fpsDebugString + ")", 2, 2, 16777215);
             var8.method_956(this.mc.getChunkDebugString(), 2, 12, 16777215);
             var8.method_956(this.mc.getEntitiesDebugString(), 2, 22, 16777215);
             var8.method_956(this.mc.getParticleDebugString(), 2, 32, 16777215);

@@ -600,7 +600,7 @@ public class TextRenderer {
                         char var9 = var1.charAt(++var5);
                         if (var9 == 'l' || var9 == 'L') {
                             var7 = true;
-                        } else if (var9 == 'r' || var9 == 'R') {
+                        } else if (var9 == 'r' || var9 == 'R' || isColor(var9)) {
                             var7 = false;
                         }
                     }

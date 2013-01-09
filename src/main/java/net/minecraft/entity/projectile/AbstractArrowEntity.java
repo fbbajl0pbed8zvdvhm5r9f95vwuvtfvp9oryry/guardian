@@ -252,7 +252,10 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                                 }
                             }
 
-                            ThornsEnchantment.method_4661(this.owner, var31, this.random);
+                            if (this.owner != null) {
+                                ThornsEnchantment.method_4661(this.owner, var31, this.random);
+                            }
+
                             if (this.owner != null
                                 && var4.entity != this.owner
                                 && var4.entity instanceof PlayerEntity

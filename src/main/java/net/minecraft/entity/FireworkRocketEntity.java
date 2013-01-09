@@ -18,7 +18,7 @@ public class FireworkRocketEntity extends Entity {
 
     @Override
     protected void initDataTracker() {
-        this.dataTracker.track(8, new ItemStack(0, 0, 0));
+        this.dataTracker.addEntry(8, 5);
     }
 
     @Environment(EnvType.CLIENT)
