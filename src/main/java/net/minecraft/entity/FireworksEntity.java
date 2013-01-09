@@ -18,7 +18,7 @@ public class FireworksEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(8, new ItemStack(0, 0, 0));
+        this.syncedData.add(8, 5);
     }
 
     @Environment(EnvType.CLIENT)
