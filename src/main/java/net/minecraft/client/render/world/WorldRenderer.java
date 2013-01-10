@@ -50,6 +50,8 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.SkinImageProcessor;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.world.ClientWorld;
@@ -98,6 +100,7 @@ public class WorldRenderer implements WorldEventListener {
     private int maxChunkY;
     private int maxChunkZ;
     private Map miningProgress = new HashMap();
+    private Sprite[] miningProgressSprites;
     private int lastViewDistance = -1;
     private int entityRenderCooldown = 2;
     private int entityCount;
@@ -824,7 +827,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(this.world.getTimeOfDay(var1) * 360.0F, 1.0F, 0.0F, 0.0F);
             float var35 = 30.0F;
-            GL11.glBindTexture(3553, this.textureManager.load("/terrain/sun.png"));
+            GL11.glBindTexture(3553, this.textureManager.load("/environment/sun.png"));
             var23.begin();
             var23.vertex(-var35, 100.0, -var35, 0.0, 0.0);
             var23.vertex(var35, 100.0, -var35, 1.0, 0.0);
@@ -832,7 +835,7 @@ public class WorldRenderer implements WorldEventListener {
             var23.vertex(-var35, 100.0, var35, 0.0, 1.0);
             var23.end();
             var35 = 20.0F;
-            GL11.glBindTexture(3553, this.textureManager.load("/terrain/moon_phases.png"));
+            GL11.glBindTexture(3553, this.textureManager.load("/environment/moon_phases.png"));
             int var39 = this.world.getMoonPhase(var1);
             int var41 = var39 % 4;
             int var42 = var39 / 4 % 2;
@@ -1339,7 +1342,7 @@ public class WorldRenderer implements WorldEventListener {
                         var20 = Block.STONE;
                     }
 
-                    this.blockRenderer.renderMiningProgress(var20, var12.getX(), var12.getY(), var12.getZ(), 240 + var12.getProgress());
+                    this.blockRenderer.renderMiningProgress(var20, var12.getX(), var12.getY(), var12.getZ(), this.miningProgressSprites[var12.getProgress()]);
                 }
             }
 
@@ -1546,7 +1549,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("magicCrit")) {
                 var21 = new CriticalHitParticle(this.world, var2, var4, var6, var8, var10, var12);
                 var21.setColor(var21.getRed() * 0.3F, var21.getGreen() * 0.8F, var21.getBlue());
-                var21.setSprite(var21.getSprite() + 1);
+                var21.incrementSpriteRow();
             } else if (var1.equals("smoke")) {
                 var21 = new SmokeParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("mobSpell")) {
@@ -1589,7 +1592,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("reddust")) {
                 var21 = new RedstoneParticle(this.world, var2, var4, var6, (float)var8, (float)var10, (float)var12);
             } else if (var1.equals("snowballpoof")) {
-                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SNOWBALL);
+                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SNOWBALL, this.textureManager);
             } else if (var1.equals("dripWater")) {
                 var21 = new LiquidDripParticle(this.world, var2, var4, var6, Material.WATER);
             } else if (var1.equals("dripLava")) {
@@ -1597,25 +1600,26 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("snowshovel")) {
                 var21 = new SnowShovelParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("slime")) {
-                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
+                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SLIMEBALL, this.textureManager);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("angryVillager")) {
                 var21 = new EmotionParticle(this.world, var2, var4 + 0.5, var6, var8, var10, var12);
-                var21.setSprite(81);
+                var21.setTextureCoordinates(81);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.equals("happyVillager")) {
                 var21 = new DepthSuspendParticle(this.world, var2, var4, var6, var8, var10, var12);
-                var21.setSprite(82);
+                var21.setTextureCoordinates(82);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
                 int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27]);
+                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27], this.textureManager);
             } else if (var1.startsWith("tilecrack_")) {
                 String[] var28 = var1.split("_", 3);
                 int var25 = Integer.parseInt(var28[1]);
                 int var26 = Integer.parseInt(var28[2]);
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], 0, var26).updateColor(var26);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], 0, var26, this.textureManager)
+                    .updateColor(var26);
             }
 
             if (var21 != null) {
@@ -1870,6 +1874,14 @@ public class WorldRenderer implements WorldEventListener {
             var6.setLastUpdateTick(this.ticks);
         } else {
             this.miningProgress.remove(var1);
+        }
+    }
+
+    public void registerSprites(SpriteRegistry var1) {
+        this.miningProgressSprites = new Sprite[10];
+
+        for (int var2 = 0; var2 < this.miningProgressSprites.length; var2++) {
+            this.miningProgressSprites[var2] = var1.registerSprite("destroy_" + var2);
         }
     }
 }

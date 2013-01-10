@@ -9,13 +9,8 @@ import net.minecraft.world.World;
 
 public class NoteBlock extends BlockWithBlockEntity {
     public NoteBlock(int var1) {
-        super(var1, 74, Material.WOOD);
+        super(var1, Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        return this.sprite;
     }
 
     @Override

@@ -10,11 +10,6 @@ public abstract class BlockWithBlockEntity extends Block {
         this.hasBlockEntity = true;
     }
 
-    protected BlockWithBlockEntity(int var1, int var2, Material var3) {
-        super(var1, var2, var3);
-        this.hasBlockEntity = true;
-    }
-
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         super.onAdded(var1, var2, var3, var4);

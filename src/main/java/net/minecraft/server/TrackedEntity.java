@@ -348,18 +348,8 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof MinecartEntity) {
-            MinecartEntity var1 = (MinecartEntity)this.entity;
-            if (var1.type == 0) {
-                return new AddEntityPacket(this.entity, 10);
-            }
-
-            if (var1.type == 1) {
-                return new AddEntityPacket(this.entity, 11);
-            }
-
-            if (var1.type == 2) {
-                return new AddEntityPacket(this.entity, 12);
-            }
+            MinecartEntity var8 = (MinecartEntity)this.entity;
+            return new AddEntityPacket(this.entity, 10, var8.getMinecartType());
         }
 
         if (this.entity instanceof BoatEntity) {
@@ -372,13 +362,13 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof FishingBobberEntity) {
-            PlayerEntity var8 = ((FishingBobberEntity)this.entity).thrower;
-            return new AddEntityPacket(this.entity, 90, var8 != null ? var8.networkId : this.entity.networkId);
+            PlayerEntity var7 = ((FishingBobberEntity)this.entity).thrower;
+            return new AddEntityPacket(this.entity, 90, var7 != null ? var7.networkId : this.entity.networkId);
         }
 
         if (this.entity instanceof ArrowEntity) {
-            Entity var7 = ((ArrowEntity)this.entity).shooter;
-            return new AddEntityPacket(this.entity, 60, var7 != null ? var7.networkId : this.entity.networkId);
+            Entity var6 = ((ArrowEntity)this.entity).shooter;
+            return new AddEntityPacket(this.entity, 60, var6 != null ? var6.networkId : this.entity.networkId);
         }
 
         if (this.entity instanceof SnowballEntity) {
@@ -406,7 +396,7 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof ProjectileEntity) {
-            ProjectileEntity var6 = (ProjectileEntity)this.entity;
+            ProjectileEntity var5 = (ProjectileEntity)this.entity;
             AddEntityPacket var9 = null;
             byte var3 = 63;
             if (this.entity instanceof SmallFireballEntity) {
@@ -415,15 +405,15 @@ public class TrackedEntity {
                 var3 = 66;
             }
 
-            if (var6.shooter != null) {
+            if (var5.shooter != null) {
                 var9 = new AddEntityPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.networkId);
             } else {
                 var9 = new AddEntityPacket(this.entity, var3, 0);
             }
 
-            var9.velocityX = (int)(var6.accelerationX * 8000.0);
-            var9.velocityY = (int)(var6.accelerationY * 8000.0);
-            var9.velocityZ = (int)(var6.accelerationZ * 8000.0);
+            var9.velocityX = (int)(var5.accelerationX * 8000.0);
+            var9.velocityY = (int)(var5.accelerationY * 8000.0);
+            var9.velocityZ = (int)(var5.accelerationZ * 8000.0);
             return var9;
         } else if (this.entity instanceof EggEntity) {
             return new AddEntityPacket(this.entity, 62);
@@ -432,16 +422,16 @@ public class TrackedEntity {
         } else if (this.entity instanceof EnderCrystalEntity) {
             return new AddEntityPacket(this.entity, 51);
         } else if (this.entity instanceof FallingBlockEntity) {
-            FallingBlockEntity var5 = (FallingBlockEntity)this.entity;
-            return new AddEntityPacket(this.entity, 70, var5.block | var5.metadata << 16);
+            FallingBlockEntity var4 = (FallingBlockEntity)this.entity;
+            return new AddEntityPacket(this.entity, 70, var4.block | var4.metadata << 16);
         } else if (this.entity instanceof PaintingEntity) {
             return new AddPaintingPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {
-            ItemFrameEntity var4 = (ItemFrameEntity)this.entity;
-            AddEntityPacket var2 = new AddEntityPacket(this.entity, 71, var4.dir);
-            var2.x = MathHelper.floor(var4.blockX * 32);
-            var2.y = MathHelper.floor(var4.blockY * 32);
-            var2.z = MathHelper.floor(var4.blockZ * 32);
+            ItemFrameEntity var1 = (ItemFrameEntity)this.entity;
+            AddEntityPacket var2 = new AddEntityPacket(this.entity, 71, var1.dir);
+            var2.x = MathHelper.floor(var1.blockX * 32);
+            var2.y = MathHelper.floor(var1.blockY * 32);
+            var2.z = MathHelper.floor(var1.blockZ * 32);
             return var2;
         } else if (this.entity instanceof ExperienceOrbEntity) {
             return new AddExperienceOrbPacket((ExperienceOrbEntity)this.entity);

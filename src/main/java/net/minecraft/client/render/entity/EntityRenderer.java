@@ -7,6 +7,8 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.HumanoidModel;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
@@ -44,61 +46,55 @@ public abstract class EntityRenderer {
 
     private void renderOnFire(Entity var1, double var2, double var4, double var6, float var8) {
         GL11.glDisable(2896);
-        int var9 = Block.FIRE.sprite;
-        int var10 = (var9 & 15) << 4;
-        int var11 = var9 & 240;
-        float var12 = var10 / 256.0F;
-        float var13 = (var10 + 15.99F) / 256.0F;
-        float var14 = var11 / 256.0F;
-        float var15 = (var11 + 15.99F) / 256.0F;
+        Sprite var9 = Block.FIRE.get(0);
+        Sprite var10 = Block.FIRE.get(1);
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        float var16 = var1.width * 1.4F;
-        GL11.glScalef(var16, var16, var16);
+        float var11 = var1.width * 1.4F;
+        GL11.glScalef(var11, var11, var11);
         this.bindTexture("/terrain.png");
-        Tesselator var17 = Tesselator.INSTANCE;
-        float var18 = 0.5F;
-        float var19 = 0.0F;
-        float var20 = var1.height / var16;
-        float var21 = (float)(var1.y - var1.shape.minY);
+        Tesselator var12 = Tesselator.INSTANCE;
+        float var13 = 0.5F;
+        float var14 = 0.0F;
+        float var15 = var1.height / var11;
+        float var16 = (float)(var1.y - var1.shape.minY);
         GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)var20 * 0.02F);
+        GL11.glTranslatef(0.0F, 0.0F, -0.3F + (int)var15 * 0.02F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float var22 = 0.0F;
-        int var23 = 0;
-        var17.begin();
+        float var17 = 0.0F;
+        int var18 = 0;
+        var12.begin();
 
-        while (var20 > 0.0F) {
-            if (var23 % 2 == 0) {
-                var12 = var10 / 256.0F;
-                var13 = (var10 + 15.99F) / 256.0F;
-                var14 = var11 / 256.0F;
-                var15 = (var11 + 15.99F) / 256.0F;
+        while (var15 > 0.0F) {
+            Sprite var19;
+            if (var18 % 2 == 0) {
+                var19 = var9;
             } else {
-                var12 = var10 / 256.0F;
-                var13 = (var10 + 15.99F) / 256.0F;
-                var14 = (var11 + 16) / 256.0F;
-                var15 = (var11 + 16 + 15.99F) / 256.0F;
+                var19 = var10;
             }
 
-            if (var23 / 2 % 2 == 0) {
-                float var24 = var13;
-                var13 = var12;
-                var12 = var24;
+            float var20 = var19.getUMin();
+            float var21 = var19.getVMin();
+            float var22 = var19.getUMax();
+            float var23 = var19.getVMax();
+            if (var18 / 2 % 2 == 0) {
+                float var24 = var22;
+                var22 = var20;
+                var20 = var24;
             }
 
-            var17.vertex(var18 - var19, 0.0F - var21, var22, var13, var15);
-            var17.vertex(-var18 - var19, 0.0F - var21, var22, var12, var15);
-            var17.vertex(-var18 - var19, 1.4F - var21, var22, var12, var14);
-            var17.vertex(var18 - var19, 1.4F - var21, var22, var13, var14);
-            var20 -= 0.45F;
-            var21 -= 0.45F;
-            var18 *= 0.9F;
-            var22 += 0.03F;
-            var23++;
+            var12.vertex(var13 - var14, 0.0F - var16, var17, var22, var23);
+            var12.vertex(-var13 - var14, 0.0F - var16, var17, var20, var23);
+            var12.vertex(-var13 - var14, 1.4F - var16, var17, var20, var21);
+            var12.vertex(var13 - var14, 1.4F - var16, var17, var22, var21);
+            var15 -= 0.45F;
+            var16 -= 0.45F;
+            var13 *= 0.9F;
+            var17 += 0.03F;
+            var18++;
         }
 
-        var17.end();
+        var12.end();
         GL11.glPopMatrix();
         GL11.glEnable(2896);
     }
@@ -288,6 +284,9 @@ public abstract class EntityRenderer {
 
     public TextRenderer getTextRenderer() {
         return this.dispatcher.getTextRenderer();
+    }
+
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

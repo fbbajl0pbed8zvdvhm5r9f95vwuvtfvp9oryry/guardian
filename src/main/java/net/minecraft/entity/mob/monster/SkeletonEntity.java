@@ -33,7 +33,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
 
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
-    private ProjectileAttackGoal rangeAttackGoal = new ProjectileAttackGoal(this, 0.25F, 60, 10.0F);
+    private ProjectileAttackGoal rangeAttackGoal = new ProjectileAttackGoal(this, 0.25F, 60, 15.0F);
     private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 0.31F, false);
 
     public SkeletonEntity(World var1) {
@@ -247,7 +247,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void doRangedAttack(MobEntity var1) {
-        ArrowEntity var2 = new ArrowEntity(this.world, this, var1, 1.6F, 12.0F);
+        ArrowEntity var2 = new ArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.difficulty * 3);
         int var3 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getDisplayItemInHand());
         int var4 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getDisplayItemInHand());
         if (var3 > 0) {

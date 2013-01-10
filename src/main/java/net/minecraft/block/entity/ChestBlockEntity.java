@@ -23,6 +23,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public int viewerCount;
     private int ticks;
     public int chestType;
+    private String customName;
 
     @Override
     public int getSize() {
@@ -79,7 +80,16 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInventoryName() {
-        return "container.chest";
+        return this.hasCustomName() ? this.customName : "container.chest";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override
@@ -87,6 +97,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         super.readNbt(var1);
         NbtList var2 = var1.getList("Items");
         this.inventory = new ItemStack[this.getSize()];
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
+        }
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
             NbtCompound var4 = (NbtCompound)var2.get(var3);
@@ -112,6 +125,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override

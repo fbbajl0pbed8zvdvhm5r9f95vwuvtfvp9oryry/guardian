@@ -21,9 +21,11 @@ public abstract class AbstractTexturePack implements TexturePack {
     protected String descriptionLine2;
     protected BufferedImage icon;
     private int iconGlId = -1;
+    private boolean compatible;
 
     protected AbstractTexturePack(String var1, String var2) {
         this(var1, null, var2);
+        this.compatible = true;
     }
 
     protected AbstractTexturePack(String var1, File var2, String var3) {
@@ -74,6 +76,8 @@ public abstract class AbstractTexturePack implements TexturePack {
             } catch (IOException var11) {
             }
         }
+
+        this.compatible = this.checkCompatibility();
     }
 
     @Override
@@ -125,5 +129,12 @@ public abstract class AbstractTexturePack implements TexturePack {
     public int getResolution() {
         return 16;
     }
+
+    @Override
+    public boolean isCompatible() {
+        return this.compatible;
+    }
+
+    protected abstract boolean checkCompatibility();
 }
 

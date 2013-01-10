@@ -6,17 +6,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EnderChestBlock extends BlockWithBlockEntity {
     protected EnderChestBlock(int var1) {
         super(var1, Material.STONE);
-        this.sprite = 37;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -52,26 +53,26 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        byte var6 = 0;
-        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var7 == 0) {
-            var6 = 2;
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        byte var7 = 0;
+        int var8 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        if (var8 == 0) {
+            var7 = 2;
         }
 
-        if (var7 == 1) {
-            var6 = 5;
+        if (var8 == 1) {
+            var7 = 5;
         }
 
-        if (var7 == 2) {
-            var6 = 3;
+        if (var8 == 2) {
+            var7 = 3;
         }
 
-        if (var7 == 3) {
-            var6 = 4;
+        if (var8 == 3) {
+            var7 = 4;
         }
 
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }
 
     @Override
@@ -121,6 +122,12 @@ public class EnderChestBlock extends BlockWithBlockEntity {
             var13 = var5.nextFloat() * 1.0F * var19;
             var1.addParticle("portal", var7, var9, var11, var13, var15, var17);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("obsidian");
     }
 }
 

@@ -77,7 +77,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                     var1.removeBlock(var2, var3, var4);
                 } else {
                     var1.setBlockMetadata(var2, var3, var4, var6, 2);
-                    var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+                    var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
                     var1.updateNeighbors(var2, var3, var4, this.id);
                 }
             }
@@ -275,7 +275,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
     public void onAdded(World var1, int var2, int var3, int var4) {
         super.onAdded(var1, var2, var3, var4);
         if (var1.getBlock(var2, var3, var4) == this.id) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 

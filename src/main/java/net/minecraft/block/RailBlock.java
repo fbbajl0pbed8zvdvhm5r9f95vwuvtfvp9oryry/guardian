@@ -1,0 +1,37 @@
+package net.minecraft.block;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.world.World;
+
+public class RailBlock extends AbstractRailBlock {
+    @Environment(EnvType.CLIENT)
+    private Sprite turnedSprite;
+
+    protected RailBlock(int var1) {
+        super(var1, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return var2 >= 6 ? this.turnedSprite : this.sprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.turnedSprite = var1.registerSprite("rail_turn");
+    }
+
+    @Override
+    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+        if (var7 > 0 && Block.BY_ID[var7].isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2, var3, var4).countConnections() == 3) {
+            this.updateShape(var1, var2, var3, var4, false);
+        }
+    }
+}
+

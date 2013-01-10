@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.entity.vehicle.InventoryMinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
@@ -128,6 +129,22 @@ public class MineshaftPieces__Corridor extends StructurePiece {
                     }
                 }
             }
+        }
+    }
+
+    @Override
+    protected boolean placeChestWithLoot(World var1, StructureBox var2, Random var3, int var4, int var5, int var6, LootEntry[] var7, int var8) {
+        int var9 = this.transformX(var4, var6);
+        int var10 = this.transformY(var5);
+        int var11 = this.transformZ(var4, var6);
+        if (var2.contains(var9, var10, var11) && var1.getBlock(var9, var10, var11) == 0) {
+            var1.setBlockWithMetadata(var9, var10, var11, Block.RAIL.id, this.postProcessBlockMetadata(Block.RAIL.id, var3.nextBoolean() ? 1 : 0), 4);
+            InventoryMinecartEntity var12 = new InventoryMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
+            LootEntry.addLoot(var3, var7, var12, var8);
+            var1.addEntity(var12);
+            return true;
+        } else {
+            return false;
         }
     }
 

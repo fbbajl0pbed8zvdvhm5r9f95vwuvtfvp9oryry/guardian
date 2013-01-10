@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.UnbreakingEnchantment;
@@ -82,8 +83,13 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getSprite() {
+    public Sprite getSprite() {
         return this.getItem().getSprite(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getAtlasType() {
+        return this.getItem().getAtlasType();
     }
 
     public boolean useOn(PlayerEntity var1, World var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9) {

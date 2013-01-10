@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-class AbstractRailBlock__RailNode {
+public class AbstractRailBlock__RailNode {
     private World world;
     private int x;
     private int y;
@@ -22,7 +22,7 @@ class AbstractRailBlock__RailNode {
         this.z = var5;
         int var6 = var2.getBlock(var3, var4, var5);
         int var7 = var2.getBlockMetadata(var3, var4, var5);
-        if (AbstractRailBlock.m_1057223((AbstractRailBlock)Block.BY_ID[var6])) {
+        if (((AbstractRailBlock)Block.BY_ID[var6]).alwaysStraight) {
             this.alwaysStraight = true;
             var7 &= -9;
         } else {
@@ -120,7 +120,7 @@ class AbstractRailBlock__RailNode {
         return false;
     }
 
-    private int countConnections() {
+    protected int countConnections() {
         int var1 = 0;
         if (this.couldConnectTo(this.x, this.y, this.z - 1)) {
             var1++;

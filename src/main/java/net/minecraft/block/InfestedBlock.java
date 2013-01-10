@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.monster.SilverfishEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
@@ -14,18 +16,24 @@ public class InfestedBlock extends Block {
     public static final String[] VARIANTS = new String[]{"stone", "cobble", "brick"};
 
     public InfestedBlock(int var1) {
-        super(var1, 1, Material.CLAY);
+        super(var1, Material.CLAY);
         this.setStrength(0.0F);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var2 == 1) {
-            return Block.COBBLESTONE.sprite;
+            return Block.COBBLESTONE.getSprite(var1);
         } else {
-            return var2 == 2 ? Block.STONE_BRICKS.sprite : Block.STONE.sprite;
+            return var2 == 2 ? Block.STONE_BRICKS.getSprite(var1) : Block.STONE.getSprite(var1);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 
     @Override

@@ -10,6 +10,7 @@ import net.minecraft.nbt.NbtList;
 public class DispenserBlockEntity extends BlockEntity implements Inventory {
     private ItemStack[] inventory = new ItemStack[9];
     private Random random = new Random();
+    private String customName;
 
     @Override
     public int getSize() {
@@ -90,7 +91,16 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInventoryName() {
-        return "container.dispenser";
+        return this.hasCustomName() ? this.customName : "container.dispenser";
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null;
     }
 
     @Override
@@ -105,6 +115,10 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
             if (var5 >= 0 && var5 < this.inventory.length) {
                 this.inventory[var5] = ItemStack.fromNbt(var4);
             }
+        }
+
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
         }
     }
 
@@ -123,6 +137,9 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override

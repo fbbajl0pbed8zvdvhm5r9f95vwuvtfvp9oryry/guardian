@@ -10,7 +10,7 @@ public class EnderChestInventory extends SimpleInventory {
     private EnderChestBlockEntity enderChest;
 
     public EnderChestInventory() {
-        super("container.enderchest", 27);
+        super("container.enderchest", false, 27);
     }
 
     public void setCurrentBlockEntity(EnderChestBlockEntity var1) {

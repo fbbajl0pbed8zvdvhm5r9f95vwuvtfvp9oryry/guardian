@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.effect.PotionHelper;
 import net.minecraft.entity.mob.effect.StatusEffect;
@@ -21,6 +23,12 @@ import net.minecraft.world.World;
 public class PotionItem extends Item {
     private HashMap potionEffectsByMetadataCache = new HashMap();
     private static final Map ITEM_STACKS = new LinkedHashMap();
+    @Environment(EnvType.CLIENT)
+    private Sprite splashPotionSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite drinkablePotionSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite potionOverlaySprite;
 
     public PotionItem(int var1) {
         super(var1);
@@ -124,14 +132,14 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        return isSplashPotion(var1) ? 154 : 140;
+    public Sprite getSprite(int var1) {
+        return isSplashPotion(var1) ? this.splashPotionSprite : this.drinkablePotionSprite;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        return var2 == 0 ? 141 : super.getSprite(var1, var2);
+    public Sprite getSprite(int var1, int var2) {
+        return var2 == 0 ? this.potionOverlaySprite : super.getSprite(var1, var2);
     }
 
     public static boolean isSplashPotion(int var0) {
@@ -244,6 +252,25 @@ public class PotionItem extends Item {
 
         for (int var7 : ITEM_STACKS.values()) {
             var3.add(new ItemStack(var1, 1, var7));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.drinkablePotionSprite = var1.registerSprite("potion");
+        this.splashPotionSprite = var1.registerSprite("potion_splash");
+        this.potionOverlaySprite = var1.registerSprite("potion_contents");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getPotionSprite(String var0) {
+        if (var0 == "potion") {
+            return Item.POTION.drinkablePotionSprite;
+        } else if (var0 == "potion_splash") {
+            return Item.POTION.splashPotionSprite;
+        } else {
+            return var0 == "potion_contents" ? Item.POTION.potionOverlaySprite : null;
         }
     }
 }

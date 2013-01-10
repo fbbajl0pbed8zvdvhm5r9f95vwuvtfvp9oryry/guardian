@@ -1,8 +1,8 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.Random;
-import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.WeightedPicker__Entry;
@@ -26,7 +26,7 @@ public class LootEntry extends WeightedPicker__Entry {
         this.maxItemChance = var3;
     }
 
-    public static void addLoot(Random var0, LootEntry[] var1, ChestBlockEntity var2, int var3) {
+    public static void addLoot(Random var0, LootEntry[] var1, Inventory var2, int var3) {
         for (int var4 = 0; var4 < var3; var4++) {
             LootEntry var5 = (LootEntry)WeightedPicker.pick(var0, var1);
             int var6 = var5.minItemChance + var0.nextInt(var5.maxItemChance - var5.minItemChance + 1);

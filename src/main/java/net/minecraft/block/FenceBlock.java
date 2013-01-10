@@ -3,19 +3,18 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceBlock extends Block {
-    public FenceBlock(int var1, int var2) {
-        super(var1, var2, Material.WOOD);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-    }
+    private final String blockSprite;
 
-    public FenceBlock(int var1, int var2, Material var3) {
-        super(var1, var2, var3);
+    public FenceBlock(int var1, String var2, Material var3) {
+        super(var1, var3);
+        this.blockSprite = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -115,6 +114,12 @@ public class FenceBlock extends Block {
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.blockSprite);
     }
 }
 

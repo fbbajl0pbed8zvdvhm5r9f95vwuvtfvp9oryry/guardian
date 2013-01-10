@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 
 public class AnvilMenu extends InventoryMenu {
     private Inventory resultInventory = new ResultInventory();
-    private Inventory repairInventory = new AnvilMenu__7201699(this, "Repair", 2);
+    private Inventory repairInventory = new AnvilMenu__7201699(this, "Repair", true, 2);
     private World world;
     private int x;
     private int y;

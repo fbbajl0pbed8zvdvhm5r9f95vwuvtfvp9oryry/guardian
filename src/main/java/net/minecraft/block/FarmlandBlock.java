@@ -4,15 +4,21 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class FarmlandBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteWet;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteDry;
+
     protected FarmlandBlock(int var1) {
         super(var1, Material.DIRT);
-        this.sprite = 87;
         this.setTicksRandomly(true);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.9375F, 1.0F);
         this.setOpacity(255);
@@ -33,12 +39,13 @@ public class FarmlandBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        if (var1 == 1 && var2 > 0) {
-            return this.sprite - 1;
+    public Sprite getSprite(int var1, int var2) {
+        if (var1 == 1) {
+            return var2 > 0 ? this.spriteWet : this.spriteDry;
         } else {
-            return var1 == 1 ? this.sprite : 2;
+            return Block.DIRT.getSprite(var1);
         }
     }
 
@@ -118,6 +125,13 @@ public class FarmlandBlock extends Block {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Block.DIRT.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.spriteWet = var1.registerSprite("farmland_wet");
+        this.spriteDry = var1.registerSprite("farmland_dry");
     }
 }
 

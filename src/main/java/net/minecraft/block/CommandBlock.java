@@ -9,7 +9,7 @@ import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithBlockEntity {
     public CommandBlock(int var1) {
-        super(var1, 184, Material.IRON);
+        super(var1, Material.IRON);
     }
 
     @Override
@@ -25,7 +25,7 @@ public class CommandBlock extends BlockWithBlockEntity {
             boolean var8 = (var7 & 1) != 0;
             if (var6 && !var8) {
                 var1.setBlockMetadata(var2, var3, var4, var7 | 1, 4);
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
             } else if (!var6 && var8) {
                 var1.setBlockMetadata(var2, var3, var4, var7 & -2, 4);
             }
@@ -41,7 +41,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 1;
     }
 

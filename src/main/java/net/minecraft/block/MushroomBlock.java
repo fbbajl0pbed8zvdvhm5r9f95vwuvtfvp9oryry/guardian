@@ -4,34 +4,44 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    private int variant;
+    private static final String[] SPRITE_NAMES = new String[]{"mushroom_skin_brown", "mushroom_skin_red"};
+    private final int variant;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] skinSprites;
+    @Environment(EnvType.CLIENT)
+    private Sprite skinStemSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite insideSprite;
 
-    public MushroomBlock(int var1, Material var2, int var3, int var4) {
-        super(var1, var3, var2);
-        this.variant = var4;
+    public MushroomBlock(int var1, Material var2, int var3) {
+        super(var1, var2);
+        this.variant = var3;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var2 == 10 && var1 > 1) {
-            return this.sprite - 1;
+            return this.skinStemSprite;
         } else if (var2 >= 1 && var2 <= 9 && var1 == 1) {
-            return this.sprite - 16 - this.variant;
+            return this.skinSprites[this.variant];
         } else if (var2 >= 1 && var2 <= 3 && var1 == 2) {
-            return this.sprite - 16 - this.variant;
+            return this.skinSprites[this.variant];
         } else if (var2 >= 7 && var2 <= 9 && var1 == 3) {
-            return this.sprite - 16 - this.variant;
+            return this.skinSprites[this.variant];
         } else if ((var2 == 1 || var2 == 4 || var2 == 7) && var1 == 4) {
-            return this.sprite - 16 - this.variant;
+            return this.skinSprites[this.variant];
         } else if ((var2 == 3 || var2 == 6 || var2 == 9) && var1 == 5) {
-            return this.sprite - 16 - this.variant;
+            return this.skinSprites[this.variant];
         } else if (var2 == 14) {
-            return this.sprite - 16 - this.variant;
+            return this.skinSprites[this.variant];
         } else {
-            return var2 == 15 ? this.sprite - 1 : this.sprite;
+            return var2 == 15 ? this.skinStemSprite : this.insideSprite;
         }
     }
 
@@ -54,6 +64,19 @@ public class MushroomBlock extends Block {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Block.BROWN_MUSHROOM.id + this.variant;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.skinSprites = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.skinSprites.length; var2++) {
+            this.skinSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+        }
+
+        this.insideSprite = var1.registerSprite("mushroom_inside");
+        this.skinStemSprite = var1.registerSprite("mushroom_skin_stem");
     }
 }
 

@@ -70,7 +70,7 @@ public abstract class Packet {
         }
 
         byte[] var2 = new byte[var1];
-        var0.read(var2);
+        var0.readFully(var2);
         return var2;
     }
 

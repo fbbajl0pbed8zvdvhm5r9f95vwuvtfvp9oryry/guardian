@@ -10,6 +10,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -189,26 +190,26 @@ public class AchievementsScreen extends Screen {
                 var21.setSeed(1234 + var12 + var24);
                 var21.nextInt();
                 int var25 = var21.nextInt(1 + var13 + var22) + (var13 + var22) / 2;
-                int var26 = Block.SAND.sprite;
+                Sprite var26 = Block.SAND.getSprite(0, 0);
                 if (var25 > 37 || var13 + var22 == 35) {
-                    var26 = Block.BEDROCK.sprite;
+                    var26 = Block.BEDROCK.getSprite(0, 0);
                 } else if (var25 == 22) {
                     if (var21.nextInt(2) == 0) {
-                        var26 = Block.DIAMOND_ORE.sprite;
+                        var26 = Block.DIAMOND_ORE.getSprite(0, 0);
                     } else {
-                        var26 = Block.REDSTONE_ORE.sprite;
+                        var26 = Block.REDSTONE_ORE.getSprite(0, 0);
                     }
                 } else if (var25 == 10) {
-                    var26 = Block.IRON_ORE.sprite;
+                    var26 = Block.IRON_ORE.getSprite(0, 0);
                 } else if (var25 == 8) {
-                    var26 = Block.COAL_ORE.sprite;
+                    var26 = Block.COAL_ORE.getSprite(0, 0);
                 } else if (var25 > 4) {
-                    var26 = Block.STONE.sprite;
+                    var26 = Block.STONE.getSprite(0, 0);
                 } else if (var25 > 0) {
-                    var26 = Block.DIRT.sprite;
+                    var26 = Block.DIRT.getSprite(0, 0);
                 }
 
-                this.drawTexture(var10 + var24 * 16 - var14, var11 + var22 * 16 - var15, var26 % 16 << 4, var26 >> 4 << 4, 16, 16);
+                this.drawSprite(var10 + var24 * 16 - var14, var11 + var22 * 16 - var15, var26, 16, 16);
             }
         }
 

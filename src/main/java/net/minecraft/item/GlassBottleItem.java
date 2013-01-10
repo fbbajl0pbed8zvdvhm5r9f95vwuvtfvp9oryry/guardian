@@ -1,6 +1,10 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -10,6 +14,12 @@ public class GlassBottleItem extends Item {
     public GlassBottleItem(int var1) {
         super(var1);
         this.setCreativeModeTab(CreativeModeTab.BREWING);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1) {
+        return Item.POTION.getSprite(0);
     }
 
     @Override
@@ -44,6 +54,11 @@ public class GlassBottleItem extends Item {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

@@ -14,11 +14,6 @@ import net.minecraft.world.WorldView;
 public class TrapdoorBlock extends Block {
     protected TrapdoorBlock(int var1, Material var2) {
         super(var1, var2);
-        this.sprite = 84;
-        if (var2 == Material.IRON) {
-            this.sprite++;
-        }
-
         float var3 = 0.5F;
         float var4 = 1.0F;
         this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);

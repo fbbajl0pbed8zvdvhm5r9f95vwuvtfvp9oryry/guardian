@@ -41,6 +41,11 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public ItemStack removeItemQuietly(int var1) {
         if (this.items[var1] != null) {
             ItemStack var2 = this.items[var1];

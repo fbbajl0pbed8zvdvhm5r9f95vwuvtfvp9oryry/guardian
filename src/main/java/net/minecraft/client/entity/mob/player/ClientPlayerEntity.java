@@ -292,8 +292,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void openEnchantingTableMenu(int var1, int var2, int var3) {
-        this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, var1, var2, var3));
+    public void openEnchantingTableMenu(int var1, int var2, int var3, String var4) {
+        this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, var1, var2, var3, var4));
     }
 
     @Override
@@ -322,8 +322,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void openTraderMenu(Trader var1) {
-        this.minecraft.openScreen(new VillagerScreen(this.inventory, var1, this.world));
+    public void openTraderMenu(Trader var1, String var2) {
+        this.minecraft.openScreen(new VillagerScreen(this.inventory, var1, this.world, var2));
     }
 
     @Override

@@ -24,8 +24,15 @@ public class HopperScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer.draw(I18n.translate(this.inventory.getInventoryName()), 8, 6, 4210752);
-        this.textRenderer.draw(I18n.translate(this.playerInventory.getInventoryName()), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer
+            .draw(this.inventory.hasCustomName() ? this.inventory.getInventoryName() : I18n.translate(this.inventory.getInventoryName()), 8, 6, 4210752);
+        this.textRenderer
+            .draw(
+                this.playerInventory.hasCustomName() ? this.playerInventory.getInventoryName() : I18n.translate(this.playerInventory.getInventoryName()),
+                8,
+                this.backgroundHeight - 96 + 2,
+                4210752
+            );
     }
 
     @Override

@@ -3,16 +3,20 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class StemBlock extends PlantBlock {
-    private Block plant;
+    private final Block plant;
+    @Environment(EnvType.CLIENT)
+    private Sprite connectedSprite;
 
     protected StemBlock(int var1, Block var2) {
-        super(var1, 111);
+        super(var1);
         this.plant = var2;
         this.setTicksRandomly(true);
         float var3 = 0.125F;
@@ -139,11 +143,6 @@ public class StemBlock extends PlantBlock {
     }
 
     @Override
-    public int getSprite(int var1, int var2) {
-        return this.sprite;
-    }
-
-    @Override
     public void resetShape() {
         float var1 = 0.125F;
         this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
@@ -159,22 +158,6 @@ public class StemBlock extends PlantBlock {
     @Override
     public int getRenderType() {
         return 19;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getConnectDirection(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        if (var5 < 7) {
-            return -1;
-        } else if (var1.getBlock(var2 - 1, var3, var4) == this.plant.id) {
-            return 0;
-        } else if (var1.getBlock(var2 + 1, var3, var4) == this.plant.id) {
-            return 1;
-        } else if (var1.getBlock(var2, var3, var4 - 1) == this.plant.id) {
-            return 2;
-        } else {
-            return var1.getBlock(var2, var3, var4 + 1) == this.plant.id ? 3 : -1;
-        }
     }
 
     @Override
@@ -198,6 +181,22 @@ public class StemBlock extends PlantBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getConnectDirection(WorldView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        if (var5 < 7) {
+            return -1;
+        } else if (var1.getBlock(var2 - 1, var3, var4) == this.plant.id) {
+            return 0;
+        } else if (var1.getBlock(var2 + 1, var3, var4) == this.plant.id) {
+            return 1;
+        } else if (var1.getBlock(var2, var3, var4 - 1) == this.plant.id) {
+            return 2;
+        } else {
+            return var1.getBlock(var2, var3, var4 + 1) == this.plant.id ? 3 : -1;
+        }
+    }
+
     @Override
     public int getDropItem(int var1, Random var2, int var3) {
         return -1;
@@ -216,6 +215,18 @@ public class StemBlock extends PlantBlock {
         } else {
             return this.plant == Block.MELON_BLOCK ? Item.MELON_SEEDS.id : 0;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("stem_straight");
+        this.connectedSprite = var1.registerSprite("stem_bent");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getConnectedSprite() {
+        return this.connectedSprite;
     }
 }
 

@@ -6,13 +6,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite bottomSprite;
+
     protected EnchantingTableBlock(int var1) {
-        super(var1, 166, Material.STONE);
+        super(var1, Material.STONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
@@ -63,22 +72,18 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getSprite(int var1, int var2) {
-        return this.getSprite(var1);
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        if (var1 == 0) {
-            return this.sprite + 17;
-        } else {
-            return var1 == 1 ? this.sprite : this.sprite + 16;
-        }
-    }
-
-    @Override
     public BlockEntity createBlockEntity(World var1) {
         return new EnchantingTableBlockEntity();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        if (var1 == 0) {
+            return this.bottomSprite;
+        } else {
+            return var1 == 1 ? this.topSprite : this.sprite;
+        }
     }
 
     @Override
@@ -87,8 +92,25 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        var5.openEnchantingTableMenu(var2, var3, var4);
+        EnchantingTableBlockEntity var10 = (EnchantingTableBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        var5.openEnchantingTableMenu(var2, var3, var4, var10.hasCustomName() ? var10.getCustomName() : null);
         return true;
+    }
+
+    @Override
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        super.onPlaced(var1, var2, var3, var4, var5, var6);
+        if (var6.hasCustomHoverName()) {
+            ((EnchantingTableBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("enchantment_side");
+        this.topSprite = var1.registerSprite("enchantment_top");
+        this.bottomSprite = var1.registerSprite("enchantment_bottom");
     }
 }
 

@@ -9,11 +9,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class SugarCaneBlock extends Block {
-    protected SugarCaneBlock(int var1, int var2) {
+    protected SugarCaneBlock(int var1) {
         super(var1, Material.PLANT);
-        this.sprite = var2;
-        float var3 = 0.375F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 1.0F, 0.5F + var3);
+        float var2 = 0.375F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 1.0F, 0.5F + var2);
         this.setTicksRandomly(true);
     }
 

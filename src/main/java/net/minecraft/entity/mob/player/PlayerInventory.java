@@ -399,6 +399,11 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public int getMaxStackSize() {
         return 64;
     }

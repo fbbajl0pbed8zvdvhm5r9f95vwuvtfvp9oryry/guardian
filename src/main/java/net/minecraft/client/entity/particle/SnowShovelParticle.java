@@ -54,7 +54,7 @@ public class SnowShovelParticle extends Particle {
             this.remove();
         }
 
-        this.setSprite(7 - this.age * 8 / this.lifetime);
+        this.setTextureCoordinates(7 - this.age * 8 / this.lifetime);
         this.velocityY -= 0.03;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         this.velocityX *= 0.99F;

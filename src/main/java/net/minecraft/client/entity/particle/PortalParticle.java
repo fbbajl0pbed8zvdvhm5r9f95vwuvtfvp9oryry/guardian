@@ -27,7 +27,7 @@ public class PortalParticle extends Particle {
         this.red *= 0.9F;
         this.lifetime = (int)(Math.random() * 10.0) + 40;
         this.noClip = true;
-        this.setSprite((int)(Math.random() * 8.0));
+        this.setTextureCoordinates((int)(Math.random() * 8.0));
     }
 
     @Override

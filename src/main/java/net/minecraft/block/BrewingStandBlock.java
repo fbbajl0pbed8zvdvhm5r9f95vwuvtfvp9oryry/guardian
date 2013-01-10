@@ -7,8 +7,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -19,10 +22,11 @@ import net.minecraft.world.World;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     private Random random = new Random();
+    @Environment(EnvType.CLIENT)
+    private Sprite baseSprite;
 
     public BrewingStandBlock(int var1) {
         super(var1, Material.IRON);
-        this.sprite = 157;
     }
 
     @Override
@@ -70,6 +74,13 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         }
 
         return true;
+    }
+
+    @Override
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        if (var6.hasCustomHoverName()) {
+            ((BrewingStandBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -129,6 +140,18 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.baseSprite = var1.registerSprite("brewingStand_base");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getBaseSprite() {
+        return this.baseSprite;
     }
 }
 

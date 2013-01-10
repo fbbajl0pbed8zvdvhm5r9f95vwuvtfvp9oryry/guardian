@@ -277,7 +277,11 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public String getName() {
-        return this.isTamed() ? "entity.Cat.name" : super.getName();
+        if (this.hasCustomName()) {
+            return this.getCustomName();
+        } else {
+            return this.isTamed() ? "entity.Cat.name" : super.getName();
+        }
     }
 
     @Override

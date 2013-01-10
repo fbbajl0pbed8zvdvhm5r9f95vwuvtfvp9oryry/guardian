@@ -5,6 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.CompassSprite;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -18,6 +20,12 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class ItemFrameRenderer extends EntityRenderer {
     private final BlockRenderer blockRenderer = new BlockRenderer();
+    private Sprite backgroundSprite;
+
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.backgroundSprite = var1.registerSprite("itemframe_back");
+    }
 
     public void render(ItemFrameEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
@@ -43,12 +51,12 @@ public class ItemFrameRenderer extends EntityRenderer {
         float var5 = var4 / 2.0F;
         GL11.glPushMatrix();
         this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5 + 0.0625F, 0.5F - var5 + 0.0625F, var3 * 0.5F, 0.5F + var5 - 0.0625F, 0.5F + var5 - 0.0625F);
-        this.blockRenderer.setForcedSprite(185);
+        this.blockRenderer.setForcedSprite(this.backgroundSprite);
         this.blockRenderer.renderAsItem(var2, 0, 1.0F);
         this.blockRenderer.clearForcedSprite();
         this.blockRenderer.clearInItemFrame();
         GL11.glPopMatrix();
-        this.blockRenderer.setForcedSprite(214);
+        this.blockRenderer.setForcedSprite(Block.PLANKS.getSprite(1, 2));
         GL11.glPushMatrix();
         this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
         this.blockRenderer.renderAsItem(var2, 0, 1.0F);
@@ -112,22 +120,22 @@ public class ItemFrameRenderer extends EntityRenderer {
                 }
             } else {
                 if (var3.getItem().getItem() == Item.COMPASS) {
-                    double var8 = CompassSprite.INSTANCE.angle;
-                    double var9 = CompassSprite.INSTANCE.angleDelta;
-                    CompassSprite.INSTANCE.angle = 0.0;
-                    CompassSprite.INSTANCE.angleDelta = 0.0;
-                    CompassSprite.tick(var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir * 90), false, true);
-                    CompassSprite.INSTANCE.angle = var8;
-                    CompassSprite.INSTANCE.angleDelta = var9;
-                    this.dispatcher.textureManager.bind(CompassSprite.INSTANCE, -1);
+                    CompassSprite var9 = CompassSprite.INSTANCE;
+                    double var11 = var9.angle;
+                    double var7 = var9.angleDelta;
+                    var9.angle = 0.0;
+                    var9.angleDelta = 0.0;
+                    var9.tick(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir * 90), false, true);
+                    var9.angle = var11;
+                    var9.angleDelta = var7;
                 }
 
                 ItemRenderer.forceRotation = true;
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.forceRotation = false;
                 if (var3.getItem().getItem() == Item.COMPASS) {
-                    CompassSprite.INSTANCE.tick();
-                    this.dispatcher.textureManager.bind(CompassSprite.INSTANCE, -1);
+                    CompassSprite var10 = CompassSprite.INSTANCE;
+                    var10.tick();
                 }
             }
 

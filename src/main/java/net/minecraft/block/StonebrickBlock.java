@@ -4,29 +4,32 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
 public class StonebrickBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "mossy", "cracked", "chiseled"};
+    public static final String[] SPRITE_NAMES = new String[]{
+        "stonebricksmooth", "stonebricksmooth_mossy", "stonebricksmooth_cracked", "stonebricksmooth_carved"
+    };
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sprites;
 
     public StonebrickBlock(int var1) {
-        super(var1, 54, Material.STONE);
+        super(var1, Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        switch (var2) {
-            case 1:
-                return 100;
-            case 2:
-                return 101;
-            case 3:
-                return 213;
-            default:
-                return 54;
+    public Sprite getSprite(int var1, int var2) {
+        if (var2 < 0 || var2 >= SPRITE_NAMES.length) {
+            var2 = 0;
         }
+
+        return this.sprites[var2];
     }
 
     @Override
@@ -39,6 +42,16 @@ public class StonebrickBlock extends Block {
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < 4; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprites = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.sprites.length; var2++) {
+            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
         }
     }
 }

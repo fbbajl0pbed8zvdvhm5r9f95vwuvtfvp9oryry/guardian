@@ -93,6 +93,11 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public int getMaxStackSize() {
         return 64;
     }

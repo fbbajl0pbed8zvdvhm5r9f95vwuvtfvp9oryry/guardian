@@ -15,7 +15,7 @@ public abstract class SlabBlock extends Block {
     private final boolean doubleSlab;
 
     public SlabBlock(int var1, boolean var2, Material var3) {
-        super(var1, 6, var3);
+        super(var1, var3);
         this.doubleSlab = var2;
         if (var2) {
             IS_SOLID_RENDER[var1] = true;
@@ -53,11 +53,6 @@ public abstract class SlabBlock extends Block {
     public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         this.updateShape(var1, var2, var3, var4);
         super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        return this.getSprite(var1, 0);
     }
 
     @Override

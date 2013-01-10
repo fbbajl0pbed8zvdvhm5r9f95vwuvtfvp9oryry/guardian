@@ -4,29 +4,30 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
 public class PlanksBlock extends Block {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[] SPRITE_NAMES = new String[]{"wood", "wood_spruce", "wood_birch", "wood_jungle"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sprites;
 
     public PlanksBlock(int var1) {
-        super(var1, 4, Material.WOOD);
+        super(var1, Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        switch (var2) {
-            case 1:
-                return 198;
-            case 2:
-                return 214;
-            case 3:
-                return 199;
-            default:
-                return 4;
+    public Sprite getSprite(int var1, int var2) {
+        if (var2 < 0 || var2 >= this.sprites.length) {
+            var2 = 0;
         }
+
+        return this.sprites[var2];
     }
 
     @Override
@@ -41,6 +42,16 @@ public class PlanksBlock extends Block {
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprites = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.sprites.length; var2++) {
+            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+        }
     }
 }
 

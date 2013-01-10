@@ -45,7 +45,7 @@ public class SpellParticle extends Particle {
             this.remove();
         }
 
-        this.setSprite(this.miscTexOffset + (7 - this.age * 8 / this.lifetime));
+        this.setTextureCoordinates(this.miscTexOffset + (7 - this.age * 8 / this.lifetime));
         this.velocityY += 0.004;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         if (this.y == this.lastY) {

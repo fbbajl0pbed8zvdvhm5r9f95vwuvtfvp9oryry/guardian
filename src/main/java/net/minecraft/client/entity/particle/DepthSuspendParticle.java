@@ -12,7 +12,7 @@ public class DepthSuspendParticle extends Particle {
         this.red = var14;
         this.green = var14;
         this.blue = var14;
-        this.setSprite(0);
+        this.setTextureCoordinates(0);
         this.setSize(0.02F, 0.02F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.5F);
         this.velocityX *= 0.02F;

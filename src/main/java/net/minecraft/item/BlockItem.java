@@ -4,20 +4,35 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class BlockItem extends Item {
     private int block;
+    @Environment(EnvType.CLIENT)
+    private Sprite blockSprite;
 
     public BlockItem(int var1) {
         super(var1);
         this.block = var1 + 256;
-        this.setSprite(Block.BY_ID[var1 + 256].getSprite(2));
     }
 
     public int getBlock() {
         return this.block;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getAtlasType() {
+        return this.blockSprite != null ? 1 : 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1) {
+        return this.blockSprite != null ? this.blockSprite : Block.BY_ID[this.block].getSprite(1);
     }
 
     @Override
@@ -63,13 +78,13 @@ public class BlockItem extends Item {
             return false;
         }
 
-        if (var3.canPlace(this.block, var4, var5, var6, false, var7, var2)) {
+        if (var3.canPlace(this.block, var4, var5, var6, false, var7, var2, var1)) {
             Block var12 = Block.BY_ID[this.block];
             int var13 = this.getBlockMetadata(var1.getMetadata());
             int var14 = Block.BY_ID[this.block].getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, var13);
             if (var3.setBlockWithMetadata(var4, var5, var6, this.block, var14, 3)) {
                 if (var3.getBlock(var4, var5, var6) == this.block) {
-                    Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var2);
+                    Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var2, var1);
                     Block.BY_ID[this.block].onPlaced(var3, var4, var5, var6, var14);
                 }
 
@@ -83,6 +98,11 @@ public class BlockItem extends Item {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public String getTranslationKey(ItemStack var1) {
+        return Block.BY_ID[this.block].getTranslationKey();
     }
 
     @Environment(EnvType.CLIENT)
@@ -116,12 +136,7 @@ public class BlockItem extends Item {
             }
         }
 
-        return var1.canPlace(this.getBlock(), var2, var3, var4, false, var5, null);
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack var1) {
-        return Block.BY_ID[this.block].getTranslationKey();
+        return var1.canPlace(this.getBlock(), var2, var3, var4, false, var5, null, var7);
     }
 
     @Override
@@ -139,6 +154,15 @@ public class BlockItem extends Item {
     @Override
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         Block.BY_ID[this.block].addToCreativeMenu(var1, var2, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        String var2 = Block.BY_ID[this.block].getItemSpriteName();
+        if (var2 != null) {
+            this.blockSprite = var1.registerSprite(var2);
+        }
     }
 }
 

@@ -28,7 +28,7 @@ public class NoteParticle extends Particle {
         this.initialSize = this.size;
         this.lifetime = 6;
         this.noClip = false;
-        this.setSprite(64);
+        this.setTextureCoordinates(64);
     }
 
     @Override

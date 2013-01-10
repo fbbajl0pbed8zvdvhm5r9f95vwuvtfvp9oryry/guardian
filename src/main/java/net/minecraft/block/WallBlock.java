@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
@@ -14,16 +16,17 @@ public class WallBlock extends Block {
     public static final String[] VARIANTS = new String[]{"normal", "mossy"};
 
     public WallBlock(int var1, Block var2) {
-        super(var1, var2.sprite, var2.material);
+        super(var1, var2.material);
         this.setStrength(var2.miningTime);
         this.setBlastResistance(var2.blastResistance / 3.0F);
         this.setSounds(var2.sounds);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        return var2 == 1 ? Block.MOSSY_COBBLESTONE.sprite : super.getSprite(var1);
+    public Sprite getSprite(int var1, int var2) {
+        return var2 == 1 ? Block.MOSSY_COBBLESTONE.getSprite(var1) : Block.COBBLESTONE.getSprite(var1);
     }
 
     @Override
@@ -103,13 +106,6 @@ public class WallBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-    }
-
     @Override
     public int getDropItemMetadata(int var1) {
         return var1;
@@ -117,8 +113,20 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+        var3.add(new ItemStack(var1, 1, 0));
+        var3.add(new ItemStack(var1, 1, 1));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
         return var5 == 0 ? super.shouldRenderFace(var1, var2, var3, var4, var5) : true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

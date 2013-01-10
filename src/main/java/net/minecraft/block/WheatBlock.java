@@ -3,17 +3,21 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class WheatBlock extends PlantBlock {
-    protected WheatBlock(int var1, int var2) {
-        super(var1, var2);
-        this.sprite = var2;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] blockSprite;
+
+    protected WheatBlock(int var1) {
+        super(var1);
         this.setTicksRandomly(true);
-        float var3 = 0.5F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.25F, 0.5F + var3);
+        float var2 = 0.5F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
         this.setCreativeModeTab(null);
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
@@ -83,13 +87,14 @@ public class WheatBlock extends PlantBlock {
         return var5;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var2 < 0) {
             var2 = 7;
         }
 
-        return this.sprite + var2;
+        return this.blockSprite[var2];
     }
 
     @Override
@@ -135,6 +140,16 @@ public class WheatBlock extends PlantBlock {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return this.getSeedItem();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.blockSprite = new Sprite[8];
+
+        for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
+            this.blockSprite[var2] = var1.registerSprite("crops_" + var2);
+        }
     }
 }
 

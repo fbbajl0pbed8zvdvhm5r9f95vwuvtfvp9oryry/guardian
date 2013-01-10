@@ -20,11 +20,13 @@ public class EntityDamageSource extends DamageSource {
     }
 
     @Override
-    public String getDeathMessage(PlayerEntity var1) {
+    public String getDeathMessage(MobEntity var1) {
         ItemStack var2 = this.source instanceof MobEntity ? ((MobEntity)this.source).getDisplayItemInHand() : null;
-        return var2 != null && var2.hasCustomHoverName()
-            ? I18n.translate("death.fancyItem", var1.name, this.source.getName(), var2.getHoverName())
-            : I18n.translate("death." + this.name, var1.name, this.source.getName());
+        String var3 = "death.attack." + this.name;
+        String var4 = var3 + ".item";
+        return var2 != null && var2.hasCustomHoverName() && I18n.hasTranslation(var4)
+            ? I18n.translate(var4, this.source.getName(), var2.getHoverName())
+            : I18n.translate(var3, this.source.getName());
     }
 
     @Override

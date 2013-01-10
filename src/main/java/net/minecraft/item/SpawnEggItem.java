@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
@@ -15,6 +17,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
+    @Environment(EnvType.CLIENT)
+    private Sprite texture;
+
     public SpawnEggItem(int var1) {
         super(var1);
         this.setHasCustomData(true);
@@ -51,8 +56,8 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        return var2 > 0 ? super.getSprite(var1, var2) + 16 : super.getSprite(var1, var2);
+    public Sprite getSprite(int var1, int var2) {
+        return var2 > 0 ? this.texture : super.getSprite(var1, var2);
     }
 
     @Override
@@ -70,8 +75,15 @@ public class SpawnEggItem extends Item {
             var12 = 0.5;
         }
 
-        if (spawnEntity(var3, var1.getMetadata(), var4 + 0.5, var5 + var12, var6 + 0.5) != null && !var2.abilities.creativeMode) {
-            var1.size--;
+        Entity var14 = spawnEntity(var3, var1.getMetadata(), var4 + 0.5, var5 + var12, var6 + 0.5);
+        if (var14 != null) {
+            if (var14 instanceof MobEntity && var1.hasCustomHoverName()) {
+                ((MobEntity)var14).setCustomName(var1.getHoverName());
+            }
+
+            if (!var2.abilities.creativeMode) {
+                var1.size--;
+            }
         }
 
         return true;
@@ -106,6 +118,13 @@ public class SpawnEggItem extends Item {
         for (Entities__SpawnEggData var5 : Entities.SPAWN_EGG_DATA.values()) {
             var3.add(new ItemStack(var1, 1, var5.id));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.texture = var1.registerSprite("monsterPlacer_overlay");
     }
 }
 

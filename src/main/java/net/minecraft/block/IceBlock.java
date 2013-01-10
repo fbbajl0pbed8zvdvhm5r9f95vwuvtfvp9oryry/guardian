@@ -14,8 +14,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class IceBlock extends TransparentBlock {
-    public IceBlock(int var1, int var2) {
-        super(var1, var2, Material.ICE, false);
+    public IceBlock(int var1) {
+        super(var1, "ice", Material.ICE, false);
         this.slipperiness = 0.98F;
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);

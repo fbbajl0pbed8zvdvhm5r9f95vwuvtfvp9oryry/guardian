@@ -2,6 +2,7 @@ package net.minecraft.inventory.slot;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -67,8 +68,8 @@ public class InventorySlot {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getTexture() {
-        return -1;
+    public Sprite getTexture() {
+        return null;
     }
 
     public ItemStack removeItem(int var1) {

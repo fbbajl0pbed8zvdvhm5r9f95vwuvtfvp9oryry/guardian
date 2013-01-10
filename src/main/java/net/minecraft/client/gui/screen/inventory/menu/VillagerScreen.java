@@ -23,10 +23,12 @@ public class VillagerScreen extends InventoryMenuScreen {
     private VillagerScreen__PaginationButton buttonForward;
     private VillagerScreen__PaginationButton buttonBack;
     private int currentPage = 0;
+    private String name;
 
-    public VillagerScreen(PlayerInventory var1, Trader var2, World var3) {
+    public VillagerScreen(PlayerInventory var1, Trader var2, World var3, String var4) {
         super(new TraderMenu(var1, var2, var3));
         this.trader = var2;
+        this.name = var4 == null ? I18n.translate("entity.Villager.name") : var4;
     }
 
     @Override
@@ -42,7 +44,7 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer.draw(I18n.translate("entity.Villager.name"), 56, 6, 4210752);
+        this.textRenderer.draw(this.name, this.backgroundWidth / 2 - this.textRenderer.getWidth(this.name) / 2, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 

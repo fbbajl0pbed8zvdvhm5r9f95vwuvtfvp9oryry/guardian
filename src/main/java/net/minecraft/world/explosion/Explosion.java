@@ -9,7 +9,9 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -111,7 +113,7 @@ public class Explosion {
                     var43 /= var45;
                     double var46 = this.world.getBlockDensity(var37, var38.shape);
                     double var47 = (1.0 - var13) * var46;
-                    var38.takeDamage(DamageSource.EXPLOSION_SCALED, (int)((var47 * var47 + var47) / 2.0 * 8.0 * this.power + 1.0));
+                    var38.takeDamage(DamageSource.explosion(this), (int)((var47 * var47 + var47) / 2.0 * 8.0 * this.power + 1.0));
                     double var48 = ProtectionEnchantment.modifyExplosionDamage(var38, var47);
                     var38.velocityX += var39 * var48;
                     var38.velocityY += var41 * var48;
@@ -169,7 +171,7 @@ public class Explosion {
                     }
 
                     this.world.setBlockWithMetadata(var4, var5, var6, 0, 0, 3);
-                    var30.onExploded(this.world, var4, var5, var6);
+                    var30.onExploded(this.world, var4, var5, var6, this);
                 }
             }
         }
@@ -190,6 +192,16 @@ public class Explosion {
 
     public Map getDamagedPlayers() {
         return this.damagedPlayers;
+    }
+
+    public MobEntity getSource() {
+        if (this.source == null) {
+            return null;
+        } else if (this.source instanceof PrimedTntEntity) {
+            return ((PrimedTntEntity)this.source).getIgniter();
+        } else {
+            return this.source instanceof MobEntity ? (MobEntity)this.source : null;
+        }
     }
 }
 

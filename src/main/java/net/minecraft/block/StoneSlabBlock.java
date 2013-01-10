@@ -5,46 +5,49 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
 public class StoneSlabBlock extends SlabBlock {
-    public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick"};
+    public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick", "quartz"};
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
 
     public StoneSlabBlock(int var1, boolean var2) {
         super(var1, var2, Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         int var3 = var2 & 7;
         if (var3 == 0) {
-            return var1 <= 1 ? 6 : 5;
-        }
-
-        if (var3 == 1) {
-            if (var1 == 0) {
-                return 208;
-            } else {
-                return var1 == 1 ? 176 : 192;
-            }
+            return var1 != 1 && var1 != 0 ? this.topSprite : this.sprite;
+        } else if (var3 == 1) {
+            return Block.SANDSTONE.getSprite(var1);
         } else if (var3 == 2) {
-            return 4;
+            return Block.PLANKS.getSprite(var1);
         } else if (var3 == 3) {
-            return 16;
+            return Block.COBBLESTONE.getSprite(var1);
         } else if (var3 == 4) {
-            return Block.BRICKS.sprite;
+            return Block.BRICKS.getSprite(var1);
         } else if (var3 == 5) {
-            return Block.STONE_BRICKS.sprite;
+            return Block.STONE_BRICKS.getSprite(var1, 0);
+        } else if (var3 == 6) {
+            return Block.NETHER_BRICKS.getSprite(1);
         } else {
-            return var3 == 6 ? Block.NETHER_BRICKS.sprite : 6;
+            return var3 == 7 ? Block.QUARTZ_BLOCK.getSprite(1) : this.sprite;
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        return this.getSprite(var1, 0);
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("stoneslab_top");
+        this.topSprite = var1.registerSprite("stoneslab_side");
     }
 
     @Override
@@ -70,7 +73,7 @@ public class StoneSlabBlock extends SlabBlock {
     @Override
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         if (var1 != Block.DOUBLE_STONE_SLAB.id) {
-            for (int var4 = 0; var4 < 7; var4++) {
+            for (int var4 = 0; var4 <= 7; var4++) {
                 if (var4 != 2) {
                     var3.add(new ItemStack(var1, 1, var4));
                 }

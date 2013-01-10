@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import java.util.Random;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 
 public class EnchantingTableBlockEntity extends BlockEntity {
     public int ticks;
@@ -15,6 +16,23 @@ public class EnchantingTableBlockEntity extends BlockEntity {
     public float lastPageRotation;
     public float rotation;
     private static Random RANDOM = new Random();
+    private String customName;
+
+    @Override
+    public void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
+    }
+
+    @Override
+    public void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
+        }
+    }
 
     @Override
     public void tick() {
@@ -88,6 +106,18 @@ public class EnchantingTableBlockEntity extends BlockEntity {
 
         this.lastFlip = this.lastFlip + (var3 - this.lastFlip) * 0.9F;
         this.pageAngle = this.pageAngle + this.lastFlip;
+    }
+
+    public String getCustomName() {
+        return this.hasCustomName() ? this.customName : "container.enchant";
+    }
+
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 }
 

@@ -1,7 +1,10 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
@@ -9,8 +12,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    protected AbstractPressurePlateBlock(int var1, int var2, Material var3) {
-        super(var1, var2, var3);
+    private String typeSprite;
+
+    protected AbstractPressurePlateBlock(int var1, String var2, Material var3) {
+        super(var1, var3);
+        this.typeSprite = var2;
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
         this.updateShape(this.setOutputSignal(15));
@@ -32,7 +38,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 20;
     }
 
@@ -111,7 +117,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
         }
 
         if (var8) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 
@@ -167,5 +173,11 @@ public abstract class AbstractPressurePlateBlock extends Block {
     protected abstract int getOutputSignal(int i);
 
     protected abstract int setOutputSignal(int i);
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.typeSprite);
+    }
 }
 

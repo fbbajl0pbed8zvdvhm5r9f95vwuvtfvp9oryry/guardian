@@ -29,14 +29,16 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     public float nextTurningSpeed;
     public float turningSpeed;
     ItemStack itemToEnchant;
+    private String name;
 
-    public EnchantingTableScreen(PlayerInventory var1, World var2, int var3, int var4, int var5) {
+    public EnchantingTableScreen(PlayerInventory var1, World var2, int var3, int var4, int var5, String var6) {
         super(new EnchantingTableMenu(var1, var2, var3, var4, var5));
+        this.name = var6;
     }
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer.draw(I18n.translate("container.enchant"), 12, 6, 4210752);
+        this.textRenderer.draw(this.name == null ? I18n.translate("container.enchant") : this.name, 12, 5, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 

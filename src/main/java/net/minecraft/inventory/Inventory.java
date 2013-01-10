@@ -16,6 +16,8 @@ public interface Inventory {
 
     String getInventoryName();
 
+    boolean hasCustomName();
+
     int getMaxStackSize();
 
     void markDirty();

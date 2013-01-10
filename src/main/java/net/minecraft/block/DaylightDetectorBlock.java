@@ -1,9 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -11,8 +15,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
+    private Sprite[] sprites = new Sprite[2];
+
     public DaylightDetectorBlock(int var1) {
-        super(var1, Material.STONE);
+        super(var1, Material.WOOD);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
@@ -54,6 +60,10 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
             var6 = 0;
         }
 
+        if (var6 > 15) {
+            var6 = 15;
+        }
+
         if (var5 != var6) {
             var1.setBlockMetadata(var2, var3, var4, var6, 3);
         }
@@ -79,9 +89,17 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         return new DaylightDetectorBlockEntity();
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        return var1 == 1 ? 57 : 58;
+    public Sprite getSprite(int var1, int var2) {
+        return var1 == 1 ? this.sprites[0] : this.sprites[1];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprites[0] = var1.registerSprite("daylightDetector_top");
+        this.sprites[1] = var1.registerSprite("daylightDetector_side");
     }
 }
 

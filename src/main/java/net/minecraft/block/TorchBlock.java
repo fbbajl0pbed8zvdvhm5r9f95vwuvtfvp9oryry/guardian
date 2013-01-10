@@ -11,8 +11,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class TorchBlock extends Block {
-    protected TorchBlock(int var1, int var2) {
-        super(var1, var2, Material.DECORATION);
+    protected TorchBlock(int var1) {
+        super(var1, Material.DECORATION);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }

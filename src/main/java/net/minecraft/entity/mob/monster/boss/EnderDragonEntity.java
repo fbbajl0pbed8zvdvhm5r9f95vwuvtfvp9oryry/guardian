@@ -308,7 +308,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
         if (this.connectedCrystal != null) {
             if (this.connectedCrystal.removed) {
                 if (!this.world.isMultiplayer) {
-                    this.takeDamage(this.head, DamageSource.EXPLOSION_SCALED, 10);
+                    this.takeDamage(this.head, DamageSource.explosion(null), 10);
                 }
 
                 this.connectedCrystal = null;
@@ -433,7 +433,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
         this.targetY = this.y + this.random.nextFloat() * 3.0F + 1.0;
         this.targetZ = this.z - var6 * 5.0F + (this.random.nextFloat() - 0.5F) * 2.0F;
         this.target = null;
-        if (var2.getAttacker() instanceof PlayerEntity || var2 == DamageSource.EXPLOSION_SCALED) {
+        if (var2.getAttacker() instanceof PlayerEntity || var2.isExplosive()) {
             this.damageDragon(var2, var3);
         }
 

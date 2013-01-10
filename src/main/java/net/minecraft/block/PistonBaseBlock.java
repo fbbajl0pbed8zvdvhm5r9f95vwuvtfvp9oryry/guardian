@@ -6,10 +6,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
 import net.minecraft.util.math.MathHelper;
@@ -17,26 +20,33 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonBaseBlock extends Block {
-    private boolean sticky;
+    private final boolean sticky;
+    @Environment(EnvType.CLIENT)
+    private Sprite pistonInnerSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite pistonBottomSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite pistonTopSprite;
 
-    public PistonBaseBlock(int var1, int var2, boolean var3) {
-        super(var1, var2, Material.PISTON);
-        this.sticky = var3;
+    public PistonBaseBlock(int var1, boolean var2) {
+        super(var1, Material.PISTON);
+        this.sticky = var2;
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getTopSprite() {
-        return this.sticky ? 106 : 107;
+    public Sprite getTopSprite() {
+        return this.pistonTopSprite;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         int var3 = getFacing(var2);
         if (var3 > 5) {
-            return this.sprite;
+            return this.pistonTopSprite;
         } else if (var1 == var3) {
             return !isExtended(var2)
                     && !(this.minX > 0.0)
@@ -45,11 +55,33 @@ public class PistonBaseBlock extends Block {
                     && !(this.maxX < 1.0)
                     && !(this.maxY < 1.0)
                     && !(this.maxZ < 1.0)
-                ? this.sprite
-                : 110;
+                ? this.pistonTopSprite
+                : this.pistonInnerSprite;
         } else {
-            return var1 == Directions.OPPOSITE[var3] ? 109 : 108;
+            return var1 == Directions.OPPOSITE[var3] ? this.pistonBottomSprite : this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getSprites(String var0) {
+        if (var0 == "piston_side") {
+            return Block.PISTON.sprite;
+        } else if (var0 == "piston_top") {
+            return Block.PISTON.pistonTopSprite;
+        } else if (var0 == "piston_top_sticky") {
+            return Block.STICKY_PISTON.pistonTopSprite;
+        } else {
+            return var0 == "piston_inner_top" ? Block.PISTON.pistonInnerSprite : null;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("piston_side");
+        this.pistonTopSprite = var1.registerSprite(this.sticky ? "piston_top_sticky" : "piston_top");
+        this.pistonInnerSprite = var1.registerSprite("piston_inner_top");
+        this.pistonBottomSprite = var1.registerSprite("piston_bottom");
     }
 
     @Override
@@ -68,9 +100,9 @@ public class PistonBaseBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = getFacingForPlacement(var1, var2, var3, var4, (PlayerEntity)var5);
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = getFacingForPlacement(var1, var2, var3, var4, (PlayerEntity)var5);
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
         if (!var1.isMultiplayer) {
             this.checkExtended(var1, var2, var3, var4);
         }

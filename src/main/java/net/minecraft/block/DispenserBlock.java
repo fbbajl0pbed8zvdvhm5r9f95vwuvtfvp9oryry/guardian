@@ -8,6 +8,8 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -25,20 +27,22 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
     private Random random = new Random();
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite horizontalSprite;
 
     protected DispenserBlock(int var1) {
         super(var1, Material.STONE);
-        this.sprite = 45;
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 4;
     }
 
@@ -82,28 +86,25 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 1) {
-            return this.sprite + 17;
+    public Sprite getSprite(int var1, int var2) {
+        if (var1 == 1) {
+            return this.topSprite;
         }
 
-        if (var5 == 0) {
-            return this.sprite + 17;
+        if (var1 == 0) {
+            return this.topSprite;
         }
 
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        return var5 == var6 ? this.sprite + 1 : this.sprite;
+        int var3 = var2;
+        return var1 == var3 ? this.horizontalSprite : this.sprite;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        if (var1 == 1) {
-            return this.sprite + 17;
-        } else if (var1 == 0) {
-            return this.sprite + 17;
-        } else {
-            return var1 == 3 ? this.sprite + 1 : this.sprite;
-        }
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("furnace_side");
+        this.topSprite = var1.registerSprite("furnace_top");
+        this.horizontalSprite = var1.registerSprite("furnace_front");
     }
 
     @Override
@@ -143,7 +144,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
         if (var5 > 0 && Block.BY_ID[var5].isSignalSource()) {
             boolean var6 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
             if (var6) {
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
             }
         }
     }
@@ -161,22 +162,26 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var6 == 0) {
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        if (var7 == 0) {
             var1.setBlockMetadata(var2, var3, var4, 2, 2);
         }
 
-        if (var6 == 1) {
+        if (var7 == 1) {
             var1.setBlockMetadata(var2, var3, var4, 5, 2);
         }
 
-        if (var6 == 2) {
+        if (var7 == 2) {
             var1.setBlockMetadata(var2, var3, var4, 3, 2);
         }
 
-        if (var6 == 3) {
+        if (var7 == 3) {
             var1.setBlockMetadata(var2, var3, var4, 4, 2);
+        }
+
+        if (var6.hasCustomHoverName()) {
+            ((DispenserBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
         }
     }
 

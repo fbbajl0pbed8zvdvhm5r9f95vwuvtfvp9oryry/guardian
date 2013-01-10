@@ -26,7 +26,7 @@ public class EnchantingParticle extends Particle {
         this.red *= 0.9F;
         this.lifetime = (int)(Math.random() * 10.0) + 30;
         this.noClip = true;
-        this.setSprite((int)(Math.random() * 26.0 + 1.0 + 224.0));
+        this.setTextureCoordinates((int)(Math.random() * 26.0 + 1.0 + 224.0));
     }
 
     @Override

@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.ItemEntity;
@@ -55,8 +56,8 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glTranslatef((float)var2, (float)var4 + var11, (float)var6);
             GL11.glEnable(32826);
-            Block var14 = Block.BY_ID[var10.id];
-            if (var14 != null && BlockRenderer.isItem3d(var14.getRenderType())) {
+            if (var10.getAtlasType() == 0 && Block.BY_ID[var10.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var10.id].getRenderType())) {
+                Block var22 = Block.BY_ID[var10.id];
                 GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
                 if (forceRotation) {
                     GL11.glScalef(1.25F, 1.25F, 1.25F);
@@ -65,25 +66,25 @@ public class ItemRenderer extends EntityRenderer {
                 }
 
                 this.bindTexture("/terrain.png");
-                float var23 = 0.25F;
-                int var25 = var14.getRenderType();
-                if (var25 == 1 || var25 == 19 || var25 == 12 || var25 == 2) {
-                    var23 = 0.5F;
+                float var24 = 0.25F;
+                int var26 = var22.getRenderType();
+                if (var26 == 1 || var26 == 19 || var26 == 12 || var26 == 2) {
+                    var24 = 0.5F;
                 }
 
-                GL11.glScalef(var23, var23, var23);
+                GL11.glScalef(var24, var24, var24);
 
-                for (int var27 = 0; var27 < var13; var27++) {
+                for (int var28 = 0; var28 < var13; var28++) {
                     GL11.glPushMatrix();
-                    if (var27 > 0) {
-                        float var29 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
-                        float var32 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
-                        float var34 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var23;
-                        GL11.glTranslatef(var29, var32, var34);
+                    if (var28 > 0) {
+                        float var30 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
+                        float var33 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
+                        float var34 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
+                        GL11.glTranslatef(var30, var33, var34);
                     }
 
-                    float var30 = 1.0F;
-                    this.blockRenderer.renderAsItem(var14, var10.getMetadata(), var30);
+                    float var31 = 1.0F;
+                    this.blockRenderer.renderAsItem(var22, var10.getMetadata(), var31);
                     GL11.glPopMatrix();
                 }
             } else if (var10.getItem().isLayered()) {
@@ -96,19 +97,19 @@ public class ItemRenderer extends EntityRenderer {
 
                 this.bindTexture("/gui/items.png");
 
-                for (int var15 = 0; var15 <= 1; var15++) {
+                for (int var14 = 0; var14 <= 1; var14++) {
                     this.random.setSeed(187L);
-                    int var16 = var10.getItem().getSprite(var10.getMetadata(), var15);
-                    float var17 = 1.0F;
+                    Sprite var15 = var10.getItem().getSprite(var10.getMetadata(), var14);
+                    float var16 = 1.0F;
                     if (this.useCustomDisplayColor) {
-                        int var18 = Item.BY_ID[var10.id].getDisplayColor(var10, var15);
-                        float var19 = (var18 >> 16 & 0xFF) / 255.0F;
-                        float var20 = (var18 >> 8 & 0xFF) / 255.0F;
-                        float var21 = (var18 & 0xFF) / 255.0F;
-                        GL11.glColor4f(var19 * var17, var20 * var17, var21 * var17, 1.0F);
-                        this.render(var1, var16, var13, var9, var19 * var17, var20 * var17, var21 * var17);
+                        int var17 = Item.BY_ID[var10.id].getDisplayColor(var10, var14);
+                        float var18 = (var17 >> 16 & 0xFF) / 255.0F;
+                        float var19 = (var17 >> 8 & 0xFF) / 255.0F;
+                        float var20 = (var17 & 0xFF) / 255.0F;
+                        GL11.glColor4f(var18 * var16, var19 * var16, var20 * var16, 1.0F);
+                        this.render(var1, var15, var13, var9, var18 * var16, var19 * var16, var20 * var16);
                     } else {
-                        this.render(var1, var16, var13, var9, 1.0F, 1.0F, 1.0F);
+                        this.render(var1, var15, var13, var9, 1.0F, 1.0F, 1.0F);
                     }
                 }
             } else {
@@ -119,22 +120,22 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glScalef(0.5F, 0.5F, 0.5F);
                 }
 
-                int var22 = var10.getSprite();
-                if (var14 != null) {
+                Sprite var21 = var10.getSprite();
+                if (var10.getAtlasType() == 0) {
                     this.bindTexture("/terrain.png");
                 } else {
                     this.bindTexture("/gui/items.png");
                 }
 
                 if (this.useCustomDisplayColor) {
-                    int var24 = Item.BY_ID[var10.id].getDisplayColor(var10, 0);
-                    float var26 = (var24 >> 16 & 0xFF) / 255.0F;
-                    float var28 = (var24 >> 8 & 0xFF) / 255.0F;
-                    float var31 = (var24 & 0xFF) / 255.0F;
-                    float var33 = 1.0F;
-                    this.render(var1, var22, var13, var9, var26 * var33, var28 * var33, var31 * var33);
+                    int var23 = Item.BY_ID[var10.id].getDisplayColor(var10, 0);
+                    float var25 = (var23 >> 16 & 0xFF) / 255.0F;
+                    float var27 = (var23 >> 8 & 0xFF) / 255.0F;
+                    float var29 = (var23 & 0xFF) / 255.0F;
+                    float var32 = 1.0F;
+                    this.render(var1, var21, var13, var9, var25 * var32, var27 * var32, var29 * var32);
                 } else {
-                    this.render(var1, var22, var13, var9, 1.0F, 1.0F, 1.0F);
+                    this.render(var1, var21, var13, var9, 1.0F, 1.0F, 1.0F);
                 }
             }
 
@@ -143,12 +144,12 @@ public class ItemRenderer extends EntityRenderer {
         }
     }
 
-    private void render(ItemEntity var1, int var2, int var3, float var4, float var5, float var6, float var7) {
+    private void render(ItemEntity var1, Sprite var2, int var3, float var4, float var5, float var6, float var7) {
         Tesselator var8 = Tesselator.INSTANCE;
-        float var9 = (var2 % 16 * 16 + 0) / 256.0F;
-        float var10 = (var2 % 16 * 16 + 16) / 256.0F;
-        float var11 = (var2 / 16 * 16 + 0) / 256.0F;
-        float var12 = (var2 / 16 * 16 + 16) / 256.0F;
+        float var9 = var2.getUMin();
+        float var10 = var2.getUMax();
+        float var11 = var2.getVMin();
+        float var12 = var2.getVMax();
         float var13 = 1.0F;
         float var14 = 0.5F;
         float var15 = 0.25F;
@@ -186,7 +187,7 @@ public class ItemRenderer extends EntityRenderer {
                 }
 
                 GL11.glColor4f(var5, var6, var7, 1.0F);
-                ItemInHandRenderer.draw(var8, var10, var11, var9, var12, var16);
+                ItemInHandRenderer.draw(var8, var10, var11, var9, var12, var2.getWidth(), var2.getHeight(), var16);
                 if (var18 != null && var18.hasEnchantmentGlint()) {
                     GL11.glDepthFunc(514);
                     GL11.glDisable(2896);
@@ -202,14 +203,14 @@ public class ItemRenderer extends EntityRenderer {
                     float var23 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
                     GL11.glTranslatef(var23, 0.0F, 0.0F);
                     GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                    ItemInHandRenderer.draw(var8, 0.0F, 0.0F, 1.0F, 1.0F, var16);
+                    ItemInHandRenderer.draw(var8, 0.0F, 0.0F, 1.0F, 1.0F, 255, 255, var16);
                     GL11.glPopMatrix();
                     GL11.glPushMatrix();
                     GL11.glScalef(var22, var22, var22);
                     var23 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
                     GL11.glTranslatef(-var23, 0.0F, 0.0F);
                     GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                    ItemInHandRenderer.draw(var8, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
+                    ItemInHandRenderer.draw(var8, 0.0F, 0.0F, 1.0F, 1.0F, 255, 255, var16);
                     GL11.glPopMatrix();
                     GL11.glMatrixMode(5888);
                     GL11.glDisable(3042);
@@ -249,8 +250,8 @@ public class ItemRenderer extends EntityRenderer {
     public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         int var6 = var3.id;
         int var7 = var3.getMetadata();
-        int var8 = var3.getSprite();
-        if (var6 < 256 && BlockRenderer.isItem3d(Block.BY_ID[var6].getRenderType())) {
+        Sprite var8 = var3.getSprite();
+        if (var3.getAtlasType() == 0 && BlockRenderer.isItem3d(Block.BY_ID[var6].getRenderType())) {
             var2.bind(var2.load("/terrain.png"));
             Block var16 = Block.BY_ID[var6];
             GL11.glPushMatrix();
@@ -278,7 +279,7 @@ public class ItemRenderer extends EntityRenderer {
             var2.bind(var2.load("/gui/items.png"));
 
             for (int var9 = 0; var9 <= 1; var9++) {
-                int var10 = Item.BY_ID[var6].getSprite(var7, var9);
+                Sprite var10 = Item.BY_ID[var6].getSprite(var7, var9);
                 int var11 = Item.BY_ID[var6].getDisplayColor(var3, var9);
                 float var12 = (var11 >> 16 & 0xFF) / 255.0F;
                 float var13 = (var11 >> 8 & 0xFF) / 255.0F;
@@ -287,13 +288,13 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glColor4f(var12, var13, var14, 1.0F);
                 }
 
-                this.drawTexture(var4, var5, var10 % 16 * 16, var10 / 16 * 16, 16, 16);
+                this.drawTexture(var4, var5, var10, 16, 16);
             }
 
             GL11.glEnable(2896);
-        } else if (var8 >= 0) {
+        } else if (var8 != null) {
             GL11.glDisable(2896);
-            if (var6 < 256) {
+            if (var3.getAtlasType() == 0) {
                 var2.bind(var2.load("/terrain.png"));
             } else {
                 var2.bind(var2.load("/gui/items.png"));
@@ -307,7 +308,7 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glColor4f(var17, var19, var21, 1.0F);
             }
 
-            this.drawTexture(var4, var5, var8 % 16 * 16, var8 / 16 * 16, 16, 16);
+            this.drawTexture(var4, var5, var8, 16, 16);
             GL11.glEnable(2896);
         }
 
@@ -410,16 +411,14 @@ public class ItemRenderer extends EntityRenderer {
         var1.end();
     }
 
-    public void drawTexture(int var1, int var2, int var3, int var4, int var5, int var6) {
-        float var7 = 0.00390625F;
-        float var8 = 0.00390625F;
-        Tesselator var9 = Tesselator.INSTANCE;
-        var9.begin();
-        var9.vertex(var1 + 0, var2 + var6, this.zOffset, (var3 + 0) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + var6, this.zOffset, (var3 + var5) * var7, (var4 + var6) * var8);
-        var9.vertex(var1 + var5, var2 + 0, this.zOffset, (var3 + var5) * var7, (var4 + 0) * var8);
-        var9.vertex(var1 + 0, var2 + 0, this.zOffset, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.end();
+    public void drawTexture(int var1, int var2, Sprite var3, int var4, int var5) {
+        Tesselator var6 = Tesselator.INSTANCE;
+        var6.begin();
+        var6.vertex(var1 + 0, var2 + var5, this.zOffset, var3.getUMin(), var3.getVMax());
+        var6.vertex(var1 + var4, var2 + var5, this.zOffset, var3.getUMax(), var3.getVMax());
+        var6.vertex(var1 + var4, var2 + 0, this.zOffset, var3.getUMax(), var3.getVMin());
+        var6.vertex(var1 + 0, var2 + 0, this.zOffset, var3.getUMin(), var3.getVMin());
+        var6.end();
     }
 }
 

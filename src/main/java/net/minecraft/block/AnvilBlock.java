@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -15,10 +17,13 @@ import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
+    private static final String[] TOP_SPRITE_NAMES = new String[]{"anvil_top", "anvil_top_damaged_1", "anvil_top_damaged_2"};
     public int currentRenderPart = 0;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] topSprites;
 
     protected AnvilBlock(int var1) {
-        super(var1, 215, Material.ANVIL);
+        super(var1, Material.ANVIL);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -33,47 +38,47 @@ public class AnvilBlock extends FallingBlock {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (this.currentRenderPart == 3 && var1 == 1) {
             int var3 = var2 >> 2;
-            switch (var3) {
-                case 1:
-                    return this.sprite + 1;
-                case 2:
-                    return this.sprite + 16 + 1;
-                default:
-                    return this.sprite + 16;
-            }
+            return this.topSprites[var3];
         } else {
             return this.sprite;
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        return super.getSprite(var1);
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("anvil_base");
+        this.topSprites = new Sprite[TOP_SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.topSprites.length; var2++) {
+            this.topSprites[var2] = var1.registerSprite(TOP_SPRITE_NAMES[var2]);
+        }
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        int var7 = var1.getBlockMetadata(var2, var3, var4) >> 2;
-        var6 = ++var6 % 4;
-        if (var6 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, 2 | var7 << 2, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        int var8 = var1.getBlockMetadata(var2, var3, var4) >> 2;
+        var7 = ++var7 % 4;
+        if (var7 == 0) {
+            var1.setBlockMetadata(var2, var3, var4, 2 | var8 << 2, 2);
         }
 
-        if (var6 == 1) {
-            var1.setBlockMetadata(var2, var3, var4, 3 | var7 << 2, 2);
+        if (var7 == 1) {
+            var1.setBlockMetadata(var2, var3, var4, 3 | var8 << 2, 2);
         }
 
-        if (var6 == 2) {
-            var1.setBlockMetadata(var2, var3, var4, 0 | var7 << 2, 2);
+        if (var7 == 2) {
+            var1.setBlockMetadata(var2, var3, var4, 0 | var8 << 2, 2);
         }
 
-        if (var6 == 3) {
-            var1.setBlockMetadata(var2, var3, var4, 1 | var7 << 2, 2);
+        if (var7 == 3) {
+            var1.setBlockMetadata(var2, var3, var4, 1 | var8 << 2, 2);
         }
     }
 
@@ -107,17 +112,17 @@ public class AnvilBlock extends FallingBlock {
         }
     }
 
+    @Override
+    protected void beforeStartFalling(FallingBlockEntity var1) {
+        var1.setHurtingEntities(true);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
-    }
-
-    @Override
-    protected void beforeStartFalling(FallingBlockEntity var1) {
-        var1.setHurtingEntities(true);
     }
 
     @Override

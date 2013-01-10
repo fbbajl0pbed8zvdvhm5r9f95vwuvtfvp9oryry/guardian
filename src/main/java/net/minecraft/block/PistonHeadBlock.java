@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
@@ -12,22 +14,22 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonHeadBlock extends Block {
-    private int forcedSprite = -1;
+    private Sprite forcedSprite = null;
 
-    public PistonHeadBlock(int var1, int var2) {
-        super(var1, var2, Material.PISTON);
+    public PistonHeadBlock(int var1) {
+        super(var1, Material.PISTON);
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
     }
 
     @Environment(EnvType.CLIENT)
-    public void setForcedSprite(int var1) {
+    public void setForcedSprite(Sprite var1) {
         this.forcedSprite = var1;
     }
 
     @Environment(EnvType.CLIENT)
     public void clearForcedSprite() {
-        this.forcedSprite = -1;
+        this.forcedSprite = null;
     }
 
     @Override
@@ -48,22 +50,28 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public int getSprite(int var1, int var2) {
+    public int getRenderType() {
+        return 17;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
         int var3 = getFacing(var2);
         if (var1 == var3) {
-            if (this.forcedSprite >= 0) {
+            if (this.forcedSprite != null) {
                 return this.forcedSprite;
             } else {
-                return (var2 & 8) != 0 ? this.sprite - 1 : this.sprite;
+                return (var2 & 8) != 0 ? PistonBaseBlock.getSprites("piston_top_sticky") : PistonBaseBlock.getSprites("piston_top");
             }
         } else {
-            return var3 < 6 && var1 == Directions.OPPOSITE[var3] ? 107 : 108;
+            return var3 < 6 && var1 == Directions.OPPOSITE[var3] ? PistonBaseBlock.getSprites("piston_top") : PistonBaseBlock.getSprites("piston_side");
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderType() {
-        return 17;
+    public void registerSprites(SpriteRegistry var1) {
     }
 
     @Override

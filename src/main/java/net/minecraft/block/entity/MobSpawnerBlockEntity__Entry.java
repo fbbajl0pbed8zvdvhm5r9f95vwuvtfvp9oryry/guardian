@@ -10,13 +10,49 @@ class MobSpawnerBlockEntity__Entry extends WeightedPicker__Entry {
     public MobSpawnerBlockEntity__Entry(MobSpawnerBlockEntity var1, NbtCompound var2) {
         super(var2.getInt("Weight"));
         this.behavior = var1;
-        this.properties = var2.getCompound("Properties");
-        this.type = var2.getString("Type");
+        NbtCompound var3 = var2.getCompound("Properties");
+        String var4 = var2.getString("Type");
+        if (var4.equals("Minecart")) {
+            if (var3 != null) {
+                switch (var3.getInt("Type")) {
+                    case 0:
+                        var4 = "MinecartRideable";
+                        break;
+                    case 1:
+                        var4 = "MinecartChest";
+                        break;
+                    case 2:
+                        var4 = "MinecartFurnace";
+                }
+            } else {
+                var4 = "MinecartRideable";
+            }
+        }
+
+        this.properties = var3;
+        this.type = var4;
     }
 
     public MobSpawnerBlockEntity__Entry(MobSpawnerBlockEntity var1, NbtCompound var2, String var3) {
         super(1);
         this.behavior = var1;
+        if (var3.equals("Minecart")) {
+            if (var2 != null) {
+                switch (var2.getInt("Type")) {
+                    case 0:
+                        var3 = "MinecartRideable";
+                        break;
+                    case 1:
+                        var3 = "MinecartChest";
+                        break;
+                    case 2:
+                        var3 = "MinecartFurnace";
+                }
+            } else {
+                var3 = "MinecartRideable";
+            }
+        }
+
         this.properties = var2;
         this.type = var3;
     }

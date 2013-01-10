@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -16,11 +18,14 @@ import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
+    private static final String[] SPRITE_NAMES = new String[]{"sapling", "sapling_spruce", "sapling_birch", "sapling_jungle"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] SPRITES;
 
-    protected SaplingBlock(int var1, int var2) {
-        super(var1, var2);
-        float var3 = 0.4F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 2.0F, 0.5F + var3);
+    protected SaplingBlock(int var1) {
+        super(var1);
+        float var2 = 0.4F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 2.0F, 0.5F + var2);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -39,16 +44,11 @@ public class SaplingBlock extends PlantBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         var2 &= 3;
-        if (var2 == 1) {
-            return 63;
-        } else if (var2 == 2) {
-            return 79;
-        } else {
-            return var2 == 3 ? 30 : super.getSprite(var1, var2);
-        }
+        return this.SPRITES[var2];
     }
 
     public void grow(World var1, int var2, int var3, int var4, Random var5) {
@@ -128,6 +128,16 @@ public class SaplingBlock extends PlantBlock {
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.SPRITES = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.SPRITES.length; var2++) {
+            this.SPRITES[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+        }
     }
 }
 

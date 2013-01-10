@@ -1,19 +1,23 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 
 public class BookshelfBlock extends Block {
-    public BookshelfBlock(int var1, int var2) {
-        super(var1, var2, Material.WOOD);
+    public BookshelfBlock(int var1) {
+        super(var1, Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        return var1 <= 1 ? 4 : this.sprite;
+    public Sprite getSprite(int var1, int var2) {
+        return var1 != 1 && var1 != 0 ? super.getSprite(var1, var2) : Block.PLANKS.getSprite(var1);
     }
 
     @Override

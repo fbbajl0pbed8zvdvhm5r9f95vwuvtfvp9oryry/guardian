@@ -15,13 +15,13 @@ import net.minecraft.world.WorldView;
 
 public class TripwireBlock extends Block {
     public TripwireBlock(int var1) {
-        super(var1, 173, Material.DECORATION);
+        super(var1, Material.DECORATION);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 10;
     }
 
@@ -177,7 +177,7 @@ public class TripwireBlock extends Block {
         }
 
         if (var7) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 

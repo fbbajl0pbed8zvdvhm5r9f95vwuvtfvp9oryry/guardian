@@ -7,6 +7,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.MathHelper;
@@ -14,7 +16,9 @@ import net.minecraft.world.World;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
-    private static final int[] SPRITES = new int[]{224, 225, 226, 227, 228};
+    private static final String[] PLAYER_SKULL_TYPES = new String[]{"skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sprites;
 
     public SkullItem(int var1) {
         super(var1);
@@ -93,12 +97,12 @@ public class SkullItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1) {
         if (var1 < 0 || var1 >= SKULL_TYPES.length) {
             var1 = 0;
         }
 
-        return SPRITES[var1];
+        return this.sprites[var1];
     }
 
     @Override
@@ -121,6 +125,16 @@ public class SkullItem extends Item {
         return var1.getMetadata() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner")
             ? I18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
             : super.getName(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprites = new Sprite[PLAYER_SKULL_TYPES.length];
+
+        for (int var2 = 0; var2 < PLAYER_SKULL_TYPES.length; var2++) {
+            this.sprites[var2] = var1.registerSprite(PLAYER_SKULL_TYPES[var2]);
+        }
     }
 }
 

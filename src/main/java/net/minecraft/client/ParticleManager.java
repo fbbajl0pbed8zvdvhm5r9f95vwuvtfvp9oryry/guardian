@@ -141,7 +141,19 @@ public class ParticleManager {
                         double var15 = var3 + (var10 + 0.5) / var7;
                         int var17 = this.random.nextInt(6);
                         this.add(
-                            new BlockParticle(this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var17, var5)
+                            new BlockParticle(
+                                    this.world,
+                                    var11,
+                                    var13,
+                                    var15,
+                                    var11 - var1 - 0.5,
+                                    var13 - var2 - 0.5,
+                                    var15 - var3 - 0.5,
+                                    var6,
+                                    var17,
+                                    var5,
+                                    this.textureManager
+                                )
                                 .init(var1, var2, var3)
                         );
                     }
@@ -183,7 +195,7 @@ public class ParticleManager {
             }
 
             this.add(
-                new BlockParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockMetadata(var1, var2, var3))
+                new BlockParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockMetadata(var1, var2, var3), this.textureManager)
                     .init(var1, var2, var3)
                     .multiplyVelocity(0.2F)
                     .multiplySize(0.6F)

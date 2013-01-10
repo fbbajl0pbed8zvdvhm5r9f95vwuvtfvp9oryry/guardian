@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class EnchantingTableMenu extends InventoryMenu {
-    public Inventory inventory = new EnchantingTableMenu__0160606(this, "Enchant", 1);
+    public Inventory inventory = new EnchantingTableMenu__0160606(this, "Enchant", true, 1);
     private World world;
     private int x;
     private int y;

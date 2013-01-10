@@ -22,9 +22,6 @@ public class VillagerRenderer extends MobRenderer {
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
-    protected void renderNameTag(VillagerEntity var1, double var2, double var4, double var6) {
-    }
-
     protected void renderMore(VillagerEntity var1, float var2) {
         super.renderMore(var1, var2);
     }

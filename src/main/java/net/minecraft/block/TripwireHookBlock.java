@@ -10,7 +10,7 @@ import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
     public TripwireHookBlock(int var1) {
-        super(var1, 172, Material.DECORATION);
+        super(var1, Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
@@ -36,7 +36,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 10;
     }
 
@@ -156,7 +156,7 @@ public class TripwireHookBlock extends Block {
                 var14 |= var25 && var26;
                 var19[var20] = var24;
                 if (var20 == var8) {
-                    var1.scheduleTick(var2, var3, var4, var5, this.getTickRate());
+                    var1.scheduleTick(var2, var3, var4, var5, this.getTickRate(var1));
                     var13 &= var25;
                 }
             }

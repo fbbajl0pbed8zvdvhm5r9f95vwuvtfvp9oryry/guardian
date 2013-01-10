@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
@@ -11,8 +13,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CakeBlock extends Block {
-    protected CakeBlock(int var1, int var2) {
-        super(var1, var2, Material.CAKE);
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteTop;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteBottom;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteInner;
+
+    protected CakeBlock(int var1) {
+        super(var1, Material.CAKE);
         this.setTicksRandomly(true);
     }
 
@@ -51,24 +60,25 @@ public class CakeBlock extends Block {
         return Box.getPool().create(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 1) {
-            return this.sprite;
+            return this.spriteTop;
         } else if (var1 == 0) {
-            return this.sprite + 3;
+            return this.spriteBottom;
         } else {
-            return var2 > 0 && var1 == 4 ? this.sprite + 2 : this.sprite + 1;
+            return var2 > 0 && var1 == 4 ? this.spriteInner : this.spriteInner;
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        if (var1 == 1) {
-            return this.sprite;
-        } else {
-            return var1 == 0 ? this.sprite + 3 : this.sprite + 1;
-        }
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("cake_side");
+        this.spriteInner = var1.registerSprite("cake_inner");
+        this.spriteTop = var1.registerSprite("cake_top");
+        this.spriteBottom = var1.registerSprite("cake_bottom");
     }
 
     @Override

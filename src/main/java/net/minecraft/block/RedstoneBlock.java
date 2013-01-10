@@ -4,8 +4,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.WorldView;
 
 public class RedstoneBlock extends MineralBlock {
-    public RedstoneBlock(int var1, int var2) {
-        super(var1, var2);
+    public RedstoneBlock(int var1) {
+        super(var1);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 

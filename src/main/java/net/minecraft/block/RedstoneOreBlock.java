@@ -13,17 +13,17 @@ import net.minecraft.world.World;
 public class RedstoneOreBlock extends Block {
     private boolean lit;
 
-    public RedstoneOreBlock(int var1, int var2, boolean var3) {
-        super(var1, var2, Material.STONE);
-        if (var3) {
+    public RedstoneOreBlock(int var1, boolean var2) {
+        super(var1, Material.STONE);
+        if (var2) {
             this.setTicksRandomly(true);
         }
 
-        this.lit = var3;
+        this.lit = var2;
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 30;
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.client.render.model.entity.SquidModel;
 import net.minecraft.client.render.model.entity.WolfModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -74,6 +75,7 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -137,13 +139,13 @@ public class EntityRenderDispatcher {
         this.renderers.put(PaintingEntity.class, new PaintingRenderer());
         this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer());
         this.renderers.put(ArrowEntity.class, new ArrowRenderer());
-        this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Item.SNOWBALL.getSprite(0)));
-        this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(Item.ENDER_PEARL.getSprite(0)));
-        this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(Item.EYE_OF_ENDER.getSprite(0)));
-        this.renderers.put(EggEntity.class, new ItemSpriteRenderer(Item.EGG.getSprite(0)));
-        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(154));
-        this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(Item.EXPERIENCE_BOTTLE.getSprite(0)));
-        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(Item.FIREWORKS.getSprite(0)));
+        this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Item.SNOWBALL));
+        this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(Item.ENDER_PEARL));
+        this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(Item.EYE_OF_ENDER));
+        this.renderers.put(EggEntity.class, new ItemSpriteRenderer(Item.EGG));
+        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(Item.POTION, 16384));
+        this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(Item.EXPERIENCE_BOTTLE));
+        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(Item.FIREWORKS));
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(2.0F));
         this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(0.5F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer());
@@ -151,6 +153,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbRenderer());
         this.renderers.put(PrimedTntEntity.class, new PrimedTntRenderer());
         this.renderers.put(FallingBlockEntity.class, new FallingBlockRenderer());
+        this.renderers.put(TntMinecartEntity.class, new TntMinecartRenderer());
         this.renderers.put(MinecartEntity.class, new MinecartRenderer());
         this.renderers.put(BoatEntity.class, new BoatRenderer());
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer());
@@ -322,6 +325,12 @@ public class EntityRenderDispatcher {
 
     public TextRenderer getTextRenderer() {
         return this.textRenderer;
+    }
+
+    public void registerSprites(SpriteRegistry var1) {
+        for (EntityRenderer var3 : this.renderers.values()) {
+            var3.registerSprites(var1);
+        }
     }
 }
 

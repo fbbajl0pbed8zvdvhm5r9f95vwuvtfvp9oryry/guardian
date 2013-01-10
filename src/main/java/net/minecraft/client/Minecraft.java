@@ -12,6 +12,7 @@ import java.nio.ByteBuffer;
 import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.List;
+import java.util.logging.Logger;
 import javax.swing.JPanel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,15 +46,8 @@ import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.texture.ClockSprite;
-import net.minecraft.client.render.texture.CompassSprite;
-import net.minecraft.client.render.texture.FireSprite;
-import net.minecraft.client.render.texture.LavaSideSprite;
-import net.minecraft.client.render.texture.LavaSprite;
-import net.minecraft.client.render.texture.NetherPortalSprite;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.texture.WaterSideSprite;
-import net.minecraft.client.render.texture.WaterSprite;
+import net.minecraft.client.render.texture.TextureRegistry;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -112,6 +106,7 @@ import org.lwjgl.util.glu.GLU;
 @Environment(EnvType.CLIENT)
 public abstract class Minecraft implements Runnable, SnooperPopulator {
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
+    private static Logger f_3529755 = Logger.getLogger("Minecraft");
     private ServerListEntry currentServerEntry;
     private static Minecraft INSTANCE;
     public ClientPlayerInteractionManager interactionManager;
@@ -160,8 +155,6 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     public PlayerStats stats;
     private String startupServerAddress;
     private int startupServerPort;
-    private WaterSprite waterSprite = new WaterSprite();
-    private LavaSprite lavaSprite = new LavaSprite();
     boolean screenshotKeyDown = false;
     public boolean focused = false;
     long lastTickTime = getTime();
@@ -191,6 +184,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         this.height = var4;
         this.fullscreen = var5;
         INSTANCE = this;
+        TextureRegistry.init();
     }
 
     private void initTimerHackThread() {
@@ -241,7 +235,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w01b");
+        Display.setTitle("Minecraft Minecraft 13w02a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -267,7 +261,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         this.textRenderer = new TextRenderer(this.options, "/font/default.png", this.textureManager, false);
         this.enchantingPhraseRenderer = new TextRenderer(this.options, "/font/alternate.png", this.textureManager, false);
         if (this.options.language != null) {
-            Language.getInstance().loadLanguage(this.options.language);
+            Language.getInstance().loadLanguage(this.options.language, false);
             this.textRenderer.setUnicode(Language.getInstance().isUnicode());
             this.textRenderer.setBidirectional(Language.isRightToLeft(this.options.language));
         }
@@ -296,16 +290,8 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         GL11.glMatrixMode(5888);
         this.logGlError("Startup");
         this.soundEngine.load(this.options);
-        this.textureManager.addDynamicTexture(this.lavaSprite);
-        this.textureManager.addDynamicTexture(this.waterSprite);
-        this.textureManager.addDynamicTexture(new NetherPortalSprite());
-        this.textureManager.addDynamicTexture(new CompassSprite(this));
-        this.textureManager.addDynamicTexture(new ClockSprite(this));
-        this.textureManager.addDynamicTexture(new WaterSideSprite());
-        this.textureManager.addDynamicTexture(new LavaSideSprite());
-        this.textureManager.addDynamicTexture(new FireSprite(0));
-        this.textureManager.addDynamicTexture(new FireSprite(1));
         this.worldRenderer = new WorldRenderer(this, this.textureManager);
+        this.textureManager.init();
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
 
@@ -1494,6 +1480,8 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             this.soundEngine.loadRecord(var1, var2);
         } else if (var4.equalsIgnoreCase("music") || var4.equalsIgnoreCase("newmusic")) {
             this.soundEngine.loadMusic(var1, var2);
+        } else if (var4.equalsIgnoreCase("lang")) {
+            Language.getInstance().loadLanguageFromResource(var1, var2);
         }
     }
 
@@ -1633,10 +1621,6 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         return INSTANCE != null && INSTANCE.options.ambientOcclusion;
     }
 
-    public static boolean isDebugProfilerEnabled() {
-        return INSTANCE != null && INSTANCE.options.debugEnabled;
-    }
-
     public boolean isIllegalChatMessage(String var1) {
         return !var1.startsWith("/") ? false : false;
     }
@@ -1682,9 +1666,9 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                     }
                 } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
                     MinecartEntity var11 = (MinecartEntity)this.crosshairTarget.entity;
-                    if (var11.type == 2) {
+                    if (var11.getMinecartType() == 2) {
                         var2 = Item.FURNACE_MINECART.id;
-                    } else if (var11.type == 1) {
+                    } else if (var11.getMinecartType() == 1) {
                         var2 = Item.CHEST_MINECART.id;
                     } else {
                         var2 = Item.MINECART.id;
@@ -1828,6 +1812,10 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
 
     public boolean isFullscreen() {
         return this.fullscreen;
+    }
+
+    public static Logger getLogger() {
+        return f_3529755;
     }
 }
 

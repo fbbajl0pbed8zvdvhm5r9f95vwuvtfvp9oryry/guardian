@@ -5,16 +5,22 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class LogBlock extends Block {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[] SPRITE_NAMES = new String[]{"tree_side", "tree_spruce", "tree_birch", "tree_jungle"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sideSprites;
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
 
     protected LogBlock(int var1) {
         super(var1, Material.WOOD);
-        this.sprite = 20;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -75,28 +81,19 @@ public class LogBlock extends Block {
         return var10 | var11;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         int var3 = var2 & 12;
         int var4 = var2 & 3;
         if (var3 != 0 || var1 != 1 && var1 != 0) {
             if (var3 != 4 || var1 != 5 && var1 != 4) {
-                if (var3 != 8 || var1 != 2 && var1 != 3) {
-                    if (var4 == 1) {
-                        return 116;
-                    } else if (var4 == 2) {
-                        return 117;
-                    } else {
-                        return var4 == 3 ? 153 : 20;
-                    }
-                } else {
-                    return 21;
-                }
+                return var3 != 8 || var1 != 2 && var1 != 3 ? this.sideSprites[var4] : this.topSprite;
             } else {
-                return 21;
+                return this.topSprite;
             }
         } else {
-            return 21;
+            return this.topSprite;
         }
     }
 
@@ -121,6 +118,17 @@ public class LogBlock extends Block {
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
         return new ItemStack(this.id, 1, getLogAxis(var1));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.topSprite = var1.registerSprite("tree_top");
+        this.sideSprites = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.sideSprites.length; var2++) {
+            this.sideSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+        }
     }
 }
 

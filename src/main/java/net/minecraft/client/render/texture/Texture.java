@@ -1,0 +1,305 @@
+package net.minecraft.client.render.texture;
+
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import java.util.logging.Level;
+import javax.imageio.ImageIO;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL13;
+
+@Environment(EnvType.CLIENT)
+public class Texture {
+    private int glId;
+    private int id;
+    private int type;
+    private int width;
+    private int height;
+    private int glWrapMode;
+    private int glTexFormat;
+    private int glTarget;
+    private int glMinFilter;
+    private int glMagFilter;
+    private int glPixelFormat;
+    private boolean filter;
+    private String path;
+    private TextureCoordinates coordinates;
+    private boolean isFromImage;
+    private boolean reload;
+    private boolean uploaded;
+    private ByteBuffer pixels;
+
+    public Texture(int var1, int var2, int var3, int var4, int var5, int var6, int var7, BufferedImage var8) {
+        this(var1, var2, var3, 1, var4, var5, var6, var7, var8);
+    }
+
+    private void bind(int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
+        this.type = var1;
+        this.width = var2;
+        this.height = var3;
+        this.glWrapMode = var4;
+        this.glTexFormat = var6;
+        this.glMinFilter = var7;
+        this.glMagFilter = var8;
+        this.glPixelFormat = var5;
+        this.coordinates = new TextureCoordinates(0, 0, var2, var3);
+        if (var3 == 1 && var4 == 1) {
+            this.glTarget = 3552;
+        } else if (var4 == 1) {
+            this.glTarget = 3553;
+        } else {
+            this.glTarget = 32879;
+        }
+
+        this.filter = var7 != 9728 && var7 != 9729 || var8 != 9728 && var8 != 9729;
+        if (var1 != 2) {
+            this.glId = GL11.glGenTextures();
+            GL11.glBindTexture(this.glTarget, this.glId);
+            GL11.glTexParameteri(this.glTarget, 10241, var7);
+            GL11.glTexParameteri(this.glTarget, 10240, var8);
+            GL11.glTexParameteri(this.glTarget, 10242, var5);
+            GL11.glTexParameteri(this.glTarget, 10243, var5);
+        } else {
+            this.glId = -1;
+        }
+
+        this.id = TextureRegistry.getInstance().nextId();
+    }
+
+    public Texture(int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, BufferedImage var9) {
+        this.bind(var1, var2, var3, var4, var5, var6, var7, var8);
+        if (var9 == null) {
+            if (var2 != -1 && var3 != -1) {
+                byte[] var10 = new byte[var2 * var3 * var4 * 4];
+
+                for (int var11 = 0; var11 < var10.length; var11++) {
+                    var10[var11] = 0;
+                }
+
+                this.pixels = ByteBuffer.allocateDirect(var10.length);
+                ((Buffer)this.pixels).clear();
+                this.pixels.put(var10);
+                ((Buffer)this.pixels).position(0).limit(var10.length);
+                if (this.reload) {
+                    this.upload();
+                } else {
+                    this.uploaded = false;
+                }
+            } else {
+                this.isFromImage = false;
+            }
+        } else {
+            this.isFromImage = true;
+            this.transferFromImage(var9);
+            if (var1 != 2) {
+                this.upload();
+                this.reload = false;
+            }
+        }
+    }
+
+    public final TextureCoordinates getCoordinates() {
+        return this.coordinates;
+    }
+
+    public void move(TextureCoordinates var1, int var2) {
+        if (this.glTarget != 32879) {
+            TextureCoordinates var3 = new TextureCoordinates(0, 0, this.width, this.height);
+            var3.move(var1);
+            ((Buffer)this.pixels).position(0);
+
+            for (int var4 = var3.getY(); var4 < var3.getY() + var3.getHeight(); var4++) {
+                int var5 = var4 * this.width * 4;
+
+                for (int var6 = var3.getX(); var6 < var3.getX() + var3.getWidth(); var6++) {
+                    this.pixels.put(var5 + var6 * 4 + 0, (byte)(var2 >> 24 & 0xFF));
+                    this.pixels.put(var5 + var6 * 4 + 1, (byte)(var2 >> 16 & 0xFF));
+                    this.pixels.put(var5 + var6 * 4 + 2, (byte)(var2 >> 8 & 0xFF));
+                    this.pixels.put(var5 + var6 * 4 + 3, (byte)(var2 >> 0 & 0xFF));
+                }
+            }
+
+            if (this.reload) {
+                this.upload();
+            } else {
+                this.uploaded = false;
+            }
+        }
+    }
+
+    public void write(String var1) {
+        BufferedImage var2 = new BufferedImage(this.width, this.height, 1);
+        ByteBuffer var3 = this.getPixels();
+        byte[] var4 = new byte[this.width * this.height * 4];
+        ((Buffer)var3).position(0);
+        var3.get(var4);
+
+        for (int var5 = 0; var5 < this.width; var5++) {
+            for (int var6 = 0; var6 < this.height; var6++) {
+                int var7 = var6 * this.width * 4 + var5 * 4;
+                int var8 = 0;
+                var8 |= (var4[var7 + 2] & 255) << 0;
+                var8 |= (var4[var7 + 1] & 255) << 8;
+                var8 |= (var4[var7 + 0] & 255) << 16;
+                var8 |= (var4[var7 + 3] & 255) << 24;
+                var2.setRGB(var5, var6, var8);
+            }
+        }
+
+        try {
+            ImageIO.write(var2, "png", new File(var1));
+        } catch (IOException var9) {
+            var9.printStackTrace();
+        }
+    }
+
+    public void transferFromTexture(int var1, int var2, Texture var3, boolean var4) {
+        if (this.glTarget != 32879) {
+            ByteBuffer var5 = var3.getPixels();
+            ((Buffer)this.pixels).position(0);
+            ((Buffer)var5).position(0);
+
+            for (int var6 = 0; var6 < var3.getHeight(); var6++) {
+                int var7 = var2 + var6;
+                int var8 = var6 * var3.getWidth() * 4;
+                int var9 = var7 * this.width * 4;
+                if (var4) {
+                    var7 = var2 + (var3.getHeight() - var6);
+                }
+
+                for (int var10 = 0; var10 < var3.getWidth(); var10++) {
+                    int var11 = var9 + (var10 + var1) * 4;
+                    int var12 = var8 + var10 * 4;
+                    if (var4) {
+                        var11 = var1 + var10 * this.width * 4 + var7 * 4;
+                    }
+
+                    this.pixels.put(var11 + 0, var5.get(var12 + 0));
+                    this.pixels.put(var11 + 1, var5.get(var12 + 1));
+                    this.pixels.put(var11 + 2, var5.get(var12 + 2));
+                    this.pixels.put(var11 + 3, var5.get(var12 + 3));
+                }
+            }
+
+            ((Buffer)this.pixels).position(this.width * this.height * 4);
+            if (this.reload) {
+                this.upload();
+            } else {
+                this.uploaded = false;
+            }
+        }
+    }
+
+    public void transferFromImage(BufferedImage var1) {
+        if (this.glTarget != 32879) {
+            int var2 = var1.getWidth();
+            int var3 = var1.getHeight();
+            if (var2 <= this.width && var3 <= this.height) {
+                int[] var4 = new int[]{3, 0, 1, 2};
+                int[] var5 = new int[]{3, 2, 1, 0};
+                int[] var6 = this.glTexFormat == 32993 ? var5 : var4;
+                int[] var7 = new int[this.width * this.height];
+                int var8 = var1.getTransparency();
+                var1.getRGB(0, 0, this.width, this.height, var7, 0, var2);
+                byte[] var9 = new byte[this.width * this.height * 4];
+
+                for (int var10 = 0; var10 < this.height; var10++) {
+                    for (int var11 = 0; var11 < this.width; var11++) {
+                        int var12 = var10 * this.width + var11;
+                        int var13 = var12 * 4;
+                        var9[var13 + var6[0]] = (byte)(var7[var12] >> 24 & 0xFF);
+                        var9[var13 + var6[1]] = (byte)(var7[var12] >> 16 & 0xFF);
+                        var9[var13 + var6[2]] = (byte)(var7[var12] >> 8 & 0xFF);
+                        var9[var13 + var6[3]] = (byte)(var7[var12] >> 0 & 0xFF);
+                    }
+                }
+
+                this.pixels = ByteBuffer.allocateDirect(var9.length);
+                ((Buffer)this.pixels).clear();
+                this.pixels.put(var9);
+                ((Buffer)this.pixels).limit(var9.length);
+                if (this.reload) {
+                    this.upload();
+                } else {
+                    this.uploaded = false;
+                }
+            } else {
+                Minecraft.getLogger()
+                    .log(
+                        Level.WARNING,
+                        "transferFromImage called with a BufferedImage with dimensions ("
+                            + var2
+                            + ", "
+                            + var3
+                            + ") larger than the Texture dimensions ("
+                            + this.width
+                            + ", "
+                            + this.height
+                            + "). Ignoring."
+                    );
+            }
+        }
+    }
+
+    public int getId() {
+        return this.id;
+    }
+
+    public int getGlId() {
+        return this.glId;
+    }
+
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
+    public void setPath(String var1) {
+        this.path = var1;
+    }
+
+    public String getPath() {
+        return this.path;
+    }
+
+    public void load(int var1) {
+        if (this.glWrapMode == 1) {
+            GL11.glEnable(3553);
+        } else {
+            GL11.glEnable(32879);
+        }
+
+        GL13.glActiveTexture(33984 + var1);
+        GL11.glBindTexture(this.glTarget, this.glId);
+        if (!this.uploaded) {
+            this.upload();
+        }
+    }
+
+    public void upload() {
+        ((Buffer)this.pixels).flip();
+        if (this.height != 1 && this.glWrapMode != 1) {
+            GL12.glTexImage3D(this.glTarget, 0, this.glTexFormat, this.width, this.height, this.glWrapMode, 0, this.glTexFormat, 5121, this.pixels);
+        } else if (this.height != 1) {
+            GL11.glTexImage2D(this.glTarget, 0, this.glTexFormat, this.width, this.height, 0, this.glTexFormat, 5121, this.pixels);
+        } else {
+            GL11.glTexImage1D(this.glTarget, 0, this.glTexFormat, this.width, 0, this.glTexFormat, 5121, this.pixels);
+        }
+
+        this.uploaded = true;
+    }
+
+    public ByteBuffer getPixels() {
+        return this.pixels;
+    }
+}
+

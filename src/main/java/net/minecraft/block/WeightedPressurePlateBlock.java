@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     private final int weight;
 
-    protected WeightedPressurePlateBlock(int var1, int var2, Material var3, int var4) {
+    protected WeightedPressurePlateBlock(int var1, String var2, Material var3, int var4) {
         super(var1, var2, var3);
         this.weight = var4;
     }
@@ -43,7 +43,7 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 10;
     }
 }

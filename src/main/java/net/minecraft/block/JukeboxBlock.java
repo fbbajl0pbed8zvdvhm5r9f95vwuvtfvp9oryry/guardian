@@ -1,7 +1,11 @@
 package net.minecraft.block;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -9,14 +13,18 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
-    protected JukeboxBlock(int var1, int var2) {
-        super(var1, var2, Material.WOOD);
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+
+    protected JukeboxBlock(int var1) {
+        super(var1, Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
-        return this.sprite + (var1 == 1 ? 1 : 0);
+    public Sprite getSprite(int var1, int var2) {
+        return var1 == 1 ? this.topSprite : this.sprite;
     }
 
     @Override
@@ -80,6 +88,13 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(World var1) {
         return new JukeboxBlock__JukeboxBlockEntity();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("musicBlock");
+        this.topSprite = var1.registerSprite("jukebox_top");
     }
 }
 

@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.CreativeModeTab;
@@ -11,8 +13,13 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class CactusBlock extends Block {
-    protected CactusBlock(int var1, int var2) {
-        super(var1, var2, Material.CACTUS);
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteTop;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteBottom;
+
+    protected CactusBlock(int var1) {
+        super(var1, Material.CACTUS);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -28,7 +35,7 @@ public class CactusBlock extends Block {
 
             if (var6 < 3) {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
-                if (var7 != 15) {
+                if (var7 == 15) {
                     var1.setBlock(var2, var3 + 1, var4, this.id);
                     var1.setBlockMetadata(var2, var3, var4, 0, 4);
                     this.neighborChanged(var1, var2, var3 + 1, var4, this.id);
@@ -52,12 +59,13 @@ public class CactusBlock extends Block {
         return Box.getPool().create(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 1) {
-            return this.sprite - 1;
+            return this.spriteTop;
         } else {
-            return var1 == 0 ? this.sprite + 1 : this.sprite;
+            return var1 == 0 ? this.spriteBottom : this.sprite;
         }
     }
 
@@ -113,6 +121,14 @@ public class CactusBlock extends Block {
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
         var5.takeDamage(DamageSource.CACTUS, 1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("cactus_side");
+        this.spriteTop = var1.registerSprite("cactus_top");
+        this.spriteBottom = var1.registerSprite("cactus_bottom");
     }
 }
 

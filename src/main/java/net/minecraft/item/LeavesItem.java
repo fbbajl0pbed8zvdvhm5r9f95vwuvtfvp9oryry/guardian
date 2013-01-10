@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.LeavesBlock;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.world.color.FoliageColors;
 
 public class LeavesItem extends BlockItem {
@@ -20,7 +21,7 @@ public class LeavesItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1) {
         return Block.LEAVES.getSprite(0, var1);
     }
 

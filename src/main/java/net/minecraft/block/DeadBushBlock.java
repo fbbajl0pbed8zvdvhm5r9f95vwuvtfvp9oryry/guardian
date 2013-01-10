@@ -9,20 +9,15 @@ import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class DeadBushBlock extends PlantBlock {
-    protected DeadBushBlock(int var1, int var2) {
-        super(var1, var2, Material.REPLACEABLE_PLANT);
-        float var3 = 0.4F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.8F, 0.5F + var3);
+    protected DeadBushBlock(int var1) {
+        super(var1, Material.REPLACEABLE_PLANT);
+        float var2 = 0.4F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.8F, 0.5F + var2);
     }
 
     @Override
     protected boolean canBePlacedOn(int var1) {
         return var1 == Block.SAND.id;
-    }
-
-    @Override
-    public int getSprite(int var1, int var2) {
-        return this.sprite;
     }
 
     @Override

@@ -1,25 +1,27 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 
 public class MelonBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+
     protected MelonBlock(int var1) {
         super(var1, Material.PUMPKIN);
-        this.sprite = 136;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        return var1 != 1 && var1 != 0 ? 136 : 137;
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        return var1 != 1 && var1 != 0 ? 136 : 137;
+    public Sprite getSprite(int var1, int var2) {
+        return var1 != 1 && var1 != 0 ? this.sprite : this.topSprite;
     }
 
     @Override
@@ -40,6 +42,13 @@ public class MelonBlock extends Block {
         }
 
         return var3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("melon_side");
+        this.topSprite = var1.registerSprite("melon_top");
     }
 }
 

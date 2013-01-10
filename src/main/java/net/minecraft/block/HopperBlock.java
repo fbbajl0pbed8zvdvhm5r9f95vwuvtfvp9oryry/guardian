@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -22,9 +24,15 @@ import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
     private final Random random = new Random();
+    @Environment(EnvType.CLIENT)
+    private Sprite hopperOutsideSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite hopperTopSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite hopperInsideSprite;
 
     public HopperBlock(int var1) {
-        super(var1, 236, Material.WOOD);
+        super(var1, Material.IRON);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
@@ -80,6 +88,17 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        int var7 = getFacing(var6);
+        boolean var8 = !var1.hasNeighborSignal(var2, var3, var4);
+        boolean var9 = isEnabled(var6);
+        if (var8 != var9) {
+            var1.setBlockMetadata(var2, var3, var4, var7 | (var8 ? 0 : 8), 4);
+        }
+    }
+
+    @Override
     public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
         HopperBlockEntity var7 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var7 != null) {
@@ -117,15 +136,17 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (var5 instanceof ItemEntity) {
-            ItemEntity var6 = (ItemEntity)var5;
-            ItemStack var7 = var6.getItem();
-            HopperBlockEntity var8 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
-            ItemStack var9 = var8.pushItem(var8, var7.copy());
-            if (var9 == null) {
-                var5.remove();
-            } else if (var7.size != var9.size) {
-                var6.setItem(var7);
+        if (var5.isAlive() && !var1.isMultiplayer) {
+            if (var5 instanceof ItemEntity) {
+                ItemEntity var6 = (ItemEntity)var5;
+                ItemStack var7 = var6.getItem();
+                HopperBlockEntity var8 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
+                ItemStack var9 = var8.pushItem(var8, var7.copy(), 1);
+                if (var9 == null) {
+                    var5.remove();
+                } else if (var7.size != var9.size) {
+                    var6.setItem(var7);
+                }
             }
         }
     }
@@ -151,22 +172,46 @@ public class HopperBlock extends BlockWithBlockEntity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        if (var1 == 1) {
-            return 138;
-        } else {
-            return var1 == 0 ? 139 : 154;
-        }
+    public Sprite getSprite(int var1, int var2) {
+        return var1 == 1 ? this.hopperTopSprite : this.hopperOutsideSprite;
     }
 
     public static int getFacing(int var0) {
         return var0 & 7;
     }
 
+    public static boolean isEnabled(int var0) {
+        return (var0 & 8) != 8;
+    }
+
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.hopperOutsideSprite = var1.registerSprite("hopper");
+        this.hopperTopSprite = var1.registerSprite("hopper_top");
+        this.hopperInsideSprite = var1.registerSprite("hopper_inside");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getSprite(String var0) {
+        if (var0 == "hopper") {
+            return Block.HOPPER.hopperOutsideSprite;
+        } else {
+            return var0 == "hopper_inside" ? Block.HOPPER.hopperInsideSprite : null;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getItemSpriteName() {
+        return "hopper";
     }
 }
 

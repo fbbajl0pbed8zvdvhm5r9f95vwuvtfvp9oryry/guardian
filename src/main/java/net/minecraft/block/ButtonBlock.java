@@ -2,7 +2,10 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -11,14 +14,14 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class ButtonBlock extends Block {
+public abstract class ButtonBlock extends Block {
     private final boolean wooden;
 
-    protected ButtonBlock(int var1, int var2, boolean var3) {
-        super(var1, var2, Material.DECORATION);
+    protected ButtonBlock(int var1, boolean var2) {
+        super(var1, Material.DECORATION);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.wooden = var3;
+        this.wooden = var2;
     }
 
     @Override
@@ -27,7 +30,7 @@ public class ButtonBlock extends Block {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return this.wooden ? 30 : 20;
     }
 
@@ -178,7 +181,7 @@ public class ButtonBlock extends Block {
         var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         this.updateNeighbors(var1, var2, var3, var4, var11);
-        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         return true;
     }
 
@@ -284,7 +287,7 @@ public class ButtonBlock extends Block {
         }
 
         if (var8) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 
@@ -301,6 +304,11 @@ public class ButtonBlock extends Block {
         } else {
             var1.updateNeighbors(var2, var3 - 1, var4, this.id);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 
