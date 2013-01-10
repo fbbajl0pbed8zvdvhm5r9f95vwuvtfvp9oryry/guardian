@@ -87,7 +87,7 @@ public class FireworksParticles__Spark extends Particle {
             }
         }
 
-        this.setSprite(this.texture + (7 - this.age * 8 / this.lifetime));
+        this.setTextureCoordinates(this.texture + (7 - this.age * 8 / this.lifetime));
         this.velocityY -= 0.004;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         this.velocityX *= 0.91F;

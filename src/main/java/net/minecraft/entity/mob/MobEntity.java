@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -22,6 +23,7 @@ import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTracker;
 import net.minecraft.entity.mob.effect.PotionHelper;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
@@ -122,6 +124,7 @@ public abstract class MobEntity extends Entity {
     public int armSwingingTicks = 0;
     protected boolean capPickUpLoot = false;
     private boolean persistenceRequired = false;
+    protected final DamageTracker damageTracker = new DamageTracker(this);
     protected int lerpSteps;
     protected double lerpX;
     protected double lerpY;
@@ -305,7 +308,7 @@ public abstract class MobEntity extends Entity {
 
     public void setAttacker(MobEntity var1) {
         this.attacker = var1;
-        this.lastAttackedTime = this.attacker != null ? 60 : 0;
+        this.lastAttackedTime = this.attacker != null ? 100 : 0;
     }
 
     @Override
@@ -313,6 +316,8 @@ public abstract class MobEntity extends Entity {
         this.syncedData.register(8, this.statusEffect);
         this.syncedData.register(9, (byte)0);
         this.syncedData.register(10, (byte)0);
+        this.syncedData.register(6, (byte)0);
+        this.syncedData.register(5, "");
     }
 
     public boolean canSee(Entity var1) {
@@ -730,12 +735,12 @@ public abstract class MobEntity extends Entity {
             }
 
             if (var4 instanceof PlayerEntity) {
-                this.playerHitTimer = 60;
+                this.playerHitTimer = 100;
                 this.attackingPlayer = (PlayerEntity)var4;
             } else if (var4 instanceof WolfEntity) {
                 WolfEntity var5 = (WolfEntity)var4;
                 if (var5.isTamed()) {
-                    this.playerHitTimer = 60;
+                    this.playerHitTimer = 100;
                     this.attackingPlayer = null;
                 }
             }
@@ -743,7 +748,7 @@ public abstract class MobEntity extends Entity {
 
         if (var3) {
             this.world.doEntityEvent(this, (byte)2);
-            if (var1 != DamageSource.DROWN && var1 != DamageSource.EXPLOSION) {
+            if (var1 != DamageSource.DROWN) {
                 this.markDamaged();
             }
 
@@ -832,7 +837,9 @@ public abstract class MobEntity extends Entity {
         if (!this.isInvulnerable()) {
             var2 = this.damageAfterArmorResistance(var1, var2);
             var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
+            int var3 = this.getHealth();
             this.health -= var2;
+            this.damageTracker.recordDamage(var1, var3, var2);
         }
     }
 
@@ -1110,6 +1117,8 @@ public abstract class MobEntity extends Entity {
         }
 
         var1.put("DropChances", var7);
+        var1.putString("CustomName", this.getCustomName());
+        var1.putBoolean("CustomNameVisible", this.customNameVisible());
     }
 
     @Override
@@ -1124,6 +1133,11 @@ public abstract class MobEntity extends Entity {
         this.attackTimer = var1.getShort("AttackTime");
         this.capPickUpLoot = var1.getBoolean("CanPickUpLoot");
         this.persistenceRequired = var1.getBoolean("PersistenceRequired");
+        if (var1.contains("CustomName") && var1.getString("CustomName").length() > 0) {
+            this.setCustomName(var1.getString("CustomName"));
+        }
+
+        this.setCustomNameVisibility(var1.getBoolean("CustomNameVisible"));
         if (var1.contains("Equipment")) {
             NbtList var2 = var1.getList("Equipment");
 
@@ -1660,7 +1674,7 @@ public abstract class MobEntity extends Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getItemSprite(ItemStack var1, int var2) {
+    public Sprite getItemSprite(ItemStack var1, int var2) {
         return var1.getSprite();
     }
 
@@ -2014,6 +2028,46 @@ public abstract class MobEntity extends Entity {
 
     public final void setStuckArrows(int var1) {
         this.syncedData.update(10, (byte)var1);
+    }
+
+    public MobEntity getLastAttacker() {
+        if (this.damageTracker.getInitialAttacker() != null) {
+            return this.damageTracker.getInitialAttacker();
+        } else if (this.attackingPlayer != null) {
+            return this.attackingPlayer;
+        } else {
+            return this.attacker != null ? this.attacker : null;
+        }
+    }
+
+    @Override
+    public String getName() {
+        return this.hasCustomName() ? this.getCustomName() : super.getName();
+    }
+
+    public void setCustomName(String var1) {
+        this.syncedData.update(5, var1);
+    }
+
+    public String getCustomName() {
+        return this.syncedData.getString(5);
+    }
+
+    public boolean hasCustomName() {
+        return this.syncedData.getString(5).length() > 0;
+    }
+
+    public void setCustomNameVisibility(boolean var1) {
+        this.syncedData.update(6, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    }
+
+    public boolean customNameVisible() {
+        return this.syncedData.getByte(6) == 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean renderCustomName() {
+        return this.customNameVisible();
     }
 }
 

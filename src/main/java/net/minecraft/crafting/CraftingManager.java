@@ -52,6 +52,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.CLAY, 1), "##", "##", '#', Item.CLAY);
         this.registerShaped(new ItemStack(Block.BRICKS, 1), "##", "##", '#', Item.BRICK);
         this.registerShaped(new ItemStack(Block.GLOWSTONE, 1), "##", "##", '#', Item.GLOWSTONE_DUST);
+        this.registerShaped(new ItemStack(Block.QUARTZ_BLOCK, 1), "##", "##", '#', Item.QUARTZ);
         this.registerShaped(new ItemStack(Block.WOOL, 1), "##", "##", '#', Item.STRING);
         this.registerShaped(new ItemStack(Block.TNT, 1), "X#X", "#X#", "X#X", 'X', Item.GUNPOWDER, '#', Block.SAND);
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 3), "###", '#', Block.COBBLESTONE);
@@ -60,6 +61,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 4), "###", '#', Block.BRICKS);
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 5), "###", '#', Block.STONE_BRICKS);
         this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 6), "###", '#', Block.NETHER_BRICKS);
+        this.registerShaped(new ItemStack(Block.STONE_SLAB, 6, 7), "###", '#', Block.QUARTZ_BLOCK);
         this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Block.PLANKS, 1, 0));
         this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 2), "###", '#', new ItemStack(Block.PLANKS, 1, 2));
         this.registerShaped(new ItemStack(Block.WOODEN_SLAB, 6, 1), "###", '#', new ItemStack(Block.PLANKS, 1, 1));
@@ -82,6 +84,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Item.GLASS_BOTTLE, 3), "# #", " # ", '#', Block.GLASS);
         this.registerShaped(new ItemStack(Block.RAIL, 16), "X X", "X#X", "X X", 'X', Item.IRON_INGOT, '#', Item.STICK);
         this.registerShaped(new ItemStack(Block.POWERED_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.GOLD_INGOT, 'R', Item.REDSTONE, '#', Item.STICK);
+        this.registerShaped(new ItemStack(Block.ACTIVATOR_RAIL, 6), "X X", "X#X", "X X", 'X', Item.IRON_INGOT, 'R', Block.REDSTONE_TORCH);
         this.registerShaped(
             new ItemStack(Block.DETECTOR_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, '#', Block.STONE_PRESSURE_PLATE
         );
@@ -91,6 +94,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.LIT_PUMPKIN, 1), "A", "B", 'A', Block.PUMPKIN, 'B', Block.TORCH);
         this.registerShaped(new ItemStack(Item.CHEST_MINECART, 1), "A", "B", 'A', Block.CHEST, 'B', Item.MINECART);
         this.registerShaped(new ItemStack(Item.FURNACE_MINECART, 1), "A", "B", 'A', Block.FURNACE, 'B', Item.MINECART);
+        this.registerShaped(new ItemStack(Item.TNT_MINECART, 1), "A", "B", 'A', Block.TNT, 'B', Item.MINECART);
         this.registerShaped(new ItemStack(Item.BOAT, 1), "# #", "###", '#', Block.PLANKS);
         this.registerShaped(new ItemStack(Item.BUCKET, 1), "# #", " # ", '#', Item.IRON_INGOT);
         this.registerShaped(new ItemStack(Item.FLOWER_POT, 1), "# #", " # ", '#', Item.BRICK);
@@ -107,6 +111,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICKS);
         this.registerShaped(new ItemStack(Block.NETHER_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.NETHER_BRICKS);
         this.registerShaped(new ItemStack(Block.SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.SANDSTONE);
+        this.registerShaped(new ItemStack(Block.QUARTZ_STAIRS, 4), "#  ", "## ", "###", '#', Block.QUARTZ_BLOCK);
         this.registerShaped(new ItemStack(Item.PAINTING, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Block.WOOL);
         this.registerShaped(new ItemStack(Item.ITEM_FRAME, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Item.LEATHER);
         this.registerShaped(new ItemStack(Item.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.APPLE);
@@ -138,7 +143,7 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, Item.COAL);
         this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
         this.registerShaped(new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS, 'Q', Item.QUARTZ, 'W', Block.WOODEN_SLAB);
-        this.registerShaped(new ItemStack(Block.HOPPER), "S S", "SCS", " S ", 'S', Block.STONE, 'C', Block.CHEST);
+        this.registerShaped(new ItemStack(Block.HOPPER), "I I", "ICI", " I ", 'I', Item.IRON_INGOT, 'C', Block.CHEST);
         Collections.sort(this.recipes, new CraftingManager__57536588(this));
         System.out.println(this.recipes.size() + " recipes");
     }

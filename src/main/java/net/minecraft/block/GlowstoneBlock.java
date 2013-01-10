@@ -7,8 +7,8 @@ import net.minecraft.item.Item;
 import net.minecraft.util.math.MathHelper;
 
 public class GlowstoneBlock extends Block {
-    public GlowstoneBlock(int var1, int var2, Material var3) {
-        super(var1, var2, var3);
+    public GlowstoneBlock(int var1, Material var2) {
+        super(var1, var2);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

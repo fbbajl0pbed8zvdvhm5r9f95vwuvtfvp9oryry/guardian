@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -17,23 +19,21 @@ public class SignBlock extends BlockWithBlockEntity {
     protected SignBlock(int var1, Class var2, boolean var3) {
         super(var1, Material.WOOD);
         this.standing = var3;
-        this.sprite = 4;
         this.blockEntityType = var2;
         float var4 = 0.25F;
         float var5 = 1.0F;
         this.setShape(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, var5, 0.5F + var4);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return Block.PLANKS.getSprite(var1);
+    }
+
     @Override
     public Box getCollisionShape(World var1, int var2, int var3, int var4) {
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getOutlineShape(var1, var2, var3, var4);
     }
 
     @Override
@@ -62,6 +62,13 @@ public class SignBlock extends BlockWithBlockEntity {
                 this.setShape(0.0F, var6, var8, var10, var7, var9);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
+        this.updateShape(var1, var2, var3, var4);
+        return super.getOutlineShape(var1, var2, var3, var4);
     }
 
     @Override
@@ -137,6 +144,11 @@ public class SignBlock extends BlockWithBlockEntity {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.SIGN.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

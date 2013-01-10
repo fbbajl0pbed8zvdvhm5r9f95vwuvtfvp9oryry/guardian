@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -295,11 +296,11 @@ public abstract class InventoryMenuScreen extends Screen {
         this.drawOffset = 100.0F;
         itemRenderer.zOffset = 100.0F;
         if (var4 == null) {
-            int var9 = var1.getTexture();
-            if (var9 >= 0) {
+            Sprite var9 = var1.getTexture();
+            if (var9 != null) {
                 GL11.glDisable(2896);
                 this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/gui/items.png"));
-                this.drawTexture(var2, var3, var9 % 16 * 16, var9 / 16 * 16, 16, 16);
+                this.drawSprite(var2, var3, var9, 16, 16);
                 GL11.glEnable(2896);
                 var6 = true;
             }
@@ -458,7 +459,7 @@ public abstract class InventoryMenuScreen extends Screen {
             var8 = -999;
         }
 
-        if (this.isDoubleClicking && var3 == 0) {
+        if (this.isDoubleClicking && var4 != null && var3 == 0 && this.menu.canRemoveForPickupAll(null, var4)) {
             if (isShiftDown()) {
                 if (var4 != null && var4.inventory != null && this.shiftClickedItem != null) {
                     for (InventorySlot var14 : this.menu.slots) {
@@ -536,6 +537,10 @@ public abstract class InventoryMenuScreen extends Screen {
 
                 this.clickSlot(var4, var8, var3, var9 ? 1 : 0);
             }
+        }
+
+        if (this.minecraft.player.inventory.getCursorItem() == null) {
+            this.lastButtonClickTime = 0L;
         }
 
         this.isDraggingItem = false;

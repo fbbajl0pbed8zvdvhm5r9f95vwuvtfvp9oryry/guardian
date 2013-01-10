@@ -31,7 +31,7 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
 
     @Override
     protected void entryClicked(int var1, boolean var2) {
-        Language.getInstance().loadLanguage((String)this.languageCodes.get(var1));
+        Language.getInstance().loadLanguage((String)this.languageCodes.get(var1), false);
         this.f_29342237.minecraft.textRenderer.setUnicode(Language.getInstance().isUnicode());
         LanguageOptionsScreen.m_37254811(this.f_29342237).language = (String)this.languageCodes.get(var1);
         this.f_29342237.textRenderer.setBidirectional(Language.isRightToLeft(LanguageOptionsScreen.m_37254811(this.f_29342237).language));

@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.world.World;
 
@@ -10,10 +11,12 @@ import net.minecraft.world.World;
 public class BlockParticle extends Particle {
     private Block block;
 
-    public BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15, int var16) {
+    public BlockParticle(
+        World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15, int var16, TextureManager var17
+    ) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.block = var14;
-        this.setSprite(var14.getSprite(0, var16));
+        this.setTexture(var17, var14.getSprite(0, var16));
         this.gravity = var14.gravity;
         this.red = this.green = this.blue = 0.6F;
         this.size /= 2.0F;
@@ -50,11 +53,18 @@ public class BlockParticle extends Particle {
 
     @Override
     public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.getSprite() % 16 + this.offsetU / 4.0F) / 16.0F;
+        float var8 = (this.spriteRow + this.offsetU / 4.0F) / 16.0F;
         float var9 = var8 + 0.015609375F;
-        float var10 = (this.getSprite() / 16 + this.offsetV / 4.0F) / 16.0F;
+        float var10 = (this.spriteColumn + this.offsetV / 4.0F) / 16.0F;
         float var11 = var10 + 0.015609375F;
         float var12 = 0.1F * this.size;
+        if (this.sprite != null) {
+            var8 = this.sprite.getU(this.offsetU / 4.0F * 16.0F);
+            var9 = this.sprite.getU((this.offsetU + 1.0F) / 4.0F * 16.0F);
+            var10 = this.sprite.getV(this.offsetV / 4.0F * 16.0F);
+            var11 = this.sprite.getV((this.offsetV + 1.0F) / 4.0F * 16.0F);
+        }
+
         float var13 = (float)(this.lastX + (this.x - this.lastX) * var2 - lerpCameraX);
         float var14 = (float)(this.lastY + (this.y - this.lastY) * var2 - lerpCameraY);
         float var15 = (float)(this.lastZ + (this.z - this.lastZ) * var2 - lerpCameraZ);

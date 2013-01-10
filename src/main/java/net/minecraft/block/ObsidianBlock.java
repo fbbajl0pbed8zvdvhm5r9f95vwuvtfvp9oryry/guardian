@@ -3,8 +3,8 @@ package net.minecraft.block;
 import java.util.Random;
 
 public class ObsidianBlock extends StoneBlock {
-    public ObsidianBlock(int var1, int var2) {
-        super(var1, var2);
+    public ObsidianBlock(int var1) {
+        super(var1);
     }
 
     @Override

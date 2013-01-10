@@ -7,6 +7,8 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -17,15 +19,18 @@ import net.minecraft.world.WorldView;
 public class RedstoneWireBlock extends Block {
     private boolean shouldSignal = true;
     private Set neighborsToUpdate = new HashSet();
+    @Environment(EnvType.CLIENT)
+    private Sprite crossSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite lineSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite crossOverlaySprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite lineOverlaySprite;
 
-    public RedstoneWireBlock(int var1, int var2) {
-        super(var1, var2, Material.DECORATION);
+    public RedstoneWireBlock(int var1) {
+        super(var1, Material.DECORATION);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
-    }
-
-    @Override
-    public int getSprite(int var1, int var2) {
-        return this.sprite;
     }
 
     @Override
@@ -415,6 +420,28 @@ public class RedstoneWireBlock extends Block {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.REDSTONE.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.crossSprite = var1.registerSprite("redstoneDust_cross");
+        this.lineSprite = var1.registerSprite("redstoneDust_line");
+        this.crossOverlaySprite = var1.registerSprite("redstoneDust_cross_overlay");
+        this.lineOverlaySprite = var1.registerSprite("redstoneDust_line_overlay");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getSprite(String var0) {
+        if (var0 == "redstoneDust_cross") {
+            return Block.REDSTONE_WIRE.crossSprite;
+        } else if (var0 == "redstoneDust_line") {
+            return Block.REDSTONE_WIRE.lineSprite;
+        } else if (var0 == "redstoneDust_cross_overlay") {
+            return Block.REDSTONE_WIRE.crossOverlaySprite;
+        } else {
+            return var0 == "redstoneDust_line_overlay" ? Block.REDSTONE_WIRE.lineOverlaySprite : null;
+        }
     }
 }
 

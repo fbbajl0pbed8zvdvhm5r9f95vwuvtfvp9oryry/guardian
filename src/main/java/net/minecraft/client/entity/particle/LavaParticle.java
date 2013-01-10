@@ -20,7 +20,7 @@ public class LavaParticle extends Particle {
         this.initialSize = this.size;
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
         this.noClip = false;
-        this.setSprite(49);
+        this.setTextureCoordinates(49);
     }
 
     @Override

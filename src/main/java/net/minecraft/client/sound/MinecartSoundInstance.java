@@ -114,7 +114,7 @@ public class MinecartSoundInstance implements Tickable {
                 this.soundSystem.stop(this.minecart);
             }
 
-            if (this.soundSystem.isPlaying(this.player)) {
+            if (this.playerIsRidingMinecart && this.soundSystem.isPlaying(this.player)) {
                 this.soundSystem.stop(this.player);
             }
         }

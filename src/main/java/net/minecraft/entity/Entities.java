@@ -44,7 +44,9 @@ import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
+import net.minecraft.entity.vehicle.InventoryMinecartEntity;
+import net.minecraft.entity.vehicle.RideableMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -86,6 +88,20 @@ public class Entities {
 
     public static Entity create(NbtCompound var0, World var1) {
         Entity var2 = null;
+        if ("Minecart".equals(var0.getString("id"))) {
+            switch (var0.getInt("Type")) {
+                case 0:
+                    var0.putString("id", "MinecartRideable");
+                    break;
+                case 1:
+                    var0.putString("id", "MinecartChest");
+                    break;
+                case 2:
+                    var0.putString("id", "MinecartFurnace");
+            }
+
+            var0.remove("Type");
+        }
 
         try {
             Class var3 = (Class)KEY_TO_TYPE.get(var0.getString("id"));
@@ -109,7 +125,7 @@ public class Entities {
         Entity var2 = null;
 
         try {
-            Class var3 = (Class)ID_TO_TYPE.get(var0);
+            Class var3 = getType(var0);
             if (var3 != null) {
                 var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
             }
@@ -138,7 +154,7 @@ public class Entities {
     }
 
     public static String getKey(int var0) {
-        Class var1 = (Class)ID_TO_TYPE.get(var0);
+        Class var1 = getType(var0);
         return var1 != null ? (String)TYPE_TO_KEY.get(var1) : null;
     }
 
@@ -159,8 +175,10 @@ public class Entities {
         register(PrimedTntEntity.class, "PrimedTnt", 20);
         register(FallingBlockEntity.class, "FallingSand", 21);
         register(FireworksEntity.class, "FireworksRocketEntity", 22);
-        register(MinecartEntity.class, "Minecart", 40);
         register(BoatEntity.class, "Boat", 41);
+        register(RideableMinecartEntity.class, "MinecartRideable", 42);
+        register(InventoryMinecartEntity.class, "MinecartChest", 43);
+        register(FurnaceMinecartEntity.class, "MinecartFurnace", 44);
         register(MobEntity.class, "Mob", 48);
         register(MonsterEntity.class, "Monster", 49);
         registerWithSpawnEgg(CreeperEntity.class, "Creeper", 50, 894731, 0);

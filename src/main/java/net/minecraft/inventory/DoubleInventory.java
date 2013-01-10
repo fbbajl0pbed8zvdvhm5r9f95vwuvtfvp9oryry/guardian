@@ -33,7 +33,16 @@ public class DoubleInventory implements Inventory {
 
     @Override
     public String getInventoryName() {
-        return this.name;
+        if (this.inventory1.hasCustomName()) {
+            return this.inventory1.getInventoryName();
+        } else {
+            return this.inventory2.hasCustomName() ? this.inventory2.getInventoryName() : this.name;
+        }
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.inventory1.hasCustomName() || this.inventory2.hasCustomName();
     }
 
     @Override

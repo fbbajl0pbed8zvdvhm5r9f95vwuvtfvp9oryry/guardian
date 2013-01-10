@@ -75,7 +75,7 @@ class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
     }
 
     @Override
-    protected boolean canRemoveForPickupAll(ItemStack var1, InventorySlot var2) {
+    public boolean canRemoveForPickupAll(ItemStack var1, InventorySlot var2) {
         return var2.y > 90;
     }
 

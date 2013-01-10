@@ -22,5 +22,7 @@ public interface TexturePack {
     String getDescriptionLine2();
 
     int getResolution();
+
+    boolean isCompatible();
 }
 

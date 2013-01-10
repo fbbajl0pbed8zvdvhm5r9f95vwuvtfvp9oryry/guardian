@@ -4,40 +4,55 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class MyceliumBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite sideSnowedSprite;
+
     protected MyceliumBlock(int var1) {
         super(var1, Material.GRASS);
-        this.sprite = 77;
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 1) {
-            return 78;
+            return this.topSprite;
         } else {
-            return var1 == 0 ? 2 : 77;
+            return var1 == 0 ? Block.DIRT.getSprite(var1) : this.sprite;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
+    public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
         if (var5 == 1) {
-            return 78;
+            return this.topSprite;
         }
 
         if (var5 == 0) {
-            return 2;
+            return Block.DIRT.getSprite(var5);
         }
 
         Material var6 = var1.getMaterial(var2, var3 + 1, var4);
-        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? 77 : 68;
+        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("mycel_side");
+        this.topSprite = var1.registerSprite("mycel_top");
+        this.sideSnowedSprite = var1.registerSprite("snow_side");
     }
 
     @Override

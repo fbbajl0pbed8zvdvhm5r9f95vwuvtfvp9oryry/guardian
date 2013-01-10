@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -17,17 +19,42 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteInner;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteTop;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteBottom;
+
     public CauldronBlock(int var1) {
         super(var1, Material.IRON);
-        this.sprite = 154;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 1) {
-            return 138;
+            return this.spriteTop;
         } else {
-            return var1 == 0 ? 155 : 154;
+            return var1 == 0 ? this.spriteBottom : this.sprite;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.spriteInner = var1.registerSprite("cauldron_inner");
+        this.spriteTop = var1.registerSprite("cauldron_top");
+        this.spriteBottom = var1.registerSprite("cauldron_bottom");
+        this.sprite = var1.registerSprite("cauldron_side");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getHorizontalSprite(String var0) {
+        if (var0 == "cauldron_inner") {
+            return Block.CAULDRON.spriteInner;
+        } else {
+            return var0 == "cauldron_bottom" ? Block.CAULDRON.spriteBottom : null;
         }
     }
 

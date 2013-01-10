@@ -3,13 +3,10 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
-import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
@@ -121,53 +118,6 @@ public class PlayerRenderer extends MobRenderer {
         this.armor1.aimingBow = this.armor2.aimingBow = this.player.aimingBow = false;
         this.armor1.sneaking = this.armor2.sneaking = this.player.sneaking = false;
         this.armor1.itemInRightHand = this.armor2.itemInRightHand = this.player.itemInRightHand = 0;
-    }
-
-    protected void renderNameTag(PlayerEntity var1, double var2, double var4, double var6) {
-        if (Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisible()) {
-            float var8 = 1.6F;
-            float var9 = 0.016666668F * var8;
-            double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
-            float var12 = var1.isSneaking() ? 32.0F : 64.0F;
-            if (var10 < var12 * var12) {
-                String var13 = var1.name;
-                if (var1.isSneaking()) {
-                    TextRenderer var14 = this.getTextRenderer();
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef((float)var2 + 0.0F, (float)var4 + 2.3F, (float)var6);
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-var9, -var9, var9);
-                    GL11.glDisable(2896);
-                    GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
-                    GL11.glDepthMask(false);
-                    GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
-                    Tesselator var15 = Tesselator.INSTANCE;
-                    GL11.glDisable(3553);
-                    var15.begin();
-                    int var16 = var14.getWidth(var13) / 2;
-                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-                    var15.vertex(-var16 - 1, -1.0, 0.0);
-                    var15.vertex(-var16 - 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, -1.0, 0.0);
-                    var15.end();
-                    GL11.glEnable(3553);
-                    GL11.glDepthMask(true);
-                    var14.draw(var13, -var14.getWidth(var13) / 2, 0, 553648127);
-                    GL11.glEnable(2896);
-                    GL11.glDisable(3042);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glPopMatrix();
-                } else if (var1.isSleeping()) {
-                    this.renderNameTag(var1, var13, var2, var4 - 1.5, var6, 64);
-                } else {
-                    this.renderNameTag(var1, var13, var2, var4, var6, 64);
-                }
-            }
-        }
     }
 
     protected void renderMore(PlayerEntity var1, float var2) {

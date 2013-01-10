@@ -21,7 +21,7 @@ public class FlameParticle extends Particle {
         this.red = this.green = this.blue = 1.0F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2)) + 4;
         this.noClip = true;
-        this.setSprite(48);
+        this.setTextureCoordinates(48);
     }
 
     @Override

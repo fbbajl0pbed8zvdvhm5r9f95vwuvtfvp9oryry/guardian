@@ -145,7 +145,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isMultiplayer) {
                 this.setCustomer(var1);
-                var1.openTraderMenu(this);
+                var1.openTraderMenu(this, this.getCustomName());
             }
 
             return true;

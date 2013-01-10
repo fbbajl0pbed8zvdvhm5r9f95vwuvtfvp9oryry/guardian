@@ -13,7 +13,7 @@ public class SuspendedParticle extends Particle {
         this.red = 0.4F;
         this.green = 0.4F;
         this.blue = 0.7F;
-        this.setSprite(0);
+        this.setTextureCoordinates(0);
         this.setSize(0.01F, 0.01F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.2F);
         this.velocityX = var8 * 0.0;

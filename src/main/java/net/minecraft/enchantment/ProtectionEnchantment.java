@@ -46,10 +46,10 @@ public class ProtectionEnchantment extends Enchantment {
                 return MathHelper.floor(var3 * 1.25F);
             } else if (this.type == 2 && var2 == DamageSource.FALL) {
                 return MathHelper.floor(var3 * 2.5F);
-            } else if ((this.type != 3 || var2 != DamageSource.EXPLOSION_SCALED) && var2 != DamageSource.EXPLOSION) {
-                return this.type == 4 && var2.isProjectile() ? MathHelper.floor(var3 * 1.5F) : 0;
-            } else {
+            } else if (this.type == 3 && var2.isExplosive()) {
                 return MathHelper.floor(var3 * 1.5F);
+            } else {
+                return this.type == 4 && var2.isProjectile() ? MathHelper.floor(var3 * 1.5F) : 0;
             }
         }
     }

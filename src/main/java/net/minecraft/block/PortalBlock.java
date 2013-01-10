@@ -11,8 +11,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PortalBlock extends TransparentBlock {
-    public PortalBlock(int var1, int var2) {
-        super(var1, var2, Material.PORTAL, false);
+    public PortalBlock(int var1) {
+        super(var1, "portal", Material.PORTAL, false);
         this.setTicksRandomly(true);
     }
 

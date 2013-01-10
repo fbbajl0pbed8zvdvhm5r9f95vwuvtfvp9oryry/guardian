@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
@@ -27,7 +28,6 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     protected ChestBlock(int var1, int var2) {
         super(var1, Material.WOOD);
-        this.sprite = 26;
         this.type = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
@@ -89,51 +89,55 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = var1.getBlock(var2, var3, var4 - 1);
-        int var7 = var1.getBlock(var2, var3, var4 + 1);
-        int var8 = var1.getBlock(var2 - 1, var3, var4);
-        int var9 = var1.getBlock(var2 + 1, var3, var4);
-        byte var10 = 0;
-        int var11 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var11 == 0) {
-            var10 = 2;
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = var1.getBlock(var2, var3, var4 - 1);
+        int var8 = var1.getBlock(var2, var3, var4 + 1);
+        int var9 = var1.getBlock(var2 - 1, var3, var4);
+        int var10 = var1.getBlock(var2 + 1, var3, var4);
+        byte var11 = 0;
+        int var12 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        if (var12 == 0) {
+            var11 = 2;
         }
 
-        if (var11 == 1) {
-            var10 = 5;
+        if (var12 == 1) {
+            var11 = 5;
         }
 
-        if (var11 == 2) {
-            var10 = 3;
+        if (var12 == 2) {
+            var11 = 3;
         }
 
-        if (var11 == 3) {
-            var10 = 4;
+        if (var12 == 3) {
+            var11 = 4;
         }
 
-        if (var6 != this.id && var7 != this.id && var8 != this.id && var9 != this.id) {
-            var1.setBlockMetadata(var2, var3, var4, var10, 3);
+        if (var7 != this.id && var8 != this.id && var9 != this.id && var10 != this.id) {
+            var1.setBlockMetadata(var2, var3, var4, var11, 3);
         } else {
-            if ((var6 == this.id || var7 == this.id) && (var10 == 4 || var10 == 5)) {
-                if (var6 == this.id) {
-                    var1.setBlockMetadata(var2, var3, var4 - 1, var10, 3);
+            if ((var7 == this.id || var8 == this.id) && (var11 == 4 || var11 == 5)) {
+                if (var7 == this.id) {
+                    var1.setBlockMetadata(var2, var3, var4 - 1, var11, 3);
                 } else {
-                    var1.setBlockMetadata(var2, var3, var4 + 1, var10, 3);
+                    var1.setBlockMetadata(var2, var3, var4 + 1, var11, 3);
                 }
 
-                var1.setBlockMetadata(var2, var3, var4, var10, 3);
+                var1.setBlockMetadata(var2, var3, var4, var11, 3);
             }
 
-            if ((var8 == this.id || var9 == this.id) && (var10 == 2 || var10 == 3)) {
-                if (var8 == this.id) {
-                    var1.setBlockMetadata(var2 - 1, var3, var4, var10, 3);
+            if ((var9 == this.id || var10 == this.id) && (var11 == 2 || var11 == 3)) {
+                if (var9 == this.id) {
+                    var1.setBlockMetadata(var2 - 1, var3, var4, var11, 3);
                 } else {
-                    var1.setBlockMetadata(var2 + 1, var3, var4, var10, 3);
+                    var1.setBlockMetadata(var2 + 1, var3, var4, var11, 3);
                 }
 
-                var1.setBlockMetadata(var2, var3, var4, var10, 3);
+                var1.setBlockMetadata(var2, var3, var4, var11, 3);
             }
+        }
+
+        if (var6.hasCustomHoverName()) {
+            ((ChestBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
         }
     }
 
@@ -209,17 +213,6 @@ public class ChestBlock extends BlockWithBlockEntity {
 
             var1.setBlockMetadata(var2, var3, var4, var9, 3);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        return 4;
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        return 4;
     }
 
     @Override
@@ -390,6 +383,11 @@ public class ChestBlock extends BlockWithBlockEntity {
         return MathHelper.clamp(var6, 0, 15);
     }
 
+    @Override
+    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return var5 == 1 ? this.getSignal(var1, var2, var3, var4, var5) : 0;
+    }
+
     private static boolean isLockedByOcelot(World var0, int var1, int var2, int var3) {
         for (OcelotEntity var5 : var0.getEntitiesOfType(OcelotEntity.class, Box.getPool().create(var1, var2 + 1, var3, var1 + 1, var2 + 2, var3 + 1))) {
             OcelotEntity var6 = var5;
@@ -404,6 +402,12 @@ public class ChestBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("wood");
     }
 }
 

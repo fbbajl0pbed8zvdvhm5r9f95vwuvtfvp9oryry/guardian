@@ -1,58 +1,47 @@
 package net.minecraft.block;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.IronGolemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.SnowGolemEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class PumpkinBlock extends HorizontalFacingBlock {
     private boolean lit;
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite faceSprite;
 
-    protected PumpkinBlock(int var1, int var2, boolean var3) {
+    protected PumpkinBlock(int var1, boolean var2) {
         super(var1, Material.PUMPKIN);
-        this.sprite = var2;
         this.setTicksRandomly(true);
-        this.lit = var3;
+        this.lit = var2;
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 1) {
-            return this.sprite;
-        }
-
-        if (var1 == 0) {
-            return this.sprite;
-        }
-
-        int var3 = this.sprite + 1 + 16;
-        if (this.lit) {
-            var3++;
-        }
-
-        if (var2 == 2 && var1 == 2) {
-            return var3;
-        } else if (var2 == 3 && var1 == 5) {
-            return var3;
-        } else if (var2 == 0 && var1 == 3) {
-            return var3;
-        } else {
-            return var2 == 1 && var1 == 4 ? var3 : this.sprite + 16;
-        }
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        if (var1 == 1) {
-            return this.sprite;
+            return this.topSprite;
         } else if (var1 == 0) {
-            return this.sprite;
+            return this.topSprite;
+        } else if (var2 == 2 && var1 == 2) {
+            return this.faceSprite;
+        } else if (var2 == 3 && var1 == 5) {
+            return this.faceSprite;
+        } else if (var2 == 0 && var1 == 3) {
+            return this.faceSprite;
         } else {
-            return var1 == 3 ? this.sprite + 1 + 16 : this.sprite + 16;
+            return var2 == 1 && var1 == 4 ? this.faceSprite : this.sprite;
         }
     }
 
@@ -130,9 +119,17 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.faceSprite = var1.registerSprite(this.lit ? "pumpkin_jack" : "pumpkin_face");
+        this.topSprite = var1.registerSprite("pumpkin_top");
+        this.sprite = var1.registerSprite("pumpkin_side");
     }
 }
 

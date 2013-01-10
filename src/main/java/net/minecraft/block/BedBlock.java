@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.item.Item;
@@ -14,9 +16,15 @@ import net.minecraft.world.WorldView;
 
 public class BedBlock extends HorizontalFacingBlock {
     public static final int[][] BED_OFFSETS = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] spritesEnd;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] spritesSide;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] spritesTop;
 
     public BedBlock(int var1) {
-        super(var1, 134, Material.WOOL);
+        super(var1, Material.WOOL);
         this.setDefaultShape();
     }
 
@@ -92,25 +100,29 @@ public class BedBlock extends HorizontalFacingBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 0) {
-            return Block.PLANKS.sprite;
-        }
-
-        int var3 = getFacing(var2);
-        int var4 = Facings.BED_FACINGS[var3][var1];
-        if (isHeadOfBed(var2)) {
-            if (var4 == 2) {
-                return this.sprite + 2 + 16;
-            } else {
-                return var4 != 5 && var4 != 4 ? this.sprite + 1 : this.sprite + 1 + 16;
-            }
-        } else if (var4 == 3) {
-            return this.sprite - 1 + 16;
+            return Block.PLANKS.getSprite(var1);
         } else {
-            return var4 != 5 && var4 != 4 ? this.sprite : this.sprite + 16;
+            int var3 = getFacing(var2);
+            int var4 = Facings.BED_FACINGS[var3][var1];
+            int var5 = isHeadOfBed(var2) ? 1 : 0;
+            if ((var5 != 1 || var4 != 2) && (var5 != 0 || var4 != 3)) {
+                return var4 != 5 && var4 != 4 ? this.spritesTop[var5] : this.spritesSide[var5];
+            } else {
+                return this.spritesEnd[var5];
+            }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.spritesTop = new Sprite[]{var1.registerSprite("bed_feet_top"), var1.registerSprite("bed_head_top")};
+        this.spritesEnd = new Sprite[]{var1.registerSprite("bed_feet_end"), var1.registerSprite("bed_head_end")};
+        this.spritesSide = new Sprite[]{var1.registerSprite("bed_feet_side"), var1.registerSprite("bed_head_side")};
     }
 
     @Override
@@ -215,12 +227,6 @@ public class BedBlock extends HorizontalFacingBlock {
         return 1;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.BED.id;
-    }
-
     @Override
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (var6.abilities.creativeMode && isHeadOfBed(var5)) {
@@ -231,6 +237,12 @@ public class BedBlock extends HorizontalFacingBlock {
                 var1.removeBlock(var2, var3, var4);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.BED.id;
     }
 }
 

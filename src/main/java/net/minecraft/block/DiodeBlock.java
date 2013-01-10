@@ -4,7 +4,10 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -14,7 +17,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected final boolean powered;
 
     protected DiodeBlock(int var1, boolean var2) {
-        super(var1, 6, Material.DECORATION);
+        super(var1, Material.DECORATION);
         this.powered = var2;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
     }
@@ -54,15 +57,20 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 0) {
-            return this.powered ? 99 : 115;
-        } else if (var1 == 1) {
-            return this.powered ? 147 : 131;
+            return this.powered ? Block.REDSTONE_TORCH.getSprite(var1) : Block.UNLIT_REDSTONE_TORCH.getSprite(var1);
         } else {
-            return 5;
+            return var1 == 1 ? this.sprite : Block.DOUBLE_STONE_SLAB.getSprite(1);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.powered ? "repeater_lit" : "repeater");
     }
 
     @Environment(EnvType.CLIENT)
@@ -74,11 +82,6 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     @Override
     public int getRenderType() {
         return 36;
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        return this.getSprite(var1, 0);
     }
 
     @Override
@@ -183,11 +186,11 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var6, 3);
-        boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
-        if (var7) {
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
+        var1.setBlockMetadata(var2, var3, var4, var7, 3);
+        boolean var8 = this.shouldBePowered(var1, var2, var3, var4, var7);
+        if (var8) {
             var1.scheduleTick(var2, var3, var4, this.id, 1);
         }
     }

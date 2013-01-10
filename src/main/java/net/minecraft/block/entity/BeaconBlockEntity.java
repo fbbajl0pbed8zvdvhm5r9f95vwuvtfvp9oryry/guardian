@@ -28,6 +28,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     private int primaryEffect;
     private int secondaryEffect;
     private ItemStack inventory;
+    private String customName;
 
     @Override
     public void tick() {
@@ -237,7 +238,16 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInventoryName() {
-        return "container.beacon";
+        return this.hasCustomName() ? this.customName : "container.beacon";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override

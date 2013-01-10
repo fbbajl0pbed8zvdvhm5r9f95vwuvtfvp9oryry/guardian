@@ -26,5 +26,11 @@ public class DirectoryTexturePack extends AbstractTexturePack {
 
         return super.getResource(var1);
     }
+
+    @Override
+    public boolean checkCompatibility() {
+        File var1 = new File(this.file, "textures/");
+        return var1.exists();
+    }
 }
 

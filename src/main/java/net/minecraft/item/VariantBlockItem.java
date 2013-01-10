@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.render.texture.Sprite;
 
 public class VariantBlockItem extends BlockItem {
     private final Block spriteProvider;
@@ -18,7 +19,7 @@ public class VariantBlockItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1) {
         return this.spriteProvider.getSprite(2, var1);
     }
 

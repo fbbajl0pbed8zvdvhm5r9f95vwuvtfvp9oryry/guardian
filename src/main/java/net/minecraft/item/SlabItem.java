@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -23,7 +24,7 @@ public class SlabItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1) {
         return Block.BY_ID[this.id].getSprite(2, var1);
     }
 

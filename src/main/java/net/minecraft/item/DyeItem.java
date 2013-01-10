@@ -11,6 +11,8 @@ import net.minecraft.block.SaplingBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.WheatBlock;
 import net.minecraft.block.WoolBlock;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -21,9 +23,29 @@ public class DyeItem extends Item {
     public static final String[] TRANSLATION_KEYS = new String[]{
         "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "lightBlue", "magenta", "orange", "white"
     };
+    public static final String[] COLOR_NAMES = new String[]{
+        "dyePowder_black",
+        "dyePowder_red",
+        "dyePowder_green",
+        "dyePowder_brown",
+        "dyePowder_blue",
+        "dyePowder_purple",
+        "dyePowder_cyan",
+        "dyePowder_silver",
+        "dyePowder_gray",
+        "dyePowder_pink",
+        "dyePowder_lime",
+        "dyePowder_yellow",
+        "dyePowder_lightBlue",
+        "dyePowder_magenta",
+        "dyePowder_orange",
+        "dyePowder_white"
+    };
     public static final int[] COLORS = new int[]{
         1973019, 11743532, 3887386, 5320730, 2437522, 8073150, 2651799, 11250603, 4408131, 14188952, 4312372, 14602026, 6719955, 12801229, 15435844, 15790320
     };
+    @Environment(EnvType.CLIENT)
+    private Sprite[] itemSprites;
 
     public DyeItem(int var1) {
         super(var1);
@@ -34,9 +56,9 @@ public class DyeItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1) {
         int var2 = MathHelper.clamp(var1, 0, 15);
-        return this.sprite + var2 % 8 * 16 + var2 / 8;
+        return this.itemSprites[var2];
     }
 
     @Override
@@ -208,6 +230,16 @@ public class DyeItem extends Item {
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < 16; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.itemSprites = new Sprite[COLOR_NAMES.length];
+
+        for (int var2 = 0; var2 < COLOR_NAMES.length; var2++) {
+            this.itemSprites[var2] = var1.registerSprite(COLOR_NAMES[var2]);
         }
     }
 }

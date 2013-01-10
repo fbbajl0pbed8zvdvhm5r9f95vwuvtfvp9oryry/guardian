@@ -2,50 +2,64 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.effect.PotionHelper;
 import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.PotionItem;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemSpriteRenderer extends EntityRenderer {
+    private Item item;
     private int sprite;
+    private Sprite cachedSprite;
 
-    public ItemSpriteRenderer(int var1) {
-        this.sprite = var1;
+    public ItemSpriteRenderer(Item var1, int var2) {
+        this.item = var1;
+        this.sprite = var2;
+    }
+
+    public ItemSpriteRenderer(Item var1) {
+        this(var1, 0);
     }
 
     @Override
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        if (this.cachedSprite == null) {
+            this.cachedSprite = this.item.getSprite(this.sprite);
+        }
+
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glEnable(32826);
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.bindTexture("/gui/items.png");
         Tesselator var10 = Tesselator.INSTANCE;
-        if (this.sprite == 154) {
+        if (this.cachedSprite == PotionItem.getPotionSprite("potion_splash")) {
             int var11 = PotionHelper.getColor(((PotionEntity)var1).getStatusEffect(), false);
             float var12 = (var11 >> 16 & 0xFF) / 255.0F;
             float var13 = (var11 >> 8 & 0xFF) / 255.0F;
             float var14 = (var11 & 0xFF) / 255.0F;
             GL11.glColor3f(var12, var13, var14);
             GL11.glPushMatrix();
-            this.renderSprite(var10, 141);
+            this.renderSprite(var10, PotionItem.getPotionSprite("potion_contents"));
             GL11.glPopMatrix();
             GL11.glColor3f(1.0F, 1.0F, 1.0F);
         }
 
-        this.renderSprite(var10, this.sprite);
+        this.renderSprite(var10, this.cachedSprite);
         GL11.glDisable(32826);
         GL11.glPopMatrix();
     }
 
-    private void renderSprite(Tesselator var1, int var2) {
-        float var3 = (var2 % 16 * 16 + 0) / 256.0F;
-        float var4 = (var2 % 16 * 16 + 16) / 256.0F;
-        float var5 = (var2 / 16 * 16 + 0) / 256.0F;
-        float var6 = (var2 / 16 * 16 + 16) / 256.0F;
+    private void renderSprite(Tesselator var1, Sprite var2) {
+        float var3 = var2.getUMin();
+        float var4 = var2.getUMax();
+        float var5 = var2.getVMin();
+        float var6 = var2.getVMax();
         float var7 = 1.0F;
         float var8 = 0.5F;
         float var9 = 0.25F;

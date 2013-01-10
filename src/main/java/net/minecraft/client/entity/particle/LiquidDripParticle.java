@@ -25,7 +25,7 @@ public class LiquidDripParticle extends Particle {
             this.blue = 0.0F;
         }
 
-        this.setSprite(113);
+        this.setTextureCoordinates(113);
         this.setSize(0.01F, 0.01F);
         this.gravity = 0.06F;
         this.material = var8;
@@ -64,9 +64,9 @@ public class LiquidDripParticle extends Particle {
             this.velocityX *= 0.02;
             this.velocityY *= 0.02;
             this.velocityZ *= 0.02;
-            this.setSprite(113);
+            this.setTextureCoordinates(113);
         } else {
-            this.setSprite(112);
+            this.setTextureCoordinates(112);
         }
 
         this.move(this.velocityX, this.velocityY, this.velocityZ);
@@ -82,7 +82,7 @@ public class LiquidDripParticle extends Particle {
                 this.remove();
                 this.world.addParticle("splash", this.x, this.y, this.z, 0.0, 0.0, 0.0);
             } else {
-                this.setSprite(114);
+                this.setTextureCoordinates(114);
             }
 
             this.velocityX *= 0.7F;

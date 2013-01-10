@@ -168,7 +168,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (this.getItem() != null && this.getItem().id == Item.NETHER_STAR.id && var1 == DamageSource.EXPLOSION_SCALED) {
+        if (this.getItem() != null && this.getItem().id == Item.NETHER_STAR.id && var1.isExplosive()) {
             return false;
         }
 

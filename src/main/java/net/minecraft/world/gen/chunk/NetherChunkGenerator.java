@@ -340,55 +340,62 @@ public class NetherChunkGenerator implements ChunkSource {
             int var7 = var4 + this.random.nextInt(16) + 8;
             int var8 = this.random.nextInt(120) + 4;
             int var9 = var5 + this.random.nextInt(16) + 8;
-            new LiquidPocketFeature(Block.FLOWING_LAVA.id).place(this.world, this.random, var7, var8, var9);
+            new LiquidPocketFeature(Block.FLOWING_LAVA.id, false).place(this.world, this.random, var7, var8, var9);
         }
 
         int var12 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
 
         for (int var14 = 0; var14 < var12; var14++) {
             int var20 = var4 + this.random.nextInt(16) + 8;
-            int var26 = this.random.nextInt(120) + 4;
+            int var27 = this.random.nextInt(120) + 4;
             int var10 = var5 + this.random.nextInt(16) + 8;
-            new FirePatchFeature().place(this.world, this.random, var20, var26, var10);
+            new FirePatchFeature().place(this.world, this.random, var20, var27, var10);
         }
 
         var12 = this.random.nextInt(this.random.nextInt(10) + 1);
 
         for (int var15 = 0; var15 < var12; var15++) {
             int var21 = var4 + this.random.nextInt(16) + 8;
-            int var27 = this.random.nextInt(120) + 4;
-            int var32 = var5 + this.random.nextInt(16) + 8;
-            new UpsideDownGlowstoneClusterFeature().place(this.world, this.random, var21, var27, var32);
+            int var28 = this.random.nextInt(120) + 4;
+            int var34 = var5 + this.random.nextInt(16) + 8;
+            new UpsideDownGlowstoneClusterFeature().place(this.world, this.random, var21, var28, var34);
         }
 
         for (int var16 = 0; var16 < 10; var16++) {
             int var22 = var4 + this.random.nextInt(16) + 8;
-            int var28 = this.random.nextInt(128);
-            int var33 = var5 + this.random.nextInt(16) + 8;
-            new GlowstoneClusterFeature().place(this.world, this.random, var22, var28, var33);
+            int var29 = this.random.nextInt(128);
+            int var35 = var5 + this.random.nextInt(16) + 8;
+            new GlowstoneClusterFeature().place(this.world, this.random, var22, var29, var35);
         }
 
         if (this.random.nextInt(1) == 0) {
             int var17 = var4 + this.random.nextInt(16) + 8;
             int var23 = this.random.nextInt(128);
-            int var29 = var5 + this.random.nextInt(16) + 8;
-            new PlantFeature(Block.BROWN_MUSHROOM.id).place(this.world, this.random, var17, var23, var29);
+            int var30 = var5 + this.random.nextInt(16) + 8;
+            new PlantFeature(Block.BROWN_MUSHROOM.id).place(this.world, this.random, var17, var23, var30);
         }
 
         if (this.random.nextInt(1) == 0) {
             int var18 = var4 + this.random.nextInt(16) + 8;
             int var24 = this.random.nextInt(128);
-            int var30 = var5 + this.random.nextInt(16) + 8;
-            new PlantFeature(Block.RED_MUSHROOM.id).place(this.world, this.random, var18, var24, var30);
+            int var31 = var5 + this.random.nextInt(16) + 8;
+            new PlantFeature(Block.RED_MUSHROOM.id).place(this.world, this.random, var18, var24, var31);
         }
 
         VeinFeature var19 = new VeinFeature(Block.QUARTZ_ORE.id, 13, Block.NETHERRACK.id);
 
         for (int var25 = 0; var25 < 16; var25++) {
-            int var31 = var4 + this.random.nextInt(16);
-            int var34 = this.random.nextInt(108) + 10;
+            int var32 = var4 + this.random.nextInt(16);
+            int var36 = this.random.nextInt(108) + 10;
             int var11 = var5 + this.random.nextInt(16);
-            var19.place(this.world, this.random, var31, var34, var11);
+            var19.place(this.world, this.random, var32, var36, var11);
+        }
+
+        for (int var26 = 0; var26 < 16; var26++) {
+            int var33 = var4 + this.random.nextInt(16);
+            int var37 = this.random.nextInt(108) + 10;
+            int var38 = var5 + this.random.nextInt(16);
+            new LiquidPocketFeature(Block.FLOWING_LAVA.id, true).place(this.world, this.random, var33, var37, var38);
         }
 
         FallingBlock.fallImmediately = false;

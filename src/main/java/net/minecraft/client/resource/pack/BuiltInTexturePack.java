@@ -13,5 +13,10 @@ public class BuiltInTexturePack extends AbstractTexturePack {
     protected void loadDescription() {
         this.descriptionLine1 = "The default look of Minecraft";
     }
+
+    @Override
+    public boolean checkCompatibility() {
+        return true;
+    }
 }
 

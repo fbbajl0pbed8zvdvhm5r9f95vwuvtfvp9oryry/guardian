@@ -10,13 +10,17 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DispenserScreen extends InventoryMenuScreen {
+    public DispenserBlockEntity dispenser;
+
     public DispenserScreen(PlayerInventory var1, DispenserBlockEntity var2) {
         super(new DispenserMenu(var1, var2));
+        this.dispenser = var2;
     }
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer.draw(I18n.translate("container.dispenser"), 60, 6, 4210752);
+        String var3 = this.dispenser.hasCustomName() ? this.dispenser.getInventoryName() : I18n.translate(this.dispenser.getInventoryName());
+        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getWidth(var3) / 2, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 

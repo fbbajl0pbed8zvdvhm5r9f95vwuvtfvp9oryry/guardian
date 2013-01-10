@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -53,7 +54,7 @@ class CreativeInventoryScreen__CreativeInventorySlot extends InventorySlot {
     }
 
     @Override
-    public int getTexture() {
+    public Sprite getTexture() {
         return this.slot.getTexture();
     }
 

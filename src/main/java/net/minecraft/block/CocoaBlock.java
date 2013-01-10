@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -14,9 +16,24 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CocoaBlock extends HorizontalFacingBlock {
+    public static final String[] SPRITE_NAMES = new String[]{"cocoa_0", "cocoa_1", "cocoa_2"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] cocoaSprite;
+
     public CocoaBlock(int var1) {
-        super(var1, 168, Material.PLANT);
+        super(var1, Material.PLANT);
         this.setTicksRandomly(true);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return this.cocoaSprite[2];
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite setSprite(int var1) {
+        return this.cocoaSprite[var1];
     }
 
     @Override
@@ -94,9 +111,9 @@ public class CocoaBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 0) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 0) % 4;
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }
 
     @Override
@@ -142,6 +159,16 @@ public class CocoaBlock extends HorizontalFacingBlock {
     @Override
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.cocoaSprite = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.cocoaSprite.length; var2++) {
+            this.cocoaSprite[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+        }
     }
 }
 

@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -15,13 +17,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends TranslucentBlock {
-    private int spriteIndex;
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[][] SPRITE_NAMES = new String[][]{
+        {"leaves", "leaves_spruce", "leaves", "leaves_jungle"}, {"leaves_opaque", "leaves_spruce_opaque", "leaves_opaque", "leaves_jungle_opaque"}
+    };
+    @Environment(EnvType.CLIENT)
+    private int spriteIndex;
+    private Sprite[][] sprites = new Sprite[2][];
     int[] decayRegion;
 
-    protected LeavesBlock(int var1, int var2) {
-        super(var1, var2, Material.LEAVES, false);
-        this.spriteIndex = var2;
+    protected LeavesBlock(int var1) {
+        super(var1, Material.LEAVES, false);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -232,18 +238,24 @@ public class LeavesBlock extends TranslucentBlock {
     }
 
     @Override
-    public int getSprite(int var1, int var2) {
+    protected ItemStack getSilkTouchDrop(int var1) {
+        return new ItemStack(this.id, 1, var1 & 3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
         if ((var2 & 3) == 1) {
-            return this.sprite + 80;
+            return this.sprites[this.spriteIndex][1];
         } else {
-            return (var2 & 3) == 3 ? this.sprite + 144 : this.sprite;
+            return (var2 & 3) == 3 ? this.sprites[this.spriteIndex][3] : this.sprites[this.spriteIndex][0];
         }
     }
 
     @Environment(EnvType.CLIENT)
     public void setCulling(boolean var1) {
         this.culling = var1;
-        this.sprite = this.spriteIndex + (var1 ? 0 : 1);
+        this.spriteIndex = var1 ? 0 : 1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -255,9 +267,16 @@ public class LeavesBlock extends TranslucentBlock {
         var3.add(new ItemStack(var1, 1, 3));
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(this.id, 1, var1 & 3);
+    public void registerSprites(SpriteRegistry var1) {
+        for (int var2 = 0; var2 < SPRITE_NAMES.length; var2++) {
+            this.sprites[var2] = new Sprite[SPRITE_NAMES[var2].length];
+
+            for (int var3 = 0; var3 < SPRITE_NAMES[var2].length; var3++) {
+                this.sprites[var2][var3] = var1.registerSprite(SPRITE_NAMES[var2][var3]);
+            }
+        }
     }
 }
 

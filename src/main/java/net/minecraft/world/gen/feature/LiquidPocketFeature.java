@@ -6,9 +6,11 @@ import net.minecraft.world.World;
 
 public class LiquidPocketFeature extends Feature {
     private int liquidId;
+    private boolean canBeExposedToAir = false;
 
-    public LiquidPocketFeature(int var1) {
+    public LiquidPocketFeature(int var1, boolean var2) {
         this.liquidId = var1;
+        this.canBeExposedToAir = var2;
     }
 
     @Override
@@ -63,7 +65,7 @@ public class LiquidPocketFeature extends Feature {
             var7++;
         }
 
-        if (var6 == 4 && var7 == 1) {
+        if (!this.canBeExposedToAir && var6 == 4 && var7 == 1 || var6 == 5) {
             var1.setBlockWithMetadata(var3, var4, var5, this.liquidId, 0, 4);
             var1.doTicksImmediately = true;
             Block.BY_ID[this.liquidId].tick(var1, var3, var4, var5, var2);

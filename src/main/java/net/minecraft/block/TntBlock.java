@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -12,17 +17,23 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
-    public TntBlock(int var1, int var2) {
-        super(var1, var2, Material.TNT);
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite bottomSprite;
+
+    public TntBlock(int var1) {
+        super(var1, Material.TNT);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 0) {
-            return this.sprite + 2;
+            return this.bottomSprite;
         } else {
-            return var1 == 1 ? this.sprite + 1 : this.sprite;
+            return var1 == 1 ? this.topSprite : this.sprite;
         }
     }
 
@@ -49,21 +60,25 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void onExploded(World var1, int var2, int var3, int var4) {
+    public void onExploded(World var1, int var2, int var3, int var4, Explosion var5) {
         if (!var1.isMultiplayer) {
-            PrimedTntEntity var5 = new PrimedTntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F);
-            var5.fuseTimer = var1.random.nextInt(var5.fuseTimer / 4) + var5.fuseTimer / 8;
-            var1.addEntity(var5);
+            PrimedTntEntity var6 = new PrimedTntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var5.getSource());
+            var6.fuseTimer = var1.random.nextInt(var6.fuseTimer / 4) + var6.fuseTimer / 8;
+            var1.addEntity(var6);
         }
     }
 
     @Override
     public void onBroken(World var1, int var2, int var3, int var4, int var5) {
+        this.ignite(var1, var2, var3, var4, var5, null);
+    }
+
+    public void ignite(World var1, int var2, int var3, int var4, int var5, MobEntity var6) {
         if (!var1.isMultiplayer) {
             if ((var5 & 1) == 1) {
-                PrimedTntEntity var6 = new PrimedTntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F);
-                var1.addEntity(var6);
-                var1.playSound(var6, "random.fuse", 1.0F, 1.0F);
+                PrimedTntEntity var7 = new PrimedTntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var6);
+                var1.addEntity(var7);
+                var1.playSound(var7, "random.fuse", 1.0F, 1.0F);
             }
         }
     }
@@ -71,7 +86,7 @@ public class TntBlock extends Block {
     @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var5.getItemInHand() != null && var5.getItemInHand().id == Item.FLINT_AND_STEEL.id) {
-            this.onBroken(var1, var2, var3, var4, 1);
+            this.ignite(var1, var2, var3, var4, 1, var5);
             var1.removeBlock(var2, var3, var4);
             return true;
         } else {
@@ -84,7 +99,7 @@ public class TntBlock extends Block {
         if (var5 instanceof ArrowEntity && !var1.isMultiplayer) {
             ArrowEntity var6 = (ArrowEntity)var5;
             if (var6.isOnFire()) {
-                this.onBroken(var1, var2, var3, var4, 1);
+                this.ignite(var1, var2, var3, var4, 1, var6.shooter instanceof MobEntity ? (MobEntity)var6.shooter : null);
                 var1.removeBlock(var2, var3, var4);
             }
         }
@@ -93,6 +108,14 @@ public class TntBlock extends Block {
     @Override
     public boolean shouldDropItemsOnExplosion(Explosion var1) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("tnt_side");
+        this.topSprite = var1.registerSprite("tnt_top");
+        this.bottomSprite = var1.registerSprite("tnt_bottom");
     }
 }
 

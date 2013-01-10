@@ -2,14 +2,22 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.nbt.NbtCompound;
 
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
+    private static final String[] OVERLAYS = new String[]{"helmetCloth_overlay", "chestplateCloth_overlay", "leggingsCloth_overlay", "bootsCloth_overlay"};
+    public static final String[] EMPTY_SLOTS = new String[]{"slot_empty_helmet", "slot_empty_chestplate", "slot_empty_leggings", "slot_empty_boots"};
     public final int slot;
     public final int protection;
     public final int material;
     private final ArmorItem__Tier tier;
+    @Environment(EnvType.CLIENT)
+    private Sprite overlaySprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite sprite;
 
     public ArmorItem(int var1, ArmorItem__Tier var2, int var3, int var4) {
         super(var1);
@@ -82,8 +90,8 @@ public class ArmorItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        return var2 == 1 ? this.sprite + 144 : super.getSprite(var1, var2);
+    public Sprite getSprite(int var1, int var2) {
+        return var2 == 1 ? this.overlaySprite : super.getSprite(var1, var2);
     }
 
     public void removeColor(ItemStack var1) {
@@ -120,6 +128,33 @@ public class ArmorItem extends Item {
     @Override
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
         return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        if (this.tier == ArmorItem__Tier.CLOTH) {
+            this.overlaySprite = var1.registerSprite(OVERLAYS[this.slot]);
+        }
+
+        this.sprite = var1.registerSprite(EMPTY_SLOTS[this.slot]);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getTexture(int var0) {
+        switch (var0) {
+            case 0:
+                return Item.DIAMOND_HELMET.sprite;
+            case 1:
+                return Item.DIAMOND_CHESTPLATE.sprite;
+            case 2:
+                return Item.DIAMOND_LEGGINGS.sprite;
+            case 3:
+                return Item.DIAMOND_BOOTS.sprite;
+            default:
+                return null;
+        }
     }
 }
 

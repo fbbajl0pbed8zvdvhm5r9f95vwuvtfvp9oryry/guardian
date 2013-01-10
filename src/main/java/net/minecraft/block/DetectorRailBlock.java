@@ -9,13 +9,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DetectorRailBlock extends AbstractRailBlock {
-    public DetectorRailBlock(int var1, int var2) {
-        super(var1, var2, true);
+    public DetectorRailBlock(int var1) {
+        super(var1, true);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 20;
     }
 
@@ -52,7 +52,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Override
     public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         if ((var1.getBlockMetadata(var2, var3, var4) & 8) == 0) {
-            return 15;
+            return 0;
         } else {
             return var5 == 1 ? 15 : 0;
         }
@@ -84,7 +84,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         if (var7) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 }

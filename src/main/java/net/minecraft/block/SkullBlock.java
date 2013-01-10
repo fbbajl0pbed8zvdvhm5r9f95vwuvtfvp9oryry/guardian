@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -20,7 +21,6 @@ import net.minecraft.world.WorldView;
 public class SkullBlock extends BlockWithBlockEntity {
     protected SkullBlock(int var1) {
         super(var1, Material.DECORATION);
-        this.sprite = 104;
         this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
     }
 
@@ -68,9 +68,9 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }
 
     @Override
@@ -242,6 +242,11 @@ public class SkullBlock extends BlockWithBlockEntity {
 
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         return var6 != null && var6 instanceof SkullBlockEntity ? ((SkullBlockEntity)var6).getType() == var5 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

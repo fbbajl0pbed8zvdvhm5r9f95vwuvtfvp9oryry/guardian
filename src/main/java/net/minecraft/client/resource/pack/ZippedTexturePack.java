@@ -3,6 +3,7 @@ package net.minecraft.client.resource.pack;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import net.fabricmc.api.EnvType;
@@ -52,6 +53,26 @@ public class ZippedTexturePack extends AbstractTexturePack {
                 this.zip = new ZipFile(this.file);
             } catch (IOException var2) {
             }
+        }
+    }
+
+    @Override
+    public boolean checkCompatibility() {
+        this.open();
+
+        try {
+            Enumeration var1 = this.zip.entries();
+
+            while (var1.hasMoreElements()) {
+                ZipEntry var2 = (ZipEntry)var1.nextElement();
+                if (var2.getName().startsWith("textures/")) {
+                    return true;
+                }
+            }
+
+            return false;
+        } catch (Exception var3) {
+            return false;
         }
     }
 }

@@ -3,13 +3,19 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
+    private static final String[] SPRITE_NAMES = new String[]{"netherStalk_0", "netherStalk_1", "netherStalk_2"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sprites;
+
     protected NetherWartBlock(int var1) {
-        super(var1, 226);
+        super(var1);
         this.setTicksRandomly(true);
         float var2 = 0.5F;
         this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
@@ -36,12 +42,13 @@ public class NetherWartBlock extends PlantBlock {
         super.tick(var1, var2, var3, var4, var5);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var2 >= 3) {
-            return this.sprite + 2;
+            return this.sprites[2];
         } else {
-            return var2 > 0 ? this.sprite + 1 : this.sprite;
+            return var2 > 0 ? this.sprites[1] : this.sprites[0];
         }
     }
 
@@ -81,6 +88,16 @@ public class NetherWartBlock extends PlantBlock {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return Item.NETHER_WART.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprites = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.sprites.length; var2++) {
+            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+        }
     }
 }
 

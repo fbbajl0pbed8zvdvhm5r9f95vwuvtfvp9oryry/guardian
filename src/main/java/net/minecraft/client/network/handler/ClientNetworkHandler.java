@@ -275,11 +275,7 @@ public class ClientNetworkHandler extends PacketHandler {
         double var6 = var1.z / 32.0;
         Entity var8 = null;
         if (var1.type == 10) {
-            var8 = new MinecartEntity(this.world, var2, var4, var6, 0);
-        } else if (var1.type == 11) {
-            var8 = new MinecartEntity(this.world, var2, var4, var6, 1);
-        } else if (var1.type == 12) {
-            var8 = new MinecartEntity(this.world, var2, var4, var6, 2);
+            var8 = MinecartEntity.create(this.world, var2, var4, var6, var1.data);
         } else if (var1.type == 90) {
             Entity var9 = this.getEntity(var1.data);
             if (var9 instanceof PlayerEntity) {
@@ -320,7 +316,7 @@ public class ClientNetworkHandler extends PacketHandler {
         } else if (var1.type == 1) {
             var8 = new BoatEntity(this.world, var2, var4, var6);
         } else if (var1.type == 50) {
-            var8 = new PrimedTntEntity(this.world, var2, var4, var6);
+            var8 = new PrimedTntEntity(this.world, var2, var4, var6, null);
         } else if (var1.type == 51) {
             var8 = new EnderCrystalEntity(this.world, var2, var4, var6);
         } else if (var1.type == 2) {
@@ -807,7 +803,7 @@ public class ClientNetworkHandler extends PacketHandler {
         LocalClientPlayerEntity var2 = this.minecraft.player;
         switch (var1.type) {
             case 0:
-                var2.openChestMenu(new SimpleInventory(var1.displayName, var1.size));
+                var2.openChestMenu(new SimpleInventory(var1.displayName, var1.hasCustomName, var1.size));
                 var2.menu.networkId = var1.menuId;
                 break;
             case 1:
@@ -815,27 +811,49 @@ public class ClientNetworkHandler extends PacketHandler {
                 var2.menu.networkId = var1.menuId;
                 break;
             case 2:
-                var2.openFurnaceMenu(new FurnaceBlockEntity());
+                FurnaceBlockEntity var3 = new FurnaceBlockEntity();
+                if (var1.hasCustomName) {
+                    var3.setCustomName(var1.displayName);
+                }
+
+                var2.openFurnaceMenu(var3);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 3:
-                var2.openDispenserMenu(new DispenserBlockEntity());
+                DispenserBlockEntity var5 = new DispenserBlockEntity();
+                if (var1.hasCustomName) {
+                    var5.setCustomName(var1.displayName);
+                }
+
+                var2.openDispenserMenu(var5);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 4:
-                var2.openEnchantingTableMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.openEnchantingTableMenu(
+                    MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z), var1.hasCustomName ? var1.displayName : null
+                );
                 var2.menu.networkId = var1.menuId;
                 break;
             case 5:
-                var2.openBrewingStandMenu(new BrewingStandBlockEntity());
+                BrewingStandBlockEntity var4 = new BrewingStandBlockEntity();
+                if (var1.hasCustomName) {
+                    var4.setCustomName(var1.displayName);
+                }
+
+                var2.openBrewingStandMenu(var4);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 6:
-                var2.openTraderMenu(new ClientTrader(var2));
+                var2.openTraderMenu(new ClientTrader(var2), var1.hasCustomName ? var1.displayName : null);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 7:
-                var2.openBeaconMenu(new BeaconBlockEntity());
+                BeaconBlockEntity var6 = new BeaconBlockEntity();
+                var2.openBeaconMenu(var6);
+                if (var1.hasCustomName) {
+                    var6.setCustomName(var1.displayName);
+                }
+
                 var2.menu.networkId = var1.menuId;
                 break;
             case 8:

@@ -5,22 +5,32 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.effect.PotionHelper;
 import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
-public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
+public class BrewingStandBlockEntity extends BlockEntity implements SidedInventory {
     private ItemStack[] inventory = new ItemStack[4];
     private int timer;
     private int hasPotion;
     private int ingredient;
+    private String customName;
 
     @Override
     public String getInventoryName() {
-        return "container.brewing";
+        return this.hasCustomName() ? this.customName : "container.brewing";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override
@@ -147,6 +157,9 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.timer = var1.getShort("BrewTime");
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
+        }
     }
 
     @Override
@@ -165,6 +178,9 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override
@@ -239,6 +255,16 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         }
 
         return var1;
+    }
+
+    @Override
+    public int getFirstSlot(int var1) {
+        return var1 == 1 ? 3 : 0;
+    }
+
+    @Override
+    public int getSlotCount(int var1) {
+        return var1 == 1 ? 1 : 3;
     }
 }
 

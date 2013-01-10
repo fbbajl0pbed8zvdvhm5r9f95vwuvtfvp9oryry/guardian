@@ -4,23 +4,24 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
 public class WoolBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite[] blockSprite;
+
     public WoolBlock() {
-        super(35, 64, Material.WOOL);
+        super(35, Material.WOOL);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        if (var2 == 0) {
-            return this.sprite;
-        }
-
-        var2 = ~(var2 & 15);
-        return 113 + ((var2 & 8) >> 3) + (var2 & 7) * 16;
+    public Sprite getSprite(int var1, int var2) {
+        return this.blockSprite[var2];
     }
 
     @Override
@@ -41,6 +42,16 @@ public class WoolBlock extends Block {
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < 16; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.blockSprite = new Sprite[16];
+
+        for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
+            this.blockSprite[var2] = var1.registerSprite("cloth_" + var2);
         }
     }
 }

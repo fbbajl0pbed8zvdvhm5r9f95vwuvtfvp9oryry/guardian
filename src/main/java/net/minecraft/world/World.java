@@ -23,6 +23,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -502,11 +503,7 @@ public abstract class World implements WorldView {
         if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 < 30000000) {
             if (var4) {
                 int var5 = this.getBlock(var1, var2, var3);
-                if (var5 == Block.STONE_SLAB.id
-                    || var5 == Block.WOODEN_SLAB.id
-                    || var5 == Block.FARMLAND.id
-                    || var5 == Block.STONE_STAIRS.id
-                    || var5 == Block.OAK_STAIRS.id) {
+                if (Block.USES_NEIGHBOR_LIGHT[var5]) {
                     int var6 = this.getRawBrightness(var1, var2 + 1, var3, false);
                     int var7 = this.getRawBrightness(var1 + 1, var2, var3, false);
                     int var8 = this.getRawBrightness(var1 - 1, var2, var3, false);
@@ -2442,34 +2439,34 @@ public abstract class World implements WorldView {
         this.entitiesToRemove.addAll(var1);
     }
 
-    public boolean canPlace(int var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7) {
-        int var8 = this.getBlock(var2, var3, var4);
-        Block var9 = Block.BY_ID[var8];
-        Block var10 = Block.BY_ID[var1];
-        Box var11 = var10.getCollisionShape(this, var2, var3, var4);
+    public boolean canPlace(int var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7, ItemStack var8) {
+        int var9 = this.getBlock(var2, var3, var4);
+        Block var10 = Block.BY_ID[var9];
+        Block var11 = Block.BY_ID[var1];
+        Box var12 = var11.getCollisionShape(this, var2, var3, var4);
         if (var5) {
-            var11 = null;
+            var12 = null;
         }
 
-        if (var11 != null && !this.isUnobstructed(var11, var7)) {
+        if (var12 != null && !this.isUnobstructed(var12, var7)) {
             return false;
         }
 
-        if (var9 != null
+        if (var10 != null
             && (
-                var9 == Block.FLOWING_WATER
-                    || var9 == Block.WATER
-                    || var9 == Block.FLOWING_LAVA
-                    || var9 == Block.LAVA
-                    || var9 == Block.FIRE
-                    || var9.material.isReplaceable()
+                var10 == Block.FLOWING_WATER
+                    || var10 == Block.WATER
+                    || var10 == Block.FLOWING_LAVA
+                    || var10 == Block.LAVA
+                    || var10 == Block.FIRE
+                    || var10.material.isReplaceable()
             )) {
-            var9 = null;
+            var10 = null;
         }
 
-        return var9 != null && var9.material == Material.DECORATION && var10 == Block.ANVIL
+        return var10 != null && var10.material == Material.DECORATION && var11 == Block.ANVIL
             ? true
-            : var1 > 0 && var9 == null && var10.canBePlaced(this, var2, var3, var4, var6);
+            : var1 > 0 && var10 == null && var11.canBePlaced(this, var2, var3, var4, var6, var8);
     }
 
     public Path findPath(Entity var1, Entity var2, float var3, boolean var4, boolean var5, boolean var6, boolean var7) {

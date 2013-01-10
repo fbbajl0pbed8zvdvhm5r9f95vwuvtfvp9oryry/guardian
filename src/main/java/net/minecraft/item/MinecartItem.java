@@ -20,7 +20,8 @@ public class MinecartItem extends Item {
         int var11 = var3.getBlock(var4, var5, var6);
         if (AbstractRailBlock.isRail(var11)) {
             if (!var3.isMultiplayer) {
-                var3.addEntity(new MinecartEntity(var3, var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, this.type));
+                MinecartEntity var12 = MinecartEntity.create(var3, var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, this.type);
+                var3.addEntity(var12);
             }
 
             var1.size--;

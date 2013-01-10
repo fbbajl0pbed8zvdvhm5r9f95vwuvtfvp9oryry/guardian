@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
@@ -177,6 +178,12 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("piston_top");
     }
 }
 

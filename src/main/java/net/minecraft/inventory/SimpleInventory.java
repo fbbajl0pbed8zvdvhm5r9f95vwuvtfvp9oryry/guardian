@@ -9,11 +9,13 @@ public class SimpleInventory implements Inventory {
     private int size;
     private ItemStack[] items;
     private List listeners;
+    private boolean hasCustomName;
 
-    public SimpleInventory(String var1, int var2) {
+    public SimpleInventory(String var1, boolean var2, int var3) {
         this.name = var1;
-        this.size = var2;
-        this.items = new ItemStack[var2];
+        this.hasCustomName = var2;
+        this.size = var3;
+        this.items = new ItemStack[var3];
     }
 
     @Override
@@ -72,6 +74,11 @@ public class SimpleInventory implements Inventory {
     @Override
     public String getInventoryName() {
         return this.name;
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.hasCustomName;
     }
 
     @Override

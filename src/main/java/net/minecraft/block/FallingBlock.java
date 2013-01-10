@@ -9,23 +9,23 @@ import net.minecraft.world.World;
 public class FallingBlock extends Block {
     public static boolean fallImmediately = false;
 
-    public FallingBlock(int var1, int var2) {
-        super(var1, var2, Material.SAND);
+    public FallingBlock(int var1) {
+        super(var1, Material.SAND);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    public FallingBlock(int var1, int var2, Material var3) {
-        super(var1, var2, var3);
+    public FallingBlock(int var1, Material var2) {
+        super(var1, var2);
     }
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
     }
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
     }
 
     @Override
@@ -63,7 +63,7 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 2;
     }
 

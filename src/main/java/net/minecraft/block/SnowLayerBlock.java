@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -15,11 +16,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SnowLayerBlock extends Block {
-    protected SnowLayerBlock(int var1, int var2) {
-        super(var1, var2, Material.SNOW_LAYER);
+    protected SnowLayerBlock(int var1) {
+        super(var1, Material.SNOW_LAYER);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("snow");
     }
 
     @Override

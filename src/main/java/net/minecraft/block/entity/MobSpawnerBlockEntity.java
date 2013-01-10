@@ -36,7 +36,15 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     }
 
     public String getType() {
-        return this.nextEntry == null ? this.type : this.nextEntry.type;
+        if (this.nextEntry == null) {
+            if (this.type.equals("Minecart")) {
+                this.type = "MinecartRideable";
+            }
+
+            return this.type;
+        } else {
+            return this.nextEntry.type;
+        }
     }
 
     public void setType(String var1) {
@@ -94,13 +102,13 @@ public class MobSpawnerBlockEntity extends BlockEntity {
                     }
 
                     if (var13 != null) {
-                        double var14 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
+                        double var15 = this.x + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
                         double var7 = this.y + this.world.random.nextInt(3) - 1;
                         double var9 = this.z + (this.world.random.nextDouble() - this.world.random.nextDouble()) * this.spawnRange;
                         MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
-                        var13.setPositionAndAngles(var14, var7, var9, this.world.random.nextFloat() * 360.0F, 0.0F);
+                        var13.setPositionAndAngles(var15, var7, var9, this.world.random.nextFloat() * 360.0F, 0.0F);
                         if (var11 == null || var11.canSpawn()) {
-                            this.prepareEntityForSpawning(var13);
+                            var13 = this.prepareEntityForSpawning(var13);
                             this.world.addEntity(var13);
                             this.world.doEvent(2004, this.x, this.y, this.z, 0);
                             if (var11 != null) {
@@ -121,7 +129,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         }
     }
 
-    public void prepareEntityForSpawning(Entity var1) {
+    public Entity prepareEntityForSpawning(Entity var1) {
         if (this.nextEntry != null) {
             NbtCompound var2 = new NbtCompound();
             var1.writeNbt(var2);
@@ -134,6 +142,8 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         } else if (var1 instanceof MobEntity && var1.world != null) {
             ((MobEntity)var1).setEntityVariety();
         }
+
+        return var1;
     }
 
     private void delay() {
@@ -226,7 +236,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
     public Entity getDisplayEntity() {
         if (this.displayEntity == null) {
             Entity var1 = Entities.createSilently(this.getType(), null);
-            this.prepareEntityForSpawning(var1);
+            var1 = this.prepareEntityForSpawning(var1);
             this.displayEntity = var1;
         }
 

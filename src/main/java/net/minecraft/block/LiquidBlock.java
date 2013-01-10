@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -11,8 +13,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class LiquidBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sprites;
+
     protected LiquidBlock(int var1, Material var2) {
-        super(var1, (var2 == Material.LAVA ? 14 : 12) * 16 + 13, var2);
+        super(var1, var2);
         float var3 = 0.0F;
         float var4 = 0.0F;
         this.setShape(0.0F + var4, 0.0F + var3, 0.0F + var4, 1.0F + var4, 1.0F + var3, 1.0F + var4);
@@ -61,13 +66,14 @@ public abstract class LiquidBlock extends Block {
         return (var0 + 1) / 9.0F;
     }
 
-    @Override
-    public int getSprite(int var1) {
-        return var1 != 0 && var1 != 1 ? this.sprite + 1 : this.sprite;
-    }
-
     protected int getLiquidState(World var1, int var2, int var3, int var4) {
         return var1.getMaterial(var2, var3, var4) == this.material ? var1.getBlockMetadata(var2, var3, var4) : -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return var1 != 0 && var1 != 1 ? this.sprites[1] : this.sprites[0];
     }
 
     protected int getLiquidDepth(WorldView var1, int var2, int var3, int var4) {
@@ -110,6 +116,11 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
+    @Override
+    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+        return null;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
@@ -121,11 +132,6 @@ public abstract class LiquidBlock extends Block {
         } else {
             return var6 == Material.ICE ? false : super.shouldRenderFace(var1, var2, var3, var4, var5);
         }
-    }
-
-    @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        return null;
     }
 
     @Override
@@ -233,17 +239,14 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         if (this.material == Material.WATER) {
             return 5;
+        } else if (this.material == Material.LAVA) {
+            return var1.dimension.noSky ? 10 : 30;
         } else {
-            return this.material == Material.LAVA ? 30 : 0;
+            return 0;
         }
-    }
-
-    @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        this.checkBlockCollisions(var1, var2, var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -385,14 +388,19 @@ public abstract class LiquidBlock extends Block {
     public static double getFlowAngle(WorldView var0, int var1, int var2, int var3, Material var4) {
         Vec3d var5 = null;
         if (var4 == Material.WATER) {
-            var5 = ((LiquidBlock)Block.FLOWING_WATER).getFlow(var0, var1, var2, var3);
+            var5 = Block.FLOWING_WATER.getFlow(var0, var1, var2, var3);
         }
 
         if (var4 == Material.LAVA) {
-            var5 = ((LiquidBlock)Block.FLOWING_LAVA).getFlow(var0, var1, var2, var3);
+            var5 = Block.FLOWING_LAVA.getFlow(var0, var1, var2, var3);
         }
 
         return var5.x == 0.0 && var5.z == 0.0 ? -1000.0 : Math.atan2(var5.z, var5.x) - (Math.PI / 2);
+    }
+
+    @Override
+    public void onAdded(World var1, int var2, int var3, int var4) {
+        this.checkBlockCollisions(var1, var2, var3, var4);
     }
 
     @Override
@@ -443,6 +451,29 @@ public abstract class LiquidBlock extends Block {
 
         for (int var5 = 0; var5 < 8; var5++) {
             var1.addParticle("largesmoke", var2 + Math.random(), var3 + 1.2, var4 + Math.random(), 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        if (this.material == Material.LAVA) {
+            this.sprites = new Sprite[]{var1.registerSprite("lava"), var1.registerSprite("lava_flow")};
+        } else {
+            this.sprites = new Sprite[]{var1.registerSprite("water"), var1.registerSprite("water_flow")};
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Sprite getSprite(String var0) {
+        if (var0 == "water") {
+            return Block.FLOWING_WATER.sprites[0];
+        } else if (var0 == "water_flow") {
+            return Block.FLOWING_WATER.sprites[1];
+        } else if (var0 == "lava") {
+            return Block.FLOWING_LAVA.sprites[0];
+        } else {
+            return var0 == "lava_flow" ? Block.FLOWING_LAVA.sprites[1] : null;
         }
     }
 }

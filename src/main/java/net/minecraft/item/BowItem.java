@@ -1,5 +1,9 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -8,6 +12,10 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
+    public static final String[] BOW_PULLING_LEVELS = new String[]{"bow_pull_0", "bow_pull_1", "bow_pull_2"};
+    @Environment(EnvType.CLIENT)
+    private Sprite[] bowSprites;
+
     public BowItem(int var1) {
         super(var1);
         this.maxStackSize = 1;
@@ -90,6 +98,22 @@ public class BowItem extends Item {
     @Override
     public int getEnchantability() {
         return 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.bowSprites = new Sprite[BOW_PULLING_LEVELS.length];
+
+        for (int var2 = 0; var2 < this.bowSprites.length; var2++) {
+            this.bowSprites[var2] = var1.registerSprite(BOW_PULLING_LEVELS[var2]);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getBowSprite(int var1) {
+        return this.bowSprites[var1];
     }
 }
 

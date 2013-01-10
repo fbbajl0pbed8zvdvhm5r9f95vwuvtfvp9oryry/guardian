@@ -6,6 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -15,17 +17,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class FurnaceBlock extends BlockWithBlockEntity {
     private final Random random = new Random();
     private final boolean lit;
     private static boolean ignoreBlockRemoval = false;
+    @Environment(EnvType.CLIENT)
+    private Sprite furnaceTopSprite;
+    @Environment(EnvType.CLIENT)
+    private Sprite furnaceFrontSprite;
 
     protected FurnaceBlock(int var1, boolean var2) {
         super(var1, Material.STONE);
         this.lit = var2;
-        this.sprite = 45;
     }
 
     @Override
@@ -68,19 +72,22 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 1) {
-            return this.sprite + 17;
-        } else if (var5 == 0) {
-            return this.sprite + 17;
+    public Sprite getSprite(int var1, int var2) {
+        if (var1 == 1) {
+            return this.furnaceTopSprite;
+        } else if (var1 == 0) {
+            return this.furnaceTopSprite;
         } else {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            if (var5 != var6) {
-                return this.sprite;
-            } else {
-                return this.lit ? this.sprite + 16 : this.sprite - 1;
-            }
+            return var1 != var2 ? this.sprite : this.furnaceFrontSprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("furnace_side");
+        this.furnaceFrontSprite = var1.registerSprite(this.lit ? "furnace_front_lit" : "furnace_front");
+        this.furnaceTopSprite = var1.registerSprite("furnace_top");
     }
 
     @Environment(EnvType.CLIENT)
@@ -106,17 +113,6 @@ public class FurnaceBlock extends BlockWithBlockEntity {
                 var1.addParticle("smoke", var7 + var11, var8, var9 + var10, 0.0, 0.0, 0.0);
                 var1.addParticle("flame", var7 + var11, var8, var9 + var10, 0.0, 0.0, 0.0);
             }
-        }
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        if (var1 == 1) {
-            return this.sprite + 17;
-        } else if (var1 == 0) {
-            return this.sprite + 17;
-        } else {
-            return var1 == 3 ? this.sprite - 1 : this.sprite;
         }
     }
 
@@ -158,22 +154,26 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var6 == 0) {
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        if (var7 == 0) {
             var1.setBlockMetadata(var2, var3, var4, 2, 2);
         }
 
-        if (var6 == 1) {
+        if (var7 == 1) {
             var1.setBlockMetadata(var2, var3, var4, 5, 2);
         }
 
-        if (var6 == 2) {
+        if (var7 == 2) {
             var1.setBlockMetadata(var2, var3, var4, 3, 2);
         }
 
-        if (var6 == 3) {
+        if (var7 == 3) {
             var1.setBlockMetadata(var2, var3, var4, 4, 2);
+        }
+
+        if (var6.hasCustomHoverName()) {
+            ((FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
         }
     }
 

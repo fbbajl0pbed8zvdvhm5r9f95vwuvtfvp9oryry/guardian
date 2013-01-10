@@ -7,7 +7,7 @@ import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -16,11 +16,12 @@ import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
-public class FurnaceBlockEntity extends BlockEntity implements Inventory {
+public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     private ItemStack[] inventory = new ItemStack[3];
     public int fuelTime = 0;
     public int totalFuelTime = 0;
     public int cookTime = 0;
+    private String customName;
 
     @Override
     public int getSize() {
@@ -73,7 +74,16 @@ public class FurnaceBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInventoryName() {
-        return "container.furnace";
+        return this.hasCustomName() ? this.customName : "container.furnace";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override
@@ -93,6 +103,9 @@ public class FurnaceBlockEntity extends BlockEntity implements Inventory {
         this.fuelTime = var1.getShort("BurnTime");
         this.cookTime = var1.getShort("CookTime");
         this.totalFuelTime = getFuelTime(this.inventory[1]);
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
+        }
     }
 
     @Override
@@ -112,6 +125,9 @@ public class FurnaceBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override
@@ -278,6 +294,20 @@ public class FurnaceBlockEntity extends BlockEntity implements Inventory {
         } else {
             return var1 == 1 ? isFuel(var2) : true;
         }
+    }
+
+    @Override
+    public int getFirstSlot(int var1) {
+        if (var1 == 0) {
+            return 2;
+        } else {
+            return var1 == 1 ? 0 : 1;
+        }
+    }
+
+    @Override
+    public int getSlotCount(int var1) {
+        return 1;
     }
 }
 

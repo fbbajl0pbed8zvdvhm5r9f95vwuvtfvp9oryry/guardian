@@ -3,18 +3,27 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
-    public FenceGateBlock(int var1, int var2) {
-        super(var1, var2, Material.WOOD);
+    public FenceGateBlock(int var1) {
+        super(var1, Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return Block.PLANKS.getSprite(var1);
     }
 
     @Override
@@ -65,9 +74,9 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }
 
     @Override
@@ -114,6 +123,11 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

@@ -14,6 +14,8 @@ public class BlockRecipes {
         var1.registerShaped(new ItemStack(Block.SANDSTONE), "##", "##", '#', Block.SAND);
         var1.registerShaped(new ItemStack(Block.SANDSTONE, 4, 2), "##", "##", '#', Block.SANDSTONE);
         var1.registerShaped(new ItemStack(Block.SANDSTONE, 1, 1), "#", "#", '#', new ItemStack(Block.STONE_SLAB, 1, 1));
+        var1.registerShaped(new ItemStack(Block.QUARTZ_BLOCK, 1, 1), "#", "#", '#', new ItemStack(Block.STONE_SLAB, 1, 7));
+        var1.registerShaped(new ItemStack(Block.QUARTZ_BLOCK, 2, 2), "#", "#", '#', new ItemStack(Block.QUARTZ_BLOCK, 1, 0));
         var1.registerShaped(new ItemStack(Block.STONE_BRICKS, 4), "##", "##", '#', Block.STONE);
         var1.registerShaped(new ItemStack(Block.IRON_BARS, 16), "###", "###", '#', Item.IRON_INGOT);
         var1.registerShaped(new ItemStack(Block.GLASS_PANE, 16), "###", "###", '#', Block.GLASS);

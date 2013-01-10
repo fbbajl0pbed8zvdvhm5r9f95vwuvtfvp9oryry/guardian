@@ -39,7 +39,7 @@ public class MinecraftServer__78919150 extends DispenseItemBehavior {
             var15 = -1.0;
         }
 
-        MinecartEntity var17 = new MinecartEntity(var4, var5, var7 + var15, var9, ((MinecartItem)var2.getItem()).type);
+        MinecartEntity var17 = MinecartEntity.create(var4, var5, var7 + var15, var9, ((MinecartItem)var2.getItem()).type);
         var4.addEntity(var17);
         var2.split(1);
         return var2;

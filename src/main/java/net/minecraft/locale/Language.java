@@ -1,6 +1,8 @@
 package net.minecraft.locale;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Enumeration;
@@ -12,14 +14,16 @@ import net.fabricmc.api.Environment;
 
 public class Language {
     private static Language INSTANCE = new Language("en_US");
-    private Properties translations = new Properties();
+    private Properties translations;
     private TreeMap languageNames;
+    private TreeMap languageFilePaths = new TreeMap();
     private String currentCode;
     private boolean unicode;
 
     public Language(String var1) {
+        this.translations = new Properties();
         this.load();
-        this.loadLanguage(var1);
+        this.loadLanguage(var1, false);
     }
 
     public static Language getInstance() {
@@ -33,7 +37,7 @@ public class Language {
             BufferedReader var2 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/languages.txt"), "UTF-8"));
 
             for (String var3 = var2.readLine(); var3 != null; var3 = var2.readLine()) {
-                String[] var4 = var3.split("=");
+                String[] var4 = var3.trim().split("=");
                 if (var4 != null && var4.length == 2) {
                     var1.put(var4[0], var4[1]);
                 }
@@ -52,7 +56,13 @@ public class Language {
     }
 
     private void loadTranslations(Properties var1, String var2) {
-        BufferedReader var3 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/" + var2 + ".lang"), "UTF-8"));
+        BufferedReader var3 = null;
+        if (this.languageFilePaths.containsKey(var2)) {
+            var3 = new BufferedReader(new FileReader((File)this.languageFilePaths.get(var2)));
+        } else {
+            System.out.println(Character.getNumericValue(var2.charAt(0)));
+            var3 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/" + var2 + ".lang"), "UTF-8"));
+        }
 
         for (String var4 = var3.readLine(); var4 != null; var4 = var3.readLine()) {
             var4 = var4.trim();
@@ -65,43 +75,43 @@ public class Language {
         }
     }
 
-    public void loadLanguage(String var1) {
-        if (!var1.equals(this.currentCode)) {
-            Properties var2 = new Properties();
+    public synchronized void loadLanguage(String var1, boolean var2) {
+        if (var2 || !var1.equals(this.currentCode)) {
+            Properties var3 = new Properties();
 
             try {
-                this.loadTranslations(var2, "en_US");
-            } catch (IOException var8) {
+                this.loadTranslations(var3, "en_US");
+            } catch (IOException var9) {
             }
 
             this.unicode = false;
             if (!"en_US".equals(var1)) {
                 try {
-                    this.loadTranslations(var2, var1);
-                    Enumeration var3 = var2.propertyNames();
+                    this.loadTranslations(var3, var1);
+                    Enumeration var4 = var3.propertyNames();
 
-                    while (var3.hasMoreElements() && !this.unicode) {
-                        Object var4 = var3.nextElement();
-                        Object var5 = var2.get(var4);
-                        if (var5 != null) {
-                            String var6 = var5.toString();
+                    while (var4.hasMoreElements() && !this.unicode) {
+                        Object var5 = var4.nextElement();
+                        Object var6 = var3.get(var5);
+                        if (var6 != null) {
+                            String var7 = var6.toString();
 
-                            for (int var7 = 0; var7 < var6.length(); var7++) {
-                                if (var6.charAt(var7) >= 256) {
+                            for (int var8 = 0; var8 < var7.length(); var8++) {
+                                if (var7.charAt(var8) >= 256) {
                                     this.unicode = true;
                                     break;
                                 }
                             }
                         }
                     }
-                } catch (IOException var9) {
-                    var9.printStackTrace();
+                } catch (IOException var10) {
+                    var10.printStackTrace();
                     return;
                 }
             }
 
             this.currentCode = var1;
-            this.translations = var2;
+            this.translations = var3;
         }
     }
 
@@ -115,11 +125,11 @@ public class Language {
         return this.unicode;
     }
 
-    public String translate(String var1) {
+    public synchronized String translate(String var1) {
         return this.translations.getProperty(var1, var1);
     }
 
-    public String translate(String var1, Object... var2) {
+    public synchronized String translate(String var1, Object... var2) {
         String var3 = this.translations.getProperty(var1, var1);
 
         try {
@@ -129,13 +139,30 @@ public class Language {
         }
     }
 
-    public String translateName(String var1) {
+    public synchronized boolean hasTranslation(String var1) {
+        return this.translations.containsKey(var1);
+    }
+
+    public synchronized String translateName(String var1) {
         return this.translations.getProperty(var1 + ".name", "");
     }
 
     @Environment(EnvType.CLIENT)
     public static boolean isRightToLeft(String var0) {
         return "ar_SA".equals(var0) || "he_IL".equals(var0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public synchronized void loadLanguageFromResource(String var1, File var2) {
+        int var3 = var1.indexOf(46);
+        if (var3 > 0) {
+            var1 = var1.substring(0, var3);
+        }
+
+        this.languageFilePaths.put(var1, var2);
+        if (var1.contains(this.currentCode)) {
+            this.loadLanguage(this.currentCode, true);
+        }
     }
 }
 

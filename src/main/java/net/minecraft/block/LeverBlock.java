@@ -4,14 +4,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeverBlock extends Block {
-    protected LeverBlock(int var1, int var2) {
-        super(var1, var2, Material.DECORATION);
+    protected LeverBlock(int var1) {
+        super(var1, Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
@@ -99,21 +100,21 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        int var7 = var6 & 7;
-        int var8 = var6 & 8;
-        if (var7 == getMetadataUnpowered(1)) {
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = var1.getBlockMetadata(var2, var3, var4);
+        int var8 = var7 & 7;
+        int var9 = var7 & 8;
+        if (var8 == getMetadataUnpowered(1)) {
             if ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 1) == 0) {
-                var1.setBlockMetadata(var2, var3, var4, 5 | var8, 2);
+                var1.setBlockMetadata(var2, var3, var4, 5 | var9, 2);
             } else {
-                var1.setBlockMetadata(var2, var3, var4, 6 | var8, 2);
+                var1.setBlockMetadata(var2, var3, var4, 6 | var9, 2);
             }
-        } else if (var7 == getMetadataUnpowered(0)) {
+        } else if (var8 == getMetadataUnpowered(0)) {
             if ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 1) == 0) {
-                var1.setBlockMetadata(var2, var3, var4, 7 | var8, 2);
+                var1.setBlockMetadata(var2, var3, var4, 7 | var9, 2);
             } else {
-                var1.setBlockMetadata(var2, var3, var4, 0 | var8, 2);
+                var1.setBlockMetadata(var2, var3, var4, 0 | var9, 2);
             }
         }
     }

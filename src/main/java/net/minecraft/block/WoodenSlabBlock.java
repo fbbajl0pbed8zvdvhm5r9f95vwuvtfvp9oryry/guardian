@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
@@ -16,23 +18,10 @@ public class WoodenSlabBlock extends SlabBlock {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
-        switch (var2 & 7) {
-            case 1:
-                return 198;
-            case 2:
-                return 214;
-            case 3:
-                return 199;
-            default:
-                return 4;
-        }
-    }
-
-    @Override
-    public int getSprite(int var1) {
-        return this.getSprite(var1, 0);
+    public Sprite getSprite(int var1, int var2) {
+        return Block.PLANKS.getSprite(var1, var2 & 7);
     }
 
     @Override
@@ -62,6 +51,11 @@ public class WoodenSlabBlock extends SlabBlock {
                 var3.add(new ItemStack(var1, 1, var4));
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
     }
 }
 

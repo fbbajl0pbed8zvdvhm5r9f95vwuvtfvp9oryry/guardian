@@ -7,17 +7,16 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PlantBlock extends Block {
-    protected PlantBlock(int var1, int var2, Material var3) {
-        super(var1, var3);
-        this.sprite = var2;
+    protected PlantBlock(int var1, Material var2) {
+        super(var1, var2);
         this.setTicksRandomly(true);
-        float var4 = 0.2F;
-        this.setShape(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, var4 * 3.0F, 0.5F + var4);
+        float var3 = 0.2F;
+        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
-    protected PlantBlock(int var1, int var2) {
-        this(var1, var2, Material.PLANT);
+    protected PlantBlock(int var1) {
+        this(var1, Material.PLANT);
     }
 
     @Override

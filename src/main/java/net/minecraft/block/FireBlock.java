@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -12,9 +14,11 @@ import net.minecraft.world.dimension.TheEndDimension;
 public class FireBlock extends Block {
     private int[] flammability = new int[256];
     private int[] burnChance = new int[256];
+    @Environment(EnvType.CLIENT)
+    private Sprite[] fireSprite;
 
-    protected FireBlock(int var1, int var2) {
-        super(var1, var2, Material.FIRE);
+    protected FireBlock(int var1) {
+        super(var1, Material.FIRE);
         this.setTicksRandomly(true);
     }
 
@@ -68,7 +72,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 30;
     }
 
@@ -96,7 +100,7 @@ public class FireBlock extends Block {
                     var1.setBlockMetadata(var2, var3, var4, var7 + var5.nextInt(3) / 2, 4);
                 }
 
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate() + var5.nextInt(10));
+                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1) + var5.nextInt(10));
                 if (!var6 && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                     if (!var1.hasSolidTop(var2, var3 - 1, var4) || var7 > 3) {
                         var1.removeBlock(var2, var3, var4);
@@ -245,7 +249,7 @@ public class FireBlock extends Block {
             if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                 var1.removeBlock(var2, var3, var4);
             } else {
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate() + var1.random.nextInt(10));
+                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1) + var1.random.nextInt(10));
             }
         }
     }
@@ -310,6 +314,17 @@ public class FireBlock extends Block {
                 var1.addParticle("largesmoke", var7, var8, var9, 0.0, 0.0, 0.0);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.fireSprite = new Sprite[]{var1.registerSprite("fire_0"), var1.registerSprite("fire_1")};
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite get(int var1) {
+        return this.fireSprite[var1];
     }
 }
 

@@ -12,6 +12,7 @@ import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
@@ -602,7 +603,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void openHopperMenu(HopperBlockEntity var1) {
     }
 
-    public void openEnchantingTableMenu(int var1, int var2, int var3) {
+    public void openEnchantingTableMenu(int var1, int var2, int var3, String var4) {
     }
 
     public void openAnvilMenu(int var1, int var2, int var3) {
@@ -751,7 +752,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             var2 = this.damageAfterArmorResistance(var1, var2);
             var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
             this.addFatigue(var1.getExhaustion());
+            int var3 = this.getHealth();
             this.health -= var2;
+            this.damageTracker.recordDamage(var1, var3, var2);
         }
     }
 
@@ -770,7 +773,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void openBeaconMenu(BeaconBlockEntity var1) {
     }
 
-    public void openTraderMenu(Trader var1) {
+    public void openTraderMenu(Trader var1, String var2) {
     }
 
     public void openEditBookScreen(ItemStack var1) {
@@ -1267,10 +1270,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getItemSprite(ItemStack var1, int var2) {
-        int var3 = super.getItemSprite(var1, var2);
+    public Sprite getItemSprite(ItemStack var1, int var2) {
+        Sprite var3 = super.getItemSprite(var1, var2);
         if (var1.id == Item.FISHING_ROD.id && this.fishingBobber != null) {
-            var3 = var1.getSprite() + 16;
+            var3 = Item.FISHING_ROD.getFishingRodSprite();
         } else {
             if (var1.getItem().isLayered()) {
                 return var1.getItem().getSprite(var1.getMetadata(), var2);
@@ -1279,15 +1282,15 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             if (this.itemInUse != null && var1.id == Item.BOW.id) {
                 int var4 = var1.getUseDuration() - this.itemUseTimer;
                 if (var4 >= 18) {
-                    return 133;
+                    return Item.BOW.getBowSprite(2);
                 }
 
                 if (var4 > 13) {
-                    return 117;
+                    return Item.BOW.getBowSprite(1);
                 }
 
                 if (var4 > 0) {
-                    return 101;
+                    return Item.BOW.getBowSprite(0);
                 }
             }
         }
@@ -1427,6 +1430,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.name;
     }
 
+    @Override
+    public boolean customNameVisible() {
+        return super.customNameVisible();
+    }
+
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1446,6 +1454,12 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         this.enderchest = var1.enderchest;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean renderCustomName() {
+        return true;
     }
 
     @Override

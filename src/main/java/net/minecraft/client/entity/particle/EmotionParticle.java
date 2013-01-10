@@ -24,7 +24,7 @@ public class EmotionParticle extends Particle {
         this.baseScale = this.size;
         this.lifetime = 16;
         this.noClip = false;
-        this.setSprite(80);
+        this.setTextureCoordinates(80);
     }
 
     @Override

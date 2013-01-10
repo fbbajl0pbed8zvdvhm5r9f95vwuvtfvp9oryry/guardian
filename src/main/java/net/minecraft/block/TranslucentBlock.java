@@ -8,9 +8,9 @@ import net.minecraft.world.WorldView;
 public class TranslucentBlock extends Block {
     protected boolean culling;
 
-    protected TranslucentBlock(int var1, int var2, Material var3, boolean var4) {
-        super(var1, var2, var3);
-        this.culling = var4;
+    protected TranslucentBlock(int var1, Material var2, boolean var3) {
+        super(var1, var2);
+        this.culling = var3;
     }
 
     @Override

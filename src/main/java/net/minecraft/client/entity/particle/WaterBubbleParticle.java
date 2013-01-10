@@ -13,7 +13,7 @@ public class WaterBubbleParticle extends Particle {
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;
-        this.setSprite(32);
+        this.setTextureCoordinates(32);
         this.setSize(0.02F, 0.02F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.2F);
         this.velocityX = var8 * 0.2F + (float)(Math.random() * 2.0 - 1.0) * 0.02F;

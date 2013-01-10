@@ -8,9 +8,7 @@ import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -29,13 +27,15 @@ public class TextureManager {
     private Int2ObjectHashMap textureImages = new Int2ObjectHashMap();
     private IntBuffer idBuffer = MemoryTracker.createIntBuffer(1);
     private ByteBuffer imageBuffer = MemoryTracker.createByteBuffer(16777216);
-    private List dynamicTextures = new ArrayList();
     private Map httpTextures = new HashMap();
     private GameOptions options;
     public boolean clamp = false;
     public boolean blur = false;
     private TexturePacks texturePacks;
     private BufferedImage image = new BufferedImage(64, 64, 2);
+    private final TextureAtlas blocksAtlas;
+    private final TextureAtlas itemsAtlas;
+    private int lastBoundTexture;
 
     public TextureManager(TexturePacks var1, GameOptions var2) {
         this.texturePacks = var1;
@@ -44,8 +44,21 @@ public class TextureManager {
         var3.setColor(Color.WHITE);
         var3.fillRect(0, 0, 64, 64);
         var3.setColor(Color.BLACK);
-        var3.drawString("missingtex", 1, 10);
+        int var4 = 10;
+        int var5 = 0;
+
+        while (var4 < 64) {
+            String var6 = var5++ % 2 == 0 ? "missing" : "texture";
+            var3.drawString(var6, 1, var4);
+            var4 += var3.getFont().getSize();
+            if (var5 % 2 == 0) {
+                var4 += 5;
+            }
+        }
+
         var3.dispose();
+        this.blocksAtlas = new TextureAtlas(0, "terrain", "textures/blocks/", this.image);
+        this.itemsAtlas = new TextureAtlas(1, "items", "textures/items/", this.image);
     }
 
     public int[] getColors(String var1) {
@@ -56,7 +69,7 @@ public class TextureManager {
         }
 
         try {
-            I var4 = null;
+            int[] var4;
             if (var1.startsWith("##")) {
                 var4 = this.readColors(this.rescale(this.readImage(var2.getResource(var1.substring(2)))));
             } else if (var1.startsWith("%clamp%")) {
@@ -70,16 +83,16 @@ public class TextureManager {
                 this.clamp = false;
                 this.blur = false;
             } else {
-                InputStream var8 = var2.getResource(var1);
-                if (var8 == null) {
+                InputStream var7 = var2.getResource(var1);
+                if (var7 == null) {
                     var4 = this.readColors(this.image);
                 } else {
-                    var4 = this.readColors(this.readImage(var8));
+                    var4 = this.readColors(this.readImage(var7));
                 }
             }
 
             this.colors.put(var1, var4);
-            return (int[])var4;
+            return var4;
         } catch (IOException var6) {
             var6.printStackTrace();
             int[] var5 = this.readColors(this.image);
@@ -104,6 +117,16 @@ public class TextureManager {
     }
 
     public int load(String var1) {
+        if (var1.equals("/terrain.png")) {
+            this.blocksAtlas.getTexture().load(0);
+            return this.blocksAtlas.getTexture().getGlId();
+        }
+
+        if (var1.equals("/gui/items.png")) {
+            this.itemsAtlas.getTexture().load(0);
+            return this.itemsAtlas.getTexture().getGlId();
+        }
+
         Integer var2 = (Integer)this.textureIds.get(var1);
         if (var2 != null) {
             return var2;
@@ -324,42 +347,16 @@ public class TextureManager {
         }
     }
 
-    public void addDynamicTexture(DynamicTexture var1) {
-        this.dynamicTextures.add(var1);
-        var1.tick();
-    }
-
     public void tick() {
-        int var1 = -1;
-
-        for (int var2 = 0; var2 < this.dynamicTextures.size(); var2++) {
-            DynamicTexture var3 = (DynamicTexture)this.dynamicTextures.get(var2);
-            var3.anaglyph = this.options.anaglyph;
-            var3.tick();
-            var1 = this.bind(var3, var1);
+        if ((this.lastBoundTexture & 1) == 0) {
+            this.blocksAtlas.tick();
+            this.itemsAtlas.tick();
         }
-    }
-
-    public int bind(DynamicTexture var1, int var2) {
-        ((Buffer)this.imageBuffer).clear();
-        this.imageBuffer.put(var1.pixels);
-        ((Buffer)this.imageBuffer).position(0).limit(var1.pixels.length);
-        if (var1.sprite != var2) {
-            var1.bind(this);
-            var2 = var1.sprite;
-        }
-
-        for (int var3 = 0; var3 < var1.replicate; var3++) {
-            for (int var4 = 0; var4 < var1.replicate; var4++) {
-                GL11.glTexSubImage2D(3553, 0, var1.sprite % 16 * 16 + var3 * 16, var1.sprite / 16 * 16 + var4 * 16, 16, 16, 6408, 5121, this.imageBuffer);
-            }
-        }
-
-        return var2;
     }
 
     public void reload() {
         TexturePack var1 = this.texturePacks.getSelected();
+        this.init();
 
         for (int var3 : this.textureImages.getIds()) {
             BufferedImage var4 = (BufferedImage)this.textureImages.get(var3);
@@ -432,6 +429,11 @@ public class TextureManager {
         if (var1 >= 0) {
             GL11.glBindTexture(3553, var1);
         }
+    }
+
+    public void init() {
+        this.blocksAtlas.init();
+        this.itemsAtlas.init();
     }
 }
 

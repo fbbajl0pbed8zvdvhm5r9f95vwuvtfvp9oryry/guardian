@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -16,7 +17,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     public static boolean forcePlace = false;
 
     protected EndPortalBlock(int var1, Material var2) {
-        super(var1, 0, var2);
+        super(var1, var2);
         this.setLight(1.0F);
     }
 
@@ -93,6 +94,12 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     @Override
     public int getPickItem(World var1, int var2, int var3, int var4) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("portal");
     }
 }
 

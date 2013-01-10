@@ -4,8 +4,8 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 
 class AnvilMenu__50220959 extends SimpleInventory {
-    AnvilMenu__50220959(AnvilMenu var1, String var2, int var3) {
-        super(var2, var3);
+    AnvilMenu__50220959(AnvilMenu var1, String var2, boolean var3, int var4) {
+        super(var2, var3, var4);
         this.f_09000684 = var1;
     }
 

@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
@@ -13,13 +15,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PaneBlock extends Block {
-    private int topSprite;
+    private final String topSpriteName;
     private final boolean hasDrops;
+    private final String sideSpriteName;
+    @Environment(EnvType.CLIENT)
+    private Sprite topSprite;
 
-    protected PaneBlock(int var1, int var2, int var3, Material var4, boolean var5) {
-        super(var1, var2, var4);
-        this.topSprite = var3;
+    protected PaneBlock(int var1, String var2, String var3, Material var4, boolean var5) {
+        super(var1, var4);
+        this.topSpriteName = var3;
         this.hasDrops = var5;
+        this.sideSpriteName = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -128,7 +134,7 @@ public class PaneBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getTopSprite() {
+    public Sprite getTopSprite() {
         return this.topSprite;
     }
 
@@ -140,6 +146,13 @@ public class PaneBlock extends Block {
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
         return new ItemStack(this.id, 1, var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.sideSpriteName);
+        this.topSprite = var1.registerSprite(this.topSpriteName);
     }
 }
 

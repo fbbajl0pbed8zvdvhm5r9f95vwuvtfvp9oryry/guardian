@@ -17,7 +17,7 @@ import net.minecraft.world.WorldView;
 
 public class VineBlock extends Block {
     public VineBlock(int var1) {
-        super(var1, 143, Material.REPLACEABLE_PLANT);
+        super(var1, Material.REPLACEABLE_PLANT);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }

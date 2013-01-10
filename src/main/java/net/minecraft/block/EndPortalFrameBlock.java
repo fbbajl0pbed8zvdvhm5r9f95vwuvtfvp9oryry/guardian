@@ -2,25 +2,49 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteTop;
+    @Environment(EnvType.CLIENT)
+    private Sprite spriteEye;
+
     public EndPortalFrameBlock(int var1) {
-        super(var1, 159, Material.STONE);
+        super(var1, Material.STONE);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 1) {
-            return this.sprite - 1;
+            return this.spriteTop;
         } else {
-            return var1 == 0 ? this.sprite + 16 : this.sprite;
+            return var1 == 0 ? Block.END_STONE.getSprite(var1) : this.sprite;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite("endframe_side");
+        this.spriteTop = var1.registerSprite("endframe_top");
+        this.spriteEye = var1.registerSprite("endframe_eye");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getEye() {
+        return this.spriteEye;
     }
 
     @Override
@@ -61,9 +85,9 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var6, 2);
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }
 }
 

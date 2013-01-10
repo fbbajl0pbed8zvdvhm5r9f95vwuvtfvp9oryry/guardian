@@ -4,8 +4,8 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 
 class EnchantingTableMenu__23613728 extends SimpleInventory {
-    EnchantingTableMenu__23613728(EnchantingTableMenu var1, String var2, int var3) {
-        super(var2, var3);
+    EnchantingTableMenu__23613728(EnchantingTableMenu var1, String var2, boolean var3, int var4) {
+        super(var2, var3, var4);
         this.f_15806864 = var1;
     }
 

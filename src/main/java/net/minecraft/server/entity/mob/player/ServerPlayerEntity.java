@@ -236,7 +236,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource var1) {
-        this.server.getPlayerManager().sendMessage(var1.getDeathMessage(this));
+        this.server.getPlayerManager().sendMessage(this.damageTracker.getDeathMessage());
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
         }
@@ -364,16 +364,16 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openCraftingTableMenu(int var1, int var2, int var3) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 1, "Crafting", 9));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 1, "Crafting", 9, true));
         this.menu = new CraftingTableMenu(this.inventory, this.world, var1, var2, var3);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
 
     @Override
-    public void openEnchantingTableMenu(int var1, int var2, int var3) {
+    public void openEnchantingTableMenu(int var1, int var2, int var3, String var4) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 4, "Enchanting", 9));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 4, var4 == null ? "" : var4, 9, var4 != null));
         this.menu = new EnchantingTableMenu(this.inventory, this.world, var1, var2, var3);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -382,7 +382,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openAnvilMenu(int var1, int var2, int var3) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 8, "Repairing", 9));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 8, "Repairing", 9, true));
         this.menu = new AnvilMenu(this.inventory, this.world, var1, var2, var3, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -395,7 +395,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 0, var1.getInventoryName(), var1.getSize()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 0, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new ChestMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -404,7 +404,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openHopperMenu(HopperBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new HopperMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -413,7 +413,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openFurnaceMenu(FurnaceBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 2, var1.getInventoryName(), var1.getSize()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 2, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new FurnaceMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -422,7 +422,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openDispenserMenu(DispenserBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 3, var1.getInventoryName(), var1.getSize()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 3, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new DispenserMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -431,7 +431,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 5, var1.getInventoryName(), var1.getSize()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 5, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new BrewingStandMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -440,30 +440,30 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openBeaconMenu(BeaconBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 7, var1.getInventoryName(), var1.getSize()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 7, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new BeaconMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
     }
 
     @Override
-    public void openTraderMenu(Trader var1) {
+    public void openTraderMenu(Trader var1, String var2) {
         this.incrementSyncId();
         this.menu = new TraderMenu(this.inventory, var1, this.world);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
-        TraderInventory var2 = ((TraderMenu)this.menu).getTraderInventory();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 6, var2.getInventoryName(), var2.getSize()));
-        TradeOffers var3 = var1.getOffers(this);
-        if (var3 != null) {
+        TraderInventory var3 = ((TraderMenu)this.menu).getTraderInventory();
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 6, var2 == null ? "" : var2, var3.getSize(), var2 != null));
+        TradeOffers var4 = var1.getOffers(this);
+        if (var4 != null) {
             try {
-                ByteArrayOutputStream var4 = new ByteArrayOutputStream();
-                DataOutputStream var5 = new DataOutputStream(var4);
-                var5.writeInt(this.menuId);
-                var3.serialize(var5);
-                this.networkHandler.sendPacket(new CustomPayloadPacket("MC|TrList", var4.toByteArray()));
-            } catch (IOException var6) {
-                var6.printStackTrace();
+                ByteArrayOutputStream var5 = new ByteArrayOutputStream();
+                DataOutputStream var6 = new DataOutputStream(var5);
+                var6.writeInt(this.menuId);
+                var4.serialize(var6);
+                this.networkHandler.sendPacket(new CustomPayloadPacket("MC|TrList", var5.toByteArray()));
+            } catch (IOException var7) {
+                var7.printStackTrace();
             }
         }
     }
@@ -643,7 +643,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void updateSettings(ClientSettingsPacket var1) {
         if (this.lang.getLanguageNames().containsKey(var1.getLanguage())) {
-            this.lang.loadLanguage(var1.getLanguage());
+            this.lang.loadLanguage(var1.getLanguage(), false);
         }
 
         int var2 = 256 >> var1.getViewDistance();

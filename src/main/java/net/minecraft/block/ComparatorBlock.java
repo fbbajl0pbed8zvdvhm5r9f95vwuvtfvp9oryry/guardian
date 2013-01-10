@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -50,14 +52,13 @@ public class ComparatorBlock extends DiodeBlock {
         return 37;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(int var1, int var2) {
+    public Sprite getSprite(int var1, int var2) {
         if (var1 == 0) {
-            return super.getSprite(var1, var2);
-        } else if (var1 == 1) {
-            return this.powered ? 188 : 187;
+            return this.powered ? Block.REDSTONE_TORCH.getSprite(var1) : Block.UNLIT_REDSTONE_TORCH.getSprite(var1);
         } else {
-            return 5;
+            return var1 == 1 ? this.sprite : Block.DOUBLE_STONE_SLAB.getSprite(1);
         }
     }
 
@@ -186,6 +187,12 @@ public class ComparatorBlock extends DiodeBlock {
             HashMap var7 = (HashMap)OUTPUT_SIGNALS.get(var1);
             var7.remove(new BlockPos(var2, var3, var4));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.powered ? "comparator_lit" : "comparator");
     }
 }
 

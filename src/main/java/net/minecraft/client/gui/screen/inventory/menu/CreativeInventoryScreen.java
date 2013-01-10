@@ -27,7 +27,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
-    private static SimpleInventory INVENTORY = new SimpleInventory("tmp", 45);
+    private static SimpleInventory INVENTORY = new SimpleInventory("tmp", true, 45);
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
     private float scrollPosition = 0.0F;
     private boolean hasScrollBar = false;

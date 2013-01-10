@@ -8,8 +8,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class SnowBlock extends Block {
-    protected SnowBlock(int var1, int var2) {
-        super(var1, var2, Material.SNOW);
+    protected SnowBlock(int var1) {
+        super(var1, Material.SNOW);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }

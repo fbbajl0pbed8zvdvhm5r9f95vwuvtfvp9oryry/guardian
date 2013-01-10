@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -16,6 +17,7 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
     private static final EntityFilter TARGET_INVENTORY_FILTER = new HopperBlockEntity__61567270();
     private ItemStack[] inventory = new ItemStack[5];
     private int transferCooldown = -1;
+    private String customName;
 
     @Override
     public void readNbt(NbtCompound var1) {
@@ -100,7 +102,12 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInventoryName() {
-        return "container.hopper";
+        return this.hasCustomName() ? this.customName : "container.hopper";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
     }
 
     @Override
@@ -134,80 +141,108 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
             }
 
             if (this.transferCooldown++ % 7 == 0) {
-                int var1 = this.getFirstAvailableSlot(this);
-                boolean var2 = false;
-                if (var1 > -1) {
-                    Inventory var3 = this.getTargetInventory();
-                    if (var3 != null) {
-                        ItemStack var4 = this.getItem(var1).copy();
-                        ItemStack var5 = this.pushItem(var3, this.removeItem(var1, 1));
-                        if (var5 != null && var5.size != 0) {
-                            this.setItem(var1, var4);
-                        } else {
-                            var2 = true;
-                            var3.markDirty();
-                        }
+                if (HopperBlock.isEnabled(this.getBlockMetadata())) {
+                    boolean var1 = this.pushItem() | this.pullItem();
+                    if (var1) {
+                        this.markDirty();
                     }
-                }
-
-                Inventory var8 = this.getInventoryAbove();
-                if (var8 != null) {
-                    var1 = this.getFirstAvailableSlot(var8);
-                    if (var1 > -1) {
-                        ItemStack var9 = var8.getItem(var1).copy();
-                        ItemStack var11 = this.pushItem(this, var8.removeItem(var1, 1));
-                        if (var11 != null && var11.size != 0) {
-                            var8.setItem(var1, var9);
-                        } else {
-                            var2 = true;
-                            var8.markDirty();
-                        }
-                    }
-                }
-
-                ItemEntity var10 = this.getItem(this.x, this.y + 1, this.z);
-                if (var10 != null) {
-                    ItemStack var12 = var10.getItem().copy();
-                    ItemStack var6 = this.pushItem(this, var12);
-                    if (var6 == null || var6.size == 0) {
-                        var2 = true;
-                        if (var12.size == 0) {
-                            var10.remove();
-                        } else {
-                            var10.setItem(var12);
-                        }
-                    }
-                }
-
-                if (var2) {
-                    this.markDirty();
                 }
             }
         }
     }
 
-    private int getFirstAvailableSlot(Inventory var1) {
-        for (int var2 = 0; var2 < var1.getSize(); var2++) {
-            if (var1.getItem(var2) != null) {
-                return var2;
+    private boolean pushItem() {
+        int var1 = this.getFirstAvailableSlot(this, -1);
+        boolean var2 = false;
+        if (var1 > -1) {
+            Inventory var3 = this.getTargetInventory();
+            if (var3 != null) {
+                ItemStack var4 = this.getItem(var1).copy();
+                ItemStack var5 = this.pushItem(var3, this.removeItem(var1, 1), Directions.OPPOSITE[HopperBlock.getFacing(this.getBlockMetadata())]);
+                if (var5 != null && var5.size != 0) {
+                    this.setItem(var1, var4);
+                } else {
+                    var2 = true;
+                    var3.markDirty();
+                }
+            }
+        }
+
+        return var2;
+    }
+
+    private boolean pullItem() {
+        boolean var1 = false;
+        Inventory var2 = this.getInventoryAbove();
+        if (var2 != null) {
+            int var3 = this.getFirstAvailableSlot(var2, 0);
+            if (var3 > -1) {
+                ItemStack var4 = var2.getItem(var3).copy();
+                ItemStack var5 = this.pushItem(this, var2.removeItem(var3, 1), -1);
+                if (var5 != null && var5.size != 0) {
+                    var2.setItem(var3, var4);
+                } else {
+                    var1 = true;
+                    var2.markDirty();
+                }
+            }
+        } else {
+            ItemEntity var6 = this.getItem(this.x, this.y + 1, this.z);
+            if (var6 != null) {
+                ItemStack var7 = var6.getItem().copy();
+                ItemStack var8 = this.pushItem(this, var7, -1);
+                if (var8 == null || var8.size == 0) {
+                    var1 = true;
+                    if (var8 == null) {
+                        var6.remove();
+                    } else {
+                        var6.setItem(var8);
+                    }
+                }
+            }
+        }
+
+        return var1;
+    }
+
+    private int getFirstAvailableSlot(Inventory var1, int var2) {
+        int var3 = 0;
+        int var4 = var1.getSize();
+        if (var1 instanceof SidedInventory && var2 > -1) {
+            SidedInventory var5 = (SidedInventory)var1;
+            var3 = var5.getFirstSlot(var2);
+            var4 = Math.min(var4, var3 + var5.getSlotCount(var2));
+        }
+
+        for (int var6 = var3; var6 < var4; var6++) {
+            if (var1.getItem(var6) != null) {
+                return var6;
             }
         }
 
         return -1;
     }
 
-    public ItemStack pushItem(Inventory var1, ItemStack var2) {
-        for (int var3 = 0; var3 < var1.getSize() && var2 != null && var2.size > 0; var3++) {
-            ItemStack var4 = var1.getItem(var3);
-            if (var1.isItemAllowed(var3, var2)) {
-                if (var4 == null) {
-                    var1.setItem(var3, var2);
+    public ItemStack pushItem(Inventory var1, ItemStack var2, int var3) {
+        int var4 = 0;
+        int var5 = var1.getSize();
+        if (var1 instanceof SidedInventory && var3 > -1) {
+            SidedInventory var6 = (SidedInventory)var1;
+            var4 = var6.getFirstSlot(var3);
+            var5 = Math.min(var5, var4 + var6.getSlotCount(var3));
+        }
+
+        for (int var10 = var4; var10 < var5 && var2 != null && var2.size > 0; var10++) {
+            ItemStack var7 = var1.getItem(var10);
+            if (var1.isItemAllowed(var10, var2)) {
+                if (var7 == null) {
+                    var1.setItem(var10, var2);
                     var2 = null;
-                } else if (this.canMergeItems(var4, var2)) {
-                    int var5 = var2.getMaxSize() - var4.size;
-                    int var6 = Math.min(var2.size, var5);
-                    var2.size -= var6;
-                    var4.size += var6;
+                } else if (this.canMergeItems(var7, var2)) {
+                    int var8 = var2.getMaxSize() - var7.size;
+                    int var9 = Math.min(var2.size, var8);
+                    var2.size -= var9;
+                    var7.size += var9;
                 }
             }
         }
@@ -229,7 +264,7 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
     }
 
     private ItemEntity getItem(int var1, int var2, int var3) {
-        List var4 = this.world.getEntitiesOfType(ItemEntity.class, Box.getPool().create(var1, var2, var3, var1 + 1, var2 + 1, var3 + 1));
+        List var4 = this.world.getEntitiesOfType(ItemEntity.class, Box.getPool().create(var1, var2, var3, var1 + 1, var2 + 1, var3 + 1), EntityFilter.ALIVE);
         return var4.size() > 0 ? (ItemEntity)var4.get(0) : null;
     }
 

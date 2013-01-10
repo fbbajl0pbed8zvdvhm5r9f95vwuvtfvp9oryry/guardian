@@ -3,6 +3,7 @@ package net.minecraft.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ArmorItem;
@@ -34,8 +35,8 @@ class PlayerMenu__82076943 extends InventorySlot {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getTexture() {
-        return 15 + this.parentCurrentInt * 16;
+    public Sprite getTexture() {
+        return ArmorItem.getTexture(this.parentCurrentInt);
     }
 }
 

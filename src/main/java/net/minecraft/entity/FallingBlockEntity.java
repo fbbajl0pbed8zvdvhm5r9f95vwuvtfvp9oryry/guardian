@@ -94,7 +94,7 @@ public class FallingBlockEntity extends Entity {
                     if (this.world.getBlock(var1, var2, var3) != Block.MOVING_BLOCK.id) {
                         this.remove();
                         if (!this.brokeAnvil
-                            && this.world.canPlace(this.block, var1, var2, var3, true, 1, null)
+                            && this.world.canPlace(this.block, var1, var2, var3, true, 1, null, null)
                             && !FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
                             && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata, 3)) {
                             if (Block.BY_ID[this.block] instanceof FallingBlock) {

@@ -7,17 +7,13 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
     private boolean lit = false;
     private static Map RECENT_TOGGLES = new HashMap();
-
-    @Override
-    public int getSprite(int var1, int var2) {
-        return var1 == 1 ? Block.REDSTONE_WIRE.getSprite(var1, var2) : super.getSprite(var1, var2);
-    }
 
     private boolean shouldBurnOut(World var1, int var2, int var3, int var4, boolean var5) {
         if (!RECENT_TOGGLES.containsKey(var1)) {
@@ -41,15 +37,15 @@ public class RedstoneTorchBlock extends TorchBlock {
         return false;
     }
 
-    protected RedstoneTorchBlock(int var1, int var2, boolean var3) {
-        super(var1, var2);
-        this.lit = var3;
+    protected RedstoneTorchBlock(int var1, boolean var2) {
+        super(var1);
+        this.lit = var2;
         this.setTicksRandomly(true);
         this.setCreativeModeTab(null);
     }
 
     @Override
-    public int getTickRate() {
+    public int getTickRate(World var1) {
         return 2;
     }
 
@@ -149,7 +145,7 @@ public class RedstoneTorchBlock extends TorchBlock {
         if (!this.tryBreak(var1, var2, var3, var4, var5)) {
             boolean var6 = this.hasNeighborSignal(var1, var2, var3, var4);
             if (this.lit && var6 || !this.lit && !var6) {
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate());
+                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
             }
         }
     }
@@ -202,6 +198,16 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public boolean is(int var1) {
         return var1 == Block.UNLIT_REDSTONE_TORCH.id || var1 == Block.REDSTONE_TORCH.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        if (this.lit) {
+            this.sprite = var1.registerSprite("redtorch_lit");
+        } else {
+            this.sprite = var1.registerSprite("redtorch");
+        }
     }
 }
 

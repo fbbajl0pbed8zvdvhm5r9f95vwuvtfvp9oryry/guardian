@@ -22,6 +22,11 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public ItemStack removeItem(int var1, int var2) {
         if (this.items[0] != null) {
             ItemStack var3 = this.items[0];

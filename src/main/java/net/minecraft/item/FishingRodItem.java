@@ -2,12 +2,17 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
+    @Environment(EnvType.CLIENT)
+    private Sprite fishingRodSprite;
+
     public FishingRodItem(int var1) {
         super(var1);
         this.setMaxDamage(64);
@@ -43,6 +48,18 @@ public class FishingRodItem extends Item {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        super.registerSprites(var1);
+        this.fishingRodSprite = var1.registerSprite("fishingRod_empty");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getFishingRodSprite() {
+        return this.fishingRodSprite;
     }
 }
 

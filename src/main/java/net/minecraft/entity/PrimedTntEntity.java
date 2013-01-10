@@ -2,11 +2,13 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
     public int fuseTimer = 0;
+    private MobEntity igniter;
 
     public PrimedTntEntity(World var1) {
         super(var1);
@@ -15,17 +17,18 @@ public class PrimedTntEntity extends Entity {
         this.eyeHeight = this.height / 2.0F;
     }
 
-    public PrimedTntEntity(World var1, double var2, double var4, double var6) {
+    public PrimedTntEntity(World var1, double var2, double var4, double var6, MobEntity var8) {
         this(var1);
         this.setPosition(var2, var4, var6);
-        float var8 = (float)(Math.random() * (float) Math.PI * 2.0);
-        this.velocityX = -((float)Math.sin(var8)) * 0.02F;
+        float var9 = (float)(Math.random() * (float) Math.PI * 2.0);
+        this.velocityX = -((float)Math.sin(var9)) * 0.02F;
         this.velocityY = 0.2F;
-        this.velocityZ = -((float)Math.cos(var8)) * 0.02F;
+        this.velocityZ = -((float)Math.cos(var9)) * 0.02F;
         this.fuseTimer = 80;
         this.lastX = var2;
         this.lastY = var4;
         this.lastZ = var6;
+        this.igniter = var8;
     }
 
     @Override
@@ -70,7 +73,7 @@ public class PrimedTntEntity extends Entity {
 
     private void explode() {
         float var1 = 4.0F;
-        this.world.explode(null, this.x, this.y, this.z, var1, true);
+        this.world.explode(this, this.x, this.y, this.z, var1, true);
     }
 
     @Override
@@ -87,6 +90,10 @@ public class PrimedTntEntity extends Entity {
     @Override
     public float getShadowHeightOffset() {
         return 0.0F;
+    }
+
+    public MobEntity getIgniter() {
+        return this.igniter;
     }
 }
 

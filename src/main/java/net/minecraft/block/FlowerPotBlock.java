@@ -12,7 +12,6 @@ import net.minecraft.world.World;
 public class FlowerPotBlock extends Block {
     public FlowerPotBlock(int var1) {
         super(var1, Material.DECORATION);
-        this.sprite = 186;
         this.resetShape();
     }
 

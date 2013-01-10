@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
@@ -13,11 +15,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
+    private static final String[] SPRITE_NAMES = new String[]{"doorWood_lower", "doorWood_upper", "doorIron_lower", "doorIron_upper"};
+    private final int spriteIndexOffset;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] spriteLower;
+
     protected DoorBlock(int var1, Material var2) {
         super(var1, var2);
-        this.sprite = 97;
         if (var2 == Material.IRON) {
-            this.sprite++;
+            this.spriteIndexOffset = 2;
+        } else {
+            this.spriteIndexOffset = 0;
         }
 
         float var3 = 0.5F;
@@ -27,45 +35,22 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 != 0 && var5 != 1) {
+    public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
+        if (var5 != 1 && var5 != 0) {
             int var6 = this.getCombinedMetadata(var1, var2, var3, var4);
-            int var7 = this.sprite;
-            if ((var6 & 8) != 0) {
-                var7 -= 16;
-            }
-
-            int var8 = var6 & 3;
-            boolean var9 = (var6 & 4) != 0;
-            if (var9) {
-                if (var8 == 0 && var5 == 2) {
-                    var7 = -var7;
-                } else if (var8 == 1 && var5 == 5) {
-                    var7 = -var7;
-                } else if (var8 == 2 && var5 == 3) {
-                    var7 = -var7;
-                } else if (var8 == 3 && var5 == 4) {
-                    var7 = -var7;
-                }
-            } else {
-                if (var8 == 0 && var5 == 5) {
-                    var7 = -var7;
-                } else if (var8 == 1 && var5 == 3) {
-                    var7 = -var7;
-                } else if (var8 == 2 && var5 == 4) {
-                    var7 = -var7;
-                } else if (var8 == 3 && var5 == 2) {
-                    var7 = -var7;
-                }
-
-                if ((var6 & 16) != 0) {
-                    var7 = -var7;
-                }
-            }
-
-            return var7;
+            return (var6 & 8) != 0 ? this.spriteLower[this.spriteIndexOffset + 1] : this.spriteLower[this.spriteIndexOffset];
         } else {
-            return this.sprite;
+            return this.spriteLower[this.spriteIndexOffset];
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.spriteLower = new Sprite[SPRITE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.spriteLower.length; var2++) {
+            this.spriteLower[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
         }
     }
 

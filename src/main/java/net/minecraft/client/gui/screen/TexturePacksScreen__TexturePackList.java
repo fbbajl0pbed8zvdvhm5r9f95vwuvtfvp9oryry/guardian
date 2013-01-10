@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.pack.TexturePack;
+import net.minecraft.locale.I18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -61,7 +62,16 @@ class TexturePacksScreen__TexturePackList extends ListWidget {
         var5.vertex(var2 + 32, var3, 0.0, 1.0, 0.0);
         var5.vertex(var2, var3, 0.0, 0.0, 0.0);
         var5.end();
-        this.f_57127443.drawString(TexturePacksScreen.m_73446466(this.f_57127443), var6.getName(), var2 + 32 + 2, var3 + 1, 16777215);
+        String var7 = var6.getName();
+        if (!var6.isCompatible()) {
+            var7 = "§4" + I18n.translate("texturePack.incompatible") + " - " + var7;
+        }
+
+        if (var7.length() > 32) {
+            var7 = var7.substring(0, 32).trim() + "...";
+        }
+
+        this.f_57127443.drawString(TexturePacksScreen.m_73446466(this.f_57127443), var7, var2 + 32 + 2, var3 + 1, 16777215);
         this.f_57127443.drawString(TexturePacksScreen.m_80209925(this.f_57127443), var6.getDescriptionLine1(), var2 + 32 + 2, var3 + 12, 8421504);
         this.f_57127443.drawString(TexturePacksScreen.m_86694412(this.f_57127443), var6.getDescriptionLine2(), var2 + 32 + 2, var3 + 12 + 10, 8421504);
     }
