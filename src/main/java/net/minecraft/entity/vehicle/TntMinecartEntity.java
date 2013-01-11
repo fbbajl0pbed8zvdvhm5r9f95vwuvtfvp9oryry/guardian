@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class TntMinecartEntity extends MinecartEntity {
@@ -32,6 +33,7 @@ public class TntMinecartEntity extends MinecartEntity {
         super.tick();
         if (this.fuseTicks > 0) {
             this.fuseTicks--;
+            this.world.addParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
             this.explode(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         }
@@ -48,6 +50,10 @@ public class TntMinecartEntity extends MinecartEntity {
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
         double var2 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+        if (!var1.isExplosive()) {
+            this.dropItem(new ItemStack(Block.TNT, 1), 0.0F);
+        }
+
         if (var1.isFire() || var1.isExplosive() || var2 >= 0.01F) {
             this.explode(var2);
         }
@@ -94,6 +100,7 @@ public class TntMinecartEntity extends MinecartEntity {
         this.fuseTicks = 80;
         if (!this.world.isMultiplayer) {
             this.world.doEntityEvent(this, (byte)10);
+            this.world.playSound(this, "random.fuse", 1.0F, 1.0F);
         }
     }
 

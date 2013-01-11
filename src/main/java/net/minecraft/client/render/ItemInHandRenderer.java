@@ -45,6 +45,11 @@ public class ItemInHandRenderer {
             this.blockRenderer.renderAsItem(Block.BY_ID[var2.id], var2.getMetadata(), 1.0F);
         } else {
             Sprite var4 = var1.getItemSprite(var2, var3);
+            if (var4 == null) {
+                GL11.glPopMatrix();
+                return;
+            }
+
             if (var2.getAtlasType() == 0) {
                 GL11.glBindTexture(3553, this.minecraft.textureManager.load("/terrain.png"));
             } else {

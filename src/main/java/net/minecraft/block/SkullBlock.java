@@ -12,6 +12,7 @@ import net.minecraft.entity.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -247,6 +248,12 @@ public class SkullBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String getItemSpriteName() {
+        return SkullItem.PLAYER_SKULL_TYPES[0];
     }
 }
 

@@ -104,7 +104,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite("furnace_side");
         this.topSprite = var1.registerSprite("furnace_top");
-        this.horizontalSprite = var1.registerSprite("furnace_front");
+        this.horizontalSprite = var1.registerSprite("dispenser_front");
     }
 
     @Override

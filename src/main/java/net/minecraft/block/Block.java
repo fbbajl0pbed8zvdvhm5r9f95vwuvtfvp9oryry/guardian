@@ -158,7 +158,7 @@ public class Block {
     public static final FireBlock FIRE = (FireBlock)new FireBlock(51).setStrength(0.0F).setLight(1.0F).setSounds(WOOD_SOUNDS).setKey("fire").disableStats();
     public static final Block MOB_SPAWNER = new MobSpawnerBlock(52).setStrength(5.0F).setSounds(METAL_SOUNDS).setKey("mobSpawner").disableStats();
     public static final Block OAK_STAIRS = new StairsBlock(53, PLANKS, 0).setKey("stairsWood");
-    public static final Block CHEST = new ChestBlock(54, 0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest");
+    public static final ChestBlock CHEST = (ChestBlock)new ChestBlock(54, 0).setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("chest");
     public static final RedstoneWireBlock REDSTONE_WIRE = (RedstoneWireBlock)new RedstoneWireBlock(55)
         .setStrength(0.0F)
         .setSounds(DEFAULT_SOUNDS)

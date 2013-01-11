@@ -14,7 +14,6 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class TextureRegistry {
@@ -54,7 +53,7 @@ public class TextureRegistry {
     }
 
     public Stitcher createStitcher(String var1) {
-        return new Stitcher(var1, 4096, 4096, GLContext.getCapabilities().GL_ARB_texture_non_power_of_two);
+        return new Stitcher(var1, 4096, 4096, true);
     }
 
     public List create(String var1) {

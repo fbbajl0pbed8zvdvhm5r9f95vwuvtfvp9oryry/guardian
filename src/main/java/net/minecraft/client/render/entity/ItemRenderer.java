@@ -180,7 +180,7 @@ public class ItemRenderer extends EntityRenderer {
 
             for (int var20 = 0; var20 < var24; var20++) {
                 GL11.glTranslatef(0.0F, 0.0F, var16 + var17);
-                if (Block.BY_ID[var18.id] != null) {
+                if (var18.getAtlasType() == 0 && Block.BY_ID[var18.id] != null) {
                     this.bindTexture("/terrain.png");
                 } else {
                     this.bindTexture("/gui/items.png");

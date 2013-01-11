@@ -304,17 +304,30 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        Inventory var10 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 == null) {
+        if (var1.isMultiplayer) {
             return true;
+        }
+
+        Inventory var10 = this.getInventory(var1, var2, var3, var4);
+        if (var10 != null) {
+            var5.openChestMenu(var10);
+        }
+
+        return true;
+    }
+
+    public Inventory getInventory(World var1, int var2, int var3, int var4) {
+        Inventory var5 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        if (var5 == null) {
+            return null;
         }
 
         if (var1.isSolidBlock(var2, var3 + 1, var4)) {
-            return true;
+            return null;
         }
 
         if (isLockedByOcelot(var1, var2, var3, var4)) {
-            return true;
+            return null;
         }
 
         if (var1.getBlock(var2 - 1, var3, var4) != this.id || !var1.isSolidBlock(var2 - 1, var3 + 1, var4) && !isLockedByOcelot(var1, var2 - 1, var3, var4)) {
@@ -326,38 +339,33 @@ public class ChestBlock extends BlockWithBlockEntity {
                     if (var1.getBlock(var2, var3, var4 + 1) != this.id
                         || !var1.isSolidBlock(var2, var3 + 1, var4 + 1) && !isLockedByOcelot(var1, var2, var3, var4 + 1)) {
                         if (var1.getBlock(var2 - 1, var3, var4) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2 - 1, var3, var4), var10);
+                            var5 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2 - 1, var3, var4), var5);
                         }
 
                         if (var1.getBlock(var2 + 1, var3, var4) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", var10, (ChestBlockEntity)var1.getBlockEntity(var2 + 1, var3, var4));
+                            var5 = new DoubleInventory("container.chestDouble", var5, (ChestBlockEntity)var1.getBlockEntity(var2 + 1, var3, var4));
                         }
 
                         if (var1.getBlock(var2, var3, var4 - 1) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 - 1), var10);
+                            var5 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 - 1), var5);
                         }
 
                         if (var1.getBlock(var2, var3, var4 + 1) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", var10, (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 + 1));
+                            var5 = new DoubleInventory("container.chestDouble", var5, (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 + 1));
                         }
 
-                        if (var1.isMultiplayer) {
-                            return true;
-                        }
-
-                        var5.openChestMenu(var10);
-                        return true;
+                        return var5;
                     } else {
-                        return true;
+                        return null;
                     }
                 } else {
-                    return true;
+                    return null;
                 }
             } else {
-                return true;
+                return null;
             }
         } else {
-            return true;
+            return null;
         }
     }
 
@@ -401,7 +409,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+        return InventoryMenu.getAnalogSignal(this.getInventory(var1, var2, var3, var4));
     }
 
     @Environment(EnvType.CLIENT)

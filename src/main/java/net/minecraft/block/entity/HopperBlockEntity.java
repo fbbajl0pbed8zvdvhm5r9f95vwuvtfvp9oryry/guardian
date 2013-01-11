@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
+import net.minecraft.block.Block;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
@@ -191,13 +192,11 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
             if (var6 != null) {
                 ItemStack var7 = var6.getItem().copy();
                 ItemStack var8 = this.pushItem(this, var7, -1);
-                if (var8 == null || var8.size == 0) {
+                if (var8 != null && var8.size != 0) {
+                    var6.setItem(var8);
+                } else {
                     var1 = true;
-                    if (var8 == null) {
-                        var6.remove();
-                    } else {
-                        var6.setItem(var8);
-                    }
+                    var6.remove();
                 }
             }
         }
@@ -274,6 +273,9 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
             BlockEntity var5 = this.world.getBlockEntity(var1, var2, var3);
             if (var5 != null && var5 instanceof Inventory) {
                 var4 = (Inventory)var5;
+                if (var4 instanceof ChestBlockEntity) {
+                    var4 = Block.CHEST.getInventory(this.world, var1, var2, var3);
+                }
             }
         }
 

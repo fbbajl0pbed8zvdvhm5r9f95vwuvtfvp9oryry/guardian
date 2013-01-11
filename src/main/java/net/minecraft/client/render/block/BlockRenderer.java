@@ -503,7 +503,7 @@ public class BlockRenderer {
             double var20 = var32.getU(8.0);
             double var22 = var32.getUMax();
             if ((var16 & 1 << var17) != 0) {
-                var22 = var32.getUMax();
+                var22 = var32.getUMin();
             }
 
             double var24 = var2 + 0.5;
@@ -543,13 +543,13 @@ public class BlockRenderer {
         }
 
         var5.color(var6 * var8, var6 * var9, var6 * var10);
-        Sprite var16 = CauldronBlock.getHorizontalSprite("cauldron_inner");
+        Sprite var16 = var1.getSprite(2);
         float var17 = 0.125F;
         this.tesselateEastFace(var1, var2 - 1.0F + var17, var3, var4, var16);
         this.tesselateWestFace(var1, var2 + 1.0F - var17, var3, var4, var16);
         this.tesselateSouthFace(var1, var2, var3, var4 - 1.0F + var17, var16);
         this.tesselateNorthFace(var1, var2, var3, var4 + 1.0F - var17, var16);
-        Sprite var18 = CauldronBlock.getHorizontalSprite("cauldron_bottom");
+        Sprite var18 = CauldronBlock.getHorizontalSprite("cauldron_inner");
         this.tesselateTopFace(var1, var2, var3 - 1.0F + 0.25F, var4, var18);
         this.tesselateBottomFace(var1, var2, var3 + 1.0F - 0.75F, var4, var18);
         int var14 = this.world.getBlockMetadata(var2, var3, var4);
@@ -3838,7 +3838,7 @@ public class BlockRenderer {
             this.vertex4B *= var12;
             Sprite var27 = this.getSprite(var1, this.world, var2, var3, var4, 2);
             this.tesselateNorthFace(var1, var2, var3, var4, var27);
-            if (fancyGraphics && var27.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var27.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -3972,7 +3972,7 @@ public class BlockRenderer {
             this.vertex4B *= var12;
             Sprite var52 = this.getSprite(var1, this.world, var2, var3, var4, 3);
             this.tesselateSouthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 3));
-            if (fancyGraphics && var52.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var52.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -4106,7 +4106,7 @@ public class BlockRenderer {
             this.vertex4B *= var12;
             Sprite var53 = this.getSprite(var1, this.world, var2, var3, var4, 4);
             this.tesselateWestFace(var1, var2, var3, var4, var53);
-            if (fancyGraphics && var53.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var53.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -4240,7 +4240,7 @@ public class BlockRenderer {
             this.vertex4B *= var12;
             Sprite var54 = this.getSprite(var1, this.world, var2, var3, var4, 5);
             this.tesselateEastFace(var1, var2, var3, var4, var54);
-            if (fancyGraphics && var54.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var54.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -4331,7 +4331,7 @@ public class BlockRenderer {
             var8.color(var18, var21, var24);
             Sprite var28 = this.getSprite(var1, this.world, var2, var3, var4, 2);
             this.tesselateNorthFace(var1, var2, var3, var4, var28);
-            if (fancyGraphics && var28.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var28.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 var8.color(var18 * var5, var21 * var6, var24 * var7);
                 this.tesselateNorthFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
             }
@@ -4344,7 +4344,7 @@ public class BlockRenderer {
             var8.color(var18, var21, var24);
             Sprite var29 = this.getSprite(var1, this.world, var2, var3, var4, 3);
             this.tesselateSouthFace(var1, var2, var3, var4, var29);
-            if (fancyGraphics && var29.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var29.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 var8.color(var18 * var5, var21 * var6, var24 * var7);
                 this.tesselateSouthFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
             }
@@ -4357,7 +4357,7 @@ public class BlockRenderer {
             var8.color(var19, var22, var25);
             Sprite var30 = this.getSprite(var1, this.world, var2, var3, var4, 4);
             this.tesselateWestFace(var1, var2, var3, var4, var30);
-            if (fancyGraphics && var30.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var30.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 var8.color(var19 * var5, var22 * var6, var25 * var7);
                 this.tesselateWestFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
             }
@@ -4370,7 +4370,7 @@ public class BlockRenderer {
             var8.color(var19, var22, var25);
             Sprite var31 = this.getSprite(var1, this.world, var2, var3, var4, 5);
             this.tesselateEastFace(var1, var2, var3, var4, var31);
-            if (fancyGraphics && var31.getName().equals("grass_top") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var31.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 var8.color(var19 * var5, var22 * var6, var25 * var7);
                 this.tesselateEastFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
             }
@@ -5602,6 +5602,10 @@ public class BlockRenderer {
     public void renderAsItem(Block var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
         boolean var5 = var1.id == Block.GRASS.id;
+        if (var1 == Block.DISPENSER || var1 == Block.FURNACE) {
+            var2 = 3;
+        }
+
         if (this.updateColor) {
             int var6 = var1.getColor(var2);
             if (var5) {

@@ -2,8 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.item.Item;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -20,13 +22,13 @@ public class ProjectileRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
-        byte var11 = 46;
+        Sprite var11 = Item.FIRE_CHARGE.getSprite(0);
         this.bindTexture("/gui/items.png");
         Tesselator var12 = Tesselator.INSTANCE;
-        float var13 = (var11 % 16 * 16 + 0) / 256.0F;
-        float var14 = (var11 % 16 * 16 + 16) / 256.0F;
-        float var15 = (var11 / 16 * 16 + 0) / 256.0F;
-        float var16 = (var11 / 16 * 16 + 16) / 256.0F;
+        float var13 = var11.getUMin();
+        float var14 = var11.getUMax();
+        float var15 = var11.getVMin();
+        float var16 = var11.getVMax();
         float var17 = 1.0F;
         float var18 = 0.5F;
         float var19 = 0.25F;

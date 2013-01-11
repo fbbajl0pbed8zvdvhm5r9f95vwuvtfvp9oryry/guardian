@@ -304,6 +304,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         this.viewerCount++;
         this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
         this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
+        this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
     }
 
     @Override
@@ -312,6 +313,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             this.viewerCount--;
             this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
             this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
+            this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
         }
     }
 
