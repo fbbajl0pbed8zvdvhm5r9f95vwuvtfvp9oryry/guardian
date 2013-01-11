@@ -123,5 +123,10 @@ public class PlayerMenu extends InventoryMenu {
 
         return var3;
     }
+
+    @Override
+    public boolean canRemoveForPickupAll(ItemStack var1, InventorySlot var2) {
+        return var2.inventory != this.resultInventory && super.canRemoveForPickupAll(var1, var2);
+    }
 }
 

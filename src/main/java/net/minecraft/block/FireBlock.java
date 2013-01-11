@@ -326,5 +326,11 @@ public class FireBlock extends Block {
     public Sprite get(int var1) {
         return this.fireSprite[var1];
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return this.fireSprite[0];
+    }
 }
 

@@ -153,7 +153,7 @@ public class Texture {
         }
 
         try {
-            ImageIO.write(var2, "png", new File(var1));
+            ImageIO.write(var2, "png", new File(Minecraft.getWorkingDirectory(), var1));
         } catch (IOException var9) {
             var9.printStackTrace();
         }

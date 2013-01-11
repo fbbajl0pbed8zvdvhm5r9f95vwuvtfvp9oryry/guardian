@@ -49,6 +49,11 @@ public class Stitcher {
     }
 
     public void rebuild(Map var1) {
+        if (this.updateSize) {
+            this.width = this.smallestEncompassingPowerOfTwo(this.width);
+            this.height = this.smallestEncompassingPowerOfTwo(this.height);
+        }
+
         this.texture = TextureRegistry.getInstance().register(1, this.width, this.height, 6408);
         this.texture.move(this.texture.getCoordinates(), -65536);
         List var2 = this.collectSprites();

@@ -56,6 +56,7 @@ public class GrassBlock extends Block {
         this.sprite = var1.registerSprite("grass_side");
         this.topSprite = var1.registerSprite("grass_top");
         this.sideSnowedSprite = var1.registerSprite("snow_side");
+        this.sideOverlaySprite = var1.registerSprite("grass_side_overlay");
     }
 
     @Environment(EnvType.CLIENT)

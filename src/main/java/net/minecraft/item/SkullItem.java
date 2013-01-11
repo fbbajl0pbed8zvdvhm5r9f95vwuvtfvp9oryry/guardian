@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
-    private static final String[] PLAYER_SKULL_TYPES = new String[]{"skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"};
+    public static final String[] PLAYER_SKULL_TYPES = new String[]{"skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 

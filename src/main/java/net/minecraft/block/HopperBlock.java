@@ -136,7 +136,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (var5.isAlive() && !var1.isMultiplayer) {
+        if (var5.isAlive() && !var1.isMultiplayer && isEnabled(var1.getBlockMetadata(var2, var3, var4))) {
             if (var5 instanceof ItemEntity) {
                 ItemEntity var6 = (ItemEntity)var5;
                 ItemStack var7 = var6.getItem();

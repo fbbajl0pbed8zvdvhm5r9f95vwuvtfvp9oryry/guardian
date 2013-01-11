@@ -518,6 +518,10 @@ public abstract class InventoryMenu {
     }
 
     public static int getAnalogSignal(Inventory var0) {
+        if (var0 == null) {
+            return 0;
+        }
+
         int var1 = 0;
         float var2 = 0.0F;
 
@@ -525,12 +529,12 @@ public abstract class InventoryMenu {
             ItemStack var4 = var0.getItem(var3);
             if (var4 != null) {
                 var2 += (float)var4.size / Math.min(var0.getMaxStackSize(), var4.getMaxSize());
+                var1++;
             }
-
-            var1++;
         }
 
-        return MathHelper.ceil(var2 / var1 * 15.0F);
+        var2 /= var0.getSize();
+        return MathHelper.floor(var2 * 14.0F) + (var1 > 0 ? 1 : 0);
     }
 }
 
