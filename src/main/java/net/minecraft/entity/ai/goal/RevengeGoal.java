@@ -35,7 +35,7 @@ public class RevengeGoal extends TrackTargetGoal {
                     this.mob.getClass(),
                     Box.getPool()
                         .create(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)
-                        .grown(this.range, 4.0, this.range)
+                        .grown(this.range, 10.0, this.range)
                 )) {
                 if (this.mob != var3 && var3.getAttackTarget() == null) {
                     var3.setAttackTarget(this.mob.getAttacker());

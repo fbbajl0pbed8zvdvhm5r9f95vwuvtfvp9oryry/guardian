@@ -134,7 +134,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     public void trySpawn(World var1, int var2, int var3, int var4, SkullBlockEntity var5) {
-        if (var5.getType() == 1 && var3 >= 2 && var1.difficulty > 0) {
+        if (var5.getType() == 1 && var3 >= 2 && var1.difficulty > 0 && !var1.isMultiplayer) {
             int var6 = Block.SOUL_SAND.id;
 
             for (int var7 = -2; var7 <= 0; var7++) {

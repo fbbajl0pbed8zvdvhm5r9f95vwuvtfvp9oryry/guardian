@@ -8,6 +8,7 @@ import java.io.PrintWriter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.ClientSettingsPacket;
@@ -60,6 +61,10 @@ public class GameOptions {
     public int overrideWidth = 0;
     public int overrideHeight = 0;
     public boolean itemInHandTooltips = true;
+    public float chatScale = 1.0F;
+    public float chatWidth = 1.0F;
+    public float unfocusedChatHeight = 0.44366196F;
+    public float focusedChatHeight = 1.0F;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -162,6 +167,27 @@ public class GameOptions {
 
         if (var1 == GameOptions__Option.CHAT_OPACITY) {
             this.chatOpacity = var2;
+            this.minecraft.gui.getChat().reset();
+        }
+
+        if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
+            this.focusedChatHeight = var2;
+            this.minecraft.gui.getChat().reset();
+        }
+
+        if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
+            this.unfocusedChatHeight = var2;
+            this.minecraft.gui.getChat().reset();
+        }
+
+        if (var1 == GameOptions__Option.CHAT_WIDTH) {
+            this.chatWidth = var2;
+            this.minecraft.gui.getChat().reset();
+        }
+
+        if (var1 == GameOptions__Option.CHAT_SCALE) {
+            this.chatScale = var2;
+            this.minecraft.gui.getChat().reset();
         }
     }
 
@@ -276,8 +302,16 @@ public class GameOptions {
             return this.soundVolume;
         } else if (var1 == GameOptions__Option.SENSITIVITY) {
             return this.mouseSensitivity;
+        } else if (var1 == GameOptions__Option.CHAT_OPACITY) {
+            return this.chatOpacity;
+        } else if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
+            return this.focusedChatHeight;
+        } else if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
+            return this.unfocusedChatHeight;
+        } else if (var1 == GameOptions__Option.CHAT_SCALE) {
+            return this.chatScale;
         } else {
-            return var1 == GameOptions__Option.CHAT_OPACITY ? this.chatOpacity : 0.0F;
+            return var1 == GameOptions__Option.CHAT_WIDTH ? this.chatWidth : 0.0F;
         }
     }
 
@@ -352,6 +386,12 @@ public class GameOptions {
                 }
             } else if (var1 == GameOptions__Option.CHAT_OPACITY) {
                 return var3 + (int)(var5 * 90.0F + 10.0F) + "%";
+            } else if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
+                return var3 + ChatGui.getHeight(var5) + "px";
+            } else if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
+                return var3 + ChatGui.getHeight(var5) + "px";
+            } else if (var1 == GameOptions__Option.CHAT_WIDTH) {
+                return var3 + ChatGui.getWidth(var5) + "px";
             } else {
                 return var5 == 0.0F ? var3 + var2.translate("options.off") : var3 + (int)(var5 * 100.0F) + "%";
             }
@@ -537,6 +577,22 @@ public class GameOptions {
                         this.itemInHandTooltips = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("chatHeightFocused")) {
+                        this.focusedChatHeight = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("chatHeightUnfocused")) {
+                        this.unfocusedChatHeight = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("chatScale")) {
+                        this.chatScale = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("chatWidth")) {
+                        this.chatWidth = this.parseFloat(var3[1]);
+                    }
+
                     for (int var4 = 0; var4 < this.keyBindings.length; var4++) {
                         if (var3[0].equals("key_" + this.keyBindings[var4].name)) {
                             this.keyBindings[var4].keyCode = Integer.parseInt(var3[1]);
@@ -603,6 +659,10 @@ public class GameOptions {
             var1.println("overrideWidth:" + this.overrideWidth);
             var1.println("overrideHeight:" + this.overrideHeight);
             var1.println("heldItemTooltips:" + this.itemInHandTooltips);
+            var1.println("chatHeightFocused:" + this.focusedChatHeight);
+            var1.println("chatHeightUnfocused:" + this.unfocusedChatHeight);
+            var1.println("chatScale:" + this.chatScale);
+            var1.println("chatWidth:" + this.chatWidth);
 
             for (int var2 = 0; var2 < this.keyBindings.length; var2++) {
                 var1.println("key_" + this.keyBindings[var2].name + ":" + this.keyBindings[var2].keyCode);

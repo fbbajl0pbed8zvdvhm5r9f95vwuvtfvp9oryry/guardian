@@ -33,6 +33,9 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class EntityMap {
@@ -118,14 +121,23 @@ public class EntityMap {
             var2 = this.viewDistance;
         }
 
-        if (this.entitiesById.containsKey(var1.networkId)) {
-            throw new IllegalStateException("Entity is already tracked!");
-        }
+        try {
+            if (this.entitiesById.containsKey(var1.networkId)) {
+                throw new IllegalStateException("Entity is already tracked!");
+            }
 
-        TrackedEntity var5 = new TrackedEntity(var1, var2, var3, var4);
-        this.entities.add(var5);
-        this.entitiesById.put(var1.networkId, var5);
-        var5.updatePlayers(this.world.players);
+            TrackedEntity var5 = new TrackedEntity(var1, var2, var3, var4);
+            this.entities.add(var5);
+            this.entitiesById.put(var1.networkId, var5);
+            var5.updatePlayers(this.world.players);
+        } catch (Throwable var8) {
+            CrashReport var6 = CrashReport.of(var8, "Adding entity to track");
+            CrashReportCategory var7 = var6.addCategory("Entity To Track");
+            var7.add("Tracking range", var2 + " blocks");
+            var7.add("Update interval", new EntityMap__87668808(this, var3));
+            var1.populateCrashReport(var7);
+            throw new CrashException(var6);
+        }
     }
 
     public void onEntityRemoved(Entity var1) {

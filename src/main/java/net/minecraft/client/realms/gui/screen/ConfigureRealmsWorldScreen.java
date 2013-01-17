@@ -1,0 +1,223 @@
+package net.minecraft.client.realms.gui.screen;
+
+import java.io.IOException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.locale.Language;
+import org.lwjgl.input.Keyboard;
+
+@Environment(EnvType.CLIENT)
+public class ConfigureRealmsWorldScreen extends Screen {
+    private final Screen parent;
+    private RealmsServer server;
+    private ConfigureRealmsWorldScreen__C_80269589 instance;
+    private int halfWidthOffset;
+    private int buttonDelta;
+    private int halfWidth;
+    private int id = -1;
+    private String playerName;
+    private ButtonWidget openButton;
+    private ButtonWidget closeButton;
+    private ButtonWidget editButton;
+    private ButtonWidget resetButton;
+
+    public ConfigureRealmsWorldScreen(Screen var1, RealmsServer var2) {
+        this.parent = var1;
+        this.server = var2;
+    }
+
+    @Override
+    public void tick() {
+    }
+
+    @Override
+    public void init() {
+        Language var1 = Language.getInstance();
+        this.halfWidthOffset = this.width / 2 - 200;
+        this.buttonDelta = 180;
+        this.halfWidth = this.width / 2;
+        Keyboard.enableRepeatEvents(true);
+        this.buttons.clear();
+        if (this.server.state.equals("CLOSED")) {
+            this.buttons
+                .add(
+                    this.openButton = new ButtonWidget(
+                        0, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("mco.configure.world.buttons.open")
+                    )
+                );
+        } else {
+            this.buttons
+                .add(
+                    this.closeButton = new ButtonWidget(
+                        1, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("mco.configure.world.buttons.close")
+                    )
+                );
+        }
+
+        this.buttons
+            .add(
+                this.editButton = new ButtonWidget(
+                    5, this.halfWidthOffset, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.edit")
+                )
+            );
+        this.buttons
+            .add(
+                this.resetButton = new ButtonWidget(
+                    6,
+                    this.halfWidthOffset + this.buttonDelta / 2 + 2,
+                    this.lineairFunc(10),
+                    this.buttonDelta / 2 - 2,
+                    20,
+                    var1.translate("mco.configure.world.buttons.reset")
+                )
+            );
+        this.buttons
+            .add(new ButtonWidget(4, this.halfWidth, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.invite")));
+        this.buttons
+            .add(
+                new ButtonWidget(
+                    3,
+                    this.halfWidth + this.buttonDelta / 2 + 2,
+                    this.lineairFunc(10),
+                    this.buttonDelta / 2 - 2,
+                    20,
+                    var1.translate("mco.configure.world.buttons.uninvite")
+                )
+            );
+        this.buttons.add(new ButtonWidget(10, this.halfWidth, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("gui.cancel")));
+        this.instance = new ConfigureRealmsWorldScreen__C_80269589(this);
+    }
+
+    private int lineairFunc(int var1) {
+        return 40 + var1 * 13;
+    }
+
+    @Override
+    public void removed() {
+        Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
+            if (var1.id == 10) {
+                this.minecraft.openScreen(this.parent);
+            } else if (var1.id == 5) {
+                this.minecraft.openScreen(new EditRealmsWorldScreen(this, this.parent, this.server));
+            } else if (var1.id == 1) {
+                Language var2 = Language.getInstance();
+                String var3 = var2.translate("mco.configure.world.close.question.line1");
+                String var4 = var2.translate("mco.configure.world.close.question.line2");
+                this.minecraft.openScreen(new ConfirmationScreen(this, "Warning!", var3, var4, 1));
+            } else if (var1.id == 0) {
+                this.openWorld();
+            } else if (var1.id == 4) {
+                this.minecraft.openScreen(new InviteScreen(this.parent, this, this.server));
+            } else if (var1.id == 3) {
+                this.uninvite();
+            } else if (var1.id == 6) {
+                this.minecraft.openScreen(new ConfigureRealmsServerScreen(this, this.server));
+            }
+        }
+    }
+
+    private void openWorld() {
+        RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
+
+        try {
+            Boolean var2 = var1.open(this.server.id);
+            if (var2) {
+                this.server.state = "OPEN";
+                this.init();
+            }
+        } catch (RealmsException var3) {
+            System.err.println("Could not open the world");
+        } catch (IOException var4) {
+        }
+    }
+
+    private void close() {
+        RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
+
+        try {
+            boolean var2 = var1.close(this.server.id);
+            if (var2) {
+                this.server.state = "CLOSED";
+                this.init();
+            }
+        } catch (RealmsException var3) {
+            System.err.println("Could not close the world");
+        } catch (IOException var4) {
+        }
+    }
+
+    private void uninvite() {
+        if (this.id >= 0 && this.id < this.server.invites.size()) {
+            this.playerName = (String)this.server.invites.get(this.id);
+            Language var1 = Language.getInstance();
+            ConfirmScreen var2 = new ConfirmScreen(this, "Warning!", var1.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
+            this.minecraft.openScreen(var2);
+        }
+    }
+
+    @Override
+    public void confirmResult(boolean var1, int var2) {
+        if (var2 == 3) {
+            if (var1) {
+                RealmsClient var3 = new RealmsClient(this.minecraft.session.id);
+
+                try {
+                    var3.deleteInvite(this.server.id, this.playerName);
+                } catch (RealmsException var5) {
+                    System.err.println("Could not uninvite the selected user");
+                }
+
+                this.removeInvite(this.id);
+            }
+
+            this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.parent, this.server));
+        }
+
+        if (var2 == 1) {
+            if (var1) {
+                this.close();
+            }
+
+            this.minecraft.openScreen(this);
+        }
+    }
+
+    private void removeInvite(int var1) {
+        this.server.invites.remove(var1);
+    }
+
+    @Override
+    protected void keyPressed(char var1, int var2) {
+    }
+
+    @Override
+    protected void mouseClicked(int var1, int var2, int var3) {
+        super.mouseClicked(var1, var2, var3);
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        Language var4 = Language.getInstance();
+        this.renderBackground();
+        this.instance.render(var1, var2, var3);
+        this.drawCenteredString(this.textRenderer, var4.translate("mco.configure.world.title"), this.width / 2, 17, 16777215);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.name"), this.halfWidthOffset, this.lineairFunc(1), 10526880);
+        this.drawString(this.textRenderer, this.server.getName(), this.halfWidthOffset, this.lineairFunc(2), 16777215);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.halfWidthOffset, this.lineairFunc(4), 10526880);
+        this.drawString(this.textRenderer, this.server.getMotd(), this.halfWidthOffset, this.lineairFunc(5), 16777215);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.invited"), this.halfWidth, this.lineairFunc(1), 10526880);
+        super.render(var1, var2, var3);
+    }
+}
+

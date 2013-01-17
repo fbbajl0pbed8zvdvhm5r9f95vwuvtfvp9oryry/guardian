@@ -39,13 +39,13 @@ public class WitherSkullEntity extends ProjectileEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion var1, Block var2, int var3, int var4, int var5) {
-        float var6 = super.getBlastResistance(var1, var2, var3, var4, var5);
-        if (this.isCharged() && var2 != Block.BEDROCK && var2 != Block.END_PORTAL && var2 != Block.END_PORTAL_FRAME) {
-            var6 = Math.min(0.8F, var6);
+    public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
+        float var7 = super.getBlastResistance(var1, var2, var3, var4, var5, var6);
+        if (this.isCharged() && var6 != Block.BEDROCK && var6 != Block.END_PORTAL && var6 != Block.END_PORTAL_FRAME) {
+            var7 = Math.min(0.8F, var7);
         }
 
-        return var6;
+        return var7;
     }
 
     @Override

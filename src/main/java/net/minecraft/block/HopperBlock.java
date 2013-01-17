@@ -74,6 +74,12 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public void onAdded(World var1, int var2, int var3, int var4) {
+        super.onAdded(var1, var2, var3, var4);
+        this.updateEnabled(var1, var2, var3, var4);
+    }
+
+    @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var1.isMultiplayer) {
             return true;
@@ -89,12 +95,16 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        int var7 = getFacing(var6);
-        boolean var8 = !var1.hasNeighborSignal(var2, var3, var4);
-        boolean var9 = isEnabled(var6);
-        if (var8 != var9) {
-            var1.setBlockMetadata(var2, var3, var4, var7 | (var8 ? 0 : 8), 4);
+        this.updateEnabled(var1, var2, var3, var4);
+    }
+
+    private void updateEnabled(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockMetadata(var2, var3, var4);
+        int var6 = getFacing(var5);
+        boolean var7 = !var1.hasNeighborSignal(var2, var3, var4);
+        boolean var8 = isEnabled(var5);
+        if (var7 != var8) {
+            var1.setBlockMetadata(var2, var3, var4, var6 | (var7 ? 0 : 8), 4);
         }
     }
 
@@ -138,15 +148,8 @@ public class HopperBlock extends BlockWithBlockEntity {
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
         if (var5.isAlive() && !var1.isMultiplayer && isEnabled(var1.getBlockMetadata(var2, var3, var4))) {
             if (var5 instanceof ItemEntity) {
-                ItemEntity var6 = (ItemEntity)var5;
-                ItemStack var7 = var6.getItem();
-                HopperBlockEntity var8 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
-                ItemStack var9 = var8.pushItem(var8, var7.copy(), 1);
-                if (var9 == null) {
-                    var5.remove();
-                } else if (var7.size != var9.size) {
-                    var6.setItem(var7);
-                }
+                HopperBlockEntity var6 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
+                HopperBlockEntity.pickUpItem(var6, (ItemEntity)var5);
             }
         }
     }
@@ -184,6 +187,11 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     public static boolean isEnabled(int var0) {
         return (var0 & 8) != 8;
+    }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
     }
 
     @Override

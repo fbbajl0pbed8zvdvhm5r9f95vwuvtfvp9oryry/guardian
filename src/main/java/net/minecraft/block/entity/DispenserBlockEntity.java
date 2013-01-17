@@ -10,7 +10,7 @@ import net.minecraft.nbt.NbtList;
 public class DispenserBlockEntity extends BlockEntity implements Inventory {
     private ItemStack[] inventory = new ItemStack[9];
     private Random random = new Random();
-    private String customName;
+    protected String customName;
 
     @Override
     public int getSize() {

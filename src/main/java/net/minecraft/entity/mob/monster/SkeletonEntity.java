@@ -33,7 +33,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
 
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
-    private ProjectileAttackGoal rangeAttackGoal = new ProjectileAttackGoal(this, 0.25F, 60, 15.0F);
+    private ProjectileAttackGoal rangeAttackGoal = new ProjectileAttackGoal(this, 0.25F, 20, 60, 15.0F);
     private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 0.31F, false);
 
     public SkeletonEntity(World var1) {
@@ -246,24 +246,25 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void doRangedAttack(MobEntity var1) {
-        ArrowEntity var2 = new ArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.difficulty * 3);
-        int var3 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getDisplayItemInHand());
-        int var4 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getDisplayItemInHand());
-        if (var3 > 0) {
-            var2.setDamage(var2.getDamage() + var3 * 0.5 + 0.5);
+    public void doRangedAttack(MobEntity var1, float var2) {
+        ArrowEntity var3 = new ArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.difficulty * 4);
+        int var4 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getDisplayItemInHand());
+        int var5 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getDisplayItemInHand());
+        var3.setDamage(var2 * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.difficulty * 0.11F));
+        if (var4 > 0) {
+            var3.setDamage(var3.getDamage() + var4 * 0.5 + 0.5);
         }
 
-        if (var4 > 0) {
-            var2.setPunchLevel(var4);
+        if (var5 > 0) {
+            var3.setPunchLevel(var5);
         }
 
         if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, this.getDisplayItemInHand()) > 0 || this.getType() == 1) {
-            var2.setOnFireFor(100);
+            var3.setOnFireFor(100);
         }
 
         this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.world.addEntity(var2);
+        this.world.addEntity(var3);
     }
 
     public int getType() {

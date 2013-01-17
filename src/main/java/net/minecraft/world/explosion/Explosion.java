@@ -70,12 +70,12 @@ public class Explosion {
                             if (var25 > 0) {
                                 Block var26 = Block.BY_ID[var25];
                                 float var27 = this.source != null
-                                    ? this.source.getBlastResistance(this, var26, var22, var23, var24)
+                                    ? this.source.getBlastResistance(this, this.world, var22, var23, var24, var26)
                                     : var26.getBlastResistance(this.source);
                                 var14 -= (var27 + 0.3F) * var21;
                             }
 
-                            if (var14 > 0.0F) {
+                            if (var14 > 0.0F && (this.source == null || this.source.canExplodeBlock(this, this.world, var22, var23, var24, var25, var14))) {
                                 var2.add(new BlockPos(var22, var23, var24));
                             }
 
@@ -167,7 +167,7 @@ public class Explosion {
                 if (var7 > 0) {
                     Block var30 = Block.BY_ID[var7];
                     if (var30.shouldDropItemsOnExplosion(this)) {
-                        var30.dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 0.3F, 0);
+                        var30.dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 1.0F / this.power, 0);
                     }
 
                     this.world.setBlockWithMetadata(var4, var5, var6, 0, 0, 3);

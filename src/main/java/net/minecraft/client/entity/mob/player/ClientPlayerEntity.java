@@ -32,6 +32,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.effect.StatusEffect;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -283,6 +284,11 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     @Override
     public void openHopperMenu(HopperBlockEntity var1) {
+        this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void openHopperMinecartMenu(HopperMinecartEntity var1) {
         this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
     }
 

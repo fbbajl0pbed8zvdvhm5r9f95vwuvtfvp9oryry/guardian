@@ -11,8 +11,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.DispenserBlock;
-import net.minecraft.item.Item;
+import net.minecraft.Bootstrap;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldTimePacket;
@@ -104,24 +103,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     private void bootstrap() {
-        DispenserBlock.BEHAVIORS.put(Item.ARROW, new MinecraftServer__10164769(this));
-        DispenserBlock.BEHAVIORS.put(Item.EGG, new MinecraftServer__14030265(this));
-        DispenserBlock.BEHAVIORS.put(Item.SNOWBALL, new MinecraftServer__91057592(this));
-        DispenserBlock.BEHAVIORS.put(Item.EXPERIENCE_BOTTLE, new MinecraftServer__29490797(this));
-        DispenserBlock.BEHAVIORS.put(Item.POTION, new MinecraftServer__45686073(this));
-        DispenserBlock.BEHAVIORS.put(Item.SPAWN_EGG, new MinecraftServer__61132505(this));
-        DispenserBlock.BEHAVIORS.put(Item.FIREWORKS, new MinecraftServer__26924956(this));
-        DispenserBlock.BEHAVIORS.put(Item.FIRE_CHARGE, new MinecraftServer__45763565(this));
-        MinecraftServer__78919150 var1 = new MinecraftServer__78919150(this);
-        DispenserBlock.BEHAVIORS.put(Item.MINECART, var1);
-        DispenserBlock.BEHAVIORS.put(Item.CHEST_MINECART, var1);
-        DispenserBlock.BEHAVIORS.put(Item.FURNACE_MINECART, var1);
-        DispenserBlock.BEHAVIORS.put(Item.TNT_MINECART, var1);
-        DispenserBlock.BEHAVIORS.put(Item.BOAT, new MinecraftServer__44668523(this));
-        MinecraftServer__49887269 var2 = new MinecraftServer__49887269(this);
-        DispenserBlock.BEHAVIORS.put(Item.LAVA_BUCKET, var2);
-        DispenserBlock.BEHAVIORS.put(Item.WATER_BUCKET, var2);
-        DispenserBlock.BEHAVIORS.put(Item.BUCKET, new MinecraftServer__73665004(this));
+        Bootstrap.registerDispenseBehaviors();
     }
 
     protected abstract boolean init();
@@ -605,7 +587,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w02b";
+        return "13w03a";
     }
 
     public int getPlayerCount() {

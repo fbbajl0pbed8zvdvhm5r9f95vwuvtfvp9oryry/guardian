@@ -57,7 +57,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
             if (this.adjacentSources >= 2 && this.material == Material.WATER) {
                 if (var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
                     var10 = 0;
-                } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockMetadata(var2, var3, var4) == 0) {
+                } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockMetadata(var2, var3 - 1, var4) == 0) {
                     var10 = 0;
                 }
             }

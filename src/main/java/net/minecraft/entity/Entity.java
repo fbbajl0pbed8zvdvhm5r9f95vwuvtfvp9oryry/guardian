@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -110,6 +111,7 @@ public abstract class Entity {
     public int dimension;
     protected int facing = 0;
     private boolean invulnerable = false;
+    private UUID uuid = UUID.randomUUID();
     public Entity__Size size = Entity__Size.SIZE_2;
 
     public Entity(World var1) {
@@ -984,6 +986,8 @@ public abstract class Entity {
             var1.putInt("Dimension", this.dimension);
             var1.putBoolean("Invulnerable", this.invulnerable);
             var1.putInt("PortalCooldown", this.portalCooldown);
+            var1.putLong("UUIDMost", this.uuid.getMostSignificantBits());
+            var1.putLong("UUIDLeast", this.uuid.getLeastSignificantBits());
             this.writeCustomNbt(var1);
         } catch (Throwable var5) {
             CrashReport var3 = CrashReport.of(var5, "Saving entity NBT");
@@ -1025,6 +1029,10 @@ public abstract class Entity {
             this.dimension = var1.getInt("Dimension");
             this.invulnerable = var1.getBoolean("Invulnerable");
             this.portalCooldown = var1.getInt("PortalCooldown");
+            if (var1.contains("UUIDMost") && var1.contains("UUIDLeast")) {
+                this.uuid = new UUID(var1.getLong("UUIDMost"), var1.getLong("UUIDLeast"));
+            }
+
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
             this.readCustomNbt(var1);
@@ -1557,8 +1565,12 @@ public abstract class Entity {
         }
     }
 
-    public float getBlastResistance(Explosion var1, Block var2, int var3, int var4, int var5) {
-        return var2.getBlastResistance(this);
+    public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
+        return var6.getBlastResistance(this);
+    }
+
+    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, int var6, float var7) {
+        return true;
     }
 
     public int getSafeFallDistance() {
@@ -1576,10 +1588,10 @@ public abstract class Entity {
     public void populateCrashReport(CrashReportCategory var1) {
         var1.add("Entity Type", new Entity__91836059(this));
         var1.add("Entity ID", this.networkId);
-        var1.add("Name", this.getName());
-        var1.add("Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
-        var1.add("Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));
-        var1.add("Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
+        var1.add("Entity Name", new Entity__86111009(this));
+        var1.add("Entity's Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
+        var1.add("Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));
+        var1.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
     }
 
     @Environment(EnvType.CLIENT)

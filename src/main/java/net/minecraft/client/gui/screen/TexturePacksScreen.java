@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Minecraft__OS;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.locale.Language;
 import org.lwjgl.Sys;
 
@@ -18,9 +19,11 @@ public class TexturePacksScreen extends Screen {
     private int cooldown = -1;
     private String texturePacksDir = "";
     private TexturePacksScreen__TexturePackList texturePacks;
+    private GameOptions options;
 
-    public TexturePacksScreen(Screen var1) {
+    public TexturePacksScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
+        this.options = var2;
     }
 
     @Override
@@ -74,6 +77,7 @@ public class TexturePacksScreen extends Screen {
                 }
             } else if (var1.id == 6) {
                 this.minecraft.textureManager.reload();
+                this.options.save();
                 this.minecraft.openScreen(this.parent);
             } else {
                 this.texturePacks.buttonClicked(var1);

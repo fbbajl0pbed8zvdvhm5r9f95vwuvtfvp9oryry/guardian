@@ -60,7 +60,7 @@ public class LiquidFallFeature extends Feature {
         }
 
         if (var6 == 3 && var7 == 1) {
-            var1.setBlockWithMetadata(var3, var4, var5, this.liquid, 0, 4);
+            var1.setBlockWithMetadata(var3, var4, var5, this.liquid, 0, 2);
             var1.doTicksImmediately = true;
             Block.BY_ID[this.liquid].tick(var1, var3, var4, var5, var2);
             var1.doTicksImmediately = false;

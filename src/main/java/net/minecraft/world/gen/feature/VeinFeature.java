@@ -53,7 +53,7 @@ public class VeinFeature extends Feature {
                             for (int var44 = var34; var44 <= var37; var44++) {
                                 double var45 = (var44 + 0.5 - var24) / (var28 / 2.0);
                                 if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0 && var1.getBlock(var38, var41, var44) == this.replaceable) {
-                                    var1.setBlockWithMetadata(var38, var41, var44, this.block, 0, 4);
+                                    var1.setBlockWithMetadata(var38, var41, var44, this.block, 0, 2);
                                 }
                             }
                         }

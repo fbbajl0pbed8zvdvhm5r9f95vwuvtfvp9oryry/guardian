@@ -2,10 +2,12 @@ package net.minecraft.entity.vehicle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class TntMinecartEntity extends MinecartEntity {
     private int fuseTicks = -1;
@@ -38,7 +40,7 @@ public class TntMinecartEntity extends MinecartEntity {
             this.explode(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         }
 
-        if (this.colliding) {
+        if (this.collidingHorizontally) {
             double var1 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
             if (var1 >= 0.01F) {
                 this.explode(var1);
@@ -61,27 +63,29 @@ public class TntMinecartEntity extends MinecartEntity {
 
     protected void explode(double var1) {
         if (!this.world.isMultiplayer) {
-            this.world.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * Math.sqrt(var1)), true);
+            double var3 = Math.sqrt(var1);
+            if (var3 > 5.0) {
+                var3 = 5.0;
+            }
+
+            this.world.explode(this, this.x, this.y, this.z, (float)(4.0 + this.random.nextDouble() * 1.5 * var3), true);
             this.remove();
         }
     }
 
     @Override
-    protected void moveOffRail(double var1) {
-        if (this.onGround) {
-            double var3 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-            if (var3 >= 0.1F) {
-                this.explode(var3);
-            }
+    protected void takeFallDamage(float var1) {
+        if (var1 >= 3.0F) {
+            float var2 = var1 / 10.0F;
+            this.explode(var2 * var2);
         }
 
-        super.moveOffRail(var1);
+        super.takeFallDamage(var1);
     }
 
     @Override
-    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, int var8, int var9) {
-        super.moveOnRail(var1, var2, var3, var4, var6, var8, var9);
-        if (var8 == Block.ACTIVATOR_RAIL.id && (var9 & 8) != 0 && this.fuseTicks < 0) {
+    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
+        if (var4 && this.fuseTicks < 0) {
             this.prime();
         }
     }
@@ -104,9 +108,27 @@ public class TntMinecartEntity extends MinecartEntity {
         }
     }
 
+    public boolean isPrimed() {
+        return this.fuseTicks > -1;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getFuseTicks() {
         return this.fuseTicks;
+    }
+
+    @Override
+    public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var6.id) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
+            ? super.getBlastResistance(var1, var2, var3, var4, var5, var6)
+            : 0.0F;
+    }
+
+    @Override
+    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, int var6, float var7) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
+            ? super.canExplodeBlock(var1, var2, var3, var4, var5, var6, var7)
+            : false;
     }
 }
 

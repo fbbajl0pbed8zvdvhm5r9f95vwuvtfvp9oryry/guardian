@@ -31,7 +31,6 @@ public class BlockEntity {
         TYPE_TO_ID.put(var0, var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public World getWorld() {
         return this.world;
     }
@@ -159,6 +158,7 @@ public class BlockEntity {
         register(EnderChestBlockEntity.class, "EnderChest");
         register(JukeboxBlock__JukeboxBlockEntity.class, "RecordPlayer");
         register(DispenserBlockEntity.class, "Trap");
+        register(DropperBlockEntity.class, "Dropper");
         register(SignBlockEntity.class, "Sign");
         register(MobSpawnerBlockEntity.class, "MobSpawner");
         register(NoteBlockBlockEntity.class, "Music");

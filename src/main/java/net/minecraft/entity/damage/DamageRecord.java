@@ -40,7 +40,7 @@ public class DamageRecord {
     }
 
     public float getFallDistance() {
-        return this.fallDistance;
+        return this.source == DamageSource.OUT_OF_WORLD ? Float.MAX_VALUE : this.fallDistance;
     }
 }
 

@@ -134,7 +134,7 @@ public class Texture {
     }
 
     public void write(String var1) {
-        BufferedImage var2 = new BufferedImage(this.width, this.height, 1);
+        BufferedImage var2 = new BufferedImage(this.width, this.height, 2);
         ByteBuffer var3 = this.getPixels();
         byte[] var4 = new byte[this.width * this.height * 4];
         ((Buffer)var3).position(0);
@@ -151,6 +151,8 @@ public class Texture {
                 var2.setRGB(var5, var6, var8);
             }
         }
+
+        ((Buffer)this.pixels).position(this.width * this.height * 4);
 
         try {
             ImageIO.write(var2, "png", new File(Minecraft.getWorkingDirectory(), var1));

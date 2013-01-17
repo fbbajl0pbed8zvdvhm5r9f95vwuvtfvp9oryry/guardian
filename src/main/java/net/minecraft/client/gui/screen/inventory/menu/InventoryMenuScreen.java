@@ -360,6 +360,7 @@ public abstract class InventoryMenuScreen extends Screen {
         InventorySlot var5 = this.getSlot(var1, var2);
         long var6 = Minecraft.getTime();
         this.isDoubleClicking = this.clickedInvSlot == var5 && var6 - this.lastButtonClickTime < 250L && this.lastClickedButton == var3;
+        this.cancelNextMouseRelease = false;
         if (var3 == 0 || var3 == 1 || var4) {
             int var8 = this.x;
             int var9 = this.y;
@@ -388,13 +389,28 @@ public abstract class InventoryMenuScreen extends Screen {
                         this.touchDragSlotStart = null;
                     }
                 } else if (!this.isDraggingItem) {
-                    this.isDraggingItem = true;
-                    this.clickDragButton = var3;
-                    this.draggedInvSlots.clear();
-                    if (var3 == 0) {
-                        this.clickDragMode = 0;
-                    } else if (var3 == 1) {
-                        this.clickDragMode = 1;
+                    if (this.minecraft.player.inventory.getCursorItem() == null) {
+                        if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
+                            this.clickSlot(var5, var11, var3, 3);
+                        } else {
+                            boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                            if (var12) {
+                                this.shiftClickedItem = var5 != null && var5.hasItem() ? var5.getItem() : null;
+                            }
+
+                            this.clickSlot(var5, var11, var3, var12 ? 1 : 0);
+                        }
+
+                        this.cancelNextMouseRelease = true;
+                    } else {
+                        this.isDraggingItem = true;
+                        this.clickDragButton = var3;
+                        this.draggedInvSlots.clear();
+                        if (var3 == 0) {
+                            this.clickDragMode = 0;
+                        } else if (var3 == 1) {
+                            this.clickDragMode = 1;
+                        }
                     }
                 }
             }
@@ -403,7 +419,6 @@ public abstract class InventoryMenuScreen extends Screen {
         this.clickedInvSlot = var5;
         this.lastButtonClickTime = var6;
         this.lastClickedButton = var3;
-        this.cancelNextMouseRelease = false;
     }
 
     @Override
@@ -475,6 +490,9 @@ public abstract class InventoryMenuScreen extends Screen {
             } else {
                 this.clickSlot(var4, var8, var3, 6);
             }
+
+            this.isDoubleClicking = false;
+            this.lastButtonClickTime = 0L;
         } else {
             if (this.isDraggingItem && this.clickDragButton != var3) {
                 this.isDraggingItem = false;
@@ -527,15 +545,17 @@ public abstract class InventoryMenuScreen extends Screen {
                 }
 
                 this.clickSlot(null, -999, InventoryMenu.packClickData(2, this.clickDragMode), 5);
-            } else if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
-                this.clickSlot(var4, var8, var3, 3);
-            } else {
-                boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
-                if (var9) {
-                    this.shiftClickedItem = var4 != null && var4.hasItem() ? var4.getItem() : null;
-                }
+            } else if (this.minecraft.player.inventory.getCursorItem() != null) {
+                if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
+                    this.clickSlot(var4, var8, var3, 3);
+                } else {
+                    boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                    if (var9) {
+                        this.shiftClickedItem = var4 != null && var4.hasItem() ? var4.getItem() : null;
+                    }
 
-                this.clickSlot(var4, var8, var3, var9 ? 1 : 0);
+                    this.clickSlot(var4, var8, var3, var9 ? 1 : 0);
+                }
             }
         }
 

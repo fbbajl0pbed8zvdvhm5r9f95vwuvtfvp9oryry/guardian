@@ -26,7 +26,7 @@ public class BlockItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public int getAtlasType() {
-        return this.blockSprite != null ? 1 : 0;
+        return Block.BY_ID[this.block].getItemSpriteName() != null ? 1 : 0;
     }
 
     @Environment(EnvType.CLIENT)

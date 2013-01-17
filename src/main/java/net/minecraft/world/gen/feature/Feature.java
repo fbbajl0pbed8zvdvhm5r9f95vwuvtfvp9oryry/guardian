@@ -27,7 +27,7 @@ public abstract class Feature {
         if (this.notifyNeighbors) {
             var1.setBlockWithMetadata(var2, var3, var4, var5, var6, 3);
         } else {
-            var1.setBlockWithMetadata(var2, var3, var4, var5, var6, 4);
+            var1.setBlockWithMetadata(var2, var3, var4, var5, var6, 2);
         }
     }
 }

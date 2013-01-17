@@ -1,11 +1,15 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
@@ -13,9 +17,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 
-public class HopperBlockEntity extends BlockEntity implements Inventory {
-    private static final EntityFilter TARGET_INVENTORY_FILTER = new HopperBlockEntity__61567270();
+public class HopperBlockEntity extends BlockEntity implements Hopper {
     private ItemStack[] inventory = new ItemStack[5];
     private int transferCooldown = -1;
     private String customName;
@@ -111,6 +116,11 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
         return this.customName != null && this.customName.length() > 0;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setCustomName(String var1) {
+        this.customName = var1;
+    }
+
     @Override
     public int getMaxStackSize() {
         return 64;
@@ -143,7 +153,7 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
 
             if (this.transferCooldown++ % 7 == 0) {
                 if (HopperBlock.isEnabled(this.getBlockMetadata())) {
-                    boolean var1 = this.pushItem() | this.pullItem();
+                    boolean var1 = this.pushItem() | pullItem(this);
                     if (var1) {
                         this.markDirty();
                     }
@@ -153,17 +163,17 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
     }
 
     private boolean pushItem() {
-        int var1 = this.getFirstAvailableSlot(this, -1);
+        int var1 = getFirstAvailableSlot(this, -1);
         boolean var2 = false;
         if (var1 > -1) {
             Inventory var3 = this.getTargetInventory();
             if (var3 != null) {
                 ItemStack var4 = this.getItem(var1).copy();
-                ItemStack var5 = this.pushItem(var3, this.removeItem(var1, 1), Directions.OPPOSITE[HopperBlock.getFacing(this.getBlockMetadata())]);
+                ItemStack var5 = pushItem(var3, this.removeItem(var1, 1), Directions.OPPOSITE[HopperBlock.getFacing(this.getBlockMetadata())]);
                 if (var5 != null && var5.size != 0) {
                     this.setItem(var1, var4);
                 } else {
-                    var2 = true;
+                    var2 |= true;
                     var3.markDirty();
                 }
             }
@@ -172,131 +182,164 @@ public class HopperBlockEntity extends BlockEntity implements Inventory {
         return var2;
     }
 
-    private boolean pullItem() {
+    public static boolean pullItem(Hopper var0) {
         boolean var1 = false;
-        Inventory var2 = this.getInventoryAbove();
+        Inventory var2 = getInventoryAbove(var0);
         if (var2 != null) {
-            int var3 = this.getFirstAvailableSlot(var2, 0);
+            int var3 = getFirstAvailableSlot(var2, 0);
             if (var3 > -1) {
                 ItemStack var4 = var2.getItem(var3).copy();
-                ItemStack var5 = this.pushItem(this, var2.removeItem(var3, 1), -1);
+                ItemStack var5 = pushItem(var0, var2.removeItem(var3, 1), -1);
                 if (var5 != null && var5.size != 0) {
                     var2.setItem(var3, var4);
                 } else {
-                    var1 = true;
+                    var1 |= true;
                     var2.markDirty();
                 }
             }
         } else {
-            ItemEntity var6 = this.getItem(this.x, this.y + 1, this.z);
+            ItemEntity var6 = getItem(var0.getWorld(), var0.getX(), var0.getY() + 1.0, var0.getZ());
             if (var6 != null) {
-                ItemStack var7 = var6.getItem().copy();
-                ItemStack var8 = this.pushItem(this, var7, -1);
-                if (var8 != null && var8.size != 0) {
-                    var6.setItem(var8);
-                } else {
-                    var1 = true;
-                    var6.remove();
-                }
+                var1 |= pickUpItem(var0, var6);
             }
         }
 
         return var1;
     }
 
-    private int getFirstAvailableSlot(Inventory var1, int var2) {
-        int var3 = 0;
-        int var4 = var1.getSize();
-        if (var1 instanceof SidedInventory && var2 > -1) {
-            SidedInventory var5 = (SidedInventory)var1;
-            var3 = var5.getFirstSlot(var2);
-            var4 = Math.min(var4, var3 + var5.getSlotCount(var2));
+    public static boolean pickUpItem(Inventory var0, ItemEntity var1) {
+        boolean var2 = false;
+        if (var1 == null) {
+            return false;
         }
 
-        for (int var6 = var3; var6 < var4; var6++) {
-            if (var1.getItem(var6) != null) {
-                return var6;
+        ItemStack var3 = var1.getItem().copy();
+        ItemStack var4 = pushItem(var0, var3, -1);
+        if (var4 != null && var4.size != 0) {
+            var1.setItem(var4);
+        } else {
+            var2 = true;
+            var1.remove();
+        }
+
+        return var2;
+    }
+
+    public static int getFirstAvailableSlot(Inventory var0, int var1) {
+        int var2 = 0;
+        int var3 = var0.getSize();
+        if (var0 instanceof SidedInventory && var1 > -1) {
+            SidedInventory var4 = (SidedInventory)var0;
+            var2 = var4.getFirstSlot(var1);
+            var3 = Math.min(var3, var2 + var4.getSlotCount(var1));
+        }
+
+        for (int var5 = var2; var5 < var3; var5++) {
+            if (var0.getItem(var5) != null) {
+                return var5;
             }
         }
 
         return -1;
     }
 
-    public ItemStack pushItem(Inventory var1, ItemStack var2, int var3) {
-        int var4 = 0;
-        int var5 = var1.getSize();
-        if (var1 instanceof SidedInventory && var3 > -1) {
-            SidedInventory var6 = (SidedInventory)var1;
-            var4 = var6.getFirstSlot(var3);
-            var5 = Math.min(var5, var4 + var6.getSlotCount(var3));
+    public static ItemStack pushItem(Inventory var0, ItemStack var1, int var2) {
+        int var3 = 0;
+        int var4 = var0.getSize();
+        if (var0 instanceof SidedInventory && var2 > -1) {
+            SidedInventory var5 = (SidedInventory)var0;
+            var3 = var5.getFirstSlot(var2);
+            var4 = Math.min(var4, var3 + var5.getSlotCount(var2));
         }
 
-        for (int var10 = var4; var10 < var5 && var2 != null && var2.size > 0; var10++) {
-            ItemStack var7 = var1.getItem(var10);
-            if (var1.isItemAllowed(var10, var2)) {
-                if (var7 == null) {
-                    var1.setItem(var10, var2);
-                    var2 = null;
-                } else if (this.canMergeItems(var7, var2)) {
-                    int var8 = var2.getMaxSize() - var7.size;
-                    int var9 = Math.min(var2.size, var8);
-                    var2.size -= var9;
-                    var7.size += var9;
+        for (int var9 = var3; var9 < var4 && var1 != null && var1.size > 0; var9++) {
+            ItemStack var6 = var0.getItem(var9);
+            if (var0.isItemAllowed(var9, var1)) {
+                if (var6 == null) {
+                    var0.setItem(var9, var1);
+                    var1 = null;
+                } else if (canMergeItems(var6, var1)) {
+                    int var7 = var1.getMaxSize() - var6.size;
+                    int var8 = Math.min(var1.size, var7);
+                    var1.size -= var8;
+                    var6.size += var8;
                 }
             }
         }
 
-        if (var2 != null && var2.size == 0) {
-            var2 = null;
+        if (var1 != null && var1.size == 0) {
+            var1 = null;
         }
 
-        return var2;
+        return var1;
     }
 
     private Inventory getTargetInventory() {
         int var1 = HopperBlock.getFacing(this.getBlockMetadata());
-        return this.getInventoryAt(this.x + Directions.X_OFFSET[var1], this.y + Directions.Y_OFFSET[var1], this.z + Directions.Z_OFFSET[var1]);
+        return getInventoryAt(this.getWorld(), this.x + Directions.X_OFFSET[var1], this.y + Directions.Y_OFFSET[var1], this.z + Directions.Z_OFFSET[var1]);
     }
 
-    private Inventory getInventoryAbove() {
-        return this.getInventoryAt(this.x, this.y + 1, this.z);
+    public static Inventory getInventoryAbove(Hopper var0) {
+        return getInventoryAt(var0.getWorld(), var0.getX(), var0.getY() + 1.0, var0.getZ());
     }
 
-    private ItemEntity getItem(int var1, int var2, int var3) {
-        List var4 = this.world.getEntitiesOfType(ItemEntity.class, Box.getPool().create(var1, var2, var3, var1 + 1, var2 + 1, var3 + 1), EntityFilter.ALIVE);
-        return var4.size() > 0 ? (ItemEntity)var4.get(0) : null;
+    public static ItemEntity getItem(World var0, double var1, double var3, double var5) {
+        List var7 = var0.getEntitiesOfType(ItemEntity.class, Box.getPool().create(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityFilter.ALIVE);
+        return var7.size() > 0 ? (ItemEntity)var7.get(0) : null;
     }
 
-    private Inventory getInventoryAt(int var1, int var2, int var3) {
-        Inventory var4 = null;
-        if (var4 == null) {
-            BlockEntity var5 = this.world.getBlockEntity(var1, var2, var3);
-            if (var5 != null && var5 instanceof Inventory) {
-                var4 = (Inventory)var5;
-                if (var4 instanceof ChestBlockEntity) {
-                    var4 = Block.CHEST.getInventory(this.world, var1, var2, var3);
+    public static Inventory getInventoryAt(World var0, double var1, double var3, double var5) {
+        Inventory var7 = null;
+        int var8 = MathHelper.floor(var1);
+        int var9 = MathHelper.floor(var3);
+        int var10 = MathHelper.floor(var5);
+        if (var7 == null) {
+            BlockEntity var11 = var0.getBlockEntity(var8, var9, var10);
+            if (var11 != null && var11 instanceof Inventory) {
+                var7 = (Inventory)var11;
+                if (var7 instanceof ChestBlockEntity) {
+                    int var12 = var0.getBlock(var8, var9, var10);
+                    Block var13 = Block.BY_ID[var12];
+                    if (var13 instanceof ChestBlock) {
+                        var7 = ((ChestBlock)var13).getInventory(var0, var8, var9, var10);
+                    }
                 }
             }
         }
 
-        if (var4 == null) {
-            List var6 = this.world.getEntities(null, Box.getPool().create(var1, var2, var3, var1 + 1, var2 + 1, var3 + 1), TARGET_INVENTORY_FILTER);
-            if (var6 != null && var6.size() > 0) {
-                var4 = (Inventory)var6.get(this.world.random.nextInt(var6.size()));
+        if (var7 == null) {
+            List var14 = var0.getEntities(null, Box.getPool().create(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityFilter.INVENTORY);
+            if (var14 != null && var14.size() > 0) {
+                var7 = (Inventory)var14.get(var0.random.nextInt(var14.size()));
             }
         }
 
-        return var4;
+        return var7;
     }
 
-    private boolean canMergeItems(ItemStack var1, ItemStack var2) {
-        if (var1.id != var2.id) {
+    private static boolean canMergeItems(ItemStack var0, ItemStack var1) {
+        if (var0.id != var1.id) {
             return false;
-        } else if (var1.getMetadata() != var2.getMetadata()) {
+        } else if (var0.getMetadata() != var1.getMetadata()) {
             return false;
         } else {
-            return var1.size > var1.getMaxSize() ? false : ItemStack.matchesNbt(var1, var2);
+            return var0.size > var0.getMaxSize() ? false : ItemStack.matchesNbt(var0, var1);
         }
+    }
+
+    @Override
+    public double getX() {
+        return this.x;
+    }
+
+    @Override
+    public double getY() {
+        return this.y;
+    }
+
+    @Override
+    public double getZ() {
+        return this.z;
     }
 }
 

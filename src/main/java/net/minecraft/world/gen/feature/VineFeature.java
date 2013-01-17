@@ -16,7 +16,7 @@ public class VineFeature extends Feature {
             if (var1.isAir(var3, var4, var5)) {
                 for (int var8 = 2; var8 <= 5; var8++) {
                     if (Block.VINE.canBePlaced(var1, var3, var4, var5, var8)) {
-                        var1.setBlockWithMetadata(var3, var4, var5, Block.VINE.id, 1 << Facings.FROM_DIR[Directions.OPPOSITE[var8]], 4);
+                        var1.setBlockWithMetadata(var3, var4, var5, Block.VINE.id, 1 << Facings.FROM_DIR[Directions.OPPOSITE[var8]], 2);
                         break;
                     }
                 }

@@ -104,7 +104,7 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
             for (int var6 = this.bounds.minZ; var6 <= this.bounds.maxZ; var6++) {
                 if (var3.contains(var5, 64, var6)) {
                     int var7 = var1.getSurfaceHeight(var5, var6) - 1;
-                    var1.setBlockWithMetadata(var5, var7, var6, var4, 0, 4);
+                    var1.setBlockWithMetadata(var5, var7, var6, var4, 0, 2);
                 }
             }
         }

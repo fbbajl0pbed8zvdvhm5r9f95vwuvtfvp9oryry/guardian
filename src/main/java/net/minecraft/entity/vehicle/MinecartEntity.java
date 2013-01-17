@@ -61,12 +61,14 @@ public abstract class MinecartEntity extends Entity {
     public static MinecartEntity create(World var0, double var1, double var3, double var5, int var7) {
         switch (var7) {
             case 1:
-                return new InventoryMinecartEntity(var0, var1, var3, var5);
+                return new ChestMinecartEntity(var0, var1, var3, var5);
             case 2:
                 return new FurnaceMinecartEntity(var0, var1, var3, var5);
             case 3:
                 return new TntMinecartEntity(var0, var1, var3, var5);
             case 4:
+            case 5:
+                return new HopperMinecartEntity(var0, var1, var3, var5);
             default:
                 return new RideableMinecartEntity(var0, var1, var3, var5);
         }
@@ -268,17 +270,21 @@ public abstract class MinecartEntity extends Entity {
             double var6 = 0.0078125;
             int var8 = this.world.getBlock(var18, var20, var21);
             if (AbstractRailBlock.isRail(var8)) {
-                this.moveOnRail(var18, var20, var21, var4, var6, var8, this.world.getBlockMetadata(var18, var20, var21));
+                int var9 = this.world.getBlockMetadata(var18, var20, var21);
+                this.moveOnRail(var18, var20, var21, var4, var6, var8, var9);
+                if (var8 == Block.ACTIVATOR_RAIL.id) {
+                    this.onActivatorRail(var18, var20, var21, (var9 & 8) != 0);
+                }
             } else {
                 this.moveOffRail(var4);
             }
 
             this.checkBlockCollisions();
             this.pitch = 0.0F;
-            double var9 = this.lastX - this.x;
+            double var23 = this.lastX - this.x;
             double var11 = this.lastZ - this.z;
-            if (var9 * var9 + var11 * var11 > 0.001) {
-                this.yaw = (float)(Math.atan2(var11, var9) * 180.0 / Math.PI);
+            if (var23 * var23 + var11 * var11 > 0.001) {
+                this.yaw = (float)(Math.atan2(var11, var23) * 180.0 / Math.PI);
                 if (this.flipped) {
                     this.yaw += 180.0F;
                 }
@@ -309,6 +315,9 @@ public abstract class MinecartEntity extends Entity {
                 this.rider = null;
             }
         }
+    }
+
+    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
     }
 
     protected void moveOffRail(double var1) {
@@ -520,47 +529,6 @@ public abstract class MinecartEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d snapPositionToRailWithOffset(double var1, double var3, double var5, double var7) {
-        int var9 = MathHelper.floor(var1);
-        int var10 = MathHelper.floor(var3);
-        int var11 = MathHelper.floor(var5);
-        if (AbstractRailBlock.isRail(this.world, var9, var10 - 1, var11)) {
-            var10--;
-        }
-
-        int var12 = this.world.getBlock(var9, var10, var11);
-        if (!AbstractRailBlock.isRail(var12)) {
-            return null;
-        }
-
-        int var13 = this.world.getBlockMetadata(var9, var10, var11);
-        if (((AbstractRailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
-            var13 &= 7;
-        }
-
-        var3 = var10;
-        if (var13 >= 2 && var13 <= 5) {
-            var3 = var10 + 1;
-        }
-
-        int[][] var14 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var13];
-        double var15 = var14[1][0] - var14[0][0];
-        double var17 = var14[1][2] - var14[0][2];
-        double var19 = Math.sqrt(var15 * var15 + var17 * var17);
-        var15 /= var19;
-        var17 /= var19;
-        var1 += var15 * var7;
-        var5 += var17 * var7;
-        if (var14[0][1] != 0 && MathHelper.floor(var1) - var9 == var14[0][0] && MathHelper.floor(var5) - var11 == var14[0][2]) {
-            var3 += var14[0][1];
-        } else if (var14[1][1] != 0 && MathHelper.floor(var1) - var9 == var14[1][0] && MathHelper.floor(var5) - var11 == var14[1][2]) {
-            var3 += var14[1][1];
-        }
-
-        return this.snapPositionToRail(var1, var3, var5);
-    }
-
     public Vec3d snapPositionToRail(double var1, double var3, double var5) {
         int var7 = MathHelper.floor(var1);
         int var8 = MathHelper.floor(var3);
@@ -621,6 +589,47 @@ public abstract class MinecartEntity extends Entity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3d snapPositionToRailWithOffset(double var1, double var3, double var5, double var7) {
+        int var9 = MathHelper.floor(var1);
+        int var10 = MathHelper.floor(var3);
+        int var11 = MathHelper.floor(var5);
+        if (AbstractRailBlock.isRail(this.world, var9, var10 - 1, var11)) {
+            var10--;
+        }
+
+        int var12 = this.world.getBlock(var9, var10, var11);
+        if (!AbstractRailBlock.isRail(var12)) {
+            return null;
+        }
+
+        int var13 = this.world.getBlockMetadata(var9, var10, var11);
+        if (((AbstractRailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
+            var13 &= 7;
+        }
+
+        var3 = var10;
+        if (var13 >= 2 && var13 <= 5) {
+            var3 = var10 + 1;
+        }
+
+        int[][] var14 = ADJACENT_RAIL_POSITIONS_BY_SHAPE[var13];
+        double var15 = var14[1][0] - var14[0][0];
+        double var17 = var14[1][2] - var14[0][2];
+        double var19 = Math.sqrt(var15 * var15 + var17 * var17);
+        var15 /= var19;
+        var17 /= var19;
+        var1 += var15 * var7;
+        var5 += var17 * var7;
+        if (var14[0][1] != 0 && MathHelper.floor(var1) - var9 == var14[0][0] && MathHelper.floor(var5) - var11 == var14[0][2]) {
+            var3 += var14[0][1];
+        } else if (var14[1][1] != 0 && MathHelper.floor(var1) - var9 == var14[1][0] && MathHelper.floor(var5) - var11 == var14[1][2]) {
+            var3 += var14[1][1];
+        }
+
+        return this.snapPositionToRail(var1, var3, var5);
+    }
+
     @Override
     protected void readCustomNbt(NbtCompound var1) {
         if (var1.getBoolean("CustomDisplayTile")) {
@@ -646,6 +655,12 @@ public abstract class MinecartEntity extends Entity {
         if (this.customName != null && this.customName.length() > 0) {
             var1.putString("CustomName", this.customName);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getShadowHeightOffset() {
+        return 0.0F;
     }
 
     @Override
@@ -728,10 +743,8 @@ public abstract class MinecartEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getShadowHeightOffset() {
-        return 0.0F;
+    public void setDamage(int var1) {
+        this.syncedData.update(19, var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -754,10 +767,6 @@ public abstract class MinecartEntity extends Entity {
         this.lerpVelocityX = this.velocityX = var1;
         this.lerpVelocityY = this.velocityY = var3;
         this.lerpVelocityZ = this.velocityZ = var5;
-    }
-
-    public void setDamage(int var1) {
-        this.syncedData.update(19, var1);
     }
 
     public int getDamage() {
@@ -839,6 +848,14 @@ public abstract class MinecartEntity extends Entity {
     @Override
     public String getName() {
         return this.customName != null ? this.customName : super.getName();
+    }
+
+    public boolean hasCustomName() {
+        return this.customName != null;
+    }
+
+    public String getCustomName() {
+        return this.customName;
     }
 }
 

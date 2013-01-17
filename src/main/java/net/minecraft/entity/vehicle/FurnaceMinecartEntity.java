@@ -74,16 +74,16 @@ public class FurnaceMinecartEntity extends MinecartEntity {
             var1 = MathHelper.sqrt(var1);
             this.pushX /= var1;
             this.pushZ /= var1;
-            double var3 = 0.04;
+            double var3 = 0.05;
             this.velocityX *= 0.8F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.8F;
             this.velocityX = this.velocityX + this.pushX * var3;
             this.velocityZ = this.velocityZ + this.pushZ * var3;
         } else {
-            this.velocityX *= 0.9F;
+            this.velocityX *= 0.98F;
             this.velocityY *= 0.0;
-            this.velocityZ *= 0.9F;
+            this.velocityZ *= 0.98F;
         }
 
         super.applySlowdown();

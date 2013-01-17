@@ -46,26 +46,28 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     public void updateOutputState(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        int var6 = var1.getLight(LightType.SKY, var2, var3, var4) - var1.ambientDarkness;
-        float var7 = var1.getSunAngle(1.0F);
-        if (var7 < (float) Math.PI) {
-            var7 += (0.0F - var7) * 0.2F;
-        } else {
-            var7 += ((float) (Math.PI * 2) - var7) * 0.2F;
-        }
+        if (!var1.dimension.noSky) {
+            int var5 = var1.getBlockMetadata(var2, var3, var4);
+            int var6 = var1.getLight(LightType.SKY, var2, var3, var4) - var1.ambientDarkness;
+            float var7 = var1.getSunAngle(1.0F);
+            if (var7 < (float) Math.PI) {
+                var7 += (0.0F - var7) * 0.2F;
+            } else {
+                var7 += ((float) (Math.PI * 2) - var7) * 0.2F;
+            }
 
-        var6 = Math.round(var6 * MathHelper.cos(var7));
-        if (var6 < 0) {
-            var6 = 0;
-        }
+            var6 = Math.round(var6 * MathHelper.cos(var7));
+            if (var6 < 0) {
+                var6 = 0;
+            }
 
-        if (var6 > 15) {
-            var6 = 15;
-        }
+            if (var6 > 15) {
+                var6 = 15;
+            }
 
-        if (var5 != var6) {
-            var1.setBlockMetadata(var2, var3, var4, var6, 3);
+            if (var5 != var6) {
+                var1.setBlockMetadata(var2, var3, var4, var6, 3);
+            }
         }
     }
 

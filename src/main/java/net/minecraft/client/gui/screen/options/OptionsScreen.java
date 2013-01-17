@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SnooperScreen;
+import net.minecraft.client.gui.screen.TexturePacksScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -71,6 +72,7 @@ public class OptionsScreen extends Screen {
         this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, var1.translate("options.controls")));
         this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, var1.translate("options.language")));
         this.buttons.add(new ButtonWidget(103, this.width / 2 + 2, this.height / 6 + 120 - 6, 150, 20, var1.translate("options.multiplayer.title")));
+        this.buttons.add(new ButtonWidget(105, this.width / 2 - 152, this.height / 6 + 144 - 6, 150, 20, var1.translate("options.texture.pack")));
         this.buttons.add(new ButtonWidget(104, this.width / 2 + 2, this.height / 6 + 144 - 6, 150, 20, var1.translate("options.snooper.view")));
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
     }
@@ -111,6 +113,11 @@ public class OptionsScreen extends Screen {
             if (var1.id == 200) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(this.parent);
+            }
+
+            if (var1.id == 105) {
+                this.minecraft.options.save();
+                this.minecraft.openScreen(new TexturePacksScreen(this, this.options));
             }
         }
     }

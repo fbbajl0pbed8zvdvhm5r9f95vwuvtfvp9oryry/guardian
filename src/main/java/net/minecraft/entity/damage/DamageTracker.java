@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.MathHelper;
@@ -60,12 +61,14 @@ public class DamageTracker {
         if (var1 != null && var4 < var3.length) {
             String var8 = var1.getAttackerName();
             String var9 = this.getFallCause(var1);
-            if (var1.getSource() == DamageSource.FALL) {
-                var3[var4++] = I18n.translate("death.fell.by.accident", this.getFallLocation(var1));
-            } else if (var8 == null || var5 != null && var8.equals(var5)) {
-                var3[var4++] = I18n.translate("death.fell.by.killer", var9);
+            if (var1.getSource() != DamageSource.FALL && var1.getSource() != DamageSource.OUT_OF_WORLD) {
+                if (var8 == null || var5 != null && var8.equals(var5)) {
+                    var3[var4++] = I18n.translate("death.fell.by.killer", var9);
+                } else {
+                    var3[var4++] = I18n.translate("death.fell.by.assist", var9, var8);
+                }
             } else {
-                var3[var4++] = I18n.translate("death.fell.by.assist", var9, var8);
+                var3[var4++] = I18n.translate("death.fell.by.accident", this.getFallLocation(var1));
             }
 
             if (!var2.isCombat() && var4 < var3.length) {
@@ -98,17 +101,24 @@ public class DamageTracker {
     }
 
     public MobEntity getInitialAttacker() {
-        int var1 = 0;
-        MobEntity var2 = null;
+        MobEntity var1 = null;
+        PlayerEntity var2 = null;
+        int var3 = 0;
+        int var4 = 0;
 
-        for (DamageRecord var4 : this.records) {
-            if (var4.getSource().getAttacker() instanceof MobEntity && (var2 == null || var4.getDamage() > var1)) {
-                var1 = var4.getDamage();
-                var2 = (MobEntity)var4.getSource().getAttacker();
+        for (DamageRecord var6 : this.records) {
+            if (var6.getSource().getAttacker() instanceof PlayerEntity && (var2 == null || var6.getDamage() > var4)) {
+                var4 = var6.getDamage();
+                var2 = (PlayerEntity)var6.getSource().getAttacker();
+            }
+
+            if (var6.getSource().getAttacker() instanceof MobEntity && (var1 == null || var6.getDamage() > var3)) {
+                var3 = var6.getDamage();
+                var1 = (MobEntity)var6.getSource().getAttacker();
             }
         }
 
-        return var2;
+        return var2 != null && var4 >= var3 / 3 ? var2 : var1;
     }
 
     private DamageRecord getDamageBeforeLargestFall() {
@@ -120,7 +130,9 @@ public class DamageTracker {
         for (int var5 = 0; var5 < this.records.size(); var5++) {
             DamageRecord var6 = (DamageRecord)this.records.get(var5);
             DamageRecord var7 = var5 > 0 ? (DamageRecord)this.records.get(var5 - 1) : null;
-            if (var6.getSource() == DamageSource.FALL && var6.getFallDistance() > 0.0F && (var1 == null || var6.getFallDistance() > var4)) {
+            if ((var6.getSource() == DamageSource.FALL || var6.getSource() == DamageSource.OUT_OF_WORLD)
+                && var6.getFallDistance() > 0.0F
+                && (var1 == null || var6.getFallDistance() > var4)) {
                 if (var5 > 0) {
                     var1 = var7;
                 } else {

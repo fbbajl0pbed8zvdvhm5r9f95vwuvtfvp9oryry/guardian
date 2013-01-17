@@ -3,7 +3,10 @@ package net.minecraft.block;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -86,6 +89,28 @@ public class DetectorRailBlock extends AbstractRailBlock {
         if (var7) {
             var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
+    }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        if ((var1.getBlockMetadata(var2, var3, var4) & 8) > 0) {
+            float var6 = 0.125F;
+            List var7 = var1.getEntitiesOfType(
+                MinecartEntity.class,
+                Box.getPool().create(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6),
+                EntityFilter.INVENTORY
+            );
+            if (var7.size() > 0) {
+                return InventoryMenu.getAnalogSignal((Inventory)var7.get(0));
+            }
+        }
+
+        return 0;
     }
 }
 

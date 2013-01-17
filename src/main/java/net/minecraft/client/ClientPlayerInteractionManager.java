@@ -209,10 +209,15 @@ public class ClientPlayerInteractionManager {
     }
 
     private boolean isMiningBlock(int var1, int var2, int var3) {
-        return var1 == this.targetBlockX
-            && var2 == this.targetBlockY
-            && var3 == this.targetBlockZ
-            && this.miningTool == this.minecraft.player.getDisplayItemInHand();
+        ItemStack var4 = this.minecraft.player.getDisplayItemInHand();
+        boolean var5 = this.miningTool == null && var4 == null;
+        if (this.miningTool != null && var4 != null) {
+            var5 = var4.id == this.miningTool.id
+                && ItemStack.matchesNbt(var4, this.miningTool)
+                && (var4.isDamageable() || var4.getMetadata() == this.miningTool.getMetadata());
+        }
+
+        return var1 == this.targetBlockX && var2 == this.targetBlockY && var3 == this.targetBlockZ && var5;
     }
 
     private void updateSelectedHotbarSlot() {

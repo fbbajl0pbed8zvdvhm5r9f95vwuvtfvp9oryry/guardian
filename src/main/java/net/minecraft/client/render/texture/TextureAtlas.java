@@ -161,5 +161,9 @@ public class TextureAtlas implements SpriteRegistry {
 
         return var2;
     }
+
+    public Sprite getMissingTextureSprite() {
+        return this.missingSprite;
+    }
 }
 

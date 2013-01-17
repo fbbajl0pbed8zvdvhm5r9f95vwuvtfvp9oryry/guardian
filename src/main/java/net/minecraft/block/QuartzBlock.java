@@ -8,10 +8,11 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
-    private static final String[] SPRITE_NAMES = new String[]{"quartzblock_side", "quartzblock_chiseled", "quartzblock_lines"};
+    private static final String[] SPRITE_NAMES = new String[]{"quartzblock_side", "quartzblock_chiseled", "quartzblock_lines", null, null};
     @Environment(EnvType.CLIENT)
     private Sprite[] sideSprites;
     @Environment(EnvType.CLIENT)
@@ -31,26 +32,65 @@ public class QuartzBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        if (var1 != 1 && (var1 != 0 || var2 != 1 && var2 != 2)) {
-            if (var1 == 0) {
-                return this.bottomSprite;
-            }
+        if (var2 != 2 && var2 != 3 && var2 != 4) {
+            if (var1 != 1 && (var1 != 0 || var2 != 1)) {
+                if (var1 == 0) {
+                    return this.bottomSprite;
+                }
 
-            if (var2 < 0 || var2 >= this.sideSprites.length) {
-                var2 = 0;
-            }
+                if (var2 < 0 || var2 >= this.sideSprites.length) {
+                    var2 = 0;
+                }
 
-            return this.sideSprites[var2];
-        } else if (var2 == 1) {
-            return this.chiseledTopSprite;
+                return this.sideSprites[var2];
+            } else {
+                return var2 == 1 ? this.chiseledTopSprite : this.topSprite;
+            }
+        } else if (var2 != 2 || var1 != 1 && var1 != 0) {
+            if (var2 != 3 || var1 != 5 && var1 != 4) {
+                return var2 != 4 || var1 != 2 && var1 != 3 ? this.sideSprites[var2] : this.linesTopSprite;
+            } else {
+                return this.linesTopSprite;
+            }
         } else {
-            return var2 == 2 ? this.linesTopSprite : this.topSprite;
+            return this.linesTopSprite;
         }
     }
 
     @Override
+    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
+        if (var9 == 2) {
+            switch (var5) {
+                case 0:
+                case 1:
+                    var9 = 2;
+                    break;
+                case 2:
+                case 3:
+                    var9 = 4;
+                    break;
+                case 4:
+                case 5:
+                    var9 = 3;
+            }
+        }
+
+        return var9;
+    }
+
+    @Override
     public int getDropItemMetadata(int var1) {
-        return var1;
+        return var1 != 3 && var1 != 4 ? var1 : 2;
+    }
+
+    @Override
+    protected ItemStack getSilkTouchDrop(int var1) {
+        return var1 != 3 && var1 != 4 ? super.getSilkTouchDrop(var1) : new ItemStack(this.id, 1, 2);
+    }
+
+    @Override
+    public int getRenderType() {
+        return 39;
     }
 
     @Environment(EnvType.CLIENT)
@@ -67,7 +107,11 @@ public class QuartzBlock extends Block {
         this.sideSprites = new Sprite[SPRITE_NAMES.length];
 
         for (int var2 = 0; var2 < this.sideSprites.length; var2++) {
-            this.sideSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            if (SPRITE_NAMES[var2] == null) {
+                this.sideSprites[var2] = this.sideSprites[var2 - 1];
+            } else {
+                this.sideSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            }
         }
 
         this.topSprite = var1.registerSprite("quartzblock_top");

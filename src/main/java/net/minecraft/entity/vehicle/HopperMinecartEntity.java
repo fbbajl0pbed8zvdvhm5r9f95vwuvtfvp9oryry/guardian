@@ -1,0 +1,114 @@
+package net.minecraft.entity.vehicle;
+
+import java.util.List;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.inventory.Hopper;
+import net.minecraft.world.World;
+
+public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
+    private boolean enabled = true;
+
+    public HopperMinecartEntity(World var1) {
+        super(var1);
+    }
+
+    public HopperMinecartEntity(World var1, double var2, double var4, double var6) {
+        super(var1, var2, var4, var6);
+    }
+
+    @Override
+    public int getMinecartType() {
+        return 5;
+    }
+
+    @Override
+    public Block getDefaultDisplayBlock() {
+        return Block.HOPPER;
+    }
+
+    @Override
+    public int getDefaultDisplayBlockOffset() {
+        return 1;
+    }
+
+    @Override
+    public int getSize() {
+        return 5;
+    }
+
+    @Override
+    public boolean interact(PlayerEntity var1) {
+        if (!this.world.isMultiplayer) {
+            var1.openHopperMinecartMenu(this);
+        }
+
+        return true;
+    }
+
+    @Override
+    public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
+        if (var4 != this.isEnabled()) {
+            this.setEnabled(var4);
+        }
+    }
+
+    public boolean isEnabled() {
+        return this.enabled;
+    }
+
+    public void setEnabled(boolean var1) {
+        this.enabled = var1;
+    }
+
+    @Override
+    public World getWorld() {
+        return this.world;
+    }
+
+    @Override
+    public double getX() {
+        return this.x;
+    }
+
+    @Override
+    public double getY() {
+        return this.y;
+    }
+
+    @Override
+    public double getZ() {
+        return this.z;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.world.isMultiplayer && this.isAlive() && this.ticks % 7 == 0 && this.isEnabled() && this.transferItems()) {
+            this.markDirty();
+        }
+    }
+
+    public boolean transferItems() {
+        if (HopperBlockEntity.pullItem(this)) {
+            return true;
+        }
+
+        List var1 = this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.25, 0.0, 0.25));
+        if (var1.size() > 0) {
+            HopperBlockEntity.pickUpItem(this, (ItemEntity)var1.get(0));
+        }
+
+        return false;
+    }
+
+    @Override
+    public void dropItems(DamageSource var1) {
+        super.dropItems(var1);
+        this.dropItem(Block.HOPPER.id, 1, 0.0F);
+    }
+}
+

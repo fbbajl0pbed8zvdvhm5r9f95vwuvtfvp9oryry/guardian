@@ -23,7 +23,7 @@ public class SugarcaneFeature extends Feature {
 
                 for (int var11 = 0; var11 < var10; var11++) {
                     if (Block.REEDS.canSurvive(var1, var7, var8 + var11, var9)) {
-                        var1.setBlockWithMetadata(var7, var8 + var11, var9, Block.REEDS.id, 0, 4);
+                        var1.setBlockWithMetadata(var7, var8 + var11, var9, Block.REEDS.id, 0, 2);
                     }
                 }
             }

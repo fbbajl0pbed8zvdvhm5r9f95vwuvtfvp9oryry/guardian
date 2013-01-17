@@ -1,0 +1,295 @@
+package net.minecraft.client.realms.gui.screen;
+
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.util.Collections;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.network.ServerAddress;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.RealmsServerList;
+import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
+import net.minecraft.client.realms.task.RealmsServerLoginTask;
+import net.minecraft.locale.Language;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.MathHelper;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+public class RealmsMainScreen extends Screen {
+    private Screen parent;
+    private RealmsMainScreen__SelectionList realmsSelectionList;
+    private static int f_31682151 = 0;
+    private static final Object f_20088247 = new Object();
+    private int f_12224358 = -1;
+    private ButtonWidget configureButton;
+    private ButtonWidget subscribeButton;
+    private MoreInfoButtonWidget moreInfoButton;
+    private ButtonWidget playButton;
+    private String textPromptText = null;
+    private RealmsServerList realmsServerList;
+    private boolean selectionListInitialized;
+    private List serverList = Collections.emptyList();
+    private String f_79914252 = "http://minecraft.net";
+    private int realmsSubscriptionStatus;
+
+    public RealmsMainScreen(Screen var1) {
+        this.parent = var1;
+    }
+
+    @Override
+    public void init() {
+        Keyboard.enableRepeatEvents(true);
+        this.buttons.clear();
+        this.realmsServerList = new RealmsServerList(this.minecraft.session.id);
+        if (!this.selectionListInitialized) {
+            this.selectionListInitialized = true;
+            this.realmsSelectionList = new RealmsMainScreen__SelectionList(this);
+        } else {
+            this.realmsSelectionList.setBounds(this.width, this.height, 32, this.height - 64);
+        }
+
+        RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
+
+        try {
+            this.realmsSubscriptionStatus = var1.payumentUnused();
+        } catch (RealmsException var3) {
+            this.realmsSubscriptionStatus = 0;
+        }
+
+        this.addButtons();
+    }
+
+    public void addButtons() {
+        Language var1 = Language.getInstance();
+        this.buttons.add(this.playButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, var1.translate("mco.selectServer.select")));
+        this.buttons.add(this.subscribeButton = new ButtonWidget(2, this.width / 2 - 48, this.height - 52, 100, 20, var1.translate("mco.selectServer.create")));
+        this.buttons
+            .add(this.configureButton = new ButtonWidget(3, this.width / 2 + 58, this.height - 52, 100, 20, var1.translate("mco.selectServer.configure")));
+        this.buttons
+            .add(
+                this.moreInfoButton = new MoreInfoButtonWidget(4, this.width / 2 - 154, this.height - 28, 154, 20, var1.translate("mco.selectServer.moreinfo"))
+            );
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 28, 153, 20, var1.translate("gui.cancel")));
+        boolean var2 = this.f_12224358 >= 0 && this.f_12224358 < this.realmsSelectionList.size();
+        this.playButton.active = var2 && ((RealmsServer)this.serverList.get(this.f_12224358)).state.equals("OPEN");
+        this.configureButton.active = var2 && this.minecraft.session.username.equals(((RealmsServer)this.serverList.get(this.f_12224358)).owner);
+        this.subscribeButton.active = this.realmsSubscriptionStatus > 0;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.realmsServerList.isSet()) {
+            List var1 = this.realmsServerList.getServerList();
+
+            for (RealmsServer var3 : var1) {
+                for (RealmsServer var5 : this.serverList) {
+                    if (var3.id == var5.id) {
+                        var3.copyFromServer(var5);
+                        break;
+                    }
+                }
+            }
+
+            this.serverList = var1;
+            this.realmsServerList.unset();
+        }
+    }
+
+    @Override
+    public void removed() {
+        Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        if (var1.active) {
+            if (var1.id == 1) {
+                this.openScreen(this.f_12224358);
+            } else if (var1.id == 3) {
+                RealmsServer var2 = (RealmsServer)this.realmsServerList.getServerList().get(this.f_12224358);
+                this.realmsServerList.cancelTimer();
+                this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this, var2));
+            } else if (var1.id == 0) {
+                this.realmsServerList.cancelTimer();
+                this.minecraft.openScreen(this.parent);
+            } else if (var1.id == 2) {
+                this.realmsServerList.cancelTimer();
+                this.minecraft.openScreen(new CreateRealmsServerScreen(this));
+            } else if (var1.id == 4) {
+                this.moreInfoButton.openLink(this.f_79914252);
+            } else {
+                this.realmsSelectionList.buttonClicked(var1);
+            }
+        }
+    }
+
+    @Override
+    protected void keyPressed(char var1, int var2) {
+        if (var2 == 59) {
+            this.minecraft.options.hideServerAddress = !this.minecraft.options.hideServerAddress;
+            this.minecraft.options.save();
+        } else {
+            if (var1 == '\r') {
+                this.buttonClicked((ButtonWidget)this.buttons.get(2));
+            } else {
+                super.keyPressed(var1, var2);
+            }
+        }
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        this.textPromptText = null;
+        Language var4 = Language.getInstance();
+        this.renderBackground();
+        this.realmsSelectionList.render(var1, var2, var3);
+        this.drawCenteredString(this.textRenderer, var4.translate("mco.title"), this.width / 2, 20, 16777215);
+        super.render(var1, var2, var3);
+        if (this.textPromptText != null) {
+            this.renderPrompt(this.textPromptText, var1, var2);
+        }
+    }
+
+    private void openScreen(int var1) {
+        if (var1 >= 0 && var1 < this.serverList.size()) {
+            RealmsServer var2 = (RealmsServer)this.serverList.get(var1);
+            this.realmsServerList.cancelTimer();
+            RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this, new RealmsServerLoginTask(this, var2));
+            this.minecraft.openScreen(var3);
+        }
+    }
+
+    private void renderServerOpenPrompt(int var1, int var2) {
+        GL11.glBindTexture(3553, this.minecraft.textureManager.load("/gui/gui.png"));
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPushMatrix();
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        this.drawTexture(var1 * 2, var2 * 2, 207, 0, 16, 15);
+        GL11.glPopMatrix();
+    }
+
+    private void renderServerClosedPrompt(int var1, int var2) {
+        GL11.glBindTexture(3553, this.minecraft.textureManager.load("/gui/gui.png"));
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPushMatrix();
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        this.drawTexture(var1 * 2, var2 * 2, 223, 0, 16, 15);
+        GL11.glPopMatrix();
+    }
+
+    protected void renderPrompt(String var1, int var2, int var3) {
+        if (var1 != null) {
+            int var4 = var2 + 12;
+            int var5 = var3 - 12;
+            int var6 = this.textRenderer.getWidth(var1);
+            this.fillGradient(var4 - 3, var5 - 3, var4 + var6 + 3, var5 + 8 + 3, -1073741824, -1073741824);
+            this.textRenderer.drawWithShadow(var1, var4, var5, -1);
+        }
+    }
+
+    private void m_15538340(RealmsServer var1) {
+        ServerAddress var2 = ServerAddress.parse(var1.ip);
+        Socket var3 = null;
+        DataInputStream var4 = null;
+        DataOutputStream var5 = null;
+
+        try {
+            var3 = new Socket();
+            var3.setSoTimeout(3000);
+            var3.setTcpNoDelay(true);
+            var3.setTrafficClass(18);
+            var3.connect(new InetSocketAddress(var2.getAddress(), var2.getPort()), 3000);
+            var4 = new DataInputStream(var3.getInputStream());
+            var5 = new DataOutputStream(var3.getOutputStream());
+            var5.write(254);
+            var5.write(1);
+            if (var4.read() != 255) {
+                throw new IOException("Bad message");
+            }
+
+            String var6 = Packet.readString(var4, 256);
+            char[] var7 = var6.toCharArray();
+
+            for (int var8 = 0; var8 < var7.length; var8++) {
+                if (var7[var8] != 167 && var7[var8] != 0 && SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var7[var8]) < 0) {
+                    var7[var8] = '?';
+                }
+            }
+
+            var6 = new String(var7);
+            if (var6.startsWith("§") && var6.length() > 1) {
+                String[] var30 = var6.substring(1).split("\u0000");
+                if (MathHelper.parseInt(var30[0], 0) == 1) {
+                    var1.serverId = MathHelper.parseInt(var30[1], var1.serverId);
+                    var1.f_66795962 = var30[2];
+                    int var31 = MathHelper.parseInt(var30[4], 0);
+                    int var32 = MathHelper.parseInt(var30[5], 0);
+                    if (var31 >= 0 && var32 >= 0) {
+                        var1.serverName = "§7" + var31;
+                    } else {
+                        var1.serverName = "§8???";
+                    }
+                } else {
+                    var1.f_66795962 = "???";
+                    var1.serverId = 55;
+                    var1.serverName = "§8???";
+                }
+            } else {
+                String[] var29 = var6.split("§");
+                var6 = var29[0];
+                int var9 = -1;
+                int var10 = -1;
+
+                try {
+                    var9 = Integer.parseInt(var29[1]);
+                    var10 = Integer.parseInt(var29[2]);
+                } catch (Exception var25) {
+                }
+
+                var1.motd = "§7" + var6;
+                if (var9 >= 0 && var10 > 0) {
+                    var1.serverName = "§7" + var9;
+                } else {
+                    var1.serverName = "§8???";
+                }
+
+                var1.f_66795962 = "1.3";
+                var1.serverId = 53;
+            }
+        } finally {
+            try {
+                if (var4 != null) {
+                    var4.close();
+                }
+            } catch (Throwable var24) {
+            }
+
+            try {
+                if (var5 != null) {
+                    var5.close();
+                }
+            } catch (Throwable var23) {
+            }
+
+            try {
+                if (var3 != null) {
+                    var3.close();
+                }
+            } catch (Throwable var22) {
+            }
+        }
+    }
+}
+
