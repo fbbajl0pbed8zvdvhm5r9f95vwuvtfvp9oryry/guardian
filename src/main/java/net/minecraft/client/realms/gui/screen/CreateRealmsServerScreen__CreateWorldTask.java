@@ -1,0 +1,41 @@
+package net.minecraft.client.realms.gui.screen;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.task.RealmsTask;
+import net.minecraft.locale.Language;
+
+@Environment(EnvType.CLIENT)
+class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
+    private final String worldName;
+    private final String motd;
+    private final String location;
+
+    public CreateRealmsServerScreen__CreateWorldTask(CreateRealmsServerScreen var1, String var2, String var3, String var4) {
+        this.f_8854603 = var1;
+        this.worldName = var2;
+        this.motd = var3;
+        this.location = var4;
+    }
+
+    @Override
+    public void run() {
+        String var1 = Language.getInstance().translate("mco.create.world.wait");
+        this.setTitle(var1);
+        RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_0307712(this.f_8854603).session.id);
+
+        try {
+            var2.getWorldByTemplate(this.worldName, this.motd, this.location);
+            CreateRealmsServerScreen.m_2678188(this.f_8854603).openScreen(CreateRealmsServerScreen.m_0034303(this.f_8854603));
+        } catch (RealmsException var4) {
+            this.setMessage(var4.error);
+        } catch (UnsupportedEncodingException var5) {
+        } catch (IOException var6) {
+        }
+    }
+}
+

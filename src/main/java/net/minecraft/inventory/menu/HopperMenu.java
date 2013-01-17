@@ -1,15 +1,15 @@
 package net.minecraft.inventory.menu;
 
-import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class HopperMenu extends InventoryMenu {
-    private final HopperBlockEntity inventory;
+    private final Inventory inventory;
 
-    public HopperMenu(PlayerInventory var1, HopperBlockEntity var2) {
+    public HopperMenu(PlayerInventory var1, Inventory var2) {
         this.inventory = var2;
         var2.onOpen();
         byte var3 = 51;

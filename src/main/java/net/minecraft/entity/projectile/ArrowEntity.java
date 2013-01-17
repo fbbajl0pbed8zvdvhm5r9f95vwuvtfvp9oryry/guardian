@@ -61,7 +61,7 @@ public class ArrowEntity extends Entity implements Dispensable {
 
         this.y = var2.y + var2.getEyeHeight() - 0.1F;
         double var6 = var3.x - var2.x;
-        double var8 = var3.y + var3.getEyeHeight() - 0.7F - this.y;
+        double var8 = var3.shape.minY + var3.height / 3.0F - this.y;
         double var10 = var3.z - var2.z;
         double var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
         if (!(var12 < 1.0E-7)) {
@@ -108,9 +108,9 @@ public class ArrowEntity extends Entity implements Dispensable {
         var1 /= var9;
         var3 /= var9;
         var5 /= var9;
-        var1 += this.random.nextGaussian() * 0.0075F * var8;
-        var3 += this.random.nextGaussian() * 0.0075F * var8;
-        var5 += this.random.nextGaussian() * 0.0075F * var8;
+        var1 += this.random.nextGaussian() * (this.random.nextBoolean() ? -1 : 1) * 0.0075F * var8;
+        var3 += this.random.nextGaussian() * (this.random.nextBoolean() ? -1 : 1) * 0.0075F * var8;
+        var5 += this.random.nextGaussian() * (this.random.nextBoolean() ? -1 : 1) * 0.0075F * var8;
         var1 *= var7;
         var3 *= var7;
         var5 *= var7;

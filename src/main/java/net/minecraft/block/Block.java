@@ -400,6 +400,7 @@ public class Block {
     public static final Block QUARTZ_BLOCK = new QuartzBlock(155).setSounds(STONE_SOUNDS).setStrength(0.8F).setKey("quartzBlock");
     public static final Block QUARTZ_STAIRS = new StairsBlock(156, QUARTZ_BLOCK, 0).setKey("stairsQuartz");
     public static final Block ACTIVATOR_RAIL = new PoweredRailBlock(157).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("activatorRail");
+    public static final Block DROPPER = new DropperBlock(158).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dropper");
     public final int id;
     protected float miningTime;
     protected float blastResistance;
@@ -1020,8 +1021,22 @@ public class Block {
         }
     }
 
+    public boolean isAnalogSignalSource() {
+        return false;
+    }
+
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprite = var1.registerSprite(this.key);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getItemSpriteName() {
+        return null;
     }
 
     static {
@@ -1080,16 +1095,6 @@ public class Block {
 
         IS_TRANSLUCENT[0] = true;
         Stats.initBlockStats();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.key);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getItemSpriteName() {
-        return null;
     }
 }
 

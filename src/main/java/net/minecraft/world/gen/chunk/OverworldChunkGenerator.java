@@ -396,11 +396,11 @@ public class OverworldChunkGenerator implements ChunkSource {
             for (int var23 = 0; var23 < 16; var23++) {
                 int var26 = this.world.getPrecipitationHeight(var4 + var20, var5 + var23);
                 if (this.world.canFreeze(var20 + var4, var26 - 1, var23 + var5)) {
-                    this.world.setBlockWithMetadata(var20 + var4, var26 - 1, var23 + var5, Block.ICE.id, 0, 4);
+                    this.world.setBlockWithMetadata(var20 + var4, var26 - 1, var23 + var5, Block.ICE.id, 0, 2);
                 }
 
                 if (this.world.canSnowFall(var20 + var4, var26, var23 + var5)) {
-                    this.world.setBlockWithMetadata(var20 + var4, var26, var23 + var5, Block.SNOW_LAYER.id, 0, 4);
+                    this.world.setBlockWithMetadata(var20 + var4, var26, var23 + var5, Block.SNOW_LAYER.id, 0, 2);
                 }
             }
         }

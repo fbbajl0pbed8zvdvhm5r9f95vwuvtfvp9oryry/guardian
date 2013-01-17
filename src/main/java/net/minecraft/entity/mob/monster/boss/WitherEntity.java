@@ -395,7 +395,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     @Override
-    public void doRangedAttack(MobEntity var1) {
+    public void doRangedAttack(MobEntity var1, float var2) {
         this.shootSkullAt(0, var1);
     }
 

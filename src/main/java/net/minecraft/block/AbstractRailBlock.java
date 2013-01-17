@@ -139,5 +139,18 @@ public abstract class AbstractRailBlock extends Block {
     public int getPistonMoveBehavior() {
         return 0;
     }
+
+    @Override
+    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+        int var7 = var6;
+        if (this.alwaysStraight) {
+            var7 &= 7;
+        }
+
+        super.onRemoved(var1, var2, var3, var4, var5, var6);
+        if (var7 == 2 || var7 == 3 || var7 == 4 || var7 == 5) {
+            var1.updateNeighbors(var2, var3 + 1, var4, var5);
+        }
+    }
 }
 

@@ -79,9 +79,9 @@ public class ChatScreen extends Screen {
         } else if (var2 == 208) {
             this.goThroughHistory(1);
         } else if (var2 == 201) {
-            this.minecraft.gui.getChat().scroll(19);
+            this.minecraft.gui.getChat().scroll(this.minecraft.gui.getChat().getVisibleLineCount() - 1);
         } else if (var2 == 209) {
-            this.minecraft.gui.getChat().scroll(-19);
+            this.minecraft.gui.getChat().scroll(-this.minecraft.gui.getChat().getVisibleLineCount() + 1);
         } else {
             this.chatField.keyPressed(var1, var2);
         }

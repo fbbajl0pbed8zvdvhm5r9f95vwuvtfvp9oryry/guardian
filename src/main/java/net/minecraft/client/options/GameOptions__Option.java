@@ -32,7 +32,11 @@ public enum GameOptions__Option {
     USE_FULLSCREEN("options.fullscreen", false, true),
     ENABLE_VSYNC("options.vsync", false, true),
     SHOW_CAPE("options.showCape", false, true),
-    TOUCHSCREEN("options.touchscreen", false, true);
+    TOUCHSCREEN("options.touchscreen", false, true),
+    CHAT_SCALE("options.chat.scale", true, false),
+    CHAT_WIDTH("options.chat.width", true, false),
+    CHAT_HEIGHT_FOCUSED("options.chat.height.focused", true, false),
+    CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false);
 
     private final boolean isFloat;
     private final boolean isBoolean;

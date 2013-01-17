@@ -44,9 +44,14 @@ public class ZombieEntity extends MonsterEntity {
         this.goals.addGoal(6, new WanderAroundGoal(this, this.walkSpeed));
         this.goals.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.addGoal(7, new LookAroundGoal(this));
-        this.targetGoals.addGoal(1, new RevengeGoal(this, false));
+        this.targetGoals.addGoal(1, new RevengeGoal(this, true));
         this.targetGoals.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
         this.targetGoals.addGoal(2, new ActiveTargetGoal(this, VillagerEntity.class, 16.0F, 0, false));
+    }
+
+    @Override
+    protected int getFollowRange() {
+        return 40;
     }
 
     @Override
@@ -149,14 +154,25 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    public int getAttackDamage(Entity var1) {
-        ItemStack var2 = this.getDisplayItemInHand();
-        int var3 = 4;
-        if (var2 != null) {
-            var3 += var2.getAttackDamage(this);
+    public boolean tryDamage(Entity var1) {
+        boolean var2 = super.tryDamage(var1);
+        if (var2 && this.getDisplayItemInHand() == null && this.isOnFire() && this.random.nextFloat() < this.world.difficulty * 0.3F) {
+            var1.setOnFireFor(2 * this.world.difficulty);
         }
 
-        return var3;
+        return var2;
+    }
+
+    @Override
+    public int getAttackDamage(Entity var1) {
+        ItemStack var2 = this.getDisplayItemInHand();
+        float var3 = (float)(this.getMaxHealth() - this.getHealth()) / this.getMaxHealth();
+        int var4 = 3 + MathHelper.floor(var3 * 4.0F);
+        if (var2 != null) {
+            var4 += var2.getAttackDamage(this);
+        }
+
+        return var4;
     }
 
     @Override
@@ -316,6 +332,10 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
+    public boolean isConverting() {
+        return this.getSyncedData().getByte(14) == 1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -327,10 +347,6 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(var1);
         }
-    }
-
-    public boolean isConverting() {
-        return this.getSyncedData().getByte(14) == 1;
     }
 
     protected void convertToVillager() {

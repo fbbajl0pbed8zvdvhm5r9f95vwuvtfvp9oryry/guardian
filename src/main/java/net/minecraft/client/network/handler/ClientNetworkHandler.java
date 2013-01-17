@@ -24,6 +24,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
@@ -811,21 +812,21 @@ public class ClientNetworkHandler extends PacketHandler {
                 var2.menu.networkId = var1.menuId;
                 break;
             case 2:
-                FurnaceBlockEntity var3 = new FurnaceBlockEntity();
+                FurnaceBlockEntity var4 = new FurnaceBlockEntity();
                 if (var1.hasCustomName) {
-                    var3.setCustomName(var1.displayName);
+                    var4.setCustomName(var1.displayName);
                 }
 
-                var2.openFurnaceMenu(var3);
+                var2.openFurnaceMenu(var4);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 3:
-                DispenserBlockEntity var5 = new DispenserBlockEntity();
+                DispenserBlockEntity var7 = new DispenserBlockEntity();
                 if (var1.hasCustomName) {
-                    var5.setCustomName(var1.displayName);
+                    var7.setCustomName(var1.displayName);
                 }
 
-                var2.openDispenserMenu(var5);
+                var2.openDispenserMenu(var7);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 4:
@@ -835,12 +836,12 @@ public class ClientNetworkHandler extends PacketHandler {
                 var2.menu.networkId = var1.menuId;
                 break;
             case 5:
-                BrewingStandBlockEntity var4 = new BrewingStandBlockEntity();
+                BrewingStandBlockEntity var5 = new BrewingStandBlockEntity();
                 if (var1.hasCustomName) {
-                    var4.setCustomName(var1.displayName);
+                    var5.setCustomName(var1.displayName);
                 }
 
-                var2.openBrewingStandMenu(var4);
+                var2.openBrewingStandMenu(var5);
                 var2.menu.networkId = var1.menuId;
                 break;
             case 6:
@@ -848,10 +849,10 @@ public class ClientNetworkHandler extends PacketHandler {
                 var2.menu.networkId = var1.menuId;
                 break;
             case 7:
-                BeaconBlockEntity var6 = new BeaconBlockEntity();
-                var2.openBeaconMenu(var6);
+                BeaconBlockEntity var8 = new BeaconBlockEntity();
+                var2.openBeaconMenu(var8);
                 if (var1.hasCustomName) {
-                    var6.setCustomName(var1.displayName);
+                    var8.setCustomName(var1.displayName);
                 }
 
                 var2.menu.networkId = var1.menuId;
@@ -861,7 +862,21 @@ public class ClientNetworkHandler extends PacketHandler {
                 var2.menu.networkId = var1.menuId;
                 break;
             case 9:
-                var2.openHopperMenu(new HopperBlockEntity());
+                HopperBlockEntity var3 = new HopperBlockEntity();
+                if (var1.hasCustomName) {
+                    var3.setCustomName(var1.displayName);
+                }
+
+                var2.openHopperMenu(var3);
+                var2.menu.networkId = var1.menuId;
+                break;
+            case 10:
+                DropperBlockEntity var6 = new DropperBlockEntity();
+                if (var1.hasCustomName) {
+                    var6.setCustomName(var1.displayName);
+                }
+
+                var2.openDispenserMenu(var6);
                 var2.menu.networkId = var1.menuId;
         }
     }

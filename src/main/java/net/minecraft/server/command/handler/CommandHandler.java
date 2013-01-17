@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.server.command.source.CommandSource;
 
 public interface CommandHandler {
-    void run(CommandSource commandSource, String string);
+    int run(CommandSource commandSource, String string);
 
     List getSuggestions(CommandSource commandSource, String string);
 

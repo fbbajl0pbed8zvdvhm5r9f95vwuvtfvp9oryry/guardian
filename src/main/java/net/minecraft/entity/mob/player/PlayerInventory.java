@@ -10,6 +10,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 public class PlayerInventory implements Inventory {
     public ItemStack[] items = new ItemStack[36];
@@ -243,32 +246,45 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean addItem(ItemStack var1) {
-        if (var1.isDamaged()) {
-            int var3 = this.getEmptySlot();
-            if (var3 >= 0) {
-                this.items[var3] = ItemStack.copyOf(var1);
-                this.items[var3].popAnimationTime = 5;
-                var1.size = 0;
-                return true;
-            } else if (this.player.abilities.creativeMode) {
-                var1.size = 0;
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            int var2;
-            do {
-                var2 = var1.size;
-                var1.size = this.addItemStack(var1);
-            } while (var1.size > 0 && var1.size < var2);
+        if (var1 == null) {
+            return false;
+        }
 
-            if (var1.size == var2 && this.player.abilities.creativeMode) {
-                var1.size = 0;
-                return true;
+        try {
+            if (var1.isDamaged()) {
+                int var6 = this.getEmptySlot();
+                if (var6 >= 0) {
+                    this.items[var6] = ItemStack.copyOf(var1);
+                    this.items[var6].popAnimationTime = 5;
+                    var1.size = 0;
+                    return true;
+                } else if (this.player.abilities.creativeMode) {
+                    var1.size = 0;
+                    return true;
+                } else {
+                    return false;
+                }
             } else {
-                return var1.size < var2;
+                int var2;
+                do {
+                    var2 = var1.size;
+                    var1.size = this.addItemStack(var1);
+                } while (var1.size > 0 && var1.size < var2);
+
+                if (var1.size == var2 && this.player.abilities.creativeMode) {
+                    var1.size = 0;
+                    return true;
+                } else {
+                    return var1.size < var2;
+                }
             }
+        } catch (Throwable var5) {
+            CrashReport var3 = CrashReport.of(var5, "Adding item to inventory");
+            CrashReportCategory var4 = var3.addCategory("Item being added");
+            var4.add("Item ID", var1.id);
+            var4.add("Item data", var1.getMetadata());
+            var4.add("Item name", new PlayerInventory__1711861(this, var1));
+            throw new CrashException(var3);
         }
     }
 

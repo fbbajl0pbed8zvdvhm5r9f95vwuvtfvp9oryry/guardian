@@ -22,7 +22,7 @@ public class CommandRegistry implements CommandHandler {
     private final Set commands = new HashSet();
 
     @Override
-    public void run(CommandSource var1, String var2) {
+    public int run(CommandSource var1, String var2) {
         if (var2.startsWith("/")) {
             var2 = var2.substring(1);
         }
@@ -32,6 +32,7 @@ public class CommandRegistry implements CommandHandler {
         var3 = getCommandArgs(var3);
         Command var5 = (Command)this.commandsByName.get(var4);
         int var6 = this.getIndexOfTargetSelector(var5, var3);
+        int var7 = 0;
 
         try {
             if (var5 == null) {
@@ -40,34 +41,38 @@ public class CommandRegistry implements CommandHandler {
 
             if (var5.canUse(var1)) {
                 if (var6 > -1) {
-                    ServerPlayerEntity[] var7 = TargetSelector.select(var1, var3[var6]);
-                    String var8 = var3[var6];
+                    ServerPlayerEntity[] var8 = TargetSelector.select(var1, var3[var6]);
+                    String var9 = var3[var6];
 
-                    for (ServerPlayerEntity var12 : var7) {
-                        var3[var6] = var12.getName();
+                    for (ServerPlayerEntity var13 : var8) {
+                        var3[var6] = var13.getName();
 
                         try {
                             var5.run(var1, var3);
-                        } catch (PlayerNotFoundException var14) {
-                            var1.sendMessage("§c" + var1.sendMessage(var14.getMessage(), var14.getArgs()));
+                            var7++;
+                        } catch (PlayerNotFoundException var15) {
+                            var1.sendMessage("§c" + var1.sendMessage(var15.getMessage(), var15.getArgs()));
                         }
                     }
 
-                    var3[var6] = var8;
+                    var3[var6] = var9;
                 } else {
                     var5.run(var1, var3);
+                    var7++;
                 }
             } else {
                 var1.sendMessage("§cYou do not have permission to use this command.");
             }
-        } catch (IncorrectUsageException var15) {
-            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var15.getMessage(), var15.getArgs())));
-        } catch (CommandException var16) {
-            var1.sendMessage("§c" + var1.sendMessage(var16.getMessage(), var16.getArgs()));
-        } catch (Throwable var17) {
+        } catch (IncorrectUsageException var16) {
+            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var16.getMessage(), var16.getArgs())));
+        } catch (CommandException var17) {
+            var1.sendMessage("§c" + var1.sendMessage(var17.getMessage(), var17.getArgs()));
+        } catch (Throwable var18) {
             var1.sendMessage("§c" + var1.sendMessage("commands.generic.exception"));
-            var17.printStackTrace();
+            var18.printStackTrace();
         }
+
+        return var7;
     }
 
     public Command register(Command var1) {

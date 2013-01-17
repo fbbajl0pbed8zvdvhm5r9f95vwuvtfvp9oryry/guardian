@@ -57,6 +57,7 @@ public class DyeArmorRecipe implements Recipe {
                     }
 
                     var2 = var8.copy();
+                    var2.size = 1;
                     if (var6.hasColor(var8)) {
                         int var9 = var6.getColor(var2);
                         float var10 = (var9 >> 16 & 0xFF) / 255.0F;

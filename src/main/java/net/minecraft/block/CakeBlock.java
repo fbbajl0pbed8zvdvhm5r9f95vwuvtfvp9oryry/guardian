@@ -68,7 +68,7 @@ public class CakeBlock extends Block {
         } else if (var1 == 0) {
             return this.spriteBottom;
         } else {
-            return var2 > 0 && var1 == 4 ? this.spriteInner : this.spriteInner;
+            return var2 > 0 && var1 == 4 ? this.spriteInner : this.sprite;
         }
     }
 

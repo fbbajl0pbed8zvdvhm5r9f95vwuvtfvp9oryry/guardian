@@ -32,6 +32,7 @@ class CrashReport__3210066 implements Callable {
                     && !var10.startsWith("org.bouncycastle.")
                     && !var10.startsWith("argo.")
                     && !var10.startsWith("com.jcraft.")
+                    && !var10.startsWith("com.fasterxml.")
                     && !var10.equals("util.GLX")
                     && (
                         var5

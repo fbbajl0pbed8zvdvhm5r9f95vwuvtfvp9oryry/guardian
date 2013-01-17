@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.HopperMenu;
@@ -14,7 +13,7 @@ public class HopperScreen extends InventoryMenuScreen {
     private Inventory playerInventory;
     private Inventory inventory;
 
-    public HopperScreen(PlayerInventory var1, HopperBlockEntity var2) {
+    public HopperScreen(PlayerInventory var1, Inventory var2) {
         super(new HopperMenu(var1, var2));
         this.playerInventory = var1;
         this.inventory = var2;

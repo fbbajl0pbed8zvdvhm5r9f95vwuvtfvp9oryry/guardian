@@ -222,6 +222,8 @@ public class BlockRenderer {
             return this.tesselateBlock(var1, var2, var3, var4);
         } else if (var5 == 31) {
             return this.tesselateAxisBlock(var1, var2, var3, var4);
+        } else if (var5 == 39) {
+            return this.tesselateQuartz(var1, var2, var3, var4);
         } else if (var5 == 4) {
             return this.tesselateLiquid(var1, var2, var3, var4);
         } else if (var5 == 13) {
@@ -2951,7 +2953,7 @@ public class BlockRenderer {
         double var13 = var12.getUMin();
         double var15 = var12.getVMin();
         double var17 = var12.getUMax();
-        double var19 = var12.getVMax();
+        double var19 = var12.getV(var3 * 16.0);
         double var21 = var5 + 0.5 - 0.45F;
         double var23 = var5 + 0.5 + 0.45F;
         double var25 = var9 + 0.5 - 0.45F;
@@ -3406,6 +3408,28 @@ public class BlockRenderer {
         this.topFaceRotation = 0;
         this.bottomFaceRotation = 0;
         return var7;
+    }
+
+    public boolean tesselateQuartz(Block var1, int var2, int var3, int var4) {
+        int var5 = this.world.getBlockMetadata(var2, var3, var4);
+        if (var5 == 3) {
+            this.northFaceRotation = 1;
+            this.southFaceRotation = 1;
+            this.topFaceRotation = 1;
+            this.bottomFaceRotation = 1;
+        } else if (var5 == 4) {
+            this.westFaceRotation = 1;
+            this.eastFaceRotation = 1;
+        }
+
+        boolean var6 = this.tesselateBlock(var1, var2, var3, var4);
+        this.westFaceRotation = 0;
+        this.northFaceRotation = 0;
+        this.southFaceRotation = 0;
+        this.eastFaceRotation = 0;
+        this.topFaceRotation = 0;
+        this.bottomFaceRotation = 0;
+        return var6;
     }
 
     public boolean tesselateWithMaxAmbientOcclusion(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
@@ -4952,67 +4976,154 @@ public class BlockRenderer {
     }
 
     private boolean tesselateHopper(HopperBlock var1, int var2, int var3, int var4) {
-        double var5 = 0.625;
-        this.prepare(0.0, var5, 0.0, 1.0, 1.0, 1.0);
-        this.tesselateBlock(var1, var2, var3, var4);
-        Tesselator var7 = Tesselator.INSTANCE;
-        int var8 = HopperBlock.getFacing(this.world.getBlockMetadata(var2, var3, var4));
-        var7.brightness(var1.getLightColor(this.world, var2, var3, var4));
-        float var9 = 1.0F;
-        int var10 = var1.getColor(this.world, var2, var3, var4);
-        float var11 = (var10 >> 16 & 0xFF) / 255.0F;
-        float var12 = (var10 >> 8 & 0xFF) / 255.0F;
-        float var13 = (var10 & 0xFF) / 255.0F;
+        Tesselator var5 = Tesselator.INSTANCE;
+        var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
+        float var6 = 1.0F;
+        int var7 = var1.getColor(this.world, var2, var3, var4);
+        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
+        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
+        float var10 = (var7 & 0xFF) / 255.0F;
         if (GameRenderer.anaglyphEnabled) {
-            float var14 = (var11 * 30.0F + var12 * 59.0F + var13 * 11.0F) / 100.0F;
-            float var15 = (var11 * 30.0F + var12 * 70.0F) / 100.0F;
-            float var16 = (var11 * 30.0F + var13 * 70.0F) / 100.0F;
-            var11 = var14;
-            var12 = var15;
-            var13 = var16;
+            float var11 = (var8 * 30.0F + var9 * 59.0F + var10 * 11.0F) / 100.0F;
+            float var12 = (var8 * 30.0F + var9 * 70.0F) / 100.0F;
+            float var13 = (var8 * 30.0F + var10 * 70.0F) / 100.0F;
+            var8 = var11;
+            var9 = var12;
+            var10 = var13;
         }
 
-        var7.color(var9 * var11, var9 * var12, var9 * var13);
-        Sprite var27 = HopperBlock.getSprite("hopper");
-        float var28 = 0.125F;
-        this.tesselateEastFace(var1, var2 - 1.0F + var28, var3, var4, var27);
-        this.tesselateWestFace(var1, var2 + 1.0F - var28, var3, var4, var27);
-        this.tesselateSouthFace(var1, var2, var3, var4 - 1.0F + var28, var27);
-        this.tesselateNorthFace(var1, var2, var3, var4 + 1.0F - var28, var27);
-        Sprite var29 = HopperBlock.getSprite("hopper_inside");
-        this.tesselateTopFace(var1, var2, var3 - 1.0F + var5, var4, var29);
-        this.setForcedSprite(var27);
-        double var17 = 0.25;
-        double var19 = 0.25;
-        double var21 = var5;
-        this.prepare(var17, var19, var17, 1.0 - var17, var21 - 0.002, 1.0 - var17);
-        this.tesselateBlock(var1, var2, var3, var4);
-        double var23 = 0.375;
-        double var25 = 0.25;
-        this.setForcedSprite(var27);
-        if (var8 == 0) {
-            this.prepare(var23, 0.0, var23, 1.0 - var23, 0.25, 1.0 - var23);
+        var5.color(var6 * var8, var6 * var9, var6 * var10);
+        return this.renderHopper(var1, var2, var3, var4, this.world.getBlockMetadata(var2, var3, var4), false);
+    }
+
+    private boolean renderHopper(HopperBlock var1, int var2, int var3, int var4, int var5, boolean var6) {
+        Tesselator var7 = Tesselator.INSTANCE;
+        int var8 = HopperBlock.getFacing(var5);
+        double var9 = 0.625;
+        this.prepare(0.0, var9, 0.0, 1.0, 1.0, 1.0);
+        if (var6) {
+            var7.begin();
+            var7.normal(0.0F, -1.0F, 0.0F);
+            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 0, var5));
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 1.0F, 0.0F);
+            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 1, var5));
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 0.0F, -1.0F);
+            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 2, var5));
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 0.0F, 1.0F);
+            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 3, var5));
+            var7.end();
+            var7.begin();
+            var7.normal(-1.0F, 0.0F, 0.0F);
+            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 4, var5));
+            var7.end();
+            var7.begin();
+            var7.normal(1.0F, 0.0F, 0.0F);
+            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 5, var5));
+            var7.end();
+        } else {
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
-        if (var8 == 2) {
-            this.prepare(var23, var19, 0.0, 1.0 - var23, var19 + var25, var17);
+        Sprite var11 = HopperBlock.getSprite("hopper");
+        Sprite var12 = HopperBlock.getSprite("hopper_inside");
+        float var13 = 0.125F;
+        if (var6) {
+            var7.begin();
+            var7.normal(1.0F, 0.0F, 0.0F);
+            this.tesselateEastFace(var1, -1.0F + var13, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(-1.0F, 0.0F, 0.0F);
+            this.tesselateWestFace(var1, 1.0F - var13, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 0.0F, 1.0F);
+            this.tesselateSouthFace(var1, 0.0, 0.0, -1.0F + var13, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 0.0F, -1.0F);
+            this.tesselateNorthFace(var1, 0.0, 0.0, 1.0F - var13, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 1.0F, 0.0F);
+            this.tesselateTopFace(var1, 0.0, -1.0 + var9, 0.0, var12);
+            var7.end();
+        } else {
+            this.tesselateEastFace(var1, var2 - 1.0F + var13, var3, var4, var11);
+            this.tesselateWestFace(var1, var2 + 1.0F - var13, var3, var4, var11);
+            this.tesselateSouthFace(var1, var2, var3, var4 - 1.0F + var13, var11);
+            this.tesselateNorthFace(var1, var2, var3, var4 + 1.0F - var13, var11);
+            this.tesselateTopFace(var1, var2, var3 - 1.0F + var9, var4, var12);
+        }
+
+        this.setForcedSprite(var11);
+        double var14 = 0.25;
+        double var16 = 0.25;
+        double var18 = var9;
+        this.prepare(var14, var16, var14, 1.0 - var14, var18 - 0.002, 1.0 - var14);
+        if (var6) {
+            var7.begin();
+            var7.normal(1.0F, 0.0F, 0.0F);
+            this.tesselateEastFace(var1, 0.0, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(-1.0F, 0.0F, 0.0F);
+            this.tesselateWestFace(var1, 0.0, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 0.0F, 1.0F);
+            this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 0.0F, -1.0F);
+            this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, 1.0F, 0.0F);
+            this.tesselateTopFace(var1, 0.0, 0.0, 0.0, var11);
+            var7.end();
+            var7.begin();
+            var7.normal(0.0F, -1.0F, 0.0F);
+            this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, var11);
+            var7.end();
+        } else {
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
-        if (var8 == 3) {
-            this.prepare(var23, var19, 1.0 - var17, 1.0 - var23, var19 + var25, 1.0);
-            this.tesselateBlock(var1, var2, var3, var4);
-        }
+        if (!var6) {
+            double var20 = 0.375;
+            double var22 = 0.25;
+            this.setForcedSprite(var11);
+            if (var8 == 0) {
+                this.prepare(var20, 0.0, var20, 1.0 - var20, 0.25, 1.0 - var20);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
 
-        if (var8 == 4) {
-            this.prepare(0.0, var19, var23, var17, var19 + var25, 1.0 - var23);
-            this.tesselateBlock(var1, var2, var3, var4);
-        }
+            if (var8 == 2) {
+                this.prepare(var20, var16, 0.0, 1.0 - var20, var16 + var22, var14);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
 
-        if (var8 == 5) {
-            this.prepare(1.0 - var17, var19, var23, 1.0, var19 + var25, 1.0 - var23);
-            this.tesselateBlock(var1, var2, var3, var4);
+            if (var8 == 3) {
+                this.prepare(var20, var16, 1.0 - var14, 1.0 - var20, var16 + var22, 1.0);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+
+            if (var8 == 4) {
+                this.prepare(0.0, var16, var20, var14, var16 + var22, 1.0 - var20);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
+
+            if (var8 == 5) {
+                this.prepare(1.0 - var14, var16, var20, 1.0, var16 + var22, 1.0 - var20);
+                this.tesselateBlock(var1, var2, var3, var4);
+            }
         }
 
         this.clearForcedSprite();
@@ -5602,7 +5713,7 @@ public class BlockRenderer {
     public void renderAsItem(Block var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
         boolean var5 = var1.id == Block.GRASS.id;
-        if (var1 == Block.DISPENSER || var1 == Block.FURNACE) {
+        if (var1 == Block.DISPENSER || var1 == Block.DROPPER || var1 == Block.FURNACE) {
             var2 = 3;
         }
 
@@ -5620,7 +5731,7 @@ public class BlockRenderer {
 
         int var14 = var1.getRenderType();
         this.prepare(var1);
-        if (var14 != 0 && var14 != 31 && var14 != 16 && var14 != 26) {
+        if (var14 != 0 && var14 != 31 && var14 != 39 && var14 != 16 && var14 != 26) {
             if (var14 == 1) {
                 var4.begin();
                 var4.normal(0.0F, -1.0F, 0.0F);
@@ -5970,6 +6081,10 @@ public class BlockRenderer {
 
                 this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
                 this.clearForcedSprite();
+            } else if (var14 == 38) {
+                GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+                this.renderHopper((HopperBlock)var1, 0, 0, 0, 0, true);
+                GL11.glTranslatef(0.5F, 0.5F, 0.5F);
             }
         } else {
             if (var14 == 16) {
@@ -6025,6 +6140,8 @@ public class BlockRenderer {
             return true;
         } else if (var0 == 31) {
             return true;
+        } else if (var0 == 39) {
+            return true;
         } else if (var0 == 13) {
             return true;
         } else if (var0 == 10) {
@@ -6049,19 +6166,23 @@ public class BlockRenderer {
     }
 
     public Sprite getSprite(Block var1, WorldView var2, int var3, int var4, int var5, int var6) {
-        return var1.getSprite(var2, var3, var4, var5, var6);
+        return this.getSpriteOrMissing(var1.getSprite(var2, var3, var4, var5, var6));
     }
 
     public Sprite getSprite(Block var1, int var2, int var3) {
-        return var1.getSprite(var2, var3);
+        return this.getSpriteOrMissing(var1.getSprite(var2, var3));
     }
 
     public Sprite getSprite(Block var1, int var2) {
-        return var1.getSprite(var2);
+        return this.getSpriteOrMissing(var1.getSprite(var2));
     }
 
     public Sprite getTopSprite(Block var1) {
-        return var1.getSprite(1);
+        return this.getSpriteOrMissing(var1.getSprite(1));
+    }
+
+    public Sprite getSpriteOrMissing(Sprite var1) {
+        return var1 == null ? this.minecraft.textureManager.getMissingTextureSprite(0) : var1;
     }
 }
 

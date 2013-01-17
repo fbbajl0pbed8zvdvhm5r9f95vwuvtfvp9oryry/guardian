@@ -30,11 +30,11 @@ import net.minecraft.world.World;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final Registry BEHAVIORS = new DefaultedRegistry(new DispenseItemBehavior());
-    private Random random = new Random();
+    protected Random random = new Random();
     @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
+    protected Sprite topSprite;
     @Environment(EnvType.CLIENT)
-    private Sprite horizontalSprite;
+    protected Sprite horizontalSprite;
 
     protected DispenserBlock(int var1) {
         super(var1, Material.STONE);
@@ -44,11 +44,6 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Override
     public int getTickRate(World var1) {
         return 4;
-    }
-
-    @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Block.DISPENSER.id;
     }
 
     @Override
@@ -121,7 +116,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
         return true;
     }
 
-    private void dispense(World var1, int var2, int var3, int var4) {
+    protected void dispense(World var1, int var2, int var3, int var4) {
         BlockSource var5 = new BlockSource(var1, var2, var3, var4);
         DispenserBlockEntity var6 = (DispenserBlockEntity)var5.getBlockEntity();
         if (var6 != null) {
@@ -130,13 +125,17 @@ public class DispenserBlock extends BlockWithBlockEntity {
                 var1.doEvent(1001, var2, var3, var4, 0);
             } else {
                 ItemStack var8 = var6.getItem(var7);
-                DispenseBehavior var9 = (DispenseBehavior)BEHAVIORS.get(var8.getItem());
+                DispenseBehavior var9 = this.getDispenseBehavior(var8);
                 if (var9 != DispenseBehavior.NONE) {
                     ItemStack var10 = var9.dispense(var5, var8);
                     var6.setItem(var7, var10.size == 0 ? null : var10);
                 }
             }
         }
+    }
+
+    protected DispenseBehavior getDispenseBehavior(ItemStack var1) {
+        return (DispenseBehavior)BEHAVIORS.get(var1.getItem());
     }
 
     @Override
@@ -227,6 +226,11 @@ public class DispenserBlock extends BlockWithBlockEntity {
         double var4 = var0.getY();
         double var6 = var0.getZ() + 0.7 * var1.getOffsetZ();
         return new Position(var2, var4, var6);
+    }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
     }
 
     @Override

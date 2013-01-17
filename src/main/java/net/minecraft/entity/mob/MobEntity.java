@@ -154,7 +154,7 @@ public abstract class MobEntity extends Entity {
         this.movementControl = new MovementControl(this);
         this.jumpControl = new JumpControl(this);
         this.bodyControl = new BodyControl(this);
-        this.navigation = new PathNavigation(this, var1, 16.0F);
+        this.navigation = new PathNavigation(this, var1, this.getFollowRange());
         this.visibilityCache = new MobVisibilityCache(this);
         this.f_8068498 = (float)(Math.random() + 1.0) * 0.01F;
         this.setPosition(this.x, this.y, this.z);
@@ -167,6 +167,10 @@ public abstract class MobEntity extends Entity {
         }
 
         this.stepHeight = 0.5F;
+    }
+
+    protected int getFollowRange() {
+        return 16;
     }
 
     public LookControl getLookControl() {

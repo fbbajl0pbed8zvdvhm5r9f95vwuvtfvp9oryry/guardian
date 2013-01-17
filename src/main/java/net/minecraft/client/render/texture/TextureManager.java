@@ -435,5 +435,15 @@ public class TextureManager {
         this.blocksAtlas.init();
         this.itemsAtlas.init();
     }
+
+    public Sprite getMissingTextureSprite(int var1) {
+        switch (var1) {
+            case 0:
+                return this.blocksAtlas.getMissingTextureSprite();
+            case 1:
+            default:
+                return this.itemsAtlas.getMissingTextureSprite();
+        }
+    }
 }
 

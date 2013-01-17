@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.Entity;
@@ -20,6 +21,7 @@ import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
@@ -68,6 +70,9 @@ import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -206,31 +211,38 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void tickPlayer() {
-        super.tick();
+        try {
+            super.tick();
 
-        for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
-            ItemStack var2 = this.inventory.getItem(var1);
-            if (var2 != null && Item.BY_ID[var2.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
-                Packet var3 = ((NetworkSyncedItem)Item.BY_ID[var2.id]).getUpdatePacket(var2, this.world, this);
-                if (var3 != null) {
-                    this.networkHandler.sendPacket(var3);
+            for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
+                ItemStack var5 = this.inventory.getItem(var1);
+                if (var5 != null && Item.BY_ID[var5.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
+                    Packet var6 = ((NetworkSyncedItem)Item.BY_ID[var5.id]).getUpdatePacket(var5, this.world, this);
+                    if (var6 != null) {
+                        this.networkHandler.sendPacket(var6);
+                    }
                 }
             }
-        }
 
-        if (this.getHealth() != this.lastHealth
-            || this.lastHungerLevel != this.hungerManager.getFoodLevel()
-            || this.hungerManager.getSaturationLevel() == 0.0F != this.wasHungry) {
-            this.networkHandler
-                .sendPacket(new PlayerHealthPacket(this.getHealth(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
-            this.lastHealth = this.getHealth();
-            this.lastHungerLevel = this.hungerManager.getFoodLevel();
-            this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
-        }
+            if (this.getHealth() != this.lastHealth
+                || this.lastHungerLevel != this.hungerManager.getFoodLevel()
+                || this.hungerManager.getSaturationLevel() == 0.0F != this.wasHungry) {
+                this.networkHandler
+                    .sendPacket(new PlayerHealthPacket(this.getHealth(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
+                this.lastHealth = this.getHealth();
+                this.lastHungerLevel = this.hungerManager.getFoodLevel();
+                this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
+            }
 
-        if (this.xp != this.lastSentXp) {
-            this.lastSentXp = this.xp;
-            this.networkHandler.sendPacket(new PlayerXpPacket(this.xpProgress, this.xp, this.xpLevel));
+            if (this.xp != this.lastSentXp) {
+                this.lastSentXp = this.xp;
+                this.networkHandler.sendPacket(new PlayerXpPacket(this.xpProgress, this.xp, this.xpLevel));
+            }
+        } catch (Throwable var4) {
+            CrashReport var2 = CrashReport.of(var4, "Ticking player");
+            CrashReportCategory var3 = var2.addCategory("Player being ticked");
+            this.populateCrashReport(var3);
+            throw new CrashException(var2);
         }
     }
 
@@ -411,6 +423,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public void openHopperMinecartMenu(HopperMinecartEntity var1) {
+        this.incrementSyncId();
+        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.menu = new HopperMenu(this.inventory, var1);
+        this.menu.networkId = this.menuId;
+        this.menu.addListener(this);
+    }
+
+    @Override
     public void openFurnaceMenu(FurnaceBlockEntity var1) {
         this.incrementSyncId();
         this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 2, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
@@ -422,7 +443,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openDispenserMenu(DispenserBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 3, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler
+            .sendPacket(
+                new OpenInventoryMenuPacket(
+                    this.menuId, var1 instanceof DropperBlockEntity ? 10 : 3, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()
+                )
+            );
         this.menu = new DispenserMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);

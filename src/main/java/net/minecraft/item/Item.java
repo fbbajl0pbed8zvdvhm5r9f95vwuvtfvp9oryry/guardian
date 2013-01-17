@@ -194,6 +194,7 @@ public class Item {
     public static Item NETHERBRICK = new Item(149).setKey("netherbrick").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item QUARTZ = new Item(150).setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item TNT_MINECART = new MinecartItem(151, 3).setKey("minecartTnt");
+    public static Item HOPPER_MINECART = new MinecartItem(152, 5).setKey("minecartHopper");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setKey("record");

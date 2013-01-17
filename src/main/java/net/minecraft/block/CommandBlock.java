@@ -36,7 +36,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
-            ((CommandBlockBlockEntity)var6).run(var1);
+            CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var6;
+            var7.setSuccessCount(var7.run(var1));
         }
     }
 
@@ -53,6 +54,17 @@ public class CommandBlock extends BlockWithBlockEntity {
         }
 
         return true;
+    }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
+        return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).getSuccessCount() : 0;
     }
 }
 

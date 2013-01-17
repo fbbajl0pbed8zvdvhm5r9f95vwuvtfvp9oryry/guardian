@@ -19,6 +19,9 @@ import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.locale.Language;
 import net.minecraft.server.world.DemoServerWorld;
@@ -36,6 +39,9 @@ public class TitleScreen extends Screen {
     private ButtonWidget buttonResetDemo;
     private int time = 0;
     private int backgroundTexture;
+    private boolean realmsEnabled = false;
+    private static boolean isRealmsChecked = false;
+    private static boolean isRealmsAvailable = false;
     private String outdatedGpuWarning;
     private static final String[] PANORAMA_LOCATIONS = new String[]{
         "/title/bg/panorama0.png",
@@ -123,7 +129,7 @@ public class TitleScreen extends Screen {
             this.initWidgetsNormal(var4, 24, var2);
         }
 
-        this.buttons.add(new ButtonWidget(3, this.width / 2 - 100, var4 + 48, var2.translate("menu.mods")));
+        this.checkRealmsAvailability(var2, var4, 24);
         if (this.minecraft.appletMode) {
             this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72, var2.translate("menu.options")));
         } else {
@@ -148,6 +154,27 @@ public class TitleScreen extends Screen {
         this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
         this.x2 = this.x1 + var7;
         this.y2 = this.y1 + 24;
+    }
+
+    private void checkRealmsAvailability(Language var1, int var2, int var3) {
+        if (this.realmsEnabled) {
+            if (!isRealmsChecked) {
+                isRealmsChecked = true;
+                RealmsClient var4 = new RealmsClient(this.minecraft.session.id);
+
+                try {
+                    Boolean var5 = var4.mcoEnabled();
+                    if (var5) {
+                        this.buttons.add(new ButtonWidget(3, this.width / 2 - 100, var2 + var3 * 2, var1.translate("menu.online")));
+                    }
+                } catch (RealmsException var6) {
+                    System.err.println(var6);
+                } catch (IOException var7) {
+                }
+            } else if (isRealmsAvailable) {
+                this.buttons.add(new ButtonWidget(3, this.width / 2 - 100, var2 + var3 * 2, var1.translate("menu.online")));
+            }
+        }
     }
 
     private void initWidgetsNormal(int var1, int var2, Language var3) {
@@ -184,7 +211,7 @@ public class TitleScreen extends Screen {
         }
 
         if (var1.id == 3) {
-            this.minecraft.openScreen(new TexturePacksScreen(this));
+            this.minecraft.openScreen(new RealmsMainScreen(this));
         }
 
         if (var1.id == 4) {
@@ -391,7 +418,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w02b";
+        String var9 = "Minecraft 13w03a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

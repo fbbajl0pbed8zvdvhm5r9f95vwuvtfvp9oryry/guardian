@@ -377,7 +377,7 @@ public abstract class StructurePiece {
         int var9 = this.transformY(var5);
         int var10 = this.transformZ(var4, var6);
         if (var7.contains(var8, var9, var10)) {
-            var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 4);
+            var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 2);
         }
     }
 
@@ -529,7 +529,7 @@ public abstract class StructurePiece {
         int var8 = this.transformZ(var2, var4);
         if (var5.contains(var6, var7, var8)) {
             while (!var1.isAir(var6, var7, var8) && var7 < 255) {
-                var1.setBlockWithMetadata(var6, var7, var8, 0, 0, 4);
+                var1.setBlockWithMetadata(var6, var7, var8, 0, 0, 2);
                 var7++;
             }
         }
@@ -541,7 +541,7 @@ public abstract class StructurePiece {
         int var10 = this.transformZ(var4, var6);
         if (var7.contains(var8, var9, var10)) {
             while ((var1.isAir(var8, var9, var10) || var1.getMaterial(var8, var9, var10).isLiquid()) && var9 > 1) {
-                var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 4);
+                var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 2);
                 var9--;
             }
         }
@@ -552,7 +552,7 @@ public abstract class StructurePiece {
         int var10 = this.transformY(var5);
         int var11 = this.transformZ(var4, var6);
         if (var2.contains(var9, var10, var11) && var1.getBlock(var9, var10, var11) != Block.CHEST.id) {
-            var1.setBlockWithMetadata(var9, var10, var11, Block.CHEST.id, 0, 4);
+            var1.setBlockWithMetadata(var9, var10, var11, Block.CHEST.id, 0, 2);
             ChestBlockEntity var12 = (ChestBlockEntity)var1.getBlockEntity(var9, var10, var11);
             if (var12 != null) {
                 LootEntry.addLoot(var3, var7, var12, var8);
@@ -569,7 +569,7 @@ public abstract class StructurePiece {
         int var11 = this.transformY(var5);
         int var12 = this.transformZ(var4, var6);
         if (var2.contains(var10, var11, var12) && var1.getBlock(var10, var11, var12) != Block.DISPENSER.id) {
-            var1.setBlockWithMetadata(var10, var11, var12, Block.DISPENSER.id, this.postProcessBlockMetadata(Block.DISPENSER.id, var7), 4);
+            var1.setBlockWithMetadata(var10, var11, var12, Block.DISPENSER.id, this.postProcessBlockMetadata(Block.DISPENSER.id, var7), 2);
             DispenserBlockEntity var13 = (DispenserBlockEntity)var1.getBlockEntity(var10, var11, var12);
             if (var13 != null) {
                 LootEntry.addLoot(var3, var8, var13, var9);

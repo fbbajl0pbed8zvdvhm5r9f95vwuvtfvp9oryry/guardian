@@ -126,21 +126,19 @@ public class ComparatorBlock extends DiodeBlock {
     @Override
     protected int getInputSignal(World var1, int var2, int var3, int var4, int var5) {
         int var6 = super.getInputSignal(var1, var2, var3, var4, var5);
-        if (var6 < 15) {
-            int var7 = getFacing(var5);
-            int var8 = var2 + Facings.X_OFFSET[var7];
-            int var9 = var4 + Facings.Z_OFFSET[var7];
-            int var10 = var1.getBlock(var8, var3, var9);
-            if (var10 > 0) {
-                var6 = Math.max(var6, Block.BY_ID[var10].getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]));
-            }
-
-            if (var6 < 15 && var10 > 0 && Block.isSolid(var10)) {
+        int var7 = getFacing(var5);
+        int var8 = var2 + Facings.X_OFFSET[var7];
+        int var9 = var4 + Facings.Z_OFFSET[var7];
+        int var10 = var1.getBlock(var8, var3, var9);
+        if (var10 > 0) {
+            if (Block.BY_ID[var10].isAnalogSignalSource()) {
+                var6 = Block.BY_ID[var10].getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
+            } else if (var6 < 15 && Block.isSolid(var10)) {
                 var8 += Facings.X_OFFSET[var7];
                 var9 += Facings.Z_OFFSET[var7];
                 var10 = var1.getBlock(var8, var3, var9);
-                if (var10 > 0) {
-                    var6 = Math.max(var6, Block.BY_ID[var10].getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]));
+                if (var10 > 0 && Block.BY_ID[var10].isAnalogSignalSource()) {
+                    var6 = Block.BY_ID[var10].getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
                 }
             }
         }

@@ -146,6 +146,10 @@ public class ItemRenderer extends EntityRenderer {
 
     private void render(ItemEntity var1, Sprite var2, int var3, float var4, float var5, float var6, float var7) {
         Tesselator var8 = Tesselator.INSTANCE;
+        if (var2 == null) {
+            var2 = this.dispatcher.textureManager.getMissingTextureSprite(var1.getItem().getAtlasType());
+        }
+
         float var9 = var2.getUMin();
         float var10 = var2.getUMax();
         float var11 = var2.getVMin();
@@ -292,12 +296,16 @@ public class ItemRenderer extends EntityRenderer {
             }
 
             GL11.glEnable(2896);
-        } else if (var8 != null) {
+        } else {
             GL11.glDisable(2896);
             if (var3.getAtlasType() == 0) {
                 var2.bind(var2.load("/terrain.png"));
             } else {
                 var2.bind(var2.load("/gui/items.png"));
+            }
+
+            if (var8 == null) {
+                var8 = var2.getMissingTextureSprite(var3.getAtlasType());
             }
 
             int var15 = Item.BY_ID[var6].getDisplayColor(var3, 0);
@@ -318,7 +326,7 @@ public class ItemRenderer extends EntityRenderer {
     public void renderGuiItemWithEnchantmentGlint(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         if (var3 != null) {
             this.renderGuiItem(var1, var2, var3, var4, var5);
-            if (var3 != null && var3.hasEnchantmentGlint()) {
+            if (var3.hasEnchantmentGlint()) {
                 GL11.glDepthFunc(516);
                 GL11.glDisable(2896);
                 GL11.glDepthMask(false);

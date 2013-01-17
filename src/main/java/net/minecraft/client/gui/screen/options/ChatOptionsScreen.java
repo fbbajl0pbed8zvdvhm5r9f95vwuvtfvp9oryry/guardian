@@ -17,7 +17,11 @@ public class ChatOptionsScreen extends Screen {
         GameOptions__Option.CHAT_COLOR,
         GameOptions__Option.CHAT_LINKS,
         GameOptions__Option.CHAT_OPACITY,
-        GameOptions__Option.CHAT_LINKS_PROMPT
+        GameOptions__Option.CHAT_LINKS_PROMPT,
+        GameOptions__Option.CHAT_SCALE,
+        GameOptions__Option.CHAT_HEIGHT_FOCUSED,
+        GameOptions__Option.CHAT_HEIGHT_UNFOCUSED,
+        GameOptions__Option.CHAT_WIDTH
     };
     private static final GameOptions__Option[] CAPE_OPTIONS = new GameOptions__Option[]{GameOptions__Option.SHOW_CAPE};
     private final Screen parent;

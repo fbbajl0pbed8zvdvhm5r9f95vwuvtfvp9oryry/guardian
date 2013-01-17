@@ -1,16 +1,16 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 
-public class InventoryMinecartEntity extends MinecartEntity implements Inventory {
+public abstract class InventoryMinecartEntity extends MinecartEntity implements Inventory {
     private ItemStack[] items = new ItemStack[36];
     private boolean dropContents = true;
 
@@ -49,13 +49,6 @@ public class InventoryMinecartEntity extends MinecartEntity implements Inventory
                 }
             }
         }
-
-        this.dropItem(Block.CHEST.id, 1, 0.0F);
-    }
-
-    @Override
-    public int getSize() {
-        return 27;
     }
 
     @Override
@@ -103,21 +96,6 @@ public class InventoryMinecartEntity extends MinecartEntity implements Inventory
     }
 
     @Override
-    public String getInventoryName() {
-        return "container.minecart";
-    }
-
-    @Override
-    public boolean hasCustomName() {
-        return false;
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 64;
-    }
-
-    @Override
     public void markDirty() {
     }
 
@@ -137,6 +115,16 @@ public class InventoryMinecartEntity extends MinecartEntity implements Inventory
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public String getInventoryName() {
+        return this.hasCustomName() ? this.getCustomName() : "container.minecart";
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 64;
     }
 
     @Override
@@ -224,18 +212,12 @@ public class InventoryMinecartEntity extends MinecartEntity implements Inventory
     }
 
     @Override
-    public int getMinecartType() {
-        return 1;
-    }
-
-    @Override
-    public Block getDefaultDisplayBlock() {
-        return Block.CHEST;
-    }
-
-    @Override
-    public int getDefaultDisplayBlockOffset() {
-        return 8;
+    protected void applySlowdown() {
+        int var1 = 15 - InventoryMenu.getAnalogSignal(this);
+        float var2 = 0.98F + var1 * 0.001F;
+        this.velocityX *= var2;
+        this.velocityY *= 0.0;
+        this.velocityZ *= var2;
     }
 }
 

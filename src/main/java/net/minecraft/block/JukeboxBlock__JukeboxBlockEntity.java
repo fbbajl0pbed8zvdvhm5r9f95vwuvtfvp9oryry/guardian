@@ -12,7 +12,7 @@ public class JukeboxBlock__JukeboxBlockEntity extends BlockEntity {
         super.readNbt(var1);
         if (var1.contains("RecordItem")) {
             this.record = ItemStack.fromNbt(var1.getCompound("RecordItem"));
-        } else {
+        } else if (var1.getInt("Record") > 0) {
             this.record = new ItemStack(var1.getInt("Record"), 1, 0);
         }
     }

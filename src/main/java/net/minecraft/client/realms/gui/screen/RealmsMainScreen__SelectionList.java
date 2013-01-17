@@ -1,0 +1,160 @@
+package net.minecraft.client.realms.gui.screen;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.render.vertex.Tesselator;
+import org.lwjgl.opengl.GL11;
+
+@Environment(EnvType.CLIENT)
+class RealmsMainScreen__SelectionList extends ListWidget {
+    public RealmsMainScreen__SelectionList(RealmsMainScreen var1) {
+        super(RealmsMainScreen.m_9327436(var1), var1.width, var1.height, 32, var1.height - 64, 36);
+        this.f_8503798 = var1;
+    }
+
+    @Override
+    protected int size() {
+        return RealmsMainScreen.m_2424240(this.f_8503798).size() + 1;
+    }
+
+    @Override
+    protected void entryClicked(int var1, boolean var2) {
+        if (var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()) {
+            RealmsMainScreen.m_2144305(this.f_8503798, var1);
+            RealmsMainScreen.m_6732955(this.f_8503798).active = RealmsMainScreen.m_1652139(this.f_8503798)
+                .session
+                .username
+                .equals(((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(RealmsMainScreen.m_2254088(this.f_8503798))).owner);
+            RealmsMainScreen.m_8930105(this.f_8503798).active = ((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798)
+                    .get(RealmsMainScreen.m_2254088(this.f_8503798)))
+                .state
+                .equals("OPEN");
+            if (var2 && RealmsMainScreen.m_8930105(this.f_8503798).active) {
+                RealmsMainScreen.m_7078237(this.f_8503798, RealmsMainScreen.m_2254088(this.f_8503798));
+            }
+        }
+    }
+
+    @Override
+    protected boolean isEntrySelected(int var1) {
+        return var1 == RealmsMainScreen.m_2254088(this.f_8503798);
+    }
+
+    @Override
+    protected int getHeight() {
+        return this.size() * 36;
+    }
+
+    @Override
+    protected void renderBackground() {
+        this.f_8503798.renderBackground();
+    }
+
+    @Override
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+        if (var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()) {
+            this.m_9884927(var1, var2, var3, var4, var5);
+        }
+    }
+
+    private void m_9884927(int var1, int var2, int var3, int var4, Tesselator var5) {
+        RealmsServer var6 = (RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(var1);
+        this.f_8503798.drawString(RealmsMainScreen.m_9645723(this.f_8503798), var6.getName(), var2 + 2, var3 + 1, 16777215);
+        if (var6.state.equals("CLOSED")) {
+            RealmsMainScreen.m_9149036(this.f_8503798, var2 + 2, var3 + 12);
+        } else {
+            RealmsMainScreen.m_7640052(this.f_8503798, var2 + 2, var3 + 12);
+            this.m_7139581(var1, var2, var3, var6);
+        }
+
+        this.f_8503798.drawString(RealmsMainScreen.m_4250226(this.f_8503798), var6.getMotd(), var2 + 2, var3 + 12 + 11, 3158064);
+    }
+
+    private void m_7139581(int var1, int var2, int var3, RealmsServer var4) {
+        if (var4.ip != null) {
+            synchronized (RealmsMainScreen.m_8056579()) {
+                if (RealmsMainScreen.m_3875465() < 5 && !var4.f_8828385) {
+                    var4.f_8828385 = true;
+                    var4.f_4012702 = -2L;
+                    var4.serverName = "";
+                    RealmsMainScreen.m_5110513();
+                    new RealmsMainScreen__SelectionList__0418901(this, var4).start();
+                }
+            }
+
+            boolean var5 = var4.serverId > 54;
+            boolean var6 = var4.serverId < 54;
+            boolean var7 = var5 || var6;
+            if (var4.serverName != null) {
+                this.f_8503798
+                    .drawString(
+                        RealmsMainScreen.m_4305609(this.f_8503798),
+                        var4.serverName,
+                        var2 + 215 - RealmsMainScreen.m_9524003(this.f_8503798).getWidth(var4.serverName),
+                        var3 + 12,
+                        8421504
+                    );
+            }
+
+            if (var7) {
+                String var8 = "§4" + var4.f_0788338;
+                this.f_8503798
+                    .drawString(
+                        RealmsMainScreen.m_9960539(this.f_8503798),
+                        var8,
+                        var2 + 200 - RealmsMainScreen.m_7739577(this.f_8503798).getWidth(var8),
+                        var3 + 1,
+                        8421504
+                    );
+            }
+
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RealmsMainScreen.m_2189570(this.f_8503798).textureManager.bind(RealmsMainScreen.m_0722096(this.f_8503798).textureManager.load("/gui/icons.png"));
+            byte var13 = 0;
+            int var9 = 0;
+            String var10 = "";
+            if (var7) {
+                var10 = var5 ? "Client out of date!" : "Server out of date!";
+                var9 = 5;
+            } else if (var4.f_8828385 && var4.f_4012702 != -2L) {
+                if (var4.f_4012702 < 0L) {
+                    var9 = 5;
+                } else if (var4.f_4012702 < 150L) {
+                    var9 = 0;
+                } else if (var4.f_4012702 < 300L) {
+                    var9 = 1;
+                } else if (var4.f_4012702 < 600L) {
+                    var9 = 2;
+                } else if (var4.f_4012702 < 1000L) {
+                    var9 = 3;
+                } else {
+                    var9 = 4;
+                }
+
+                if (var4.f_4012702 < 0L) {
+                    var10 = "(no connection)";
+                } else {
+                    var10 = var4.f_4012702 + "ms";
+                }
+            } else {
+                var13 = 1;
+                var9 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
+                if (var9 > 4) {
+                    var9 = 8 - var9;
+                }
+
+                var10 = "Polling..";
+            }
+
+            this.f_8503798.drawTexture(var2 + 205, var3, 0 + var13 * 10, 176 + var9 * 8, 10, 8);
+            byte var11 = 4;
+            if (this.mouseX >= var2 + 205 - var11 && this.mouseY >= var3 - var11 && this.mouseX <= var2 + 205 + 10 + var11 && this.mouseY <= var3 + 8 + var11) {
+                RealmsMainScreen.m_4513109(this.f_8503798, var10);
+            }
+        }
+    }
+}
+

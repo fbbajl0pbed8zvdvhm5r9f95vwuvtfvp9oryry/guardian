@@ -95,6 +95,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Item.CHEST_MINECART, 1), "A", "B", 'A', Block.CHEST, 'B', Item.MINECART);
         this.registerShaped(new ItemStack(Item.FURNACE_MINECART, 1), "A", "B", 'A', Block.FURNACE, 'B', Item.MINECART);
         this.registerShaped(new ItemStack(Item.TNT_MINECART, 1), "A", "B", 'A', Block.TNT, 'B', Item.MINECART);
+        this.registerShaped(new ItemStack(Item.HOPPER_MINECART, 1), "A", "B", 'A', Block.HOPPER, 'B', Item.MINECART);
         this.registerShaped(new ItemStack(Item.BOAT, 1), "# #", "###", '#', Block.PLANKS);
         this.registerShaped(new ItemStack(Item.BUCKET, 1), "# #", " # ", '#', Item.IRON_INGOT);
         this.registerShaped(new ItemStack(Item.FLOWER_POT, 1), "# #", " # ", '#', Item.BRICK);
@@ -132,6 +133,7 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.IRON_INGOT);
         this.registerShaped(new ItemStack(Block.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.GOLD_INGOT);
         this.registerShaped(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.BOW, 'R', Item.REDSTONE);
+        this.registerShaped(new ItemStack(Block.DROPPER, 1), "###", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Block.HOPPER, 'R', Item.REDSTONE);
         this.registerShaped(
             new ItemStack(Block.PISTON, 1), "TTT", "#X#", "#R#", '#', Block.COBBLESTONE, 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, 'T', Block.PLANKS
         );
