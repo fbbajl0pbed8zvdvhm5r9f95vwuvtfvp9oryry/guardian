@@ -1,11 +1,14 @@
 package net.minecraft.item;
 
 import net.minecraft.block.AbstractRailBlock;
+import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.world.World;
 
 public class MinecartItem extends Item {
+    private static final DispenseBehavior DISPENSE_BEHAVIOR = new MinecartItem__7123234();
     public int type;
 
     public MinecartItem(int var1, int var2) {
@@ -13,6 +16,7 @@ public class MinecartItem extends Item {
         this.maxStackSize = 1;
         this.type = var2;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
+        DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
     }
 
     @Override
@@ -21,6 +25,10 @@ public class MinecartItem extends Item {
         if (AbstractRailBlock.isRail(var11)) {
             if (!var3.isMultiplayer) {
                 MinecartEntity var12 = MinecartEntity.create(var3, var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, this.type);
+                if (var1.hasCustomHoverName()) {
+                    var12.setCustomName(var1.getHoverName());
+                }
+
                 var3.addEntity(var12);
             }
 

@@ -34,12 +34,7 @@ public class SaplingBlock extends PlantBlock {
         if (!var1.isMultiplayer) {
             super.tick(var1, var2, var3, var4, var5);
             if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9 && var5.nextInt(7) == 0) {
-                int var6 = var1.getBlockMetadata(var2, var3, var4);
-                if ((var6 & 8) == 0) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
-                } else {
-                    this.grow(var1, var2, var3, var4, var5);
-                }
+                this.tryGrow(var1, var2, var3, var4, var5);
             }
         }
     }
@@ -49,6 +44,15 @@ public class SaplingBlock extends PlantBlock {
     public Sprite getSprite(int var1, int var2) {
         var2 &= 3;
         return this.SPRITES[var2];
+    }
+
+    public void tryGrow(World var1, int var2, int var3, int var4, Random var5) {
+        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        if ((var6 & 8) == 0) {
+            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
+        } else {
+            this.grow(var1, var2, var3, var4, var5);
+        }
     }
 
     public void grow(World var1, int var2, int var3, int var4, Random var5) {

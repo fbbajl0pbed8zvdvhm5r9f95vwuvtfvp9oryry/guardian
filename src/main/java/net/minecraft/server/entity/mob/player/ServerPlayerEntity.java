@@ -17,6 +17,7 @@ import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
@@ -64,6 +65,9 @@ import net.minecraft.network.packet.RemoveEntitiesPacket;
 import net.minecraft.network.packet.RideEntityPacket;
 import net.minecraft.network.packet.StatPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
@@ -251,6 +255,16 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.server.getPlayerManager().sendMessage(this.damageTracker.getDeathMessage());
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
+        }
+
+        for (ScoreboardObjective var4 : this.world.getScoreboard().getObjectives(ScoreboardCriterion.DEATH_COUNT)) {
+            ScoreboardScore var5 = this.getScoreboard().getScore(this.getName(), var4);
+            var5.increment();
+        }
+
+        MobEntity var6 = this.getLastAttacker();
+        if (var6 != null) {
+            var6.takeKillScore(this, this.score);
         }
     }
 

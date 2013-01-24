@@ -24,6 +24,10 @@ public class StoneSlabBlock extends SlabBlock {
     @Override
     public Sprite getSprite(int var1, int var2) {
         int var3 = var2 & 7;
+        if (this.doubleSlab && (var2 & 8) != 0) {
+            var1 = 1;
+        }
+
         if (var3 == 0) {
             return var1 != 1 && var1 != 0 ? this.topSprite : this.sprite;
         } else if (var3 == 1) {

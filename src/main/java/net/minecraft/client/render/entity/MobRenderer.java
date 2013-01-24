@@ -298,7 +298,10 @@ public class MobRenderer extends EntityRenderer {
     }
 
     protected void renderNameTag(MobEntity var1, double var2, double var4, double var6) {
-        if (Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisible() && var1.renderCustomName()) {
+        if (Minecraft.isDisplayGui()
+            && var1 != this.dispatcher.camera
+            && !var1.isInvisible()
+            && (var1.renderCustomName() || var1.hasCustomName() && var1 == this.dispatcher.targetEntity)) {
             float var8 = 1.6F;
             float var9 = 0.016666668F * var8;
             double var10 = var1.squaredDistanceTo(this.dispatcher.camera);

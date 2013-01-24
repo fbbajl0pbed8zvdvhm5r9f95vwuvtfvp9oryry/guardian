@@ -4,10 +4,13 @@ import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,9 +28,15 @@ import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerInfoPacket;
 import net.minecraft.network.packet.PlayerRespawnPacket;
 import net.minecraft.network.packet.PlayerXpPacket;
+import net.minecraft.network.packet.ScoreboardDisplayPacket;
+import net.minecraft.network.packet.ScoreboardObjectivePacket;
+import net.minecraft.network.packet.ScoreboardScorePacket;
 import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.network.packet.WorldTimePacket;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.world.ServerWorld;
@@ -90,6 +99,22 @@ public abstract class PlayerManager {
         var6.sendPacket(new SpawnPointPacket(var5.x, var5.y, var5.z));
         var6.sendPacket(new PlayerAbilitiesPacket(var2.abilities));
         var6.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
+        Scoreboard var7 = var4.getScoreboard();
+        Collection var8 = var7.getObjectives();
+        Collection var9 = var7.getScores();
+
+        for (ScoreboardObjective var11 : var8) {
+            var6.sendPacket(new ScoreboardObjectivePacket(var11, 0));
+        }
+
+        for (ScoreboardScore var15 : var9) {
+            var6.sendPacket(new ScoreboardScorePacket(var15, 0));
+        }
+
+        for (int var13 = 0; var13 < 2; var13++) {
+            var6.sendPacket(new ScoreboardDisplayPacket(var13, var7.getDisplayObjective(var13)));
+        }
+
         this.sendWorldInfo(var2, var4);
         this.sendPacket(new ChatMessagePacket("§e" + var2.name + " joined the game."));
         this.add(var2);
@@ -100,8 +125,8 @@ public abstract class PlayerManager {
             var2.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackResolution());
         }
 
-        for (StatusEffectInstance var8 : var2.getStatusEffects()) {
-            var6.sendPacket(new EntityStatusEffectPacket(var2.networkId, var8));
+        for (StatusEffectInstance var16 : var2.getStatusEffects()) {
+            var6.sendPacket(new EntityStatusEffectPacket(var2.networkId, var16));
         }
 
         var2.initMenu();
@@ -449,46 +474,80 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public List getMatching(Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    public List getMatching(Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7, Map var8) {
         if (this.players.isEmpty()) {
             return null;
         }
 
-        List var8 = new ArrayList();
-        boolean var9 = var4 < 0;
-        int var10 = var2 * var2;
-        int var11 = var3 * var3;
+        List var9 = new ArrayList();
+        boolean var10 = var4 < 0;
+        int var11 = var2 * var2;
+        int var12 = var3 * var3;
         var4 = MathHelper.abs(var4);
 
-        for (int var12 = 0; var12 < this.players.size(); var12++) {
-            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
+        for (int var13 = 0; var13 < this.players.size(); var13++) {
+            ServerPlayerEntity var14 = (ServerPlayerEntity)this.players.get(var13);
             if (var1 != null && (var2 > 0 || var3 > 0)) {
-                float var14 = var1.squaredDistanceTo(var13.getCommandSourceBlockPos());
-                if (var2 > 0 && var14 < var10 || var3 > 0 && var14 > var11) {
+                float var15 = var1.squaredDistanceTo(var14.getCommandSourceBlockPos());
+                if (var2 > 0 && var15 < var11 || var3 > 0 && var15 > var12) {
                     continue;
                 }
             }
 
-            if ((var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var13.interactionManager.getGameMode().getId())
-                && (var6 <= 0 || var13.xpLevel >= var6)
-                && var13.xpLevel <= var7) {
-                var8.add(var13);
+            if (this.doesPlayerMatchScores(var14, var8)
+                && (var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var14.interactionManager.getGameMode().getId())
+                && (var6 <= 0 || var14.xpLevel >= var6)
+                && var14.xpLevel <= var7) {
+                var9.add(var14);
             }
         }
 
         if (var1 != null) {
-            Collections.sort(var8, new DistancePlayerSorter(var1));
+            Collections.sort(var9, new DistancePlayerSorter(var1));
         }
 
-        if (var9) {
-            Collections.reverse(var8);
+        if (var10) {
+            Collections.reverse(var9);
         }
 
         if (var4 > 0) {
-            var8 = var8.subList(0, Math.min(var4, var8.size()));
+            var9 = var9.subList(0, Math.min(var4, var9.size()));
         }
 
-        return var8;
+        return var9;
+    }
+
+    private boolean doesPlayerMatchScores(PlayerEntity var1, Map var2) {
+        if (var2 != null && var2.size() != 0) {
+            for (Entry var4 : var2.entrySet()) {
+                String var5 = (String)var4.getKey();
+                boolean var6 = false;
+                if (var5.endsWith("_min") && var5.length() > 4) {
+                    var6 = true;
+                    var5 = var5.substring(0, var5.length() - 4);
+                }
+
+                Scoreboard var7 = var1.getScoreboard();
+                ScoreboardObjective var8 = var7.getObjective(var5);
+                if (var8 == null) {
+                    return false;
+                }
+
+                ScoreboardScore var9 = var1.getScoreboard().getScore(var1.getName(), var8);
+                int var10 = var9.get();
+                if (var10 < (Integer)var4.getValue() && var6) {
+                    return false;
+                }
+
+                if (var10 > (Integer)var4.getValue() && !var6) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
+            return true;
+        }
     }
 
     public void sendPacket(double var1, double var3, double var5, double var7, int var9, Packet var10) {

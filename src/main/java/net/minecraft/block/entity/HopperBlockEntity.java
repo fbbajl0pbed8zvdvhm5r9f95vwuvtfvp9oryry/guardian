@@ -151,7 +151,7 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
                 this.transferCooldown = this.x + this.z << 8 + this.y << 16;
             }
 
-            if (this.transferCooldown++ % 7 == 0) {
+            if (this.transferCooldown++ % 8 == 0) {
                 if (HopperBlock.isEnabled(this.getBlockMetadata())) {
                     boolean var1 = this.pushItem() | pullItem(this);
                     if (var1) {
@@ -186,21 +186,32 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         boolean var1 = false;
         Inventory var2 = getInventoryAbove(var0);
         if (var2 != null) {
-            int var3 = getFirstAvailableSlot(var2, 0);
-            if (var3 > -1) {
-                ItemStack var4 = var2.getItem(var3).copy();
-                ItemStack var5 = pushItem(var0, var2.removeItem(var3, 1), -1);
-                if (var5 != null && var5.size != 0) {
-                    var2.setItem(var3, var4);
-                } else {
-                    var1 |= true;
-                    var2.markDirty();
+            byte var3 = 0;
+            int var4 = 0;
+            int var5 = var2.getSize();
+            if (var2 instanceof SidedInventory && var3 > -1) {
+                SidedInventory var6 = (SidedInventory)var2;
+                var4 = var6.getFirstSlot(var3);
+                var5 = Math.min(var5, var4 + var6.getSlotCount(var3));
+            }
+
+            for (int var11 = var4; var11 < var5 && !var1; var11++) {
+                ItemStack var7 = var2.getItem(var11);
+                if (var7 != null) {
+                    ItemStack var8 = var7.copy();
+                    ItemStack var9 = pushItem(var0, var2.removeItem(var11, 1), -1);
+                    if (var9 != null && var9.size != 0) {
+                        var2.setItem(var11, var8);
+                    } else {
+                        var1 |= true;
+                        var2.markDirty();
+                    }
                 }
             }
         } else {
-            ItemEntity var6 = getItem(var0.getWorld(), var0.getX(), var0.getY() + 1.0, var0.getZ());
-            if (var6 != null) {
-                var1 |= pickUpItem(var0, var6);
+            ItemEntity var10 = getItem(var0.getWorld(), var0.getX(), var0.getY() + 1.0, var0.getZ());
+            if (var10 != null) {
+                var1 |= pickUpItem(var0, var10);
             }
         }
 

@@ -157,6 +157,7 @@ public class GameRenderer {
     public void pick(float var1) {
         if (this.minecraft.camera != null) {
             if (this.minecraft.world != null) {
+                this.minecraft.targetEntity = null;
                 double var2 = this.minecraft.interactionManager.getReach();
                 this.minecraft.crosshairTarget = this.minecraft.camera.rayTrace(var2, var1);
                 double var4 = var2;
@@ -210,6 +211,9 @@ public class GameRenderer {
 
                 if (this.targetEntity != null && (var11 < var4 || this.minecraft.crosshairTarget == null)) {
                     this.minecraft.crosshairTarget = new HitResult(this.targetEntity);
+                    if (this.targetEntity instanceof MobEntity) {
+                        this.minecraft.targetEntity = (MobEntity)this.targetEntity;
+                    }
                 }
             }
         }

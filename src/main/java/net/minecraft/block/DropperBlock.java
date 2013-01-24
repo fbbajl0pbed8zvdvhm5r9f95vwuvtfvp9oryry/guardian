@@ -28,6 +28,7 @@ public class DropperBlock extends DispenserBlock {
         this.sprite = var1.registerSprite("furnace_side");
         this.topSprite = var1.registerSprite("furnace_top");
         this.horizontalSprite = var1.registerSprite("dropper_front");
+        this.verticalSprite = var1.registerSprite("dropper_front_vertical");
     }
 
     @Override

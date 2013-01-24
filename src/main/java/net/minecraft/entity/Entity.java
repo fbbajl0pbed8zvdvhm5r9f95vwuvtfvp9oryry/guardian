@@ -1598,5 +1598,9 @@ public abstract class Entity {
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
     }
+
+    public boolean hasLiquidCollision() {
+        return true;
+    }
 }
 

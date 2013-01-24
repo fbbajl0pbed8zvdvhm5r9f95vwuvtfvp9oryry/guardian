@@ -16,7 +16,7 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
         IPosition var4 = DispenserBlock.getDispensePos(var1);
         Direction var5 = Direction.byId(var1.getBlockMetadata());
         Dispensable var6 = this.createProjectile(var3, var4);
-        var6.dispense(var5.getOffsetX(), 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
+        var6.dispense(var5.getOffsetX(), var5.getOffsetY() + 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
         var3.addEntity((Entity)var6);
         var2.split(1);
         return var2;

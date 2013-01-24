@@ -4,7 +4,9 @@ import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithBlockEntity {
@@ -65,6 +67,14 @@ public class CommandBlock extends BlockWithBlockEntity {
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).getSuccessCount() : 0;
+    }
+
+    @Override
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        if (var6.hasCustomHoverName()) {
+            var7.setName(var6.getHoverName());
+        }
     }
 }
 

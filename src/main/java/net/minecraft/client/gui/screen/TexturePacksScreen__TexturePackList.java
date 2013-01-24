@@ -28,9 +28,11 @@ class TexturePacksScreen__TexturePackList extends ListWidget {
         try {
             TexturePacksScreen.m_3967972(this.f_4093489).texturePacks.select((TexturePack)var3.get(var1));
             TexturePacksScreen.m_9269183(this.f_4093489).textureManager.reload();
+            TexturePacksScreen.m_7234846(this.f_4093489).worldRenderer.reload();
         } catch (Exception var5) {
             TexturePacksScreen.m_4853714(this.f_4093489).texturePacks.select((TexturePack)var3.get(0));
             TexturePacksScreen.m_8447206(this.f_4093489).textureManager.reload();
+            TexturePacksScreen.m_0545067(this.f_4093489).worldRenderer.reload();
         }
     }
 

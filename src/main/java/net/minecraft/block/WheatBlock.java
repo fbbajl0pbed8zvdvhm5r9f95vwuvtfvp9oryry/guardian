@@ -44,7 +44,12 @@ public class WheatBlock extends PlantBlock {
     }
 
     public void growFully(World var1, int var2, int var3, int var4) {
-        var1.setBlockMetadata(var2, var3, var4, 7, 2);
+        int var5 = var1.getBlockMetadata(var2, var3, var4) + 1;
+        if (var5 > 7) {
+            var5 = 7;
+        }
+
+        var1.setBlockMetadata(var2, var3, var4, var5, 2);
     }
 
     private float getGrowthSpeed(World var1, int var2, int var3, int var4) {

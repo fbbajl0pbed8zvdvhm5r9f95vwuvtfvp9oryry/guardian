@@ -1,5 +1,6 @@
 package net.minecraft;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.item.Item;
 
@@ -13,16 +14,14 @@ public class Bootstrap {
         DispenserBlock.BEHAVIORS.put(Item.SPAWN_EGG, new Bootstrap__6886603());
         DispenserBlock.BEHAVIORS.put(Item.FIREWORKS, new Bootstrap__5226639());
         DispenserBlock.BEHAVIORS.put(Item.FIRE_CHARGE, new Bootstrap__4999413());
-        Bootstrap__7123234 var0 = new Bootstrap__7123234();
-        DispenserBlock.BEHAVIORS.put(Item.MINECART, var0);
-        DispenserBlock.BEHAVIORS.put(Item.CHEST_MINECART, var0);
-        DispenserBlock.BEHAVIORS.put(Item.FURNACE_MINECART, var0);
-        DispenserBlock.BEHAVIORS.put(Item.TNT_MINECART, var0);
         DispenserBlock.BEHAVIORS.put(Item.BOAT, new Bootstrap__5994497());
-        Bootstrap__5121935 var1 = new Bootstrap__5121935();
-        DispenserBlock.BEHAVIORS.put(Item.LAVA_BUCKET, var1);
-        DispenserBlock.BEHAVIORS.put(Item.WATER_BUCKET, var1);
+        Bootstrap__5121935 var0 = new Bootstrap__5121935();
+        DispenserBlock.BEHAVIORS.put(Item.LAVA_BUCKET, var0);
+        DispenserBlock.BEHAVIORS.put(Item.WATER_BUCKET, var0);
         DispenserBlock.BEHAVIORS.put(Item.BUCKET, new Bootstrap__1370944());
+        DispenserBlock.BEHAVIORS.put(Item.FLINT_AND_STEEL, new Bootstrap__4614909());
+        DispenserBlock.BEHAVIORS.put(Item.DYE, new Bootstrap__5104661());
+        DispenserBlock.BEHAVIORS.put(Item.BY_ID[Block.TNT.id], new Bootstrap__8418764());
     }
 }
 

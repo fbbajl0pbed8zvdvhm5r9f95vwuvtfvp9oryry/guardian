@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -169,40 +170,47 @@ public final class ItemStack {
         return Item.BY_ID[this.id].getMaxDamage();
     }
 
+    public boolean takeDamage(int var1, Random var2) {
+        if (!this.isDamageable()) {
+            return false;
+        }
+
+        if (var1 > 0) {
+            int var3 = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
+            int var4 = 0;
+
+            for (int var5 = 0; var3 > 0 && var5 < var1; var5++) {
+                if (UnbreakingEnchantment.shouldReduceDamage(this, var3, var2)) {
+                    var4++;
+                }
+            }
+
+            var1 -= var4;
+            if (var1 <= 0) {
+                return false;
+            }
+        }
+
+        this.metadata += var1;
+        return this.metadata > this.getMaxDamage();
+    }
+
     public void takeDamageAndBreak(int var1, MobEntity var2) {
-        if (this.isDamageable()) {
-            if (var1 > 0 && var2 instanceof PlayerEntity) {
-                int var3 = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
-                int var4 = 0;
-
-                for (int var5 = 0; var3 > 0 && var5 < var1; var5++) {
-                    if (UnbreakingEnchantment.shouldReduceDamage(this, var3, var2.world.random)) {
-                        var4++;
+        if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
+            if (this.isDamageable()) {
+                if (this.takeDamage(var1, var2.getRandom())) {
+                    var2.onBrokenItem(this);
+                    if (var2 instanceof PlayerEntity) {
+                        ((PlayerEntity)var2).incrementStat(Stats.ITEMS_BROKEN[this.id], 1);
                     }
+
+                    this.size--;
+                    if (this.size < 0) {
+                        this.size = 0;
+                    }
+
+                    this.metadata = 0;
                 }
-
-                var1 -= var4;
-                if (var1 <= 0) {
-                    return;
-                }
-            }
-
-            if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
-                this.metadata += var1;
-            }
-
-            if (this.metadata > this.getMaxDamage()) {
-                var2.onBrokenItem(this);
-                if (var2 instanceof PlayerEntity) {
-                    ((PlayerEntity)var2).incrementStat(Stats.ITEMS_BROKEN[this.id], 1);
-                }
-
-                this.size--;
-                if (this.size < 0) {
-                    this.size = 0;
-                }
-
-                this.metadata = 0;
             }
         }
     }
@@ -362,10 +370,6 @@ public final class ItemStack {
         }
     }
 
-    public boolean isEnchantable() {
-        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
-    }
-
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = new ArrayList();
@@ -441,6 +445,10 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
+    }
+
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     public void addEnchantment(Enchantment var1, int var2) {

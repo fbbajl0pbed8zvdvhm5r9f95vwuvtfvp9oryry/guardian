@@ -134,18 +134,16 @@ public abstract class MinecartEntity extends Entity {
         this.setDamagedTimer(10);
         this.markDamaged();
         this.setDamage(this.getDamage() + var2 * 10);
-        if (var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode) {
-            this.setDamage(100);
-        }
-
-        if (this.getDamage() > 40) {
+        boolean var3 = var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode;
+        if (var3 || this.getDamage() > 40) {
             if (this.rider != null) {
                 this.rider.startRiding(this);
             }
 
-            this.dropItems(var1);
-            if (this.getMinecartType() == 2) {
-                this.dropItem(Block.FURNACE.id, 1, 0.0F);
+            if (var3 && !this.hasCustomName()) {
+                this.remove();
+            } else {
+                this.dropItems(var1);
             }
         }
 
@@ -843,6 +841,10 @@ public abstract class MinecartEntity extends Entity {
 
     public void setHasCustomDisplayBlock(boolean var1) {
         this.getSyncedData().update(22, (byte)(var1 ? 1 : 0));
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override

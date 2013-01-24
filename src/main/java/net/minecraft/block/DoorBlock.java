@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.texture.FlippedSprite;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -35,10 +36,46 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public Sprite getSprite(int var1, int var2) {
+        return this.spriteLower[this.spriteIndexOffset];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
         if (var5 != 1 && var5 != 0) {
             int var6 = this.getCombinedMetadata(var1, var2, var3, var4);
-            return (var6 & 8) != 0 ? this.spriteLower[this.spriteIndexOffset + 1] : this.spriteLower[this.spriteIndexOffset];
+            int var7 = var6 & 3;
+            boolean var8 = (var6 & 4) != 0;
+            boolean var9 = false;
+            boolean var10 = (var6 & 8) != 0;
+            if (var8) {
+                if (var7 == 0 && var5 == 2) {
+                    var9 = !var9;
+                } else if (var7 == 1 && var5 == 5) {
+                    var9 = !var9;
+                } else if (var7 == 2 && var5 == 3) {
+                    var9 = !var9;
+                } else if (var7 == 3 && var5 == 4) {
+                    var9 = !var9;
+                }
+            } else {
+                if (var7 == 0 && var5 == 5) {
+                    var9 = !var9;
+                } else if (var7 == 1 && var5 == 3) {
+                    var9 = !var9;
+                } else if (var7 == 2 && var5 == 4) {
+                    var9 = !var9;
+                } else if (var7 == 3 && var5 == 2) {
+                    var9 = !var9;
+                }
+
+                if ((var6 & 16) != 0) {
+                    var9 = !var9;
+                }
+            }
+
+            return this.spriteLower[this.spriteIndexOffset + (var9 ? SPRITE_NAMES.length : 0) + (var10 ? 1 : 0)];
         } else {
             return this.spriteLower[this.spriteIndexOffset];
         }
@@ -47,10 +84,11 @@ public class DoorBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.spriteLower = new Sprite[SPRITE_NAMES.length];
+        this.spriteLower = new Sprite[SPRITE_NAMES.length * 2];
 
-        for (int var2 = 0; var2 < this.spriteLower.length; var2++) {
+        for (int var2 = 0; var2 < SPRITE_NAMES.length; var2++) {
             this.spriteLower[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.spriteLower[var2 + SPRITE_NAMES.length] = new FlippedSprite(this.spriteLower[var2], true, false);
         }
     }
 

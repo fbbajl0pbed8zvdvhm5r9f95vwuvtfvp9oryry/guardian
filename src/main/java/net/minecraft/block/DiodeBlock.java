@@ -51,7 +51,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
             } else if (!this.powered) {
                 var1.setBlockWithMetadata(var2, var3, var4, this.getPoweredBlock().id, var6, 2);
                 if (!var7) {
-                    var1.scheduleTick(var2, var3, var4, this.getPoweredBlock().id, this.getTickingDelay(var6));
+                    var1.scheduleTick(var2, var3, var4, this.getPoweredBlock().id, this.getTickingDelay(var6), -1);
                 }
             }
         }
@@ -129,11 +129,11 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         if (!this.isLocked(var1, var2, var3, var4, var6)) {
             boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
             if ((this.powered && !var7 || !this.powered && var7) && !var1.willTickThisTick(var2, var3, var4, this.id)) {
-                byte var8 = 0;
+                byte var8 = -1;
                 if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
-                    var8 = -2;
+                    var8 = -3;
                 } else if (this.powered) {
-                    var8 = -1;
+                    var8 = -2;
                 }
 
                 var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(var6), var8);

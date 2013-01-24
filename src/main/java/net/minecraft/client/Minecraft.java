@@ -121,6 +121,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     public WorldRenderer worldRenderer;
     public LocalClientPlayerEntity player;
     public MobEntity camera;
+    public MobEntity targetEntity;
     public ParticleManager particleManager;
     public Session session = null;
     public String hostAddress;
@@ -235,7 +236,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w03a");
+        Display.setTitle("Minecraft Minecraft 13w04a");
         System.out.println("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1670,6 +1671,10 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                         var2 = Item.FURNACE_MINECART.id;
                     } else if (var11.getMinecartType() == 1) {
                         var2 = Item.CHEST_MINECART.id;
+                    } else if (var11.getMinecartType() == 3) {
+                        var2 = Item.TNT_MINECART.id;
+                    } else if (var11.getMinecartType() == 5) {
+                        var2 = Item.HOPPER_MINECART.id;
                     } else {
                         var2 = Item.MINECART.id;
                     }

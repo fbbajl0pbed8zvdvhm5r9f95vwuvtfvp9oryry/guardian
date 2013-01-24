@@ -1,6 +1,8 @@
 package net.minecraft;
 
 import net.minecraft.block.dispenser.DispenseItemBehavior;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.util.math.Direction;
@@ -13,7 +15,11 @@ final class Bootstrap__6886603 extends DispenseItemBehavior {
         double var4 = var1.getX() + var3.getOffsetX();
         double var6 = var1.getBlockY() + 0.2F;
         double var8 = var1.getZ() + var3.getOffsetZ();
-        SpawnEggItem.spawnEntity(var1.getWorld(), var2.getMetadata(), var4, var6, var8);
+        Entity var10 = SpawnEggItem.spawnEntity(var1.getWorld(), var2.getMetadata(), var4, var6, var8);
+        if (var10 instanceof MobEntity && var2.hasCustomHoverName()) {
+            ((MobEntity)var10).setCustomName(var2.getHoverName());
+        }
+
         var2.split(1);
         return var2;
     }

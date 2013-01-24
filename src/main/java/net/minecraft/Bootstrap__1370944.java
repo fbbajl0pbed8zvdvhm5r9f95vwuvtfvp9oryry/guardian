@@ -17,7 +17,7 @@ final class Bootstrap__1370944 extends DispenseItemBehavior {
         Direction var3 = Direction.byId(var1.getBlockMetadata());
         World var4 = var1.getWorld();
         int var5 = var1.getBlockX() + var3.getOffsetX();
-        int var6 = var1.getBlockY();
+        int var6 = var1.getBlockY() + var3.getOffsetY();
         int var7 = var1.getBlockZ() + var3.getOffsetZ();
         Material var8 = var4.getMaterial(var5, var6, var7);
         int var9 = var4.getBlockMetadata(var5, var6, var7);

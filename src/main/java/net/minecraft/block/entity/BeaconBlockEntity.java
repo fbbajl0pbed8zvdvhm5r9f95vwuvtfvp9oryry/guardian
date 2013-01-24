@@ -40,13 +40,14 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     private void spreadEffects() {
         if (this.active && this.levels > 0 && !this.world.isMultiplayer && this.primaryEffect > 0) {
-            double var1 = this.levels * 8 + 8;
+            double var1 = this.levels * 10 + 10;
             byte var3 = 0;
             if (this.levels >= 4 && this.primaryEffect == this.secondaryEffect) {
                 var3 = 1;
             }
 
             Box var4 = Box.getPool().create(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).grown(var1, var1, var1);
+            var4.maxY = this.world.getHeight();
             List var5 = this.world.getEntitiesOfType(PlayerEntity.class, var4);
 
             for (PlayerEntity var7 : var5) {

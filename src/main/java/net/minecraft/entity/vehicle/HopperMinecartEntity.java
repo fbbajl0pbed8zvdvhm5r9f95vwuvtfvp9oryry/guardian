@@ -51,8 +51,9 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
 
     @Override
     public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
-        if (var4 != this.isEnabled()) {
-            this.setEnabled(var4);
+        boolean var5 = !var4;
+        if (var5 != this.isEnabled()) {
+            this.setEnabled(var5);
         }
     }
 
@@ -87,7 +88,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer && this.isAlive() && this.ticks % 7 == 0 && this.isEnabled() && this.transferItems()) {
+        if (!this.world.isMultiplayer && this.isAlive() && this.ticks % 4 == 0 && this.isEnabled() && this.transferItems()) {
             this.markDirty();
         }
     }

@@ -139,6 +139,9 @@ import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.RemoveEntitiesPacket;
 import net.minecraft.network.packet.RideEntityPacket;
+import net.minecraft.network.packet.ScoreboardDisplayPacket;
+import net.minecraft.network.packet.ScoreboardObjectivePacket;
+import net.minecraft.network.packet.ScoreboardScorePacket;
 import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
@@ -148,6 +151,10 @@ import net.minecraft.network.packet.WorldChunkPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
 import net.minecraft.network.packet.WorldEventPacket;
 import net.minecraft.network.packet.WorldTimePacket;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.MathHelper;
@@ -1204,6 +1211,43 @@ public class ClientNetworkHandler extends PacketHandler {
             } catch (IOException var7) {
                 var7.printStackTrace();
             }
+        }
+    }
+
+    @Override
+    public void handleScoreboardObjective(ScoreboardObjectivePacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        if (var1.action == 0) {
+            ScoreboardObjective var3 = var2.createObjective(var1.name, ScoreboardCriterion.DUMMY);
+            var3.setDisplayName(var1.displayName);
+        } else {
+            ScoreboardObjective var4 = var2.getObjective(var1.name);
+            if (var1.action == 1) {
+                var2.removeObjective(var4);
+            }
+        }
+    }
+
+    @Override
+    public void handleScoreboardScore(ScoreboardScorePacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        ScoreboardObjective var3 = var2.getObjective(var1.objective);
+        if (var1.updateMode == 0) {
+            ScoreboardScore var4 = var2.getScore(var1.owner, var3);
+            var4.set(var1.score);
+        } else if (var1.updateMode == 1) {
+            var2.removeScores(var1.owner);
+        }
+    }
+
+    @Override
+    public void handleScoreboardDisplay(ScoreboardDisplayPacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        if (var1.objective.length() == 0) {
+            var2.setDisplayObjective(var1.slot, null);
+        } else {
+            ScoreboardObjective var3 = var2.getObjective(var1.objective);
+            var2.setDisplayObjective(var1.slot, var3);
         }
     }
 

@@ -2,14 +2,20 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
     private static final String[] OVERLAYS = new String[]{"helmetCloth_overlay", "chestplateCloth_overlay", "leggingsCloth_overlay", "bootsCloth_overlay"};
     public static final String[] EMPTY_SLOTS = new String[]{"slot_empty_helmet", "slot_empty_chestplate", "slot_empty_leggings", "slot_empty_boots"};
+    private static final DispenseBehavior DISPENSE_BEHAVIOR = new ArmorItem__1806796();
     public final int slot;
     public final int protection;
     public final int material;
@@ -28,6 +34,7 @@ public class ArmorItem extends Item {
         this.setMaxDamage(var2.getDurability(var4));
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
+        DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
     }
 
     @Environment(EnvType.CLIENT)
@@ -128,6 +135,18 @@ public class ArmorItem extends Item {
     @Override
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
         return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+    }
+
+    @Override
+    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
+        int var4 = MobEntity.getEquipmentSlot(var1);
+        ItemStack var5 = var3.getArmor(var4);
+        if (var5 == null) {
+            var3.setEquipment(var4, var1.copy());
+            var1.size = 0;
+        }
+
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)

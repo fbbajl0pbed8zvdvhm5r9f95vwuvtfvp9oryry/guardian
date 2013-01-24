@@ -78,10 +78,11 @@ public class RedstoneWireBlock extends Block {
     private void doUpdatePower(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
         int var8 = var1.getBlockMetadata(var2, var3, var4);
         int var9 = 0;
+        var9 = this.getHighestWirePower(var1, var5, var6, var7, var9);
         this.shouldSignal = false;
         int var10 = var1.getNeighborSignal(var2, var3, var4);
         this.shouldSignal = true;
-        if (var10 > 0) {
+        if (var10 > 0 && var10 > var9 - 1) {
             var9 = var10;
         } else {
             for (int var11 = 0; var11 < 4; var11++) {
@@ -125,44 +126,44 @@ public class RedstoneWireBlock extends Block {
 
         if (var8 != var9) {
             var1.setBlockMetadata(var2, var3, var4, var9, 2);
-            int var18 = var9;
-            if (var18 > 0) {
-                var18--;
+            int var19 = var9;
+            if (var19 > 0) {
+                var19--;
             }
 
-            for (int var19 = 0; var19 < 4; var19++) {
-                int var20 = var2;
+            for (int var20 = 0; var20 < 4; var20++) {
+                int var21 = var2;
                 int var14 = var4;
                 int var15 = var3 - 1;
-                if (var19 == 0) {
-                    var20--;
+                if (var20 == 0) {
+                    var21--;
                 }
 
-                if (var19 == 1) {
-                    var20++;
+                if (var20 == 1) {
+                    var21++;
                 }
 
-                if (var19 == 2) {
+                if (var20 == 2) {
                     var14--;
                 }
 
-                if (var19 == 3) {
+                if (var20 == 3) {
                     var14++;
                 }
 
-                if (var1.isSolidBlock(var20, var3, var14)) {
+                if (var1.isSolidBlock(var21, var3, var14)) {
                     var15 += 2;
                 }
 
                 int var16 = 0;
-                var16 = this.getHighestWirePower(var1, var20, var3, var14, -1);
-                if (var16 >= 0 && var16 != var18) {
-                    this.doUpdatePower(var1, var20, var3, var14, var2, var3, var4);
+                var16 = this.getHighestWirePower(var1, var21, var3, var14, -1);
+                if (var16 >= 0 && var16 != var19) {
+                    this.doUpdatePower(var1, var21, var3, var14, var2, var3, var4);
                 }
 
-                var16 = this.getHighestWirePower(var1, var20, var15, var14, -1);
-                if (var16 >= 0 && var16 != var18) {
-                    this.doUpdatePower(var1, var20, var15, var14, var2, var3, var4);
+                var16 = this.getHighestWirePower(var1, var21, var15, var14, -1);
+                if (var16 >= 0 && var16 != var19) {
+                    this.doUpdatePower(var1, var21, var15, var14, var2, var3, var4);
                 }
             }
 
@@ -429,6 +430,7 @@ public class RedstoneWireBlock extends Block {
         this.lineSprite = var1.registerSprite("redstoneDust_line");
         this.crossOverlaySprite = var1.registerSprite("redstoneDust_cross_overlay");
         this.lineOverlaySprite = var1.registerSprite("redstoneDust_line_overlay");
+        this.sprite = this.crossSprite;
     }
 
     @Environment(EnvType.CLIENT)

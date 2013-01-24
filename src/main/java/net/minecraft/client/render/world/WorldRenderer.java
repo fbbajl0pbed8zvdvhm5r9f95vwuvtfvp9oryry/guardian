@@ -58,6 +58,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
@@ -327,7 +328,15 @@ public class WorldRenderer implements WorldEventListener {
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE.prepare(this.world, this.textureManager, this.minecraft.textRenderer, this.minecraft.camera, var3);
             EntityRenderDispatcher.INSTANCE
-                .prepare(this.world, this.textureManager, this.minecraft.textRenderer, this.minecraft.camera, this.minecraft.options, var3);
+                .prepare(
+                    this.world,
+                    this.textureManager,
+                    this.minecraft.textRenderer,
+                    this.minecraft.camera,
+                    this.minecraft.targetEntity,
+                    this.minecraft.options,
+                    var3
+                );
             this.entityCount = 0;
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
@@ -1858,6 +1867,9 @@ public class WorldRenderer implements WorldEventListener {
                     this.world.addParticle("smoke", var22, var24, var26, 0.0, 0.0, 0.0);
                     this.world.addParticle("flame", var22, var24, var26, 0.0, 0.0, 0.0);
                 }
+                break;
+            case 2005:
+                DyeItem.spawnParticles(this.world, var3, var4, var5, var6);
         }
     }
 

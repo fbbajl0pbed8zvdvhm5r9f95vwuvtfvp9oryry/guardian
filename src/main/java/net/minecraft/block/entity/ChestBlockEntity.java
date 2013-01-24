@@ -301,6 +301,10 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void onOpen() {
+        if (this.viewerCount < 0) {
+            this.viewerCount = 0;
+        }
+
         this.viewerCount++;
         this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
         this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);

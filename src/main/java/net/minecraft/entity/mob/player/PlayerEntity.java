@@ -41,6 +41,10 @@ import net.minecraft.item.UseAction;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -454,10 +458,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public void takeKillScore(Entity var1, int var2) {
         this.addToScore(var2);
+        List var3 = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
         if (var1 instanceof PlayerEntity) {
             this.incrementStat(Stats.PLAYERS_KILLED, 1);
+            var3.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
         } else {
             this.incrementStat(Stats.MOBS_KILLED, 1);
+        }
+
+        for (ScoreboardObjective var5 : var3) {
+            ScoreboardScore var6 = this.getScoreboard().getScore(this.getName(), var5);
+            var6.increment();
         }
     }
 
@@ -673,28 +684,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
         this.incrementStat(Stats.DAMAGE_TAKEN, var2);
         return super.takeDamage(var1, var2);
-    }
-
-    @Override
-    protected int damageAfterEffectsAndEnchantments(DamageSource var1, int var2) {
-        int var3 = super.damageAfterEffectsAndEnchantments(var1, var2);
-        if (var3 <= 0) {
-            return 0;
-        }
-
-        int var4 = EnchantmentHelper.modifyProtection(this.inventory.armor, var1);
-        if (var4 > 20) {
-            var4 = 20;
-        }
-
-        if (var4 > 0 && var4 <= 20) {
-            int var5 = 25 - var4;
-            int var6 = var3 * var5 + this.residualDamage;
-            var3 = var6 / 25;
-            this.residualDamage = var6 % 25;
-        }
-
-        return var3;
     }
 
     protected boolean pvpEnabled() {
@@ -926,6 +915,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void addEnchantedCritParticles(Entity var1) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -933,10 +926,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         if (this.menu != null) {
             this.menu.close(this);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
     }
 
     @Override
@@ -1083,11 +1072,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return var2 && var6 && var7 ? var1 : null;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1108,17 +1092,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
-    protected void setHidesCape(int var1, boolean var2) {
-        byte var3 = this.syncedData.getByte(16);
-        if (var2) {
-            this.syncedData.update(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
-        }
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1129,6 +1109,15 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Environment(EnvType.CLIENT)
     protected boolean hidesCape(int var1) {
         return (this.syncedData.getByte(16) & 1 << var1) != 0;
+    }
+
+    protected void setHidesCape(int var1, boolean var2) {
+        byte var3 = this.syncedData.getByte(16);
+        if (var2) {
+            this.syncedData.update(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
+        }
     }
 
     public void addMessage(String var1) {
@@ -1272,11 +1261,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    @Override
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getItemSprite(ItemStack var1, int var2) {
@@ -1305,6 +1289,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         return var3;
+    }
+
+    @Override
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
     }
 
     @Override
@@ -1439,12 +1428,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return super.customNameVisible();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean renderCustomName() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1464,6 +1447,12 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         this.enderchest = var1.enderchest;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean renderCustomName() {
+        return true;
     }
 
     @Override
@@ -1515,9 +1504,18 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.inventory.armor;
     }
 
+    @Override
+    public boolean hasLiquidCollision() {
+        return !this.abilities.flying;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hidesCape() {
         return this.hidesCape(1);
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.world.getScoreboard();
     }
 }
 

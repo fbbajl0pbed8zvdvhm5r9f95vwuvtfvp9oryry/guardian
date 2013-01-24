@@ -103,7 +103,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         if (!var1.isMultiplayer) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             boolean var7 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var7 || var5 > 0 && Block.BY_ID[var5].isSignalSource() || var5 == 0) {
+            if (var7 || var5 > 0 && Block.BY_ID[var5].isSignalSource()) {
                 if (var7 && !isOpen(var6)) {
                     var1.setBlockMetadata(var2, var3, var4, var6 | 4, 2);
                     var1.doEvent(null, 1003, var2, var3, var4, 0);

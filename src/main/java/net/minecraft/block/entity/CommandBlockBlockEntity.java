@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 public class CommandBlockBlockEntity extends BlockEntity implements CommandSource {
     private int successCount = 0;
     private String command = "";
+    private String name = "@";
 
     public void setCommand(String var1) {
         this.command = var1;
@@ -41,7 +42,11 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
 
     @Override
     public String getSourceName() {
-        return "@";
+        return this.name;
+    }
+
+    public void setName(String var1) {
+        this.name = var1;
     }
 
     @Override
@@ -63,6 +68,7 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
         super.writeNbt(var1);
         var1.putString("Command", this.command);
         var1.putInt("SuccessCount", this.successCount);
+        var1.putString("CustomName", this.name);
     }
 
     @Override
@@ -70,6 +76,9 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
         super.readNbt(var1);
         this.command = var1.getString("Command");
         this.successCount = var1.getInt("SuccessCount");
+        if (var1.contains("CustomName")) {
+            this.name = var1.getString("CustomName");
+        }
     }
 
     @Override
