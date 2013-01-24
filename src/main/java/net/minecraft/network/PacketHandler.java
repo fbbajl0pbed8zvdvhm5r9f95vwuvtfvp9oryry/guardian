@@ -60,6 +60,9 @@ import net.minecraft.network.packet.PlayerUsePacket;
 import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.RemoveEntitiesPacket;
 import net.minecraft.network.packet.RideEntityPacket;
+import net.minecraft.network.packet.ScoreboardDisplayPacket;
+import net.minecraft.network.packet.ScoreboardObjectivePacket;
+import net.minecraft.network.packet.ScoreboardScorePacket;
 import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
@@ -349,6 +352,18 @@ public abstract class PacketHandler {
 
     public boolean canRunOffMainThread() {
         return false;
+    }
+
+    public void handleScoreboardObjective(ScoreboardObjectivePacket var1) {
+        this.handleUnknownPacket(var1);
+    }
+
+    public void handleScoreboardScore(ScoreboardScorePacket var1) {
+        this.handleUnknownPacket(var1);
+    }
+
+    public void handleScoreboardDisplay(ScoreboardDisplayPacket var1) {
+        this.handleUnknownPacket(var1);
     }
 }
 

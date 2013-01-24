@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class SlabBlock extends Block {
-    private final boolean doubleSlab;
+    protected final boolean doubleSlab;
 
     public SlabBlock(int var1, boolean var2, Material var3) {
         super(var1, var3);

@@ -216,8 +216,15 @@ public class PathFinder {
                         }
 
                         Block var13 = Block.BY_ID[var12];
-                        if (!var13.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
-                            int var14 = var13.getRenderType();
+                        int var14 = var13.getRenderType();
+                        if (var0.world.getRenderType(var9, var10, var11) == 9) {
+                            int var15 = MathHelper.floor(var0.x);
+                            int var16 = MathHelper.floor(var0.y);
+                            int var17 = MathHelper.floor(var0.z);
+                            if (var0.world.getRenderType(var15, var16, var17) != 9 && var0.world.getRenderType(var15, var16 - 1, var17) != 9) {
+                                return -3;
+                            }
+                        } else if (!var13.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
                             if (var14 == 11 || var12 == Block.FENCE_GATE.id || var14 == 32) {
                                 return -3;
                             }
@@ -226,8 +233,8 @@ public class PathFinder {
                                 return -4;
                             }
 
-                            Material var15 = var13.material;
-                            if (var15 != Material.LAVA) {
+                            Material var18 = var13.material;
+                            if (var18 != Material.LAVA) {
                                 return 0;
                             }
 

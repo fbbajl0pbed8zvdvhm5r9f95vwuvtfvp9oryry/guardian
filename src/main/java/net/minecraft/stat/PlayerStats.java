@@ -103,12 +103,13 @@ public class PlayerStats {
                 int var11 = Integer.parseInt(((JsonNode)var9.getValue()).getText());
                 Stat var12 = Stats.byKey(var10);
                 if (var12 == null) {
-                    System.out.println(var10 + " is not a valid stat");
-                } else {
-                    var3.append(Stats.byKey(var10).uuid).append(",");
-                    var3.append(var11).append(",");
-                    var1.put(var12, var11);
+                    System.out.println(var10 + " is not a valid stat, creating place-holder");
+                    var12 = new UnknownStat(var10).register();
                 }
+
+                var3.append(Stats.byKey(var10).uuid).append(",");
+                var3.append(var11).append(",");
+                var1.put(var12, var11);
             }
 
             MD5MessageDigest var14 = new MD5MessageDigest(var2);

@@ -1,15 +1,13 @@
-package net.minecraft;
+package net.minecraft.item;
 
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.MinecartItem;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.World;
 
-final class Bootstrap__78919150 extends DispenseItemBehavior {
+final class MinecartItem__78919150 extends DispenseItemBehavior {
     private final DispenseItemBehavior fallback = new DispenseItemBehavior();
 
     @Override
@@ -17,10 +15,10 @@ final class Bootstrap__78919150 extends DispenseItemBehavior {
         Direction var3 = Direction.byId(var1.getBlockMetadata());
         World var4 = var1.getWorld();
         double var5 = var1.getX() + var3.getOffsetX() * 1.125F;
-        double var7 = var1.getY();
+        double var7 = var1.getY() + var3.getOffsetY() * 1.125F;
         double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
         int var11 = var1.getBlockX() + var3.getOffsetX();
-        int var12 = var1.getBlockY();
+        int var12 = var1.getBlockY() + var3.getOffsetY();
         int var13 = var1.getBlockZ() + var3.getOffsetZ();
         int var14 = var4.getBlock(var11, var12, var13);
         double var15;

@@ -20,7 +20,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Position;
 import net.minecraft.util.registry.DefaultedRegistry;
 import net.minecraft.util.registry.Registry;
@@ -35,6 +34,8 @@ public class DispenserBlock extends BlockWithBlockEntity {
     protected Sprite topSprite;
     @Environment(EnvType.CLIENT)
     protected Sprite horizontalSprite;
+    @Environment(EnvType.CLIENT)
+    protected Sprite verticalSprite;
 
     protected DispenserBlock(int var1) {
         super(var1, Material.STONE);
@@ -82,16 +83,14 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
-            return this.topSprite;
-        }
-
-        if (var1 == 0) {
-            return this.topSprite;
-        }
-
         int var3 = var2;
-        return var1 == var3 ? this.horizontalSprite : this.sprite;
+        if (var1 == var3) {
+            return var3 != 1 && var3 != 0 ? this.horizontalSprite : this.verticalSprite;
+        } else if (var3 == 1 || var3 == 0) {
+            return this.topSprite;
+        } else {
+            return var1 != 1 && var1 != 0 ? this.sprite : this.topSprite;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -100,6 +99,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
         this.sprite = var1.registerSprite("furnace_side");
         this.topSprite = var1.registerSprite("furnace_top");
         this.horizontalSprite = var1.registerSprite("dispenser_front");
+        this.verticalSprite = var1.registerSprite("dispenser_front_vertical");
     }
 
     @Override
@@ -162,23 +162,8 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
-        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var7 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, 2, 2);
-        }
-
-        if (var7 == 1) {
-            var1.setBlockMetadata(var2, var3, var4, 5, 2);
-        }
-
-        if (var7 == 2) {
-            var1.setBlockMetadata(var2, var3, var4, 3, 2);
-        }
-
-        if (var7 == 3) {
-            var1.setBlockMetadata(var2, var3, var4, 4, 2);
-        }
-
+        int var7 = PistonBaseBlock.getFacingForPlacement(var1, var2, var3, var4, var5);
+        var1.setBlockMetadata(var2, var3, var4, var7, 2);
         if (var6.hasCustomHoverName()) {
             ((DispenserBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
         }
@@ -223,7 +208,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     public static IPosition getDispensePos(IBlockSource var0) {
         Direction var1 = Direction.byId(var0.getBlockMetadata());
         double var2 = var0.getX() + 0.7 * var1.getOffsetX();
-        double var4 = var0.getY();
+        double var4 = var0.getY() + 0.7 * var1.getOffsetY();
         double var6 = var0.getZ() + 0.7 * var1.getOffsetZ();
         return new Position(var2, var4, var6);
     }

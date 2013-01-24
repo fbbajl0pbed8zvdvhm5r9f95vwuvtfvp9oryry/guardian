@@ -297,6 +297,9 @@ public abstract class Packet {
         register(203, true, true, CommandSuggestionsPacket.class);
         register(204, false, true, ClientSettingsPacket.class);
         register(205, false, true, ClientStatusPacket.class);
+        register(206, true, false, ScoreboardObjectivePacket.class);
+        register(207, true, false, ScoreboardScorePacket.class);
+        register(208, true, false, ScoreboardDisplayPacket.class);
         register(250, true, true, CustomPayloadPacket.class);
         register(252, true, true, ClientReplyPacket.class);
         register(253, true, false, KeyPacket.class);

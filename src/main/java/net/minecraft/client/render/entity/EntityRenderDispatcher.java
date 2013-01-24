@@ -96,6 +96,7 @@ public class EntityRenderDispatcher {
     public ItemInHandRenderer itemInHandRenderer;
     public World world;
     public MobEntity camera;
+    public MobEntity targetEntity;
     public float cameraYaw;
     public float cameraPitch;
     public GameOptions options;
@@ -178,32 +179,33 @@ public class EntityRenderDispatcher {
         return this.getRenderer(var1.getClass());
     }
 
-    public void prepare(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, GameOptions var5, float var6) {
+    public void prepare(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, MobEntity var5, GameOptions var6, float var7) {
         this.world = var1;
         this.textureManager = var2;
-        this.options = var5;
+        this.options = var6;
         this.camera = var4;
+        this.targetEntity = var5;
         this.textRenderer = var3;
         if (var4.isSleeping()) {
-            int var7 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
-            if (var7 == Block.BED.id) {
-                int var8 = var1.getBlockMetadata(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
-                int var9 = var8 & 3;
-                this.cameraYaw = var9 * 90 + 180;
+            int var8 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+            if (var8 == Block.BED.id) {
+                int var9 = var1.getBlockMetadata(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+                int var10 = var9 & 3;
+                this.cameraYaw = var10 * 90 + 180;
                 this.cameraPitch = 0.0F;
             }
         } else {
-            this.cameraYaw = var4.lastYaw + (var4.yaw - var4.lastYaw) * var6;
-            this.cameraPitch = var4.lastPitch + (var4.pitch - var4.lastPitch) * var6;
+            this.cameraYaw = var4.lastYaw + (var4.yaw - var4.lastYaw) * var7;
+            this.cameraPitch = var4.lastPitch + (var4.pitch - var4.lastPitch) * var7;
         }
 
-        if (var5.perspective == 2) {
+        if (var6.perspective == 2) {
             this.cameraYaw += 180.0F;
         }
 
-        this.cameraX = var4.prevX + (var4.x - var4.prevX) * var6;
-        this.cameraY = var4.prevY + (var4.y - var4.prevY) * var6;
-        this.cameraZ = var4.prevZ + (var4.z - var4.prevZ) * var6;
+        this.cameraX = var4.prevX + (var4.x - var4.prevX) * var7;
+        this.cameraY = var4.prevY + (var4.y - var4.prevY) * var7;
+        this.cameraZ = var4.prevZ + (var4.z - var4.prevZ) * var7;
     }
 
     public void render(Entity var1, float var2) {

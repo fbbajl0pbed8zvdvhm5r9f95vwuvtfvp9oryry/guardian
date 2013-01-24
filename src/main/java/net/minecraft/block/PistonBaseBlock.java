@@ -101,7 +101,7 @@ public class PistonBaseBlock extends Block {
 
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
-        int var7 = getFacingForPlacement(var1, var2, var3, var4, (PlayerEntity)var5);
+        int var7 = getFacingForPlacement(var1, var2, var3, var4, var5);
         var1.setBlockMetadata(var2, var3, var4, var7, 2);
         if (!var1.isMultiplayer) {
             this.checkExtended(var1, var2, var3, var4);
@@ -129,6 +129,7 @@ public class PistonBaseBlock extends Block {
             boolean var7 = this.shouldExtend(var1, var2, var3, var4, var6);
             if (var7 && !isExtended(var5)) {
                 if (canExtend(var1, var2, var3, var4, var6)) {
+                    var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
                     var1.addBlockEvent(var2, var3, var4, this.id, 0, var6);
                 }
             } else if (!var7 && isExtended(var5)) {
@@ -287,7 +288,7 @@ public class PistonBaseBlock extends Block {
         return (var0 & 8) != 0;
     }
 
-    public static int getFacingForPlacement(World var0, int var1, int var2, int var3, PlayerEntity var4) {
+    public static int getFacingForPlacement(World var0, int var1, int var2, int var3, MobEntity var4) {
         if (MathHelper.abs((float)var4.x - var1) < 2.0F && MathHelper.abs((float)var4.z - var3) < 2.0F) {
             double var5 = var4.y + 1.82 - var4.eyeHeight;
             if (var5 - var2 > 2.0) {

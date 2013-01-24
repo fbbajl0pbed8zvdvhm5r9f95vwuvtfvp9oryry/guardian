@@ -1,6 +1,7 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.Block;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -46,6 +47,14 @@ public class FurnaceMinecartEntity extends MinecartEntity {
         this.setLit(this.fuel > 0);
         if (this.isLit() && this.random.nextInt(4) == 0) {
             this.world.addParticle("largesmoke", this.x, this.y + 0.8, this.z, 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Override
+    public void dropItems(DamageSource var1) {
+        super.dropItems(var1);
+        if (!var1.isExplosive()) {
+            this.dropItem(new ItemStack(Block.TNT, 1), 0.0F);
         }
     }
 

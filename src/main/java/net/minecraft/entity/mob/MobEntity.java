@@ -51,8 +51,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends Entity {
-    private static final float[] WEAPON_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.1F};
-    private static final float[] ARMOR_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.2F};
+    private static final float[] WEAPON_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.1F, 0.2F};
+    private static final float[] ARMOR_ENCHANTMENT_CHANCE = new float[]{0.0F, 0.0F, 0.25F, 0.5F};
     private static final float[] ARMOR_CHANCE = new float[]{0.0F, 0.0F, 0.05F, 0.02F};
     public static final float[] INVENTORY_DROP_CHANCE = new float[]{0.0F, 0.1F, 0.15F, 0.45F};
     public int invulnerableTicks = 20;
@@ -163,7 +163,7 @@ public abstract class MobEntity extends Entity {
         this.headYaw = this.yaw;
 
         for (int var2 = 0; var2 < this.equipmentDropChance.length; var2++) {
-            this.equipmentDropChance[var2] = 0.05F;
+            this.equipmentDropChance[var2] = 0.085F;
         }
 
         this.stepHeight = 0.5F;
@@ -834,6 +834,22 @@ public abstract class MobEntity extends Entity {
             this.residualDamage = var5 % 25;
         }
 
+        if (var2 <= 0) {
+            return 0;
+        }
+
+        int var6 = EnchantmentHelper.modifyProtection(this.getEquipment(), var1);
+        if (var6 > 20) {
+            var6 = 20;
+        }
+
+        if (var6 > 0 && var6 <= 20) {
+            int var7 = 25 - var6;
+            int var8 = var2 * var7 + this.residualDamage;
+            var2 = var8 / 25;
+            this.residualDamage = var8 % 25;
+        }
+
         return var2;
     }
 
@@ -880,8 +896,9 @@ public abstract class MobEntity extends Entity {
 
     public void die(DamageSource var1) {
         Entity var2 = var1.getAttacker();
-        if (this.score >= 0 && var2 != null) {
-            var2.takeKillScore(this, this.score);
+        MobEntity var3 = this.getLastAttacker();
+        if (this.score >= 0 && var3 != null) {
+            var3.takeKillScore(this, this.score);
         }
 
         if (var2 != null) {
@@ -890,18 +907,18 @@ public abstract class MobEntity extends Entity {
 
         this.dead = true;
         if (!this.world.isMultiplayer) {
-            int var3 = 0;
+            int var4 = 0;
             if (var2 instanceof PlayerEntity) {
-                var3 = EnchantmentHelper.getLootingLevel((MobEntity)var2);
+                var4 = EnchantmentHelper.getLootingLevel((MobEntity)var2);
             }
 
             if (!this.isBaby() && this.world.getGameRules().getBoolean("doMobLoot")) {
-                this.dropItems(this.playerHitTimer > 0, var3);
-                this.dropEquipment(this.playerHitTimer > 0, var3);
+                this.dropItems(this.playerHitTimer > 0, var4);
+                this.dropEquipment(this.playerHitTimer > 0, var4);
                 if (this.playerHitTimer > 0) {
-                    int var4 = this.random.nextInt(200) - var3;
-                    if (var4 < 5) {
-                        this.dropRareItem(var4 <= 0 ? 1 : 0);
+                    int var5 = this.random.nextInt(200) - var4;
+                    if (var5 < 5) {
+                        this.dropRareItem(var5 <= 0 ? 1 : 0);
                     }
                 }
             }
@@ -1867,15 +1884,15 @@ public abstract class MobEntity extends Entity {
         if (this.random.nextFloat() < ARMOR_CHANCE[this.world.difficulty]) {
             int var1 = this.random.nextInt(2);
             float var2 = this.world.difficulty == 3 ? 0.1F : 0.25F;
-            if (this.random.nextFloat() < 0.1F) {
+            if (this.random.nextFloat() < 0.095F) {
                 var1++;
             }
 
-            if (this.random.nextFloat() < 0.1F) {
+            if (this.random.nextFloat() < 0.095F) {
                 var1++;
             }
 
-            if (this.random.nextFloat() < 0.1F) {
+            if (this.random.nextFloat() < 0.095F) {
                 var1++;
             }
 
@@ -2072,6 +2089,10 @@ public abstract class MobEntity extends Entity {
     @Environment(EnvType.CLIENT)
     public boolean renderCustomName() {
         return this.customNameVisible();
+    }
+
+    public void setDropChance(int var1, float var2) {
+        this.equipmentDropChance[var1] = var2;
     }
 }
 

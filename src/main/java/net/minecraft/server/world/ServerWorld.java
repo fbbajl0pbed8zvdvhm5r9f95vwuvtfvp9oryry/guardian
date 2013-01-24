@@ -24,10 +24,12 @@ import net.minecraft.network.packet.BlockEventPacket;
 import net.minecraft.network.packet.EntityEventPacket;
 import net.minecraft.network.packet.ExplosionPacket;
 import net.minecraft.network.packet.GameEventPacket;
+import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
@@ -104,6 +106,15 @@ public class ServerWorld extends World {
         }
 
         this.portalForcer = new PortalForcer(this);
+        this.scoreboard = new ServerScoreboard(var1);
+        SavedScoreboardData var7 = (SavedScoreboardData)this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
+        if (var7 == null) {
+            var7 = new SavedScoreboardData();
+            this.savedDataStorage.set("scoreboard", var7);
+        }
+
+        var7.setScoreboard(this.scoreboard);
+        ((ServerScoreboard)this.scoreboard).setSavedData(var7);
     }
 
     @Override

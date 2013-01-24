@@ -25,6 +25,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -83,6 +84,7 @@ public abstract class World implements WorldView {
     public final Profiler profiler;
     private final Vec3dPool vec3dPool = new Vec3dPool(300, 2000);
     private final Calendar calendar = Calendar.getInstance();
+    protected Scoreboard scoreboard = new Scoreboard();
     private ArrayList collisions = new ArrayList();
     private boolean isTickingBlockEntities;
     protected boolean spawnAnimals = true;
@@ -311,21 +313,26 @@ public abstract class World implements WorldView {
         }
 
         WorldChunk var7 = this.getChunkAt(var1 >> 4, var3 >> 4);
-        boolean var8 = var7.setBlockWithMetadataAt(var1 & 15, var2, var3 & 15, var4, var5);
+        int var8 = 0;
+        if ((var6 & 1) != 0) {
+            var8 = var7.getBlockAt(var1 & 15, var2, var3 & 15);
+        }
+
+        boolean var9 = var7.setBlockWithMetadataAt(var1 & 15, var2, var3 & 15, var4, var5);
         this.profiler.push("checkLight");
         this.checkLight(var1, var2, var3);
         this.profiler.pop();
-        if (var8) {
+        if (var9) {
             if ((var6 & 2) != 0 && (!this.isMultiplayer || (var6 & 4) == 0)) {
                 this.notifyBlockChanged(var1, var2, var3);
             }
 
             if (!this.isMultiplayer && (var6 & 1) != 0) {
-                this.onBlockChanged(var1, var2, var3, var4);
+                this.onBlockChanged(var1, var2, var3, var8);
             }
         }
 
-        return var8;
+        return var9;
     }
 
     @Override
@@ -1606,7 +1613,7 @@ public abstract class World implements WorldView {
             }
         }
 
-        if (var11.length() > 0.0) {
+        if (var11.length() > 0.0 && var3.hasLiquidCollision()) {
             var11 = var11.normalize();
             double var19 = 0.014;
             var3.velocityX = var3.velocityX + var11.x * var19;
@@ -1753,27 +1760,27 @@ public abstract class World implements WorldView {
 
     @Override
     public BlockEntity getBlockEntity(int var1, int var2, int var3) {
-        if (var2 >= 256) {
-            return null;
-        }
+        if (var2 >= 0 && var2 < 256) {
+            WorldChunk var4 = this.getChunkAt(var1 >> 4, var3 >> 4);
+            if (var4 == null) {
+                return null;
+            }
 
-        WorldChunk var4 = this.getChunkAt(var1 >> 4, var3 >> 4);
-        if (var4 == null) {
-            return null;
-        }
-
-        BlockEntity var5 = var4.getBlockEntityAt(var1 & 15, var2, var3 & 15);
-        if (var5 == null) {
-            for (int var6 = 0; var6 < this.pendingBlockEntities.size(); var6++) {
-                BlockEntity var7 = (BlockEntity)this.pendingBlockEntities.get(var6);
-                if (!var7.isRemoved() && var7.x == var1 && var7.y == var2 && var7.z == var3) {
-                    var5 = var7;
-                    break;
+            BlockEntity var5 = var4.getBlockEntityAt(var1 & 15, var2, var3 & 15);
+            if (var5 == null) {
+                for (int var6 = 0; var6 < this.pendingBlockEntities.size(); var6++) {
+                    BlockEntity var7 = (BlockEntity)this.pendingBlockEntities.get(var6);
+                    if (!var7.isRemoved() && var7.x == var1 && var7.y == var2 && var7.z == var3) {
+                        var5 = var7;
+                        break;
+                    }
                 }
             }
-        }
 
-        return var5;
+            return var5;
+        } else {
+            return null;
+        }
     }
 
     public void setBlockEntity(int var1, int var2, int var3, BlockEntity var4) {
@@ -2888,6 +2895,10 @@ public abstract class World implements WorldView {
         }
 
         return this.calendar;
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     @Environment(EnvType.CLIENT)

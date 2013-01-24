@@ -247,7 +247,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     @Override
     public boolean interact(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && this.isBreedingItem(var2) && this.getBreedingAge() == 0) {
+        if (var2 != null && this.isBreedingItem(var2) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
             if (!var1.abilities.creativeMode) {
                 var2.size--;
                 if (var2.size <= 0) {

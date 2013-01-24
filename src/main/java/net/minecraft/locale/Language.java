@@ -60,7 +60,6 @@ public class Language {
         if (this.languageFilePaths.containsKey(var2)) {
             var3 = new BufferedReader(new FileReader((File)this.languageFilePaths.get(var2)));
         } else {
-            System.out.println(Character.getNumericValue(var2.charAt(0)));
             var3 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/" + var2 + ".lang"), "UTF-8"));
         }
 

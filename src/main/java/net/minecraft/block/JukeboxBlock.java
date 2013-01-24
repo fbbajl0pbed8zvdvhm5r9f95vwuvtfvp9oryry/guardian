@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -95,6 +96,17 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite("musicBlock");
         this.topSprite = var1.registerSprite("jukebox_top");
+    }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        ItemStack var6 = ((JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4)).record;
+        return var6 == null ? 0 : var6.id + 1 - Item.RECORD_13.id;
     }
 }
 
