@@ -147,6 +147,7 @@ import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.network.packet.StatPacket;
+import net.minecraft.network.packet.TeamPacket;
 import net.minecraft.network.packet.WorldChunkPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
 import net.minecraft.network.packet.WorldEventPacket;
@@ -155,6 +156,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.MathHelper;
@@ -779,6 +781,7 @@ public class ClientNetworkHandler extends PacketHandler {
     public void handlePlayerRespawn(PlayerRespawnPacket var1) {
         if (var1.dimension != this.minecraft.player.dimension) {
             this.started = false;
+            Scoreboard var2 = this.world.getScoreboard();
             this.world = new ClientWorld(
                 this,
                 new WorldSettings(0L, var1.gameMode, false, this.minecraft.world.getData().isHardcore(), var1.generatorType),
@@ -786,6 +789,7 @@ public class ClientNetworkHandler extends PacketHandler {
                 var1.difficulty,
                 this.minecraft.profiler
             );
+            this.world.setScoreboard(var2);
             this.world.isMultiplayer = true;
             this.minecraft.setWorld(this.world);
             this.minecraft.player.dimension = var1.dimension;
@@ -1224,6 +1228,8 @@ public class ClientNetworkHandler extends PacketHandler {
             ScoreboardObjective var4 = var2.getObjective(var1.name);
             if (var1.action == 1) {
                 var2.removeObjective(var4);
+            } else if (var1.action == 2) {
+                var4.setDisplayName(var1.displayName);
             }
         }
     }
@@ -1248,6 +1254,40 @@ public class ClientNetworkHandler extends PacketHandler {
         } else {
             ScoreboardObjective var3 = var2.getObjective(var1.objective);
             var2.setDisplayObjective(var1.slot, var3);
+        }
+    }
+
+    @Override
+    public void handleTeam(TeamPacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        Team var3;
+        if (var1.action == 0) {
+            var3 = var2.addTeam(var1.name);
+        } else {
+            var3 = var2.getTeam(var1.name);
+        }
+
+        if (var1.action == 0 || var1.action == 2) {
+            var3.setDisplayName(var1.displayName);
+            var3.setPrefix(var1.prefix);
+            var3.setSuffix(var1.suffix);
+            var3.setAllowFriendlyFire(var1.f_0028524);
+        }
+
+        if (var1.action == 0 || var1.action == 3) {
+            for (String var5 : var1.members) {
+                var2.addMemberToTeam(var5, var3);
+            }
+        }
+
+        if (var1.action == 4) {
+            for (String var7 : var1.members) {
+                var2.removeMemberFromTeam(var7, var3);
+            }
+        }
+
+        if (var1.action == 1) {
+            var2.removeTeam(var3);
         }
     }
 

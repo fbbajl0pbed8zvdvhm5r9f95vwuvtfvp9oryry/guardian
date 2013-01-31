@@ -39,7 +39,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
@@ -520,13 +519,7 @@ public class ServerWorld extends World {
 
     @Override
     public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
-        int var5 = MathHelper.abs(var2 - this.data.getSpawnX());
-        int var6 = MathHelper.abs(var4 - this.data.getSpawnZ());
-        if (var5 > var6) {
-            var6 = var5;
-        }
-
-        return var6 > 16 || this.server.getPlayerManager().isOp(var1.name) || this.server.isSingleplayer();
+        return !this.server.isSpawnProtected(this, var2, var3, var4, var1);
     }
 
     @Override

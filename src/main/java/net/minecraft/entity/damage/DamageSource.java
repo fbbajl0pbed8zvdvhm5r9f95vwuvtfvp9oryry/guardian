@@ -131,7 +131,9 @@ public class DamageSource {
         MobEntity var2 = var1.getLastAttacker();
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".player";
-        return var2 != null && I18n.hasTranslation(var4) ? I18n.translate(var4, var2.getName()) : I18n.translate(var3);
+        return var2 != null && I18n.hasTranslation(var4)
+            ? I18n.translate(var4, var1.getDisplayName(), var2.getDisplayName())
+            : I18n.translate(var3, var1.getDisplayName());
     }
 
     public boolean isFire() {

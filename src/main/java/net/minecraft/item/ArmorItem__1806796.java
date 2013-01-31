@@ -22,7 +22,9 @@ final class ArmorItem__1806796 extends DispenseItemBehavior {
             MobEntity var9 = (MobEntity)var8.get(0);
             int var10 = var9 instanceof PlayerEntity ? 1 : 0;
             int var11 = MobEntity.getEquipmentSlot(var2);
-            var9.setEquipment(var11 - var10, var2.copy());
+            ItemStack var12 = var2.copy();
+            var12.size = 1;
+            var9.setEquipment(var11 - var10, var12);
             var9.setDropChance(var11, 2.0F);
             var2.size--;
             return var2;

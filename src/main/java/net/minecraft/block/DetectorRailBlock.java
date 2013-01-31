@@ -89,6 +89,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
         if (var7) {
             var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
+
+        var1.updateNeighborComparators(var2, var3, var4, this.id);
     }
 
     @Override

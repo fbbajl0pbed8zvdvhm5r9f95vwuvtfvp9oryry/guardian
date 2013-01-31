@@ -76,13 +76,13 @@ public class TextureAtlasSprite implements Sprite {
 
     @Override
     public float getUMax() {
-        return this.uMax;
+        return this.uMax - (Float.MIN_VALUE);
     }
 
     @Override
     public float getU(double var1) {
-        float var3 = this.getUMax() - this.getUMin();
-        return this.getUMin() + var3 * ((float)var1 / 16.0F);
+        float var3 = this.uMax - this.uMin;
+        return this.uMin + var3 * ((float)var1 / 16.0F) - (Float.MIN_VALUE);
     }
 
     @Override
@@ -92,13 +92,13 @@ public class TextureAtlasSprite implements Sprite {
 
     @Override
     public float getVMax() {
-        return this.vMax;
+        return this.vMax - (Float.MIN_VALUE);
     }
 
     @Override
     public float getV(double var1) {
-        float var3 = this.getVMax() - this.getVMin();
-        return this.getVMin() + var3 * ((float)var1 / 16.0F);
+        float var3 = this.vMax - this.vMin;
+        return this.vMin + var3 * ((float)var1 / 16.0F) - (Float.MIN_VALUE);
     }
 
     @Override

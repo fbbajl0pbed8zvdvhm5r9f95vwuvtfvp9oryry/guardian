@@ -13,6 +13,7 @@ import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.biome.Biome;
 
 public class BedBlock extends HorizontalFacingBlock {
     public static final int[][] BED_OFFSETS = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
@@ -46,37 +47,20 @@ public class BedBlock extends HorizontalFacingBlock {
             var10 = var1.getBlockMetadata(var2, var3, var4);
         }
 
-        if (!var1.dimension.hasSpawnPoint()) {
-            double var22 = var2 + 0.5;
-            double var24 = var3 + 0.5;
-            double var15 = var4 + 0.5;
-            var1.removeBlock(var2, var3, var4);
-            int var17 = getFacing(var10);
-            var2 += BED_OFFSETS[var17][0];
-            var4 += BED_OFFSETS[var17][1];
-            if (var1.getBlock(var2, var3, var4) == this.id) {
-                var1.removeBlock(var2, var3, var4);
-                var22 = (var22 + var2 + 0.5) / 2.0;
-                var24 = (var24 + var3 + 0.5) / 2.0;
-                var15 = (var15 + var4 + 0.5) / 2.0;
-            }
-
-            var1.explode(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true, true);
-            return true;
-        } else {
+        if (var1.dimension.hasSpawnPoint() && var1.getBiome(var2, var4) != Biome.HELL) {
             if (isOccupied(var10)) {
-                PlayerEntity var20 = null;
+                PlayerEntity var22 = null;
 
-                for (PlayerEntity var13 : var1.players) {
-                    if (var13.isSleeping()) {
-                        Vec3i var14 = var13.sleepingPos;
+                for (PlayerEntity var25 : var1.players) {
+                    if (var25.isSleeping()) {
+                        Vec3i var14 = var25.sleepingPos;
                         if (var14.x == var2 && var14.y == var3 && var14.z == var4) {
-                            var20 = var13;
+                            var22 = var25;
                         }
                     }
                 }
 
-                if (var20 != null) {
+                if (var22 != null) {
                     var5.addMessage("tile.bed.occupied");
                     return true;
                 }
@@ -84,18 +68,35 @@ public class BedBlock extends HorizontalFacingBlock {
                 updateState(var1, var2, var3, var4, false);
             }
 
-            PlayerEntity__SleepAllowedStatus var21 = var5.trySleep(var2, var3, var4);
-            if (var21 == PlayerEntity__SleepAllowedStatus.OK) {
+            PlayerEntity__SleepAllowedStatus var23 = var5.trySleep(var2, var3, var4);
+            if (var23 == PlayerEntity__SleepAllowedStatus.OK) {
                 updateState(var1, var2, var3, var4, true);
                 return true;
             }
 
-            if (var21 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
+            if (var23 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
                 var5.addMessage("tile.bed.noSleep");
-            } else if (var21 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
+            } else if (var23 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
                 var5.addMessage("tile.bed.notSafe");
             }
 
+            return true;
+        } else {
+            double var20 = var2 + 0.5;
+            double var13 = var3 + 0.5;
+            double var15 = var4 + 0.5;
+            var1.removeBlock(var2, var3, var4);
+            int var17 = getFacing(var10);
+            var2 += BED_OFFSETS[var17][0];
+            var4 += BED_OFFSETS[var17][1];
+            if (var1.getBlock(var2, var3, var4) == this.id) {
+                var1.removeBlock(var2, var3, var4);
+                var20 = (var20 + var2 + 0.5) / 2.0;
+                var13 = (var13 + var3 + 0.5) / 2.0;
+                var15 = (var15 + var4 + 0.5) / 2.0;
+            }
+
+            var1.explode(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true, true);
             return true;
         }
     }

@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -214,6 +215,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
+    @Override
+    public void setHealth(int var1) {
+        super.setHealth(var1);
+
+        for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
+            this.getScoreboard().getScore(this.getName(), var4).setToTotalOf(Arrays.asList(this));
+        }
+    }
+
     public void tickPlayer() {
         try {
             super.tick();
@@ -279,15 +289,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             return false;
         }
 
-        if (!this.server.isPvpEnabled() && var1 instanceof EntityDamageSource) {
+        if (var1 instanceof EntityDamageSource) {
             Entity var4 = var1.getAttacker();
-            if (var4 instanceof PlayerEntity) {
+            if (var4 instanceof PlayerEntity && !this.canAttack((PlayerEntity)var4)) {
                 return false;
             }
 
             if (var4 instanceof ArrowEntity) {
                 ArrowEntity var5 = (ArrowEntity)var4;
-                if (var5.shooter instanceof PlayerEntity) {
+                if (var5.shooter instanceof PlayerEntity && !this.canAttack((PlayerEntity)var5.shooter)) {
                     return false;
                 }
             }
@@ -297,8 +307,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    protected boolean pvpEnabled() {
-        return this.server.isPvpEnabled();
+    public boolean canAttack(PlayerEntity var1) {
+        return !this.server.isPvpEnabled() ? false : super.canAttack(var1);
     }
 
     @Override

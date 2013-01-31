@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
@@ -333,7 +334,7 @@ public class PistonBaseBlock extends Block {
             return false;
         }
 
-        return !(Block.BY_ID[var0] instanceof BlockWithBlockEntity);
+        return !(Block.BY_ID[var0] instanceof BlockEntityProvider);
     }
 
     private static boolean canExtend(World var0, int var1, int var2, int var3, int var4) {

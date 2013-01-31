@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.Serializable;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.network.packet.ClientStatusPacket;
+import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +54,7 @@ public class CreditsScreen extends Screen {
 
             try {
                 String var1 = "";
-                String var2 = "§f§k§a§b";
+                String var2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 short var3 = 274;
                 BufferedReader var4 = new BufferedReader(
                     new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/win.txt"), Charset.forName("UTF-8"))
@@ -64,9 +66,9 @@ public class CreditsScreen extends Screen {
 
                     while (var1.contains(var2)) {
                         int var6 = var1.indexOf(var2);
-                        String var7 = var1.substring(0, var6);
+                        Serializable var7 = var1.substring(0, var6);
                         String var8 = var1.substring(var6 + var2.length());
-                        var1 = var7 + "§f§k" + "XXXXXXXX".substring(0, var5.nextInt(4) + 3) + var8;
+                        var1 = var7 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, var5.nextInt(4) + 3) + var8;
                     }
 
                     this.creditTextLines.addAll(this.minecraft.textRenderer.split(var1, var3));

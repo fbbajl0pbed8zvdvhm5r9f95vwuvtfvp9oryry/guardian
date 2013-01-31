@@ -13,7 +13,7 @@ import net.minecraft.text.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class ChatMessageUri {
-    public static final Pattern URI_PATTERN = Pattern.compile("^(?:(https?)://)?([-\\w_\\.]{2,}\\.[a-z]{2,3})(/\\S*)?$");
+    public static final Pattern URI_PATTERN = Pattern.compile("^(?:(https?)://)?([-\\w_\\.]{2,}\\.[a-z]{2,4})(/\\S*)?$");
     private final TextRenderer textRenderer;
     private final ChatMessage message;
     private final int width;

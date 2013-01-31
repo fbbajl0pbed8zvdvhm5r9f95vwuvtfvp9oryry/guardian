@@ -42,8 +42,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         if (!var1.isMultiplayer) {
             JukeboxBlock__JukeboxBlockEntity var6 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var6 != null) {
-                var6.record = var5.copy();
-                var6.markDirty();
+                var6.setRecord(var5.copy());
                 var1.setBlockMetadata(var2, var3, var4, 1, 2);
             }
         }
@@ -53,12 +52,11 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         if (!var1.isMultiplayer) {
             JukeboxBlock__JukeboxBlockEntity var5 = (JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var5 != null) {
-                ItemStack var6 = var5.record;
+                ItemStack var6 = var5.getRecord();
                 if (var6 != null) {
                     var1.doEvent(1005, var2, var3, var4, 0);
                     var1.playRecordMusic(null, var2, var3, var4);
-                    var5.record = null;
-                    var5.markDirty();
+                    var5.setRecord(null);
                     var1.setBlockMetadata(var2, var3, var4, 0, 2);
                     float var7 = 0.7F;
                     double var8 = var1.random.nextFloat() * var7 + (1.0F - var7) * 0.5;
@@ -105,7 +103,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        ItemStack var6 = ((JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4)).record;
+        ItemStack var6 = ((JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4)).getRecord();
         return var6 == null ? 0 : var6.id + 1 - Item.RECORD_13.id;
     }
 }

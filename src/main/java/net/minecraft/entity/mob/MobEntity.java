@@ -457,7 +457,10 @@ public abstract class MobEntity extends Entity {
     protected void tickPostDeath() {
         this.deathTicks++;
         if (this.deathTicks == 20) {
-            if (!this.world.isMultiplayer && (this.playerHitTimer > 0 || this.shouldDropXp()) && !this.isBaby()) {
+            if (!this.world.isMultiplayer
+                && (this.playerHitTimer > 0 || this.shouldDropXp())
+                && !this.isBaby()
+                && this.world.getGameRules().getBoolean("doMobLoot")) {
                 int var1 = this.getXpDrop(this.attackingPlayer);
 
                 while (var1 > 0) {
@@ -667,9 +670,9 @@ public abstract class MobEntity extends Entity {
 
     public void heal(int var1) {
         if (this.health > 0) {
-            this.health += var1;
+            this.setHealth(this.getHealth() + var1);
             if (this.health > this.getMaxHealth()) {
-                this.health = this.getMaxHealth();
+                this.setHealth(this.getMaxHealth());
             }
 
             this.invulnerableTimer = this.invulnerableTicks / 2;

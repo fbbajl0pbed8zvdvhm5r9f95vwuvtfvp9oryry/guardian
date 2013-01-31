@@ -538,11 +538,6 @@ public abstract class Entity {
                     var3 = var25;
                     var5 = var27;
                     this.shape.set(var29);
-                } else {
-                    double var48 = this.shape.minY - (int)this.shape.minY;
-                    if (var48 > 0.0) {
-                        this.eyeHeightSneakOffset = (float)(this.eyeHeightSneakOffset + (var48 + 0.01));
-                    }
                 }
             }
 
@@ -573,13 +568,13 @@ public abstract class Entity {
             double var42 = this.z - var11;
             if (this.makesSteps() && !var20 && this.vehicle == null) {
                 int var43 = MathHelper.floor(this.x);
-                int var49 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
+                int var48 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
                 int var31 = MathHelper.floor(this.z);
-                int var32 = this.world.getBlock(var43, var49, var31);
+                int var32 = this.world.getBlock(var43, var48, var31);
                 if (var32 == 0) {
-                    int var33 = this.world.getRenderType(var43, var49 - 1, var31);
+                    int var33 = this.world.getRenderType(var43, var48 - 1, var31);
                     if (var33 == 11 || var33 == 32 || var33 == 21) {
-                        var32 = this.world.getBlock(var43, var49 - 1, var31);
+                        var32 = this.world.getBlock(var43, var48 - 1, var31);
                     }
                 }
 
@@ -592,19 +587,19 @@ public abstract class Entity {
                 if (this.distanceMoved > this.blocksWalkedOn && var32 > 0) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
-                        float var50 = MathHelper.sqrt(
+                        float var49 = MathHelper.sqrt(
                                 this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
                             )
                             * 0.35F;
-                        if (var50 > 1.0F) {
-                            var50 = 1.0F;
+                        if (var49 > 1.0F) {
+                            var49 = 1.0F;
                         }
 
-                        this.playSound("liquid.swim", var50, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound("liquid.swim", var49, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
-                    this.playStepSound(var43, var49, var31, var32);
-                    Block.BY_ID[var32].onSteppedOn(this.world, var43, var49, var31, this);
+                    this.playStepSound(var43, var48, var31, var32);
+                    Block.BY_ID[var32].onSteppedOn(this.world, var43, var48, var31, this);
                 }
             }
 
@@ -1601,6 +1596,10 @@ public abstract class Entity {
 
     public boolean hasLiquidCollision() {
         return true;
+    }
+
+    public String getDisplayName() {
+        return this.getName();
     }
 }
 

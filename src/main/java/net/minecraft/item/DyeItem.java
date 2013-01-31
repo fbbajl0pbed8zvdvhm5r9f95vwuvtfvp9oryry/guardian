@@ -129,7 +129,10 @@ public class DyeItem extends Item {
         int var5 = var1.getBlock(var2, var3, var4);
         if (var5 == Block.SAPLING.id) {
             if (!var1.isMultiplayer) {
-                ((SaplingBlock)Block.SAPLING).tryGrow(var1, var2, var3, var4, var1.random);
+                if (var1.random.nextFloat() < 0.45) {
+                    ((SaplingBlock)Block.SAPLING).tryGrow(var1, var2, var3, var4, var1.random);
+                }
+
                 var0.size--;
             }
 
@@ -179,7 +182,7 @@ public class DyeItem extends Item {
                 if (!var1.isMultiplayer) {
                     var0.size--;
 
-                    label96:
+                    label102:
                     for (int var6 = 0; var6 < 128; var6++) {
                         int var7 = var2;
                         int var8 = var3 + 1;
@@ -190,7 +193,7 @@ public class DyeItem extends Item {
                             var8 += (random.nextInt(3) - 1) * random.nextInt(3) / 2;
                             var9 += random.nextInt(3) - 1;
                             if (var1.getBlock(var7, var8 - 1, var9) != Block.GRASS.id || var1.isSolidBlock(var7, var8, var9)) {
-                                continue label96;
+                                continue label102;
                             }
                         }
 
@@ -213,7 +216,11 @@ public class DyeItem extends Item {
                 return true;
             }
         } else {
-            if (!var1.isMultiplayer && ((MushroomPlantBlock)Block.BY_ID[var5]).grow(var1, var2, var3, var4, var1.random)) {
+            if (!var1.isMultiplayer) {
+                if (var1.random.nextFloat() < 0.4) {
+                    ((MushroomPlantBlock)Block.BY_ID[var5]).grow(var1, var2, var3, var4, var1.random);
+                }
+
                 var0.size--;
             }
 

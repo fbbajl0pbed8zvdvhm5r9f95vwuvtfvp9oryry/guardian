@@ -97,6 +97,7 @@ public class BlockEntity {
         if (this.world != null) {
             this.metadata = this.world.getBlockMetadata(this.x, this.y, this.z);
             this.world.notifyBlockEntityChanged(this.x, this.y, this.z, this);
+            this.world.updateNeighborComparators(this.x, this.y, this.z, this.getBlock().id);
         }
     }
 
@@ -171,6 +172,7 @@ public class BlockEntity {
         register(SkullBlockEntity.class, "Skull");
         register(DaylightDetectorBlockEntity.class, "DLDetector");
         register(HopperBlockEntity.class, "Hopper");
+        register(ComparatorBlockEntity.class, "Comparator");
     }
 }
 

@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.logging.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerLog;
@@ -21,6 +22,8 @@ import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -46,7 +49,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         var1.setDaemon(true);
         var1.start();
         ServerLog.init();
-        LOGGER.info("Starting minecraft server version 13w04a");
+        LOGGER.info("Starting minecraft server version 13w05a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -310,6 +313,31 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public boolean areCommandBlocksEnabled() {
         return this.properties.getBoolean("enable-command-block", false);
+    }
+
+    @Override
+    public boolean isSpawnProtected(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        if (var1.dimension.id != 0) {
+            return false;
+        }
+
+        if (this.getPlayerManager().getOps().isEmpty()) {
+            return false;
+        }
+
+        if (this.getPlayerManager().isOp(var5.name)) {
+            return false;
+        }
+
+        if (this.getSpawnProtectionRadius() <= 0) {
+            return false;
+        }
+
+        Vec3i var6 = var1.getSpawnPoint();
+        int var7 = MathHelper.abs(var2 - var6.x);
+        int var8 = MathHelper.abs(var4 - var6.z);
+        int var9 = Math.max(var7, var8);
+        return var9 <= this.getSpawnProtectionRadius();
     }
 }
 

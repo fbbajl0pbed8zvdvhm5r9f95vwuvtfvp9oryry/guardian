@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -18,6 +19,7 @@ import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.text.Formatting;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
@@ -208,7 +210,7 @@ public class PotionItem extends Item {
             List var5 = Item.POTION.getPotionEffects(var1);
             if (var5 != null && !var5.isEmpty()) {
                 for (StatusEffectInstance var7 : var5) {
-                    String var8 = I18n.translate(var7.getName()).trim();
+                    Serializable var8 = I18n.translate(var7.getName()).trim();
                     if (var7.getAmplifier() > 0) {
                         var8 = var8 + " " + I18n.translate("potion.potency." + var7.getAmplifier()).trim();
                     }
@@ -218,14 +220,14 @@ public class PotionItem extends Item {
                     }
 
                     if (StatusEffect.BY_ID[var7.getId()].isHarmful()) {
-                        var3.add("§c" + var8);
+                        var3.add(Formatting.RED + var8);
                     } else {
-                        var3.add("§7" + var8);
+                        var3.add(Formatting.GRAY + var8);
                     }
                 }
             } else {
-                String var6 = I18n.translate("potion.empty").trim();
-                var3.add("§7" + var6);
+                Serializable var6 = I18n.translate("potion.empty").trim();
+                var3.add(Formatting.GRAY + var6);
             }
         }
     }

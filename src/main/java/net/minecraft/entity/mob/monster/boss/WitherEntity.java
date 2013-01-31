@@ -514,5 +514,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     public MobType getMobType() {
         return MobType.UNDEAD;
     }
+
+    @Override
+    public void startRiding(Entity var1) {
+        this.vehicle = null;
+    }
 }
 

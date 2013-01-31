@@ -38,7 +38,7 @@ public class BlockItem extends Item {
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
         int var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == Block.SNOW_LAYER.id) {
+        if (var11 == Block.SNOW_LAYER.id && (var3.getBlockMetadata(var4, var5, var6) & 7) < 1) {
             var7 = 1;
         } else if (var11 != Block.VINE.id && var11 != Block.TALLGRASS.id && var11 != Block.DEADBUSH.id) {
             if (var7 == 0) {

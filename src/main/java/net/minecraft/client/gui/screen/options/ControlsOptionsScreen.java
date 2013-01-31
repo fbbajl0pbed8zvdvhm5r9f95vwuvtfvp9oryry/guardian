@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.locale.Language;
+import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
 public class ControlsOptionsScreen extends Screen {
@@ -94,9 +95,9 @@ public class ControlsOptionsScreen extends Screen {
             }
 
             if (this.selectedKeyBinding == var5) {
-                ((ButtonWidget)this.buttons.get(var5)).message = "§f> §e??? §f<";
+                ((ButtonWidget)this.buttons.get(var5)).message = "" + Formatting.WHITE + "> " + Formatting.YELLOW + "??? " + Formatting.WHITE + "<";
             } else if (var6) {
-                ((ButtonWidget)this.buttons.get(var5)).message = "§c" + this.options.getBoundKeyName(var5);
+                ((ButtonWidget)this.buttons.get(var5)).message = Formatting.RED + this.options.getBoundKeyName(var5);
             } else {
                 ((ButtonWidget)this.buttons.get(var5)).message = this.options.getBoundKeyName(var5);
             }

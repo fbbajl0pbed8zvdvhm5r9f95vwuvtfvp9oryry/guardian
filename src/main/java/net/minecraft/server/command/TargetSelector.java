@@ -14,9 +14,9 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class TargetSelector {
-    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([parf])(?:\\[([\\w=,-]*)\\])?$");
-    private static final Pattern VALUE_PATTERN = Pattern.compile("\\G(-?\\w*)(?:$|,)");
-    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=(-?\\w+)(?:$|,)");
+    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([parf])(?:\\[([\\w=,!-]*)\\])?$");
+    private static final Pattern VALUE_PATTERN = Pattern.compile("\\G([-!]?\\w*)(?:$|,)");
+    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?\\w*)(?:$|,)");
 
     public static ServerPlayerEntity selectFirstPlayer(CommandSource var0, String var1) {
         ServerPlayerEntity[] var2 = select(var0, var1);
@@ -51,6 +51,8 @@ public class TargetSelector {
             int var10 = WorldSettings__GameMode.NOT_SET.getId();
             Vec3i var11 = var0.getCommandSourceBlockPos();
             Map var12 = parseScoreboardScores(var3);
+            String var13 = null;
+            String var14 = null;
             if (var3.containsKey("rm")) {
                 var5 = MathHelper.parseInt((String)var3.get("rm"), var5);
             }
@@ -87,19 +89,27 @@ public class TargetSelector {
                 var9 = MathHelper.parseInt((String)var3.get("c"), var9);
             }
 
+            if (var3.containsKey("team")) {
+                var14 = (String)var3.get("team");
+            }
+
+            if (var3.containsKey("name")) {
+                var13 = (String)var3.get("name");
+            }
+
             if (var4.equals("p") || var4.equals("a")) {
-                List var15 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, var9, var10, var7, var8, var12);
-                return var15 != null && !var15.isEmpty() ? var15.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+                List var17 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, var9, var10, var7, var8, var12, var13, var14);
+                return var17 != null && !var17.isEmpty() ? var17.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
             }
 
             if (!var4.equals("r")) {
                 return null;
             }
 
-            List var13 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, 0, var10, var7, var8, var12);
-            Collections.shuffle(var13);
-            var13 = var13.subList(0, Math.min(var9, var13.size()));
-            return var13 != null && !var13.isEmpty() ? var13.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+            List var15 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, 0, var10, var7, var8, var12, var13, var14);
+            Collections.shuffle(var15);
+            var15 = var15.subList(0, Math.min(var9, var15.size()));
+            return var15 != null && !var15.isEmpty() ? var15.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
         } else {
             return null;
         }

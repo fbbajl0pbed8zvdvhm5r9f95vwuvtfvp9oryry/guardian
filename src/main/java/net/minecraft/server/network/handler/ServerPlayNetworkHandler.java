@@ -56,10 +56,9 @@ import net.minecraft.server.BanEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 
 public class ServerPlayNetworkHandler extends PacketHandler {
     public static Logger LOGGER = Logger.getLogger("Minecraft");
@@ -120,7 +119,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             this.player.onDisconnect();
             this.sendPacket(new DisconnectPacket(var1));
             this.connection.close();
-            this.server.getPlayerManager().sendPacket(new ChatMessagePacket("§e" + this.player.name + " left the game."));
+            this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.name + " left the game."));
             this.server.getPlayerManager().remove(this.player);
             this.disconnected = true;
         }
@@ -319,64 +318,51 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         } else if (var1.action == 5) {
             this.player.stopUsingItem();
         } else {
-            int var3 = this.server.getSpawnProtectionRadius();
-            boolean var4 = var2.dimension.id != 0
-                || this.server.getPlayerManager().getOps().isEmpty()
-                || this.server.getPlayerManager().isOp(this.player.name)
-                || var3 <= 0
-                || this.server.isSingleplayer();
-            boolean var5 = false;
+            boolean var3 = false;
             if (var1.action == 0) {
-                var5 = true;
+                var3 = true;
             }
 
             if (var1.action == 1) {
-                var5 = true;
+                var3 = true;
             }
 
             if (var1.action == 2) {
-                var5 = true;
+                var3 = true;
             }
 
-            int var6 = var1.x;
-            int var7 = var1.y;
-            int var8 = var1.z;
-            if (var5) {
-                double var9 = this.player.x - (var6 + 0.5);
-                double var11 = this.player.y - (var7 + 0.5) + 1.5;
-                double var13 = this.player.z - (var8 + 0.5);
-                double var15 = var9 * var9 + var11 * var11 + var13 * var13;
-                if (var15 > 36.0) {
+            int var4 = var1.x;
+            int var5 = var1.y;
+            int var6 = var1.z;
+            if (var3) {
+                double var7 = this.player.x - (var4 + 0.5);
+                double var9 = this.player.y - (var5 + 0.5) + 1.5;
+                double var11 = this.player.z - (var6 + 0.5);
+                double var13 = var7 * var7 + var9 * var9 + var11 * var11;
+                if (var13 > 36.0) {
                     return;
                 }
 
-                if (var7 >= this.server.getWorldHeight()) {
+                if (var5 >= this.server.getWorldHeight()) {
                     return;
                 }
-            }
-
-            Vec3i var17 = var2.getSpawnPoint();
-            int var10 = MathHelper.abs(var6 - var17.x);
-            int var18 = MathHelper.abs(var8 - var17.z);
-            if (var10 > var18) {
-                var18 = var10;
             }
 
             if (var1.action == 0) {
-                if (var18 <= var3 && !var4) {
-                    this.player.networkHandler.sendPacket(new BlockUpdatePacket(var6, var7, var8, var2));
+                if (!this.server.isSpawnProtected(var2, var4, var5, var6, this.player)) {
+                    this.player.interactionManager.startMiningBlock(var4, var5, var6, var1.face);
                 } else {
-                    this.player.interactionManager.startMiningBlock(var6, var7, var8, var1.face);
+                    this.player.networkHandler.sendPacket(new BlockUpdatePacket(var4, var5, var6, var2));
                 }
             } else if (var1.action == 2) {
-                this.player.interactionManager.finishMiningBlock(var6, var7, var8);
-                if (var2.getBlock(var6, var7, var8) != 0) {
-                    this.player.networkHandler.sendPacket(new BlockUpdatePacket(var6, var7, var8, var2));
+                this.player.interactionManager.finishMiningBlock(var4, var5, var6);
+                if (var2.getBlock(var4, var5, var6) != 0) {
+                    this.player.networkHandler.sendPacket(new BlockUpdatePacket(var4, var5, var6, var2));
                 }
             } else if (var1.action == 1) {
-                this.player.interactionManager.stopMiningBlock(var6, var7, var8);
-                if (var2.getBlock(var6, var7, var8) != 0) {
-                    this.player.networkHandler.sendPacket(new BlockUpdatePacket(var6, var7, var8, var2));
+                this.player.interactionManager.stopMiningBlock(var4, var5, var6);
+                if (var2.getBlock(var4, var5, var6) != 0) {
+                    this.player.networkHandler.sendPacket(new BlockUpdatePacket(var4, var5, var6, var2));
                 }
             }
         }
@@ -391,12 +377,6 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         int var6 = var1.getY();
         int var7 = var1.getZ();
         int var8 = var1.getFace();
-        int var9 = this.server.getSpawnProtectionRadius();
-        boolean var10 = var2.dimension.id != 0
-            || this.server.getPlayerManager().getOps().isEmpty()
-            || this.server.getPlayerManager().isOp(this.player.name)
-            || var9 <= 0
-            || this.server.isSingleplayer();
         if (var1.getFace() == 255) {
             if (var3 == null) {
                 return;
@@ -404,20 +384,15 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
             this.player.interactionManager.useItem(this.player, var2, var3);
         } else if (var1.getY() < this.server.getWorldHeight() - 1 || var1.getFace() != 1 && var1.getY() < this.server.getWorldHeight()) {
-            Vec3i var11 = var2.getSpawnPoint();
-            int var12 = MathHelper.abs(var5 - var11.x);
-            int var13 = MathHelper.abs(var7 - var11.z);
-            if (var12 > var13) {
-                var13 = var12;
-            }
-
-            if (this.teleported && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0 && (var13 > var9 || var10)) {
+            if (this.teleported
+                && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0
+                && !this.server.isSpawnProtected(var2, var5, var6, var7, this.player)) {
                 this.player.interactionManager.useBlock(this.player, var2, var3, var5, var6, var7, var8, var1.getFaceX(), var1.getFaceY(), var1.getFaceZ());
             }
 
             var4 = true;
         } else {
-            this.player.networkHandler.sendPacket(new ChatMessagePacket("§7Height limit for building is " + this.server.getWorldHeight()));
+            this.player.networkHandler.sendPacket(new ChatMessagePacket("" + Formatting.GRAY + "Height limit for building is " + this.server.getWorldHeight()));
             var4 = true;
         }
 
@@ -459,11 +434,11 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         if (var3 == null || var3.getUseDuration() == 0) {
             this.player.useItemCooldown = true;
             this.player.inventory.items[this.player.inventory.selectedSlot] = ItemStack.copyOf(this.player.inventory.items[this.player.inventory.selectedSlot]);
-            InventorySlot var15 = this.player.menu.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
+            InventorySlot var9 = this.player.menu.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
             this.player.menu.updateListeners();
             this.player.useItemCooldown = false;
             if (!ItemStack.matches(this.player.inventory.getSelectedItem(), var1.getItemInHand())) {
-                this.sendPacket(new InventoryMenuSlotContentPacket(this.player.menu.networkId, var15.index, this.player.inventory.getSelectedItem()));
+                this.sendPacket(new InventoryMenuSlotContentPacket(this.player.menu.networkId, var9.index, this.player.inventory.getSelectedItem()));
             }
         }
     }
@@ -471,7 +446,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     @Override
     public void onDisconnect(String var1, Object[] var2) {
         LOGGER.info(this.player.name + " lost connection: " + var1);
-        this.server.getPlayerManager().sendPacket(new ChatMessagePacket("§e" + this.player.name + " left the game."));
+        this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.getDisplayName() + " left the game."));
         this.server.getPlayerManager().remove(this.player);
         this.disconnected = true;
         if (this.server.isSingleplayer() && this.player.name.equals(this.server.getUsername())) {
@@ -537,7 +512,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                         return;
                     }
 
-                    var2 = "<" + this.player.name + "> " + var2;
+                    var2 = "<" + this.player.getDisplayName() + "> " + var2;
                     LOGGER.info(var2);
                     this.server.getPlayerManager().sendPacket(new ChatMessagePacket(var2, false));
                 }

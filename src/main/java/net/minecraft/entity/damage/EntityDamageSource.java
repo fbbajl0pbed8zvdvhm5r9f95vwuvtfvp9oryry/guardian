@@ -25,8 +25,8 @@ public class EntityDamageSource extends DamageSource {
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".item";
         return var2 != null && var2.hasCustomHoverName() && I18n.hasTranslation(var4)
-            ? I18n.translate(var4, this.source.getName(), var2.getHoverName())
-            : I18n.translate(var3, this.source.getName());
+            ? I18n.translate(var4, var1.getDisplayName(), this.source.getDisplayName(), var2.getHoverName())
+            : I18n.translate(var3, var1.getDisplayName(), this.source.getDisplayName());
     }
 
     @Override

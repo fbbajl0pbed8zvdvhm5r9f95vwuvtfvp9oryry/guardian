@@ -6,6 +6,7 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -129,6 +130,20 @@ public class TntMinecartEntity extends MinecartEntity {
         return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
             ? super.canExplodeBlock(var1, var2, var3, var4, var5, var6, var7)
             : false;
+    }
+
+    @Override
+    protected void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        if (var1.contains("TNTFuse")) {
+            this.fuseTicks = var1.getInt("TNTFuse");
+        }
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.putInt("TNTFuse", this.fuseTicks);
     }
 }
 

@@ -24,6 +24,7 @@ import net.minecraft.item.LilyPadItem;
 import net.minecraft.item.PistonBlockItem;
 import net.minecraft.item.PlantBlockItem;
 import net.minecraft.item.SlabItem;
+import net.minecraft.item.SnowLayerItem;
 import net.minecraft.item.VariantBlockItem;
 import net.minecraft.item.WoolBlockItem;
 import net.minecraft.locale.I18n;
@@ -1055,6 +1056,7 @@ public class Block {
         Item.BY_ID[LEAVES.id] = new LeavesItem(LEAVES.id - 256).setKey("leaves");
         Item.BY_ID[VINE.id] = new PlantBlockItem(VINE.id - 256, false);
         Item.BY_ID[TALLGRASS.id] = new PlantBlockItem(TALLGRASS.id - 256, true).setNames(new String[]{"shrub", "grass", "fern"});
+        Item.BY_ID[SNOW_LAYER.id] = new SnowLayerItem(SNOW_LAYER.id - 256, SNOW_LAYER);
         Item.BY_ID[LILY_PAD.id] = new LilyPadItem(LILY_PAD.id - 256);
         Item.BY_ID[PISTON.id] = new PistonBlockItem(PISTON.id - 256);
         Item.BY_ID[STICKY_PISTON.id] = new PistonBlockItem(STICKY_PISTON.id - 256);

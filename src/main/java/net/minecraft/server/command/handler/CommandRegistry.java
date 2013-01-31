@@ -16,6 +16,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.text.Formatting;
 
 public class CommandRegistry implements CommandHandler {
     private final Map commandsByName = new HashMap();
@@ -51,7 +52,7 @@ public class CommandRegistry implements CommandHandler {
                             var5.run(var1, var3);
                             var7++;
                         } catch (PlayerNotFoundException var15) {
-                            var1.sendMessage("§c" + var1.sendMessage(var15.getMessage(), var15.getArgs()));
+                            var1.sendMessage(Formatting.RED + var1.sendMessage(var15.getMessage(), var15.getArgs()));
                         }
                     }
 
@@ -61,14 +62,14 @@ public class CommandRegistry implements CommandHandler {
                     var7++;
                 }
             } else {
-                var1.sendMessage("§cYou do not have permission to use this command.");
+                var1.sendMessage("" + Formatting.RED + "You do not have permission to use this command.");
             }
         } catch (IncorrectUsageException var16) {
-            var1.sendMessage("§c" + var1.sendMessage("commands.generic.usage", var1.sendMessage(var16.getMessage(), var16.getArgs())));
+            var1.sendMessage(Formatting.RED + var1.sendMessage("commands.generic.usage", var1.sendMessage(var16.getMessage(), var16.getArgs())));
         } catch (CommandException var17) {
-            var1.sendMessage("§c" + var1.sendMessage(var17.getMessage(), var17.getArgs()));
+            var1.sendMessage(Formatting.RED + var1.sendMessage(var17.getMessage(), var17.getArgs()));
         } catch (Throwable var18) {
-            var1.sendMessage("§c" + var1.sendMessage("commands.generic.exception"));
+            var1.sendMessage(Formatting.RED + var1.sendMessage("commands.generic.exception"));
             var18.printStackTrace();
         }
 
@@ -151,7 +152,7 @@ public class CommandRegistry implements CommandHandler {
         }
 
         for (int var3 = 0; var3 < var2.length; var3++) {
-            if (var1.hasTargetSelectorAt(var3) && TargetSelector.matchesMultiple(var2[var3])) {
+            if (var1.hasTargetSelectorAt(var2, var3) && TargetSelector.matchesMultiple(var2[var3])) {
                 return var3;
             }
         }

@@ -13,6 +13,9 @@ import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.UseAction;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -288,6 +291,25 @@ public class PlayerRenderer extends MobRenderer {
     protected void applyScale(PlayerEntity var1, float var2) {
         float var3 = 0.9375F;
         GL11.glScalef(var3, var3, var3);
+    }
+
+    protected void renderNameTag(PlayerEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+        if (var10 < 100.0) {
+            Scoreboard var12 = var1.getScoreboard();
+            ScoreboardObjective var13 = var12.getDisplayObjective(2);
+            if (var13 != null) {
+                ScoreboardScore var14 = var12.getScore(var1.getName(), var13);
+                if (var1.isSleeping()) {
+                    this.renderNameTag(var1, var14.get() + " " + var13.getDisplayName(), var2, var4 - 1.5, var6, 64);
+                } else {
+                    this.renderNameTag(var1, var14.get() + " " + var13.getDisplayName(), var2, var4, var6, 64);
+                }
+
+                var4 += this.getTextRenderer().fontHeight * 1.15F * var9;
+            }
+        }
+
+        super.renderNameTag(var1, var2, var4, var6, var8, var9, var10);
     }
 
     public void renderRightHand(PlayerEntity var1) {

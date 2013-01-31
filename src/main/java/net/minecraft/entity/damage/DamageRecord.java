@@ -36,7 +36,7 @@ public class DamageRecord {
     }
 
     public String getAttackerName() {
-        return this.getSource().getAttacker() == null ? null : this.getSource().getAttacker().getName();
+        return this.getSource().getAttacker() == null ? null : this.getSource().getAttacker().getDisplayName();
     }
 
     public float getFallDistance() {

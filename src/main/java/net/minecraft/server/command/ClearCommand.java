@@ -41,8 +41,8 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(int var1) {
-        return var1 == 0;
+    public boolean hasTargetSelectorAt(String[] var1, int var2) {
+        return var2 == 0;
     }
 }
 

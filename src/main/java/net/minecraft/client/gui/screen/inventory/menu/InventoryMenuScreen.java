@@ -15,6 +15,7 @@ import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -114,7 +115,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 var16 = var16.copy();
                 var16.size = this.draggedItemRemainder;
                 if (var16.size == 0) {
-                    var10 = "§e0";
+                    var10 = "" + Formatting.YELLOW + "0";
                 }
             }
 
@@ -204,7 +205,7 @@ public abstract class InventoryMenuScreen extends Screen {
                 if (var13 == 0) {
                     var14 = "§" + Integer.toHexString(var1.getRarity().formatting) + var14;
                 } else {
-                    var14 = "§7" + var14;
+                    var14 = Formatting.GRAY + var14;
                 }
 
                 this.textRenderer.drawWithShadow(var14, var15, var16, -1);
@@ -279,12 +280,12 @@ public abstract class InventoryMenuScreen extends Screen {
                 var5 = true;
                 InventoryMenu.updateClickDragStackSize(this.draggedInvSlots, this.clickDragMode, var4, var1.getItem() == null ? 0 : var1.getItem().size);
                 if (var4.size > var4.getMaxSize()) {
-                    var8 = "§e" + var4.getMaxSize();
+                    var8 = Formatting.YELLOW + "" + var4.getMaxSize();
                     var4.size = var4.getMaxSize();
                 }
 
                 if (var4.size > var1.getMaxStackSize()) {
-                    var8 = "§e" + var1.getMaxStackSize();
+                    var8 = Formatting.YELLOW + "" + var1.getMaxStackSize();
                     var4.size = var1.getMaxStackSize();
                 }
             } else {

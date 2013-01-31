@@ -42,6 +42,7 @@ import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
+import net.minecraft.text.Formatting;
 
 public class CommandManager extends CommandRegistry implements CommandListener {
     public CommandManager() {
@@ -99,7 +100,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         if (var5) {
             for (ServerPlayerEntity var7 : MinecraftServer.getInstance().getPlayerManager().players) {
                 if (var7 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var7.name)) {
-                    var7.sendMessage("§7§o[" + var1.getSourceName() + ": " + var7.sendMessage(var3, var4) + "]");
+                    var7.sendMessage("" + Formatting.GRAY + "" + Formatting.ITALIC + "[" + var1.getSourceName() + ": " + var7.sendMessage(var3, var4) + "]");
                 }
             }
         }

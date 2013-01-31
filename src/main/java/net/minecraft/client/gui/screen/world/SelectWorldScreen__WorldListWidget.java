@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.locale.I18n;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.storage.WorldSaveInfo;
 
@@ -66,7 +67,7 @@ class SelectWorldScreen__WorldListWidget extends ListWidget {
         } else {
             var9 = SelectWorldScreen.getGameModeTexts(this.parent)[var6.getGameMode().getId()];
             if (var6.isHardcore()) {
-                var9 = "§4" + I18n.translate("gameMode.hardcore") + "§r";
+                var9 = Formatting.DARK_RED + I18n.translate("gameMode.hardcore") + Formatting.RESET;
             }
 
             if (var6.areCheatsEnabled()) {

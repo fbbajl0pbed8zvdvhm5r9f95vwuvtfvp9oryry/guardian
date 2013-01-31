@@ -24,7 +24,7 @@ class ConnectScreen__5034308 extends Thread {
             }
 
             ConnectScreen.m_5694642(this.f_1948672)
-                .sendPacket(new HandshakePacket(55, ConnectScreen.m_8623821(this.f_1948672).session.username, this.f_8502802, this.f_4514367));
+                .sendPacket(new HandshakePacket(56, ConnectScreen.m_8623821(this.f_1948672).session.username, this.f_8502802, this.f_4514367));
         } catch (UnknownHostException var2) {
             if (ConnectScreen.m_1002123(this.f_1948672)) {
                 return;

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.inventory;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
+import java.io.Serializable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.Formatting;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -269,7 +271,7 @@ public class BookEditScreen extends Screen {
     private void handleClipboardPaste(String var1) {
         String var2 = this.getCurrentPageContent();
         String var3 = var2 + var1;
-        int var4 = this.textRenderer.splitAndGetHeight(var3 + "§0_", 118);
+        int var4 = this.textRenderer.splitAndGetHeight(var3 + "" + Formatting.BLACK + "_", 118);
         if (var4 <= 118 && var3.length() < 256) {
             this.setPageContent(var3);
         }
@@ -287,9 +289,9 @@ public class BookEditScreen extends Screen {
             String var7 = this.title;
             if (this.unsigned) {
                 if (this.tickCounter / 6 % 2 == 0) {
-                    var7 = var7 + "§0_";
+                    var7 = var7 + "" + Formatting.BLACK + "_";
                 } else {
-                    var7 = var7 + "§7_";
+                    var7 = var7 + "" + Formatting.GRAY + "_";
                 }
             }
 
@@ -298,9 +300,9 @@ public class BookEditScreen extends Screen {
             this.textRenderer.draw(var8, var5 + 36 + (116 - var9) / 2, var6 + 16 + 16, 0);
             int var10 = this.textRenderer.getWidth(var7);
             this.textRenderer.draw(var7, var5 + 36 + (116 - var10) / 2, var6 + 48, 0);
-            String var11 = String.format(I18n.translate("book.byAuthor"), this.reader.name);
+            Serializable var11 = String.format(I18n.translate("book.byAuthor"), this.reader.name);
             int var12 = this.textRenderer.getWidth(var11);
-            this.textRenderer.draw("§8" + var11, var5 + 36 + (116 - var12) / 2, var6 + 48 + 10, 0);
+            this.textRenderer.draw(Formatting.DARK_GRAY + var11, var5 + 36 + (116 - var12) / 2, var6 + 48 + 10, 0);
             String var13 = I18n.translate("book.finalizeWarning");
             this.textRenderer.splitAndDraw(var13, var5 + 36, var6 + 80, 116, 0);
         } else {
@@ -315,9 +317,9 @@ public class BookEditScreen extends Screen {
                 if (this.textRenderer.isBidirectional()) {
                     var15 = var15 + "_";
                 } else if (this.tickCounter / 6 % 2 == 0) {
-                    var15 = var15 + "§0_";
+                    var15 = var15 + "" + Formatting.BLACK + "_";
                 } else {
-                    var15 = var15 + "§7_";
+                    var15 = var15 + "" + Formatting.GRAY + "_";
                 }
             }
 

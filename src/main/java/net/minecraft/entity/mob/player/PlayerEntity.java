@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob.player;
 
+import java.util.Collection;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,6 +46,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -458,7 +460,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public void takeKillScore(Entity var1, int var2) {
         this.addToScore(var2);
-        List var3 = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
+        Collection var3 = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
         if (var1 instanceof PlayerEntity) {
             this.incrementStat(Stats.PLAYERS_KILLED, 1);
             var3.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
@@ -686,8 +688,14 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return super.takeDamage(var1, var2);
     }
 
-    protected boolean pvpEnabled() {
-        return false;
+    public boolean canAttack(PlayerEntity var1) {
+        Team var2 = this.getScoreboardTeam();
+        Team var3 = var1.getScoreboardTeam();
+        if (var2 != var3) {
+            return true;
+        } else {
+            return var2 != null ? var2.allowFriendlyFire() : true;
+        }
     }
 
     protected void wolvesAttack(MobEntity var1, boolean var2) {
@@ -699,7 +707,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                 }
             }
 
-            if (!(var1 instanceof PlayerEntity) || this.pvpEnabled()) {
+            if (!(var1 instanceof PlayerEntity) || this.canAttack((PlayerEntity)var1)) {
                 for (WolfEntity var5 : this.world
                     .getEntitiesOfType(
                         WolfEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).grown(16.0, 4.0, 16.0)
@@ -746,7 +754,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             var2 = this.damageAfterEffectsAndEnchantments(var1, var2);
             this.addFatigue(var1.getExhaustion());
             int var3 = this.getHealth();
-            this.health -= var2;
+            this.setHealth(this.getHealth() - var2);
             this.damageTracker.recordDamage(var1, var3, var2);
         }
     }
@@ -1516,6 +1524,15 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     public Scoreboard getScoreboard() {
         return this.world.getScoreboard();
+    }
+
+    public Team getScoreboardTeam() {
+        return this.getScoreboard().getTeamOfMember(this.name);
+    }
+
+    @Override
+    public String getDisplayName() {
+        return Team.getMemberDisplayName(this.getScoreboardTeam(), this.name);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.InvalidNumberException;
@@ -136,6 +137,10 @@ public abstract class AbstractCommand implements Command {
         return var1.toString();
     }
 
+    public static String listArgs(Collection var0) {
+        return listArgs(var0.toArray(new String[0]));
+    }
+
     public static boolean doesStringStartWith(String var0, String var1) {
         return var1.regionMatches(true, 0, var0, 0, var0.length());
     }
@@ -167,7 +172,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(int var1) {
+    public boolean hasTargetSelectorAt(String[] var1, int var2) {
         return false;
     }
 

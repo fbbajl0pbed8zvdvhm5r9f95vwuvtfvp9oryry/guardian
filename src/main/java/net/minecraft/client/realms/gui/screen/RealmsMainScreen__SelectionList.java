@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -85,8 +86,8 @@ class RealmsMainScreen__SelectionList extends ListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 55;
-            boolean var6 = var4.serverId < 55;
+            boolean var5 = var4.serverId > 56;
+            boolean var6 = var4.serverId < 56;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_8503798
@@ -100,7 +101,7 @@ class RealmsMainScreen__SelectionList extends ListWidget {
             }
 
             if (var7) {
-                String var8 = "§4" + var4.f_0788338;
+                String var8 = Formatting.DARK_RED + var4.f_0788338;
                 this.f_8503798
                     .drawString(
                         RealmsMainScreen.m_9960539(this.f_8503798),
