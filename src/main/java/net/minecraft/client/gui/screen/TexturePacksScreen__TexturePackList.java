@@ -7,6 +7,7 @@ import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.pack.TexturePack;
 import net.minecraft.locale.I18n;
+import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -66,7 +67,7 @@ class TexturePacksScreen__TexturePackList extends ListWidget {
         var5.end();
         String var7 = var6.getName();
         if (!var6.isCompatible()) {
-            var7 = "§4" + I18n.translate("texturePack.incompatible") + " - " + var7;
+            var7 = Formatting.DARK_RED + I18n.translate("texturePack.incompatible") + " - " + var7;
         }
 
         if (var7.length() > 32) {

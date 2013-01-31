@@ -3,6 +3,7 @@ package net.minecraft.client.realms.gui.screen;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.Serializable;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Collections;
@@ -21,6 +22,7 @@ import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -237,18 +239,18 @@ public class RealmsMainScreen extends Screen {
                     int var31 = MathHelper.parseInt(var30[4], 0);
                     int var32 = MathHelper.parseInt(var30[5], 0);
                     if (var31 >= 0 && var32 >= 0) {
-                        var1.serverName = "§7" + var31;
+                        var1.serverName = Formatting.GRAY + "" + var31;
                     } else {
-                        var1.serverName = "§8???";
+                        var1.serverName = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
                     var1.f_66795962 = "???";
-                    var1.serverId = 56;
-                    var1.serverName = "§8???";
+                    var1.serverId = 57;
+                    var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
                 String[] var29 = var6.split("§");
-                var6 = var29[0];
+                Serializable var28 = var29[0];
                 int var9 = -1;
                 int var10 = -1;
 
@@ -258,15 +260,15 @@ public class RealmsMainScreen extends Screen {
                 } catch (Exception var25) {
                 }
 
-                var1.motd = "§7" + var6;
+                var1.motd = Formatting.GRAY + var28;
                 if (var9 >= 0 && var10 > 0) {
-                    var1.serverName = "§7" + var9;
+                    var1.serverName = Formatting.GRAY + "" + var9;
                 } else {
-                    var1.serverName = "§8???";
+                    var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
 
                 var1.f_66795962 = "1.3";
-                var1.serverId = 54;
+                var1.serverId = 55;
             }
         } finally {
             try {

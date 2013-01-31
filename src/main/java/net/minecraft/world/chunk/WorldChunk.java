@@ -9,8 +9,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockWithBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -375,7 +375,7 @@ public class WorldChunk {
         if (var8 != 0) {
             if (!this.world.isMultiplayer) {
                 Block.BY_ID[var8].onRemoved(this.world, var12, var2, var13, var8, var9);
-            } else if (Block.BY_ID[var8] instanceof BlockWithBlockEntity && var8 != var4) {
+            } else if (Block.BY_ID[var8] instanceof BlockEntityProvider && var8 != var4) {
                 this.world.removeBlockEntity(var12, var2, var13);
             }
         }
@@ -404,10 +404,10 @@ public class WorldChunk {
                 Block.BY_ID[var4].onAdded(this.world, var12, var2, var13);
             }
 
-            if (Block.BY_ID[var4] instanceof BlockWithBlockEntity) {
+            if (Block.BY_ID[var4] instanceof BlockEntityProvider) {
                 BlockEntity var14 = this.getBlockEntityAt(var1, var2, var3);
                 if (var14 == null) {
-                    var14 = ((BlockWithBlockEntity)Block.BY_ID[var4]).createBlockEntity(this.world);
+                    var14 = ((BlockEntityProvider)Block.BY_ID[var4]).createBlockEntity(this.world);
                     this.world.setBlockEntity(var12, var2, var13, var14);
                 }
 
@@ -415,7 +415,7 @@ public class WorldChunk {
                     var14.clearBlockCache();
                 }
             }
-        } else if (var8 > 0 && Block.BY_ID[var8] instanceof BlockWithBlockEntity) {
+        } else if (var8 > 0 && Block.BY_ID[var8] instanceof BlockEntityProvider) {
             BlockEntity var15 = this.getBlockEntityAt(var1, var2, var3);
             if (var15 != null) {
                 var15.clearBlockCache();
@@ -440,7 +440,7 @@ public class WorldChunk {
         this.dirty = true;
         var5.setBlockMetadata(var1, var2 & 15, var3, var4);
         int var7 = var5.getBlock(var1, var2 & 15, var3);
-        if (var7 > 0 && Block.BY_ID[var7] instanceof BlockWithBlockEntity) {
+        if (var7 > 0 && Block.BY_ID[var7] instanceof BlockEntityProvider) {
             BlockEntity var8 = this.getBlockEntityAt(var1, var2, var3);
             if (var8 != null) {
                 var8.clearBlockCache();
@@ -554,7 +554,7 @@ public class WorldChunk {
             }
 
             if (var5 == null) {
-                var5 = ((BlockWithBlockEntity)Block.BY_ID[var6]).createBlockEntity(this.world);
+                var5 = ((BlockEntityProvider)Block.BY_ID[var6]).createBlockEntity(this.world);
                 this.world.setBlockEntity(this.chunkX * 16 + var1, var2, this.chunkZ * 16 + var3, var5);
             }
 
@@ -585,7 +585,7 @@ public class WorldChunk {
         var4.x = this.chunkX * 16 + var1;
         var4.y = var2;
         var4.z = this.chunkZ * 16 + var3;
-        if (this.getBlockAt(var1, var2, var3) != 0 && Block.BY_ID[this.getBlockAt(var1, var2, var3)] instanceof BlockWithBlockEntity) {
+        if (this.getBlockAt(var1, var2, var3) != 0 && Block.BY_ID[this.getBlockAt(var1, var2, var3)] instanceof BlockEntityProvider) {
             var4.cancelRemoval();
             this.blockEntities.put(var5, var4);
         }

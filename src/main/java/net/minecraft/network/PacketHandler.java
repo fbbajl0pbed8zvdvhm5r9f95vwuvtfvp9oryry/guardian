@@ -68,6 +68,7 @@ import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
 import net.minecraft.network.packet.StatPacket;
+import net.minecraft.network.packet.TeamPacket;
 import net.minecraft.network.packet.WorldChunkPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
 import net.minecraft.network.packet.WorldEventPacket;
@@ -363,6 +364,10 @@ public abstract class PacketHandler {
     }
 
     public void handleScoreboardDisplay(ScoreboardDisplayPacket var1) {
+        this.handleUnknownPacket(var1);
+    }
+
+    public void handleTeam(TeamPacket var1) {
         this.handleUnknownPacket(var1);
     }
 }

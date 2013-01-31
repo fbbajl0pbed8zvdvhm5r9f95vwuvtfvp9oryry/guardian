@@ -139,7 +139,7 @@ public class ArmorItem extends Item {
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        int var4 = MobEntity.getEquipmentSlot(var1);
+        int var4 = MobEntity.getEquipmentSlot(var1) - 1;
         ItemStack var5 = var3.getArmor(var4);
         if (var5 == null) {
             var3.setEquipment(var4, var1.copy());

@@ -307,7 +307,7 @@ public class MobRenderer extends EntityRenderer {
             double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
             float var12 = var1.isSneaking() ? 32.0F : 64.0F;
             if (var10 < var12 * var12) {
-                String var13 = var1.getName();
+                String var13 = var1.getDisplayName();
                 if (var1.isSneaking()) {
                     TextRenderer var14 = this.getTextRenderer();
                     GL11.glPushMatrix();
@@ -338,12 +338,18 @@ public class MobRenderer extends EntityRenderer {
                     GL11.glDisable(3042);
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glPopMatrix();
-                } else if (var1.isSleeping()) {
-                    this.renderNameTag(var1, var13, var2, var4 - 1.5, var6, 64);
                 } else {
-                    this.renderNameTag(var1, var13, var2, var4, var6, 64);
+                    this.renderNameTag(var1, var2, var4, var6, var13, var9, var10);
                 }
             }
+        }
+    }
+
+    protected void renderNameTag(MobEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+        if (var1.isSleeping()) {
+            this.renderNameTag(var1, var8, var2, var4 - 1.5, var6, 64);
+        } else {
+            this.renderNameTag(var1, var8, var2, var4, var6, 64);
         }
     }
 

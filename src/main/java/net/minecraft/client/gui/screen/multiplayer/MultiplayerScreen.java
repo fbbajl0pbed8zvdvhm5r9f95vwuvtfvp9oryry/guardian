@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.multiplayer;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.Serializable;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Collections;
@@ -25,6 +26,7 @@ import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 
@@ -293,19 +295,19 @@ public class MultiplayerScreen extends Screen {
                     int var30 = MathHelper.parseInt(var29[4], 0);
                     int var31 = MathHelper.parseInt(var29[5], 0);
                     if (var30 >= 0 && var31 >= 0) {
-                        var0.status = "§7" + var30 + "§8/§7" + var31;
+                        var0.status = Formatting.GRAY + "" + var30 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var31;
                     } else {
-                        var0.status = "§8???";
+                        var0.status = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
                     var0.version = "???";
-                    var0.motd = "§8???";
-                    var0.protocol = 56;
-                    var0.status = "§8???";
+                    var0.motd = "" + Formatting.DARK_GRAY + "???";
+                    var0.protocol = 57;
+                    var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
                 String[] var28 = var5.split("§");
-                var5 = var28[0];
+                Serializable var27 = var28[0];
                 int var8 = -1;
                 int var9 = -1;
 
@@ -315,15 +317,15 @@ public class MultiplayerScreen extends Screen {
                 } catch (Exception var24) {
                 }
 
-                var0.motd = "§7" + var5;
+                var0.motd = Formatting.GRAY + var27;
                 if (var8 >= 0 && var9 > 0) {
-                    var0.status = "§7" + var8 + "§8/§7" + var9;
+                    var0.status = Formatting.GRAY + "" + var8 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var9;
                 } else {
-                    var0.status = "§8???";
+                    var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 54;
+                var0.protocol = 55;
             }
         } finally {
             try {

@@ -15,6 +15,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.DisconnectPacket;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
@@ -322,6 +323,10 @@ public class ClientWorld extends World {
     @Override
     public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
         this.minecraft.particleManager.add(new FireworksParticles__Starter(this, var1, var3, var5, var7, var9, var11, this.minecraft.particleManager, var13));
+    }
+
+    public void setScoreboard(Scoreboard var1) {
+        this.scoreboard = var1;
     }
 }
 

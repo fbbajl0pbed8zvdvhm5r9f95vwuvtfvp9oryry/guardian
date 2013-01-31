@@ -1,5 +1,7 @@
 package net.minecraft.scoreboard.criterion;
 
+import java.util.List;
+
 public class GenericCriterion implements ScoreboardCriterion {
     private final String name;
 
@@ -11,6 +13,16 @@ public class GenericCriterion implements ScoreboardCriterion {
     @Override
     public String getName() {
         return this.name;
+    }
+
+    @Override
+    public int countScore(List var1) {
+        return 0;
+    }
+
+    @Override
+    public boolean isReadOnly() {
+        return false;
     }
 }
 

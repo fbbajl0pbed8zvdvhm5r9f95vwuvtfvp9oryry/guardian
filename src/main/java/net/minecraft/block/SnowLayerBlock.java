@@ -21,6 +21,7 @@ public class SnowLayerBlock extends Block {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+        this.updateShape(0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -32,7 +33,8 @@ public class SnowLayerBlock extends Block {
     @Override
     public Box getCollisionShape(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4) & 7;
-        return var5 >= 3 ? Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + 0.5F, var4 + this.maxZ) : null;
+        float var6 = 0.125F;
+        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + var5 * var6, var4 + this.maxZ);
     }
 
     @Override
@@ -46,16 +48,31 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
+    public void resetShape() {
+        this.updateShape(0);
+    }
+
+    @Override
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4) & 7;
-        float var6 = 2 * (1 + var5) / 16.0F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var6, 1.0F);
+        this.updateShape(var1.getBlockMetadata(var2, var3, var4));
+    }
+
+    protected void updateShape(int var1) {
+        int var2 = var1 & 7;
+        float var3 = 2 * (1 + var2) / 16.0F;
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
     }
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 != 0 && (var5 == Block.LEAVES.id || Block.BY_ID[var5].isSolidRender()) ? var1.getMaterial(var2, var3 - 1, var4).blocksMovement() : false;
+        if (var5 == 0) {
+            return false;
+        } else if (var5 == this.id && (var1.getBlockMetadata(var2, var3 - 1, var4) & 7) == 7) {
+            return true;
+        } else {
+            return var5 != Block.LEAVES.id && !Block.BY_ID[var5].isSolidRender() ? false : var1.getMaterial(var2, var3 - 1, var4).blocksMovement();
+        }
     }
 
     @Override
@@ -76,7 +93,8 @@ public class SnowLayerBlock extends Block {
     @Override
     public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         int var7 = Item.SNOWBALL.id;
-        this.dropItem(var1, var3, var4, var5, new ItemStack(var7, 1, 0));
+        int var8 = var6 & 7;
+        this.dropItem(var1, var3, var4, var5, new ItemStack(var7, var8 + 1, 0));
         var1.removeBlock(var3, var4, var5);
         var2.incrementStat(Stats.BLOCKS_MINED[this.id], 1);
     }

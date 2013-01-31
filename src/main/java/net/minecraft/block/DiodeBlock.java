@@ -84,6 +84,10 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return 36;
     }
 
+    protected boolean isPowered(int var1) {
+        return this.powered;
+    }
+
     @Override
     public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         return this.getSignal(var1, var2, var3, var4, var5);
@@ -91,10 +95,10 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (!this.powered) {
+        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        if (!this.isPowered(var6)) {
             return 0;
         } else {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = getFacing(var6);
             if (var7 == 0 && var5 == 3) {
                 return this.getOutputSignal(var1, var2, var3, var4, var6);
@@ -204,22 +208,22 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         int var5 = getFacing(var1.getBlockMetadata(var2, var3, var4));
         if (var5 == 1) {
             var1.neighborChanged(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.updateNeighborsExcept(var2 + 1, var3, var4, this.id, 4);
         }
 
         if (var5 == 3) {
             var1.neighborChanged(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.updateNeighborsExcept(var2 - 1, var3, var4, this.id, 5);
         }
 
         if (var5 == 2) {
             var1.neighborChanged(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.updateNeighborsExcept(var2, var3, var4 + 1, this.id, 2);
         }
 
         if (var5 == 0) {
             var1.neighborChanged(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.updateNeighborsExcept(var2, var3, var4 - 1, this.id, 3);
         }
     }
 

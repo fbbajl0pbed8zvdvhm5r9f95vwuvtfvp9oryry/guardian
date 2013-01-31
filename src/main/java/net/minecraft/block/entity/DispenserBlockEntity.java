@@ -81,7 +81,7 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
     public int insertItem(ItemStack var1) {
         for (int var2 = 0; var2 < this.inventory.length; var2++) {
             if (this.inventory[var2] == null || this.inventory[var2].id == 0) {
-                this.inventory[var2] = var1;
+                this.setItem(var2, var1);
                 return var2;
             }
         }

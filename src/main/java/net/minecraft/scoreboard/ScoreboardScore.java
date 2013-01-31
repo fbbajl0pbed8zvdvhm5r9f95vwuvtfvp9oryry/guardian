@@ -1,6 +1,7 @@
 package net.minecraft.scoreboard;
 
 import java.util.Comparator;
+import java.util.List;
 
 public class ScoreboardScore {
     public static final Comparator COMPARATOR = new ScoreboardScore__94339314();
@@ -16,16 +17,26 @@ public class ScoreboardScore {
     }
 
     public void increase(int var1) {
-        this.score += var1;
-        this.getScoreboard().onScoreUpdated(this);
+        if (this.objective.getCriterion().isReadOnly()) {
+            throw new IllegalStateException("Cannot modify read-only score");
+        }
+
+        this.set(this.get() + var1);
     }
 
     public void decrease(int var1) {
-        this.score -= var1;
-        this.getScoreboard().onScoreUpdated(this);
+        if (this.objective.getCriterion().isReadOnly()) {
+            throw new IllegalStateException("Cannot modify read-only score");
+        }
+
+        this.set(this.get() - var1);
     }
 
     public void increment() {
+        if (this.objective.getCriterion().isReadOnly()) {
+            throw new IllegalStateException("Cannot modify read-only score");
+        }
+
         this.increase(1);
     }
 
@@ -36,7 +47,9 @@ public class ScoreboardScore {
     public void set(int var1) {
         int var2 = this.score;
         this.score = var1;
-        this.getScoreboard().onScoreUpdated(this);
+        if (var2 != var1) {
+            this.getScoreboard().onScoreUpdated(this);
+        }
     }
 
     public ScoreboardObjective getObjective() {
@@ -49,6 +62,10 @@ public class ScoreboardScore {
 
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    public void setToTotalOf(List var1) {
+        this.set(this.objective.getCriterion().countScore(var1));
     }
 }
 

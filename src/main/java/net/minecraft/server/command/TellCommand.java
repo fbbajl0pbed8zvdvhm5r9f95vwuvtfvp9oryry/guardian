@@ -8,6 +8,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.text.Formatting;
 
 public class TellCommand extends AbstractCommand {
     @Override
@@ -41,8 +42,8 @@ public class TellCommand extends AbstractCommand {
         }
 
         String var4 = parseText(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        var3.sendMessage("§7§o" + var3.sendMessage("commands.message.display.incoming", var1.getCommandSourceName(), var4));
-        var1.sendMessage("§7§o" + var1.sendMessage("commands.message.display.outgoing", var3.getCommandSourceName(), var4));
+        var3.sendMessage(Formatting.GRAY + "" + Formatting.ITALIC + var3.sendMessage("commands.message.display.incoming", var1.getCommandSourceName(), var4));
+        var1.sendMessage(Formatting.GRAY + "" + Formatting.ITALIC + var1.sendMessage("commands.message.display.outgoing", var3.getCommandSourceName(), var4));
     }
 
     @Override
@@ -51,8 +52,8 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean hasTargetSelectorAt(int var1) {
-        return var1 == 0;
+    public boolean hasTargetSelectorAt(String[] var1, int var2) {
+        return var2 == 0;
     }
 }
 

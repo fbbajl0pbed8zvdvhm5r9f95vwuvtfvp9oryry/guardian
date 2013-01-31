@@ -48,56 +48,41 @@ public class DamageTracker {
 
     public String getDeathMessage() {
         if (this.records.size() == 0) {
-            return this.entity.getName() + " died";
+            return this.entity.getDisplayName() + " died";
         }
 
         DamageRecord var1 = this.getDamageBeforeLargestFall();
         DamageRecord var2 = (DamageRecord)this.records.get(this.records.size() - 1);
-        String[] var3 = new String[2];
-        int var4 = 0;
-        String var5 = var2.getAttackerName();
-        Entity var6 = var2.getSource().getAttacker();
-        ItemStack var7 = var6 instanceof MobEntity ? ((MobEntity)var6).getDisplayItemInHand() : null;
-        if (var1 != null && var4 < var3.length) {
-            String var8 = var1.getAttackerName();
-            String var9 = this.getFallCause(var1);
-            if (var1.getSource() != DamageSource.FALL && var1.getSource() != DamageSource.OUT_OF_WORLD) {
-                if (var8 == null || var5 != null && var8.equals(var5)) {
-                    var3[var4++] = I18n.translate("death.fell.by.killer", var9);
+        String var3 = "";
+        String var4 = var2.getAttackerName();
+        Entity var5 = var2.getSource().getAttacker();
+        if (var1 != null && var2.getSource() == DamageSource.FALL) {
+            String var6 = var1.getAttackerName();
+            if (var1.getSource() == DamageSource.FALL || var1.getSource() == DamageSource.OUT_OF_WORLD) {
+                var3 = I18n.translate("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
+            } else if (var6 != null && (var4 == null || !var6.equals(var4))) {
+                Entity var10 = var1.getSource().getAttacker();
+                ItemStack var8 = var10 instanceof MobEntity ? ((MobEntity)var10).getDisplayItemInHand() : null;
+                if (var8 != null && var8.hasCustomHoverName()) {
+                    var3 = I18n.translate("death.fell.assist.item", this.entity.getDisplayName(), var4, var8.getHoverName());
                 } else {
-                    var3[var4++] = I18n.translate("death.fell.by.assist", var9, var8);
+                    var3 = I18n.translate("death.fell.assist", this.entity.getDisplayName(), var6);
+                }
+            } else if (var4 != null) {
+                ItemStack var7 = var5 instanceof MobEntity ? ((MobEntity)var5).getDisplayItemInHand() : null;
+                if (var7 != null && var7.hasCustomHoverName()) {
+                    var3 = I18n.translate("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getHoverName());
+                } else {
+                    var3 = I18n.translate("death.fell.finish", this.entity.getDisplayName(), var4);
                 }
             } else {
-                var3[var4++] = I18n.translate("death.fell.by.accident", this.getFallLocation(var1));
+                var3 = I18n.translate("death.fell.killer", this.entity.getDisplayName());
             }
-
-            if (!var2.isCombat() && var4 < var3.length) {
-                String var10 = "death.fell.to." + var2.getSource().getName();
-                if (I18n.hasTranslation(var10)) {
-                    var3[var4++] = I18n.translate(var10);
-                }
-            }
-
-            if (var4 < var3.length && var5 != null) {
-                if (var7 != null && var7.hasCustomHoverName()) {
-                    var3[var4++] = I18n.translate("death.fell.finished.assist.item", var5, var7.getHoverName());
-                } else {
-                    var3[var4++] = I18n.translate("death.fell.finished.assist", var5);
-                }
-            } else if (var4 < var3.length && var7 != null && var7.hasCustomHoverName()) {
-                var3[var4++] = I18n.translate("death.fell.finished.item", var7.getHoverName());
-            }
-        }
-
-        if (var1 == null && var4 < var3.length) {
-            var3[var4++] = var2.getSource().getDeathMessage(this.entity);
-        }
-
-        if (var4 == 1) {
-            return I18n.translate("death.cause.kill", this.entity.getName(), var3[0]);
         } else {
-            return var4 == 2 ? I18n.translate("death.cause.assist", this.entity.getName(), var3[0], var3[1]) : "??";
+            var3 = var2.getSource().getDeathMessage(this.entity);
         }
+
+        return var3;
     }
 
     public MobEntity getInitialAttacker() {
@@ -154,31 +139,8 @@ public class DamageTracker {
         }
     }
 
-    private String getFallCause(DamageRecord var1) {
-        String var2 = var1.getSource() == null ? null : "death.fell.cause." + var1.getSource().getName();
-        String var3 = this.getFallLocation(var1);
-        if (var2 != null && I18n.hasTranslation(var2)) {
-            return I18n.translate(var2, var3);
-        }
-
-        if (var2 != null) {
-            System.out.println("Unknown cause: " + var2);
-        }
-
-        return I18n.translate("death.fell.cause.generic", var3);
-    }
-
     private String getFallLocation(DamageRecord var1) {
-        String var2 = var1.getFallLocation() == null ? null : "death.fell.from." + var1.getFallLocation();
-        if (var2 != null && I18n.hasTranslation(var2)) {
-            return I18n.translate(var2);
-        }
-
-        if (var2 != null) {
-            System.out.println("Unknown location: " + var2);
-        }
-
-        return I18n.translate("death.fell.from.generic", var1.getFallLocation());
+        return var1.getFallLocation() == null ? "generic" : var1.getFallLocation();
     }
 
     private void clearFallLocation() {

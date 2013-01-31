@@ -36,6 +36,7 @@ public class ScoreboardObjective {
 
     public void setDisplayName(String var1) {
         this.displayName = var1;
+        this.scoreboard.onObjectiveUpdated(this);
     }
 }
 

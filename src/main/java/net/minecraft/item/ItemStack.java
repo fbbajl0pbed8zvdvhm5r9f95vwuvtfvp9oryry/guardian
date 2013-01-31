@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -20,6 +21,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Formatting;
 import net.minecraft.world.World;
 
 public final class ItemStack {
@@ -374,9 +376,9 @@ public final class ItemStack {
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = new ArrayList();
         Item var4 = Item.BY_ID[this.id];
-        String var5 = this.getHoverName();
+        Serializable var5 = this.getHoverName();
         if (this.hasCustomHoverName()) {
-            var5 = "§o" + var5 + "§r";
+            var5 = Formatting.ITALIC + var5 + Formatting.RESET;
         }
 
         if (var2) {
@@ -415,7 +417,7 @@ public final class ItemStack {
                     if (var2) {
                         var3.add("Color: #" + Integer.toHexString(var11.getInt("color")).toUpperCase());
                     } else {
-                        var3.add("§o" + I18n.translate("item.dyed"));
+                        var3.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }
                 }
 
@@ -423,7 +425,7 @@ public final class ItemStack {
                     NbtList var12 = var11.getList("Lore");
                     if (var12.size() > 0) {
                         for (int var13 = 0; var13 < var12.size(); var13++) {
-                            var3.add("§5§o" + ((NbtString)var12.get(var13)).value);
+                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + ((NbtString)var12.get(var13)).value);
                         }
                     }
                 }

@@ -2,7 +2,9 @@ package net.minecraft.scoreboard;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedScoreboardData extends SavedData {
@@ -32,15 +34,38 @@ public class SavedScoreboardData extends SavedData {
             this.readObjectivesFromNbt(var1.getList("Objectives"));
             this.readScoresFromNbt(var1.getList("PlayerScores"));
             if (var1.contains("DisplaySlots")) {
-                NbtCompound var2 = var1.getCompound("DisplaySlots");
+                this.readDisplaySlotsFromNbt(var1.getCompound("DisplaySlots"));
+            }
 
-                for (int var3 = 0; var3 < 2; var3++) {
-                    if (var2.contains("slot_" + var3)) {
-                        String var4 = var2.getString("slot_" + var3);
-                        ScoreboardObjective var5 = this.scoreboard.getObjective(var4);
-                        this.scoreboard.setDisplayObjective(var3, var5);
-                    }
-                }
+            if (var1.contains("Teams")) {
+                this.readTeamsFromNbt(var1.getList("Teams"));
+            }
+        }
+    }
+
+    protected void readTeamsFromNbt(NbtList var1) {
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            NbtCompound var3 = (NbtCompound)var1.get(var2);
+            Team var4 = this.scoreboard.addTeam(var3.getString("Name"));
+            var4.setDisplayName(var3.getString("DisplayName"));
+            var4.setPrefix(var3.getString("Prefix"));
+            var4.setSuffix(var3.getString("Suffix"));
+            this.readTeamMembersFromNbt(var4, var3.getList("Players"));
+        }
+    }
+
+    protected void readTeamMembersFromNbt(Team var1, NbtList var2) {
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            this.scoreboard.addMemberToTeam(((NbtString)var2.get(var3)).value, var1);
+        }
+    }
+
+    protected void readDisplaySlotsFromNbt(NbtCompound var1) {
+        for (int var2 = 0; var2 < 3; var2++) {
+            if (var1.contains("slot_" + var2)) {
+                String var3 = var1.getString("slot_" + var2);
+                ScoreboardObjective var4 = this.scoreboard.getObjective(var3);
+                this.scoreboard.setDisplayObjective(var2, var4);
             }
         }
     }
@@ -70,20 +95,47 @@ public class SavedScoreboardData extends SavedData {
         } else {
             var1.put("Objectives", this.objectivesToNbt());
             var1.put("PlayerScores", this.scoresToNbt());
-            NbtCompound var2 = new NbtCompound();
-            boolean var3 = false;
+            var1.put("Teams", this.teamsToNbt());
+            this.writeDisplaySlots(var1);
+        }
+    }
 
-            for (int var4 = 0; var4 < 2; var4++) {
-                ScoreboardObjective var5 = this.scoreboard.getDisplayObjective(var4);
-                if (var5 != null) {
-                    var2.putString("slot_" + var4, var5.getName());
-                    var3 = true;
-                }
+    protected NbtList teamsToNbt() {
+        NbtList var1 = new NbtList();
+
+        for (Team var4 : this.scoreboard.getTeams()) {
+            NbtCompound var5 = new NbtCompound();
+            var5.putString("Name", var4.getName());
+            var5.putString("DisplayName", var4.getDisplayName());
+            var5.putString("Prefix", var4.getPrefix());
+            var5.putString("Suffix", var4.getSuffix());
+            NbtList var6 = new NbtList();
+
+            for (String var8 : var4.getMembers()) {
+                var6.addElement(new NbtString("", var8));
             }
 
-            if (var3) {
-                var1.putCompound("DisplaySlots", var2);
+            var5.put("Players", var6);
+            var1.addElement(var5);
+        }
+
+        return var1;
+    }
+
+    protected void writeDisplaySlots(NbtCompound var1) {
+        NbtCompound var2 = new NbtCompound();
+        boolean var3 = false;
+
+        for (int var4 = 0; var4 < 3; var4++) {
+            ScoreboardObjective var5 = this.scoreboard.getDisplayObjective(var4);
+            if (var5 != null) {
+                var2.putString("slot_" + var4, var5.getName());
+                var3 = true;
             }
+        }
+
+        if (var3) {
+            var1.putCompound("DisplaySlots", var2);
         }
     }
 

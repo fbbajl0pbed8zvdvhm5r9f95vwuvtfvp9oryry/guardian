@@ -312,8 +312,8 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
                 }
 
                 this.connectedCrystal = null;
-            } else if (this.ticks % 10 == 0 && this.health < this.getMaxHealth()) {
-                this.health++;
+            } else if (this.ticks % 10 == 0 && this.getHealth() < this.getMaxHealth()) {
+                this.setHealth(this.getHealth() + 1);
             }
         }
 

@@ -1,10 +1,11 @@
 package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
-public abstract class BlockWithBlockEntity extends Block {
+public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
     protected BlockWithBlockEntity(int var1, Material var2) {
         super(var1, var2);
         this.hasBlockEntity = true;
@@ -21,8 +22,6 @@ public abstract class BlockWithBlockEntity extends Block {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         var1.removeBlockEntity(var2, var3, var4);
     }
-
-    public abstract BlockEntity createBlockEntity(World world);
 
     @Override
     public void doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {

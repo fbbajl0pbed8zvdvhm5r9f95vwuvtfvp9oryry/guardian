@@ -12,6 +12,7 @@ import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
+import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldTimePacket;
@@ -36,6 +37,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -587,7 +589,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w04a";
+        return "13w05a";
     }
 
     public int getPlayerCount() {
@@ -972,6 +974,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public int getSpawnProtectionRadius() {
         return 16;
+    }
+
+    public boolean isSpawnProtected(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        return false;
     }
 }
 

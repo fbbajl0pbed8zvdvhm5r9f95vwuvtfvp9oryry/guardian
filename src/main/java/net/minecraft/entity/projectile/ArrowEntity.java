@@ -220,42 +220,49 @@ public class ArrowEntity extends Entity implements Dispensable {
                 var4 = new HitResult(var5);
             }
 
+            if (var4 != null && var4.entity != null && var4.entity instanceof PlayerEntity) {
+                PlayerEntity var22 = (PlayerEntity)var4.entity;
+                if (var22.abilities.invulnerable || this.shooter instanceof PlayerEntity && !((PlayerEntity)this.shooter).canAttack(var22)) {
+                    var4 = null;
+                }
+            }
+
             if (var4 != null) {
                 if (var4.entity != null) {
-                    float var22 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-                    int var26 = MathHelper.ceil(var22 * this.damage);
+                    float var23 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+                    int var27 = MathHelper.ceil(var23 * this.damage);
                     if (this.isCritical()) {
-                        var26 += this.random.nextInt(var26 / 2 + 2);
+                        var27 += this.random.nextInt(var27 / 2 + 2);
                     }
 
-                    DamageSource var28 = null;
+                    DamageSource var29 = null;
                     if (this.shooter == null) {
-                        var28 = DamageSource.arrow(this, this);
+                        var29 = DamageSource.arrow(this, this);
                     } else {
-                        var28 = DamageSource.arrow(this, this.shooter);
+                        var29 = DamageSource.arrow(this, this.shooter);
                     }
 
                     if (this.isOnFire() && !(var4.entity instanceof EndermanEntity)) {
                         var4.entity.setOnFireFor(5);
                     }
 
-                    if (var4.entity.takeDamage(var28, var26)) {
+                    if (var4.entity.takeDamage(var29, var27)) {
                         if (var4.entity instanceof MobEntity) {
-                            MobEntity var31 = (MobEntity)var4.entity;
+                            MobEntity var32 = (MobEntity)var4.entity;
                             if (!this.world.isMultiplayer) {
-                                var31.setStuckArrows(var31.getStuckArrows() + 1);
+                                var32.setStuckArrows(var32.getStuckArrows() + 1);
                             }
 
                             if (this.punchLevel > 0) {
-                                float var33 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                                if (var33 > 0.0F) {
+                                float var34 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                                if (var34 > 0.0F) {
                                     var4.entity
-                                        .addVelocity(this.velocityX * this.punchLevel * 0.6F / var33, 0.1, this.velocityZ * this.punchLevel * 0.6F / var33);
+                                        .addVelocity(this.velocityX * this.punchLevel * 0.6F / var34, 0.1, this.velocityZ * this.punchLevel * 0.6F / var34);
                                 }
                             }
 
                             if (this.shooter != null) {
-                                ThornsEnchantment.applyDamageWildcard(this.shooter, var31, this.random);
+                                ThornsEnchantment.applyDamageWildcard(this.shooter, var32, this.random);
                             }
 
                             if (this.shooter != null
@@ -287,10 +294,10 @@ public class ArrowEntity extends Entity implements Dispensable {
                     this.velocityX = (float)(var4.facePos.x - this.x);
                     this.velocityY = (float)(var4.facePos.y - this.y);
                     this.velocityZ = (float)(var4.facePos.z - this.z);
-                    float var23 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-                    this.x = this.x - this.velocityX / var23 * 0.05F;
-                    this.y = this.y - this.velocityY / var23 * 0.05F;
-                    this.z = this.z - this.velocityZ / var23 * 0.05F;
+                    float var24 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+                    this.x = this.x - this.velocityX / var24 * 0.05F;
+                    this.y = this.y - this.velocityY / var24 * 0.05F;
+                    this.z = this.z - this.velocityZ / var24 * 0.05F;
                     this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                     this.inGround = true;
                     this.shake = 7;
@@ -302,13 +309,13 @@ public class ArrowEntity extends Entity implements Dispensable {
             }
 
             if (this.isCritical()) {
-                for (int var24 = 0; var24 < 4; var24++) {
+                for (int var25 = 0; var25 < 4; var25++) {
                     this.world
                         .addParticle(
                             "crit",
-                            this.x + this.velocityX * var24 / 4.0,
-                            this.y + this.velocityY * var24 / 4.0,
-                            this.z + this.velocityZ * var24 / 4.0,
+                            this.x + this.velocityX * var25 / 4.0,
+                            this.y + this.velocityY * var25 / 4.0,
+                            this.z + this.velocityZ * var25 / 4.0,
                             -this.velocityX,
                             -this.velocityY + 0.2,
                             -this.velocityZ
@@ -319,9 +326,9 @@ public class ArrowEntity extends Entity implements Dispensable {
             this.x = this.x + this.velocityX;
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
-            float var25 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            float var26 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.pitch = (float)(Math.atan2(this.velocityY, var25) * 180.0 / (float) Math.PI);
+            this.pitch = (float)(Math.atan2(this.velocityY, var26) * 180.0 / (float) Math.PI);
 
             while (this.pitch - this.lastPitch < -180.0F) {
                 this.lastPitch -= 360.0F;
@@ -341,30 +348,30 @@ public class ArrowEntity extends Entity implements Dispensable {
 
             this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
             this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-            float var27 = 0.99F;
-            float var30 = 0.05F;
+            float var28 = 0.99F;
+            float var31 = 0.05F;
             if (this.isInWater()) {
-                for (int var32 = 0; var32 < 4; var32++) {
-                    float var34 = 0.25F;
+                for (int var33 = 0; var33 < 4; var33++) {
+                    float var35 = 0.25F;
                     this.world
                         .addParticle(
                             "bubble",
-                            this.x - this.velocityX * var34,
-                            this.y - this.velocityY * var34,
-                            this.z - this.velocityZ * var34,
+                            this.x - this.velocityX * var35,
+                            this.y - this.velocityY * var35,
+                            this.z - this.velocityZ * var35,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
                         );
                 }
 
-                var27 = 0.8F;
+                var28 = 0.8F;
             }
 
-            this.velocityX *= var27;
-            this.velocityY *= var27;
-            this.velocityZ *= var27;
-            this.velocityY -= var30;
+            this.velocityX *= var28;
+            this.velocityY *= var28;
+            this.velocityZ *= var28;
+            this.velocityY -= var31;
             this.setPosition(this.x, this.y, this.z);
             this.checkBlockCollisions();
         }

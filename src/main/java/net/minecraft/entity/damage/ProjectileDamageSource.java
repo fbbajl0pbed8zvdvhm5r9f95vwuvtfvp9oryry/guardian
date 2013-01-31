@@ -25,13 +25,13 @@ public class ProjectileDamageSource extends EntityDamageSource {
 
     @Override
     public String getDeathMessage(MobEntity var1) {
-        String var2 = this.shooter == null ? this.source.getName() : this.shooter.getName();
+        String var2 = this.shooter == null ? this.source.getDisplayName() : this.shooter.getDisplayName();
         ItemStack var3 = this.shooter instanceof MobEntity ? ((MobEntity)this.shooter).getDisplayItemInHand() : null;
         String var4 = "death.attack." + this.name;
         String var5 = var4 + ".item";
         return var3 != null && var3.hasCustomHoverName() && I18n.hasTranslation(var5)
-            ? I18n.translate(var5, var2, var3.getHoverName())
-            : I18n.translate(var4, var2);
+            ? I18n.translate(var5, var1.getDisplayName(), var2, var3.getHoverName())
+            : I18n.translate(var4, var1.getDisplayName(), var2);
     }
 }
 

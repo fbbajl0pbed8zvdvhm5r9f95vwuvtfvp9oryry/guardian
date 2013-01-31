@@ -25,6 +25,7 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.locale.Language;
 import net.minecraft.server.world.DemoServerWorld;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
@@ -51,6 +52,7 @@ public class TitleScreen extends Screen {
         "/title/bg/panorama4.png",
         "/title/bg/panorama5.png"
     };
+    public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int warningTextWidth;
     private int outdatedGpuTextWidth;
     private int x1;
@@ -142,13 +144,13 @@ public class TitleScreen extends Screen {
         String var5 = System.getProperty("os_architecture");
         String var6 = System.getProperty("java_version");
         if ("ppc".equalsIgnoreCase(var5)) {
-            this.outdatedGpuWarning = "§lNotice!§r PowerPC compatibility will be dropped in Minecraft 1.6";
+            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " PowerPC compatibility will be dropped in Minecraft 1.6";
         } else if (var6 != null && var6.startsWith("1.5")) {
-            this.outdatedGpuWarning = "§lNotice!§r Java 1.5 compatibility will be dropped in Minecraft 1.6";
+            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
         }
 
         this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
-        this.warningTextWidth = this.textRenderer.getWidth("Please click §nhere§r for more information.");
+        this.warningTextWidth = this.textRenderer.getWidth(MORE_INFO);
         int var7 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
         this.x1 = (this.width - var7) / 2;
         this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
@@ -418,7 +420,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w04a";
+        String var9 = "Minecraft 13w05a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }
@@ -429,13 +431,7 @@ public class TitleScreen extends Screen {
         if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, 16777215);
-            this.drawString(
-                this.textRenderer,
-                "Please click §nhere§r for more information.",
-                (this.width - this.warningTextWidth) / 2,
-                ((ButtonWidget)this.buttons.get(0)).y - 12,
-                16777215
-            );
+            this.drawString(this.textRenderer, MORE_INFO, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, 16777215);
         }
 
         super.render(var1, var2, var3);
