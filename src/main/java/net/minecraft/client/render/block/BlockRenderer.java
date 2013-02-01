@@ -1013,6 +1013,8 @@ public class BlockRenderer {
                     this.prepare(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
             }
 
+            ((PistonBaseBlock)var1)
+                .setShapeForRendering((float)this.minX, (float)this.minY, (float)this.minZ, (float)this.maxX, (float)this.maxY, (float)this.maxZ);
             this.tesselateBlock(var1, var2, var3, var4);
             this.northFaceRotation = 0;
             this.southFaceRotation = 0;
@@ -1021,6 +1023,8 @@ public class BlockRenderer {
             this.topFaceRotation = 0;
             this.bottomFaceRotation = 0;
             this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+            ((PistonBaseBlock)var1)
+                .setShapeForRendering((float)this.minX, (float)this.minY, (float)this.minZ, (float)this.maxX, (float)this.maxY, (float)this.maxZ);
         } else {
             switch (var8) {
                 case 0:

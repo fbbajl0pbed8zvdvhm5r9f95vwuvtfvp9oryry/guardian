@@ -126,11 +126,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             var8 = var2.getSurfaceHeight(var6, var7);
         }
 
-        this.setPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
         this.server = var1;
         this.stepHeight = 0.0F;
         this.name = var3;
         this.eyeHeight = 0.0F;
+        this.setPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
+
+        while (!var2.getCollisions(this, this.shape).isEmpty()) {
+            this.setPosition(this.x, this.y + 1.0, this.z);
+        }
     }
 
     @Override

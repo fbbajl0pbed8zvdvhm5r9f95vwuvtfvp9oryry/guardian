@@ -126,7 +126,7 @@ public class MultiplayerScreen extends Screen {
                     Language var3 = Language.getInstance();
                     String var4 = var3.translate("selectServer.deleteQuestion");
                     String var5 = "'" + var2 + "' " + var3.translate("selectServer.deleteWarning");
-                    String var6 = var3.translate("selectServer.editButton");
+                    String var6 = var3.translate("selectServer.deleteButton");
                     String var7 = var3.translate("gui.cancel");
                     ConfirmScreen var8 = new ConfirmScreen(this, var4, var5, var6, var7, this.selectedServer);
                     this.minecraft.openScreen(var8);

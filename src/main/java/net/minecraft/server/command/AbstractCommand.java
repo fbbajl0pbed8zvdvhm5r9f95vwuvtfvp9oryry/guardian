@@ -90,6 +90,11 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
+    public static String parsePlayerName(CommandSource var0, String var1) {
+        ServerPlayerEntity var2 = TargetSelector.selectFirstPlayer(var0, var1);
+        return var2 != null ? var2.getName() : var1;
+    }
+
     public static String parseText(CommandSource var0, String[] var1, int var2) {
         return parseText(var0, var1, var2, false);
     }
