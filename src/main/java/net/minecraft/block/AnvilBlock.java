@@ -42,7 +42,7 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public Sprite getSprite(int var1, int var2) {
         if (this.currentRenderPart == 3 && var1 == 1) {
-            int var3 = var2 >> 2;
+            int var3 = (var2 >> 2) % this.topSprites.length;
             return this.topSprites[var3];
         } else {
             return this.sprite;

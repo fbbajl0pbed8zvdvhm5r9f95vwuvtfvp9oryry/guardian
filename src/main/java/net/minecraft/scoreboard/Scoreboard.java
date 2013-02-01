@@ -160,7 +160,7 @@ public class Scoreboard {
         this.teamsByName.remove(var1.getName());
 
         for (String var3 : var1.getMembers()) {
-            this.scores.remove(var3);
+            this.teamsByMember.remove(var3);
         }
 
         this.onTeamRemoved(var1);
@@ -168,7 +168,7 @@ public class Scoreboard {
 
     public void addMemberToTeam(String var1, Team var2) {
         if (this.getTeamOfMember(var1) != null) {
-            throw new IllegalStateException("Player is on another team; cannot assign a new one without first removing from old one!");
+            this.removeMemberFromTeam(var1);
         }
 
         this.teamsByMember.put(var1, var2);

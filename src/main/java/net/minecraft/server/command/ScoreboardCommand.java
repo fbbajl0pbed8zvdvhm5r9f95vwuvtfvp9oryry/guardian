@@ -330,33 +330,20 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var4 = this.getScoreboard();
         Team var5 = var4.getTeam(var2[var3++]);
         HashSet var6 = new HashSet();
-        HashSet var7 = new HashSet();
         if (var1 instanceof PlayerEntity && var3 == var2.length) {
-            String var10 = asPlayer(var1).getName();
-            if (var4.getTeamOfMember(var10) == null) {
-                var4.addMemberToTeam(var10, var5);
-                var6.add(var10);
-            } else {
-                var7.add(var10);
-            }
+            String var9 = asPlayer(var1).getName();
+            var4.addMemberToTeam(var9, var5);
+            var6.add(var9);
         } else {
             while (var3 < var2.length) {
-                String var8 = var2[var3++];
-                if (var4.getTeamOfMember(var8) == null) {
-                    var4.addMemberToTeam(var8, var5);
-                    var6.add(var8);
-                } else {
-                    var7.add(var8);
-                }
+                String var7 = parsePlayerName(var1, var2[var3++]);
+                var4.addMemberToTeam(var7, var5);
+                var6.add(var7);
             }
         }
 
         if (!var6.isEmpty()) {
             sendSuccess(var1, "commands.scoreboard.teams.join.success", var6.size(), var5.getName(), listArgs(var6.toArray(new String[0])));
-        }
-
-        if (!var7.isEmpty()) {
-            throw new CommandException("commands.scoreboard.teams.join.failure", var7.size(), var5.getName(), listArgs(var7.toArray(new String[0])));
         }
     }
 
@@ -373,7 +360,7 @@ public class ScoreboardCommand extends AbstractCommand {
             }
         } else {
             while (var3 < var2.length) {
-                String var7 = var2[var3++];
+                String var7 = parsePlayerName(var1, var2[var3++]);
                 if (var4.removeMemberFromTeam(var7)) {
                     var5.add(var7);
                 } else {
@@ -453,7 +440,7 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void listPlayers(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         if (var2.length > var3) {
-            String var5 = var2[var3++];
+            String var5 = parsePlayerName(var1, var2[var3++]);
             Map var6 = var4.getScores(var5);
             if (var6.size() <= 0) {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", var5);
@@ -499,7 +486,7 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected void resetScore(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
-        String var5 = var2[var3++];
+        String var5 = parsePlayerName(var1, var2[var3++]);
         var4.removeScores(var5);
         sendSuccess(var1, "commands.scoreboard.players.reset.success", var5);
     }
