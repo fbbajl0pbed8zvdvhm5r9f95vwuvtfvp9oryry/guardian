@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.SlabBlock;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.mob.MobEntity;
@@ -83,10 +84,10 @@ public class PlayerControlGoal extends Goal {
             }
         }
 
-        float var22 = 0.16277136F / (var8 * var8 * var8);
+        float var23 = 0.16277136F / (var8 * var8 * var8);
         float var10 = MathHelper.sin(var2.yaw * (float) Math.PI / 180.0F);
         float var11 = MathHelper.cos(var2.yaw * (float) Math.PI / 180.0F);
-        float var12 = var2.getSpeed() * var22;
+        float var12 = var2.getSpeed() * var23;
         float var13 = Math.max(var7, 1.0F);
         var13 = var12 / var13;
         float var14 = var7 * var13;
@@ -118,26 +119,35 @@ public class PlayerControlGoal extends Goal {
         PathNode var19 = new PathNode(
             MathHelper.floor(this.mob.width + 1.0F), MathHelper.floor(this.mob.height + var1.height + 1.0F), MathHelper.floor(this.mob.width + 1.0F)
         );
-        if ((var4 != var17 || var6 != var18)
-            && PathFinder.getBlockingType(this.mob, var17, var5, var18, var19, false, false, true) == 0
-            && PathFinder.getBlockingType(this.mob, var4, var5 + 1, var6, var19, false, false, true) == 1
-            && PathFinder.getBlockingType(this.mob, var17, var5 + 1, var18, var19, false, false, true) == 1) {
-            var2.getJumpControl().setActive();
+        if (var4 != var17 || var6 != var18) {
+            int var20 = this.mob.world.getBlock(var4, var5, var6);
+            int var21 = this.mob.world.getBlock(var4, var5 - 1, var6);
+            boolean var22 = this.canStepOnto(var20) || Block.BY_ID[var20] == null && this.canStepOnto(var21);
+            if (!var22
+                && PathFinder.getBlockingType(this.mob, var17, var5, var18, var19, false, false, true) == 0
+                && PathFinder.getBlockingType(this.mob, var4, var5 + 1, var6, var19, false, false, true) == 1
+                && PathFinder.getBlockingType(this.mob, var17, var5 + 1, var18, var19, false, false, true) == 1) {
+                var2.getJumpControl().setActive();
+            }
         }
 
         if (!var1.abilities.creativeMode && this.speed >= this.maxVelocity * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.moving) {
-            ItemStack var20 = var1.getDisplayItemInHand();
-            if (var20 != null && var20.id == Item.CARROT_ON_A_STICK.id) {
-                var20.takeDamageAndBreak(1, var1);
-                if (var20.size == 0) {
-                    ItemStack var21 = new ItemStack(Item.FISHING_ROD);
-                    var21.setNbt(var20.nbt);
-                    var1.inventory.items[var1.inventory.selectedSlot] = var21;
+            ItemStack var25 = var1.getDisplayItemInHand();
+            if (var25 != null && var25.id == Item.CARROT_ON_A_STICK.id) {
+                var25.takeDamageAndBreak(1, var1);
+                if (var25.size == 0) {
+                    ItemStack var26 = new ItemStack(Item.FISHING_ROD);
+                    var26.setNbt(var25.nbt);
+                    var1.inventory.items[var1.inventory.selectedSlot] = var26;
                 }
             }
         }
 
         this.mob.moveRelative(0.0F, var7);
+    }
+
+    private boolean canStepOnto(int var1) {
+        return Block.BY_ID[var1] != null && (Block.BY_ID[var1].getRenderType() == 10 || Block.BY_ID[var1] instanceof SlabBlock);
     }
 
     public boolean isMoving() {

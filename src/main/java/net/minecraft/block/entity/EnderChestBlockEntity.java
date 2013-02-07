@@ -50,9 +50,12 @@ public class EnderChestBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void doEvent(int var1, int var2) {
+    public boolean doEvent(int var1, int var2) {
         if (var1 == 1) {
             this.viewerCount = var2;
+            return true;
+        } else {
+            return super.doEvent(var1, var2);
         }
     }
 

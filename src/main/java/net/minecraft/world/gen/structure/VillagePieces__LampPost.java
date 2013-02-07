@@ -35,10 +35,10 @@ public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 1, 1, 0, var3);
         this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 1, 2, 0, var3);
         this.setBlockWithMetadata(var1, Block.WOOL.id, 15, 1, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 15, 0, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 15, 1, 3, 1, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 15, 2, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 15, 1, 3, -1, var3);
+        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 0, 3, 0, var3);
+        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 1, 3, 1, var3);
+        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 2, 3, 0, var3);
+        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 1, 3, -1, var3);
         return true;
     }
 }

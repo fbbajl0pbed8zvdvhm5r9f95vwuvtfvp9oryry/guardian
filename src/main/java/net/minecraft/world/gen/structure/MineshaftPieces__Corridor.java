@@ -204,7 +204,7 @@ public class MineshaftPieces__Corridor extends StructurePiece {
                     var1.setBlockWithMetadata(var13, var11, var12, Block.MOB_SPAWNER.id, 0, 2);
                     MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(var13, var11, var12);
                     if (var14 != null) {
-                        var14.setType("CaveSpider");
+                        var14.getSpawner().setType("CaveSpider");
                     }
                 }
             }

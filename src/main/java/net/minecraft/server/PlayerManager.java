@@ -101,7 +101,7 @@ public abstract class PlayerManager {
         var6.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
         this.updateScoreboard((ServerScoreboard)var4.getScoreboard(), var2);
         this.sendWorldInfo(var2, var4);
-        this.sendPacket(new ChatMessagePacket(Formatting.YELLOW + var2.name + " joined the game."));
+        this.sendPacket(new ChatMessagePacket(Formatting.YELLOW + var2.getDisplayName() + Formatting.YELLOW + " joined the game."));
         this.add(var2);
         var6.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.server.getConnection().addConnection(var6);

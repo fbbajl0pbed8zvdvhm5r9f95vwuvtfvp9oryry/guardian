@@ -245,7 +245,7 @@ public class RealmsMainScreen extends Screen {
                     }
                 } else {
                     var1.f_0788338 = "???";
-                    var1.serverId = 57;
+                    var1.serverId = 59;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -268,7 +268,7 @@ public class RealmsMainScreen extends Screen {
                 }
 
                 var1.f_0788338 = "1.3";
-                var1.serverId = 55;
+                var1.serverId = 57;
             }
         } finally {
             try {

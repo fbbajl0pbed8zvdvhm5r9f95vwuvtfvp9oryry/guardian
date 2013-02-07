@@ -83,10 +83,9 @@ public class Block {
     public static final LiquidBlock FLOWING_LAVA = (LiquidBlock)new FlowingLiquidBlock(10, Material.LAVA)
         .setStrength(0.0F)
         .setLight(1.0F)
-        .setOpacity(255)
         .setKey("lava")
         .disableStats();
-    public static final Block LAVA = new LiquidSourceBlock(11, Material.LAVA).setStrength(100.0F).setLight(1.0F).setOpacity(255).setKey("lava").disableStats();
+    public static final Block LAVA = new LiquidSourceBlock(11, Material.LAVA).setStrength(100.0F).setLight(1.0F).setKey("lava").disableStats();
     public static final Block SAND = new FallingBlock(12).setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("sand");
     public static final Block GRAVEL = new GravelBlock(13).setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("gravel");
     public static final Block GOLD_ORE = new OreBlock(14).setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreGold");
@@ -940,7 +939,8 @@ public class Block {
         return this.key;
     }
 
-    public void doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
+        return false;
     }
 
     public boolean hasStats() {

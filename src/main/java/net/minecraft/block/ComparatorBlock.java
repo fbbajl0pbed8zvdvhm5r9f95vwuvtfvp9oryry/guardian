@@ -140,10 +140,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     protected void checkOutputState(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.willTickThisTick(var2, var3, var4, this.id)) {
-            int var6 = this.calculateOutputSignal(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4));
-            int var7 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
-            if (var6 != var7) {
-                if (this.shouldPrioritize(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4))) {
+            int var6 = var1.getBlockMetadata(var2, var3, var4);
+            int var7 = this.calculateOutputSignal(var1, var2, var3, var4, var6);
+            int var8 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
+            if (var7 != var8 || !this.isInCompareMode(var6)) {
+                if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
                     var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(0), -1);
                 } else {
                     var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(0), 0);
@@ -157,7 +158,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         int var7 = this.calculateOutputSignal(var1, var2, var3, var4, var6);
         int var8 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
         this.getComparatorBlockEntity(var1, var2, var3, var4).setOutputSignal(var7);
-        if (var8 != var7) {
+        if (var8 != var7 || !this.isInCompareMode(var6)) {
             boolean var9 = this.shouldBePowered(var1, var2, var3, var4, var6);
             boolean var10 = this.powered || (var6 & 8) != 0;
             if (var10 && !var9) {
@@ -193,12 +194,10 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    public void doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
         super.doEvent(var1, var2, var3, var4, var5, var6);
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
-        if (var7 != null) {
-            var7.doEvent(var5, var6);
-        }
+        return var7 != null ? var7.doEvent(var5, var6) : false;
     }
 
     @Environment(EnvType.CLIENT)

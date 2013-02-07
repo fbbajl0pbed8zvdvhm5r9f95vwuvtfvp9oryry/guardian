@@ -721,12 +721,7 @@ public class ServerWorld extends World {
 
     private boolean doBlockEvent(BlockEvent var1) {
         int var2 = this.getBlock(var1.getX(), var1.getY(), var1.getZ());
-        if (var2 == var1.getBlock()) {
-            Block.BY_ID[var2].doEvent(this, var1.getX(), var1.getY(), var1.getZ(), var1.getType(), var1.getData());
-            return true;
-        } else {
-            return false;
-        }
+        return var2 == var1.getBlock() ? Block.BY_ID[var2].doEvent(this, var1.getX(), var1.getY(), var1.getZ(), var1.getType(), var1.getData()) : false;
     }
 
     public void forceSave() {

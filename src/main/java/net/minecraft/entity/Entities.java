@@ -48,6 +48,7 @@ import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.entity.vehicle.RideableMinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -183,6 +184,7 @@ public class Entities {
         register(FurnaceMinecartEntity.class, "MinecartFurnace", 44);
         register(TntMinecartEntity.class, "MinecartTNT", 45);
         register(HopperMinecartEntity.class, "MinecartHopper", 46);
+        register(SpawnerMinecartEntity.class, "MinecartSpawner", 47);
         register(MobEntity.class, "Mob", 48);
         register(MonsterEntity.class, "Monster", 49);
         registerWithSpawnEgg(CreeperEntity.class, "Creeper", 50, 894731, 0);

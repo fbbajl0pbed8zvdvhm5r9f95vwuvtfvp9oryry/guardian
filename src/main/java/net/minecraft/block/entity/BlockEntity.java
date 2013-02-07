@@ -140,7 +140,8 @@ public class BlockEntity {
         this.removed = false;
     }
 
-    public void doEvent(int var1, int var2) {
+    public boolean doEvent(int var1, int var2) {
+        return false;
     }
 
     public void clearBlockCache() {
