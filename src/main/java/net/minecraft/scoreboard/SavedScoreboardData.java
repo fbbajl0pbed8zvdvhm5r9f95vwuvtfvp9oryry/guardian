@@ -50,6 +50,10 @@ public class SavedScoreboardData extends SavedData {
             var4.setDisplayName(var3.getString("DisplayName"));
             var4.setPrefix(var3.getString("Prefix"));
             var4.setSuffix(var3.getString("Suffix"));
+            if (var3.contains("AllowFriendlyFire")) {
+                var4.setAllowFriendlyFire(var3.getBoolean("AllowFriendlyFire"));
+            }
+
             this.readTeamMembersFromNbt(var4, var3.getList("Players"));
         }
     }
@@ -109,6 +113,7 @@ public class SavedScoreboardData extends SavedData {
             var5.putString("DisplayName", var4.getDisplayName());
             var5.putString("Prefix", var4.getPrefix());
             var5.putString("Suffix", var4.getSuffix());
+            var5.putBoolean("AllowFriendlyFire", var4.allowFriendlyFire());
             NbtList var6 = new NbtList();
 
             for (String var8 : var4.getMembers()) {

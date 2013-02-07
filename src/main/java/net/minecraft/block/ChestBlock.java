@@ -371,9 +371,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockEntity createBlockEntity(World var1) {
-        ChestBlockEntity var2 = new ChestBlockEntity();
-        var2.chestType = this.type;
-        return var2;
+        return new ChestBlockEntity();
     }
 
     @Override

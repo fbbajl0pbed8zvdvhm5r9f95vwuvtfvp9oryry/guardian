@@ -22,7 +22,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public float lastAnimationProgress;
     public int viewerCount;
     private int ticks;
-    public int chestType;
+    private int chestType = -1;
     private String customName;
 
     @Override
@@ -217,7 +217,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     private boolean isChestOfSameType(int var1, int var2, int var3) {
         Block var4 = Block.BY_ID[this.world.getBlock(var1, var2, var3)];
-        return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.chestType : false;
+        return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.getChestType() : false;
     }
 
     @Override
@@ -293,9 +293,12 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public void doEvent(int var1, int var2) {
+    public boolean doEvent(int var1, int var2) {
         if (var1 == 1) {
             this.viewerCount = var2;
+            return true;
+        } else {
+            return super.doEvent(var1, var2);
         }
     }
 
@@ -331,6 +334,18 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         super.markRemoved();
         this.clearBlockCache();
         this.updateShape();
+    }
+
+    public int getChestType() {
+        if (this.chestType == -1) {
+            if (this.world == null || !(this.getBlock() instanceof ChestBlock)) {
+                return 0;
+            }
+
+            this.chestType = ((ChestBlock)this.getBlock()).type;
+        }
+
+        return this.chestType;
     }
 }
 

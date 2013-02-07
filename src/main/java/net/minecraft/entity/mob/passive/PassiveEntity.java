@@ -9,6 +9,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathFinderMobEntity {
+    private float ageWidth = -1.0F;
+    private float ageHeight;
+
     public PassiveEntity(World var1) {
         super(var1);
     }
@@ -51,6 +54,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
     public void setBreedingAge(int var1) {
         this.syncedData.update(12, var1);
+        this.setAgeSize(this.isBaby());
     }
 
     @Override
@@ -79,6 +83,24 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public boolean isBaby() {
         return this.getBreedingAge() < 0;
+    }
+
+    public void setAgeSize(boolean var1) {
+        this.resizeBounds(var1 ? 0.5F : 1.0F);
+    }
+
+    @Override
+    protected final void setSize(float var1, float var2) {
+        boolean var3 = this.ageWidth > 0.0F;
+        this.ageWidth = var1;
+        this.ageHeight = var2;
+        if (!var3) {
+            this.resizeBounds(1.0F);
+        }
+    }
+
+    private void resizeBounds(float var1) {
+        super.setSize(this.ageWidth * var1, this.ageHeight * var1);
     }
 }
 

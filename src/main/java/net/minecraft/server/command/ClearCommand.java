@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
@@ -28,6 +29,10 @@ public class ClearCommand extends AbstractCommand {
         int var5 = var2.length >= 3 ? parseInt(var1, var2[2], 0) : -1;
         int var6 = var3.inventory.removeAll(var4, var5);
         var3.playerMenu.updateListeners();
+        if (var6 == 0) {
+            throw new CommandException("commands.clear.failure", var3.getName());
+        }
+
         sendSuccess(var1, "commands.clear.success", var3.getName(), var6);
     }
 

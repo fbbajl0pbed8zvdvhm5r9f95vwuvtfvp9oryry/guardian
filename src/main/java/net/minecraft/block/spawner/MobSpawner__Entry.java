@@ -1,13 +1,13 @@
-package net.minecraft.block.entity;
+package net.minecraft.block.spawner;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.WeightedPicker__Entry;
 
-class MobSpawnerBlockEntity__Entry extends WeightedPicker__Entry {
+public class MobSpawner__Entry extends WeightedPicker__Entry {
     public final NbtCompound properties;
     public final String type;
 
-    public MobSpawnerBlockEntity__Entry(MobSpawnerBlockEntity var1, NbtCompound var2) {
+    public MobSpawner__Entry(MobSpawner var1, NbtCompound var2) {
         super(var2.getInt("Weight"));
         this.behavior = var1;
         NbtCompound var3 = var2.getCompound("Properties");
@@ -33,7 +33,7 @@ class MobSpawnerBlockEntity__Entry extends WeightedPicker__Entry {
         this.type = var4;
     }
 
-    public MobSpawnerBlockEntity__Entry(MobSpawnerBlockEntity var1, NbtCompound var2, String var3) {
+    public MobSpawner__Entry(MobSpawner var1, NbtCompound var2, String var3) {
         super(1);
         this.behavior = var1;
         if (var3.equals("Minecart")) {

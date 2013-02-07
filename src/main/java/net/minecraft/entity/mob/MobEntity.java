@@ -1521,7 +1521,7 @@ public abstract class MobEntity extends Entity {
         double var14 = MathHelper.sqrt(var4 * var4 + var8 * var8);
         float var12 = (float)(Math.atan2(var8, var4) * 180.0 / (float) Math.PI) - 90.0F;
         float var13 = (float)(-(Math.atan2(var6, var14) * 180.0 / (float) Math.PI));
-        this.pitch = -this.lerpRotation(this.pitch, var13, var3);
+        this.pitch = this.lerpRotation(this.pitch, var13, var3);
         this.yaw = this.lerpRotation(this.yaw, var12, var2);
     }
 

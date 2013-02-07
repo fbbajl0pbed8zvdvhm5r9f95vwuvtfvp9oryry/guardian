@@ -1,0 +1,257 @@
+package net.minecraft.block.spawner;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.util.WeightedPicker;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.World;
+
+public abstract class MobSpawner {
+    public int delay = 20;
+    private String type = "Pig";
+    private List spawnPotentials = null;
+    private MobSpawner__Entry nextEntry = null;
+    public double rotation;
+    public double lastRotation = 0.0;
+    private int minSpawnDelay = 200;
+    private int maxSpawnDelay = 800;
+    private int spawnCount = 4;
+    private Entity displayEntity;
+    private int maxNearbyEntities = 6;
+    private int requiredPlayerRange = 16;
+    private int spawnRange = 4;
+
+    public String getType() {
+        if (this.getNextEntry() == null) {
+            if (this.type.equals("Minecart")) {
+                this.type = "MinecartRideable";
+            }
+
+            return this.type;
+        } else {
+            return this.getNextEntry().type;
+        }
+    }
+
+    public void setType(String var1) {
+        this.type = var1;
+    }
+
+    public boolean isNearPlayer() {
+        return this.getWorld().getNearestPlayer(this.getX() + 0.5, this.getY() + 0.5, this.getZ() + 0.5, this.requiredPlayerRange) != null;
+    }
+
+    public void tick() {
+        if (this.isNearPlayer()) {
+            if (this.getWorld().isMultiplayer) {
+                double var1 = this.getX() + this.getWorld().random.nextFloat();
+                double var3 = this.getY() + this.getWorld().random.nextFloat();
+                double var5 = this.getZ() + this.getWorld().random.nextFloat();
+                this.getWorld().addParticle("smoke", var1, var3, var5, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle("flame", var1, var3, var5, 0.0, 0.0, 0.0);
+                if (this.delay > 0) {
+                    this.delay--;
+                }
+
+                this.lastRotation = this.rotation;
+                this.rotation = (this.rotation + 1000.0F / (this.delay + 200.0F)) % 360.0;
+            } else {
+                if (this.delay == -1) {
+                    this.delay();
+                }
+
+                if (this.delay > 0) {
+                    this.delay--;
+                    return;
+                }
+
+                boolean var12 = false;
+
+                for (int var2 = 0; var2 < this.spawnCount; var2++) {
+                    Entity var13 = Entities.createSilently(this.getType(), this.getWorld());
+                    if (var13 == null) {
+                        return;
+                    }
+
+                    int var4 = this.getWorld()
+                        .getEntitiesOfType(
+                            var13.getClass(),
+                            Box.getPool()
+                                .create(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
+                                .grown(this.spawnRange * 2, 4.0, this.spawnRange * 2)
+                        )
+                        .size();
+                    if (var4 >= this.maxNearbyEntities) {
+                        this.delay();
+                        return;
+                    }
+
+                    double var15 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    double var7 = this.getY() + this.getWorld().random.nextInt(3) - 1;
+                    double var9 = this.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
+                    var13.setPositionAndAngles(var15, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    if (var11 == null || var11.canSpawn()) {
+                        var13 = this.prepareEntityForSpawning(var13);
+                        this.getWorld().addEntity(var13);
+                        this.getWorld().doEvent(2004, this.getX(), this.getY(), this.getZ(), 0);
+                        if (var11 != null) {
+                            var11.animateSpawn();
+                        }
+
+                        var12 = true;
+                    }
+                }
+
+                if (var12) {
+                    this.delay();
+                }
+            }
+        }
+    }
+
+    public Entity prepareEntityForSpawning(Entity var1) {
+        if (this.getNextEntry() != null) {
+            NbtCompound var2 = new NbtCompound();
+            var1.writeNbt(var2);
+
+            for (NbtElement var4 : this.getNextEntry().properties.getValues()) {
+                var2.put(var4.getName(), var4.copy());
+            }
+
+            var1.readNbt(var2);
+        } else if (var1 instanceof MobEntity && var1.world != null) {
+            ((MobEntity)var1).setEntityVariety();
+        }
+
+        return var1;
+    }
+
+    private void delay() {
+        if (this.maxSpawnDelay <= this.minSpawnDelay) {
+            this.delay = this.minSpawnDelay;
+        } else {
+            this.delay = this.minSpawnDelay + this.getWorld().random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
+        }
+
+        if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+            this.setNextEntry((MobSpawner__Entry)WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
+        }
+
+        this.broacastEvent(1);
+    }
+
+    public void readNbt(NbtCompound var1) {
+        this.type = var1.getString("EntityId");
+        this.delay = var1.getShort("Delay");
+        if (var1.contains("SpawnPotentials")) {
+            this.spawnPotentials = new ArrayList();
+            NbtList var2 = var1.getList("SpawnPotentials");
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                this.spawnPotentials.add(new MobSpawner__Entry(this, (NbtCompound)var2.get(var3)));
+            }
+        } else {
+            this.spawnPotentials = null;
+        }
+
+        if (var1.contains("SpawnData")) {
+            this.setNextEntry(new MobSpawner__Entry(this, var1.getCompound("SpawnData"), this.type));
+        } else {
+            this.setNextEntry(null);
+        }
+
+        if (var1.contains("MinSpawnDelay")) {
+            this.minSpawnDelay = var1.getShort("MinSpawnDelay");
+            this.maxSpawnDelay = var1.getShort("MaxSpawnDelay");
+            this.spawnCount = var1.getShort("SpawnCount");
+        }
+
+        if (var1.contains("MaxNearbyEntities")) {
+            this.maxNearbyEntities = var1.getShort("MaxNearbyEntities");
+            this.requiredPlayerRange = var1.getShort("RequiredPlayerRange");
+        }
+
+        if (var1.contains("SpawnRange")) {
+            this.spawnRange = var1.getShort("SpawnRange");
+        }
+
+        if (this.getWorld() != null && this.getWorld().isMultiplayer) {
+            this.displayEntity = null;
+        }
+    }
+
+    public void writeNbt(NbtCompound var1) {
+        var1.putString("EntityId", this.getType());
+        var1.putShort("Delay", (short)this.delay);
+        var1.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        var1.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        var1.putShort("SpawnCount", (short)this.spawnCount);
+        var1.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        var1.putShort("SpawnRange", (short)this.spawnRange);
+        if (this.getNextEntry() != null) {
+            var1.putCompound("SpawnData", (NbtCompound)this.getNextEntry().properties.copy());
+        }
+
+        if (this.getNextEntry() != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+            NbtList var2 = new NbtList();
+            if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+                for (MobSpawner__Entry var4 : this.spawnPotentials) {
+                    var2.addElement(var4.toNbt());
+                }
+            } else {
+                var2.addElement(this.getNextEntry().toNbt());
+            }
+
+            var1.put("SpawnPotentials", var2);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Entity getDisplayEntity() {
+        if (this.displayEntity == null) {
+            Entity var1 = Entities.createSilently(this.getType(), null);
+            var1 = this.prepareEntityForSpawning(var1);
+            this.displayEntity = var1;
+        }
+
+        return this.displayEntity;
+    }
+
+    public boolean doEvent(int var1) {
+        if (var1 == 1 && this.getWorld().isMultiplayer) {
+            this.delay = this.minSpawnDelay;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public MobSpawner__Entry getNextEntry() {
+        return this.nextEntry;
+    }
+
+    public void setNextEntry(MobSpawner__Entry var1) {
+        this.nextEntry = var1;
+    }
+
+    public abstract void broacastEvent(int i);
+
+    public abstract World getWorld();
+
+    public abstract int getX();
+
+    public abstract int getY();
+
+    public abstract int getZ();
+}
+

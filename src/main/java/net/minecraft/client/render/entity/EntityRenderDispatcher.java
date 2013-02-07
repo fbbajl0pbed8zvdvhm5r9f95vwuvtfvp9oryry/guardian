@@ -75,6 +75,7 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.crash.CrashException;
@@ -155,6 +156,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(PrimedTntEntity.class, new PrimedTntRenderer());
         this.renderers.put(FallingBlockEntity.class, new FallingBlockRenderer());
         this.renderers.put(TntMinecartEntity.class, new TntMinecartRenderer());
+        this.renderers.put(SpawnerMinecartEntity.class, new SpawnerMinecartRenderer());
         this.renderers.put(MinecartEntity.class, new MinecartRenderer());
         this.renderers.put(BoatEntity.class, new BoatRenderer());
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer());

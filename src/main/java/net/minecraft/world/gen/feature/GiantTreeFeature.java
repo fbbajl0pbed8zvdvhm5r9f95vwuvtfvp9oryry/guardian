@@ -159,9 +159,11 @@ public class GiantTreeFeature extends Feature {
                     int var14 = var13 - var3;
                     if ((var12 >= 0 || var14 >= 0 || var12 * var12 + var14 * var14 <= var10 * var10)
                         && (var12 <= 0 && var14 <= 0 || var12 * var12 + var14 * var14 <= (var10 + 1) * (var10 + 1))
-                        && (var6.nextInt(4) != 0 || var12 * var12 + var14 * var14 <= (var10 - 1) * (var10 - 1))
-                        && !Block.IS_SOLID_RENDER[var1.getBlock(var11, var8, var13)]) {
-                        this.setBlockWithMetadata(var1, var11, var8, var13, Block.LEAVES.id, this.leavesVariant);
+                        && (var6.nextInt(4) != 0 || var12 * var12 + var14 * var14 <= (var10 - 1) * (var10 - 1))) {
+                        int var15 = var1.getBlock(var11, var8, var13);
+                        if (var15 == 0 || var15 == Block.LEAVES.id) {
+                            this.setBlockWithMetadata(var1, var11, var8, var13, Block.LEAVES.id, this.leavesVariant);
+                        }
                     }
                 }
             }

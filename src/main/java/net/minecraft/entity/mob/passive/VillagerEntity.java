@@ -69,6 +69,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         this.setProfession(var2);
         this.texture = "/mob/villager/villager.png";
         this.walkSpeed = 0.5F;
+        this.setSize(0.6F, 1.8F);
         this.getPathNavigation().setCanOpenDoors(true);
         this.getPathNavigation().setCanFloat(true);
         this.goals.addGoal(0, new SwimGoal(this));

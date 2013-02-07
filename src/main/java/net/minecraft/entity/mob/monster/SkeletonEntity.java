@@ -149,6 +149,10 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             }
         }
 
+        if (this.world.isMultiplayer && this.getType() == 1) {
+            this.setSize(0.72F, 2.34F);
+        }
+
         super.mobTick();
     }
 
@@ -275,7 +279,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.syncedData.update(13, (byte)var1);
         this.immuneToFire = var1 == 1;
         if (var1 == 1) {
-            this.setSize(0.72F, 2.16F);
+            this.setSize(0.72F, 2.34F);
         } else {
             this.setSize(0.6F, 1.8F);
         }

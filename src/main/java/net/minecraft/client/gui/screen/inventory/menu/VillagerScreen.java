@@ -28,7 +28,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     public VillagerScreen(PlayerInventory var1, Trader var2, World var3, String var4) {
         super(new TraderMenu(var1, var2, var3));
         this.trader = var2;
-        this.name = var4 == null ? I18n.translate("entity.Villager.name") : var4;
+        this.name = var4 != null && var4.length() >= 1 ? var4 : I18n.translate("entity.Villager.name");
     }
 
     @Override

@@ -59,7 +59,7 @@ public class NoteBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
         float var7 = (float)Math.pow(2.0, (var6 - 12) / 12.0);
         String var8 = "harp";
         if (var5 == 1) {
@@ -80,6 +80,7 @@ public class NoteBlock extends BlockWithBlockEntity {
 
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "note." + var8, 3.0F, var7);
         var1.addParticle("note", var2 + 0.5, var3 + 1.2, var4 + 0.5, var6 / 24.0, 0.0, 0.0);
+        return true;
     }
 }
 

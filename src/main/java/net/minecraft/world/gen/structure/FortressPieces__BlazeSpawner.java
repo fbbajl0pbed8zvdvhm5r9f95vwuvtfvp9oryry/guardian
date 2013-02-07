@@ -49,7 +49,7 @@ public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece 
                 var1.setBlockWithMetadata(var5, var4, var6, Block.MOB_SPAWNER.id, 0, 2);
                 MobSpawnerBlockEntity var7 = (MobSpawnerBlockEntity)var1.getBlockEntity(var5, var4, var6);
                 if (var7 != null) {
-                    var7.setType("Blaze");
+                    var7.getSpawner().setType("Blaze");
                 }
             }
         }

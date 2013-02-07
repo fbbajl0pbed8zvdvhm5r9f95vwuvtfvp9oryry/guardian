@@ -106,7 +106,7 @@ public class DungeonFeature extends Feature {
             var1.setBlockWithMetadata(var3, var4, var5, Block.MOB_SPAWNER.id, 0, 2);
             MobSpawnerBlockEntity var21 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
             if (var21 != null) {
-                var21.setType(this.pickDungeonType(var2));
+                var21.getSpawner().setType(this.pickDungeonType(var2));
             } else {
                 System.err.println("Failed to fetch mob spawner entity at (" + var3 + ", " + var4 + ", " + var5 + ")");
             }
