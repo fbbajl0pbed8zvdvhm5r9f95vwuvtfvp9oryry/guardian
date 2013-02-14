@@ -6,7 +6,7 @@ import net.minecraft.client.render.model.entity.SilverfishModel;
 import net.minecraft.entity.mob.monster.SilverfishEntity;
 
 @Environment(EnvType.CLIENT)
-public class SilverfishRenderer extends MobRenderer {
+public class SilverfishRenderer extends MobRenderer<SilverfishEntity> {
     public SilverfishRenderer() {
         super(new SilverfishModel(), 0.3F);
     }

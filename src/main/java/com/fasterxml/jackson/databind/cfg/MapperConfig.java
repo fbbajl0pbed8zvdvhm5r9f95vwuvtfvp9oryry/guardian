@@ -23,7 +23,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
+public abstract class MapperConfig<T extends MapperConfig<T>> implements ClassIntrospector$MixInResolver {
     protected final int _mapperFeatures;
     protected final BaseSettings _base;
 
@@ -32,12 +32,12 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
         this._mapperFeatures = var2;
     }
 
-    protected MapperConfig(MapperConfig var1) {
+    protected MapperConfig(MapperConfig<T> var1) {
         this._base = var1._base;
         this._mapperFeatures = var1._mapperFeatures;
     }
 
-    public static int collectFeatureDefaults(Class var0) {
+    public static <F extends Enum<F> & ConfigFeature> int collectFeatureDefaults(Class<F> var0) {
         int var1 = 0;
 
         for (Enum var5 : (Enum[])var0.getEnumConstants()) {
@@ -49,9 +49,9 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
         return var1;
     }
 
-    public abstract MapperConfig with(MapperFeature... mapperFeatures);
+    public abstract T with(MapperFeature... mapperFeatures);
 
-    public abstract MapperConfig without(MapperFeature... mapperFeatures);
+    public abstract T without(MapperFeature... mapperFeatures);
 
     public final boolean isEnabled(MapperFeature var1) {
         return (this._mapperFeatures & var1.getMask()) != 0;
@@ -79,7 +79,7 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
         return this._base.getAnnotationIntrospector();
     }
 
-    public VisibilityChecker getDefaultVisibilityChecker() {
+    public VisibilityChecker<?> getDefaultVisibilityChecker() {
         return this._base.getVisibilityChecker();
     }
 
@@ -91,7 +91,7 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
         return this._base.getHandlerInstantiator();
     }
 
-    public final TypeResolverBuilder getDefaultTyper(JavaType var1) {
+    public final TypeResolverBuilder<?> getDefaultTyper(JavaType var1) {
         return this._base.getTypeResolverBuilder();
     }
 
@@ -101,25 +101,25 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
         return this._base.getTypeFactory();
     }
 
-    public final JavaType constructType(Class var1) {
+    public final JavaType constructType(Class<?> var1) {
         return this.getTypeFactory().constructType(var1, (TypeBindings)null);
     }
 
-    public final JavaType constructType(TypeReference var1) {
+    public final JavaType constructType(TypeReference<?> var1) {
         return this.getTypeFactory().constructType(var1.getType(), (TypeBindings)null);
     }
 
-    public JavaType constructSpecializedType(JavaType var1, Class var2) {
+    public JavaType constructSpecializedType(JavaType var1, Class<?> var2) {
         return this.getTypeFactory().constructSpecializedType(var1, var2);
     }
 
-    public BeanDescription introspectClassAnnotations(Class var1) {
+    public BeanDescription introspectClassAnnotations(Class<?> var1) {
         return this.introspectClassAnnotations(this.constructType(var1));
     }
 
     public abstract BeanDescription introspectClassAnnotations(JavaType javaType);
 
-    public BeanDescription introspectDirectClassAnnotations(Class var1) {
+    public BeanDescription introspectDirectClassAnnotations(Class<?> var1) {
         return this.introspectDirectClassAnnotations(this.constructType(var1));
     }
 
@@ -137,9 +137,9 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
         return this._base.getTimeZone();
     }
 
-    public abstract Class getActiveView();
+    public abstract Class<?> getActiveView();
 
-    public TypeResolverBuilder typeResolverBuilderInstance(Annotated var1, Class var2) {
+    public TypeResolverBuilder<?> typeResolverBuilderInstance(Annotated var1, Class<? extends TypeResolverBuilder<?>> var2) {
         HandlerInstantiator var3 = this.getHandlerInstantiator();
         if (var3 != null) {
             TypeResolverBuilder var4 = var3.typeResolverBuilderInstance(this, var1, var2);
@@ -148,10 +148,10 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
             }
         }
 
-        return (TypeResolverBuilder)ClassUtil.createInstance(var2, this.canOverrideAccessModifiers());
+        return ClassUtil.createInstance(var2, this.canOverrideAccessModifiers());
     }
 
-    public TypeIdResolver typeIdResolverInstance(Annotated var1, Class var2) {
+    public TypeIdResolver typeIdResolverInstance(Annotated var1, Class<? extends TypeIdResolver> var2) {
         HandlerInstantiator var3 = this.getHandlerInstantiator();
         if (var3 != null) {
             TypeIdResolver var4 = var3.typeIdResolverInstance(this, var1, var2);
@@ -160,7 +160,7 @@ public abstract class MapperConfig implements ClassIntrospector$MixInResolver {
             }
         }
 
-        return (TypeIdResolver)ClassUtil.createInstance(var2, this.canOverrideAccessModifiers());
+        return ClassUtil.createInstance(var2, this.canOverrideAccessModifiers());
     }
 }
 

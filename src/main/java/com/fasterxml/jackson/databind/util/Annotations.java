@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Annotations {
-    Annotation get(Class class_);
+    <A extends Annotation> A get(Class<A> class_);
 
     int size();
 }

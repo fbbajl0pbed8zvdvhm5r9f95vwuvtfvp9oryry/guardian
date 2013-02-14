@@ -6,12 +6,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class ArrayBuilders$ArrayIterator implements Iterable, Iterator {
-    private final Object[] _array;
+final class ArrayBuilders$ArrayIterator<T> implements Iterable<T>, Iterator<T> {
+    private final T[] _array;
     private int _index;
 
-    public ArrayBuilders$ArrayIterator(Object[] var1) {
-        this._array = var1;
+    public ArrayBuilders$ArrayIterator(T[] var1) {
+        this._array = (T[])var1;
         this._index = 0;
     }
 
@@ -21,7 +21,7 @@ final class ArrayBuilders$ArrayIterator implements Iterable, Iterator {
     }
 
     @Override
-    public Object next() {
+    public T next() {
         if (this._index >= this._array.length) {
             throw new NoSuchElementException();
         } else {
@@ -35,7 +35,7 @@ final class ArrayBuilders$ArrayIterator implements Iterable, Iterator {
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<T> iterator() {
         return this;
     }
 }

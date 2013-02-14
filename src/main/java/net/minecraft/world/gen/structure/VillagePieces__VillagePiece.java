@@ -15,7 +15,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
         this.start = var1;
     }
 
-    protected StructurePiece generatePieceLeft(VillagePieces__Start var1, List var2, Random var3, int var4, int var5) {
+    protected StructurePiece generatePieceLeft(VillagePieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5) {
         switch (this.facing) {
             case 0:
                 return VillagePieces.m_79518593(
@@ -38,7 +38,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceRight(VillagePieces__Start var1, List var2, Random var3, int var4, int var5) {
+    protected StructurePiece generatePieceRight(VillagePieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5) {
         switch (this.facing) {
             case 0:
                 return VillagePieces.m_79518593(

@@ -24,7 +24,13 @@ public class BuilderBasedDeserializer extends BeanDeserializerBase {
     protected final AnnotatedMethod _buildMethod;
 
     public BuilderBasedDeserializer(
-        BeanDeserializerBuilder var1, BeanDescription var2, BeanPropertyMap var3, Map var4, HashSet var5, boolean var6, boolean var7
+        BeanDeserializerBuilder var1,
+        BeanDescription var2,
+        BeanPropertyMap var3,
+        Map<String, SettableBeanProperty> var4,
+        HashSet<String> var5,
+        boolean var6,
+        boolean var7
     ) {
         super(var1, var2, var3, var4, var5, var6, var7);
         this._buildMethod = var1.getBuildMethod();
@@ -52,13 +58,13 @@ public class BuilderBasedDeserializer extends BeanDeserializerBase {
         this._buildMethod = var1._buildMethod;
     }
 
-    public BuilderBasedDeserializer(BuilderBasedDeserializer var1, HashSet var2) {
+    public BuilderBasedDeserializer(BuilderBasedDeserializer var1, HashSet<String> var2) {
         super(var1, var2);
         this._buildMethod = var1._buildMethod;
     }
 
     @Override
-    public JsonDeserializer unwrappingDeserializer(NameTransformer var1) {
+    public JsonDeserializer<Object> unwrappingDeserializer(NameTransformer var1) {
         return new BuilderBasedDeserializer(this, var1);
     }
 
@@ -66,7 +72,7 @@ public class BuilderBasedDeserializer extends BeanDeserializerBase {
         return new BuilderBasedDeserializer(this, var1);
     }
 
-    public BuilderBasedDeserializer withIgnorableProperties(HashSet var1) {
+    public BuilderBasedDeserializer withIgnorableProperties(HashSet<String> var1) {
         return new BuilderBasedDeserializer(this, var1);
     }
 
@@ -491,7 +497,7 @@ public class BuilderBasedDeserializer extends BeanDeserializerBase {
         }
     }
 
-    protected final Object deserializeWithView(JsonParser var1, DeserializationContext var2, Object var3, Class var4) {
+    protected final Object deserializeWithView(JsonParser var1, DeserializationContext var2, Object var3, Class<?> var4) {
         for (JsonToken var5 = var1.getCurrentToken(); var5 == JsonToken.FIELD_NAME; var5 = var1.nextToken()) {
             String var6 = var1.getCurrentName();
             var1.nextToken();

@@ -26,7 +26,7 @@ public final class FieldProperty extends SettableBeanProperty {
         this._field = var5.getAnnotated();
     }
 
-    protected FieldProperty(FieldProperty var1, JsonDeserializer var2) {
+    protected FieldProperty(FieldProperty var1, JsonDeserializer<?> var2) {
         super(var1, var2);
         this._annotated = var1._annotated;
         this._field = var1._field;
@@ -42,12 +42,12 @@ public final class FieldProperty extends SettableBeanProperty {
         return new FieldProperty(this, var1);
     }
 
-    public FieldProperty withValueDeserializer(JsonDeserializer var1) {
+    public FieldProperty withValueDeserializer(JsonDeserializer<?> var1) {
         return new FieldProperty(this, var1);
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._annotated.getAnnotation(var1);
     }
 

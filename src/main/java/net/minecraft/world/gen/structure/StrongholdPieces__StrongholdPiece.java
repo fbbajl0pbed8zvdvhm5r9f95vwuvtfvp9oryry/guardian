@@ -77,7 +77,7 @@ abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceForward(StrongholdPieces__Start var1, List var2, Random var3, int var4, int var5) {
+    protected StructurePiece generatePieceForward(StrongholdPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5) {
         switch (this.facing) {
             case 0:
                 return StrongholdPieces.m_56088953(
@@ -100,7 +100,7 @@ abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceLeft(StrongholdPieces__Start var1, List var2, Random var3, int var4, int var5) {
+    protected StructurePiece generatePieceLeft(StrongholdPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5) {
         switch (this.facing) {
             case 0:
                 return StrongholdPieces.m_56088953(
@@ -123,7 +123,7 @@ abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceRight(StrongholdPieces__Start var1, List var2, Random var3, int var4, int var5) {
+    protected StructurePiece generatePieceRight(StrongholdPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5) {
         switch (this.facing) {
             case 0:
                 return StrongholdPieces.m_56088953(

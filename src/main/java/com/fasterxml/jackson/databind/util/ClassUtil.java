@@ -18,16 +18,16 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class ClassUtil {
-    public static List findSuperTypes(Class var0, Class var1) {
-        return findSuperTypes(var0, var1, new ArrayList(8));
+    public static List<Class<?>> findSuperTypes(Class<?> var0, Class<?> var1) {
+        return findSuperTypes(var0, var1, new ArrayList<>(8));
     }
 
-    public static List findSuperTypes(Class var0, Class var1, List var2) {
+    public static List<Class<?>> findSuperTypes(Class<?> var0, Class<?> var1, List<Class<?>> var2) {
         _addSuperTypes(var0, var1, var2, false);
         return var2;
     }
 
-    private static void _addSuperTypes(Class var0, Class var1, Collection var2, boolean var3) {
+    private static void _addSuperTypes(Class<?> var0, Class<?> var1, Collection<Class<?>> var2, boolean var3) {
         if (var0 != var1 && var0 != null && var0 != Object.class) {
             if (var3) {
                 if (var2.contains(var0)) {
@@ -45,7 +45,7 @@ public final class ClassUtil {
         }
     }
 
-    public static String canBeABeanType(Class var0) {
+    public static String canBeABeanType(Class<?> var0) {
         if (var0.isAnnotation()) {
             return "annotation";
         } else if (var0.isArray()) {
@@ -57,7 +57,7 @@ public final class ClassUtil {
         }
     }
 
-    public static String isLocalType(Class var0, boolean var1) {
+    public static String isLocalType(Class<?> var0, boolean var1) {
         try {
             if (var0.getEnclosingMethod() != null) {
                 return "local/anonymous";
@@ -73,7 +73,7 @@ public final class ClassUtil {
         return null;
     }
 
-    public static Class getOuterClass(Class var0) {
+    public static Class<?> getOuterClass(Class<?> var0) {
         try {
             if (var0.getEnclosingMethod() != null) {
                 return null;
@@ -89,7 +89,7 @@ public final class ClassUtil {
         return null;
     }
 
-    public static boolean isProxyType(Class var0) {
+    public static boolean isProxyType(Class<?> var0) {
         if (Proxy.isProxyClass(var0)) {
             return true;
         }
@@ -98,7 +98,7 @@ public final class ClassUtil {
         return var1.startsWith("net.sf.cglib.proxy.") || var1.startsWith("org.hibernate.proxy.");
     }
 
-    public static boolean isConcrete(Class var0) {
+    public static boolean isConcrete(Class<?> var0) {
         int var1 = var0.getModifiers();
         return (var1 & 1536) == 0;
     }
@@ -108,7 +108,7 @@ public final class ClassUtil {
         return (var1 & 1536) == 0;
     }
 
-    public static boolean isCollectionMapOrArray(Class var0) {
+    public static boolean isCollectionMapOrArray(Class<?> var0) {
         if (var0.isArray()) {
             return true;
         } else {
@@ -125,7 +125,7 @@ public final class ClassUtil {
         return var1.getName();
     }
 
-    public static Class findClass(String var0) {
+    public static Class<?> findClass(String var0) {
         if (var0.indexOf(46) < 0) {
             if ("int".equals(var0)) {
                 return int.class;
@@ -237,21 +237,21 @@ public final class ClassUtil {
         throwAsIAE(getRootCause(var0), var1);
     }
 
-    public static Object createInstance(Class var0, boolean var1) {
+    public static <T> T createInstance(Class<T> var0, boolean var1) {
         Constructor var2 = findConstructor(var0, var1);
         if (var2 == null) {
             throw new IllegalArgumentException("Class " + var0.getName() + " has no default (no arg) constructor");
         }
 
         try {
-            return var2.newInstance();
+            return (T)var2.newInstance();
         } catch (Exception var4) {
             unwrapAndThrowAsIAE(var4, "Failed to instantiate class " + var0.getName() + ", problem: " + var4.getMessage());
             return null;
         }
     }
 
-    public static Constructor findConstructor(Class var0, boolean var1) {
+    public static <T> Constructor<T> findConstructor(Class<T> var0, boolean var1) {
         try {
             Constructor var2 = var0.getDeclaredConstructor();
             if (var1) {
@@ -273,7 +273,7 @@ public final class ClassUtil {
         return null;
     }
 
-    public static Object defaultValue(Class var0) {
+    public static Object defaultValue(Class<?> var0) {
         if (var0 == int.class) {
             return 0;
         } else if (var0 == long.class) {
@@ -295,7 +295,7 @@ public final class ClassUtil {
         }
     }
 
-    public static Class wrapperType(Class var0) {
+    public static Class<?> wrapperType(Class<?> var0) {
         if (var0 == int.class) {
             return Integer.class;
         } else if (var0 == long.class) {
@@ -330,15 +330,15 @@ public final class ClassUtil {
         }
     }
 
-    public static Class findEnumType(EnumSet var0) {
-        return !var0.isEmpty() ? findEnumType((Enum)var0.iterator().next()) : ClassUtil$EnumTypeLocator.instance.enumTypeFor(var0);
+    public static Class<? extends Enum<?>> findEnumType(EnumSet<?> var0) {
+        return !var0.isEmpty() ? findEnumType((Enum<?>)var0.iterator().next()) : ClassUtil$EnumTypeLocator.instance.enumTypeFor(var0);
     }
 
-    public static Class findEnumType(EnumMap var0) {
-        return !var0.isEmpty() ? findEnumType((Enum)var0.keySet().iterator().next()) : ClassUtil$EnumTypeLocator.instance.enumTypeFor(var0);
+    public static Class<? extends Enum<?>> findEnumType(EnumMap<?, ?> var0) {
+        return !var0.isEmpty() ? findEnumType((Enum<?>)var0.keySet().iterator().next()) : ClassUtil$EnumTypeLocator.instance.enumTypeFor(var0);
     }
 
-    public static Class findEnumType(Enum var0) {
+    public static Class<? extends Enum<?>> findEnumType(Enum<?> var0) {
         Class var1 = var0.getClass();
         if (var1.getSuperclass() != Enum.class) {
             var1 = var1.getSuperclass();
@@ -347,7 +347,7 @@ public final class ClassUtil {
         return var1;
     }
 
-    public static Class findEnumType(Class var0) {
+    public static Class<? extends Enum<?>> findEnumType(Class<?> var0) {
         if (var0.getSuperclass() != Enum.class) {
             var0 = var0.getSuperclass();
         }
@@ -359,7 +359,7 @@ public final class ClassUtil {
         return var0 != null && isJacksonStdImpl(var0.getClass());
     }
 
-    public static boolean isJacksonStdImpl(Class var0) {
+    public static boolean isJacksonStdImpl(Class<?> var0) {
         return var0.getAnnotation(JacksonStdImpl.class) != null;
     }
 }

@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 public class Vec3dPool {
     private final int trimPeriod;
     private final int trimSize;
-    private final List vectors = new ArrayList();
+    private final List<Vec3d> vectors = new ArrayList<>();
     private int sizeThisTick = 0;
     private int activeSize = 0;
     private int ticks = 0;
@@ -28,7 +28,7 @@ public class Vec3dPool {
             var7 = new Vec3d(this, var1, var3, var5);
             this.vectors.add(var7);
         } else {
-            var7 = (Vec3d)this.vectors.get(this.sizeThisTick);
+            var7 = this.vectors.get(this.sizeThisTick);
             var7.subtract(var1, var3, var5);
         }
 

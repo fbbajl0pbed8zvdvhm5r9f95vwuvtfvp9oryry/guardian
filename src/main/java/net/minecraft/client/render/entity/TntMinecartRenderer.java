@@ -7,7 +7,7 @@ import net.minecraft.entity.vehicle.TntMinecartEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class TntMinecartRenderer extends MinecartRenderer {
+public class TntMinecartRenderer extends MinecartRenderer<TntMinecartEntity> {
     protected void renderBlockInMinecart(TntMinecartEntity var1, float var2, Block var3, int var4) {
         int var5 = var1.getFuseTicks();
         if (var5 > -1 && var5 - var2 + 1.0F < 10.0F) {

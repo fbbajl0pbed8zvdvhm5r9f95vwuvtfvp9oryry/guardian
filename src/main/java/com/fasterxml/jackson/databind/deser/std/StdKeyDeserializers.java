@@ -17,7 +17,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StdKeyDeserializers {
-    protected final HashMap _keyDeserializers = new HashMap();
+    protected final HashMap<JavaType, KeyDeserializer> _keyDeserializers = new HashMap<>();
 
     protected StdKeyDeserializers() {
         this.add(new StdKeyDeserializer$BoolKD());
@@ -39,7 +39,7 @@ public class StdKeyDeserializers {
         this._keyDeserializers.put(TypeFactory.defaultInstance().constructType(var2), var1);
     }
 
-    public static HashMap constructAll() {
+    public static HashMap<JavaType, KeyDeserializer> constructAll() {
         return (new StdKeyDeserializers())._keyDeserializers;
     }
 
@@ -47,15 +47,15 @@ public class StdKeyDeserializers {
         return StdKeyDeserializer$StringKD.forType(var1.getRawClass());
     }
 
-    public static KeyDeserializer constructEnumKeyDeserializer(EnumResolver var0) {
+    public static KeyDeserializer constructEnumKeyDeserializer(EnumResolver<?> var0) {
         return new StdKeyDeserializer$EnumKD(var0, null);
     }
 
-    public static KeyDeserializer constructEnumKeyDeserializer(EnumResolver var0, AnnotatedMethod var1) {
+    public static KeyDeserializer constructEnumKeyDeserializer(EnumResolver<?> var0, AnnotatedMethod var1) {
         return new StdKeyDeserializer$EnumKD(var0, var1);
     }
 
-    public static KeyDeserializer constructDelegatingKeyDeserializer(DeserializationConfig var0, JavaType var1, JsonDeserializer var2) {
+    public static KeyDeserializer constructDelegatingKeyDeserializer(DeserializationConfig var0, JavaType var1, JsonDeserializer<?> var2) {
         return new StdKeyDeserializer$DelegatingKD(var1.getRawClass(), var2);
     }
 

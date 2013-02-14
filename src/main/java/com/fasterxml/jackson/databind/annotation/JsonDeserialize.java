@@ -1,7 +1,9 @@
 package com.fasterxml.jackson.databind.annotation;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotation;
+import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonDeserializer$None;
+import com.fasterxml.jackson.databind.KeyDeserializer;
 import com.fasterxml.jackson.databind.KeyDeserializer$None;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -15,18 +17,18 @@ import net.fabricmc.api.Environment;
 @JacksonAnnotation
 @Environment(EnvType.CLIENT)
 public @interface JsonDeserialize {
-    Class using() default JsonDeserializer$None.class;
+    Class<? extends JsonDeserializer<?>> using() default JsonDeserializer$None.class;
 
-    Class contentUsing() default JsonDeserializer$None.class;
+    Class<? extends JsonDeserializer<?>> contentUsing() default JsonDeserializer$None.class;
 
-    Class keyUsing() default KeyDeserializer$None.class;
+    Class<? extends KeyDeserializer> keyUsing() default KeyDeserializer$None.class;
 
-    Class builder() default NoClass.class;
+    Class<?> builder() default NoClass.class;
 
-    Class as() default NoClass.class;
+    Class<?> as() default NoClass.class;
 
-    Class keyAs() default NoClass.class;
+    Class<?> keyAs() default NoClass.class;
 
-    Class contentAs() default NoClass.class;
+    Class<?> contentAs() default NoClass.class;
 }
 

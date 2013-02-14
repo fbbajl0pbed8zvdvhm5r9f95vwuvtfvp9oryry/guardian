@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class DateDeserializers {
-    public static StdDeserializer[] all() {
+    public static StdDeserializer<?>[] all() {
         return new StdDeserializer[]{
             new DateDeserializers$CalendarDeserializer(),
             new DateDeserializers$DateDeserializer(),

@@ -17,10 +17,10 @@ public abstract class SerializerFactory {
 
     public abstract SerializerFactory withSerializerModifier(BeanSerializerModifier beanSerializerModifier);
 
-    public abstract JsonSerializer createSerializer(SerializerProvider serializerProvider, JavaType javaType, BeanProperty beanProperty);
+    public abstract JsonSerializer<Object> createSerializer(SerializerProvider serializerProvider, JavaType javaType, BeanProperty beanProperty);
 
     public abstract TypeSerializer createTypeSerializer(SerializationConfig serializationConfig, JavaType javaType);
 
-    public abstract JsonSerializer createKeySerializer(SerializationConfig serializationConfig, JavaType javaType);
+    public abstract JsonSerializer<Object> createKeySerializer(SerializationConfig serializationConfig, JavaType javaType);
 }
 

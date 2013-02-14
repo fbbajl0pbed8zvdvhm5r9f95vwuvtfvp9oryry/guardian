@@ -14,29 +14,29 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class CollectionSerializer extends AsArraySerializerBase {
-    public CollectionSerializer(JavaType var1, boolean var2, TypeSerializer var3, BeanProperty var4, JsonSerializer var5) {
+public class CollectionSerializer extends AsArraySerializerBase<Collection<?>> {
+    public CollectionSerializer(JavaType var1, boolean var2, TypeSerializer var3, BeanProperty var4, JsonSerializer<Object> var5) {
         super(Collection.class, var1, var2, var3, var4, var5);
     }
 
-    public CollectionSerializer(CollectionSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer var4) {
+    public CollectionSerializer(CollectionSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer<?> var4) {
         super(var1, var2, var3, var4);
     }
 
     @Override
-    public ContainerSerializer _withValueTypeSerializer(TypeSerializer var1) {
+    public ContainerSerializer<?> _withValueTypeSerializer(TypeSerializer var1) {
         return new CollectionSerializer(this._elementType, this._staticTyping, var1, this._property, this._elementSerializer);
     }
 
-    public CollectionSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer var3) {
+    public CollectionSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer<?> var3) {
         return new CollectionSerializer(this, var1, var2, var3);
     }
 
-    public boolean isEmpty(Collection var1) {
+    public boolean isEmpty(Collection<?> var1) {
         return var1 == null || var1.isEmpty();
     }
 
-    public boolean hasSingleElement(Collection var1) {
+    public boolean hasSingleElement(Collection<?> var1) {
         Iterator var2 = var1.iterator();
         if (!var2.hasNext()) {
             return false;
@@ -46,7 +46,7 @@ public class CollectionSerializer extends AsArraySerializerBase {
         return !var2.hasNext();
     }
 
-    public void serializeContents(Collection var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serializeContents(Collection<?> var1, JsonGenerator var2, SerializerProvider var3) {
         if (this._elementSerializer != null) {
             this.serializeContentsUsing(var1, var2, var3, this._elementSerializer);
         } else {
@@ -90,7 +90,7 @@ public class CollectionSerializer extends AsArraySerializerBase {
         }
     }
 
-    public void serializeContentsUsing(Collection var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer var4) {
+    public void serializeContentsUsing(Collection<?> var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer<Object> var4) {
         Iterator var5 = var1.iterator();
         if (var5.hasNext()) {
             TypeSerializer var6 = this._valueTypeSerializer;

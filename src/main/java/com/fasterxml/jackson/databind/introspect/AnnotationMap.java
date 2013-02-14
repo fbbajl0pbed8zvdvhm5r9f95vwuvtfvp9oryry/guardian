@@ -8,18 +8,18 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class AnnotationMap implements Annotations {
-    protected HashMap _annotations;
+    protected HashMap<Class<? extends Annotation>, Annotation> _annotations;
 
     public AnnotationMap() {
     }
 
-    private AnnotationMap(HashMap var1) {
+    private AnnotationMap(HashMap<Class<? extends Annotation>, Annotation> var1) {
         this._annotations = var1;
     }
 
     @Override
-    public Annotation get(Class var1) {
-        return this._annotations == null ? null : (Annotation)this._annotations.get(var1);
+    public <A extends Annotation> A get(Class<A> var1) {
+        return (A)(this._annotations == null ? null : this._annotations.get(var1));
     }
 
     public static AnnotationMap merge(AnnotationMap var0, AnnotationMap var1) {
@@ -66,7 +66,7 @@ public final class AnnotationMap implements Annotations {
 
     protected final void _add(Annotation var1) {
         if (this._annotations == null) {
-            this._annotations = new HashMap();
+            this._annotations = new HashMap<>();
         }
 
         this._annotations.put(var1.annotationType(), var1);

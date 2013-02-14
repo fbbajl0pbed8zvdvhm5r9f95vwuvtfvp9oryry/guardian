@@ -94,7 +94,7 @@ public abstract class ListWidget {
         return var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.size() ? var6 : -1;
     }
 
-    public void setScrollButtonIds(List var1, int var2, int var3) {
+    public void setScrollButtonIds(List<ButtonWidget> var1, int var2, int var3) {
         this.upButtonId = var2;
         this.downButtonId = var3;
     }

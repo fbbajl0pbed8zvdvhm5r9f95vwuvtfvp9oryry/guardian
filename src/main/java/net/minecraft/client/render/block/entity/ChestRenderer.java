@@ -11,7 +11,7 @@ import net.minecraft.client.render.model.block.entity.LargeChestModel;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ChestRenderer extends BlockEntityRenderer {
+public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
     private ChestModel singleChestModel = new ChestModel();
     private ChestModel doubleChestModel = new LargeChestModel();
     private boolean isChristmas;

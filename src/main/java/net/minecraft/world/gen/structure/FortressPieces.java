@@ -23,7 +23,7 @@ public class FortressPieces {
     };
 
     private static FortressPieces__FortressPiece createPiece(
-        FortressPieces__FortressPieceWeight var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7
+        FortressPieces__FortressPieceWeight var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
     ) {
         Class var8 = var0.type;
         FortressPieces__FortressPiece var9 = null;

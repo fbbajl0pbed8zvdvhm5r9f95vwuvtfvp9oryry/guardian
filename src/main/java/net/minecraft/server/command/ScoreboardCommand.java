@@ -202,7 +202,7 @@ public class ScoreboardCommand extends AbstractCommand {
         String var4 = var2[var3++];
         String var5 = var2[var3++];
         Scoreboard var6 = this.getScoreboard();
-        ScoreboardCriterion var7 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var5);
+        ScoreboardCriterion var7 = ScoreboardCriterion.BY_NAME.get(var5);
         if (var7 == null) {
             String[] var12 = ScoreboardCriterion.BY_NAME.keySet().toArray(new String[0]);
             throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", listArgs(var12));
@@ -381,7 +381,7 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void emptyTeam(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         Team var5 = this.getTeam(var2[var3++]);
-        ArrayList var6 = new ArrayList(var5.getMembers());
+        ArrayList var6 = new ArrayList<>(var5.getMembers());
         if (var6.isEmpty()) {
             throw new CommandException("commands.scoreboard.teams.empty.alreadyEmpty");
         }
@@ -492,7 +492,7 @@ public class ScoreboardCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List<String> getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             return suggestMatching(var2, "objectives", "players", "teams");
         }
@@ -584,7 +584,7 @@ public class ScoreboardCommand extends AbstractCommand {
         return null;
     }
 
-    protected List getObjectives(boolean var1) {
+    protected List<String> getObjectives(boolean var1) {
         Collection var2 = this.getScoreboard().getObjectives();
         ArrayList var3 = new ArrayList();
 

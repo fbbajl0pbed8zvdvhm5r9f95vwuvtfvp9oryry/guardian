@@ -11,15 +11,15 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class DateDeserializers$CalendarDeserializer extends DateDeserializers$DateBasedDeserializer {
-    protected final Class _calendarClass;
+public class DateDeserializers$CalendarDeserializer extends DateDeserializers$DateBasedDeserializer<Calendar> {
+    protected final Class<? extends Calendar> _calendarClass;
 
     public DateDeserializers$CalendarDeserializer() {
         super(Calendar.class);
         this._calendarClass = null;
     }
 
-    public DateDeserializers$CalendarDeserializer(Class var1) {
+    public DateDeserializers$CalendarDeserializer(Class<? extends Calendar> var1) {
         super(var1);
         this._calendarClass = var1;
     }
@@ -44,7 +44,7 @@ public class DateDeserializers$CalendarDeserializer extends DateDeserializers$Da
         }
 
         try {
-            Calendar var4 = (Calendar)this._calendarClass.newInstance();
+            Calendar var4 = this._calendarClass.newInstance();
             var4.setTimeInMillis(var3.getTime());
             return var4;
         } catch (Exception var5) {

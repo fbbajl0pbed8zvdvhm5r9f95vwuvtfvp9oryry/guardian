@@ -7,7 +7,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
-class IntegratedServer__32794097 implements Callable {
+class IntegratedServer__32794097 implements Callable<String> {
     IntegratedServer__32794097(IntegratedServer var1) {
         this.f_59333033 = var1;
     }

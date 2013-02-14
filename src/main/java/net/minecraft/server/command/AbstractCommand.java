@@ -23,7 +23,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List getAliases() {
+    public List<String> getAliases() {
         return null;
     }
 
@@ -33,7 +33,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List<String> getSuggestions(CommandSource var1, String[] var2) {
         return null;
     }
 
@@ -142,7 +142,7 @@ public abstract class AbstractCommand implements Command {
         return var1.toString();
     }
 
-    public static String listArgs(Collection var0) {
+    public static String listArgs(Collection<String> var0) {
         return listArgs(var0.toArray(new String[0]));
     }
 
@@ -150,7 +150,7 @@ public abstract class AbstractCommand implements Command {
         return var1.regionMatches(true, 0, var0, 0, var0.length());
     }
 
-    public static List suggestMatching(String[] var0, String... var1) {
+    public static List<String> suggestMatching(String[] var0, String... var1) {
         String var2 = var0[var0.length - 1];
         ArrayList var3 = new ArrayList();
 
@@ -163,7 +163,7 @@ public abstract class AbstractCommand implements Command {
         return var3;
     }
 
-    public static List suggestMatching(String[] var0, Iterable var1) {
+    public static List<String> suggestMatching(String[] var0, Iterable<String> var1) {
         String var2 = var0[var0.length - 1];
         ArrayList var3 = new ArrayList();
 

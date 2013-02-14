@@ -9,6 +9,7 @@ import java.util.Currency;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Map.Entry;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -18,9 +19,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class StdJdkSerializers implements Provider {
+public class StdJdkSerializers implements Provider<Entry<Class<?>, Object>> {
     @Override
-    public Collection provide() {
+    public Collection<Entry<Class<?>, Object>> provide() {
         HashMap var1 = new HashMap();
         ToStringSerializer var2 = ToStringSerializer.instance;
         var1.put(URL.class, var2);

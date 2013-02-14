@@ -12,11 +12,11 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleKeyDeserializers implements KeyDeserializers {
-    protected HashMap _classMappings = null;
+    protected HashMap<ClassKey, KeyDeserializer> _classMappings = null;
 
-    public SimpleKeyDeserializers addDeserializer(Class var1, KeyDeserializer var2) {
+    public SimpleKeyDeserializers addDeserializer(Class<?> var1, KeyDeserializer var2) {
         if (this._classMappings == null) {
-            this._classMappings = new HashMap();
+            this._classMappings = new HashMap<>();
         }
 
         this._classMappings.put(new ClassKey(var1), var2);
@@ -25,7 +25,7 @@ public class SimpleKeyDeserializers implements KeyDeserializers {
 
     @Override
     public KeyDeserializer findKeyDeserializer(JavaType var1, DeserializationConfig var2, BeanDescription var3) {
-        return this._classMappings == null ? null : (KeyDeserializer)this._classMappings.get(new ClassKey(var1.getRawClass()));
+        return this._classMappings == null ? null : this._classMappings.get(new ClassKey(var1.getRawClass()));
     }
 }
 

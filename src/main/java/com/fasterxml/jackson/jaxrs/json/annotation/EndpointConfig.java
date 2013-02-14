@@ -18,7 +18,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class EndpointConfig {
-    protected Class _activeView;
+    protected Class<?> _activeView;
     protected String _rootName;
     protected DeserializationFeature[] _deserEnable;
     protected DeserializationFeature[] _deserDisable;
@@ -60,11 +60,11 @@ public class EndpointConfig {
                 } else if (var7 == JacksonFeatures.class) {
                     JacksonFeatures var9 = (JacksonFeatures)var6;
                     if (var2) {
-                        this._serEnable = (SerializationFeature[])nullIfEmpty(var9.serializationEnable());
-                        this._serDisable = (SerializationFeature[])nullIfEmpty(var9.serializationDisable());
+                        this._serEnable = nullIfEmpty(var9.serializationEnable());
+                        this._serDisable = nullIfEmpty(var9.serializationDisable());
                     } else {
-                        this._deserEnable = (DeserializationFeature[])nullIfEmpty(var9.deserializationEnable());
-                        this._deserDisable = (DeserializationFeature[])nullIfEmpty(var9.deserializationDisable());
+                        this._deserEnable = nullIfEmpty(var9.deserializationEnable());
+                        this._deserDisable = nullIfEmpty(var9.deserializationDisable());
                     }
                 } else if (var7 != JacksonAnnotationsInside.class) {
                     JacksonAnnotationsInside var10 = var7.getAnnotation(JacksonAnnotationsInside.class);
@@ -154,8 +154,8 @@ public class EndpointConfig {
         return var1;
     }
 
-    private static Object[] nullIfEmpty(Object[] var0) {
-        return var0 != null && var0.length != 0 ? var0 : null;
+    private static <T> T[] nullIfEmpty(T[] var0) {
+        return (T[])(var0 != null && var0.length != 0 ? var0 : null);
     }
 }
 

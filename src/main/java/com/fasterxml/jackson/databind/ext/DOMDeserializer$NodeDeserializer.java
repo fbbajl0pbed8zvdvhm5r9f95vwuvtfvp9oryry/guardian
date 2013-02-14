@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import org.w3c.dom.Node;
 
 @Environment(EnvType.CLIENT)
-public class DOMDeserializer$NodeDeserializer extends DOMDeserializer {
+public class DOMDeserializer$NodeDeserializer extends DOMDeserializer<Node> {
     public DOMDeserializer$NodeDeserializer() {
         super(Node.class);
     }

@@ -41,7 +41,7 @@ public class EnchantmentHelper {
         return 0;
     }
 
-    public static Map getEnchantments(ItemStack var0) {
+    public static Map<Integer, Integer> getEnchantments(ItemStack var0) {
         LinkedHashMap var1 = new LinkedHashMap();
         NbtList var2 = var0.id == Item.ENCHANTED_BOOK.id ? Item.ENCHANTED_BOOK.getStoredEnchantments(var0) : var0.getEnchantments();
         if (var2 != null) {
@@ -55,7 +55,7 @@ public class EnchantmentHelper {
         return var1;
     }
 
-    public static void setEnchantments(Map var0, ItemStack var1) {
+    public static void setEnchantments(Map<Integer, Integer> var0, ItemStack var1) {
         NbtList var2 = new NbtList();
 
         for (int var4 : var0.keySet()) {
@@ -218,7 +218,7 @@ public class EnchantmentHelper {
         return var1;
     }
 
-    public static List getEnchantmentEntries(Random var0, ItemStack var1, int var2) {
+    public static List<EnchantmentEntry> getEnchantmentEntries(Random var0, ItemStack var1, int var2) {
         Item var3 = var1.getItem();
         int var4 = var3.getEnchantability();
         if (var4 <= 0) {
@@ -237,7 +237,7 @@ public class EnchantmentHelper {
         ArrayList var8 = null;
         Map var9 = getAvailableEnchantmentEntries(var7, var1);
         if (var9 != null && !var9.isEmpty()) {
-            EnchantmentEntry var10 = (EnchantmentEntry)WeightedPicker.pick(var0, var9.values());
+            EnchantmentEntry var10 = WeightedPicker.pick(var0, var9.values());
             if (var10 != null) {
                 var8 = new ArrayList();
                 var8.add(var10);
@@ -262,7 +262,7 @@ public class EnchantmentHelper {
                     }
 
                     if (!var9.isEmpty()) {
-                        EnchantmentEntry var19 = (EnchantmentEntry)WeightedPicker.pick(var0, var9.values());
+                        EnchantmentEntry var19 = WeightedPicker.pick(var0, var9.values());
                         var8.add(var19);
                     }
                 }
@@ -272,7 +272,7 @@ public class EnchantmentHelper {
         return var8;
     }
 
-    public static Map getAvailableEnchantmentEntries(int var0, ItemStack var1) {
+    public static Map<Integer, EnchantmentEntry> getAvailableEnchantmentEntries(int var0, ItemStack var1) {
         Item var2 = var1.getItem();
         HashMap var3 = null;
         boolean var4 = var1.id == Item.BOOK.id;

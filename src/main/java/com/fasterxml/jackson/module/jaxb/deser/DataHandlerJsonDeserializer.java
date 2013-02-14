@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class DataHandlerJsonDeserializer extends StdScalarDeserializer {
+public class DataHandlerJsonDeserializer extends StdScalarDeserializer<DataHandler> {
     public DataHandlerJsonDeserializer() {
         super(DataHandler.class);
     }

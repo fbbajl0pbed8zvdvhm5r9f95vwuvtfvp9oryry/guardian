@@ -10,7 +10,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
 
-public class TradeOffers extends ArrayList {
+public class TradeOffers extends ArrayList<TradeOffer> {
     public TradeOffers() {
     }
 
@@ -20,7 +20,7 @@ public class TradeOffers extends ArrayList {
 
     public TradeOffer get(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
-            TradeOffer var6 = (TradeOffer)this.get(var3);
+            TradeOffer var6 = this.get(var3);
             return var1.id != var6.getPrimaryPayment().id
                     || (var2 != null || var6.hasSecondaryPayment())
                         && (!var6.hasSecondaryPayment() || var2 == null || var6.getSecondaryPayment().id != var2.id)
@@ -31,7 +31,7 @@ public class TradeOffers extends ArrayList {
         }
 
         for (int var4 = 0; var4 < this.size(); var4++) {
-            TradeOffer var5 = (TradeOffer)this.get(var4);
+            TradeOffer var5 = this.get(var4);
             if (var1.id == var5.getPrimaryPayment().id
                 && var1.size >= var5.getPrimaryPayment().size
                 && (
@@ -50,7 +50,7 @@ public class TradeOffers extends ArrayList {
 
     public void improve(TradeOffer var1) {
         for (int var2 = 0; var2 < this.size(); var2++) {
-            TradeOffer var3 = (TradeOffer)this.get(var2);
+            TradeOffer var3 = this.get(var2);
             if (var1.matchesPaymentItems(var3)) {
                 if (var1.isCheaperThan(var3)) {
                     this.set(var2, var1);
@@ -67,7 +67,7 @@ public class TradeOffers extends ArrayList {
         var1.writeByte((byte)(this.size() & 0xFF));
 
         for (int var2 = 0; var2 < this.size(); var2++) {
-            TradeOffer var3 = (TradeOffer)this.get(var2);
+            TradeOffer var3 = this.get(var2);
             Packet.writeItem(var3.getPrimaryPayment(), var1);
             Packet.writeItem(var3.getResult(), var1);
             ItemStack var4 = var3.getSecondaryPayment();
@@ -119,7 +119,7 @@ public class TradeOffers extends ArrayList {
         NbtList var2 = new NbtList("Recipes");
 
         for (int var3 = 0; var3 < this.size(); var3++) {
-            TradeOffer var4 = (TradeOffer)this.get(var3);
+            TradeOffer var4 = this.get(var3);
             var2.addElement(var4.toNbt());
         }
 

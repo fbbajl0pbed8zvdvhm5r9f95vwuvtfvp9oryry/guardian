@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class PropertyBasedObjectIdGenerator extends ObjectIdGenerators$PropertyGenerator {
-    public PropertyBasedObjectIdGenerator(Class var1) {
+    public PropertyBasedObjectIdGenerator(Class<?> var1) {
         super(var1);
     }
 
@@ -18,12 +18,12 @@ public class PropertyBasedObjectIdGenerator extends ObjectIdGenerators$PropertyG
     }
 
     @Override
-    public ObjectIdGenerator forScope(Class var1) {
+    public ObjectIdGenerator<Object> forScope(Class<?> var1) {
         return var1 == this._scope ? this : new PropertyBasedObjectIdGenerator(var1);
     }
 
     @Override
-    public ObjectIdGenerator newForSerialization(Object var1) {
+    public ObjectIdGenerator<Object> newForSerialization(Object var1) {
         return this;
     }
 

@@ -12,18 +12,18 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RootNameLookup {
-    protected LRUMap _rootNames;
+    protected LRUMap<ClassKey, SerializedString> _rootNames;
 
-    public SerializedString findRootName(JavaType var1, MapperConfig var2) {
+    public SerializedString findRootName(JavaType var1, MapperConfig<?> var2) {
         return this.findRootName(var1.getRawClass(), var2);
     }
 
-    public synchronized SerializedString findRootName(Class var1, MapperConfig var2) {
+    public synchronized SerializedString findRootName(Class<?> var1, MapperConfig<?> var2) {
         ClassKey var3 = new ClassKey(var1);
         if (this._rootNames == null) {
-            this._rootNames = new LRUMap(20, 200);
+            this._rootNames = new LRUMap<>(20, 200);
         } else {
-            SerializedString var4 = (SerializedString)this._rootNames.get(var3);
+            SerializedString var4 = this._rootNames.get(var3);
             if (var4 != null) {
                 return var4;
             }

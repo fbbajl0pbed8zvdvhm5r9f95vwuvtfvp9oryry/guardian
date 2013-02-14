@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.monster.SkeletonEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SkeletonRenderer extends UndeadMobRenderer {
+public class SkeletonRenderer extends UndeadMobRenderer<SkeletonEntity> {
     public SkeletonRenderer() {
         super(new SkeletonModel(), 0.5F);
     }

@@ -72,7 +72,7 @@ public class UnwrappingBeanPropertyWriter extends BeanPropertyWriter {
     }
 
     @Override
-    public void assignSerializer(JsonSerializer var1) {
+    public void assignSerializer(JsonSerializer<Object> var1) {
         super.assignSerializer(var1);
         if (this._serializer != null) {
             NameTransformer var2 = this._nameTransformer;
@@ -85,7 +85,7 @@ public class UnwrappingBeanPropertyWriter extends BeanPropertyWriter {
     }
 
     @Override
-    protected JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, Class var2, SerializerProvider var3) {
+    protected JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, Class<?> var2, SerializerProvider var3) {
         JsonSerializer var4;
         if (this._nonTrivialBaseType != null) {
             JavaType var5 = var3.constructSpecializedType(this._nonTrivialBaseType, var2);

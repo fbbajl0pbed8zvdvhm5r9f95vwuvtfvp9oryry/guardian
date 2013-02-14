@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class LRUMap extends LinkedHashMap {
+public class LRUMap<K, V> extends LinkedHashMap<K, V> {
     protected final int _maxEntries;
 
     public LRUMap(int var1, int var2) {
@@ -15,7 +15,7 @@ public class LRUMap extends LinkedHashMap {
     }
 
     @Override
-    protected boolean removeEldestEntry(Entry var1) {
+    protected boolean removeEldestEntry(Entry<K, V> var1) {
         return this.size() > this._maxEntries;
     }
 }

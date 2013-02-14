@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WitherRenderer extends MobRenderer {
+public class WitherRenderer extends MobRenderer<WitherEntity> {
     private int handModel = ((WitherModel)this.model).maxHands();
 
     public WitherRenderer() {

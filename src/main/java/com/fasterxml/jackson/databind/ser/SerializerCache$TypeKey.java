@@ -7,11 +7,11 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public final class SerializerCache$TypeKey {
     protected int _hashCode;
-    protected Class _class;
+    protected Class<?> _class;
     protected JavaType _type;
     protected boolean _isTyped;
 
-    public SerializerCache$TypeKey(Class var1, boolean var2) {
+    public SerializerCache$TypeKey(Class<?> var1, boolean var2) {
         this._class = var1;
         this._type = null;
         this._isTyped = var2;
@@ -25,7 +25,7 @@ public final class SerializerCache$TypeKey {
         this._hashCode = hash(var1, var2);
     }
 
-    private static final int hash(Class var0, boolean var1) {
+    private static final int hash(Class<?> var0, boolean var1) {
         int var2 = var0.getName().hashCode();
         if (var1) {
             var2++;
@@ -43,14 +43,14 @@ public final class SerializerCache$TypeKey {
         return var2;
     }
 
-    public void resetTyped(Class var1) {
+    public void resetTyped(Class<?> var1) {
         this._type = null;
         this._class = var1;
         this._isTyped = true;
         this._hashCode = hash(var1, true);
     }
 
-    public void resetUntyped(Class var1) {
+    public void resetUntyped(Class<?> var1) {
         this._type = null;
         this._class = var1;
         this._isTyped = false;

@@ -18,7 +18,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ItemRenderer extends EntityRenderer {
+public class ItemRenderer extends EntityRenderer<ItemEntity> {
     private BlockRenderer blockRenderer = new BlockRenderer();
     private Random random = new Random();
     public boolean useCustomDisplayColor = true;

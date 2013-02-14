@@ -9,7 +9,7 @@ import net.minecraft.client.render.model.block.entity.SignModel;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SignRenderer extends BlockEntityRenderer {
+public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
     private SignModel model = new SignModel();
 
     public void render(SignBlockEntity var1, double var2, double var4, double var6, float var8) {

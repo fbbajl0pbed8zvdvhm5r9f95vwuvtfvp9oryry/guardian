@@ -2,7 +2,6 @@ package net.minecraft.server.dedicated.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.util.logging.Logger;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -18,7 +17,6 @@ import net.minecraft.server.dedicated.DedicatedServer;
 
 @Environment(EnvType.SERVER)
 public class DedicatedServerGui extends JComponent {
-    public static Logger LOGGER = Logger.getLogger("Minecraft");
     private static boolean enabled = false;
     private DedicatedServer server;
 
@@ -69,7 +67,7 @@ public class DedicatedServerGui extends JComponent {
     private JComponent createLogPanel() {
         JPanel var1 = new JPanel(new BorderLayout());
         JTextArea var2 = new JTextArea();
-        LOGGER.addHandler(new LogHandler(var2));
+        this.server.getLogger().getLogger().addHandler(new LogHandler(var2));
         JScrollPane var3 = new JScrollPane(var2, 22, 30);
         var2.setEditable(false);
         JTextField var4 = new JTextField();

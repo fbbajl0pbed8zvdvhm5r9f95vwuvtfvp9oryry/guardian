@@ -1,6 +1,7 @@
 package com.fasterxml.jackson.databind.annotation;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotation;
+import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -13,6 +14,6 @@ import net.fabricmc.api.Environment;
 @JacksonAnnotation
 @Environment(EnvType.CLIENT)
 public @interface JsonTypeIdResolver {
-    Class value();
+    Class<? extends TypeIdResolver> value();
 }
 

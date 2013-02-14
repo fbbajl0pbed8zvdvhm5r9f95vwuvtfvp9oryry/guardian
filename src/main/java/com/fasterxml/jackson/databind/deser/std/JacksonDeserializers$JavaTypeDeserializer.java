@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JacksonDeserializers$JavaTypeDeserializer extends StdScalarDeserializer {
+public class JacksonDeserializers$JavaTypeDeserializer extends StdScalarDeserializer<JavaType> {
     public JacksonDeserializers$JavaTypeDeserializer() {
         super(JavaType.class);
     }
@@ -17,7 +17,7 @@ public class JacksonDeserializers$JavaTypeDeserializer extends StdScalarDeserial
         JsonToken var3 = var1.getCurrentToken();
         if (var3 == JsonToken.VALUE_STRING) {
             String var4 = var1.getText().trim();
-            return var4.length() == 0 ? (JavaType)this.getEmptyValue() : var2.getTypeFactory().constructFromCanonical(var4);
+            return var4.length() == 0 ? this.getEmptyValue() : var2.getTypeFactory().constructFromCanonical(var4);
         } else if (var3 == JsonToken.VALUE_EMBEDDED_OBJECT) {
             return (JavaType)var1.getEmbeddedObject();
         } else {

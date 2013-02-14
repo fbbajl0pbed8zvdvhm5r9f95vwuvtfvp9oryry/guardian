@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JdkDeserializers$CharsetDeserializer extends FromStringDeserializer {
+public class JdkDeserializers$CharsetDeserializer extends FromStringDeserializer<Charset> {
     public JdkDeserializers$CharsetDeserializer() {
         super(Charset.class);
     }

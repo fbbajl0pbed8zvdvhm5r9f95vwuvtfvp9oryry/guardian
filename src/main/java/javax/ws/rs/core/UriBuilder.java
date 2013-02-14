@@ -39,7 +39,7 @@ public abstract class UriBuilder {
         return var1;
     }
 
-    public static UriBuilder fromResource(Class var0) {
+    public static UriBuilder fromResource(Class<?> var0) {
         UriBuilder var1 = newInstance();
         var1.path(var0);
         return var1;
@@ -85,9 +85,9 @@ public abstract class UriBuilder {
 
     public abstract UriBuilder fragment(String string);
 
-    public abstract URI buildFromMap(Map map);
+    public abstract URI buildFromMap(Map<String, ? extends Object> map);
 
-    public abstract URI buildFromEncodedMap(Map map);
+    public abstract URI buildFromEncodedMap(Map<String, ? extends Object> map);
 
     public abstract URI build(Object... objects);
 

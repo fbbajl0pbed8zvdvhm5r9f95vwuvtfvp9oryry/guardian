@@ -127,7 +127,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    public boolean canExplode(Class var1) {
+    public boolean canExplode(Class<? extends MobEntity> var1) {
         return this.isPlayerCreated() && PlayerEntity.class.isAssignableFrom(var1) ? false : super.canExplode(var1);
     }
 

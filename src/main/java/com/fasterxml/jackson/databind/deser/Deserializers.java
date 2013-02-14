@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.BeanDescription;
 import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.KeyDeserializer;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
 import com.fasterxml.jackson.databind.type.ArrayType;
@@ -16,52 +17,52 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Deserializers {
-    JsonDeserializer findArrayDeserializer(
+    JsonDeserializer<?> findArrayDeserializer(
         ArrayType arrayType,
         DeserializationConfig deserializationConfig,
         BeanDescription beanDescription,
         TypeDeserializer typeDeserializer,
-        JsonDeserializer jsonDeserializer
+        JsonDeserializer<?> jsonDeserializer
     );
 
-    JsonDeserializer findCollectionDeserializer(
+    JsonDeserializer<?> findCollectionDeserializer(
         CollectionType collectionType,
         DeserializationConfig deserializationConfig,
         BeanDescription beanDescription,
         TypeDeserializer typeDeserializer,
-        JsonDeserializer jsonDeserializer
+        JsonDeserializer<?> jsonDeserializer
     );
 
-    JsonDeserializer findCollectionLikeDeserializer(
+    JsonDeserializer<?> findCollectionLikeDeserializer(
         CollectionLikeType collectionLikeType,
         DeserializationConfig deserializationConfig,
         BeanDescription beanDescription,
         TypeDeserializer typeDeserializer,
-        JsonDeserializer jsonDeserializer
+        JsonDeserializer<?> jsonDeserializer
     );
 
-    JsonDeserializer findEnumDeserializer(Class class_, DeserializationConfig deserializationConfig, BeanDescription beanDescription);
+    JsonDeserializer<?> findEnumDeserializer(Class<?> class_, DeserializationConfig deserializationConfig, BeanDescription beanDescription);
 
-    JsonDeserializer findMapDeserializer(
+    JsonDeserializer<?> findMapDeserializer(
         MapType mapType,
         DeserializationConfig deserializationConfig,
         BeanDescription beanDescription,
         KeyDeserializer keyDeserializer,
         TypeDeserializer typeDeserializer,
-        JsonDeserializer jsonDeserializer
+        JsonDeserializer<?> jsonDeserializer
     );
 
-    JsonDeserializer findMapLikeDeserializer(
+    JsonDeserializer<?> findMapLikeDeserializer(
         MapLikeType mapLikeType,
         DeserializationConfig deserializationConfig,
         BeanDescription beanDescription,
         KeyDeserializer keyDeserializer,
         TypeDeserializer typeDeserializer,
-        JsonDeserializer jsonDeserializer
+        JsonDeserializer<?> jsonDeserializer
     );
 
-    JsonDeserializer findTreeNodeDeserializer(Class class_, DeserializationConfig deserializationConfig, BeanDescription beanDescription);
+    JsonDeserializer<?> findTreeNodeDeserializer(Class<? extends JsonNode> class_, DeserializationConfig deserializationConfig, BeanDescription beanDescription);
 
-    JsonDeserializer findBeanDeserializer(JavaType javaType, DeserializationConfig deserializationConfig, BeanDescription beanDescription);
+    JsonDeserializer<?> findBeanDeserializer(JavaType javaType, DeserializationConfig deserializationConfig, BeanDescription beanDescription);
 }
 

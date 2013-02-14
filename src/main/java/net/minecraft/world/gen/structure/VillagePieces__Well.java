@@ -24,7 +24,7 @@ public class VillagePieces__Well extends VillagePieces__VillagePiece {
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List var2, Random var3) {
+    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
         VillagePieces.m_83591881(
             (VillagePieces__Start)var1, var2, var3, this.bounds.minX - 1, this.bounds.maxY - 4, this.bounds.minZ + 1, 1, this.getGenerationDepth()
         );

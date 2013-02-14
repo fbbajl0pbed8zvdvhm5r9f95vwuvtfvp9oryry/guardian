@@ -27,8 +27,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class DefaultSerializerProvider extends SerializerProvider {
-    protected IdentityHashMap _seenObjectIds;
-    protected ArrayList _objectIdGenerators;
+    protected IdentityHashMap<Object, WritableObjectId> _seenObjectIds;
+    protected ArrayList<ObjectIdGenerator<?>> _objectIdGenerators;
 
     protected DefaultSerializerProvider() {
     }
@@ -117,7 +117,7 @@ public abstract class DefaultSerializerProvider extends SerializerProvider {
         }
     }
 
-    public JsonSchema generateJsonSchema(Class var1) {
+    public JsonSchema generateJsonSchema(Class<?> var1) {
         if (var1 == null) {
             throw new IllegalArgumentException("A class must be provided");
         } else {
@@ -131,7 +131,7 @@ public abstract class DefaultSerializerProvider extends SerializerProvider {
         }
     }
 
-    public boolean hasSerializerFor(Class var1) {
+    public boolean hasSerializerFor(Class<?> var1) {
         return this._findExplicitUntypedSerializer(var1, null) != null;
     }
 
@@ -144,25 +144,25 @@ public abstract class DefaultSerializerProvider extends SerializerProvider {
     }
 
     @Override
-    public ObjectIdGenerator objectIdGeneratorInstance(Annotated var1, ObjectIdInfo var2) {
+    public ObjectIdGenerator<?> objectIdGeneratorInstance(Annotated var1, ObjectIdInfo var2) {
         Class var3 = var2.getGeneratorType();
         HandlerInstantiator var4 = this._config.getHandlerInstantiator();
         ObjectIdGenerator var5;
         if (var4 != null) {
             var5 = var4.objectIdGeneratorInstance(this._config, var1, var3);
         } else {
-            var5 = (ObjectIdGenerator)ClassUtil.createInstance(var3, this._config.canOverrideAccessModifiers());
+            var5 = ClassUtil.createInstance(var3, this._config.canOverrideAccessModifiers());
         }
 
         return var5.forScope(var2.getScope());
     }
 
     @Override
-    public WritableObjectId findObjectId(Object var1, ObjectIdGenerator var2) {
+    public WritableObjectId findObjectId(Object var1, ObjectIdGenerator<?> var2) {
         if (this._seenObjectIds == null) {
-            this._seenObjectIds = new IdentityHashMap();
+            this._seenObjectIds = new IdentityHashMap<>();
         } else {
-            WritableObjectId var3 = (WritableObjectId)this._seenObjectIds.get(var1);
+            WritableObjectId var3 = this._seenObjectIds.get(var1);
             if (var3 != null) {
                 return var3;
             }
@@ -170,12 +170,12 @@ public abstract class DefaultSerializerProvider extends SerializerProvider {
 
         ObjectIdGenerator var7 = null;
         if (this._objectIdGenerators == null) {
-            this._objectIdGenerators = new ArrayList(8);
+            this._objectIdGenerators = new ArrayList<>(8);
         } else {
             int var4 = 0;
 
             for (int var5 = this._objectIdGenerators.size(); var4 < var5; var4++) {
-                ObjectIdGenerator var6 = (ObjectIdGenerator)this._objectIdGenerators.get(var4);
+                ObjectIdGenerator var6 = this._objectIdGenerators.get(var4);
                 if (var6.canUseFor(var2)) {
                     var7 = var6;
                     break;
@@ -194,7 +194,7 @@ public abstract class DefaultSerializerProvider extends SerializerProvider {
     }
 
     @Override
-    public JsonSerializer serializerInstance(Annotated var1, Object var2) {
+    public JsonSerializer<Object> serializerInstance(Annotated var1, Object var2) {
         if (var2 == null) {
             return null;
         }
@@ -224,7 +224,7 @@ public abstract class DefaultSerializerProvider extends SerializerProvider {
             if (var5 != null) {
                 var3 = var5.serializerInstance(this._config, var1, var4);
             } else {
-                var3 = (JsonSerializer)ClassUtil.createInstance(var4, this._config.canOverrideAccessModifiers());
+                var3 = ClassUtil.createInstance(var4, this._config.canOverrideAccessModifiers());
             }
         }
 

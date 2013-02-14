@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class GetRequest extends RealmsRequest {
+public class GetRequest extends RealmsRequest<GetRequest> {
     public GetRequest(String var1, int var2, int var3) {
         super(var1, var2, var3);
     }

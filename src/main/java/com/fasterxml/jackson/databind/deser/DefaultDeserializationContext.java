@@ -22,7 +22,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class DefaultDeserializationContext extends DeserializationContext {
-    protected LinkedHashMap _objectIds;
+    protected LinkedHashMap<ObjectIdGenerator$IdKey, ReadableObjectId> _objectIds;
 
     protected DefaultDeserializationContext(DeserializerFactory var1, DeserializerCache var2) {
         super(var1, var2);
@@ -37,12 +37,12 @@ public abstract class DefaultDeserializationContext extends DeserializationConte
     }
 
     @Override
-    public ReadableObjectId findObjectId(Object var1, ObjectIdGenerator var2) {
+    public ReadableObjectId findObjectId(Object var1, ObjectIdGenerator<?> var2) {
         ObjectIdGenerator$IdKey var3 = var2.key(var1);
         if (this._objectIds == null) {
-            this._objectIds = new LinkedHashMap();
+            this._objectIds = new LinkedHashMap<>();
         } else {
-            ReadableObjectId var4 = (ReadableObjectId)this._objectIds.get(var3);
+            ReadableObjectId var4 = this._objectIds.get(var3);
             if (var4 != null) {
                 return var4;
             }
@@ -54,21 +54,21 @@ public abstract class DefaultDeserializationContext extends DeserializationConte
     }
 
     @Override
-    public ObjectIdGenerator objectIdGeneratorInstance(Annotated var1, ObjectIdInfo var2) {
+    public ObjectIdGenerator<?> objectIdGeneratorInstance(Annotated var1, ObjectIdInfo var2) {
         Class var3 = var2.getGeneratorType();
         HandlerInstantiator var4 = this._config.getHandlerInstantiator();
         ObjectIdGenerator var5;
         if (var4 != null) {
             var5 = var4.objectIdGeneratorInstance(this._config, var1, var3);
         } else {
-            var5 = (ObjectIdGenerator)ClassUtil.createInstance(var3, this._config.canOverrideAccessModifiers());
+            var5 = ClassUtil.createInstance(var3, this._config.canOverrideAccessModifiers());
         }
 
         return var5.forScope(var2.getScope());
     }
 
     @Override
-    public JsonDeserializer deserializerInstance(Annotated var1, Object var2) {
+    public JsonDeserializer<Object> deserializerInstance(Annotated var1, Object var2) {
         if (var2 == null) {
             return null;
         }
@@ -98,7 +98,7 @@ public abstract class DefaultDeserializationContext extends DeserializationConte
             if (var5 != null) {
                 var3 = var5.deserializerInstance(this._config, var1, var4);
             } else {
-                var3 = (JsonDeserializer)ClassUtil.createInstance(var4, this._config.canOverrideAccessModifiers());
+                var3 = ClassUtil.createInstance(var4, this._config.canOverrideAccessModifiers());
             }
         }
 
@@ -140,7 +140,7 @@ public abstract class DefaultDeserializationContext extends DeserializationConte
             if (var5 != null) {
                 var3 = var5.keyDeserializerInstance(this._config, var1, var4);
             } else {
-                var3 = (KeyDeserializer)ClassUtil.createInstance(var4, this._config.canOverrideAccessModifiers());
+                var3 = ClassUtil.createInstance(var4, this._config.canOverrideAccessModifiers());
             }
         }
 

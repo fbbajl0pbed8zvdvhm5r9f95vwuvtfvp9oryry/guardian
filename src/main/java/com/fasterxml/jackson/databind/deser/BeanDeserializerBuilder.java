@@ -29,10 +29,10 @@ import net.fabricmc.api.Environment;
 public class BeanDeserializerBuilder {
     protected final BeanDescription _beanDesc;
     protected final boolean _defaultViewInclusion;
-    protected final Map _properties = new LinkedHashMap();
-    protected List _injectables;
-    protected HashMap _backRefProperties;
-    protected HashSet _ignorableProps;
+    protected final Map<String, SettableBeanProperty> _properties = new LinkedHashMap<>();
+    protected List<ValueInjector> _injectables;
+    protected HashMap<String, SettableBeanProperty> _backRefProperties;
+    protected HashSet<String> _ignorableProps;
     protected ValueInstantiator _valueInstantiator;
     protected ObjectIdReader _objectIdReader;
     protected SettableAnyProperty _anySetter;
@@ -56,8 +56,8 @@ public class BeanDeserializerBuilder {
         this._defaultViewInclusion = var1._defaultViewInclusion;
     }
 
-    private static HashMap _copy(HashMap var0) {
-        return var0 == null ? null : new HashMap(var0);
+    private static HashMap<String, SettableBeanProperty> _copy(HashMap<String, SettableBeanProperty> var0) {
+        return var0 == null ? null : new HashMap<>(var0);
     }
 
     public void addOrReplaceProperty(SettableBeanProperty var1, boolean var2) {
@@ -73,7 +73,7 @@ public class BeanDeserializerBuilder {
 
     public void addBackReferenceProperty(String var1, SettableBeanProperty var2) {
         if (this._backRefProperties == null) {
-            this._backRefProperties = new HashMap(4);
+            this._backRefProperties = new HashMap<>(4);
         }
 
         this._backRefProperties.put(var1, var2);
@@ -84,7 +84,7 @@ public class BeanDeserializerBuilder {
 
     public void addInjectable(String var1, JavaType var2, Annotations var3, AnnotatedMember var4, Object var5) {
         if (this._injectables == null) {
-            this._injectables = new ArrayList();
+            this._injectables = new ArrayList<>();
         }
 
         this._injectables.add(new ValueInjector(var1, var2, var3, var4, var5));
@@ -92,7 +92,7 @@ public class BeanDeserializerBuilder {
 
     public void addIgnorable(String var1) {
         if (this._ignorableProps == null) {
-            this._ignorableProps = new HashSet();
+            this._ignorableProps = new HashSet<>();
         }
 
         this._ignorableProps.add(var1);
@@ -126,12 +126,12 @@ public class BeanDeserializerBuilder {
         this._builderConfig = var2;
     }
 
-    public Iterator getProperties() {
+    public Iterator<SettableBeanProperty> getProperties() {
         return this._properties.values().iterator();
     }
 
     public SettableBeanProperty findProperty(String var1) {
-        return (SettableBeanProperty)this._properties.get(var1);
+        return this._properties.get(var1);
     }
 
     public boolean hasProperty(String var1) {
@@ -139,7 +139,7 @@ public class BeanDeserializerBuilder {
     }
 
     public SettableBeanProperty removeProperty(String var1) {
-        return (SettableBeanProperty)this._properties.remove(var1);
+        return this._properties.remove(var1);
     }
 
     public SettableAnyProperty getAnySetter() {
@@ -150,7 +150,7 @@ public class BeanDeserializerBuilder {
         return this._valueInstantiator;
     }
 
-    public List getInjectables() {
+    public List<ValueInjector> getInjectables() {
         return this._injectables;
     }
 
@@ -192,7 +192,7 @@ public class BeanDeserializerBuilder {
         return new AbstractDeserializer(this, this._beanDesc, this._backRefProperties);
     }
 
-    public JsonDeserializer buildBuilderBased(JavaType var1, String var2) {
+    public JsonDeserializer<?> buildBuilderBased(JavaType var1, String var2) {
         if (this._buildMethod == null) {
             throw new IllegalArgumentException("Builder class " + this._beanDesc.getBeanClass().getName() + " does not have build method '" + var2 + "()'");
         }

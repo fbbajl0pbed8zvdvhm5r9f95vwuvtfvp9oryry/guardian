@@ -250,7 +250,7 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
         this.setBaseShapeForCollisions(var1, var2, var3, var4);
         super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
         boolean var8 = this.isInnerStair(var1, var2, var3, var4);

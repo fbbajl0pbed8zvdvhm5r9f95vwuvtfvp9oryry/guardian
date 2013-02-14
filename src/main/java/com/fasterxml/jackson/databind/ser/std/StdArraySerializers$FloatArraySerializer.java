@@ -17,7 +17,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class StdArraySerializers$FloatArraySerializer extends StdArraySerializers$TypedPrimitiveArraySerializer {
+public final class StdArraySerializers$FloatArraySerializer extends StdArraySerializers$TypedPrimitiveArraySerializer<float[]> {
     private static final JavaType VALUE_TYPE = TypeFactory.defaultInstance().uncheckedSimpleType(float.class);
 
     public StdArraySerializers$FloatArraySerializer() {
@@ -29,7 +29,7 @@ public final class StdArraySerializers$FloatArraySerializer extends StdArraySeri
     }
 
     @Override
-    public ContainerSerializer _withValueTypeSerializer(TypeSerializer var1) {
+    public ContainerSerializer<?> _withValueTypeSerializer(TypeSerializer var1) {
         return new StdArraySerializers$FloatArraySerializer(this, this._property, var1);
     }
 
@@ -39,7 +39,7 @@ public final class StdArraySerializers$FloatArraySerializer extends StdArraySeri
     }
 
     @Override
-    public JsonSerializer getContentSerializer() {
+    public JsonSerializer<?> getContentSerializer() {
         return null;
     }
 

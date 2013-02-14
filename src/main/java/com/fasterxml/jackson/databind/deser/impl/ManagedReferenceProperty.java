@@ -27,7 +27,7 @@ public final class ManagedReferenceProperty extends SettableBeanProperty {
         this._isContainer = var5;
     }
 
-    protected ManagedReferenceProperty(ManagedReferenceProperty var1, JsonDeserializer var2) {
+    protected ManagedReferenceProperty(ManagedReferenceProperty var1, JsonDeserializer<?> var2) {
         super(var1, var2);
         this._referenceName = var1._referenceName;
         this._isContainer = var1._isContainer;
@@ -47,12 +47,12 @@ public final class ManagedReferenceProperty extends SettableBeanProperty {
         return new ManagedReferenceProperty(this, var1);
     }
 
-    public ManagedReferenceProperty withValueDeserializer(JsonDeserializer var1) {
+    public ManagedReferenceProperty withValueDeserializer(JsonDeserializer<?> var1) {
         return new ManagedReferenceProperty(this, var1);
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._managedProperty.getAnnotation(var1);
     }
 

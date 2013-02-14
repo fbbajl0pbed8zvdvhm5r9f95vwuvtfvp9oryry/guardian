@@ -6,7 +6,6 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Arrays;
 import java.util.Random;
-import java.util.logging.Logger;
 import javax.crypto.SecretKey;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.network.RemoteConnection;
@@ -25,12 +24,11 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.text.StringUtils;
 
 public class ServerLoginNetworkHandler extends PacketHandler {
-    private byte[] nonce;
-    public static Logger LOGGER = Logger.getLogger("Minecraft");
     private static Random RANDOM = new Random();
-    public RemoteConnection connection;
+    private byte[] nonce;
+    private final MinecraftServer server;
+    public final RemoteConnection connection;
     public boolean disconnected = false;
-    private MinecraftServer server;
     private int ticks = 0;
     private String playerName = null;
     private volatile boolean accepted = false;
@@ -40,7 +38,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     public ServerLoginNetworkHandler(MinecraftServer var1, Socket var2, String var3) {
         this.server = var1;
-        this.connection = new RemoteConnection(var2, var3, this, var1.getKeyPair().getPrivate());
+        this.connection = new RemoteConnection(var1.getLogger(), var2, var3, this, var1.getKeyPair().getPrivate());
         this.connection.lag = 0;
     }
 
@@ -58,7 +56,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     public void disconnect(String var1) {
         try {
-            LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
+            this.server.getLogger().info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
             this.connection.send(new DisconnectPacket(var1));
             this.connection.close();
             this.disconnected = true;
@@ -137,7 +135,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     @Override
     public void onDisconnect(String var1, Object[] var2) {
-        LOGGER.info(this.getConnectionInfo() + " lost connection");
+        this.server.getLogger().info(this.getConnectionInfo() + " lost connection");
         this.disconnected = true;
     }
 

@@ -108,7 +108,9 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         }
 
         if (var1 != MinecraftServer.getInstance()) {
-            MinecraftServer.LOGGER.info("[" + var1.getCommandSourceName() + ": " + MinecraftServer.getInstance().sendMessage(var3, var4) + "]");
+            MinecraftServer.getInstance()
+                .getLogger()
+                .info("[" + var1.getCommandSourceName() + ": " + MinecraftServer.getInstance().sendMessage(var3, var4) + "]");
         }
 
         if ((var2 & 1) != 1) {

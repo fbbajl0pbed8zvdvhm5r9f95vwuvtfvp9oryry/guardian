@@ -18,7 +18,7 @@ public @interface JsonTypeInfo {
 
     String property() default "";
 
-    Class defaultImpl() default JsonTypeInfo$None.class;
+    Class<?> defaultImpl() default JsonTypeInfo$None.class;
 
     boolean visible() default false;
 }

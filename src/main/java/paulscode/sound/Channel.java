@@ -22,7 +22,7 @@ public class Channel {
         this.logger = null;
     }
 
-    public boolean preLoadBuffers(LinkedList var1) {
+    public boolean preLoadBuffers(LinkedList<byte[]> var1) {
         return true;
     }
 

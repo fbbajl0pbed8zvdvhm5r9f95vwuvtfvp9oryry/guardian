@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 public interface Request {
     String getMethod();
 
-    Variant selectVariant(List list);
+    Variant selectVariant(List<Variant> list);
 
     Response$ResponseBuilder evaluatePreconditions(EntityTag entityTag);
 

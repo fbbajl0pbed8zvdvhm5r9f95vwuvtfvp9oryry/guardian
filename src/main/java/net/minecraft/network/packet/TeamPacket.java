@@ -12,7 +12,7 @@ public class TeamPacket extends Packet {
     public String displayName = "";
     public String prefix = "";
     public String suffix = "";
-    public Collection members = new ArrayList();
+    public Collection<String> members = new ArrayList<>();
     public int action = 0;
     public boolean f_55588520 = false;
 
@@ -34,7 +34,7 @@ public class TeamPacket extends Packet {
         }
     }
 
-    public TeamPacket(Team var1, Collection var2, int var3) {
+    public TeamPacket(Team var1, Collection<String> var2, int var3) {
         if (var3 != 3 && var3 != 4) {
             throw new IllegalArgumentException("Method must be join or leave for player constructor");
         }

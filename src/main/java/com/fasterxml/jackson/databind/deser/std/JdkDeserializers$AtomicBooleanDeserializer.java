@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JdkDeserializers$AtomicBooleanDeserializer extends StdScalarDeserializer {
+public class JdkDeserializers$AtomicBooleanDeserializer extends StdScalarDeserializer<AtomicBoolean> {
     public JdkDeserializers$AtomicBooleanDeserializer() {
         super(AtomicBoolean.class);
     }

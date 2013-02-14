@@ -13,12 +13,12 @@ public class FortressPieces__NetherwartFarm extends FortressPieces__FortressPiec
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List var2, Random var3) {
+    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
         this.generatePieceForward((FortressPieces__Start)var1, var2, var3, 5, 3, true);
         this.generatePieceForward((FortressPieces__Start)var1, var2, var3, 5, 11, true);
     }
 
-    public static FortressPieces__NetherwartFarm of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static FortressPieces__NetherwartFarm of(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -5, -3, 0, 13, 14, 13, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
             ? new FortressPieces__NetherwartFarm(var6, var1, var7, var5)

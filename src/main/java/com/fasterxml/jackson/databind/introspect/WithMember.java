@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface WithMember {
-    Object withMember(AnnotatedMember annotatedMember);
+public interface WithMember<T> {
+    T withMember(AnnotatedMember annotatedMember);
 }
 

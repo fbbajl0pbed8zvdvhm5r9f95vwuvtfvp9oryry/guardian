@@ -9,13 +9,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface MessageBodyWriter {
-    boolean isWriteable(Class class_, Type type, Annotation[] annotations, MediaType mediaType);
+public interface MessageBodyWriter<T> {
+    boolean isWriteable(Class<?> class_, Type type, Annotation[] annotations, MediaType mediaType);
 
-    long getSize(Object object, Class class_, Type type, Annotation[] annotations, MediaType mediaType);
+    long getSize(T object, Class<?> class_, Type type, Annotation[] annotations, MediaType mediaType);
 
     void writeTo(
-        Object object, Class class_, Type type, Annotation[] annotations, MediaType mediaType, MultivaluedMap multivaluedMap, OutputStream outputStream
+        T object,
+        Class<?> class_,
+        Type type,
+        Annotation[] annotations,
+        MediaType mediaType,
+        MultivaluedMap<String, Object> multivaluedMap,
+        OutputStream outputStream
     );
 }
 

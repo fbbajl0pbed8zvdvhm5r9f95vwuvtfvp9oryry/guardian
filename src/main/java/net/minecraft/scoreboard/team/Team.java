@@ -8,7 +8,7 @@ import net.minecraft.scoreboard.Scoreboard;
 public class Team {
     private final Scoreboard scoreboard;
     private final String name;
-    private final Set members = new HashSet();
+    private final Set<String> members = new HashSet<>();
     private String displayName;
     private String prefix = "";
     private String suffix = "";
@@ -37,7 +37,7 @@ public class Team {
         this.scoreboard.onTeamUpdated(this);
     }
 
-    public Collection getMembers() {
+    public Collection<String> getMembers() {
         return this.members;
     }
 

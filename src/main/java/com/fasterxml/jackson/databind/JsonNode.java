@@ -9,15 +9,16 @@ import java.math.BigInteger;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class JsonNode implements TreeNode, Iterable {
-    protected static final List NO_NODES = Collections.emptyList();
-    protected static final List NO_STRINGS = Collections.emptyList();
+public abstract class JsonNode implements TreeNode, Iterable<JsonNode> {
+    protected static final List<JsonNode> NO_NODES = Collections.emptyList();
+    protected static final List<String> NO_STRINGS = Collections.emptyList();
 
-    public abstract JsonNode deepCopy();
+    public abstract <T extends JsonNode> T deepCopy();
 
     public boolean isValueNode() {
         return false;
@@ -193,12 +194,12 @@ public abstract class JsonNode implements TreeNode, Iterable {
 
     public abstract JsonNode findValue(String string);
 
-    public final List findValues(String var1) {
+    public final List<JsonNode> findValues(String var1) {
         List var2 = this.findValues(var1, null);
         return var2 == null ? Collections.emptyList() : var2;
     }
 
-    public final List findValuesAsText(String var1) {
+    public final List<String> findValuesAsText(String var1) {
         List var2 = this.findValuesAsText(var1, null);
         return var2 == null ? Collections.emptyList() : var2;
     }
@@ -207,35 +208,35 @@ public abstract class JsonNode implements TreeNode, Iterable {
 
     public abstract JsonNode findParent(String string);
 
-    public final List findParents(String var1) {
+    public final List<JsonNode> findParents(String var1) {
         List var2 = this.findParents(var1, null);
         return var2 == null ? Collections.emptyList() : var2;
     }
 
-    public abstract List findValues(String string, List list);
+    public abstract List<JsonNode> findValues(String string, List<JsonNode> list);
 
-    public abstract List findValuesAsText(String string, List list);
+    public abstract List<String> findValuesAsText(String string, List<String> list);
 
-    public abstract List findParents(String string, List list);
+    public abstract List<JsonNode> findParents(String string, List<JsonNode> list);
 
     public int size() {
         return 0;
     }
 
     @Override
-    public final Iterator iterator() {
+    public final Iterator<JsonNode> iterator() {
         return this.elements();
     }
 
-    public Iterator elements() {
+    public Iterator<JsonNode> elements() {
         return NO_NODES.iterator();
     }
 
-    public Iterator fieldNames() {
+    public Iterator<String> fieldNames() {
         return NO_STRINGS.iterator();
     }
 
-    public Iterator fields() {
+    public Iterator<Entry<String, JsonNode>> fields() {
         List var1 = Collections.emptyList();
         return var1.iterator();
     }

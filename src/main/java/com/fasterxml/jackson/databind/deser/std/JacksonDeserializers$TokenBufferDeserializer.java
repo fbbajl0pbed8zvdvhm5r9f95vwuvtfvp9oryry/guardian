@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class JacksonDeserializers$TokenBufferDeserializer extends StdScalarDeserializer {
+public class JacksonDeserializers$TokenBufferDeserializer extends StdScalarDeserializer<TokenBuffer> {
     public JacksonDeserializers$TokenBufferDeserializer() {
         super(TokenBuffer.class);
     }

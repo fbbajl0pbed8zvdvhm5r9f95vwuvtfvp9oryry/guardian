@@ -27,12 +27,12 @@ final class JsonConstants extends JsonNode {
     }
 
     @Override
-    public Map getFields() {
+    public Map<JsonStringNode, JsonNode> getFields() {
         throw new IllegalStateException("Attempt to get fields on a JsonNode without fields.");
     }
 
     @Override
-    public List getElements() {
+    public List<JsonNode> getElements() {
         throw new IllegalStateException("Attempt to get elements on a JsonNode without elements.");
     }
 }

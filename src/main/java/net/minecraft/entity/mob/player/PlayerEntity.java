@@ -591,7 +591,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.put("Inventory", this.inventory.writeNbt(new NbtList()));
+        var1.put("Inventory", this.inventory.writeNbt(new NbtList<>()));
         var1.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         var1.putBoolean("Sleeping", this.sleeping);
         var1.putShort("SleepTimer", (short)this.sleepingTime);

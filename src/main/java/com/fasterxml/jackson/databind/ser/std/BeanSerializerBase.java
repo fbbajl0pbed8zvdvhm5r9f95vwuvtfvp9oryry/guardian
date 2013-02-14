@@ -41,7 +41,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class BeanSerializerBase extends StdSerializer implements SchemaAware, ContextualSerializer, ResolvableSerializer {
+public abstract class BeanSerializerBase extends StdSerializer<Object> implements SchemaAware, ContextualSerializer, ResolvableSerializer {
     protected static final BeanPropertyWriter[] NO_PROPS = new BeanPropertyWriter[0];
     protected final BeanPropertyWriter[] _props;
     protected final BeanPropertyWriter[] _filteredProps;
@@ -180,7 +180,7 @@ public abstract class BeanSerializerBase extends StdSerializer implements Schema
 
                 JsonSerializer var11 = var1.findValueSerializer(var10, var5);
                 if (var10.isContainerType()) {
-                    TypeSerializer var8 = (TypeSerializer)var10.getContentType().getTypeHandler();
+                    TypeSerializer var8 = var10.getContentType().getTypeHandler();
                     if (var8 != null && var11 instanceof ContainerSerializer) {
                         ContainerSerializer var9 = ((ContainerSerializer)var11).withValueTypeSerializer(var8);
                         var11 = var9;
@@ -203,7 +203,7 @@ public abstract class BeanSerializerBase extends StdSerializer implements Schema
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         ObjectIdWriter var3 = this._objectIdWriter;
         String[] var4 = null;
         AnnotationIntrospector var5 = var1.getAnnotationIntrospector();

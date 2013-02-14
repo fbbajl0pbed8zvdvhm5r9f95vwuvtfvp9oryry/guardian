@@ -7,9 +7,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class StdKeyDeserializer$StringCtorKeyDeserializer extends StdKeyDeserializer {
-    protected final Constructor _ctor;
+    protected final Constructor<?> _ctor;
 
-    public StdKeyDeserializer$StringCtorKeyDeserializer(Constructor var1) {
+    public StdKeyDeserializer$StringCtorKeyDeserializer(Constructor<?> var1) {
         super(var1.getDeclaringClass());
         this._ctor = var1;
     }

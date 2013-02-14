@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.monster.SlimeEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SlimeRenderer extends MobRenderer {
+public class SlimeRenderer extends MobRenderer<SlimeEntity> {
     private Model innerModel;
 
     public SlimeRenderer(Model var1, Model var2, float var3) {

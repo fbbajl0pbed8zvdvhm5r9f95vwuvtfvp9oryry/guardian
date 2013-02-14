@@ -17,7 +17,7 @@ import net.fabricmc.api.Environment;
     fieldVisibility = JsonAutoDetect$Visibility.PUBLIC_ONLY
 )
 @Environment(EnvType.CLIENT)
-public class VisibilityChecker$Std implements VisibilityChecker {
+public class VisibilityChecker$Std implements VisibilityChecker<VisibilityChecker$Std> {
     protected static final VisibilityChecker$Std DEFAULT = new VisibilityChecker$Std(VisibilityChecker$Std.class.getAnnotation(JsonAutoDetect.class));
     protected final JsonAutoDetect$Visibility _getterMinLevel;
     protected final JsonAutoDetect$Visibility _isGetterMinLevel;

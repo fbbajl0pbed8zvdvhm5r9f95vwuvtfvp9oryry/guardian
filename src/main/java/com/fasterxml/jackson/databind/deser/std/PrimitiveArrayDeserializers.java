@@ -2,6 +2,7 @@ package com.fasterxml.jackson.databind.deser.std;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
 import com.fasterxml.jackson.databind.type.TypeFactory;
@@ -11,7 +12,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class PrimitiveArrayDeserializers {
-    HashMap _allDeserializers = new HashMap();
+    HashMap<JavaType, JsonDeserializer<Object>> _allDeserializers = new HashMap<>();
     static final PrimitiveArrayDeserializers instance = new PrimitiveArrayDeserializers();
 
     protected PrimitiveArrayDeserializers() {
@@ -26,11 +27,11 @@ public class PrimitiveArrayDeserializers {
         this.add(char.class, new PrimitiveArrayDeserializers$CharDeser());
     }
 
-    public static HashMap getAll() {
+    public static HashMap<JavaType, JsonDeserializer<Object>> getAll() {
         return instance._allDeserializers;
     }
 
-    private void add(Class var1, JsonDeserializer var2) {
+    private void add(Class<?> var1, JsonDeserializer<?> var2) {
         this._allDeserializers.put(TypeFactory.defaultInstance().constructType(var1), var2);
     }
 

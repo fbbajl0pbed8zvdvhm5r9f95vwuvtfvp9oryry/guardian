@@ -24,7 +24,8 @@ public class MinecraftApplet extends Applet {
 
         if (this.getParameter("username") != null && this.getParameter("sessionid") != null) {
             this.minecraft.session = new Session(this.getParameter("username"), this.getParameter("sessionid"));
-            System.out.println("Setting user: " + this.minecraft.session.username + ", " + this.minecraft.session.id);
+            this.minecraft.getLogger().info("Setting user: " + this.minecraft.session.username);
+            System.out.println("(Session ID is " + this.minecraft.session.id + ")");
         } else {
             this.minecraft.session = new Session("Player", "");
         }

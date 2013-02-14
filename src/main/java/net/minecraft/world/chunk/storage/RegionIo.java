@@ -8,12 +8,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class RegionIo {
-    private static final Map REGION_FILES = new HashMap();
+    private static final Map<File, RegionFile> REGION_FILES = new HashMap<>();
 
     public static synchronized RegionFile getRegionFile(File var0, int var1, int var2) {
         File var3 = new File(var0, "region");
         File var4 = new File(var3, "r." + (var1 >> 5) + "." + (var2 >> 5) + ".mca");
-        RegionFile var5 = (RegionFile)REGION_FILES.get(var4);
+        RegionFile var5 = REGION_FILES.get(var4);
         if (var5 != null) {
             return var5;
         }

@@ -37,20 +37,39 @@ class RealmsServerLoginTask__25589741 extends Thread {
 
             this.realmsServerLoginTask
                 .getMinecraft()
-                .openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", "Unknown host '" + this.serverAddress + "'"));
+                .openScreen(
+                    new DisconnectedScreen(
+                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask),
+                        "connect.failed",
+                        "disconnect.genericReason",
+                        "Unknown host '" + this.serverAddress + "'"
+                    )
+                );
         } catch (ConnectException var3) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
             }
 
-            this.realmsServerLoginTask.getMinecraft().openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", var3.getMessage()));
+            this.realmsServerLoginTask
+                .getMinecraft()
+                .openScreen(
+                    new DisconnectedScreen(
+                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask), "connect.failed", "disconnect.genericReason", var3.getMessage()
+                    )
+                );
         } catch (Exception var4) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
             }
 
             var4.printStackTrace();
-            this.realmsServerLoginTask.getMinecraft().openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", var4.toString()));
+            this.realmsServerLoginTask
+                .getMinecraft()
+                .openScreen(
+                    new DisconnectedScreen(
+                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask), "connect.failed", "disconnect.genericReason", var4.toString()
+                    )
+                );
         }
     }
 }

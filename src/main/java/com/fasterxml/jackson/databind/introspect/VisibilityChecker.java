@@ -10,22 +10,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface VisibilityChecker {
-    VisibilityChecker with(JsonAutoDetect jsonAutoDetect);
+public interface VisibilityChecker<T extends VisibilityChecker<T>> {
+    T with(JsonAutoDetect jsonAutoDetect);
 
-    VisibilityChecker with(JsonAutoDetect$Visibility visibility);
+    T with(JsonAutoDetect$Visibility visibility);
 
-    VisibilityChecker withVisibility(PropertyAccessor propertyAccessor, JsonAutoDetect$Visibility visibility);
+    T withVisibility(PropertyAccessor propertyAccessor, JsonAutoDetect$Visibility visibility);
 
-    VisibilityChecker withGetterVisibility(JsonAutoDetect$Visibility visibility);
+    T withGetterVisibility(JsonAutoDetect$Visibility visibility);
 
-    VisibilityChecker withIsGetterVisibility(JsonAutoDetect$Visibility visibility);
+    T withIsGetterVisibility(JsonAutoDetect$Visibility visibility);
 
-    VisibilityChecker withSetterVisibility(JsonAutoDetect$Visibility visibility);
+    T withSetterVisibility(JsonAutoDetect$Visibility visibility);
 
-    VisibilityChecker withCreatorVisibility(JsonAutoDetect$Visibility visibility);
+    T withCreatorVisibility(JsonAutoDetect$Visibility visibility);
 
-    VisibilityChecker withFieldVisibility(JsonAutoDetect$Visibility visibility);
+    T withFieldVisibility(JsonAutoDetect$Visibility visibility);
 
     boolean isGetterVisible(Method method);
 

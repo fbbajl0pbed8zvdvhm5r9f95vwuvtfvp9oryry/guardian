@@ -30,7 +30,7 @@ public class CreatorProperty extends SettableBeanProperty {
         this._injectableValueId = var1._injectableValueId;
     }
 
-    protected CreatorProperty(CreatorProperty var1, JsonDeserializer var2) {
+    protected CreatorProperty(CreatorProperty var1, JsonDeserializer<?> var2) {
         super(var1, var2);
         this._annotated = var1._annotated;
         this._injectableValueId = var1._injectableValueId;
@@ -40,7 +40,7 @@ public class CreatorProperty extends SettableBeanProperty {
         return new CreatorProperty(this, var1);
     }
 
-    public CreatorProperty withValueDeserializer(JsonDeserializer var1) {
+    public CreatorProperty withValueDeserializer(JsonDeserializer<?> var1) {
         return new CreatorProperty(this, var1);
     }
 
@@ -57,7 +57,7 @@ public class CreatorProperty extends SettableBeanProperty {
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._annotated == null ? null : this._annotated.getAnnotation(var1);
     }
 

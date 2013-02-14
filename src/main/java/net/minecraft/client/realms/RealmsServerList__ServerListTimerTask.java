@@ -23,9 +23,8 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
 
     private void getServerList() {
         try {
-            RealmsServerList.m_86154275(this.f_09197007, this.f_61995368.listWorlds());
+            RealmsServerList.m_86154275(this.f_09197007, this.f_61995368.listWorlds().servers);
         } catch (RealmsException var2) {
-            System.err.println(var2);
         } catch (IOException var3) {
             System.err.println(var3);
         }

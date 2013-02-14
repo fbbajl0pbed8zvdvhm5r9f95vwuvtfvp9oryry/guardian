@@ -3,8 +3,6 @@ package net.minecraft.server.network;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.minecraft.network.LocalConnection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
@@ -12,9 +10,8 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 
 public abstract class ConnectionListener {
-    public static Logger LOGGER = Logger.getLogger("Minecraft");
     private final MinecraftServer server;
-    private final List connections = Collections.synchronizedList(new ArrayList());
+    private final List<ServerPlayNetworkHandler> connections = Collections.synchronizedList(new ArrayList<>());
     public volatile boolean open = false;
 
     public ConnectionListener(MinecraftServer var1) {
@@ -32,7 +29,7 @@ public abstract class ConnectionListener {
 
     public void tick() {
         for (int var1 = 0; var1 < this.connections.size(); var1++) {
-            ServerPlayNetworkHandler var2 = (ServerPlayNetworkHandler)this.connections.get(var1);
+            ServerPlayNetworkHandler var2 = this.connections.get(var1);
 
             try {
                 var2.tick();
@@ -42,7 +39,7 @@ public abstract class ConnectionListener {
                     throw new CrashException(var4);
                 }
 
-                LOGGER.log(Level.WARNING, "Failed to handle packet for " + var2.player.getName() + "/" + var2.player.getIp() + ": " + var5, var5);
+                this.server.getLogger().warning("Failed to handle packet for " + var2.player.getName() + "/" + var2.player.getIp() + ": " + var5, var5);
                 var2.disconnect("Internal server error");
             }
 

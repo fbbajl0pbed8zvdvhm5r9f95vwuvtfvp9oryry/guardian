@@ -5,7 +5,7 @@ import java.lang.management.RuntimeMXBean;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-class CrashReport__29061977 implements Callable {
+class CrashReport__29061977 implements Callable<String> {
     CrashReport__29061977(CrashReport var1) {
         this.f_27926526 = var1;
     }

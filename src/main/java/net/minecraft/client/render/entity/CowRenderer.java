@@ -6,7 +6,7 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.entity.mob.passive.animal.CowEntity;
 
 @Environment(EnvType.CLIENT)
-public class CowRenderer extends MobRenderer {
+public class CowRenderer extends MobRenderer<CowEntity> {
     public CowRenderer(Model var1, float var2) {
         super(var1, var2);
     }

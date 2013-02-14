@@ -13,7 +13,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class DataHandlerJsonSerializer extends StdSerializer {
+public class DataHandlerJsonSerializer extends StdSerializer<DataHandler> {
     public DataHandlerJsonSerializer() {
         super(DataHandler.class);
     }

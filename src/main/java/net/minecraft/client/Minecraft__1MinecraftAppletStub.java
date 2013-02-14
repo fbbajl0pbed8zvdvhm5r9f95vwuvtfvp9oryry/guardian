@@ -9,8 +9,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft__1MinecraftAppletStub extends Applet implements AppletStub {
-    public Minecraft__1MinecraftAppletStub(Map var1) {
+class Minecraft__1MinecraftAppletStub extends Applet implements AppletStub {
+    Minecraft__1MinecraftAppletStub(Map var1) {
         this.f_54692399 = var1;
     }
 

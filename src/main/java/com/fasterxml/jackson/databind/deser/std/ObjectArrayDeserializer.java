@@ -18,14 +18,14 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class ObjectArrayDeserializer extends ContainerDeserializerBase implements ContextualDeserializer {
+public class ObjectArrayDeserializer extends ContainerDeserializerBase<Object[]> implements ContextualDeserializer {
     protected final ArrayType _arrayType;
     protected final boolean _untyped;
-    protected final Class _elementClass;
-    protected JsonDeserializer _elementDeserializer;
+    protected final Class<?> _elementClass;
+    protected JsonDeserializer<Object> _elementDeserializer;
     protected final TypeDeserializer _elementTypeDeserializer;
 
-    public ObjectArrayDeserializer(ArrayType var1, JsonDeserializer var2, TypeDeserializer var3) {
+    public ObjectArrayDeserializer(ArrayType var1, JsonDeserializer<Object> var2, TypeDeserializer var3) {
         super(Object[].class);
         this._arrayType = var1;
         this._elementClass = var1.getContentType().getRawClass();
@@ -34,12 +34,12 @@ public class ObjectArrayDeserializer extends ContainerDeserializerBase implement
         this._elementTypeDeserializer = var3;
     }
 
-    public ObjectArrayDeserializer withDeserializer(TypeDeserializer var1, JsonDeserializer var2) {
+    public ObjectArrayDeserializer withDeserializer(TypeDeserializer var1, JsonDeserializer<?> var2) {
         return var2 == this._elementDeserializer && var1 == this._elementTypeDeserializer ? this : new ObjectArrayDeserializer(this._arrayType, var2, var1);
     }
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<?> createContextual(DeserializationContext var1, BeanProperty var2) {
         JsonDeserializer var3 = this._elementDeserializer;
         if (var3 == null) {
             var3 = var1.findContextualValueDeserializer(this._arrayType.getContentType(), var2);
@@ -61,7 +61,7 @@ public class ObjectArrayDeserializer extends ContainerDeserializerBase implement
     }
 
     @Override
-    public JsonDeserializer getContentDeserializer() {
+    public JsonDeserializer<Object> getContentDeserializer() {
         return this._elementDeserializer;
     }
 
@@ -98,7 +98,7 @@ public class ObjectArrayDeserializer extends ContainerDeserializerBase implement
         if (this._untyped) {
             var9 = var3.completeAndClearBuffer(var4, var5);
         } else {
-            var9 = var3.completeAndClearBuffer(var4, var5, this._elementClass);
+            var9 = var3.completeAndClearBuffer(var4, var5, (Class<Object>)this._elementClass);
         }
 
         var2.returnObjectBuffer(var3);

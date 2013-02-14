@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-final class PrimitiveArrayDeserializers$StringDeser extends PrimitiveArrayDeserializers$Base {
+final class PrimitiveArrayDeserializers$StringDeser extends PrimitiveArrayDeserializers$Base<String[]> {
     public PrimitiveArrayDeserializers$StringDeser() {
         super(String[].class);
     }
@@ -36,7 +36,7 @@ final class PrimitiveArrayDeserializers$StringDeser extends PrimitiveArrayDeseri
             var4[var5++] = var7;
         }
 
-        String[] var8 = (String[])var3.completeAndClearBuffer(var4, var5, String.class);
+        String[] var8 = var3.completeAndClearBuffer(var4, var5, String.class);
         var2.returnObjectBuffer(var3);
         return var8;
     }

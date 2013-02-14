@@ -18,9 +18,9 @@ public class SoundSystemConfig {
     public static String EXTENSION_MIDI = ".*[mM][iI][dD][iI]?$";
     public static String PREFIX_URL = "^[hH][tT][tT][pP]://.*";
     private static SoundSystemLogger logger = null;
-    private static LinkedList libraries;
-    private static LinkedList codecs = null;
-    private static LinkedList streamListeners = null;
+    private static LinkedList<Class> libraries;
+    private static LinkedList<SoundSystemConfig$Codec> codecs = null;
+    private static LinkedList<IStreamListener> streamListeners = null;
     private static final Object streamListenersLock = new Object();
     private static int numberNormalChannels = 28;
     private static int numberStreamingChannels = 4;
@@ -49,7 +49,7 @@ public class SoundSystemConfig {
         }
 
         if (libraries == null) {
-            libraries = new LinkedList();
+            libraries = new LinkedList<>();
         }
 
         if (!libraries.contains(var0)) {
@@ -63,7 +63,7 @@ public class SoundSystemConfig {
         }
     }
 
-    public static LinkedList getLibraries() {
+    public static LinkedList<Class> getLibraries() {
         return libraries;
     }
 
@@ -281,7 +281,7 @@ public class SoundSystemConfig {
         }
 
         if (codecs == null) {
-            codecs = new LinkedList();
+            codecs = new LinkedList<>();
         }
 
         ListIterator var2 = codecs.listIterator();
@@ -320,7 +320,7 @@ public class SoundSystemConfig {
     public static void addStreamListener(IStreamListener var0) {
         synchronized (streamListenersLock) {
             if (streamListeners == null) {
-                streamListeners = new LinkedList();
+                streamListeners = new LinkedList<>();
             }
 
             if (!streamListeners.contains(var0)) {
@@ -332,7 +332,7 @@ public class SoundSystemConfig {
     public static void removeStreamListener(IStreamListener var0) {
         synchronized (streamListenersLock) {
             if (streamListeners == null) {
-                streamListeners = new LinkedList();
+                streamListeners = new LinkedList<>();
             }
 
             if (streamListeners.contains(var0)) {

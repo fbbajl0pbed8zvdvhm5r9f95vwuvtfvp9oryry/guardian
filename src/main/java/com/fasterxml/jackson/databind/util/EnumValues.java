@@ -11,17 +11,17 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class EnumValues {
-    private final EnumMap _values;
+    private final EnumMap<?, SerializedString> _values;
 
-    private EnumValues(Map var1) {
-        this._values = new EnumMap(var1);
+    private EnumValues(Map<Enum<?>, SerializedString> var1) {
+        this._values = new EnumMap<>(var1);
     }
 
-    public static EnumValues construct(Class var0, AnnotationIntrospector var1) {
+    public static EnumValues construct(Class<Enum<?>> var0, AnnotationIntrospector var1) {
         return constructFromName(var0, var1);
     }
 
-    public static EnumValues constructFromName(Class var0, AnnotationIntrospector var1) {
+    public static EnumValues constructFromName(Class<Enum<?>> var0, AnnotationIntrospector var1) {
         Class var2 = ClassUtil.findEnumType(var0);
         Enum[] var3 = (Enum[])var2.getEnumConstants();
         if (var3 == null) {
@@ -38,7 +38,7 @@ public final class EnumValues {
         return new EnumValues(var4);
     }
 
-    public static EnumValues constructFromToString(Class var0, AnnotationIntrospector var1) {
+    public static EnumValues constructFromToString(Class<Enum<?>> var0, AnnotationIntrospector var1) {
         Class var2 = ClassUtil.findEnumType(var0);
         Enum[] var3 = (Enum[])var2.getEnumConstants();
         if (var3 == null) {
@@ -54,11 +54,11 @@ public final class EnumValues {
         return new EnumValues(var4);
     }
 
-    public SerializedString serializedValueFor(Enum var1) {
-        return (SerializedString)this._values.get(var1);
+    public SerializedString serializedValueFor(Enum<?> var1) {
+        return this._values.get(var1);
     }
 
-    public Collection values() {
+    public Collection<SerializedString> values() {
         return this._values.values();
     }
 }

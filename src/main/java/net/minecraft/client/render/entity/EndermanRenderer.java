@@ -10,7 +10,7 @@ import net.minecraft.entity.mob.monster.EndermanEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EndermanRenderer extends MobRenderer {
+public class EndermanRenderer extends MobRenderer<EndermanEntity> {
     private EndermanModel model;
     private Random random = new Random();
 

@@ -33,7 +33,7 @@ public class BookEditScreen extends Screen {
     private int horizontalMargin = 192;
     private int verticalMargin = 1;
     private int currentPage;
-    private NbtList pagesNbt;
+    private NbtList<NbtString> pagesNbt;
     private String title = "";
     private BookEditScreen__BookButton nextPageButton;
     private BookEditScreen__BookButton previousPageButton;
@@ -50,7 +50,7 @@ public class BookEditScreen extends Screen {
             NbtCompound var4 = var2.getNbt();
             this.pagesNbt = var4.getList("pages");
             if (this.pagesNbt != null) {
-                this.pagesNbt = (NbtList)this.pagesNbt.copy();
+                this.pagesNbt = (NbtList<NbtString>)this.pagesNbt.copy();
                 this.verticalMargin = this.pagesNbt.size();
                 if (this.verticalMargin < 1) {
                     this.verticalMargin = 1;
@@ -59,7 +59,7 @@ public class BookEditScreen extends Screen {
         }
 
         if (this.pagesNbt == null && var3) {
-            this.pagesNbt = new NbtList("pages");
+            this.pagesNbt = new NbtList<>("pages");
             this.pagesNbt.addElement(new NbtString("1", ""));
             this.verticalMargin = 1;
         }
@@ -113,7 +113,7 @@ public class BookEditScreen extends Screen {
         if (this.unsigned && this.dirty) {
             if (this.pagesNbt != null) {
                 while (this.pagesNbt.size() > 1) {
-                    NbtString var2 = (NbtString)this.pagesNbt.get(this.pagesNbt.size() - 1);
+                    NbtString var2 = this.pagesNbt.get(this.pagesNbt.size() - 1);
                     if (var2.value != null && var2.value.length() != 0) {
                         break;
                     }
@@ -253,7 +253,7 @@ public class BookEditScreen extends Screen {
 
     private String getCurrentPageContent() {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            NbtString var1 = (NbtString)this.pagesNbt.get(this.currentPage);
+            NbtString var1 = this.pagesNbt.get(this.currentPage);
             return var1.toString();
         } else {
             return "";
@@ -262,7 +262,7 @@ public class BookEditScreen extends Screen {
 
     private void setPageContent(String var1) {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            NbtString var2 = (NbtString)this.pagesNbt.get(this.currentPage);
+            NbtString var2 = this.pagesNbt.get(this.currentPage);
             var2.value = var1;
             this.dirty = true;
         }
@@ -309,7 +309,7 @@ public class BookEditScreen extends Screen {
             String var14 = String.format(I18n.translate("book.pageIndicator"), this.currentPage + 1, this.verticalMargin);
             String var15 = "";
             if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-                NbtString var16 = (NbtString)this.pagesNbt.get(this.currentPage);
+                NbtString var16 = this.pagesNbt.get(this.currentPage);
                 var15 = var16.toString();
             }
 

@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 public class JsonMappingException extends JsonProcessingException {
     private static final long serialVersionUID = 1L;
     static final int MAX_REFS_TO_LIST = 1000;
-    protected LinkedList _path;
+    protected LinkedList<JsonMappingException$Reference> _path;
 
     public JsonMappingException(String var1) {
         super(var1);
@@ -65,7 +65,7 @@ public class JsonMappingException extends JsonProcessingException {
         return var2;
     }
 
-    public List getPath() {
+    public List<JsonMappingException$Reference> getPath() {
         return this._path == null ? Collections.emptyList() : Collections.unmodifiableList(this._path);
     }
 
@@ -90,7 +90,7 @@ public class JsonMappingException extends JsonProcessingException {
 
     public void prependPath(JsonMappingException$Reference var1) {
         if (this._path == null) {
-            this._path = new LinkedList();
+            this._path = new LinkedList<>();
         }
 
         if (this._path.size() < 1000) {

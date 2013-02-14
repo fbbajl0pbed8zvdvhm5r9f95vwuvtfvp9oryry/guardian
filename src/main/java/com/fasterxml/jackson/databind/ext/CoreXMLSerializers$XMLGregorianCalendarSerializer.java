@@ -11,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class CoreXMLSerializers$XMLGregorianCalendarSerializer extends StdSerializer {
+public class CoreXMLSerializers$XMLGregorianCalendarSerializer extends StdSerializer<XMLGregorianCalendar> {
     public CoreXMLSerializers$XMLGregorianCalendarSerializer() {
         super(XMLGregorianCalendar.class);
     }

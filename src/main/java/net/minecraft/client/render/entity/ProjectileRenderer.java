@@ -9,7 +9,7 @@ import net.minecraft.item.Item;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ProjectileRenderer extends EntityRenderer {
+public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
     private float speed;
 
     public ProjectileRenderer(float var1) {

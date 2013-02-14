@@ -22,12 +22,12 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextureManager {
-    private HashMap textureIds = new HashMap();
-    private HashMap colors = new HashMap();
-    private Int2ObjectHashMap textureImages = new Int2ObjectHashMap();
+    private HashMap<String, Integer> textureIds = new HashMap<>();
+    private HashMap<String, int[]> colors = new HashMap<>();
+    private Int2ObjectHashMap<BufferedImage> textureImages = new Int2ObjectHashMap<>();
     private IntBuffer idBuffer = MemoryTracker.createIntBuffer(1);
     private ByteBuffer imageBuffer = MemoryTracker.createByteBuffer(16777216);
-    private Map httpTextures = new HashMap();
+    private Map<String, HttpTexture> httpTextures = new HashMap<>();
     private GameOptions options;
     public boolean clamp = false;
     public boolean blur = false;
@@ -63,7 +63,7 @@ public class TextureManager {
 
     public int[] getColors(String var1) {
         TexturePack var2 = this.texturePacks.getSelected();
-        int[] var3 = (int[])this.colors.get(var1);
+        int[] var3 = this.colors.get(var1);
         if (var3 != null) {
             return var3;
         }
@@ -127,7 +127,7 @@ public class TextureManager {
             return this.itemsAtlas.getTexture().getGlId();
         }
 
-        Integer var2 = (Integer)this.textureIds.get(var1);
+        Integer var2 = this.textureIds.get(var1);
         if (var2 != null) {
             return var2;
         }
@@ -300,7 +300,7 @@ public class TextureManager {
     }
 
     public int loadHttpTexture(String var1, String var2) {
-        HttpTexture var3 = (HttpTexture)this.httpTextures.get(var1);
+        HttpTexture var3 = this.httpTextures.get(var1);
         if (var3 != null && var3.image != null && !var3.uploaded) {
             if (var3.id < 0) {
                 var3.id = this.load(var3.image);
@@ -323,7 +323,7 @@ public class TextureManager {
     }
 
     public HttpTexture addHttpTexture(String var1, HttpImageProcessor var2) {
-        HttpTexture var3 = (HttpTexture)this.httpTextures.get(var1);
+        HttpTexture var3 = this.httpTextures.get(var1);
         if (var3 == null) {
             this.httpTextures.put(var1, new HttpTexture(var1, var2));
         } else {
@@ -334,7 +334,7 @@ public class TextureManager {
     }
 
     public void removeHttpTexture(String var1) {
-        HttpTexture var2 = (HttpTexture)this.httpTextures.get(var1);
+        HttpTexture var2 = this.httpTextures.get(var1);
         if (var2 != null) {
             var2.count--;
             if (var2.count == 0) {
@@ -359,7 +359,7 @@ public class TextureManager {
         this.init();
 
         for (int var3 : this.textureImages.getIds()) {
-            BufferedImage var4 = (BufferedImage)this.textureImages.get(var3);
+            BufferedImage var4 = this.textureImages.get(var3);
             this.load(var4, var3);
         }
 
@@ -386,7 +386,7 @@ public class TextureManager {
                     var14 = this.readImage(var1.getResource(var12));
                 }
 
-                int var5 = (Integer)this.textureIds.get(var12);
+                int var5 = this.textureIds.get(var12);
                 this.load(var14, var5);
                 this.blur = false;
                 this.clamp = false;
@@ -410,7 +410,7 @@ public class TextureManager {
                     var15 = this.readImage(var1.getResource(var13));
                 }
 
-                this.readColors(var15, (int[])this.colors.get(var13));
+                this.readColors(var15, this.colors.get(var13));
                 this.blur = false;
                 this.clamp = false;
             } catch (IOException var6) {

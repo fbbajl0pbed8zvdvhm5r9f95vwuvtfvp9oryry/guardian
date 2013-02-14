@@ -14,15 +14,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class InventoryMenu {
-    public List items = new ArrayList();
-    public List slots = new ArrayList();
+    public List<ItemStack> items = new ArrayList<>();
+    public List<InventorySlot> slots = new ArrayList<>();
     public int networkId = 0;
     private short nextInteractionId = 0;
     private int clickDragMode = -1;
     private int clickDragStage = 0;
-    private final Set clickDragSlots = new HashSet();
-    protected List listeners = new ArrayList();
-    private Set restrictedPlayers = new HashSet();
+    private final Set<InventorySlot> clickDragSlots = new HashSet<>();
+    protected List<InventoryMenuListener> listeners = new ArrayList<>();
+    private Set<PlayerEntity> restrictedPlayers = new HashSet<>();
 
     protected InventorySlot addSlot(InventorySlot var1) {
         var1.index = this.slots.size();
@@ -46,11 +46,11 @@ public abstract class InventoryMenu {
         this.listeners.remove(var1);
     }
 
-    public List getItems() {
+    public List<ItemStack> getItems() {
         ArrayList var1 = new ArrayList();
 
         for (int var2 = 0; var2 < this.slots.size(); var2++) {
-            var1.add(((InventorySlot)this.slots.get(var2)).getItem());
+            var1.add(this.slots.get(var2).getItem());
         }
 
         return var1;
@@ -58,14 +58,14 @@ public abstract class InventoryMenu {
 
     public void updateListeners() {
         for (int var1 = 0; var1 < this.slots.size(); var1++) {
-            ItemStack var2 = ((InventorySlot)this.slots.get(var1)).getItem();
-            ItemStack var3 = (ItemStack)this.items.get(var1);
+            ItemStack var2 = this.slots.get(var1).getItem();
+            ItemStack var3 = this.items.get(var1);
             if (!ItemStack.matches(var3, var2)) {
                 var3 = var2 == null ? null : var2.copy();
                 this.items.set(var1, var3);
 
                 for (int var4 = 0; var4 < this.listeners.size(); var4++) {
-                    ((InventoryMenuListener)this.listeners.get(var4)).onSlotChanged(this, var1, var3);
+                    this.listeners.get(var4).onSlotChanged(this, var1, var3);
                 }
             }
         }
@@ -77,7 +77,7 @@ public abstract class InventoryMenu {
 
     public InventorySlot getSlot(Inventory var1, int var2) {
         for (int var3 = 0; var3 < this.slots.size(); var3++) {
-            InventorySlot var4 = (InventorySlot)this.slots.get(var3);
+            InventorySlot var4 = this.slots.get(var3);
             if (var4.equals(var1, var2)) {
                 return var4;
             }
@@ -87,11 +87,11 @@ public abstract class InventoryMenu {
     }
 
     public InventorySlot getSlot(int var1) {
-        return (InventorySlot)this.slots.get(var1);
+        return this.slots.get(var1);
     }
 
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
-        InventorySlot var3 = (InventorySlot)this.slots.get(var2);
+        InventorySlot var3 = this.slots.get(var2);
         return var3 != null ? var3.getItem() : null;
     }
 
@@ -114,7 +114,7 @@ public abstract class InventoryMenu {
                     this.dropClickDragging();
                 }
             } else if (this.clickDragStage == 1) {
-                InventorySlot var8 = (InventorySlot)this.slots.get(var1);
+                InventorySlot var8 = this.slots.get(var1);
                 if (var8 != null
                     && canClickDragInto(var8, var6.getCursorItem(), true)
                     && var8.isItemAllowed(var6.getCursorItem())
@@ -183,7 +183,7 @@ public abstract class InventoryMenu {
                     return null;
                 }
 
-                InventorySlot var20 = (InventorySlot)this.slots.get(var1);
+                InventorySlot var20 = this.slots.get(var1);
                 if (var20 != null && var20.canPickUp(var4)) {
                     ItemStack var27 = this.quickMoveItem(var4, var1);
                     if (var27 != null) {
@@ -199,7 +199,7 @@ public abstract class InventoryMenu {
                     return null;
                 }
 
-                InventorySlot var21 = (InventorySlot)this.slots.get(var1);
+                InventorySlot var21 = this.slots.get(var1);
                 if (var21 != null) {
                     ItemStack var28 = var21.getItem();
                     ItemStack var33 = var6.getCursorItem();
@@ -271,7 +271,7 @@ public abstract class InventoryMenu {
                 }
             }
         } else if (var3 == 2 && var2 >= 0 && var2 < 9) {
-            InventorySlot var19 = (InventorySlot)this.slots.get(var1);
+            InventorySlot var19 = this.slots.get(var1);
             if (var19.canPickUp(var4)) {
                 ItemStack var26 = var6.getItem(var2);
                 boolean var31 = var26 == null || var19.inventory == var6 && var19.isItemAllowed(var26);
@@ -302,21 +302,21 @@ public abstract class InventoryMenu {
                 }
             }
         } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorItem() == null && var1 >= 0) {
-            InventorySlot var18 = (InventorySlot)this.slots.get(var1);
+            InventorySlot var18 = this.slots.get(var1);
             if (var18 != null && var18.hasItem()) {
                 ItemStack var25 = var18.getItem().copy();
                 var25.size = var25.getMaxSize();
                 var6.setCursorItem(var25);
             }
         } else if (var3 == 4 && var6.getCursorItem() == null && var1 >= 0) {
-            InventorySlot var17 = (InventorySlot)this.slots.get(var1);
+            InventorySlot var17 = this.slots.get(var1);
             if (var17 != null && var17.hasItem()) {
                 ItemStack var24 = var17.removeItem(var2 == 0 ? 1 : var17.getItem().size);
                 var17.onItemRemoved(var4, var24);
                 var4.dropItem(var24);
             }
         } else if (var3 == 6 && var1 >= 0) {
-            InventorySlot var16 = (InventorySlot)this.slots.get(var1);
+            InventorySlot var16 = this.slots.get(var1);
             ItemStack var23 = var6.getCursorItem();
             if (var23 != null && (var16 == null || !var16.hasItem() || !var16.canPickUp(var4))) {
                 int var30 = var2 == 0 ? 0 : this.slots.size() - 1;
@@ -324,7 +324,7 @@ public abstract class InventoryMenu {
 
                 for (int var40 = 0; var40 < 2; var40++) {
                     for (int var43 = var30; var43 >= 0 && var43 < this.slots.size() && var23.size < var23.getMaxSize(); var43 += var34) {
-                        InventorySlot var44 = (InventorySlot)this.slots.get(var43);
+                        InventorySlot var44 = this.slots.get(var43);
                         if (var44.hasItem()
                             && canClickDragInto(var44, var23, true)
                             && var44.canPickUp(var4)
@@ -412,7 +412,7 @@ public abstract class InventoryMenu {
 
         if (var1.isStackable()) {
             while (var1.size > 0 && (!var4 && var6 < var3 || var4 && var6 >= var2)) {
-                InventorySlot var7 = (InventorySlot)this.slots.get(var6);
+                InventorySlot var7 = this.slots.get(var6);
                 ItemStack var8 = var7.getItem();
                 if (var8 != null
                     && var8.id == var1.id
@@ -448,7 +448,7 @@ public abstract class InventoryMenu {
             }
 
             while (!var4 && var6 < var3 || var4 && var6 >= var2) {
-                InventorySlot var11 = (InventorySlot)this.slots.get(var6);
+                InventorySlot var11 = this.slots.get(var6);
                 ItemStack var12 = var11.getItem();
                 if (var12 == null) {
                     var11.setItem(var1.copy());
@@ -501,7 +501,7 @@ public abstract class InventoryMenu {
         return var3;
     }
 
-    public static void updateClickDragStackSize(Set var0, int var1, ItemStack var2, int var3) {
+    public static void updateClickDragStackSize(Set<InventorySlot> var0, int var1, ItemStack var2, int var3) {
         switch (var1) {
             case 0:
                 var2.size = MathHelper.floor((float)var2.size / var0.size());

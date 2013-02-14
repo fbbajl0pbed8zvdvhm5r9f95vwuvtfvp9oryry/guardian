@@ -239,7 +239,7 @@ public abstract class JsonParser implements Versioned, Closeable {
         return var1;
     }
 
-    public Object readValueAs(Class var1) {
+    public <T> T readValueAs(Class<T> var1) {
         ObjectCodec var2 = this.getCodec();
         if (var2 == null) {
             throw new IllegalStateException("No ObjectCodec defined for the parser, can not deserialize JSON into Java objects");
@@ -248,7 +248,7 @@ public abstract class JsonParser implements Versioned, Closeable {
         }
     }
 
-    public Object readValueAs(TypeReference var1) {
+    public <T> T readValueAs(TypeReference<?> var1) {
         ObjectCodec var2 = this.getCodec();
         if (var2 == null) {
             throw new IllegalStateException("No ObjectCodec defined for the parser, can not deserialize JSON into Java objects");
@@ -257,7 +257,7 @@ public abstract class JsonParser implements Versioned, Closeable {
         }
     }
 
-    public Iterator readValuesAs(Class var1) {
+    public <T> Iterator<T> readValuesAs(Class<T> var1) {
         ObjectCodec var2 = this.getCodec();
         if (var2 == null) {
             throw new IllegalStateException("No ObjectCodec defined for the parser, can not deserialize JSON into Java objects");
@@ -266,7 +266,7 @@ public abstract class JsonParser implements Versioned, Closeable {
         }
     }
 
-    public Iterator readValuesAs(TypeReference var1) {
+    public <T> Iterator<T> readValuesAs(TypeReference<?> var1) {
         ObjectCodec var2 = this.getCodec();
         if (var2 == null) {
             throw new IllegalStateException("No ObjectCodec defined for the parser, can not deserialize JSON into Java objects");
@@ -275,7 +275,7 @@ public abstract class JsonParser implements Versioned, Closeable {
         }
     }
 
-    public TreeNode readValueAsTree() {
+    public <T extends TreeNode> T readValueAsTree() {
         ObjectCodec var1 = this.getCodec();
         if (var1 == null) {
             throw new IllegalStateException("No ObjectCodec defined for the parser, can not deserialize JSON into JsonNode tree");

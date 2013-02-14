@@ -31,20 +31,26 @@ class ConnectScreen__04471202 extends Thread {
             }
 
             ConnectScreen.m_03768517(this.f_42681527)
-                .openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", "Unknown host '" + this.f_86280704 + "'"));
+                .openScreen(
+                    new DisconnectedScreen(
+                        ConnectScreen.m_43775968(this.f_42681527), "connect.failed", "disconnect.genericReason", "Unknown host '" + this.f_86280704 + "'"
+                    )
+                );
         } catch (ConnectException var3) {
             if (ConnectScreen.m_64422629(this.f_42681527)) {
                 return;
             }
 
-            ConnectScreen.m_37236992(this.f_42681527).openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", var3.getMessage()));
+            ConnectScreen.m_37236992(this.f_42681527)
+                .openScreen(new DisconnectedScreen(ConnectScreen.m_43775968(this.f_42681527), "connect.failed", "disconnect.genericReason", var3.getMessage()));
         } catch (Exception var4) {
             if (ConnectScreen.m_64422629(this.f_42681527)) {
                 return;
             }
 
             var4.printStackTrace();
-            ConnectScreen.m_58621692(this.f_42681527).openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", var4.toString()));
+            ConnectScreen.m_58621692(this.f_42681527)
+                .openScreen(new DisconnectedScreen(ConnectScreen.m_43775968(this.f_42681527), "connect.failed", "disconnect.genericReason", var4.toString()));
         }
     }
 }

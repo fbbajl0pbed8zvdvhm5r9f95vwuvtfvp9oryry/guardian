@@ -78,7 +78,7 @@ public class FireworksChargeItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
         if (var1.hasNbt()) {
             NbtCompound var5 = var1.getNbt().getCompound("Explosion");
             if (var5 != null) {
@@ -88,7 +88,7 @@ public class FireworksChargeItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void addExplosionInfo(NbtCompound var0, List var1) {
+    public static void addExplosionInfo(NbtCompound var0, List<String> var1) {
         byte var2 = var0.getByte("Type");
         if (var2 >= 0 && var2 <= 4) {
             var1.add(I18n.translate("item.fireworksCharge.type." + var2).trim());

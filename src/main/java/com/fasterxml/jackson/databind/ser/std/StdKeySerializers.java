@@ -9,13 +9,13 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StdKeySerializers {
-    protected static final JsonSerializer DEFAULT_KEY_SERIALIZER = new StdKeySerializer();
-    protected static final JsonSerializer DEFAULT_STRING_SERIALIZER = new StdKeySerializers$StringKeySerializer();
+    protected static final JsonSerializer<Object> DEFAULT_KEY_SERIALIZER = new StdKeySerializer();
+    protected static final JsonSerializer<Object> DEFAULT_STRING_SERIALIZER = new StdKeySerializers$StringKeySerializer();
 
     private StdKeySerializers() {
     }
 
-    public static JsonSerializer getStdKeySerializer(JavaType var0) {
+    public static JsonSerializer<Object> getStdKeySerializer(JavaType var0) {
         if (var0 == null) {
             return DEFAULT_KEY_SERIALIZER;
         } else {
@@ -25,9 +25,11 @@ public class StdKeySerializers {
             } else if (var1 == Object.class) {
                 return DEFAULT_KEY_SERIALIZER;
             } else if (Date.class.isAssignableFrom(var1)) {
-                return StdKeySerializers$DateKeySerializer.instance;
+                return (JsonSerializer<Object>)StdKeySerializers$DateKeySerializer.instance;
             } else {
-                return Calendar.class.isAssignableFrom(var1) ? StdKeySerializers$CalendarKeySerializer.instance : DEFAULT_KEY_SERIALIZER;
+                return (JsonSerializer<Object>)(Calendar.class.isAssignableFrom(var1)
+                    ? StdKeySerializers$CalendarKeySerializer.instance
+                    : DEFAULT_KEY_SERIALIZER);
             }
         }
     }

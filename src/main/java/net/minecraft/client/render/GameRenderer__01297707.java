@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
-class GameRenderer__01297707 implements Callable {
+class GameRenderer__01297707 implements Callable<String> {
     GameRenderer__01297707(GameRenderer var1, int var2, int var3) {
         this.f_21395332 = var1;
         this.f_80115266 = var2;

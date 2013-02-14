@@ -4,25 +4,25 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class ChainedFunctor implements Functor {
-    private final JsonNodeSelector parentJsonNodeSelector;
-    private final JsonNodeSelector childJsonNodeSelector;
+final class ChainedFunctor<T, U, V> implements Functor<T, V> {
+    private final JsonNodeSelector<T, U> parentJsonNodeSelector;
+    private final JsonNodeSelector<U, V> childJsonNodeSelector;
 
-    ChainedFunctor(JsonNodeSelector var1, JsonNodeSelector var2) {
+    ChainedFunctor(JsonNodeSelector<T, U> var1, JsonNodeSelector<U, V> var2) {
         this.parentJsonNodeSelector = var1;
         this.childJsonNodeSelector = var2;
     }
 
     @Override
-    public boolean matchesNode(Object var1) {
-        return this.parentJsonNodeSelector.matches(var1) && this.childJsonNodeSelector.matches(this.parentJsonNodeSelector.getValue(var1));
+    public boolean matchesNode(T var1) {
+        return this.parentJsonNodeSelector.matches((T)var1) && this.childJsonNodeSelector.matches(this.parentJsonNodeSelector.getValue((T)var1));
     }
 
     @Override
-    public Object applyTo(Object var1) {
+    public V applyTo(T var1) {
         Object var2;
         try {
-            var2 = this.parentJsonNodeSelector.getValue(var1);
+            var2 = this.parentJsonNodeSelector.getValue((T)var1);
         } catch (JsonNodeDoesNotMatchChainedJsonNodeSelectorException var6) {
             throw JsonNodeDoesNotMatchChainedJsonNodeSelectorException.createUnchainedJsonNodeDoesNotMatchJsonNodeSelectorException(
                 var6, this.parentJsonNodeSelector
@@ -30,7 +30,7 @@ final class ChainedFunctor implements Functor {
         }
 
         try {
-            return this.childJsonNodeSelector.getValue(var2);
+            return this.childJsonNodeSelector.getValue((U)var2);
         } catch (JsonNodeDoesNotMatchChainedJsonNodeSelectorException var5) {
             throw JsonNodeDoesNotMatchChainedJsonNodeSelectorException.createChainedJsonNodeDoesNotMatchJsonNodeSelectorException(
                 var5, this.parentJsonNodeSelector

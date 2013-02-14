@@ -11,7 +11,7 @@ import net.minecraft.util.HttpUtil;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedConnectionListener extends ConnectionListener {
-    private final LocalConnection connection = new LocalConnection(null);
+    private final LocalConnection connection;
     private LocalConnection playerConnection;
     private String playerName;
     private boolean connected = false;
@@ -19,6 +19,7 @@ public class IntegratedConnectionListener extends ConnectionListener {
 
     public IntegratedConnectionListener(IntegratedServer var1) {
         super(var1);
+        this.connection = new LocalConnection(var1.getLogger(), null);
     }
 
     public void setConnection(LocalConnection var1, String var2) {
@@ -54,7 +55,7 @@ public class IntegratedConnectionListener extends ConnectionListener {
     public void close() {
         super.close();
         if (this.listenThread != null) {
-            System.out.println("Stopping server connection");
+            this.getServer().getLogger().info("Stopping server connection");
             this.listenThread.close();
             this.listenThread.interrupt();
             this.listenThread = null;

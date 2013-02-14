@@ -11,12 +11,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class EnumSetSerializer extends AsArraySerializerBase {
+public class EnumSetSerializer extends AsArraySerializerBase<EnumSet<? extends Enum<?>>> {
     public EnumSetSerializer(JavaType var1, BeanProperty var2) {
         super(EnumSet.class, var1, true, null, var2, null);
     }
 
-    public EnumSetSerializer(EnumSetSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer var4) {
+    public EnumSetSerializer(EnumSetSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer<?> var4) {
         super(var1, var2, var3, var4);
     }
 
@@ -24,19 +24,19 @@ public class EnumSetSerializer extends AsArraySerializerBase {
         return this;
     }
 
-    public EnumSetSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer var3) {
+    public EnumSetSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer<?> var3) {
         return new EnumSetSerializer(this, var1, var2, var3);
     }
 
-    public boolean isEmpty(EnumSet var1) {
+    public boolean isEmpty(EnumSet<? extends Enum<?>> var1) {
         return var1 == null || var1.isEmpty();
     }
 
-    public boolean hasSingleElement(EnumSet var1) {
+    public boolean hasSingleElement(EnumSet<? extends Enum<?>> var1) {
         return var1.size() == 1;
     }
 
-    public void serializeContents(EnumSet var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serializeContents(EnumSet<? extends Enum<?>> var1, JsonGenerator var2, SerializerProvider var3) {
         JsonSerializer var4 = this._elementSerializer;
 
         for (Enum var6 : var1) {

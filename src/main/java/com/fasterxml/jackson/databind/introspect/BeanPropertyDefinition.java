@@ -44,7 +44,7 @@ public abstract class BeanPropertyDefinition implements Named {
 
     public abstract AnnotatedMember getMutator();
 
-    public Class[] findViews() {
+    public Class<?>[] findViews() {
         return null;
     }
 

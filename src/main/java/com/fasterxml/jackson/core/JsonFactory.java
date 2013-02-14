@@ -35,7 +35,7 @@ public class JsonFactory implements Versioned {
     protected static final int DEFAULT_FACTORY_FEATURE_FLAGS = JsonFactory$Feature.collectDefaults();
     protected static final int DEFAULT_PARSER_FEATURE_FLAGS = JsonParser$Feature.collectDefaults();
     protected static final int DEFAULT_GENERATOR_FEATURE_FLAGS = JsonGenerator$Feature.collectDefaults();
-    protected static final ThreadLocal _recyclerRef = new ThreadLocal();
+    protected static final ThreadLocal<SoftReference<BufferRecycler>> _recyclerRef = new ThreadLocal<>();
     protected CharsToNameCanonicalizer _rootCharSymbols = CharsToNameCanonicalizer.createRoot();
     protected BytesToNameCanonicalizer _rootByteSymbols = BytesToNameCanonicalizer.createRoot();
     protected ObjectCodec _objectCodec;
@@ -347,7 +347,7 @@ public class JsonFactory implements Versioned {
     }
 
     public BufferRecycler _getBufferRecycler() {
-        SoftReference var1 = (SoftReference)_recyclerRef.get();
+        SoftReference var1 = _recyclerRef.get();
         BufferRecycler var2 = var1 == null ? null : (BufferRecycler)var1.get();
         if (var2 == null) {
             var2 = new BufferRecycler();

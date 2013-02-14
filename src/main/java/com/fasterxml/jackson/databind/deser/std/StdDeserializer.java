@@ -16,10 +16,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class StdDeserializer extends JsonDeserializer {
-    protected final Class _valueClass;
+public abstract class StdDeserializer<T> extends JsonDeserializer<T> {
+    protected final Class<?> _valueClass;
 
-    public StdDeserializer(Class var1) {
+    public StdDeserializer(Class<?> var1) {
         this._valueClass = var1;
     }
 
@@ -27,7 +27,7 @@ public abstract class StdDeserializer extends JsonDeserializer {
         this._valueClass = var1 == null ? null : var1.getRawClass();
     }
 
-    public Class getValueClass() {
+    public Class<?> getValueClass() {
         return this._valueClass;
     }
 
@@ -35,7 +35,7 @@ public abstract class StdDeserializer extends JsonDeserializer {
         return null;
     }
 
-    protected boolean isDefaultDeserializer(JsonDeserializer var1) {
+    protected boolean isDefaultDeserializer(JsonDeserializer<?> var1) {
         return var1 != null && var1.getClass().getAnnotation(JacksonStdImpl.class) != null;
     }
 
@@ -508,7 +508,7 @@ public abstract class StdDeserializer extends JsonDeserializer {
         return "2.2250738585072012e-308".equals(var0) ? Double.MIN_VALUE : Double.parseDouble(var0);
     }
 
-    protected JsonDeserializer findDeserializer(DeserializationContext var1, JavaType var2, BeanProperty var3) {
+    protected JsonDeserializer<Object> findDeserializer(DeserializationContext var1, JavaType var2, BeanProperty var3) {
         return var1.findContextualValueDeserializer(var2, var3);
     }
 

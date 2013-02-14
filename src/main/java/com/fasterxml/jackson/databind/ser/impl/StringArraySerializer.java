@@ -19,28 +19,28 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class StringArraySerializer extends ArraySerializerBase implements ContextualSerializer {
+public class StringArraySerializer extends ArraySerializerBase<String[]> implements ContextualSerializer {
     private static final JavaType VALUE_TYPE = TypeFactory.defaultInstance().uncheckedSimpleType(String.class);
     public static final StringArraySerializer instance = new StringArraySerializer();
-    protected final JsonSerializer _elementSerializer;
+    protected final JsonSerializer<Object> _elementSerializer;
 
     protected StringArraySerializer() {
         super(String[].class, null);
         this._elementSerializer = null;
     }
 
-    public StringArraySerializer(StringArraySerializer var1, BeanProperty var2, JsonSerializer var3) {
+    public StringArraySerializer(StringArraySerializer var1, BeanProperty var2, JsonSerializer<?> var3) {
         super(var1, var2);
         this._elementSerializer = var3;
     }
 
     @Override
-    public ContainerSerializer _withValueTypeSerializer(TypeSerializer var1) {
+    public ContainerSerializer<?> _withValueTypeSerializer(TypeSerializer var1) {
         return this;
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         JsonSerializer var3 = this._elementSerializer;
         if (var3 == null) {
             var3 = var1.findValueSerializer(String.class, var2);
@@ -61,7 +61,7 @@ public class StringArraySerializer extends ArraySerializerBase implements Contex
     }
 
     @Override
-    public JsonSerializer getContentSerializer() {
+    public JsonSerializer<?> getContentSerializer() {
         return this._elementSerializer;
     }
 
@@ -91,7 +91,7 @@ public class StringArraySerializer extends ArraySerializerBase implements Contex
         }
     }
 
-    private void serializeContentsSlow(String[] var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer var4) {
+    private void serializeContentsSlow(String[] var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer<Object> var4) {
         int var5 = 0;
 
         for (int var6 = var1.length; var5 < var6; var5++) {

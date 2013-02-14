@@ -11,7 +11,7 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.util.math.ChunkPos;
 
 class ChunkMap__ChunkHolder {
-    private final List players;
+    private final List<ServerPlayerEntity> players;
     private final ChunkPos pos;
     private short[] dirtyBlocks;
     private int blocksChanged;
@@ -19,7 +19,7 @@ class ChunkMap__ChunkHolder {
 
     public ChunkMap__ChunkHolder(ChunkMap var1, int var2, int var3) {
         this.f_46746473 = var1;
-        this.players = new ArrayList();
+        this.players = new ArrayList<>();
         this.dirtyBlocks = new short[64];
         this.blocksChanged = 0;
         this.pos = new ChunkPos(var2, var3);
@@ -73,7 +73,7 @@ class ChunkMap__ChunkHolder {
 
     public void sendPacket(Packet var1) {
         for (int var2 = 0; var2 < this.players.size(); var2++) {
-            ServerPlayerEntity var3 = (ServerPlayerEntity)this.players.get(var2);
+            ServerPlayerEntity var3 = this.players.get(var2);
             if (!var3.pendingChunks.contains(this.pos)) {
                 var3.networkHandler.sendPacket(var1);
             }

@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class Cookie {
     public static final int DEFAULT_VERSION = 1;
-    private static final RuntimeDelegate$HeaderDelegate delegate = RuntimeDelegate.getInstance().createHeaderDelegate(Cookie.class);
+    private static final RuntimeDelegate$HeaderDelegate<Cookie> delegate = RuntimeDelegate.getInstance().createHeaderDelegate(Cookie.class);
     private String name;
     private String value;
     private int version;
@@ -36,7 +36,7 @@ public class Cookie {
     }
 
     public static Cookie valueOf(String var0) {
-        return (Cookie)delegate.fromString(var0);
+        return delegate.fromString(var0);
     }
 
     public String getName() {

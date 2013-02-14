@@ -78,7 +78,7 @@ public class TrackedEntity {
     private Entity vehicle;
     private boolean riding = false;
     public boolean moved = false;
-    public Set players = new HashSet();
+    public Set<ServerPlayerEntity> players = new HashSet<>();
 
     public TrackedEntity(Entity var1, int var2, int var3, boolean var4) {
         this.entity = var1;
@@ -103,7 +103,7 @@ public class TrackedEntity {
         return this.entity.networkId;
     }
 
-    public void tick(List var1) {
+    public void tick(List<PlayerEntity> var1) {
         this.moved = false;
         if (!this.initialized || this.entity.squaredDistanceTo(this.x, this.y, this.z) > 16.0) {
             this.x = this.entity.x;
@@ -328,7 +328,7 @@ public class TrackedEntity {
         return var1.getServerWorld().getChunkMap().isChunkWithinView(var1, this.entity.chunkX, this.entity.chunkZ);
     }
 
-    public void updatePlayers(List var1) {
+    public void updatePlayers(List<PlayerEntity> var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             this.updatePlayer((ServerPlayerEntity)var1.get(var2));
         }
@@ -336,7 +336,7 @@ public class TrackedEntity {
 
     private Packet createAddEntityPacket() {
         if (this.entity.removed) {
-            System.out.println("Fetching addPacket for removed entity");
+            this.entity.world.getLogger().warning("Fetching addPacket for removed entity");
         }
 
         if (this.entity instanceof ItemEntity) {

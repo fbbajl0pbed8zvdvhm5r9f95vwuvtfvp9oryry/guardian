@@ -13,11 +13,11 @@ import net.fabricmc.api.Environment;
 public class Library {
     private SoundSystemLogger logger;
     protected ListenerData listener;
-    protected HashMap bufferMap = null;
-    protected HashMap sourceMap;
+    protected HashMap<String, SoundBuffer> bufferMap = null;
+    protected HashMap<String, Source> sourceMap;
     private MidiChannel midiChannel;
-    protected List streamingChannels;
-    protected List normalChannels;
+    protected List<Channel> streamingChannels;
+    protected List<Channel> normalChannels;
     private String[] streamingChannelSourceNames;
     private String[] normalChannelSourceNames;
     private int nextStreamingChannel = 0;
@@ -27,11 +27,11 @@ public class Library {
 
     public Library() {
         this.logger = SoundSystemConfig.getLogger();
-        this.bufferMap = new HashMap();
-        this.sourceMap = new HashMap();
+        this.bufferMap = new HashMap<>();
+        this.sourceMap = new HashMap<>();
         this.listener = new ListenerData(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 1.0F, 0.0F, 0.0F);
-        this.streamingChannels = new LinkedList();
-        this.normalChannels = new LinkedList();
+        this.streamingChannels = new LinkedList<>();
+        this.normalChannels = new LinkedList<>();
         this.streamingChannelSourceNames = new String[SoundSystemConfig.getNumberStreamingChannels()];
         this.normalChannelSourceNames = new String[SoundSystemConfig.getNumberNormalChannels()];
         this.streamThread = new StreamThread();
@@ -62,7 +62,7 @@ public class Library {
         Channel var7 = null;
         if (this.streamingChannels != null) {
             while (!this.streamingChannels.isEmpty()) {
-                var7 = (Channel)this.streamingChannels.remove(0);
+                var7 = this.streamingChannels.remove(0);
                 var7.close();
                 var7.cleanup();
                 var7 = null;
@@ -74,7 +74,7 @@ public class Library {
 
         if (this.normalChannels != null) {
             while (!this.normalChannels.isEmpty()) {
-                var7 = (Channel)this.normalChannels.remove(0);
+                var7 = this.normalChannels.remove(0);
                 var7.close();
                 var7.cleanup();
                 var7 = null;
@@ -85,7 +85,7 @@ public class Library {
         }
 
         for (String var4 : this.sourceMap.keySet()) {
-            Source var5 = (Source)this.sourceMap.get(var4);
+            Source var5 = this.sourceMap.get(var4);
             if (var5 != null) {
                 var5.cleanup();
             }
@@ -106,7 +106,7 @@ public class Library {
                 break;
             }
 
-            this.streamingChannels.add(var1);
+            this.streamingChannels.add((Channel)var1);
         }
 
         for (int var5 = 0; var5 < SoundSystemConfig.getNumberNormalChannels(); var5++) {
@@ -115,7 +115,7 @@ public class Library {
                 break;
             }
 
-            this.normalChannels.add(var1);
+            this.normalChannels.add((Channel)var1);
         }
     }
 
@@ -135,7 +135,7 @@ public class Library {
         return true;
     }
 
-    public LinkedList getAllLoadedFilenames() {
+    public LinkedList<String> getAllLoadedFilenames() {
         LinkedList var1 = new LinkedList();
         Set var2 = this.bufferMap.keySet();
         Iterator var3 = var2.iterator();
@@ -147,7 +147,7 @@ public class Library {
         return var1;
     }
 
-    public LinkedList getAllSourcenames() {
+    public LinkedList<String> getAllSourcenames() {
         LinkedList var1 = new LinkedList();
         Set var2 = this.sourceMap.keySet();
         Iterator var3 = var2.iterator();
@@ -181,49 +181,49 @@ public class Library {
     }
 
     public void setTemporary(String var1, boolean var2) {
-        Source var3 = (Source)this.sourceMap.get(var1);
+        Source var3 = this.sourceMap.get(var1);
         if (var3 != null) {
             var3.setTemporary(var2);
         }
     }
 
     public void setPosition(String var1, float var2, float var3, float var4) {
-        Source var5 = (Source)this.sourceMap.get(var1);
+        Source var5 = this.sourceMap.get(var1);
         if (var5 != null) {
             var5.setPosition(var2, var3, var4);
         }
     }
 
     public void setPriority(String var1, boolean var2) {
-        Source var3 = (Source)this.sourceMap.get(var1);
+        Source var3 = this.sourceMap.get(var1);
         if (var3 != null) {
             var3.setPriority(var2);
         }
     }
 
     public void setLooping(String var1, boolean var2) {
-        Source var3 = (Source)this.sourceMap.get(var1);
+        Source var3 = this.sourceMap.get(var1);
         if (var3 != null) {
             var3.setLooping(var2);
         }
     }
 
     public void setAttenuation(String var1, int var2) {
-        Source var3 = (Source)this.sourceMap.get(var1);
+        Source var3 = this.sourceMap.get(var1);
         if (var3 != null) {
             var3.setAttenuation(var2);
         }
     }
 
     public void setDistOrRoll(String var1, float var2) {
-        Source var3 = (Source)this.sourceMap.get(var1);
+        Source var3 = this.sourceMap.get(var1);
         if (var3 != null) {
             var3.setDistOrRoll(var2);
         }
     }
 
     public void setVelocity(String var1, float var2, float var3, float var4) {
-        Source var5 = (Source)this.sourceMap.get(var1);
+        Source var5 = this.sourceMap.get(var1);
         if (var5 != null) {
             var5.setVelocity(var2, var3, var4);
         }
@@ -247,7 +247,7 @@ public class Library {
             return -1.0F;
         }
 
-        Source var2 = (Source)this.sourceMap.get(var1);
+        Source var2 = this.sourceMap.get(var1);
         if (var2 == null) {
             this.errorMessage("Source '" + var1 + "' not found in " + "method 'millisecondsPlayed'");
         }
@@ -266,7 +266,7 @@ public class Library {
             return -1;
         }
 
-        Source var3 = (Source)this.sourceMap.get(var1);
+        Source var3 = this.sourceMap.get(var1);
         if (var3 == null) {
             this.errorMessage("Source '" + var1 + "' not found in " + "method 'feedRawAudioData'");
         }
@@ -313,7 +313,7 @@ public class Library {
             if (this.midiSourcename(var1)) {
                 this.midiChannel.play();
             } else {
-                Source var2 = (Source)this.sourceMap.get(var1);
+                Source var2 = this.sourceMap.get(var1);
                 if (var2 == null) {
                     this.errorMessage("Source '" + var1 + "' not found in " + "method 'play'");
                 }
@@ -354,7 +354,7 @@ public class Library {
             if (this.midiSourcename(var1)) {
                 this.midiChannel.stop();
             } else {
-                Source var2 = (Source)this.sourceMap.get(var1);
+                Source var2 = this.sourceMap.get(var1);
                 if (var2 != null) {
                     var2.stop();
                 }
@@ -369,7 +369,7 @@ public class Library {
             if (this.midiSourcename(var1)) {
                 this.midiChannel.pause();
             } else {
-                Source var2 = (Source)this.sourceMap.get(var1);
+                Source var2 = this.sourceMap.get(var1);
                 if (var2 != null) {
                     var2.pause();
                 }
@@ -383,7 +383,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.midiChannel.rewind();
         } else {
-            Source var2 = (Source)this.sourceMap.get(var1);
+            Source var2 = this.sourceMap.get(var1);
             if (var2 != null) {
                 var2.rewind();
             }
@@ -394,7 +394,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.errorMessage("You can not flush the MIDI channel");
         } else {
-            Source var2 = (Source)this.sourceMap.get(var1);
+            Source var2 = this.sourceMap.get(var1);
             if (var2 != null) {
                 var2.flush();
             }
@@ -402,14 +402,14 @@ public class Library {
     }
 
     public void cull(String var1) {
-        Source var2 = (Source)this.sourceMap.get(var1);
+        Source var2 = this.sourceMap.get(var1);
         if (var2 != null) {
             var2.cull();
         }
     }
 
     public void activate(String var1) {
-        Source var2 = (Source)this.sourceMap.get(var1);
+        Source var2 = this.sourceMap.get(var1);
         if (var2 != null) {
             var2.activate();
             if (var2.toPlay) {
@@ -429,7 +429,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.midiChannel.setVolume(var2);
         } else {
-            Source var3 = (Source)this.sourceMap.get(var1);
+            Source var3 = this.sourceMap.get(var1);
             if (var3 != null) {
                 float var4 = var2;
                 if (var4 < 0.0F) {
@@ -449,13 +449,13 @@ public class Library {
             return this.midiChannel.getVolume();
         }
 
-        Source var2 = (Source)this.sourceMap.get(var1);
+        Source var2 = this.sourceMap.get(var1);
         return var2 != null ? var2.sourceVolume : 0.0F;
     }
 
     public void setPitch(String var1, float var2) {
         if (!this.midiSourcename(var1)) {
-            Source var3 = (Source)this.sourceMap.get(var1);
+            Source var3 = this.sourceMap.get(var1);
             if (var3 != null) {
                 float var4 = var2;
                 if (var4 < 0.5F) {
@@ -472,7 +472,7 @@ public class Library {
 
     public float getPitch(String var1) {
         if (!this.midiSourcename(var1)) {
-            Source var2 = (Source)this.sourceMap.get(var1);
+            Source var2 = this.sourceMap.get(var1);
             if (var2 != null) {
                 return var2.getPitch();
             }
@@ -489,7 +489,7 @@ public class Library {
         this.listener.setPosition(var1, var2, var3);
 
         for (String var6 : this.sourceMap.keySet()) {
-            Source var7 = (Source)this.sourceMap.get(var6);
+            Source var7 = this.sourceMap.get(var6);
             if (var7 != null) {
                 var7.positionChanged();
             }
@@ -500,7 +500,7 @@ public class Library {
         this.setListenerAngle(this.listener.angle + var1);
 
         for (String var4 : this.sourceMap.keySet()) {
-            Source var5 = (Source)this.sourceMap.get(var4);
+            Source var5 = this.sourceMap.get(var4);
             if (var5 != null) {
                 var5.positionChanged();
             }
@@ -511,7 +511,7 @@ public class Library {
         this.listener.setAngle(var1);
 
         for (String var4 : this.sourceMap.keySet()) {
-            Source var5 = (Source)this.sourceMap.get(var4);
+            Source var5 = this.sourceMap.get(var4);
             if (var5 != null) {
                 var5.positionChanged();
             }
@@ -522,7 +522,7 @@ public class Library {
         this.listener.setOrientation(var1, var2, var3, var4, var5, var6);
 
         for (String var9 : this.sourceMap.keySet()) {
-            Source var10 = (Source)this.sourceMap.get(var9);
+            Source var10 = this.sourceMap.get(var9);
             if (var10 != null) {
                 var10.positionChanged();
             }
@@ -533,7 +533,7 @@ public class Library {
         this.listener.setData(var1);
     }
 
-    public void copySources(HashMap var1) {
+    public void copySources(HashMap<String, Source> var1) {
         if (var1 != null) {
             Set var2 = var1.keySet();
             Iterator var3 = var2.iterator();
@@ -551,7 +551,7 @@ public class Library {
     }
 
     public void removeSource(String var1) {
-        Source var2 = (Source)this.sourceMap.get(var1);
+        Source var2 = this.sourceMap.get(var1);
         if (var2 != null) {
             var2.cleanup();
         }
@@ -565,7 +565,7 @@ public class Library {
 
         while (var2.hasNext()) {
             String var3 = (String)var2.next();
-            Source var4 = (Source)this.sourceMap.get(var3);
+            Source var4 = this.sourceMap.get(var3);
             if (var4 != null && var4.temporary && !var4.playing()) {
                 var4.cleanup();
                 var2.remove();
@@ -612,7 +612,7 @@ public class Library {
             if (var13 == null) {
                 var15 = null;
             } else {
-                var15 = (Source)this.sourceMap.get(var13);
+                var15 = this.sourceMap.get(var13);
             }
 
             if (var15 == null || !var15.playing()) {
@@ -645,7 +645,7 @@ public class Library {
             if (var8 == null) {
                 var10 = null;
             } else {
-                var10 = (Source)this.sourceMap.get(var8);
+                var10 = this.sourceMap.get(var8);
             }
 
             if (var10 == null || !var10.playing() || !var10.priority) {
@@ -675,7 +675,7 @@ public class Library {
 
     public void replaySources() {
         for (String var3 : this.sourceMap.keySet()) {
-            Source var4 = (Source)this.sourceMap.get(var3);
+            Source var4 = this.sourceMap.get(var3);
             if (var4 != null && var4.toPlay && !var4.playing()) {
                 this.play(var3);
                 var4.toPlay = false;
@@ -687,7 +687,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.midiChannel.queueSound(var2);
         } else {
-            Source var3 = (Source)this.sourceMap.get(var1);
+            Source var3 = this.sourceMap.get(var1);
             if (var3 != null) {
                 var3.queueSound(var2);
             }
@@ -698,7 +698,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.midiChannel.dequeueSound(var2);
         } else {
-            Source var3 = (Source)this.sourceMap.get(var1);
+            Source var3 = this.sourceMap.get(var1);
             if (var3 != null) {
                 var3.dequeueSound(var2);
             }
@@ -709,7 +709,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.midiChannel.fadeOut(var2, var3);
         } else {
-            Source var5 = (Source)this.sourceMap.get(var1);
+            Source var5 = this.sourceMap.get(var1);
             if (var5 != null) {
                 var5.fadeOut(var2, var3);
             }
@@ -720,7 +720,7 @@ public class Library {
         if (this.midiSourcename(var1)) {
             this.midiChannel.fadeOutIn(var2, var3, var5);
         } else {
-            Source var7 = (Source)this.sourceMap.get(var1);
+            Source var7 = this.sourceMap.get(var1);
             if (var7 != null) {
                 var7.fadeOutIn(var2, var3, var5);
             }
@@ -733,7 +733,7 @@ public class Library {
         }
 
         for (int var3 = 0; var3 < this.streamingChannels.size(); var3++) {
-            Channel var1 = (Channel)this.streamingChannels.get(var3);
+            Channel var1 = this.streamingChannels.get(var3);
             if (var1 != null) {
                 Source var2 = var1.attachedSource;
                 if (var2 != null) {
@@ -777,7 +777,7 @@ public class Library {
     }
 
     public Source getSource(String var1) {
-        return (Source)this.sourceMap.get(var1);
+        return this.sourceMap.get(var1);
     }
 
     public MidiChannel getMidiChannel() {
@@ -794,14 +794,14 @@ public class Library {
 
     public void listenerMoved() {
         for (String var3 : this.sourceMap.keySet()) {
-            Source var4 = (Source)this.sourceMap.get(var3);
+            Source var4 = this.sourceMap.get(var3);
             if (var4 != null) {
                 var4.listenerMoved();
             }
         }
     }
 
-    public HashMap getSources() {
+    public HashMap<String, Source> getSources() {
         return this.sourceMap;
     }
 

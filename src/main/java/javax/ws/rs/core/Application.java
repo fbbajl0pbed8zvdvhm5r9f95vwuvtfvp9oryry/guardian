@@ -7,14 +7,14 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Application {
-    private static final Set emptyObjectSet = Collections.emptySet();
-    private static final Set emptyClassSet = Collections.emptySet();
+    private static final Set<Object> emptyObjectSet = Collections.emptySet();
+    private static final Set<Class<?>> emptyClassSet = Collections.emptySet();
 
-    public Set getClasses() {
+    public Set<Class<?>> getClasses() {
         return emptyClassSet;
     }
 
-    public Set getSingletons() {
+    public Set<Object> getSingletons() {
         return emptyObjectSet;
     }
 }

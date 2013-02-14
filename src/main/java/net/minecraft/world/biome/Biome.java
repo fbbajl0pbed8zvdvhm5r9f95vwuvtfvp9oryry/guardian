@@ -141,10 +141,10 @@ public abstract class Biome {
     public float downfall;
     public int waterFogColor;
     public FeatureDecorator decorator;
-    protected List monsterEntries;
-    protected List passiveEntries;
-    protected List waterEntries;
-    protected List ambientEntries;
+    protected List<Biome__SpawnEntry> monsterEntries;
+    protected List<Biome__SpawnEntry> passiveEntries;
+    protected List<Biome__SpawnEntry> waterEntries;
+    protected List<Biome__SpawnEntry> ambientEntries;
     private boolean snowy;
     private boolean rainy;
     public final int id;
@@ -162,10 +162,10 @@ public abstract class Biome {
         this.temperature = 0.5F;
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
-        this.monsterEntries = new ArrayList();
-        this.passiveEntries = new ArrayList();
-        this.waterEntries = new ArrayList();
-        this.ambientEntries = new ArrayList();
+        this.monsterEntries = new ArrayList<>();
+        this.passiveEntries = new ArrayList<>();
+        this.waterEntries = new ArrayList<>();
+        this.ambientEntries = new ArrayList<>();
         this.rainy = true;
         this.tree = new TreeFeature(false);
         this.largeTree = new LargeOakTreeFeature(false);
@@ -255,7 +255,7 @@ public abstract class Biome {
         return Color.getHSBColor(0.62222224F - var1 * 0.05F, 0.5F + var1 * 0.1F, 1.0F).getRGB();
     }
 
-    public List getSpawnEntries(MobCategory var1) {
+    public List<Biome__SpawnEntry> getSpawnEntries(MobCategory var1) {
         if (var1 == MobCategory.MONSTER) {
             return this.monsterEntries;
         } else if (var1 == MobCategory.CREATURE) {

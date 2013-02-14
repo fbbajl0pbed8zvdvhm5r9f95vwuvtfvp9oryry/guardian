@@ -8,11 +8,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class TypeWrappedSerializer extends JsonSerializer {
+public final class TypeWrappedSerializer extends JsonSerializer<Object> {
     protected final TypeSerializer _typeSerializer;
-    protected final JsonSerializer _serializer;
+    protected final JsonSerializer<Object> _serializer;
 
-    public TypeWrappedSerializer(TypeSerializer var1, JsonSerializer var2) {
+    public TypeWrappedSerializer(TypeSerializer var1, JsonSerializer<?> var2) {
         this._typeSerializer = var1;
         this._serializer = var2;
     }
@@ -28,7 +28,7 @@ public final class TypeWrappedSerializer extends JsonSerializer {
     }
 
     @Override
-    public Class handledType() {
+    public Class<Object> handledType() {
         return Object.class;
     }
 }

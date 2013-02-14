@@ -11,11 +11,11 @@ final class StdKeyDeserializer$StringKD extends StdKeyDeserializer {
     private static final StdKeyDeserializer$StringKD sString = new StdKeyDeserializer$StringKD(String.class);
     private static final StdKeyDeserializer$StringKD sObject = new StdKeyDeserializer$StringKD(Object.class);
 
-    private StdKeyDeserializer$StringKD(Class var1) {
+    private StdKeyDeserializer$StringKD(Class<?> var1) {
         super(var1);
     }
 
-    public static StdKeyDeserializer$StringKD forType(Class var0) {
+    public static StdKeyDeserializer$StringKD forType(Class<?> var0) {
         if (var0 == String.class) {
             return sString;
         } else {

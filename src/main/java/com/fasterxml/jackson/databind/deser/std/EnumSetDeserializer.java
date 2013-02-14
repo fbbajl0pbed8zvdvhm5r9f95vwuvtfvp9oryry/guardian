@@ -13,19 +13,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class EnumSetDeserializer extends StdDeserializer implements ContextualDeserializer {
+public class EnumSetDeserializer extends StdDeserializer<EnumSet<?>> implements ContextualDeserializer {
     protected final JavaType _enumType;
-    protected final Class _enumClass;
-    protected JsonDeserializer _enumDeserializer;
+    protected final Class<Enum> _enumClass;
+    protected JsonDeserializer<Enum<?>> _enumDeserializer;
 
-    public EnumSetDeserializer(JavaType var1, JsonDeserializer var2) {
+    public EnumSetDeserializer(JavaType var1, JsonDeserializer<?> var2) {
         super(EnumSet.class);
         this._enumType = var1;
-        this._enumClass = var1.getRawClass();
+        this._enumClass = (Class<Enum>)var1.getRawClass();
         this._enumDeserializer = var2;
     }
 
-    public EnumSetDeserializer withDeserializer(JsonDeserializer var1) {
+    public EnumSetDeserializer withDeserializer(JsonDeserializer<?> var1) {
         return this._enumDeserializer == var1 ? this : new EnumSetDeserializer(this._enumType, var1);
     }
 
@@ -35,7 +35,7 @@ public class EnumSetDeserializer extends StdDeserializer implements ContextualDe
     }
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<?> createContextual(DeserializationContext var1, BeanProperty var2) {
         JsonDeserializer var3 = this._enumDeserializer;
         if (var3 == null) {
             var3 = var1.findContextualValueDeserializer(this._enumType, var2);
@@ -46,7 +46,7 @@ public class EnumSetDeserializer extends StdDeserializer implements ContextualDe
         return this.withDeserializer(var3);
     }
 
-    public EnumSet deserialize(JsonParser var1, DeserializationContext var2) {
+    public EnumSet<?> deserialize(JsonParser var1, DeserializationContext var2) {
         if (!var1.isExpectedStartArrayToken()) {
             throw var2.mappingException(EnumSet.class);
         }
@@ -59,7 +59,7 @@ public class EnumSetDeserializer extends StdDeserializer implements ContextualDe
                 throw var2.mappingException(this._enumClass);
             }
 
-            Enum var5 = (Enum)this._enumDeserializer.deserialize(var1, var2);
+            Enum var5 = this._enumDeserializer.deserialize(var1, var2);
             if (var5 != null) {
                 var3.add(var5);
             }

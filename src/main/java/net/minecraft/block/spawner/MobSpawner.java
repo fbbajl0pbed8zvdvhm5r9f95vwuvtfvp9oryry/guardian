@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 public abstract class MobSpawner {
     public int delay = 20;
     private String type = "Pig";
-    private List spawnPotentials = null;
+    private List<MobSpawner__Entry> spawnPotentials = null;
     private MobSpawner__Entry nextEntry = null;
     public double rotation;
     public double lastRotation = 0.0;
@@ -143,7 +143,7 @@ public abstract class MobSpawner {
         }
 
         if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
-            this.setNextEntry((MobSpawner__Entry)WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
+            this.setNextEntry(WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
         }
 
         this.broacastEvent(1);
@@ -153,7 +153,7 @@ public abstract class MobSpawner {
         this.type = var1.getString("EntityId");
         this.delay = var1.getShort("Delay");
         if (var1.contains("SpawnPotentials")) {
-            this.spawnPotentials = new ArrayList();
+            this.spawnPotentials = new ArrayList<>();
             NbtList var2 = var1.getList("SpawnPotentials");
 
             for (int var3 = 0; var3 < var2.size(); var3++) {

@@ -6,7 +6,7 @@ import java.util.List;
 
 public class ChunkIo implements Runnable {
     public static final ChunkIo INSTANCE = new ChunkIo();
-    private List tasks = Collections.synchronizedList(new ArrayList());
+    private List<ChunkIoTask> tasks = Collections.synchronizedList(new ArrayList<>());
     private volatile long registered = 0L;
     private volatile long completed = 0L;
     private volatile boolean waiting = false;
@@ -26,7 +26,7 @@ public class ChunkIo implements Runnable {
 
     private void runTasks() {
         for (int var1 = 0; var1 < this.tasks.size(); var1++) {
-            ChunkIoTask var2 = (ChunkIoTask)this.tasks.get(var1);
+            ChunkIoTask var2 = this.tasks.get(var1);
             boolean var3 = var2.run();
             if (!var3) {
                 this.tasks.remove(var1--);

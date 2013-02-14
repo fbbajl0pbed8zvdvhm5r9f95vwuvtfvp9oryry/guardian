@@ -16,12 +16,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StdSubtypeResolver extends SubtypeResolver {
-    protected LinkedHashSet _registeredSubtypes;
+    protected LinkedHashSet<NamedType> _registeredSubtypes;
 
     @Override
     public void registerSubtypes(NamedType... var1) {
         if (this._registeredSubtypes == null) {
-            this._registeredSubtypes = new LinkedHashSet();
+            this._registeredSubtypes = new LinkedHashSet<>();
         }
 
         for (NamedType var5 : var1) {
@@ -30,7 +30,7 @@ public class StdSubtypeResolver extends SubtypeResolver {
     }
 
     @Override
-    public void registerSubtypes(Class... var1) {
+    public void registerSubtypes(Class<?>... var1) {
         NamedType[] var2 = new NamedType[var1.length];
         int var3 = 0;
 
@@ -42,7 +42,7 @@ public class StdSubtypeResolver extends SubtypeResolver {
     }
 
     @Override
-    public Collection collectAndResolveSubtypes(AnnotatedMember var1, MapperConfig var2, AnnotationIntrospector var3) {
+    public Collection<NamedType> collectAndResolveSubtypes(AnnotatedMember var1, MapperConfig<?> var2, AnnotationIntrospector var3) {
         HashMap var4 = new HashMap();
         if (this._registeredSubtypes != null) {
             Class var5 = var1.getRawType();
@@ -66,11 +66,11 @@ public class StdSubtypeResolver extends SubtypeResolver {
         NamedType var11 = new NamedType(var1.getRawType(), null);
         AnnotatedClass var13 = AnnotatedClass.constructWithoutSuperTypes(var1.getRawType(), var3, var2);
         this._collectAndResolve(var13, var11, var2, var3, var4);
-        return new ArrayList(var4.values());
+        return new ArrayList<>(var4.values());
     }
 
     @Override
-    public Collection collectAndResolveSubtypes(AnnotatedClass var1, MapperConfig var2, AnnotationIntrospector var3) {
+    public Collection<NamedType> collectAndResolveSubtypes(AnnotatedClass var1, MapperConfig<?> var2, AnnotationIntrospector var3) {
         HashMap var4 = new HashMap();
         if (this._registeredSubtypes != null) {
             Class var5 = var1.getRawType();
@@ -85,10 +85,12 @@ public class StdSubtypeResolver extends SubtypeResolver {
 
         NamedType var9 = new NamedType(var1.getRawType(), null);
         this._collectAndResolve(var1, var9, var2, var3, var4);
-        return new ArrayList(var4.values());
+        return new ArrayList<>(var4.values());
     }
 
-    protected void _collectAndResolve(AnnotatedClass var1, NamedType var2, MapperConfig var3, AnnotationIntrospector var4, HashMap var5) {
+    protected void _collectAndResolve(
+        AnnotatedClass var1, NamedType var2, MapperConfig<?> var3, AnnotationIntrospector var4, HashMap<NamedType, NamedType> var5
+    ) {
         if (!var2.hasName()) {
             String var6 = var4.findTypeName(var1);
             if (var6 != null) {

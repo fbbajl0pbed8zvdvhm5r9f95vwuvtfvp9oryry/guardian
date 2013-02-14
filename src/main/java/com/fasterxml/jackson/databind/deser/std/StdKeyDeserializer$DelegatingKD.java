@@ -8,10 +8,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class StdKeyDeserializer$DelegatingKD extends KeyDeserializer {
-    protected final Class _keyClass;
-    protected final JsonDeserializer _delegate;
+    protected final Class<?> _keyClass;
+    protected final JsonDeserializer<?> _delegate;
 
-    protected StdKeyDeserializer$DelegatingKD(Class var1, JsonDeserializer var2) {
+    protected StdKeyDeserializer$DelegatingKD(Class<?> var1, JsonDeserializer<?> var2) {
         this._keyClass = var1;
         this._delegate = var2;
     }
@@ -34,7 +34,7 @@ final class StdKeyDeserializer$DelegatingKD extends KeyDeserializer {
         throw var2.weirdKeyException(this._keyClass, var1, "not a valid representation");
     }
 
-    public Class getKeyClass() {
+    public Class<?> getKeyClass() {
         return this._keyClass;
     }
 }

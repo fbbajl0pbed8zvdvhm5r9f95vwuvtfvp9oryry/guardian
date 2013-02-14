@@ -43,7 +43,7 @@ public abstract class Response$ResponseBuilder {
 
     public abstract Response$ResponseBuilder variant(Variant variant);
 
-    public abstract Response$ResponseBuilder variants(List list);
+    public abstract Response$ResponseBuilder variants(List<Variant> list);
 
     public abstract Response$ResponseBuilder language(String string);
 

@@ -12,18 +12,18 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class TypeNameIdResolver extends TypeIdResolverBase {
-    protected final MapperConfig _config;
-    protected final HashMap _typeToId;
-    protected final HashMap _idToType;
+    protected final MapperConfig<?> _config;
+    protected final HashMap<String, String> _typeToId;
+    protected final HashMap<String, JavaType> _idToType;
 
-    protected TypeNameIdResolver(MapperConfig var1, JavaType var2, HashMap var3, HashMap var4) {
+    protected TypeNameIdResolver(MapperConfig<?> var1, JavaType var2, HashMap<String, String> var3, HashMap<String, JavaType> var4) {
         super(var2, var1.getTypeFactory());
         this._config = var1;
         this._typeToId = var3;
         this._idToType = var4;
     }
 
-    public static TypeNameIdResolver construct(MapperConfig var0, JavaType var1, Collection var2, boolean var3, boolean var4) {
+    public static TypeNameIdResolver construct(MapperConfig<?> var0, JavaType var1, Collection<NamedType> var2, boolean var3, boolean var4) {
         if (var3 == var4) {
             throw new IllegalArgumentException();
         }
@@ -68,7 +68,7 @@ public class TypeNameIdResolver extends TypeIdResolverBase {
         Class var2 = var1.getClass();
         String var3 = var2.getName();
         synchronized (this._typeToId) {
-            String var4 = (String)this._typeToId.get(var3);
+            String var4 = this._typeToId.get(var3);
             if (var4 == null) {
                 if (this._config.isAnnotationProcessingEnabled()) {
                     BeanDescription var6 = this._config.introspectClassAnnotations(var2);
@@ -87,13 +87,13 @@ public class TypeNameIdResolver extends TypeIdResolverBase {
     }
 
     @Override
-    public String idFromValueAndType(Object var1, Class var2) {
+    public String idFromValueAndType(Object var1, Class<?> var2) {
         return this.idFromValue(var1);
     }
 
     @Override
     public JavaType typeFromId(String var1) {
-        return (JavaType)this._idToType.get(var1);
+        return this._idToType.get(var1);
     }
 
     @Override
@@ -105,7 +105,7 @@ public class TypeNameIdResolver extends TypeIdResolverBase {
         return var1.toString();
     }
 
-    protected static String _defaultTypeId(Class var0) {
+    protected static String _defaultTypeId(Class<?> var0) {
         String var1 = var0.getName();
         int var2 = var1.lastIndexOf(46);
         return var2 < 0 ? var1 : var1.substring(var2 + 1);

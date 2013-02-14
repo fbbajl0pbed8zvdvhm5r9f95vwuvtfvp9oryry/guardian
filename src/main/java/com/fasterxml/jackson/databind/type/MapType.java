@@ -6,42 +6,42 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class MapType extends MapLikeType {
-    private MapType(Class var1, JavaType var2, JavaType var3, Object var4, Object var5) {
+    private MapType(Class<?> var1, JavaType var2, JavaType var3, Object var4, Object var5) {
         super(var1, var2, var3, var4, var5);
     }
 
-    public static MapType construct(Class var0, JavaType var1, JavaType var2) {
+    public static MapType construct(Class<?> var0, JavaType var1, JavaType var2) {
         return new MapType(var0, var1, var2, null, null);
     }
 
     @Override
-    protected JavaType _narrow(Class var1) {
+    protected JavaType _narrow(Class<?> var1) {
         return new MapType(var1, this._keyType, this._valueType, this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType narrowContentsBy(Class var1) {
+    public JavaType narrowContentsBy(Class<?> var1) {
         return var1 == this._valueType.getRawClass()
             ? this
             : new MapType(this._class, this._keyType, this._valueType.narrowBy(var1), this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType widenContentsBy(Class var1) {
+    public JavaType widenContentsBy(Class<?> var1) {
         return var1 == this._valueType.getRawClass()
             ? this
             : new MapType(this._class, this._keyType, this._valueType.widenBy(var1), this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType narrowKey(Class var1) {
+    public JavaType narrowKey(Class<?> var1) {
         return var1 == this._keyType.getRawClass()
             ? this
             : new MapType(this._class, this._keyType.narrowBy(var1), this._valueType, this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType widenKey(Class var1) {
+    public JavaType widenKey(Class<?> var1) {
         return var1 == this._keyType.getRawClass()
             ? this
             : new MapType(this._class, this._keyType.widenBy(var1), this._valueType, this._valueHandler, this._typeHandler);

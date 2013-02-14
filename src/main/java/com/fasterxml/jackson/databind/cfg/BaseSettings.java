@@ -20,10 +20,10 @@ import net.fabricmc.api.Environment;
 public final class BaseSettings {
     protected final ClassIntrospector _classIntrospector;
     protected final AnnotationIntrospector _annotationIntrospector;
-    protected final VisibilityChecker _visibilityChecker;
+    protected final VisibilityChecker<?> _visibilityChecker;
     protected final PropertyNamingStrategy _propertyNamingStrategy;
     protected final TypeFactory _typeFactory;
-    protected final TypeResolverBuilder _typeResolverBuilder;
+    protected final TypeResolverBuilder<?> _typeResolverBuilder;
     protected final DateFormat _dateFormat;
     protected final HandlerInstantiator _handlerInstantiator;
     protected final Locale _locale;
@@ -32,10 +32,10 @@ public final class BaseSettings {
     public BaseSettings(
         ClassIntrospector var1,
         AnnotationIntrospector var2,
-        VisibilityChecker var3,
+        VisibilityChecker<?> var3,
         PropertyNamingStrategy var4,
         TypeFactory var5,
-        TypeResolverBuilder var6,
+        TypeResolverBuilder<?> var6,
         DateFormat var7,
         HandlerInstantiator var8,
         Locale var9,
@@ -91,7 +91,7 @@ public final class BaseSettings {
         return this.withAnnotationIntrospector(AnnotationIntrospector$Pair.create(this._annotationIntrospector, var1));
     }
 
-    public BaseSettings withVisibilityChecker(VisibilityChecker var1) {
+    public BaseSettings withVisibilityChecker(VisibilityChecker<?> var1) {
         return new BaseSettings(
             this._classIntrospector,
             this._annotationIntrospector,
@@ -151,7 +151,7 @@ public final class BaseSettings {
         );
     }
 
-    public BaseSettings withTypeResolverBuilder(TypeResolverBuilder var1) {
+    public BaseSettings withTypeResolverBuilder(TypeResolverBuilder<?> var1) {
         return new BaseSettings(
             this._classIntrospector,
             this._annotationIntrospector,
@@ -246,7 +246,7 @@ public final class BaseSettings {
         return this._annotationIntrospector;
     }
 
-    public VisibilityChecker getVisibilityChecker() {
+    public VisibilityChecker<?> getVisibilityChecker() {
         return this._visibilityChecker;
     }
 
@@ -258,7 +258,7 @@ public final class BaseSettings {
         return this._typeFactory;
     }
 
-    public TypeResolverBuilder getTypeResolverBuilder() {
+    public TypeResolverBuilder<?> getTypeResolverBuilder() {
         return this._typeResolverBuilder;
     }
 

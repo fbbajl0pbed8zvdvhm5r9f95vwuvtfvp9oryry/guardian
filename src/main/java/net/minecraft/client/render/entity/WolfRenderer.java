@@ -8,7 +8,7 @@ import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WolfRenderer extends MobRenderer {
+public class WolfRenderer extends MobRenderer<WolfEntity> {
     public WolfRenderer(Model var1, Model var2, float var3) {
         super(var1, var3);
         this.setDecorationModel(var2);

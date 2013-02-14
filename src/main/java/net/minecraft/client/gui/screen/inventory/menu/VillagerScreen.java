@@ -94,7 +94,7 @@ public class VillagerScreen extends InventoryMenuScreen {
         TradeOffers var7 = this.trader.getOffers(this.minecraft.player);
         if (var7 != null && !var7.isEmpty()) {
             int var8 = this.currentPage;
-            TradeOffer var9 = (TradeOffer)var7.get(var8);
+            TradeOffer var9 = var7.get(var8);
             if (var9.isDisabled()) {
                 GL11.glBindTexture(3553, this.minecraft.textureManager.load("/gui/trading.png"));
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -113,7 +113,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             int var5 = (this.width - this.backgroundWidth) / 2;
             int var6 = (this.height - this.backgroundHeight) / 2;
             int var7 = this.currentPage;
-            TradeOffer var8 = (TradeOffer)var4.get(var7);
+            TradeOffer var8 = var4.get(var7);
             GL11.glPushMatrix();
             ItemStack var9 = var8.getPrimaryPayment();
             ItemStack var10 = var8.getSecondaryPayment();

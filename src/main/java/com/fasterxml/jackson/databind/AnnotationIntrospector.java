@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.introspect.AnnotatedParameter;
 import com.fasterxml.jackson.databind.introspect.NopAnnotationIntrospector;
 import com.fasterxml.jackson.databind.introspect.ObjectIdInfo;
 import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
+import com.fasterxml.jackson.databind.jsontype.NamedType;
 import com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder;
 import com.fasterxml.jackson.databind.util.NameTransformer;
 import java.lang.annotation.Annotation;
@@ -35,11 +36,11 @@ public abstract class AnnotationIntrospector implements Versioned {
         return new AnnotationIntrospector$Pair(var0, var1);
     }
 
-    public Collection allIntrospectors() {
+    public Collection<AnnotationIntrospector> allIntrospectors() {
         return Collections.singletonList(this);
     }
 
-    public Collection allIntrospectors(Collection var1) {
+    public Collection<AnnotationIntrospector> allIntrospectors(Collection<AnnotationIntrospector> var1) {
         var1.add(this);
         return var1;
     }
@@ -79,23 +80,23 @@ public abstract class AnnotationIntrospector implements Versioned {
         return null;
     }
 
-    public VisibilityChecker findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker var2) {
+    public VisibilityChecker<?> findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker<?> var2) {
         return var2;
     }
 
-    public TypeResolverBuilder findTypeResolver(MapperConfig var1, AnnotatedClass var2, JavaType var3) {
+    public TypeResolverBuilder<?> findTypeResolver(MapperConfig<?> var1, AnnotatedClass var2, JavaType var3) {
         return null;
     }
 
-    public TypeResolverBuilder findPropertyTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         return null;
     }
 
-    public TypeResolverBuilder findPropertyContentTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyContentTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         return null;
     }
 
-    public List findSubtypes(Annotated var1) {
+    public List<NamedType> findSubtypes(Annotated var1) {
         return null;
     }
 
@@ -123,7 +124,7 @@ public abstract class AnnotationIntrospector implements Versioned {
         return null;
     }
 
-    public Class[] findViews(Annotated var1) {
+    public Class<?>[] findViews(Annotated var1) {
         return null;
     }
 
@@ -151,15 +152,15 @@ public abstract class AnnotationIntrospector implements Versioned {
         return var2;
     }
 
-    public Class findSerializationType(Annotated var1) {
+    public Class<?> findSerializationType(Annotated var1) {
         return null;
     }
 
-    public Class findSerializationKeyType(Annotated var1, JavaType var2) {
+    public Class<?> findSerializationKeyType(Annotated var1, JavaType var2) {
         return null;
     }
 
-    public Class findSerializationContentType(Annotated var1, JavaType var2) {
+    public Class<?> findSerializationContentType(Annotated var1, JavaType var2) {
         return null;
     }
 
@@ -183,7 +184,7 @@ public abstract class AnnotationIntrospector implements Versioned {
         return false;
     }
 
-    public String findEnumValue(Enum var1) {
+    public String findEnumValue(Enum<?> var1) {
         return null;
     }
 
@@ -203,15 +204,15 @@ public abstract class AnnotationIntrospector implements Versioned {
         return null;
     }
 
-    public Class findDeserializationType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationType(Annotated var1, JavaType var2) {
         return null;
     }
 
-    public Class findDeserializationKeyType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationKeyType(Annotated var1, JavaType var2) {
         return null;
     }
 
-    public Class findDeserializationContentType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationContentType(Annotated var1, JavaType var2) {
         return null;
     }
 
@@ -219,7 +220,7 @@ public abstract class AnnotationIntrospector implements Versioned {
         return null;
     }
 
-    public Class findPOJOBuilder(AnnotatedClass var1) {
+    public Class<?> findPOJOBuilder(AnnotatedClass var1) {
         return null;
     }
 

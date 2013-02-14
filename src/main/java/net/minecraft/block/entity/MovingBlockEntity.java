@@ -18,7 +18,7 @@ public class MovingBlockEntity extends BlockEntity {
     private boolean source;
     private float progress;
     private float lastProgress;
-    private List movedEntities = new ArrayList();
+    private List<Entity> movedEntities = new ArrayList<>();
 
     public MovingBlockEntity() {
     }

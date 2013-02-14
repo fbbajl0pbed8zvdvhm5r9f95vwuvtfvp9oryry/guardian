@@ -12,6 +12,6 @@ import net.fabricmc.api.Environment;
 @JacksonAnnotation
 @Environment(EnvType.CLIENT)
 public @interface JsonView {
-    Class[] value() default {};
+    Class<?>[] value() default {};
 }
 

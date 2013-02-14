@@ -17,8 +17,8 @@ import net.minecraft.util.MD5MessageDigest;
 
 @Environment(EnvType.CLIENT)
 public class PlayerStats {
-    private Map stats = new HashMap();
-    private Map unsentStats = new HashMap();
+    private Map<Stat, Integer> stats = new HashMap<>();
+    private Map<Stat, Integer> unsentStats = new HashMap<>();
     private boolean dirty = false;
     private StatsSyncer syncer;
 
@@ -47,17 +47,17 @@ public class PlayerStats {
         this.dirty = true;
     }
 
-    private void doIncrement(Map var1, Stat var2, int var3) {
+    private void doIncrement(Map<Stat, Integer> var1, Stat var2, int var3) {
         Integer var4 = (Integer)var1.get(var2);
         int var5 = var4 == null ? 0 : var4;
         var1.put(var2, var5 + var3);
     }
 
-    public Map getUnsent() {
-        return new HashMap(this.unsentStats);
+    public Map<Stat, Integer> getUnsent() {
+        return new HashMap<>(this.unsentStats);
     }
 
-    public void increment(Map var1) {
+    public void increment(Map<Stat, Integer> var1) {
         if (var1 != null) {
             this.dirty = true;
 
@@ -68,17 +68,17 @@ public class PlayerStats {
         }
     }
 
-    public void tick(Map var1) {
+    public void tick(Map<Stat, Integer> var1) {
         if (var1 != null) {
             for (Stat var3 : var1.keySet()) {
-                Integer var4 = (Integer)this.unsentStats.get(var3);
+                Integer var4 = this.unsentStats.get(var3);
                 int var5 = var4 == null ? 0 : var4;
                 this.stats.put(var3, (Integer)var1.get(var3) + var5);
             }
         }
     }
 
-    public void tickUnsent(Map var1) {
+    public void tickUnsent(Map<Stat, Integer> var1) {
         if (var1 != null) {
             this.dirty = true;
 
@@ -88,7 +88,7 @@ public class PlayerStats {
         }
     }
 
-    public static Map deserialize(String var0) {
+    public static Map<Stat, Integer> deserialize(String var0) {
         HashMap var1 = new HashMap();
 
         try {
@@ -125,7 +125,7 @@ public class PlayerStats {
         return var1;
     }
 
-    public static String serialize(String var0, String var1, Map var2) {
+    public static String serialize(String var0, String var1, Map<Stat, Integer> var2) {
         StringBuilder var3 = new StringBuilder();
         StringBuilder var4 = new StringBuilder();
         boolean var5 = true;
@@ -171,7 +171,7 @@ public class PlayerStats {
     }
 
     public int get(Stat var1) {
-        Integer var2 = (Integer)this.stats.get(var1);
+        Integer var2 = this.stats.get(var1);
         return var2 == null ? 0 : var2;
     }
 

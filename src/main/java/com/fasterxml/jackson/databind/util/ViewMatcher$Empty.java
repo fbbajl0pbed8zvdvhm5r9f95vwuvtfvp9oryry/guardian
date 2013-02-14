@@ -11,7 +11,7 @@ final class ViewMatcher$Empty extends ViewMatcher {
     }
 
     @Override
-    public boolean isVisibleForView(Class var1) {
+    public boolean isVisibleForView(Class<?> var1) {
         return false;
     }
 }

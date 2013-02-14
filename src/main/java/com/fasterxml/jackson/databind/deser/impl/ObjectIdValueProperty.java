@@ -19,7 +19,7 @@ public final class ObjectIdValueProperty extends SettableBeanProperty {
         this._valueDeserializer = var1.deserializer;
     }
 
-    protected ObjectIdValueProperty(ObjectIdValueProperty var1, JsonDeserializer var2) {
+    protected ObjectIdValueProperty(ObjectIdValueProperty var1, JsonDeserializer<?> var2) {
         super(var1, var2);
         this._objectIdReader = var1._objectIdReader;
     }
@@ -33,12 +33,12 @@ public final class ObjectIdValueProperty extends SettableBeanProperty {
         return new ObjectIdValueProperty(this, var1);
     }
 
-    public ObjectIdValueProperty withValueDeserializer(JsonDeserializer var1) {
+    public ObjectIdValueProperty withValueDeserializer(JsonDeserializer<?> var1) {
         return new ObjectIdValueProperty(this, var1);
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return null;
     }
 

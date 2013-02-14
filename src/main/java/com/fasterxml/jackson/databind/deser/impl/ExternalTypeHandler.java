@@ -11,11 +11,11 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class ExternalTypeHandler {
     private final ExternalTypeHandler$ExtTypedProperty[] _properties;
-    private final HashMap _nameToPropertyIndex;
+    private final HashMap<String, Integer> _nameToPropertyIndex;
     private final String[] _typeIds;
     private final TokenBuffer[] _tokens;
 
-    protected ExternalTypeHandler(ExternalTypeHandler$ExtTypedProperty[] var1, HashMap var2, String[] var3, TokenBuffer[] var4) {
+    protected ExternalTypeHandler(ExternalTypeHandler$ExtTypedProperty[] var1, HashMap<String, Integer> var2, String[] var3, TokenBuffer[] var4) {
         this._properties = var1;
         this._nameToPropertyIndex = var2;
         this._typeIds = var3;
@@ -35,7 +35,7 @@ public class ExternalTypeHandler {
     }
 
     public boolean handleTypePropertyValue(JsonParser var1, DeserializationContext var2, String var3, Object var4) {
-        Integer var5 = (Integer)this._nameToPropertyIndex.get(var3);
+        Integer var5 = this._nameToPropertyIndex.get(var3);
         if (var5 == null) {
             return false;
         }
@@ -58,7 +58,7 @@ public class ExternalTypeHandler {
     }
 
     public boolean handlePropertyValue(JsonParser var1, DeserializationContext var2, String var3, Object var4) {
-        Integer var5 = (Integer)this._nameToPropertyIndex.get(var3);
+        Integer var5 = this._nameToPropertyIndex.get(var3);
         if (var5 == null) {
             return false;
         }

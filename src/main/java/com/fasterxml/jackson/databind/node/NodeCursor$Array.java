@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class NodeCursor$Array extends NodeCursor {
-    protected Iterator _contents;
+    protected Iterator<JsonNode> _contents;
     protected JsonNode _currentNode;
 
     public NodeCursor$Array(JsonNode var1, NodeCursor var2) {
@@ -22,7 +22,7 @@ public final class NodeCursor$Array extends NodeCursor {
             this._currentNode = null;
             return null;
         } else {
-            this._currentNode = (JsonNode)this._contents.next();
+            this._currentNode = this._contents.next();
             return this._currentNode.asToken();
         }
     }

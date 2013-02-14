@@ -33,15 +33,15 @@ public class BeanPropertyWriter implements BeanProperty {
     protected final JavaType _declaredType;
     protected final Method _accessorMethod;
     protected final Field _field;
-    protected HashMap _internalSettings;
+    protected HashMap<Object, Object> _internalSettings;
     protected final SerializedString _name;
     protected final JavaType _cfgSerializationType;
-    protected JsonSerializer _serializer;
-    protected JsonSerializer _nullSerializer;
+    protected JsonSerializer<Object> _serializer;
+    protected JsonSerializer<Object> _nullSerializer;
     protected PropertySerializerMap _dynamicSerializers;
     protected final boolean _suppressNulls;
     protected final Object _suppressableValue;
-    protected final Class[] _includeInViews;
+    protected final Class<?>[] _includeInViews;
     protected TypeSerializer _typeSerializer;
     protected JavaType _nonTrivialBaseType;
 
@@ -50,7 +50,7 @@ public class BeanPropertyWriter implements BeanProperty {
         AnnotatedMember var2,
         Annotations var3,
         JavaType var4,
-        JsonSerializer var5,
+        JsonSerializer<?> var5,
         TypeSerializer var6,
         JavaType var7,
         boolean var8,
@@ -96,7 +96,7 @@ public class BeanPropertyWriter implements BeanProperty {
         this._serializer = var1._serializer;
         this._nullSerializer = var1._nullSerializer;
         if (var1._internalSettings != null) {
-            this._internalSettings = new HashMap(var1._internalSettings);
+            this._internalSettings = new HashMap<>(var1._internalSettings);
         }
 
         this._cfgSerializationType = var1._cfgSerializationType;
@@ -113,7 +113,7 @@ public class BeanPropertyWriter implements BeanProperty {
         return var2.equals(this._name.toString()) ? this : new BeanPropertyWriter(this, new SerializedString(var2));
     }
 
-    public void assignSerializer(JsonSerializer var1) {
+    public void assignSerializer(JsonSerializer<Object> var1) {
         if (this._serializer != null && this._serializer != var1) {
             throw new IllegalStateException("Can not override serializer");
         }
@@ -121,7 +121,7 @@ public class BeanPropertyWriter implements BeanProperty {
         this._serializer = var1;
     }
 
-    public void assignNullSerializer(JsonSerializer var1) {
+    public void assignNullSerializer(JsonSerializer<Object> var1) {
         if (this._nullSerializer != null && this._nullSerializer != var1) {
             throw new IllegalStateException("Can not override null serializer");
         }
@@ -148,12 +148,12 @@ public class BeanPropertyWriter implements BeanProperty {
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._member.getAnnotation(var1);
     }
 
     @Override
-    public Annotation getContextAnnotation(Class var1) {
+    public <A extends Annotation> A getContextAnnotation(Class<A> var1) {
         return this._contextAnnotations.get(var1);
     }
 
@@ -168,7 +168,7 @@ public class BeanPropertyWriter implements BeanProperty {
 
     public Object setInternalSetting(Object var1, Object var2) {
         if (this._internalSettings == null) {
-            this._internalSettings = new HashMap();
+            this._internalSettings = new HashMap<>();
         }
 
         return this._internalSettings.put(var1, var2);
@@ -202,7 +202,7 @@ public class BeanPropertyWriter implements BeanProperty {
         return this._suppressNulls;
     }
 
-    public JsonSerializer getSerializer() {
+    public JsonSerializer<Object> getSerializer() {
         return this._serializer;
     }
 
@@ -210,11 +210,11 @@ public class BeanPropertyWriter implements BeanProperty {
         return this._cfgSerializationType;
     }
 
-    public Class getRawSerializationType() {
+    public Class<?> getRawSerializationType() {
         return this._cfgSerializationType == null ? null : this._cfgSerializationType.getRawClass();
     }
 
-    public Class getPropertyType() {
+    public Class<?> getPropertyType() {
         return this._accessorMethod != null ? this._accessorMethod.getReturnType() : this._field.getType();
     }
 
@@ -222,7 +222,7 @@ public class BeanPropertyWriter implements BeanProperty {
         return this._accessorMethod != null ? this._accessorMethod.getGenericReturnType() : this._field.getGenericType();
     }
 
-    public Class[] getViews() {
+    public Class<?>[] getViews() {
         return this._includeInViews;
     }
 
@@ -306,7 +306,7 @@ public class BeanPropertyWriter implements BeanProperty {
         }
     }
 
-    protected JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, Class var2, SerializerProvider var3) {
+    protected JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, Class<?> var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4;
         if (this._nonTrivialBaseType != null) {
             JavaType var5 = var3.constructSpecializedType(this._nonTrivialBaseType, var2);
@@ -326,7 +326,7 @@ public class BeanPropertyWriter implements BeanProperty {
         return this._accessorMethod != null ? this._accessorMethod.invoke(var1) : this._field.get(var1);
     }
 
-    protected void _handleSelfReference(Object var1, JsonSerializer var2) {
+    protected void _handleSelfReference(Object var1, JsonSerializer<?> var2) {
         if (!var2.usesObjectId()) {
             throw new JsonMappingException("Direct self-reference leading to cycle");
         }

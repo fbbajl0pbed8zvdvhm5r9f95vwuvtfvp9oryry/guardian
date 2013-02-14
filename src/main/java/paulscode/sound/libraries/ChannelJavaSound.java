@@ -20,7 +20,7 @@ public class ChannelJavaSound extends Channel {
     public Clip clip = null;
     SoundBuffer soundBuffer;
     public SourceDataLine sourceDataLine = null;
-    private List streamBuffers;
+    private List<SoundBuffer> streamBuffers;
     private int processed = 0;
     private Mixer myMixer = null;
     private AudioFormat myFormat = null;
@@ -37,7 +37,7 @@ public class ChannelJavaSound extends Channel {
         this.myMixer = var2;
         this.clip = null;
         this.sourceDataLine = null;
-        this.streamBuffers = new LinkedList();
+        this.streamBuffers = new LinkedList<>();
     }
 
     @Override
@@ -46,7 +46,7 @@ public class ChannelJavaSound extends Channel {
             SoundBuffer var1 = null;
 
             while (!this.streamBuffers.isEmpty()) {
-                var1 = (SoundBuffer)this.streamBuffers.remove(0);
+                var1 = this.streamBuffers.remove(0);
                 var1.cleanup();
                 var1 = null;
             }
@@ -349,7 +349,7 @@ public class ChannelJavaSound extends Channel {
     }
 
     @Override
-    public boolean preLoadBuffers(LinkedList var1) {
+    public boolean preLoadBuffers(LinkedList<byte[]> var1) {
         if (this.errorCheck(this.channelType != 1, "Buffers may only be queued for streaming sources.")) {
             return false;
         }
@@ -408,7 +408,7 @@ public class ChannelJavaSound extends Channel {
         }
 
         if (this.streamBuffers != null && !this.streamBuffers.isEmpty()) {
-            SoundBuffer var1 = (SoundBuffer)this.streamBuffers.remove(0);
+            SoundBuffer var1 = this.streamBuffers.remove(0);
             this.sourceDataLine.write(var1.audioData, 0, var1.audioData.length);
             if (!this.sourceDataLine.isActive()) {
                 this.sourceDataLine.start();

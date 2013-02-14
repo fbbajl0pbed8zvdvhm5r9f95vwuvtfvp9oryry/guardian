@@ -14,14 +14,14 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public final class PropertyBasedCreator {
     protected final ValueInstantiator _valueInstantiator;
-    protected final HashMap _properties;
+    protected final HashMap<String, SettableBeanProperty> _properties;
     protected final int _propertyCount;
     protected final Object[] _defaultValues;
     protected final SettableBeanProperty[] _propertiesWithInjectables;
 
     protected PropertyBasedCreator(ValueInstantiator var1, SettableBeanProperty[] var2, Object[] var3) {
         this._valueInstantiator = var1;
-        this._properties = new HashMap();
+        this._properties = new HashMap<>();
         SettableBeanProperty[] var4 = null;
         int var5 = var2.length;
         this._propertyCount = var5;
@@ -73,17 +73,17 @@ public final class PropertyBasedCreator {
         return new PropertyBasedCreator(var1, var4, var5);
     }
 
-    public void assignDeserializer(SettableBeanProperty var1, JsonDeserializer var2) {
+    public void assignDeserializer(SettableBeanProperty var1, JsonDeserializer<Object> var2) {
         var1 = var1.withValueDeserializer(var2);
         this._properties.put(var1.getName(), var1);
     }
 
-    public Collection properties() {
+    public Collection<SettableBeanProperty> properties() {
         return this._properties.values();
     }
 
     public SettableBeanProperty findCreatorProperty(String var1) {
-        return (SettableBeanProperty)this._properties.get(var1);
+        return this._properties.get(var1);
     }
 
     public PropertyValueBuffer startBuilding(JsonParser var1, DeserializationContext var2) {

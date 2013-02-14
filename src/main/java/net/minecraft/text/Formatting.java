@@ -30,8 +30,8 @@ public enum Formatting {
     ITALIC('o', true),
     RESET('r');
 
-    private static final Map BY_CODE = new HashMap();
-    private static final Map BY_NAME = new HashMap();
+    private static final Map<Character, Formatting> BY_CODE = new HashMap<>();
+    private static final Map<String, Formatting> BY_NAME = new HashMap<>();
     private static final Pattern CODE_PATTERN = Pattern.compile("(?i)" + String.valueOf('§') + "[0-9A-FK-OR]");
     private final char code;
     private final boolean modifier;
@@ -69,10 +69,10 @@ public enum Formatting {
     }
 
     public static Formatting byName(String var0) {
-        return var0 == null ? null : (Formatting)BY_NAME.get(var0.toLowerCase());
+        return var0 == null ? null : BY_NAME.get(var0.toLowerCase());
     }
 
-    public static Collection getNames(boolean var0, boolean var1) {
+    public static Collection<String> getNames(boolean var0, boolean var1) {
         ArrayList var2 = new ArrayList();
 
         for (Formatting var6 : values()) {

@@ -29,6 +29,8 @@ public final class CompactJsonFormatter implements JsonFormatter {
         this.format((JsonNode)var1, var2);
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     private void format(JsonNode var1, Writer var2) {
         boolean var3 = true;
         switch (var1.getType()) {
@@ -49,7 +51,7 @@ public final class CompactJsonFormatter implements JsonFormatter {
             case OBJECT:
                 var2.append('{');
 
-                for (JsonStringNode var5 : new TreeSet(var1.getFields().keySet())) {
+                for (JsonStringNode var5 : new TreeSet<>(var1.getFields().keySet())) {
                     if (!var3) {
                         var2.append(',');
                     }
@@ -57,7 +59,7 @@ public final class CompactJsonFormatter implements JsonFormatter {
                     var3 = false;
                     this.format(var5, var2);
                     var2.append(':');
-                    this.format((JsonNode)var1.getFields().get(var5), var2);
+                    this.format(var1.getFields().get(var5), var2);
                 }
 
                 var2.append('}');

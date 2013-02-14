@@ -71,8 +71,8 @@ public abstract class RuntimeDelegate {
 
     public abstract Variant$VariantListBuilder createVariantListBuilder();
 
-    public abstract Object createEndpoint(Application application, Class class_);
+    public abstract <T> T createEndpoint(Application application, Class<T> class_);
 
-    public abstract RuntimeDelegate$HeaderDelegate createHeaderDelegate(Class class_);
+    public abstract <T> RuntimeDelegate$HeaderDelegate<T> createHeaderDelegate(Class<T> class_);
 }
 

@@ -21,15 +21,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class AsArraySerializerBase extends ContainerSerializer implements ContextualSerializer {
+public abstract class AsArraySerializerBase<T> extends ContainerSerializer<T> implements ContextualSerializer {
     protected final boolean _staticTyping;
     protected final JavaType _elementType;
     protected final TypeSerializer _valueTypeSerializer;
-    protected final JsonSerializer _elementSerializer;
+    protected final JsonSerializer<Object> _elementSerializer;
     protected final BeanProperty _property;
     protected PropertySerializerMap _dynamicSerializers;
 
-    public AsArraySerializerBase(Class var1, JavaType var2, boolean var3, TypeSerializer var4, BeanProperty var5, JsonSerializer var6) {
+    public AsArraySerializerBase(Class<?> var1, JavaType var2, boolean var3, TypeSerializer var4, BeanProperty var5, JsonSerializer<Object> var6) {
         super(var1, false);
         this._elementType = var2;
         this._staticTyping = var3 || var2 != null && var2.isFinal();
@@ -39,7 +39,7 @@ public abstract class AsArraySerializerBase extends ContainerSerializer implemen
         this._dynamicSerializers = PropertySerializerMap.emptyMap();
     }
 
-    public AsArraySerializerBase(AsArraySerializerBase var1, BeanProperty var2, TypeSerializer var3, JsonSerializer var4) {
+    public AsArraySerializerBase(AsArraySerializerBase<?> var1, BeanProperty var2, TypeSerializer var3, JsonSerializer<?> var4) {
         super(var1);
         this._elementType = var1._elementType;
         this._staticTyping = var1._staticTyping;
@@ -49,10 +49,10 @@ public abstract class AsArraySerializerBase extends ContainerSerializer implemen
         this._dynamicSerializers = var1._dynamicSerializers;
     }
 
-    public abstract AsArraySerializerBase withResolved(BeanProperty beanProperty, TypeSerializer typeSerializer, JsonSerializer jsonSerializer);
+    public abstract AsArraySerializerBase<T> withResolved(BeanProperty beanProperty, TypeSerializer typeSerializer, JsonSerializer<?> jsonSerializer);
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         TypeSerializer var3 = this._valueTypeSerializer;
         if (var3 != null) {
             var3 = var3.forProperty(var2);
@@ -76,29 +76,29 @@ public abstract class AsArraySerializerBase extends ContainerSerializer implemen
     }
 
     @Override
-    public JsonSerializer getContentSerializer() {
+    public JsonSerializer<?> getContentSerializer() {
         return this._elementSerializer;
     }
 
     @Override
-    public final void serialize(Object var1, JsonGenerator var2, SerializerProvider var3) {
-        if (var3.isEnabled(SerializationFeature.WRITE_SINGLE_ELEM_ARRAYS_UNWRAPPED) && this.hasSingleElement(var1)) {
-            this.serializeContents(var1, var2, var3);
+    public final void serialize(T var1, JsonGenerator var2, SerializerProvider var3) {
+        if (var3.isEnabled(SerializationFeature.WRITE_SINGLE_ELEM_ARRAYS_UNWRAPPED) && this.hasSingleElement((T)var1)) {
+            this.serializeContents((T)var1, var2, var3);
         } else {
             var2.writeStartArray();
-            this.serializeContents(var1, var2, var3);
+            this.serializeContents((T)var1, var2, var3);
             var2.writeEndArray();
         }
     }
 
     @Override
-    public final void serializeWithType(Object var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+    public final void serializeWithType(T var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
         var4.writeTypePrefixForArray(var1, var2);
-        this.serializeContents(var1, var2, var3);
+        this.serializeContents((T)var1, var2, var3);
         var4.writeTypeSuffixForArray(var1, var2);
     }
 
-    protected abstract void serializeContents(Object object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
+    protected abstract void serializeContents(T object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
 
     @Override
     public JsonNode getSchema(SerializerProvider var1, Type var2) {
@@ -138,7 +138,7 @@ public abstract class AsArraySerializerBase extends ContainerSerializer implemen
         return var3;
     }
 
-    protected final JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, Class var2, SerializerProvider var3) {
+    protected final JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, Class<?> var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4 = var1.findAndAddSerializer(var2, var3, this._property);
         if (var1 != var4.map) {
             this._dynamicSerializers = var4.map;
@@ -147,7 +147,7 @@ public abstract class AsArraySerializerBase extends ContainerSerializer implemen
         return var4.serializer;
     }
 
-    protected final JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, JavaType var2, SerializerProvider var3) {
+    protected final JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, JavaType var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4 = var1.findAndAddSerializer(var2, var3, this._property);
         if (var1 != var4.map) {
             this._dynamicSerializers = var4.map;

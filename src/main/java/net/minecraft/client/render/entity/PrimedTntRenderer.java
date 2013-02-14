@@ -8,7 +8,7 @@ import net.minecraft.entity.PrimedTntEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class PrimedTntRenderer extends EntityRenderer {
+public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
     private BlockRenderer blockRenderer = new BlockRenderer();
 
     public PrimedTntRenderer() {

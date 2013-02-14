@@ -557,7 +557,7 @@ public class TextRenderer {
         this.bidirectional = var1;
     }
 
-    public List split(String var1, int var2) {
+    public List<String> split(String var1, int var2) {
         return Arrays.asList(this.insertLineBreaks(var1, var2).split("\n"));
     }
 

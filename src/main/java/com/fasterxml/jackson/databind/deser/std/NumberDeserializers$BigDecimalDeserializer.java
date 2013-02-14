@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class NumberDeserializers$BigDecimalDeserializer extends StdScalarDeserializer {
+public class NumberDeserializers$BigDecimalDeserializer extends StdScalarDeserializer<BigDecimal> {
     public NumberDeserializers$BigDecimalDeserializer() {
         super(BigDecimal.class);
     }

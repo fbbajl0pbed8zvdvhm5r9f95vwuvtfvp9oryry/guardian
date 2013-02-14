@@ -253,7 +253,7 @@ public class ItemEntity extends Entity {
     public ItemStack getItem() {
         ItemStack var1 = this.getSyncedData().getItem(10);
         if (var1 == null) {
-            System.out.println("Item entity " + this.networkId + " has no item?!");
+            this.world.getLogger().severe("Item entity " + this.networkId + " has no item?!");
             return new ItemStack(Block.STONE);
         } else {
             return var1;

@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class StdKeySerializers$CalendarKeySerializer extends StdSerializer {
-    protected static final JsonSerializer instance = new StdKeySerializers$CalendarKeySerializer();
+public class StdKeySerializers$CalendarKeySerializer extends StdSerializer<Calendar> {
+    protected static final JsonSerializer<?> instance = new StdKeySerializers$CalendarKeySerializer();
 
     public StdKeySerializers$CalendarKeySerializer() {
         super(Calendar.class);

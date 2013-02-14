@@ -65,15 +65,15 @@ import net.fabricmc.api.Environment;
 public class JaxbAnnotationIntrospector extends AnnotationIntrospector implements Versioned {
     protected static final String MARKER_FOR_DEFAULT = "##default";
     protected final String _jaxbPackageName;
-    protected final JsonSerializer _dataHandlerSerializer;
-    protected final JsonDeserializer _dataHandlerDeserializer;
+    protected final JsonSerializer<?> _dataHandlerSerializer;
+    protected final JsonDeserializer<?> _dataHandlerDeserializer;
     protected final TypeFactory _typeFactory;
 
     public JaxbAnnotationIntrospector() {
         this(TypeFactory.defaultInstance());
     }
 
-    public JaxbAnnotationIntrospector(MapperConfig var1) {
+    public JaxbAnnotationIntrospector(MapperConfig<?> var1) {
         this(var1.getTypeFactory());
     }
 
@@ -117,7 +117,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
         label42:
         for (AnnotatedMethod var5 : var2.memberMethods()) {
-            XmlID var6 = (XmlID)var5.getAnnotation(XmlID.class);
+            XmlID var6 = var5.getAnnotation(XmlID.class);
             if (var6 != null) {
                 switch (var5.getParameterCount()) {
                     case 0:
@@ -132,7 +132,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
         if (var3 == null) {
             for (AnnotatedField var9 : var2.fields()) {
-                XmlID var10 = (XmlID)var9.getAnnotation(XmlID.class);
+                XmlID var10 = var9.getAnnotation(XmlID.class);
                 if (var10 != null) {
                     var3 = findJaxbPropertyName(var9, var9.getRawType(), var9.getName());
                     break;
@@ -177,7 +177,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
     // $VF: Unable to simplify switch on enum
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
-    public VisibilityChecker findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker var2) {
+    public VisibilityChecker<?> findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker<?> var2) {
         XmlAccessType var3 = this.findAccessType(var1);
         if (var3 == null) {
             return var2;
@@ -210,22 +210,22 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
     }
 
     protected XmlAccessType findAccessType(Annotated var1) {
-        XmlAccessorType var2 = (XmlAccessorType)this.findAnnotation(XmlAccessorType.class, var1, true, true, true);
+        XmlAccessorType var2 = this.findAnnotation(XmlAccessorType.class, var1, true, true, true);
         return var2 == null ? null : var2.value();
     }
 
     @Override
-    public TypeResolverBuilder findTypeResolver(MapperConfig var1, AnnotatedClass var2, JavaType var3) {
+    public TypeResolverBuilder<?> findTypeResolver(MapperConfig<?> var1, AnnotatedClass var2, JavaType var3) {
         return null;
     }
 
     @Override
-    public TypeResolverBuilder findPropertyTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         return var3.isContainerType() ? null : this._typeResolverFromXmlElements(var2);
     }
 
     @Override
-    public TypeResolverBuilder findPropertyContentTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyContentTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         if (!var3.isContainerType()) {
             throw new IllegalArgumentException("Must call method with a container type (got " + var3 + ")");
         } else {
@@ -233,9 +233,9 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         }
     }
 
-    protected TypeResolverBuilder _typeResolverFromXmlElements(AnnotatedMember var1) {
-        XmlElements var2 = (XmlElements)this.findAnnotation(XmlElements.class, var1, false, false, false);
-        XmlElementRefs var3 = (XmlElementRefs)this.findAnnotation(XmlElementRefs.class, var1, false, false, false);
+    protected TypeResolverBuilder<?> _typeResolverFromXmlElements(AnnotatedMember var1) {
+        XmlElements var2 = this.findAnnotation(XmlElements.class, var1, false, false, false);
+        XmlElementRefs var3 = this.findAnnotation(XmlElementRefs.class, var1, false, false, false);
         if (var2 == null && var3 == null) {
             return null;
         }
@@ -246,8 +246,8 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
     }
 
     @Override
-    public List findSubtypes(Annotated var1) {
-        XmlElements var2 = (XmlElements)this.findAnnotation(XmlElements.class, var1, false, false, false);
+    public List<NamedType> findSubtypes(Annotated var1) {
+        XmlElements var2 = this.findAnnotation(XmlElements.class, var1, false, false, false);
         if (var2 != null) {
             ArrayList var12 = new ArrayList();
 
@@ -262,7 +262,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
             return var12;
         } else {
-            XmlElementRefs var3 = (XmlElementRefs)this.findAnnotation(XmlElementRefs.class, var1, false, false, false);
+            XmlElementRefs var3 = this.findAnnotation(XmlElementRefs.class, var1, false, false, false);
             if (var3 == null) {
                 return null;
             }
@@ -294,7 +294,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
     @Override
     public String findTypeName(AnnotatedClass var1) {
-        XmlType var2 = (XmlType)this.findAnnotation(XmlType.class, var1, false, false, false);
+        XmlType var2 = this.findAnnotation(XmlType.class, var1, false, false, false);
         if (var2 != null) {
             String var3 = var2.name();
             if (!"##default".equals(var3)) {
@@ -305,7 +305,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         return null;
     }
 
-    public JsonSerializer findSerializer(Annotated var1) {
+    public JsonSerializer<?> findSerializer(Annotated var1) {
         Class var2 = var1.getRawType();
         XmlAdapter var3 = this.findAdapter(var1, true, var2);
         if (var3 != null) {
@@ -321,7 +321,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         return var2 != null && this._dataHandlerSerializer != null && this.isDataHandler(var2) ? this._dataHandlerSerializer : null;
     }
 
-    private boolean isDataHandler(Class var1) {
+    private boolean isDataHandler(Class<?> var1) {
         return var1 != null && Object.class != var1 && ("javax.activation.DataHandler".equals(var1.getName()) || this.isDataHandler(var1.getSuperclass()));
     }
 
@@ -332,8 +332,8 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
     }
 
     @Override
-    public Class findSerializationType(Annotated var1) {
-        XmlElement var2 = (XmlElement)this.findAnnotation(XmlElement.class, var1, false, false, false);
+    public Class<?> findSerializationType(Annotated var1) {
+        XmlElement var2 = this.findAnnotation(XmlElement.class, var1, false, false, false);
         if (var2 != null && var2.type() != DEFAULT.class) {
             Class var3 = var1.getRawType();
             if (this.isContainerType(var3)) {
@@ -349,11 +349,11 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
     @Override
     public JsonInclude$Include findSerializationInclusion(Annotated var1, JsonInclude$Include var2) {
-        XmlElementWrapper var3 = (XmlElementWrapper)var1.getAnnotation(XmlElementWrapper.class);
+        XmlElementWrapper var3 = var1.getAnnotation(XmlElementWrapper.class);
         if (var3 != null) {
             return var3.nillable() ? JsonInclude$Include.ALWAYS : JsonInclude$Include.NON_NULL;
         } else {
-            XmlElement var4 = (XmlElement)var1.getAnnotation(XmlElement.class);
+            XmlElement var4 = var1.getAnnotation(XmlElement.class);
             if (var4 != null) {
                 return var4.nillable() ? JsonInclude$Include.ALWAYS : JsonInclude$Include.NON_NULL;
             } else {
@@ -364,7 +364,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
     @Override
     public String[] findSerializationPropertyOrder(AnnotatedClass var1) {
-        XmlType var2 = (XmlType)this.findAnnotation(XmlType.class, var1, true, true, true);
+        XmlType var2 = this.findAnnotation(XmlType.class, var1, true, true, true);
         if (var2 == null) {
             return null;
         }
@@ -375,7 +375,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
     @Override
     public Boolean findSerializationSortAlphabetically(AnnotatedClass var1) {
-        XmlAccessorOrder var2 = (XmlAccessorOrder)this.findAnnotation(XmlAccessorOrder.class, var1, true, true, true);
+        XmlAccessorOrder var2 = this.findAnnotation(XmlAccessorOrder.class, var1, true, true, true);
         return var2 == null ? null : var2.value() == XmlAccessOrder.ALPHABETICAL;
     }
 
@@ -398,7 +398,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
     }
 
     @Override
-    public String findEnumValue(Enum var1) {
+    public String findEnumValue(Enum<?> var1) {
         Class var2 = var1.getDeclaringClass();
         String var3 = var1.name();
 
@@ -449,21 +449,21 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
     }
 
     @Override
-    public Class findDeserializationType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationType(Annotated var1, JavaType var2) {
         return !var2.isContainerType() ? this._doFindDeserializationType(var1, var2) : null;
     }
 
     @Override
-    public Class findDeserializationContentType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationContentType(Annotated var1, JavaType var2) {
         return this._doFindDeserializationType(var1, var2);
     }
 
-    protected Class _doFindDeserializationType(Annotated var1, JavaType var2) {
+    protected Class<?> _doFindDeserializationType(Annotated var1, JavaType var2) {
         if (var1.hasAnnotation(XmlJavaTypeAdapter.class)) {
             return null;
         }
 
-        XmlElement var3 = (XmlElement)this.findAnnotation(XmlElement.class, var1, false, false, false);
+        XmlElement var3 = this.findAnnotation(XmlElement.class, var1, false, false, false);
         if (var3 != null) {
             Class var4 = var3.type();
             if (var4 != DEFAULT.class) {
@@ -517,7 +517,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         }
 
         XmlAccessType var6 = XmlAccessType.PUBLIC_MEMBER;
-        XmlAccessorType var7 = (XmlAccessorType)this.findAnnotation(XmlAccessorType.class, var1, true, true, true);
+        XmlAccessorType var7 = this.findAnnotation(XmlAccessorType.class, var1, true, true, true);
         if (var7 != null) {
             var6 = var7.value();
         }
@@ -537,7 +537,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         }
 
         XmlAccessType var6 = XmlAccessType.PUBLIC_MEMBER;
-        XmlAccessorType var7 = (XmlAccessorType)this.findAnnotation(XmlAccessorType.class, var1, true, true, true);
+        XmlAccessorType var7 = this.findAnnotation(XmlAccessorType.class, var1, true, true, true);
         if (var7 != null) {
             var6 = var7.value();
         }
@@ -545,10 +545,10 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         return var6 != XmlAccessType.PROPERTY && var6 != XmlAccessType.PUBLIC_MEMBER ? false : Modifier.isPublic(var1.getModifiers());
     }
 
-    private Annotation findAnnotation(Class var1, Annotated var2, boolean var3, boolean var4, boolean var5) {
+    private <A extends Annotation> A findAnnotation(Class<A> var1, Annotated var2, boolean var3, boolean var4, boolean var5) {
         Annotation var6 = var2.getAnnotation(var1);
         if (var6 != null) {
-            return var6;
+            return (A)var6;
         }
 
         Class var7 = null;
@@ -561,7 +561,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
                 if (var4) {
                     var6 = var7.getAnnotation(var1);
                     if (var6 != null) {
-                        return var6;
+                        return (A)var6;
                     }
                 }
             } else {
@@ -578,7 +578,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
                 for (Class var12 = var7.getSuperclass(); var12 != null && var12 != Object.class; var12 = var12.getSuperclass()) {
                     var6 = var12.getAnnotation(var1);
                     if (var6 != null) {
-                        return var6;
+                        return (A)var6;
                     }
                 }
             }
@@ -594,26 +594,26 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         return null;
     }
 
-    private static String findJaxbPropertyName(Annotated var0, Class var1, String var2) {
-        XmlAttribute var3 = (XmlAttribute)var0.getAnnotation(XmlAttribute.class);
+    private static String findJaxbPropertyName(Annotated var0, Class<?> var1, String var2) {
+        XmlAttribute var3 = var0.getAnnotation(XmlAttribute.class);
         if (var3 != null) {
             String var9 = var3.name();
             return !"##default".equals(var9) ? var9 : var2;
         }
 
-        XmlElement var4 = (XmlElement)var0.getAnnotation(XmlElement.class);
+        XmlElement var4 = var0.getAnnotation(XmlElement.class);
         if (var4 != null) {
             String var10 = var4.name();
             return !"##default".equals(var10) ? var10 : var2;
         }
 
-        XmlElementWrapper var5 = (XmlElementWrapper)var0.getAnnotation(XmlElementWrapper.class);
+        XmlElementWrapper var5 = var0.getAnnotation(XmlElementWrapper.class);
         if (var5 != null) {
             String var11 = var5.name();
             return !"##default".equals(var11) ? var11 : var2;
         }
 
-        XmlElementRef var6 = (XmlElementRef)var0.getAnnotation(XmlElementRef.class);
+        XmlElementRef var6 = var0.getAnnotation(XmlElementRef.class);
         if (var6 != null) {
             String var7 = var6.name();
             if (!"##default".equals(var7)) {
@@ -633,15 +633,15 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
             }
         }
 
-        XmlValue var12 = (XmlValue)var0.getAnnotation(XmlValue.class);
+        XmlValue var12 = var0.getAnnotation(XmlValue.class);
         return var12 != null ? "value" : null;
     }
 
     private XmlRootElement findRootElementAnnotation(AnnotatedClass var1) {
-        return (XmlRootElement)this.findAnnotation(XmlRootElement.class, var1, true, false, true);
+        return this.findAnnotation(XmlRootElement.class, var1, true, false, true);
     }
 
-    private XmlAdapter findAdapter(Annotated var1, boolean var2, Class var3) {
+    private XmlAdapter<Object, Object> findAdapter(Annotated var1, boolean var2, Class<?> var3) {
         if (var1 instanceof AnnotatedClass) {
             return this.findAdapterForClass((AnnotatedClass)var1, var2);
         }
@@ -660,7 +660,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
             }
         }
 
-        XmlJavaTypeAdapter var12 = (XmlJavaTypeAdapter)this.findAnnotation(XmlJavaTypeAdapter.class, var1, true, false, false);
+        XmlJavaTypeAdapter var12 = this.findAnnotation(XmlJavaTypeAdapter.class, var1, true, false, false);
         if (var12 != null) {
             XmlAdapter var13 = this.checkAdapter(var12, var3);
             if (var13 != null) {
@@ -668,7 +668,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
             }
         }
 
-        XmlJavaTypeAdapters var14 = (XmlJavaTypeAdapters)this.findAnnotation(XmlJavaTypeAdapters.class, var1, true, false, false);
+        XmlJavaTypeAdapters var14 = this.findAnnotation(XmlJavaTypeAdapters.class, var1, true, false, false);
         if (var14 != null) {
             for (XmlJavaTypeAdapter var10 : var14.value()) {
                 XmlAdapter var11 = this.checkAdapter(var10, var3);
@@ -681,21 +681,21 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         return null;
     }
 
-    private final XmlAdapter checkAdapter(XmlJavaTypeAdapter var1, Class var2) {
+    private final XmlAdapter<Object, Object> checkAdapter(XmlJavaTypeAdapter var1, Class<?> var2) {
         Class var3 = var1.type();
         if (var3 != javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter.DEFAULT.class && !var3.isAssignableFrom(var2)) {
             return null;
         }
 
         Class var4 = var1.value();
-        return (XmlAdapter)ClassUtil.createInstance(var4, false);
+        return ClassUtil.createInstance(var4, false);
     }
 
-    private XmlAdapter findAdapterForClass(AnnotatedClass var1, boolean var2) {
+    private XmlAdapter<Object, Object> findAdapterForClass(AnnotatedClass var1, boolean var2) {
         XmlJavaTypeAdapter var3 = var1.getAnnotated().getAnnotation(XmlJavaTypeAdapter.class);
         if (var3 != null) {
             Class var4 = var3.value();
-            return (XmlAdapter)ClassUtil.createInstance(var4, false);
+            return ClassUtil.createInstance(var4, false);
         } else {
             return null;
         }
@@ -705,22 +705,22 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
         return this._typeFactory;
     }
 
-    private boolean isContainerType(Class var1) {
+    private boolean isContainerType(Class<?> var1) {
         return var1.isArray() || Collection.class.isAssignableFrom(var1) || Map.class.isAssignableFrom(var1);
     }
 
-    private boolean adapterTypeMatches(XmlAdapter var1, Class var2) {
+    private boolean adapterTypeMatches(XmlAdapter<?, ?> var1, Class<?> var2) {
         return this.findAdapterBoundType(var1).isAssignableFrom(var2);
     }
 
-    private Class findAdapterBoundType(XmlAdapter var1) {
+    private Class<?> findAdapterBoundType(XmlAdapter<?, ?> var1) {
         TypeFactory var2 = this.getTypeFactory();
         JavaType var3 = var2.constructType(var1.getClass());
         JavaType[] var4 = var2.findTypeParameters(var3, XmlAdapter.class);
         return var4 != null && var4.length >= 2 ? var4[1].getRawClass() : Object.class;
     }
 
-    protected XmlAdapter _findContentAdapter(Annotated var1) {
+    protected XmlAdapter<?, ?> _findContentAdapter(Annotated var1) {
         Class var2 = var1.getRawType();
         if (this.isContainerType(var2) && var1 instanceof AnnotatedMember) {
             AnnotatedMember var3 = (AnnotatedMember)var1;
@@ -737,7 +737,7 @@ public class JaxbAnnotationIntrospector extends AnnotationIntrospector implement
 
     @Override
     public Boolean hasRequiredMarker(AnnotatedMember var1) {
-        XmlElement var2 = (XmlElement)var1.getAnnotation(XmlElement.class);
+        XmlElement var2 = var1.getAnnotation(XmlElement.class);
         return var2 == null ? null : var2.required();
     }
 }

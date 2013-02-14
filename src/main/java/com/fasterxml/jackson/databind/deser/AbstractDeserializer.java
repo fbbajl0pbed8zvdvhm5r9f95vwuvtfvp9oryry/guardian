@@ -14,16 +14,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class AbstractDeserializer extends JsonDeserializer {
+public class AbstractDeserializer extends JsonDeserializer<Object> {
     protected final JavaType _baseType;
     protected final ObjectIdReader _objectIdReader;
-    protected final Map _backRefProperties;
+    protected final Map<String, SettableBeanProperty> _backRefProperties;
     protected final boolean _acceptString;
     protected final boolean _acceptBoolean;
     protected final boolean _acceptInt;
     protected final boolean _acceptDouble;
 
-    public AbstractDeserializer(BeanDeserializerBuilder var1, BeanDescription var2, Map var3) {
+    public AbstractDeserializer(BeanDeserializerBuilder var1, BeanDescription var2, Map<String, SettableBeanProperty> var3) {
         this._baseType = var2.getType();
         this._objectIdReader = var1.getObjectIdReader();
         this._backRefProperties = var3;
@@ -45,7 +45,7 @@ public class AbstractDeserializer extends JsonDeserializer {
     }
 
     public SettableBeanProperty findBackReference(String var1) {
-        return this._backRefProperties == null ? null : (SettableBeanProperty)this._backRefProperties.get(var1);
+        return this._backRefProperties == null ? null : this._backRefProperties.get(var1);
     }
 
     @Override

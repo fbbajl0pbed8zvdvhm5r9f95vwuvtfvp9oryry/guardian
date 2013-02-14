@@ -18,20 +18,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class DateTimeSerializerBase extends StdScalarSerializer implements ContextualSerializer {
+public abstract class DateTimeSerializerBase<T> extends StdScalarSerializer<T> implements ContextualSerializer {
     protected final boolean _useTimestamp;
     protected final DateFormat _customFormat;
 
-    protected DateTimeSerializerBase(Class var1, boolean var2, DateFormat var3) {
+    protected DateTimeSerializerBase(Class<T> var1, boolean var2, DateFormat var3) {
         super(var1);
         this._useTimestamp = var2;
         this._customFormat = var3;
     }
 
-    public abstract DateTimeSerializerBase withFormat(boolean bl, DateFormat dateFormat);
+    public abstract DateTimeSerializerBase<T> withFormat(boolean bl, DateFormat dateFormat);
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         if (var2 != null) {
             JsonFormat$Value var3 = var1.getAnnotationIntrospector().findFormat(var2.getMember());
             if (var3 != null) {
@@ -74,11 +74,11 @@ public abstract class DateTimeSerializerBase extends StdScalarSerializer impleme
     }
 
     @Override
-    public boolean isEmpty(Object var1) {
-        return var1 == null || this._timestamp(var1) == 0L;
+    public boolean isEmpty(T var1) {
+        return var1 == null || this._timestamp((T)var1) == 0L;
     }
 
-    protected abstract long _timestamp(Object object);
+    protected abstract long _timestamp(T object);
 
     @Override
     public JsonNode getSchema(SerializerProvider var1, Type var2) {
@@ -91,6 +91,6 @@ public abstract class DateTimeSerializerBase extends StdScalarSerializer impleme
     }
 
     @Override
-    public abstract void serialize(Object object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
+    public abstract void serialize(T object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
 }
 

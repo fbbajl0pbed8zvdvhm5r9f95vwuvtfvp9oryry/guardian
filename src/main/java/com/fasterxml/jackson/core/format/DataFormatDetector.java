@@ -18,7 +18,7 @@ public class DataFormatDetector {
         this(var1, MatchStrength.SOLID_MATCH, MatchStrength.WEAK_MATCH, 64);
     }
 
-    public DataFormatDetector(Collection var1) {
+    public DataFormatDetector(Collection<JsonFactory> var1) {
         this(var1.toArray(new JsonFactory[var1.size()]));
     }
 

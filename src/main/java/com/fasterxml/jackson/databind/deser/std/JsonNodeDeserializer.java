@@ -10,14 +10,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JsonNodeDeserializer extends BaseNodeDeserializer {
+public class JsonNodeDeserializer extends BaseNodeDeserializer<JsonNode> {
     private static final JsonNodeDeserializer instance = new JsonNodeDeserializer();
 
     protected JsonNodeDeserializer() {
         super(JsonNode.class);
     }
 
-    public static JsonDeserializer getDeserializer(Class var0) {
+    public static JsonDeserializer<? extends JsonNode> getDeserializer(Class<?> var0) {
         if (var0 == ObjectNode.class) {
             return JsonNodeDeserializer$ObjectDeserializer.getInstance();
         } else {

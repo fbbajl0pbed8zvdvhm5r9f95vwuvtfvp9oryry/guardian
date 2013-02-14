@@ -6,13 +6,14 @@ import java.util.List;
 import java.util.Timer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.realms.dto.RealmsServer;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerList {
     private volatile boolean needsNewTimer = false;
     private RealmsServerList__ServerListTimerTask timerTask;
     private Timer timer = new Timer();
-    private List pendingServers = new ArrayList();
+    private List<RealmsServer> pendingServers = new ArrayList<>();
     private boolean set = false;
     private String f_34526761;
 
@@ -30,18 +31,18 @@ public class RealmsServerList {
         this.set = false;
     }
 
-    public synchronized List getServerList() {
+    public synchronized List<RealmsServer> getServerList() {
         return Collections.unmodifiableList(this.pendingServers);
     }
 
-    private synchronized void setList(List var1) {
+    private synchronized void setList(List<RealmsServer> var1) {
         if (!var1.equals(this.pendingServers)) {
             this.pendingServers = var1;
             this.set = true;
         }
     }
 
-    public void cancelTimer() {
+    public synchronized void cancelTimer() {
         this.needsNewTimer = true;
         this.timerTask.cancel();
         this.timer.cancel();

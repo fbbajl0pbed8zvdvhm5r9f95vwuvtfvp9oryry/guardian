@@ -17,7 +17,7 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List var2, Random var3) {
+    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
         boolean var4 = false;
 
         for (int var5 = var3.nextInt(5); var5 < this.length - 8; var5 += 2 + var3.nextInt(5)) {
@@ -85,7 +85,7 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
         }
     }
 
-    public static StructureBox findSize(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6) {
+    public static StructureBox findSize(VillagePieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6) {
         for (int var7 = 7 * MathHelper.nextInt(var2, 3, 5); var7 >= 7; var7 -= 7) {
             StructureBox var8 = StructureBox.orient(var3, var4, var5, 0, 0, 0, 3, 3, var7, var6);
             if (StructurePiece.getIntersectingPiece(var1, var8) == null) {

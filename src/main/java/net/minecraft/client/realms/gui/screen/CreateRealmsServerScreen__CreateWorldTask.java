@@ -35,6 +35,8 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
             this.setMessage(var4.error);
         } catch (UnsupportedEncodingException var5) {
         } catch (IOException var6) {
+        } catch (Exception var7) {
+            this.setMessage("Failed");
         }
     }
 }

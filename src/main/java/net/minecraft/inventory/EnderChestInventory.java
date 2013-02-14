@@ -17,7 +17,7 @@ public class EnderChestInventory extends SimpleInventory {
         this.enderChest = var1;
     }
 
-    public void readNbt(NbtList var1) {
+    public void readNbt(NbtList<NbtCompound> var1) {
         for (int var2 = 0; var2 < this.getSize(); var2++) {
             this.setItem(var2, null);
         }
@@ -31,7 +31,7 @@ public class EnderChestInventory extends SimpleInventory {
         }
     }
 
-    public NbtList toNbt() {
+    public NbtList<NbtCompound> toNbt() {
         NbtList var1 = new NbtList("EnderItems");
 
         for (int var2 = 0; var2 < this.getSize(); var2++) {

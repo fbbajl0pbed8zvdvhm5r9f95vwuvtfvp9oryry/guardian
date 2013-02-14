@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-final class PrimitiveArrayDeserializers$LongDeser extends PrimitiveArrayDeserializers$Base {
+final class PrimitiveArrayDeserializers$LongDeser extends PrimitiveArrayDeserializers$Base<long[]> {
     public PrimitiveArrayDeserializers$LongDeser() {
         super(long[].class);
     }
@@ -22,20 +22,20 @@ final class PrimitiveArrayDeserializers$LongDeser extends PrimitiveArrayDeserial
         }
 
         ArrayBuilders$LongBuilder var3 = var2.getArrayBuilders().getLongBuilder();
-        long[] var4 = (long[])var3.resetAndStart();
+        long[] var4 = var3.resetAndStart();
         int var5 = 0;
 
         while (var1.nextToken() != JsonToken.END_ARRAY) {
             long var6 = this._parseLongPrimitive(var1, var2);
             if (var5 >= var4.length) {
-                var4 = (long[])var3.appendCompletedChunk(var4, var5);
+                var4 = var3.appendCompletedChunk(var4, var5);
                 var5 = 0;
             }
 
             var4[var5++] = var6;
         }
 
-        return (long[])var3.completeAndClearBuffer(var4, var5);
+        return var3.completeAndClearBuffer(var4, var5);
     }
 
     private final long[] handleNonArray(JsonParser var1, DeserializationContext var2) {

@@ -1,9 +1,11 @@
 package com.fasterxml.jackson.databind.ext;
 
+import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.databind.util.Provider;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map.Entry;
 import javax.xml.datatype.Duration;
 import javax.xml.datatype.XMLGregorianCalendar;
 import javax.xml.namespace.QName;
@@ -11,11 +13,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class CoreXMLSerializers implements Provider {
-    static final HashMap _serializers = new HashMap();
+public class CoreXMLSerializers implements Provider<Entry<Class<?>, JsonSerializer<?>>> {
+    static final HashMap<Class<?>, JsonSerializer<?>> _serializers = new HashMap<>();
 
     @Override
-    public Collection provide() {
+    public Collection<Entry<Class<?>, JsonSerializer<?>>> provide() {
         return _serializers.entrySet();
     }
 

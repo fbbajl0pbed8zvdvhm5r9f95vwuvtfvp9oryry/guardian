@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import java.util.Comparator;
 import net.minecraft.entity.Entity;
 
-public class ActiveTargetGoal__EntityDistanceComparator implements Comparator {
+public class ActiveTargetGoal__EntityDistanceComparator implements Comparator<Entity> {
     private Entity entity;
 
     public ActiveTargetGoal__EntityDistanceComparator(ActiveTargetGoal var1, Entity var2) {

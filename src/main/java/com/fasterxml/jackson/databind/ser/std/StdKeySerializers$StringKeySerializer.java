@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class StdKeySerializers$StringKeySerializer extends StdSerializer {
+public class StdKeySerializers$StringKeySerializer extends StdSerializer<String> {
     public StdKeySerializers$StringKeySerializer() {
         super(String.class);
     }

@@ -52,7 +52,7 @@ class ConfigureRealmsWorldScreen__C_80269589 extends AbstractRealmsWorldScreen {
     }
 
     private void m_42915447(int var1, int var2, int var3, int var4, Tesselator var5) {
-        String var6 = (String)ConfigureRealmsWorldScreen.m_43044077(this.f_55227800).invites.get(var1);
+        String var6 = ConfigureRealmsWorldScreen.m_43044077(this.f_55227800).invites.get(var1);
         this.f_55227800.drawString(ConfigureRealmsWorldScreen.m_45565172(this.f_55227800), var6, var2 + 2, var3 + 1, 16777215);
     }
 }

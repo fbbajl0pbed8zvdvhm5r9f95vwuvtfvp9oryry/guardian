@@ -39,7 +39,7 @@ public class JsonParserSequence extends JsonParserDelegate {
         return new JsonParserSequence(var2.toArray(new JsonParser[var2.size()]));
     }
 
-    protected void addFlattenedActiveParsers(List var1) {
+    protected void addFlattenedActiveParsers(List<JsonParser> var1) {
         int var2 = this._nextParser - 1;
 
         for (int var3 = this._parsers.length; var2 < var3; var2++) {

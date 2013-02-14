@@ -419,7 +419,7 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -476,7 +476,7 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
         var3.add(new ItemStack(var1, 1, 0));
     }
 

@@ -32,19 +32,19 @@ import net.fabricmc.api.Environment;
 public abstract class SerializerProvider {
     protected static final JavaType TYPE_OBJECT = TypeFactory.defaultInstance().uncheckedSimpleType(Object.class);
     protected static final boolean CACHE_UNKNOWN_MAPPINGS = false;
-    public static final JsonSerializer DEFAULT_NULL_KEY_SERIALIZER = new FailingSerializer(
+    public static final JsonSerializer<Object> DEFAULT_NULL_KEY_SERIALIZER = new FailingSerializer(
         "Null key for a Map not allowed in JSON (use a converting NullKeySerializer?)"
     );
-    public static final JsonSerializer DEFAULT_UNKNOWN_SERIALIZER = new UnknownSerializer();
+    public static final JsonSerializer<Object> DEFAULT_UNKNOWN_SERIALIZER = new UnknownSerializer();
     protected final SerializationConfig _config;
-    protected final Class _serializationView;
+    protected final Class<?> _serializationView;
     protected final SerializerFactory _serializerFactory;
     protected final SerializerCache _serializerCache;
     protected final RootNameLookup _rootNames;
-    protected JsonSerializer _unknownTypeSerializer = DEFAULT_UNKNOWN_SERIALIZER;
-    protected JsonSerializer _keySerializer;
-    protected JsonSerializer _nullValueSerializer = NullSerializer.instance;
-    protected JsonSerializer _nullKeySerializer = DEFAULT_NULL_KEY_SERIALIZER;
+    protected JsonSerializer<Object> _unknownTypeSerializer = DEFAULT_UNKNOWN_SERIALIZER;
+    protected JsonSerializer<Object> _keySerializer;
+    protected JsonSerializer<Object> _nullValueSerializer = NullSerializer.instance;
+    protected JsonSerializer<Object> _nullKeySerializer = DEFAULT_NULL_KEY_SERIALIZER;
     protected final ReadOnlyClassToSerializerMap _knownSerializers;
     protected DateFormat _dateFormat;
 
@@ -74,7 +74,7 @@ public abstract class SerializerProvider {
         this._serializationView = var2.getActiveView();
     }
 
-    public void setDefaultKeySerializer(JsonSerializer var1) {
+    public void setDefaultKeySerializer(JsonSerializer<Object> var1) {
         if (var1 == null) {
             throw new IllegalArgumentException("Can not pass null JsonSerializer");
         }
@@ -82,7 +82,7 @@ public abstract class SerializerProvider {
         this._keySerializer = var1;
     }
 
-    public void setNullValueSerializer(JsonSerializer var1) {
+    public void setNullValueSerializer(JsonSerializer<Object> var1) {
         if (var1 == null) {
             throw new IllegalArgumentException("Can not pass null JsonSerializer");
         }
@@ -90,7 +90,7 @@ public abstract class SerializerProvider {
         this._nullValueSerializer = var1;
     }
 
-    public void setNullKeySerializer(JsonSerializer var1) {
+    public void setNullKeySerializer(JsonSerializer<Object> var1) {
         if (var1 == null) {
             throw new IllegalArgumentException("Can not pass null JsonSerializer");
         }
@@ -118,7 +118,7 @@ public abstract class SerializerProvider {
         return this._config.getAnnotationIntrospector();
     }
 
-    public final Class getSerializationView() {
+    public final Class<?> getSerializationView() {
         return this._serializationView;
     }
 
@@ -138,7 +138,7 @@ public abstract class SerializerProvider {
         return this._config.getTypeFactory().constructType(var1);
     }
 
-    public JavaType constructSpecializedType(JavaType var1, Class var2) {
+    public JavaType constructSpecializedType(JavaType var1, Class<?> var2) {
         return this._config.constructSpecializedType(var1, var2);
     }
 
@@ -146,9 +146,9 @@ public abstract class SerializerProvider {
         return this._config.getTypeFactory();
     }
 
-    public abstract WritableObjectId findObjectId(Object object, ObjectIdGenerator objectIdGenerator);
+    public abstract WritableObjectId findObjectId(Object object, ObjectIdGenerator<?> objectIdGenerator);
 
-    public JsonSerializer findValueSerializer(Class var1, BeanProperty var2) {
+    public JsonSerializer<Object> findValueSerializer(Class<?> var1, BeanProperty var2) {
         JsonSerializer var3 = this._knownSerializers.untypedValueSerializer(var1);
         if (var3 == null) {
             var3 = this._serializerCache.untypedValueSerializer(var1);
@@ -166,7 +166,7 @@ public abstract class SerializerProvider {
         return this._handleContextual(var3, var2);
     }
 
-    public JsonSerializer findValueSerializer(JavaType var1, BeanProperty var2) {
+    public JsonSerializer<Object> findValueSerializer(JavaType var1, BeanProperty var2) {
         JsonSerializer var3 = this._knownSerializers.untypedValueSerializer(var1);
         if (var3 == null) {
             var3 = this._serializerCache.untypedValueSerializer(var1);
@@ -181,7 +181,7 @@ public abstract class SerializerProvider {
         return this._handleContextual(var3, var2);
     }
 
-    public JsonSerializer findTypedValueSerializer(Class var1, boolean var2, BeanProperty var3) {
+    public JsonSerializer<Object> findTypedValueSerializer(Class<?> var1, boolean var2, BeanProperty var3) {
         JsonSerializer var4 = this._knownSerializers.typedValueSerializer(var1);
         if (var4 != null) {
             return var4;
@@ -206,7 +206,7 @@ public abstract class SerializerProvider {
         return var4;
     }
 
-    public JsonSerializer findTypedValueSerializer(JavaType var1, boolean var2, BeanProperty var3) {
+    public JsonSerializer<Object> findTypedValueSerializer(JavaType var1, boolean var2, BeanProperty var3) {
         JsonSerializer var4 = this._knownSerializers.typedValueSerializer(var1);
         if (var4 != null) {
             return var4;
@@ -231,7 +231,7 @@ public abstract class SerializerProvider {
         return var4;
     }
 
-    public JsonSerializer findKeySerializer(JavaType var1, BeanProperty var2) {
+    public JsonSerializer<Object> findKeySerializer(JavaType var1, BeanProperty var2) {
         JsonSerializer var3 = this._serializerFactory.createKeySerializer(this._config, var1);
         if (var3 == null) {
             if (this._keySerializer == null) {
@@ -244,29 +244,29 @@ public abstract class SerializerProvider {
         return this._handleContextualResolvable(var3, var2);
     }
 
-    public JsonSerializer getDefaultNullKeySerializer() {
+    public JsonSerializer<Object> getDefaultNullKeySerializer() {
         return this._nullKeySerializer;
     }
 
-    public JsonSerializer getDefaultNullValueSerializer() {
+    public JsonSerializer<Object> getDefaultNullValueSerializer() {
         return this._nullValueSerializer;
     }
 
-    public JsonSerializer findNullKeySerializer(JavaType var1, BeanProperty var2) {
+    public JsonSerializer<Object> findNullKeySerializer(JavaType var1, BeanProperty var2) {
         return this.getDefaultNullKeySerializer();
     }
 
-    public JsonSerializer findNullValueSerializer(BeanProperty var1) {
+    public JsonSerializer<Object> findNullValueSerializer(BeanProperty var1) {
         return this.getDefaultNullValueSerializer();
     }
 
-    public JsonSerializer getUnknownTypeSerializer(Class var1) {
+    public JsonSerializer<Object> getUnknownTypeSerializer(Class<?> var1) {
         return this._unknownTypeSerializer;
     }
 
-    public abstract JsonSerializer serializerInstance(Annotated annotated, Object object);
+    public abstract JsonSerializer<Object> serializerInstance(Annotated annotated, Object object);
 
-    public abstract ObjectIdGenerator objectIdGeneratorInstance(Annotated annotated, ObjectIdInfo objectIdInfo);
+    public abstract ObjectIdGenerator<?> objectIdGeneratorInstance(Annotated annotated, ObjectIdInfo objectIdInfo);
 
     public final void defaultSerializeValue(Object var1, JsonGenerator var2) {
         if (var1 == null) {
@@ -334,7 +334,7 @@ public abstract class SerializerProvider {
         throw new JsonMappingException("Incompatible types: declared root type (" + var2 + ") vs " + var1.getClass().getName());
     }
 
-    protected JsonSerializer _findExplicitUntypedSerializer(Class var1, BeanProperty var2) {
+    protected JsonSerializer<Object> _findExplicitUntypedSerializer(Class<?> var1, BeanProperty var2) {
         JsonSerializer var3 = this._knownSerializers.untypedValueSerializer(var1);
         if (var3 != null) {
             return var3;
@@ -352,7 +352,7 @@ public abstract class SerializerProvider {
         }
     }
 
-    protected JsonSerializer _createAndCacheUntypedSerializer(Class var1, BeanProperty var2) {
+    protected JsonSerializer<Object> _createAndCacheUntypedSerializer(Class<?> var1, BeanProperty var2) {
         JsonSerializer var3;
         try {
             var3 = this._createUntypedSerializer(this._config.constructType(var1), var2);
@@ -367,7 +367,7 @@ public abstract class SerializerProvider {
         return var3;
     }
 
-    protected JsonSerializer _createAndCacheUntypedSerializer(JavaType var1, BeanProperty var2) {
+    protected JsonSerializer<Object> _createAndCacheUntypedSerializer(JavaType var1, BeanProperty var2) {
         JsonSerializer var3;
         try {
             var3 = this._createUntypedSerializer(var1, var2);
@@ -382,11 +382,11 @@ public abstract class SerializerProvider {
         return var3;
     }
 
-    protected JsonSerializer _createUntypedSerializer(JavaType var1, BeanProperty var2) {
+    protected JsonSerializer<Object> _createUntypedSerializer(JavaType var1, BeanProperty var2) {
         return this._serializerFactory.createSerializer(this, var1, var2);
     }
 
-    protected JsonSerializer _handleContextualResolvable(JsonSerializer var1, BeanProperty var2) {
+    protected JsonSerializer<Object> _handleContextualResolvable(JsonSerializer<?> var1, BeanProperty var2) {
         if (var1 instanceof ResolvableSerializer) {
             ((ResolvableSerializer)var1).resolve(this);
         }
@@ -394,7 +394,7 @@ public abstract class SerializerProvider {
         return this._handleContextual(var1, var2);
     }
 
-    protected JsonSerializer _handleResolvable(JsonSerializer var1) {
+    protected JsonSerializer<Object> _handleResolvable(JsonSerializer<?> var1) {
         if (var1 instanceof ResolvableSerializer) {
             ((ResolvableSerializer)var1).resolve(this);
         }
@@ -402,7 +402,7 @@ public abstract class SerializerProvider {
         return var1;
     }
 
-    protected JsonSerializer _handleContextual(JsonSerializer var1, BeanProperty var2) {
+    protected JsonSerializer<Object> _handleContextual(JsonSerializer<?> var1, BeanProperty var2) {
         if (var1 instanceof ContextualSerializer) {
             var1 = ((ContextualSerializer)var1).createContextual(this, var2);
         }

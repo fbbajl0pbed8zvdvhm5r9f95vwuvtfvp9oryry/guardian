@@ -250,7 +250,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
         SavedMapData var5 = this.getSavedMapData(var1, var2.world);
         if (var4) {
             if (var5 == null) {

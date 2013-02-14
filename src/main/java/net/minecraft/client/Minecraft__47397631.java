@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 // $VF: synthetic class
 @Environment(EnvType.CLIENT)
-public class Minecraft__47397631 {
+class Minecraft__47397631 {
     static {
         try {
             f_42587729[Minecraft__OS.LINUX.ordinal()] = 1;

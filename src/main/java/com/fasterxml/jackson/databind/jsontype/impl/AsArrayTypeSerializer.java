@@ -30,7 +30,7 @@ public class AsArrayTypeSerializer extends TypeSerializerBase {
     }
 
     @Override
-    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class<?> var3) {
         var2.writeStartArray();
         var2.writeString(this.idFromValueAndType(var1, var3));
         var2.writeStartObject();
@@ -44,7 +44,7 @@ public class AsArrayTypeSerializer extends TypeSerializerBase {
     }
 
     @Override
-    public void writeTypePrefixForArray(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForArray(Object var1, JsonGenerator var2, Class<?> var3) {
         var2.writeStartArray();
         var2.writeString(this.idFromValueAndType(var1, var3));
         var2.writeStartArray();
@@ -57,7 +57,7 @@ public class AsArrayTypeSerializer extends TypeSerializerBase {
     }
 
     @Override
-    public void writeTypePrefixForScalar(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForScalar(Object var1, JsonGenerator var2, Class<?> var3) {
         var2.writeStartArray();
         var2.writeString(this.idFromValueAndType(var1, var3));
     }

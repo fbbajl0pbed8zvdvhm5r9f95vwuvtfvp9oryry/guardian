@@ -1,5 +1,6 @@
 package com.fasterxml.jackson.databind.ser.std;
 
+import com.fasterxml.jackson.databind.JsonSerializer;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,7 +10,7 @@ public class NumberSerializers {
     protected NumberSerializers() {
     }
 
-    public static void addAll(Map var0) {
+    public static void addAll(Map<String, JsonSerializer<?>> var0) {
         NumberSerializers$IntegerSerializer var1 = new NumberSerializers$IntegerSerializer();
         var0.put(Integer.class.getName(), var1);
         var0.put(int.class.getName(), var1);

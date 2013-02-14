@@ -14,14 +14,14 @@ public abstract class Response {
 
     public abstract int getStatus();
 
-    public abstract MultivaluedMap getMetadata();
+    public abstract MultivaluedMap<String, Object> getMetadata();
 
     public static Response$ResponseBuilder fromResponse(Response var0) {
         Response$ResponseBuilder var1 = status(var0.getStatus());
         var1.entity(var0.getEntity());
 
         for (String var3 : var0.getMetadata().keySet()) {
-            for (Object var6 : (List)var0.getMetadata().get(var3)) {
+            for (Object var6 : var0.getMetadata().get(var3)) {
                 var1.header(var3, var6);
             }
         }
@@ -112,7 +112,7 @@ public abstract class Response {
         return status(Response$Status.TEMPORARY_REDIRECT).location(var0);
     }
 
-    public static Response$ResponseBuilder notAcceptable(List var0) {
+    public static Response$ResponseBuilder notAcceptable(List<Variant> var0) {
         return status(Response$Status.NOT_ACCEPTABLE).variants(var0);
     }
 }

@@ -15,8 +15,8 @@ import org.lwjgl.input.Mouse;
 @Environment(EnvType.CLIENT)
 abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     protected int clickedIconId;
-    protected List entries;
-    protected Comparator statComparator;
+    protected List<ItemStat> entries;
+    protected Comparator<ItemStat> statComparator;
     protected int selectedTab;
     protected int statSortOrder;
 
@@ -108,7 +108,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     }
 
     protected final ItemStat getEntry(int var1) {
-        return (ItemStat)this.entries.get(var1);
+        return this.entries.get(var1);
     }
 
     protected abstract String getColumnHeader(int i);

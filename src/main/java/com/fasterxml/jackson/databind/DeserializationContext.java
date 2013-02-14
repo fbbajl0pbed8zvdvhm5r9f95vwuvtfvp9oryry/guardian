@@ -38,7 +38,7 @@ public abstract class DeserializationContext {
     protected final DeserializerFactory _factory;
     protected final DeserializationConfig _config;
     protected final int _featureFlags;
-    protected final Class _view;
+    protected final Class<?> _view;
     protected JsonParser _parser;
     protected final InjectableValues _injectableValues;
     protected ArrayBuilders _arrayBuilders;
@@ -110,7 +110,7 @@ public abstract class DeserializationContext {
         }
     }
 
-    public final Class getActiveView() {
+    public final Class<?> getActiveView() {
         return this._view;
     }
 
@@ -142,7 +142,7 @@ public abstract class DeserializationContext {
         return this._cache.hasValueDeserializerFor(this, this._factory, var1);
     }
 
-    public final JsonDeserializer findContextualValueDeserializer(JavaType var1, BeanProperty var2) {
+    public final JsonDeserializer<Object> findContextualValueDeserializer(JavaType var1, BeanProperty var2) {
         JsonDeserializer var3 = this._cache.findValueDeserializer(this, this._factory, var1);
         if (var3 != null && var3 instanceof ContextualDeserializer) {
             var3 = ((ContextualDeserializer)var3).createContextual(this, var2);
@@ -151,7 +151,7 @@ public abstract class DeserializationContext {
         return var3;
     }
 
-    public final JsonDeserializer findRootValueDeserializer(JavaType var1) {
+    public final JsonDeserializer<Object> findRootValueDeserializer(JavaType var1) {
         JsonDeserializer var2 = this._cache.findValueDeserializer(this, this._factory, var1);
         if (var2 == null) {
             return null;
@@ -179,21 +179,21 @@ public abstract class DeserializationContext {
         return var3;
     }
 
-    public abstract ReadableObjectId findObjectId(Object object, ObjectIdGenerator objectIdGenerator);
+    public abstract ReadableObjectId findObjectId(Object object, ObjectIdGenerator<?> objectIdGenerator);
 
-    public final JavaType constructType(Class var1) {
+    public final JavaType constructType(Class<?> var1) {
         return this._config.constructType(var1);
     }
 
-    public Class findClass(String var1) {
+    public Class<?> findClass(String var1) {
         return ClassUtil.findClass(var1);
     }
 
-    public abstract JsonDeserializer deserializerInstance(Annotated annotated, Object object);
+    public abstract JsonDeserializer<Object> deserializerInstance(Annotated annotated, Object object);
 
     public abstract KeyDeserializer keyDeserializerInstance(Annotated annotated, Object object);
 
-    public abstract ObjectIdGenerator objectIdGeneratorInstance(Annotated annotated, ObjectIdInfo objectIdInfo);
+    public abstract ObjectIdGenerator<?> objectIdGeneratorInstance(Annotated annotated, ObjectIdInfo objectIdInfo);
 
     public final ObjectBuffer leaseObjectBuffer() {
         ObjectBuffer var1 = this._objectBuffer;
@@ -234,7 +234,7 @@ public abstract class DeserializationContext {
         return var2;
     }
 
-    public boolean handleUnknownProperty(JsonParser var1, JsonDeserializer var2, Object var3, String var4) {
+    public boolean handleUnknownProperty(JsonParser var1, JsonDeserializer<?> var2, Object var3, String var4) {
         LinkedNode var5 = this._config.getProblemHandlers();
         if (var5 != null) {
             while (var5 != null) {
@@ -249,18 +249,18 @@ public abstract class DeserializationContext {
         return false;
     }
 
-    public void reportUnknownProperty(Object var1, String var2, JsonDeserializer var3) {
+    public void reportUnknownProperty(Object var1, String var2, JsonDeserializer<?> var3) {
         if (this.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
             Collection var4 = var3 == null ? null : var3.getKnownPropertyNames();
             throw UnrecognizedPropertyException.from(this._parser, var1, var2, var4);
         }
     }
 
-    public JsonMappingException mappingException(Class var1) {
+    public JsonMappingException mappingException(Class<?> var1) {
         return this.mappingException(var1, this._parser.getCurrentToken());
     }
 
-    public JsonMappingException mappingException(Class var1, JsonToken var2) {
+    public JsonMappingException mappingException(Class<?> var1, JsonToken var2) {
         String var3 = this._calcName(var1);
         return JsonMappingException.from(this._parser, "Can not deserialize instance of " + var3 + " out of " + var2 + " token");
     }
@@ -269,27 +269,27 @@ public abstract class DeserializationContext {
         return JsonMappingException.from(this.getParser(), var1);
     }
 
-    public JsonMappingException instantiationException(Class var1, Throwable var2) {
+    public JsonMappingException instantiationException(Class<?> var1, Throwable var2) {
         return JsonMappingException.from(this._parser, "Can not construct instance of " + var1.getName() + ", problem: " + var2.getMessage(), var2);
     }
 
-    public JsonMappingException instantiationException(Class var1, String var2) {
+    public JsonMappingException instantiationException(Class<?> var1, String var2) {
         return JsonMappingException.from(this._parser, "Can not construct instance of " + var1.getName() + ", problem: " + var2);
     }
 
-    public JsonMappingException weirdStringException(Class var1, String var2) {
+    public JsonMappingException weirdStringException(Class<?> var1, String var2) {
         return JsonMappingException.from(
             this._parser, "Can not construct instance of " + var1.getName() + " from String value '" + this._valueDesc() + "': " + var2
         );
     }
 
-    public JsonMappingException weirdNumberException(Class var1, String var2) {
+    public JsonMappingException weirdNumberException(Class<?> var1, String var2) {
         return JsonMappingException.from(
             this._parser, "Can not construct instance of " + var1.getName() + " from number value (" + this._valueDesc() + "): " + var2
         );
     }
 
-    public JsonMappingException weirdKeyException(Class var1, String var2, String var3) {
+    public JsonMappingException weirdKeyException(Class<?> var1, String var2, String var3) {
         return JsonMappingException.from(
             this._parser, "Can not construct Map key of type " + var1.getName() + " from String \"" + this._desc(var2) + "\": " + var3
         );
@@ -318,7 +318,7 @@ public abstract class DeserializationContext {
         return ClassUtil.getClassDescription(var1);
     }
 
-    protected String _calcName(Class var1) {
+    protected String _calcName(Class<?> var1) {
         return var1.isArray() ? this._calcName(var1.getComponentType()) + "[]" : var1.getName();
     }
 

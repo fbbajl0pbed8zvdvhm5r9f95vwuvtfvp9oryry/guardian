@@ -46,7 +46,7 @@ public class ObjectReader extends ObjectCodec implements Versioned {
     protected final Object _valueToUpdate;
     protected final FormatSchema _schema;
     protected final InjectableValues _injectableValues;
-    protected final ConcurrentHashMap _rootDeserializers;
+    protected final ConcurrentHashMap<JavaType, JsonDeserializer<Object>> _rootDeserializers;
     protected final RootNameLookup _rootNames;
 
     protected ObjectReader(ObjectMapper var1, DeserializationConfig var2) {
@@ -159,7 +159,7 @@ public class ObjectReader extends ObjectCodec implements Versioned {
             : new ObjectReader(this, this._config, var1, this._valueToUpdate, this._schema, this._injectableValues);
     }
 
-    public ObjectReader withType(Class var1) {
+    public ObjectReader withType(Class<?> var1) {
         return this.withType(this._config.constructType(var1));
     }
 
@@ -167,7 +167,7 @@ public class ObjectReader extends ObjectCodec implements Versioned {
         return this.withType(this._config.getTypeFactory().constructType(var1));
     }
 
-    public ObjectReader withType(TypeReference var1) {
+    public ObjectReader withType(TypeReference<?> var1) {
         return this.withType(this._config.getTypeFactory().constructType(var1.getType()));
     }
 
@@ -184,7 +184,7 @@ public class ObjectReader extends ObjectCodec implements Versioned {
         return new ObjectReader(this, this._config, var2, var1, this._schema, this._injectableValues);
     }
 
-    public ObjectReader withView(Class var1) {
+    public ObjectReader withView(Class<?> var1) {
         DeserializationConfig var2 = this._config.withView(var1);
         return var2 == this._config ? this : new ObjectReader(this, var2);
     }
@@ -220,83 +220,83 @@ public class ObjectReader extends ObjectCodec implements Versioned {
         return this._config.getTypeFactory();
     }
 
-    public Object readValue(JsonParser var1) {
-        return this._bind(var1);
+    public <T> T readValue(JsonParser var1) {
+        return (T)this._bind(var1);
     }
 
     @Override
-    public Object readValue(JsonParser var1, Class var2) {
+    public <T> T readValue(JsonParser var1, Class<T> var2) {
         return this.withType(var2).readValue(var1);
     }
 
     @Override
-    public Object readValue(JsonParser var1, TypeReference var2) {
+    public <T> T readValue(JsonParser var1, TypeReference<?> var2) {
         return this.withType(var2).readValue(var1);
     }
 
     @Override
-    public Object readValue(JsonParser var1, ResolvedType var2) {
+    public <T> T readValue(JsonParser var1, ResolvedType var2) {
         return this.withType((JavaType)var2).readValue(var1);
     }
 
-    public Object readValue(JsonParser var1, JavaType var2) {
+    public <T> T readValue(JsonParser var1, JavaType var2) {
         return this.withType(var2).readValue(var1);
     }
 
     @Override
-    public TreeNode readTree(JsonParser var1) {
-        return this._bindAsTree(var1);
+    public <T extends TreeNode> T readTree(JsonParser var1) {
+        return (T)this._bindAsTree(var1);
     }
 
     @Override
-    public Iterator readValues(JsonParser var1, Class var2) {
+    public <T> Iterator<T> readValues(JsonParser var1, Class<T> var2) {
         return this.withType(var2).readValues(var1);
     }
 
     @Override
-    public Iterator readValues(JsonParser var1, TypeReference var2) {
+    public <T> Iterator<T> readValues(JsonParser var1, TypeReference<?> var2) {
         return this.withType(var2).readValues(var1);
     }
 
     @Override
-    public Iterator readValues(JsonParser var1, ResolvedType var2) {
+    public <T> Iterator<T> readValues(JsonParser var1, ResolvedType var2) {
         return this.readValues(var1, (JavaType)var2);
     }
 
-    public Iterator readValues(JsonParser var1, JavaType var2) {
+    public <T> Iterator<T> readValues(JsonParser var1, JavaType var2) {
         return this.withType(var2).readValues(var1);
     }
 
-    public Object readValue(InputStream var1) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1));
+    public <T> T readValue(InputStream var1) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1));
     }
 
-    public Object readValue(Reader var1) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1));
+    public <T> T readValue(Reader var1) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1));
     }
 
-    public Object readValue(String var1) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1));
+    public <T> T readValue(String var1) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1));
     }
 
-    public Object readValue(byte[] var1) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1));
+    public <T> T readValue(byte[] var1) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1));
     }
 
-    public Object readValue(byte[] var1, int var2, int var3) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1, var2, var3));
+    public <T> T readValue(byte[] var1, int var2, int var3) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1, var2, var3));
     }
 
-    public Object readValue(File var1) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1));
+    public <T> T readValue(File var1) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1));
     }
 
-    public Object readValue(URL var1) {
-        return this._bindAndClose(this._jsonFactory.createJsonParser(var1));
+    public <T> T readValue(URL var1) {
+        return (T)this._bindAndClose(this._jsonFactory.createJsonParser(var1));
     }
 
-    public Object readValue(JsonNode var1) {
-        return this._bindAndClose(this.treeAsTokens(var1));
+    public <T> T readValue(JsonNode var1) {
+        return (T)this._bindAndClose(this.treeAsTokens(var1));
     }
 
     public JsonNode readTree(InputStream var1) {
@@ -311,73 +311,73 @@ public class ObjectReader extends ObjectCodec implements Versioned {
         return this._bindAndCloseAsTree(this._jsonFactory.createJsonParser(var1));
     }
 
-    public MappingIterator readValues(JsonParser var1) {
+    public <T> MappingIterator<T> readValues(JsonParser var1) {
         DefaultDeserializationContext var2 = this.createDeserializationContext(var1, this._config);
-        return new MappingIterator(this._valueType, var1, var2, this._findRootDeserializer(var2, this._valueType), false, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var1, var2, this._findRootDeserializer(var2, this._valueType), false, this._valueToUpdate);
     }
 
-    public MappingIterator readValues(InputStream var1) {
+    public <T> MappingIterator<T> readValues(InputStream var1) {
         JsonParser var2 = this._jsonFactory.createJsonParser(var1);
         if (this._schema != null) {
             var2.setSchema(this._schema);
         }
 
         DefaultDeserializationContext var3 = this.createDeserializationContext(var2, this._config);
-        return new MappingIterator(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
     }
 
-    public MappingIterator readValues(Reader var1) {
+    public <T> MappingIterator<T> readValues(Reader var1) {
         JsonParser var2 = this._jsonFactory.createJsonParser(var1);
         if (this._schema != null) {
             var2.setSchema(this._schema);
         }
 
         DefaultDeserializationContext var3 = this.createDeserializationContext(var2, this._config);
-        return new MappingIterator(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
     }
 
-    public MappingIterator readValues(String var1) {
+    public <T> MappingIterator<T> readValues(String var1) {
         JsonParser var2 = this._jsonFactory.createJsonParser(var1);
         if (this._schema != null) {
             var2.setSchema(this._schema);
         }
 
         DefaultDeserializationContext var3 = this.createDeserializationContext(var2, this._config);
-        return new MappingIterator(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
     }
 
-    public MappingIterator readValues(byte[] var1, int var2, int var3) {
+    public <T> MappingIterator<T> readValues(byte[] var1, int var2, int var3) {
         JsonParser var4 = this._jsonFactory.createJsonParser(var1, var2, var3);
         if (this._schema != null) {
             var4.setSchema(this._schema);
         }
 
         DefaultDeserializationContext var5 = this.createDeserializationContext(var4, this._config);
-        return new MappingIterator(this._valueType, var4, var5, this._findRootDeserializer(var5, this._valueType), true, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var4, var5, this._findRootDeserializer(var5, this._valueType), true, this._valueToUpdate);
     }
 
-    public final MappingIterator readValues(byte[] var1) {
+    public final <T> MappingIterator<T> readValues(byte[] var1) {
         return this.readValues(var1, 0, var1.length);
     }
 
-    public MappingIterator readValues(File var1) {
+    public <T> MappingIterator<T> readValues(File var1) {
         JsonParser var2 = this._jsonFactory.createJsonParser(var1);
         if (this._schema != null) {
             var2.setSchema(this._schema);
         }
 
         DefaultDeserializationContext var3 = this.createDeserializationContext(var2, this._config);
-        return new MappingIterator(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
     }
 
-    public MappingIterator readValues(URL var1) {
+    public <T> MappingIterator<T> readValues(URL var1) {
         JsonParser var2 = this._jsonFactory.createJsonParser(var1);
         if (this._schema != null) {
             var2.setSchema(this._schema);
         }
 
         DefaultDeserializationContext var3 = this.createDeserializationContext(var2, this._config);
-        return new MappingIterator(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
+        return new MappingIterator<>(this._valueType, var2, var3, this._findRootDeserializer(var3, this._valueType), true, this._valueToUpdate);
     }
 
     protected final DefaultDeserializationContext createDeserializationContext(JsonParser var1, DeserializationConfig var2) {
@@ -498,12 +498,12 @@ public class ObjectReader extends ObjectCodec implements Versioned {
         return var1;
     }
 
-    protected JsonDeserializer _findRootDeserializer(DeserializationContext var1, JavaType var2) {
+    protected JsonDeserializer<Object> _findRootDeserializer(DeserializationContext var1, JavaType var2) {
         if (var2 == null) {
             throw new JsonMappingException("No value type configured for ObjectReader");
         }
 
-        JsonDeserializer var3 = (JsonDeserializer)this._rootDeserializers.get(var2);
+        JsonDeserializer var3 = this._rootDeserializers.get(var2);
         if (var3 != null) {
             return var3;
         }
@@ -517,7 +517,7 @@ public class ObjectReader extends ObjectCodec implements Versioned {
         return var3;
     }
 
-    protected Object _unwrapAndDeserialize(JsonParser var1, DeserializationContext var2, JavaType var3, JsonDeserializer var4) {
+    protected Object _unwrapAndDeserialize(JsonParser var1, DeserializationContext var2, JavaType var3, JsonDeserializer<Object> var4) {
         String var5 = this._config.getRootName();
         if (var5 == null) {
             SerializedString var6 = this._rootNames.findRootName(var3, this._config);
@@ -569,7 +569,7 @@ public class ObjectReader extends ObjectCodec implements Versioned {
     }
 
     @Override
-    public Object treeToValue(TreeNode var1, Class var2) {
+    public <T> T treeToValue(TreeNode var1, Class<T> var2) {
         try {
             return this.readValue(this.treeAsTokens(var1), var2);
         } catch (JsonProcessingException var4) {

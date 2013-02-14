@@ -62,12 +62,12 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
     }
 
     @Override
-    protected Iterable customSerializers() {
+    protected Iterable<Serializers> customSerializers() {
         return this._factoryConfig.serializers();
     }
 
     @Override
-    public JsonSerializer createSerializer(SerializerProvider var1, JavaType var2, BeanProperty var3) {
+    public JsonSerializer<Object> createSerializer(SerializerProvider var1, JavaType var2, BeanProperty var3) {
         SerializationConfig var4 = var1.getConfig();
         BeanDescription var5 = var4.introspect(var2);
         JsonSerializer var6 = this.findSerializerFromAnnotation(var1, var5.getClassInfo());
@@ -103,7 +103,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
                 var7 = this.usesStaticTyping(var4, var5, null, var3);
             }
 
-            return this.buildContainerSerializer(var1, var8, var5, var3, var7);
+            return (JsonSerializer<Object>)this.buildContainerSerializer(var1, var8, var5, var3, var7);
         } else {
             var6 = this.findSerializerByLookup(var8, var4, var5, var7);
             if (var6 == null) {
@@ -120,7 +120,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         }
     }
 
-    public JsonSerializer findBeanSerializer(SerializerProvider var1, JavaType var2, BeanDescription var3, BeanProperty var4) {
+    public JsonSerializer<Object> findBeanSerializer(SerializerProvider var1, JavaType var2, BeanDescription var3, BeanProperty var4) {
         if (!this.isPotentialBeanType(var2.getRawClass())) {
             return null;
         }
@@ -158,7 +158,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         return var6.buildTypeSerializer(var2, var4, var7);
     }
 
-    protected JsonSerializer constructBeanSerializer(SerializerProvider var1, BeanDescription var2, BeanProperty var3) {
+    protected JsonSerializer<Object> constructBeanSerializer(SerializerProvider var1, BeanDescription var2, BeanProperty var3) {
         if (var2.getBeanClass() == Object.class) {
             throw new IllegalArgumentException("Can not create bean serializer for Object.class");
         }
@@ -212,7 +212,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         return var20 == null && var2.hasKnownClassAnnotations() ? var5.createDummy() : var20;
     }
 
-    protected ObjectIdWriter constructObjectIdHandler(SerializerProvider var1, BeanDescription var2, List var3) {
+    protected ObjectIdWriter constructObjectIdHandler(SerializerProvider var1, BeanDescription var2, List<BeanPropertyWriter> var3) {
         ObjectIdInfo var4 = var2.getObjectIdInfo();
         if (var4 == null) {
             return null;
@@ -250,7 +250,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         );
     }
 
-    protected BeanPropertyWriter constructFilteredBeanWriter(BeanPropertyWriter var1, Class[] var2) {
+    protected BeanPropertyWriter constructFilteredBeanWriter(BeanPropertyWriter var1, Class<?>[] var2) {
         return FilteredBeanPropertyWriter.constructViewBased(var1, var2);
     }
 
@@ -266,11 +266,11 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         return var1.getAnnotationIntrospector().findFilterId(var2.getClassInfo());
     }
 
-    protected boolean isPotentialBeanType(Class var1) {
+    protected boolean isPotentialBeanType(Class<?> var1) {
         return ClassUtil.canBeABeanType(var1) == null && !ClassUtil.isProxyType(var1);
     }
 
-    protected List findBeanProperties(SerializerProvider var1, BeanDescription var2, BeanSerializerBuilder var3) {
+    protected List<BeanPropertyWriter> findBeanProperties(SerializerProvider var1, BeanDescription var2, BeanSerializerBuilder var3) {
         List var4 = var2.findProperties();
         SerializationConfig var5 = var1.getConfig();
         this.removeIgnorableTypes(var5, var2, var4);
@@ -312,7 +312,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         return var8;
     }
 
-    protected List filterBeanProperties(SerializationConfig var1, BeanDescription var2, List var3) {
+    protected List<BeanPropertyWriter> filterBeanProperties(SerializationConfig var1, BeanDescription var2, List<BeanPropertyWriter> var3) {
         AnnotationIntrospector var4 = var1.getAnnotationIntrospector();
         AnnotatedClass var5 = var2.getClassInfo();
         String[] var6 = var4.findPropertiesToIgnore(var5);
@@ -355,7 +355,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         }
     }
 
-    protected void removeIgnorableTypes(SerializationConfig var1, BeanDescription var2, List var3) {
+    protected void removeIgnorableTypes(SerializationConfig var1, BeanDescription var2, List<BeanPropertyDefinition> var3) {
         AnnotationIntrospector var4 = var1.getAnnotationIntrospector();
         HashMap var5 = new HashMap();
         Iterator var6 = var3.iterator();
@@ -386,7 +386,7 @@ public class BeanSerializerFactory extends BasicSerializerFactory {
         }
     }
 
-    protected void removeSetterlessGetters(SerializationConfig var1, BeanDescription var2, List var3) {
+    protected void removeSetterlessGetters(SerializationConfig var1, BeanDescription var2, List<BeanPropertyDefinition> var3) {
         Iterator var4 = var3.iterator();
 
         while (var4.hasNext()) {

@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class SqlTimeSerializer extends StdScalarSerializer {
+public class SqlTimeSerializer extends StdScalarSerializer<Time> {
     public SqlTimeSerializer() {
         super(Time.class);
     }

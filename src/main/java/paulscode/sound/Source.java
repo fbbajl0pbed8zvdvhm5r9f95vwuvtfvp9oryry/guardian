@@ -38,8 +38,8 @@ public class Source {
     private boolean paused = false;
     protected ICodec codec = null;
     protected ICodec nextCodec = null;
-    protected LinkedList nextBuffers = null;
-    protected LinkedList soundSequenceQueue = null;
+    protected LinkedList<SoundBuffer> nextBuffers = null;
+    protected LinkedList<FilenameURL> soundSequenceQueue = null;
     protected final Object soundSequenceLock = new Object();
     public boolean preLoad = false;
     protected float fadeOutGain = -1.0F;
@@ -145,7 +145,7 @@ public class Source {
         } else {
             synchronized (this.soundSequenceLock) {
                 if (this.soundSequenceQueue == null) {
-                    this.soundSequenceQueue = new LinkedList();
+                    this.soundSequenceQueue = new LinkedList<>();
                 }
 
                 this.soundSequenceQueue.add(var1);
@@ -191,7 +191,7 @@ public class Source {
 
                 if (var1 != null) {
                     if (this.soundSequenceQueue == null) {
-                        this.soundSequenceQueue = new LinkedList();
+                        this.soundSequenceQueue = new LinkedList<>();
                     }
 
                     this.soundSequenceQueue.add(var1);
@@ -212,7 +212,7 @@ public class Source {
             this.lastFadeCheck = System.currentTimeMillis();
             synchronized (this.soundSequenceLock) {
                 if (this.soundSequenceQueue == null) {
-                    this.soundSequenceQueue = new LinkedList();
+                    this.soundSequenceQueue = new LinkedList<>();
                 }
 
                 this.soundSequenceQueue.clear();
@@ -293,7 +293,7 @@ public class Source {
 
         synchronized (this.soundSequenceLock) {
             if (this.soundSequenceQueue != null && this.soundSequenceQueue.size() > 0) {
-                this.filenameURL = (FilenameURL)this.soundSequenceQueue.remove(0);
+                this.filenameURL = this.soundSequenceQueue.remove(0);
                 if (this.codec != null) {
                     this.codec.cleanup();
                 }
@@ -318,18 +318,18 @@ public class Source {
                     this.nextCodec.cleanup();
                 }
 
-                this.nextCodec = SoundSystemConfig.getCodec(((FilenameURL)this.soundSequenceQueue.get(0)).getFilename());
-                this.nextCodec.initialize(((FilenameURL)this.soundSequenceQueue.get(0)).getURL());
+                this.nextCodec = SoundSystemConfig.getCodec(this.soundSequenceQueue.get(0).getFilename());
+                this.nextCodec.initialize(this.soundSequenceQueue.get(0).getURL());
                 Object var2 = null;
 
                 for (int var3 = 0; var3 < SoundSystemConfig.getNumberStreamingBuffers() && !this.nextCodec.endOfStream(); var3++) {
                     var2 = this.nextCodec.read();
                     if (var2 != null) {
                         if (this.nextBuffers == null) {
-                            this.nextBuffers = new LinkedList();
+                            this.nextBuffers = new LinkedList<>();
                         }
 
-                        this.nextBuffers.add(var2);
+                        this.nextBuffers.add((SoundBuffer)var2);
                     }
                 }
 
@@ -526,7 +526,7 @@ public class Source {
                                     this.codec.cleanup();
                                 }
 
-                                this.filenameURL = (FilenameURL)this.soundSequenceQueue.remove(0);
+                                this.filenameURL = this.soundSequenceQueue.remove(0);
                                 this.codec = SoundSystemConfig.getCodec(this.filenameURL.getFilename());
                                 this.codec.initialize(this.filenameURL.getURL());
                                 var2 = this.codec.read();
@@ -583,7 +583,7 @@ public class Source {
             this.nextCodec = null;
             synchronized (this.soundSequenceLock) {
                 while (!this.nextBuffers.isEmpty()) {
-                    var1 = (SoundBuffer)this.nextBuffers.remove(0);
+                    var1 = this.nextBuffers.remove(0);
                     if (var1 != null) {
                         if (var1.audioData != null) {
                             this.channel.queueBuffer(var1.audioData);

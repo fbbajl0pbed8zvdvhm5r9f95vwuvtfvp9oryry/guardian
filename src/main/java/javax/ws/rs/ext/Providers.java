@@ -8,12 +8,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Providers {
-    MessageBodyReader getMessageBodyReader(Class class_, Type type, Annotation[] annotations, MediaType mediaType);
+    <T> MessageBodyReader<T> getMessageBodyReader(Class<T> class_, Type type, Annotation[] annotations, MediaType mediaType);
 
-    MessageBodyWriter getMessageBodyWriter(Class class_, Type type, Annotation[] annotations, MediaType mediaType);
+    <T> MessageBodyWriter<T> getMessageBodyWriter(Class<T> class_, Type type, Annotation[] annotations, MediaType mediaType);
 
-    ExceptionMapper getExceptionMapper(Class class_);
+    <T extends Throwable> ExceptionMapper<T> getExceptionMapper(Class<T> class_);
 
-    ContextResolver getContextResolver(Class class_, MediaType mediaType);
+    <T> ContextResolver<T> getContextResolver(Class<T> class_, MediaType mediaType);
 }
 

@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class ContainerNode extends BaseJsonNode {
+public abstract class ContainerNode<T extends ContainerNode<T>> extends BaseJsonNode {
     protected final JsonNodeFactory _nodeFactory;
 
     protected ContainerNode(JsonNodeFactory var1) {
@@ -35,13 +35,13 @@ public abstract class ContainerNode extends BaseJsonNode {
     public abstract ObjectNode findParent(String string);
 
     @Override
-    public abstract List findValues(String string, List list);
+    public abstract List<JsonNode> findValues(String string, List<JsonNode> list);
 
     @Override
-    public abstract List findParents(String string, List list);
+    public abstract List<JsonNode> findParents(String string, List<JsonNode> list);
 
     @Override
-    public abstract List findValuesAsText(String string, List list);
+    public abstract List<String> findValuesAsText(String string, List<String> list);
 
     @Override
     public abstract int size();
@@ -112,6 +112,6 @@ public abstract class ContainerNode extends BaseJsonNode {
         return this._nodeFactory.POJONode(var1);
     }
 
-    public abstract ContainerNode removeAll();
+    public abstract T removeAll();
 }
 

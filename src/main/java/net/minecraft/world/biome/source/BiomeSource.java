@@ -17,7 +17,7 @@ public class BiomeSource {
     private Layer noiseBiomes;
     private Layer biomes;
     private BiomeCache cache = new BiomeCache(this);
-    private List biomesForSpawnPoint = new ArrayList();
+    private List<Biome> biomesForSpawnPoint = new ArrayList<>();
 
     protected BiomeSource() {
         this.biomesForSpawnPoint.add(Biome.FOREST);
@@ -40,7 +40,7 @@ public class BiomeSource {
         this(var1.getSeed(), var1.getData().getGeneratorType());
     }
 
-    public List getBiomesForSpawnPoint() {
+    public List<Biome> getBiomesForSpawnPoint() {
         return this.biomesForSpawnPoint;
     }
 
@@ -133,7 +133,7 @@ public class BiomeSource {
         return var1;
     }
 
-    public boolean isBiomeWithin(int var1, int var2, int var3, List var4) {
+    public boolean isBiomeWithin(int var1, int var2, int var3, List<Biome> var4) {
         IntCache.next();
         int var5 = var1 - var3 >> 2;
         int var6 = var2 - var3 >> 2;
@@ -153,7 +153,7 @@ public class BiomeSource {
         return true;
     }
 
-    public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {
+    public BlockPos findBiome(int var1, int var2, int var3, List<Biome> var4, Random var5) {
         IntCache.next();
         int var6 = var1 - var3 >> 2;
         int var7 = var2 - var3 >> 2;

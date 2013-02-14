@@ -17,7 +17,7 @@ public final class JsonStringEncoder {
     private static final int INT_BACKSLASH = 92;
     private static final int INT_U = 117;
     private static final int INT_0 = 48;
-    protected static final ThreadLocal _threadEncoder = new ThreadLocal();
+    protected static final ThreadLocal<SoftReference<JsonStringEncoder>> _threadEncoder = new ThreadLocal<>();
     protected TextBuffer _textBuffer;
     protected ByteArrayBuilder _byteBuilder;
     protected final char[] _quoteBuffer = new char[6];
@@ -29,7 +29,7 @@ public final class JsonStringEncoder {
     }
 
     public static JsonStringEncoder getInstance() {
-        SoftReference var0 = (SoftReference)_threadEncoder.get();
+        SoftReference var0 = _threadEncoder.get();
         JsonStringEncoder var1 = var0 == null ? null : (JsonStringEncoder)var0.get();
         if (var1 == null) {
             var1 = new JsonStringEncoder();

@@ -14,8 +14,9 @@ public class RealmsServer extends ValueObject {
     public String motd;
     public String state;
     public String owner;
-    public List invites;
+    public List<String> invites;
     public String ip;
+    public boolean expired;
     @JsonIgnore
     public int serverId;
     @JsonIgnore

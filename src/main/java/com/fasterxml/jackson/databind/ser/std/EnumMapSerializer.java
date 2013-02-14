@@ -24,15 +24,15 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class EnumMapSerializer extends ContainerSerializer implements ContextualSerializer {
+public class EnumMapSerializer extends ContainerSerializer<EnumMap<? extends Enum<?>, ?>> implements ContextualSerializer {
     protected final boolean _staticTyping;
     protected final BeanProperty _property;
     protected final EnumValues _keyEnums;
     protected final JavaType _valueType;
-    protected final JsonSerializer _valueSerializer;
+    protected final JsonSerializer<Object> _valueSerializer;
     protected final TypeSerializer _valueTypeSerializer;
 
-    public EnumMapSerializer(JavaType var1, boolean var2, EnumValues var3, TypeSerializer var4, JsonSerializer var5) {
+    public EnumMapSerializer(JavaType var1, boolean var2, EnumValues var3, TypeSerializer var4, JsonSerializer<Object> var5) {
         super(EnumMap.class, false);
         this._property = null;
         this._staticTyping = var2 || var1 != null && var1.isFinal();
@@ -42,7 +42,7 @@ public class EnumMapSerializer extends ContainerSerializer implements Contextual
         this._valueSerializer = var5;
     }
 
-    public EnumMapSerializer(EnumMapSerializer var1, BeanProperty var2, JsonSerializer var3) {
+    public EnumMapSerializer(EnumMapSerializer var1, BeanProperty var2, JsonSerializer<?> var3) {
         super(var1);
         this._property = var2;
         this._staticTyping = var1._staticTyping;
@@ -56,12 +56,12 @@ public class EnumMapSerializer extends ContainerSerializer implements Contextual
         return new EnumMapSerializer(this._valueType, this._staticTyping, this._keyEnums, var1, this._valueSerializer);
     }
 
-    public EnumMapSerializer withValueSerializer(BeanProperty var1, JsonSerializer var2) {
+    public EnumMapSerializer withValueSerializer(BeanProperty var1, JsonSerializer<?> var2) {
         return this._property == var1 && var2 == this._valueSerializer ? this : new EnumMapSerializer(this, var1, var2);
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         if (this._valueSerializer == null) {
             if (this._staticTyping) {
                 return this.withValueSerializer(var2, var1.findValueSerializer(this._valueType, var2));
@@ -79,19 +79,19 @@ public class EnumMapSerializer extends ContainerSerializer implements Contextual
     }
 
     @Override
-    public JsonSerializer getContentSerializer() {
+    public JsonSerializer<?> getContentSerializer() {
         return this._valueSerializer;
     }
 
-    public boolean isEmpty(EnumMap var1) {
+    public boolean isEmpty(EnumMap<? extends Enum<?>, ?> var1) {
         return var1 == null || var1.isEmpty();
     }
 
-    public boolean hasSingleElement(EnumMap var1) {
+    public boolean hasSingleElement(EnumMap<? extends Enum<?>, ?> var1) {
         return var1.size() == 1;
     }
 
-    public void serialize(EnumMap var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serialize(EnumMap<? extends Enum<?>, ?> var1, JsonGenerator var2, SerializerProvider var3) {
         var2.writeStartObject();
         if (!var1.isEmpty()) {
             this.serializeContents(var1, var2, var3);
@@ -100,7 +100,7 @@ public class EnumMapSerializer extends ContainerSerializer implements Contextual
         var2.writeEndObject();
     }
 
-    public void serializeWithType(EnumMap var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+    public void serializeWithType(EnumMap<? extends Enum<?>, ?> var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
         var4.writeTypePrefixForObject(var1, var2);
         if (!var1.isEmpty()) {
             this.serializeContents(var1, var2, var3);
@@ -109,7 +109,7 @@ public class EnumMapSerializer extends ContainerSerializer implements Contextual
         var4.writeTypeSuffixForObject(var1, var2);
     }
 
-    protected void serializeContents(EnumMap var1, JsonGenerator var2, SerializerProvider var3) {
+    protected void serializeContents(EnumMap<? extends Enum<?>, ?> var1, JsonGenerator var2, SerializerProvider var3) {
         if (this._valueSerializer != null) {
             this.serializeContentsUsing(var1, var2, var3, this._valueSerializer);
         } else {
@@ -149,7 +149,7 @@ public class EnumMapSerializer extends ContainerSerializer implements Contextual
         }
     }
 
-    protected void serializeContentsUsing(EnumMap var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer var4) {
+    protected void serializeContentsUsing(EnumMap<? extends Enum<?>, ?> var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer<Object> var4) {
         EnumValues var5 = this._keyEnums;
 
         for (Entry var7 : var1.entrySet()) {

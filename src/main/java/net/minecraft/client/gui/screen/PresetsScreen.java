@@ -20,7 +20,7 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
     private static ItemRenderer presetItemRenderer = new ItemRenderer();
-    private static final List PRESETS = new ArrayList();
+    private static final List<PresetsScreen__FlatWorldPreset> PRESETS = new ArrayList<>();
     private final CustomizeFlatWorldScreen parent;
     private String titleText;
     private String shareText;
@@ -110,7 +110,7 @@ public class PresetsScreen extends Screen {
         addPreset(var0, var1, var2, null, var3);
     }
 
-    private static void addPreset(String var0, int var1, Biome var2, List var3, FlatWorldLayer... var4) {
+    private static void addPreset(String var0, int var1, Biome var2, List<String> var3, FlatWorldLayer... var4) {
         FlatWorldGeneratorSettings var5 = new FlatWorldGeneratorSettings();
 
         for (int var6 = var4.length - 1; var6 >= 0; var6--) {
@@ -121,7 +121,7 @@ public class PresetsScreen extends Screen {
         var5.processLayers();
         if (var3 != null) {
             for (String var7 : var3) {
-                var5.getFeatures().put(var7, new HashMap());
+                var5.getFeatures().put(var7, new HashMap<>());
             }
         }
 

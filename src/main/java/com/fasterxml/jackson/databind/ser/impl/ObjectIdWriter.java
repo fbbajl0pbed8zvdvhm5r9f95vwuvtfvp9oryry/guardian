@@ -11,22 +11,22 @@ import net.fabricmc.api.Environment;
 public final class ObjectIdWriter {
     public final JavaType idType;
     public final SerializedString propertyName;
-    public final ObjectIdGenerator generator;
-    public final JsonSerializer serializer;
+    public final ObjectIdGenerator<?> generator;
+    public final JsonSerializer<Object> serializer;
 
-    protected ObjectIdWriter(JavaType var1, SerializedString var2, ObjectIdGenerator var3, JsonSerializer var4) {
+    protected ObjectIdWriter(JavaType var1, SerializedString var2, ObjectIdGenerator<?> var3, JsonSerializer<?> var4) {
         this.idType = var1;
         this.propertyName = var2;
         this.generator = var3;
         this.serializer = var4;
     }
 
-    public static ObjectIdWriter construct(JavaType var0, String var1, ObjectIdGenerator var2) {
+    public static ObjectIdWriter construct(JavaType var0, String var1, ObjectIdGenerator<?> var2) {
         SerializedString var3 = var1 == null ? null : new SerializedString(var1);
         return new ObjectIdWriter(var0, var3, var2, null);
     }
 
-    public ObjectIdWriter withSerializer(JsonSerializer var1) {
+    public ObjectIdWriter withSerializer(JsonSerializer<?> var1) {
         return new ObjectIdWriter(this.idType, this.propertyName, this.generator, var1);
     }
 }

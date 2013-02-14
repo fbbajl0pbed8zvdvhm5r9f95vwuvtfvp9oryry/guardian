@@ -37,7 +37,7 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List<String> getSuggestions(CommandSource var1, String[] var2) {
         return var2.length == 1 ? suggestMatching(var2, this.getPlayerNames()) : null;
     }
 

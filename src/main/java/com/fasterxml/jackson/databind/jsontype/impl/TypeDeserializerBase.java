@@ -19,15 +19,15 @@ public abstract class TypeDeserializerBase extends TypeDeserializer {
     protected final JavaType _defaultImpl;
     protected final String _typePropertyName;
     protected final boolean _typeIdVisible;
-    protected final HashMap _deserializers;
-    protected JsonDeserializer _defaultImplDeserializer;
+    protected final HashMap<String, JsonDeserializer<Object>> _deserializers;
+    protected JsonDeserializer<Object> _defaultImplDeserializer;
 
-    protected TypeDeserializerBase(JavaType var1, TypeIdResolver var2, String var3, boolean var4, Class var5) {
+    protected TypeDeserializerBase(JavaType var1, TypeIdResolver var2, String var3, boolean var4, Class<?> var5) {
         this._baseType = var1;
         this._idResolver = var2;
         this._typePropertyName = var3;
         this._typeIdVisible = var4;
-        this._deserializers = new HashMap();
+        this._deserializers = new HashMap<>();
         if (var5 == null) {
             this._defaultImpl = null;
         } else {
@@ -69,7 +69,7 @@ public abstract class TypeDeserializerBase extends TypeDeserializer {
     }
 
     @Override
-    public Class getDefaultImpl() {
+    public Class<?> getDefaultImpl() {
         return this._defaultImpl == null ? null : this._defaultImpl.getRawClass();
     }
 
@@ -83,9 +83,9 @@ public abstract class TypeDeserializerBase extends TypeDeserializer {
         return var1.toString();
     }
 
-    protected final JsonDeserializer _findDeserializer(DeserializationContext var1, String var2) {
+    protected final JsonDeserializer<Object> _findDeserializer(DeserializationContext var1, String var2) {
         synchronized (this._deserializers) {
-            JsonDeserializer var3 = (JsonDeserializer)this._deserializers.get(var2);
+            JsonDeserializer var3 = this._deserializers.get(var2);
             if (var3 == null) {
                 JavaType var5 = this._idResolver.typeFromId(var2);
                 if (var5 == null) {
@@ -109,7 +109,7 @@ public abstract class TypeDeserializerBase extends TypeDeserializer {
         }
     }
 
-    protected final JsonDeserializer _findDefaultImplDeserializer(DeserializationContext var1) {
+    protected final JsonDeserializer<Object> _findDefaultImplDeserializer(DeserializationContext var1) {
         if (this._defaultImpl == null) {
             return null;
         }

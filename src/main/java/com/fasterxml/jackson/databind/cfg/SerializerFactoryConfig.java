@@ -29,7 +29,7 @@ public final class SerializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null Serializers");
         }
 
-        Serializers[] var2 = (Serializers[])ArrayBuilders.insertInListNoDup(this._additionalSerializers, var1);
+        Serializers[] var2 = ArrayBuilders.insertInListNoDup(this._additionalSerializers, var1);
         return new SerializerFactoryConfig(var2, this._additionalKeySerializers, this._modifiers);
     }
 
@@ -38,7 +38,7 @@ public final class SerializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null Serializers");
         }
 
-        Serializers[] var2 = (Serializers[])ArrayBuilders.insertInListNoDup(this._additionalKeySerializers, var1);
+        Serializers[] var2 = ArrayBuilders.insertInListNoDup(this._additionalKeySerializers, var1);
         return new SerializerFactoryConfig(this._additionalSerializers, var2, this._modifiers);
     }
 
@@ -47,7 +47,7 @@ public final class SerializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null modifier");
         }
 
-        BeanSerializerModifier[] var2 = (BeanSerializerModifier[])ArrayBuilders.insertInListNoDup(this._modifiers, var1);
+        BeanSerializerModifier[] var2 = ArrayBuilders.insertInListNoDup(this._modifiers, var1);
         return new SerializerFactoryConfig(this._additionalSerializers, this._additionalKeySerializers, var2);
     }
 
@@ -63,15 +63,15 @@ public final class SerializerFactoryConfig {
         return this._modifiers.length > 0;
     }
 
-    public Iterable serializers() {
+    public Iterable<Serializers> serializers() {
         return ArrayBuilders.arrayAsIterable(this._additionalSerializers);
     }
 
-    public Iterable keySerializers() {
+    public Iterable<Serializers> keySerializers() {
         return ArrayBuilders.arrayAsIterable(this._additionalKeySerializers);
     }
 
-    public Iterable serializerModifiers() {
+    public Iterable<BeanSerializerModifier> serializerModifiers() {
         return ArrayBuilders.arrayAsIterable(this._modifiers);
     }
 }

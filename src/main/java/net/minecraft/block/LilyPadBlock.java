@@ -26,7 +26,7 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
         if (var7 == null || !(var7 instanceof BoatEntity)) {
             super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
         }

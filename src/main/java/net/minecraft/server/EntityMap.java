@@ -40,8 +40,8 @@ import net.minecraft.world.chunk.WorldChunk;
 
 public class EntityMap {
     private final ServerWorld world;
-    private Set entities = new HashSet();
-    private Int2ObjectHashMap entitiesById = new Int2ObjectHashMap();
+    private Set<TrackedEntity> entities = new HashSet<>();
+    private Int2ObjectHashMap<TrackedEntity> entitiesById = new Int2ObjectHashMap<>();
     private int viewDistance;
 
     public EntityMap(ServerWorld var1) {
@@ -149,7 +149,7 @@ public class EntityMap {
             }
         }
 
-        TrackedEntity var5 = (TrackedEntity)this.entitiesById.remove(var1.networkId);
+        TrackedEntity var5 = this.entitiesById.remove(var1.networkId);
         if (var5 != null) {
             this.entities.remove(var5);
             var5.onRemoved();
@@ -178,14 +178,14 @@ public class EntityMap {
     }
 
     public void sendPacket(Entity var1, Packet var2) {
-        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.networkId);
+        TrackedEntity var3 = this.entitiesById.get(var1.networkId);
         if (var3 != null) {
             var3.sendPacket(var2);
         }
     }
 
     public void sendPacketToAll(Entity var1, Packet var2) {
-        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.networkId);
+        TrackedEntity var3 = this.entitiesById.get(var1.networkId);
         if (var3 != null) {
             var3.sendPacketToAll(var2);
         }

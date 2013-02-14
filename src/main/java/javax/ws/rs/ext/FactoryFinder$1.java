@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class FactoryFinder$1 implements PrivilegedAction {
+class FactoryFinder$1 implements PrivilegedAction<ClassLoader> {
     public ClassLoader run() {
         ClassLoader var1 = null;
 

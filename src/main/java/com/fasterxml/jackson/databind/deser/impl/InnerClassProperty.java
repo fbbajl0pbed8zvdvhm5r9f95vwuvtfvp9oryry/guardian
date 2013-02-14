@@ -15,15 +15,15 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public final class InnerClassProperty extends SettableBeanProperty {
     protected final SettableBeanProperty _delegate;
-    protected final Constructor _creator;
+    protected final Constructor<?> _creator;
 
-    public InnerClassProperty(SettableBeanProperty var1, Constructor var2) {
+    public InnerClassProperty(SettableBeanProperty var1, Constructor<?> var2) {
         super(var1);
         this._delegate = var1;
         this._creator = var2;
     }
 
-    protected InnerClassProperty(InnerClassProperty var1, JsonDeserializer var2) {
+    protected InnerClassProperty(InnerClassProperty var1, JsonDeserializer<?> var2) {
         super(var1, var2);
         this._delegate = var1._delegate.withValueDeserializer(var2);
         this._creator = var1._creator;
@@ -39,12 +39,12 @@ public final class InnerClassProperty extends SettableBeanProperty {
         return new InnerClassProperty(this, var1);
     }
 
-    public InnerClassProperty withValueDeserializer(JsonDeserializer var1) {
+    public InnerClassProperty withValueDeserializer(JsonDeserializer<?> var1) {
         return new InnerClassProperty(this, var1);
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._delegate.getAnnotation(var1);
     }
 

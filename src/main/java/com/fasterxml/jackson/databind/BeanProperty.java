@@ -13,9 +13,9 @@ public interface BeanProperty extends Named {
 
     JavaType getType();
 
-    Annotation getAnnotation(Class class_);
+    <A extends Annotation> A getAnnotation(Class<A> class_);
 
-    Annotation getContextAnnotation(Class class_);
+    <A extends Annotation> A getContextAnnotation(Class<A> class_);
 
     AnnotatedMember getMember();
 }

@@ -11,11 +11,11 @@ public class AbstractRailBlock__RailNode {
     private int y;
     private int z;
     private final boolean alwaysStraight;
-    private List connections;
+    private List<BlockPos> connections;
 
     public AbstractRailBlock__RailNode(AbstractRailBlock var1, World var2, int var3, int var4, int var5) {
         this.f_43951729 = var1;
-        this.connections = new ArrayList();
+        this.connections = new ArrayList<>();
         this.world = var2;
         this.x = var3;
         this.y = var4;
@@ -69,7 +69,7 @@ public class AbstractRailBlock__RailNode {
 
     private void removeSoftConnections() {
         for (int var1 = 0; var1 < this.connections.size(); var1++) {
-            AbstractRailBlock__RailNode var2 = this.getNeighborRail((BlockPos)this.connections.get(var1));
+            AbstractRailBlock__RailNode var2 = this.getNeighborRail(this.connections.get(var1));
             if (var2 != null && var2.connectsTo(this)) {
                 this.connections.set(var1, new BlockPos(var2.x, var2.y, var2.z));
             } else {
@@ -100,7 +100,7 @@ public class AbstractRailBlock__RailNode {
 
     private boolean connectsTo(AbstractRailBlock__RailNode var1) {
         for (int var2 = 0; var2 < this.connections.size(); var2++) {
-            BlockPos var3 = (BlockPos)this.connections.get(var2);
+            BlockPos var3 = this.connections.get(var2);
             if (var3.x == var1.x && var3.z == var1.z) {
                 return true;
             }
@@ -111,7 +111,7 @@ public class AbstractRailBlock__RailNode {
 
     private boolean hasConnection(int var1, int var2, int var3) {
         for (int var4 = 0; var4 < this.connections.size(); var4++) {
-            BlockPos var5 = (BlockPos)this.connections.get(var4);
+            BlockPos var5 = this.connections.get(var4);
             if (var5.x == var1 && var5.z == var3) {
                 return true;
             }
@@ -338,7 +338,7 @@ public class AbstractRailBlock__RailNode {
             this.world.setBlockMetadata(this.x, this.y, this.z, var8, 3);
 
             for (int var9 = 0; var9 < this.connections.size(); var9++) {
-                AbstractRailBlock__RailNode var10 = this.getNeighborRail((BlockPos)this.connections.get(var9));
+                AbstractRailBlock__RailNode var10 = this.getNeighborRail(this.connections.get(var9));
                 if (var10 != null) {
                     var10.removeSoftConnections();
                     if (var10.canConnectTo(this)) {

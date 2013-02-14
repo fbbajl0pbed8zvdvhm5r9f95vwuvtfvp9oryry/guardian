@@ -15,12 +15,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class HttpUtil {
-    public static String buildString(Map var0) {
+    public static String buildString(Map<String, Object> var0) {
         StringBuilder var1 = new StringBuilder();
 
         for (Entry var3 : var0.entrySet()) {
@@ -48,38 +47,42 @@ public class HttpUtil {
         return var1.toString();
     }
 
-    public static String post(URL var0, Map var1, boolean var2) {
-        return post(var0, buildString(var1), var2);
+    public static String post(Logger var0, URL var1, Map<String, Object> var2, boolean var3) {
+        return post(var0, var1, buildString(var2), var3);
     }
 
-    public static String post(URL var0, String var1, boolean var2) {
+    public static String post(Logger var0, URL var1, String var2, boolean var3) {
         try {
-            HttpURLConnection var3 = (HttpURLConnection)var0.openConnection();
-            var3.setRequestMethod("POST");
-            var3.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            var3.setRequestProperty("Content-Length", "" + var1.getBytes().length);
-            var3.setRequestProperty("Content-Language", "en-US");
-            var3.setUseCaches(false);
-            var3.setDoInput(true);
-            var3.setDoOutput(true);
-            DataOutputStream var4 = new DataOutputStream(var3.getOutputStream());
-            var4.writeBytes(var1);
-            var4.flush();
-            var4.close();
-            BufferedReader var5 = new BufferedReader(new InputStreamReader(var3.getInputStream()));
-            StringBuffer var7 = new StringBuffer();
+            HttpURLConnection var4 = (HttpURLConnection)var1.openConnection();
+            var4.setRequestMethod("POST");
+            var4.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            var4.setRequestProperty("Content-Length", "" + var2.getBytes().length);
+            var4.setRequestProperty("Content-Language", "en-US");
+            var4.setUseCaches(false);
+            var4.setDoInput(true);
+            var4.setDoOutput(true);
+            DataOutputStream var5 = new DataOutputStream(var4.getOutputStream());
+            var5.writeBytes(var2);
+            var5.flush();
+            var5.close();
+            BufferedReader var6 = new BufferedReader(new InputStreamReader(var4.getInputStream()));
+            StringBuffer var8 = new StringBuffer();
 
-            String var6;
-            while ((var6 = var5.readLine()) != null) {
-                var7.append(var6);
-                var7.append('\r');
+            String var7;
+            while ((var7 = var6.readLine()) != null) {
+                var8.append(var7);
+                var8.append('\r');
             }
 
-            var5.close();
-            return var7.toString();
-        } catch (Exception var8) {
-            if (!var2) {
-                Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not post to " + var0, var8);
+            var6.close();
+            return var8.toString();
+        } catch (Exception var9) {
+            if (!var3) {
+                if (var0 != null) {
+                    var0.severe("Could not post to " + var1, var9);
+                } else {
+                    java.util.logging.Logger.getAnonymousLogger().log(Level.SEVERE, "Could not post to " + var1, var9);
+                }
             }
 
             return "";
@@ -87,7 +90,7 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void downloadTexturePack(File var0, String var1, DownloadCallback var2, Map var3, int var4, ProgressListener var5) {
+    public static void downloadTexturePack(File var0, String var1, DownloadCallback var2, Map<String, String> var3, int var4, ProgressListener var5) {
         Thread var6 = new Thread(new HttpUtil__65391538(var5, var1, var3, var0, var2, var4));
         var6.setDaemon(true);
         var6.start();
@@ -114,40 +117,40 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String[] checkLogin(String var0, String var1) {
-        HashMap var2 = new HashMap();
-        var2.put("user", var0);
-        var2.put("password", var1);
-        var2.put("version", 13);
+    public static String[] checkLogin(Logger var0, String var1, String var2) {
+        HashMap var3 = new HashMap();
+        var3.put("user", var1);
+        var3.put("password", var2);
+        var3.put("version", 13);
 
-        String var3;
+        String var4;
         try {
-            var3 = post(new URL("http://login.minecraft.net/"), var2, false);
-        } catch (MalformedURLException var5) {
-            var5.printStackTrace();
+            var4 = post(var0, new URL("http://login.minecraft.net/"), var3, false);
+        } catch (MalformedURLException var6) {
+            var6.printStackTrace();
             return null;
         }
 
-        if (var3 == null || var3.length() == 0) {
-            System.out.println("Can't connect to minecraft.net");
+        if (var4 == null || var4.length() == 0) {
+            var0.warning("Can't connect to minecraft.net");
             return null;
         }
 
-        if (!var3.contains(":")) {
-            if (var3.trim().equals("Bad login")) {
-                System.out.println("Login failed");
-            } else if (var3.trim().equals("Old version")) {
-                System.out.println("Outdated launcher");
-            } else if (var3.trim().equals("User not premium")) {
-                System.out.println(var3);
+        if (!var4.contains(":")) {
+            if (var4.trim().equals("Bad login")) {
+                var0.warning("Login failed");
+            } else if (var4.trim().equals("Old version")) {
+                var0.warning("Outdated launcher");
+            } else if (var4.trim().equals("User not premium")) {
+                var0.warning(var4);
             } else {
-                System.out.println(var3);
+                var0.warning(var4);
             }
 
             return null;
         } else {
-            String[] var4 = var3.split(":");
-            return new String[]{var4[2], var4[3]};
+            String[] var5 = var4.split(":");
+            return new String[]{var5[2], var5[3]};
         }
     }
 }

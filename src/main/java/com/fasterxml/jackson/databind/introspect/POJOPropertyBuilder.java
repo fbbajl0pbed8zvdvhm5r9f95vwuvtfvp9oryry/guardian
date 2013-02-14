@@ -6,15 +6,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class POJOPropertyBuilder extends BeanPropertyDefinition implements Comparable {
+public class POJOPropertyBuilder extends BeanPropertyDefinition implements Comparable<POJOPropertyBuilder> {
     protected final boolean _forSerialization;
     protected final AnnotationIntrospector _annotationIntrospector;
     protected final String _name;
     protected final String _internalName;
-    protected POJOPropertyBuilder$Linked _fields;
-    protected POJOPropertyBuilder$Linked _ctorParameters;
-    protected POJOPropertyBuilder$Linked _getters;
-    protected POJOPropertyBuilder$Linked _setters;
+    protected POJOPropertyBuilder$Linked<AnnotatedField> _fields;
+    protected POJOPropertyBuilder$Linked<AnnotatedParameter> _ctorParameters;
+    protected POJOPropertyBuilder$Linked<AnnotatedMethod> _getters;
+    protected POJOPropertyBuilder$Linked<AnnotatedMethod> _setters;
 
     public POJOPropertyBuilder(String var1, AnnotationIntrospector var2, boolean var3) {
         this._internalName = var1;
@@ -99,7 +99,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
             return null;
         }
 
-        AnnotatedMethod var1 = (AnnotatedMethod)this._getters.value;
+        AnnotatedMethod var1 = this._getters.value;
         POJOPropertyBuilder$Linked var2 = this._getters.next;
 
         AnnotatedMethod var3;
@@ -135,7 +135,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
             return null;
         }
 
-        AnnotatedMethod var1 = (AnnotatedMethod)this._setters.value;
+        AnnotatedMethod var1 = this._setters.value;
         POJOPropertyBuilder$Linked var2 = this._setters.next;
 
         AnnotatedMethod var3;
@@ -171,7 +171,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
             return null;
         }
 
-        AnnotatedField var1 = (AnnotatedField)this._fields.value;
+        AnnotatedField var1 = this._fields.value;
         POJOPropertyBuilder$Linked var2 = this._fields.next;
 
         AnnotatedField var3;
@@ -212,7 +212,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         while (!(((AnnotatedParameter)var1.value).getOwner() instanceof AnnotatedConstructor)) {
             var1 = var1.next;
             if (var1 == null) {
-                return (AnnotatedParameter)this._ctorParameters.value;
+                return this._ctorParameters.value;
             }
         }
 
@@ -243,46 +243,46 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
     }
 
     @Override
-    public Class[] findViews() {
-        return (Class[])this.fromMemberAnnotation(new POJOPropertyBuilder$1(this));
+    public Class<?>[] findViews() {
+        return this.fromMemberAnnotation(new POJOPropertyBuilder$1(this));
     }
 
     @Override
     public AnnotationIntrospector$ReferenceProperty findReferenceType() {
-        return (AnnotationIntrospector$ReferenceProperty)this.fromMemberAnnotation(new POJOPropertyBuilder$2(this));
+        return this.fromMemberAnnotation(new POJOPropertyBuilder$2(this));
     }
 
     @Override
     public boolean isTypeId() {
-        Boolean var1 = (Boolean)this.fromMemberAnnotation(new POJOPropertyBuilder$3(this));
+        Boolean var1 = this.fromMemberAnnotation(new POJOPropertyBuilder$3(this));
         return var1 != null && var1;
     }
 
     @Override
     public boolean isRequired() {
-        Boolean var1 = (Boolean)this.fromMemberAnnotation(new POJOPropertyBuilder$4(this));
+        Boolean var1 = this.fromMemberAnnotation(new POJOPropertyBuilder$4(this));
         return var1 != null && var1;
     }
 
     @Override
     public ObjectIdInfo findObjectIdInfo() {
-        return (ObjectIdInfo)this.fromMemberAnnotation(new POJOPropertyBuilder$5(this));
+        return this.fromMemberAnnotation(new POJOPropertyBuilder$5(this));
     }
 
     public void addField(AnnotatedField var1, String var2, boolean var3, boolean var4) {
-        this._fields = new POJOPropertyBuilder$Linked(var1, this._fields, var2, var3, var4);
+        this._fields = new POJOPropertyBuilder$Linked<>(var1, this._fields, var2, var3, var4);
     }
 
     public void addCtor(AnnotatedParameter var1, String var2, boolean var3, boolean var4) {
-        this._ctorParameters = new POJOPropertyBuilder$Linked(var1, this._ctorParameters, var2, var3, var4);
+        this._ctorParameters = new POJOPropertyBuilder$Linked<>(var1, this._ctorParameters, var2, var3, var4);
     }
 
     public void addGetter(AnnotatedMethod var1, String var2, boolean var3, boolean var4) {
-        this._getters = new POJOPropertyBuilder$Linked(var1, this._getters, var2, var3, var4);
+        this._getters = new POJOPropertyBuilder$Linked<>(var1, this._getters, var2, var3, var4);
     }
 
     public void addSetter(AnnotatedMethod var1, String var2, boolean var3, boolean var4) {
-        this._setters = new POJOPropertyBuilder$Linked(var1, this._setters, var2, var3, var4);
+        this._setters = new POJOPropertyBuilder$Linked<>(var1, this._setters, var2, var3, var4);
     }
 
     public void addAll(POJOPropertyBuilder var1) {
@@ -292,7 +292,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         this._setters = merge(this._setters, var1._setters);
     }
 
-    private static POJOPropertyBuilder$Linked merge(POJOPropertyBuilder$Linked var0, POJOPropertyBuilder$Linked var1) {
+    private static <T> POJOPropertyBuilder$Linked<T> merge(POJOPropertyBuilder$Linked<T> var0, POJOPropertyBuilder$Linked<T> var1) {
         if (var0 == null) {
             return var1;
         } else {
@@ -327,24 +327,24 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         if (var1) {
             if (this._getters != null) {
                 AnnotationMap var2 = this._mergeAnnotations(0, this._getters, this._fields, this._ctorParameters, this._setters);
-                this._getters = this._getters.withValue(((AnnotatedMethod)this._getters.value).withAnnotations(var2));
+                this._getters = this._getters.withValue(this._getters.value.withAnnotations(var2));
             } else if (this._fields != null) {
                 AnnotationMap var3 = this._mergeAnnotations(0, this._fields, this._ctorParameters, this._setters);
-                this._fields = this._fields.withValue(((AnnotatedField)this._fields.value).withAnnotations(var3));
+                this._fields = this._fields.withValue(this._fields.value.withAnnotations(var3));
             }
         } else if (this._ctorParameters != null) {
             AnnotationMap var4 = this._mergeAnnotations(0, this._ctorParameters, this._setters, this._fields, this._getters);
-            this._ctorParameters = this._ctorParameters.withValue(((AnnotatedParameter)this._ctorParameters.value).withAnnotations(var4));
+            this._ctorParameters = this._ctorParameters.withValue(this._ctorParameters.value.withAnnotations(var4));
         } else if (this._setters != null) {
             AnnotationMap var5 = this._mergeAnnotations(0, this._setters, this._fields, this._getters);
-            this._setters = this._setters.withValue(((AnnotatedMethod)this._setters.value).withAnnotations(var5));
+            this._setters = this._setters.withValue(this._setters.value.withAnnotations(var5));
         } else if (this._fields != null) {
             AnnotationMap var6 = this._mergeAnnotations(0, this._fields, this._getters);
-            this._fields = this._fields.withValue(((AnnotatedField)this._fields.value).withAnnotations(var6));
+            this._fields = this._fields.withValue(this._fields.value.withAnnotations(var6));
         }
     }
 
-    private AnnotationMap _mergeAnnotations(int var1, POJOPropertyBuilder$Linked... var2) {
+    private AnnotationMap _mergeAnnotations(int var1, POJOPropertyBuilder$Linked<? extends AnnotatedMember>... var2) {
         AnnotationMap var3 = ((AnnotatedMember)var2[var1].value).getAllAnnotations();
         var1++;
 
@@ -359,19 +359,19 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         return var3;
     }
 
-    private POJOPropertyBuilder$Linked _removeIgnored(POJOPropertyBuilder$Linked var1) {
+    private <T> POJOPropertyBuilder$Linked<T> _removeIgnored(POJOPropertyBuilder$Linked<T> var1) {
         return var1 == null ? var1 : var1.withoutIgnored();
     }
 
-    private POJOPropertyBuilder$Linked _removeNonVisible(POJOPropertyBuilder$Linked var1) {
+    private <T> POJOPropertyBuilder$Linked<T> _removeNonVisible(POJOPropertyBuilder$Linked<T> var1) {
         return var1 == null ? var1 : var1.withoutNonVisible();
     }
 
-    private POJOPropertyBuilder$Linked _trimByVisibility(POJOPropertyBuilder$Linked var1) {
+    private <T> POJOPropertyBuilder$Linked<T> _trimByVisibility(POJOPropertyBuilder$Linked<T> var1) {
         return var1 == null ? var1 : var1.trimByVisibility();
     }
 
-    private boolean _anyExplicitNames(POJOPropertyBuilder$Linked var1) {
+    private <T> boolean _anyExplicitNames(POJOPropertyBuilder$Linked<T> var1) {
         while (var1 != null) {
             if (var1.explicitName != null && var1.explicitName.length() > 0) {
                 return true;
@@ -387,7 +387,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         return this._anyVisible(this._fields) || this._anyVisible(this._getters) || this._anyVisible(this._setters) || this._anyVisible(this._ctorParameters);
     }
 
-    private boolean _anyVisible(POJOPropertyBuilder$Linked var1) {
+    private <T> boolean _anyVisible(POJOPropertyBuilder$Linked<T> var1) {
         while (var1 != null) {
             if (var1.isVisible) {
                 return true;
@@ -406,7 +406,7 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
             || this._anyIgnorals(this._ctorParameters);
     }
 
-    private boolean _anyIgnorals(POJOPropertyBuilder$Linked var1) {
+    private <T> boolean _anyIgnorals(POJOPropertyBuilder$Linked<T> var1) {
         while (var1 != null) {
             if (var1.isMarkedIgnored) {
                 return true;
@@ -427,7 +427,9 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         return var1 == null ? null : var1.explicitName;
     }
 
-    private POJOPropertyBuilder$Linked findRenamed(POJOPropertyBuilder$Linked var1, POJOPropertyBuilder$Linked var2) {
+    private POJOPropertyBuilder$Linked<? extends AnnotatedMember> findRenamed(
+        POJOPropertyBuilder$Linked<? extends AnnotatedMember> var1, POJOPropertyBuilder$Linked<? extends AnnotatedMember> var2
+    ) {
         while (var1 != null) {
             String var3 = var1.explicitName;
             if (var3 != null && !var3.equals(this._name)) {
@@ -471,29 +473,29 @@ public class POJOPropertyBuilder extends BeanPropertyDefinition implements Compa
         return var1.toString();
     }
 
-    protected Object fromMemberAnnotation(POJOPropertyBuilder$WithMember var1) {
+    protected <T> T fromMemberAnnotation(POJOPropertyBuilder$WithMember<T> var1) {
         Object var2 = null;
         if (this._annotationIntrospector != null) {
             if (this._forSerialization) {
                 if (this._getters != null) {
-                    var2 = var1.withMember((AnnotatedMember)this._getters.value);
+                    var2 = var1.withMember(this._getters.value);
                 }
             } else {
                 if (this._ctorParameters != null) {
-                    var2 = var1.withMember((AnnotatedMember)this._ctorParameters.value);
+                    var2 = var1.withMember(this._ctorParameters.value);
                 }
 
                 if (var2 == null && this._setters != null) {
-                    var2 = var1.withMember((AnnotatedMember)this._setters.value);
+                    var2 = var1.withMember(this._setters.value);
                 }
             }
 
             if (var2 == null && this._fields != null) {
-                var2 = var1.withMember((AnnotatedMember)this._fields.value);
+                var2 = var1.withMember(this._fields.value);
             }
         }
 
-        return var2;
+        return (T)var2;
     }
 }
 

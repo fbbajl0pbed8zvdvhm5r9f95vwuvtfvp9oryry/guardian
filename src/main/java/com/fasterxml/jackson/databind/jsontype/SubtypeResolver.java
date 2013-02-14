@@ -12,14 +12,14 @@ import net.fabricmc.api.Environment;
 public abstract class SubtypeResolver {
     public abstract void registerSubtypes(NamedType... namedTypes);
 
-    public abstract void registerSubtypes(Class... classs);
+    public abstract void registerSubtypes(Class<?>... classs);
 
-    public abstract Collection collectAndResolveSubtypes(
-        AnnotatedMember annotatedMember, MapperConfig mapperConfig, AnnotationIntrospector annotationIntrospector
+    public abstract Collection<NamedType> collectAndResolveSubtypes(
+        AnnotatedMember annotatedMember, MapperConfig<?> mapperConfig, AnnotationIntrospector annotationIntrospector
     );
 
-    public abstract Collection collectAndResolveSubtypes(
-        AnnotatedClass annotatedClass, MapperConfig mapperConfig, AnnotationIntrospector annotationIntrospector
+    public abstract Collection<NamedType> collectAndResolveSubtypes(
+        AnnotatedClass annotatedClass, MapperConfig<?> mapperConfig, AnnotationIntrospector annotationIntrospector
     );
 }
 

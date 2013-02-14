@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class TimeZoneSerializer extends StdScalarSerializer {
+public class TimeZoneSerializer extends StdScalarSerializer<TimeZone> {
     public static final TimeZoneSerializer instance = new TimeZoneSerializer();
 
     public TimeZoneSerializer() {

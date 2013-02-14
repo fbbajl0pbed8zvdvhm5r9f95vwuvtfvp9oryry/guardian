@@ -13,7 +13,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EndPortalRenderer extends BlockEntityRenderer {
+public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity> {
     FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
 
     public void render(EndPortalBlockEntity var1, double var2, double var4, double var6, float var8) {

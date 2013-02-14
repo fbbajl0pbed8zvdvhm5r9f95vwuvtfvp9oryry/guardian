@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class StdScalarDeserializer extends StdDeserializer {
-    public StdScalarDeserializer(Class var1) {
+public abstract class StdScalarDeserializer<T> extends StdDeserializer<T> {
+    public StdScalarDeserializer(Class<?> var1) {
         super(var1);
     }
 

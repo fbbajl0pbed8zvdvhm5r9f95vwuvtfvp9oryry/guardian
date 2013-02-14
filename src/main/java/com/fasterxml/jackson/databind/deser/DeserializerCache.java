@@ -25,8 +25,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class DeserializerCache {
-    protected final ConcurrentHashMap _cachedDeserializers = new ConcurrentHashMap(64, 0.75F, 2);
-    protected final HashMap _incompleteDeserializers = new HashMap(8);
+    protected final ConcurrentHashMap<JavaType, JsonDeserializer<Object>> _cachedDeserializers = new ConcurrentHashMap<>(64, 0.75F, 2);
+    protected final HashMap<JavaType, JsonDeserializer<Object>> _incompleteDeserializers = new HashMap<>(8);
 
     public int cachedDeserializersCount() {
         return this._cachedDeserializers.size();
@@ -36,7 +36,7 @@ public final class DeserializerCache {
         this._cachedDeserializers.clear();
     }
 
-    public JsonDeserializer findValueDeserializer(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
+    public JsonDeserializer<Object> findValueDeserializer(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
         JsonDeserializer var4 = this._findCachedDeserializer(var3);
         if (var4 != null) {
             return var4;
@@ -76,15 +76,15 @@ public final class DeserializerCache {
         return var4 != null;
     }
 
-    protected JsonDeserializer _findCachedDeserializer(JavaType var1) {
+    protected JsonDeserializer<Object> _findCachedDeserializer(JavaType var1) {
         if (var1 == null) {
             throw new IllegalArgumentException("Null JavaType passed");
         } else {
-            return (JsonDeserializer)this._cachedDeserializers.get(var1);
+            return this._cachedDeserializers.get(var1);
         }
     }
 
-    protected JsonDeserializer _createAndCacheValueDeserializer(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
+    protected JsonDeserializer<Object> _createAndCacheValueDeserializer(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
         synchronized (this._incompleteDeserializers) {
             JsonDeserializer var5 = this._findCachedDeserializer(var3);
             if (var5 != null) {
@@ -93,7 +93,7 @@ public final class DeserializerCache {
 
             int var6 = this._incompleteDeserializers.size();
             if (var6 > 0) {
-                var5 = (JsonDeserializer)this._incompleteDeserializers.get(var3);
+                var5 = this._incompleteDeserializers.get(var3);
                 if (var5 != null) {
                     return var5;
                 }
@@ -112,7 +112,7 @@ public final class DeserializerCache {
         }
     }
 
-    protected JsonDeserializer _createAndCache2(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
+    protected JsonDeserializer<Object> _createAndCache2(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
         JsonDeserializer var4;
         try {
             var4 = this._createDeserializer(var1, var2, var3);
@@ -139,7 +139,7 @@ public final class DeserializerCache {
         return var4;
     }
 
-    protected JsonDeserializer _createDeserializer(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
+    protected JsonDeserializer<Object> _createDeserializer(DeserializationContext var1, DeserializerFactory var2, JavaType var3) {
         DeserializationConfig var4 = var1.getConfig();
         if (var3.isAbstract() || var3.isMapLikeType() || var3.isCollectionLikeType()) {
             var3 = var2.mapAbstractType(var4, var3);
@@ -163,39 +163,39 @@ public final class DeserializerCache {
         }
 
         if (var3.isEnumType()) {
-            return var2.createEnumDeserializer(var1, var3, var5);
+            return (JsonDeserializer<Object>)var2.createEnumDeserializer(var1, var3, var5);
         }
 
         if (var3.isContainerType()) {
             if (var3.isArrayType()) {
-                return var2.createArrayDeserializer(var1, (ArrayType)var3, var5);
+                return (JsonDeserializer<Object>)var2.createArrayDeserializer(var1, (ArrayType)var3, var5);
             }
 
             if (var3.isMapLikeType()) {
                 MapLikeType var10 = (MapLikeType)var3;
                 if (var10.isTrueMapType()) {
-                    return var2.createMapDeserializer(var1, (MapType)var10, var5);
+                    return (JsonDeserializer<Object>)var2.createMapDeserializer(var1, (MapType)var10, var5);
                 }
 
-                return var2.createMapLikeDeserializer(var1, var10, var5);
+                return (JsonDeserializer<Object>)var2.createMapLikeDeserializer(var1, var10, var5);
             }
 
             if (var3.isCollectionLikeType()) {
                 CollectionLikeType var9 = (CollectionLikeType)var3;
                 if (var9.isTrueCollectionType()) {
-                    return var2.createCollectionDeserializer(var1, (CollectionType)var9, var5);
+                    return (JsonDeserializer<Object>)var2.createCollectionDeserializer(var1, (CollectionType)var9, var5);
                 }
 
-                return var2.createCollectionLikeDeserializer(var1, var9, var5);
+                return (JsonDeserializer<Object>)var2.createCollectionLikeDeserializer(var1, var9, var5);
             }
         }
 
-        return JsonNode.class.isAssignableFrom(var3.getRawClass())
+        return (JsonDeserializer<Object>)(JsonNode.class.isAssignableFrom(var3.getRawClass())
             ? var2.createTreeDeserializer(var4, var3, var5)
-            : var2.createBeanDeserializer(var1, var3, var5);
+            : var2.createBeanDeserializer(var1, var3, var5));
     }
 
-    protected JsonDeserializer findDeserializerFromAnnotation(DeserializationContext var1, Annotated var2) {
+    protected JsonDeserializer<Object> findDeserializerFromAnnotation(DeserializationContext var1, Annotated var2) {
         Object var3 = var1.getAnnotationIntrospector().findDeserializer(var2);
         return var3 == null ? null : var1.deserializerInstance(var2, var3);
     }
@@ -285,7 +285,7 @@ public final class DeserializerCache {
         return var3;
     }
 
-    private Class _verifyAsClass(Object var1, String var2, Class var3) {
+    private Class<?> _verifyAsClass(Object var1, String var2, Class<?> var3) {
         if (var1 == null) {
             return null;
         }
@@ -304,7 +304,7 @@ public final class DeserializerCache {
         return var4 != var3 && var4 != NoClass.class ? var4 : null;
     }
 
-    protected JsonDeserializer _handleUnknownValueDeserializer(JavaType var1) {
+    protected JsonDeserializer<Object> _handleUnknownValueDeserializer(JavaType var1) {
         Class var2 = var1.getRawClass();
         if (!ClassUtil.isConcrete(var2)) {
             throw new JsonMappingException("Can not find a Value deserializer for abstract type " + var1);

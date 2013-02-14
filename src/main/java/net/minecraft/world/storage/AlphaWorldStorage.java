@@ -6,17 +6,16 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.logging.Logger;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
-    private static final Logger LOGGER = Logger.getLogger("Minecraft");
     private final File dir;
     private final File playerDataDir;
     private final File dataDir;
@@ -179,7 +178,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
             var3.renameTo(var4);
         } catch (Exception var5) {
-            LOGGER.warning("Failed to save player data for " + var1.name);
+            MinecraftServer.getInstance().getLogger().warning("Failed to save player data for " + var1.name);
         }
     }
 
@@ -198,7 +197,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
                 return NbtIo.readCompressed(new FileInputStream(var2));
             }
         } catch (Exception var3) {
-            LOGGER.warning("Failed to load player data for " + var1);
+            MinecraftServer.getInstance().getLogger().warning("Failed to load player data for " + var1);
         }
 
         return null;

@@ -16,11 +16,11 @@ public class StrongholdPieces__StraightStairs extends StrongholdPieces__Strongho
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List var2, Random var3) {
+    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
         this.generatePieceForward((StrongholdPieces__Start)var1, var2, var3, 1, 1);
     }
 
-    public static StrongholdPieces__StraightStairs of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__StraightStairs of(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -7, 0, 5, 11, 8, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
             ? new StrongholdPieces__StraightStairs(var6, var1, var7, var5)

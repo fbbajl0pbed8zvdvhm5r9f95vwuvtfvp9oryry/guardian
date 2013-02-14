@@ -14,7 +14,7 @@ public abstract class AnnotatedMember extends Annotated {
         this._annotations = var1;
     }
 
-    public abstract Class getDeclaringClass();
+    public abstract Class<?> getDeclaringClass();
 
     public abstract Member getMember();
 

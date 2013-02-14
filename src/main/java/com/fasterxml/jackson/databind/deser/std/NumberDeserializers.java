@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class NumberDeserializers {
-    public static StdDeserializer[] all() {
+    public static StdDeserializer<?>[] all() {
         return new StdDeserializer[]{
             new NumberDeserializers$BooleanDeserializer(Boolean.class, null),
             new NumberDeserializers$ByteDeserializer(Byte.class, null),

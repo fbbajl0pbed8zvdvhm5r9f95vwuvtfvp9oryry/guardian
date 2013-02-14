@@ -17,11 +17,11 @@ import net.minecraft.locale.I18n;
 import net.minecraft.stat.achievement.Achievements;
 
 public class Stats {
-    protected static Map BY_ID = new HashMap();
-    public static List ALL = new ArrayList();
-    public static List GENERAL = new ArrayList();
-    public static List USED = new ArrayList();
-    public static List MINED = new ArrayList();
+    protected static Map<Integer, Stat> BY_ID = new HashMap<>();
+    public static List<Stat> ALL = new ArrayList<>();
+    public static List<Stat> GENERAL = new ArrayList<>();
+    public static List<ItemStat> USED = new ArrayList<>();
+    public static List<ItemStat> MINED = new ArrayList<>();
     public static Stat GAMES_STARTED = new DistanceStat(1000, "stat.startGame").setLocal().register();
     public static Stat WORLDS_CREATED = new DistanceStat(1001, "stat.createWorld").setLocal().register();
     public static Stat WORLDS_LOADED = new DistanceStat(1002, "stat.loadWorld").setLocal().register();
@@ -174,7 +174,7 @@ public class Stats {
 
     @Environment(EnvType.CLIENT)
     public static Stat byKey(int var0) {
-        return (Stat)BY_ID.get(var0);
+        return BY_ID.get(var0);
     }
 
     static {

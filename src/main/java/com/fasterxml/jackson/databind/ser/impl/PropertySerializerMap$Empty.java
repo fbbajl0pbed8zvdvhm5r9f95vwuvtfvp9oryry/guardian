@@ -12,12 +12,12 @@ final class PropertySerializerMap$Empty extends PropertySerializerMap {
     }
 
     @Override
-    public JsonSerializer serializerFor(Class var1) {
+    public JsonSerializer<Object> serializerFor(Class<?> var1) {
         return null;
     }
 
     @Override
-    public PropertySerializerMap newWith(Class var1, JsonSerializer var2) {
+    public PropertySerializerMap newWith(Class<?> var1, JsonSerializer<Object> var2) {
         return new PropertySerializerMap$Single(var1, var2);
     }
 }

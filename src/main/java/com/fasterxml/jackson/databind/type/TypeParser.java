@@ -44,7 +44,7 @@ public class TypeParser {
         return this._factory._fromClass(var2, null);
     }
 
-    protected List parseTypes(TypeParser$MyTokenizer var1) {
+    protected List<JavaType> parseTypes(TypeParser$MyTokenizer var1) {
         ArrayList var2 = new ArrayList();
 
         while (var1.hasMoreTokens()) {
@@ -66,7 +66,7 @@ public class TypeParser {
         throw this._problem(var1, "Unexpected end-of-string");
     }
 
-    protected Class findClass(String var1, TypeParser$MyTokenizer var2) {
+    protected Class<?> findClass(String var1, TypeParser$MyTokenizer var2) {
         try {
             return ClassUtil.findClass(var1);
         } catch (Exception var4) {

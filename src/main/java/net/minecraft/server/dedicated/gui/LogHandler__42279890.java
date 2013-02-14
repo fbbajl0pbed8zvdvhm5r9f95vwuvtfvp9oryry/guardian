@@ -3,7 +3,6 @@ package net.minecraft.server.dedicated.gui;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.logging.Formatter;
-import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,30 +16,14 @@ class LogHandler__42279890 extends Formatter {
     @Override
     public String format(LogRecord var1) {
         StringBuilder var2 = new StringBuilder();
-        Level var3 = var1.getLevel();
-        if (var3 == Level.FINEST) {
-            var2.append("[FINEST] ");
-        } else if (var3 == Level.FINER) {
-            var2.append("[FINER] ");
-        } else if (var3 == Level.FINE) {
-            var2.append("[FINE] ");
-        } else if (var3 == Level.INFO) {
-            var2.append("[INFO] ");
-        } else if (var3 == Level.WARNING) {
-            var2.append("[WARNING] ");
-        } else if (var3 == Level.SEVERE) {
-            var2.append("[SEVERE] ");
-        } else if (var3 == Level.SEVERE) {
-            var2.append("[").append(var3.getLocalizedName()).append("] ");
-        }
-
-        var2.append(var1.getMessage());
+        var2.append(" [").append(var1.getLevel().getName()).append("] ");
+        var2.append(this.formatMessage(var1));
         var2.append('\n');
-        Throwable var4 = var1.getThrown();
-        if (var4 != null) {
-            StringWriter var5 = new StringWriter();
-            var4.printStackTrace(new PrintWriter(var5));
-            var2.append(var5.toString());
+        Throwable var3 = var1.getThrown();
+        if (var3 != null) {
+            StringWriter var4 = new StringWriter();
+            var3.printStackTrace(new PrintWriter(var4));
+            var2.append(var4.toString());
         }
 
         return var2.toString();

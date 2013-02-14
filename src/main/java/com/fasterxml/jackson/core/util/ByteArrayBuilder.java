@@ -12,7 +12,7 @@ public final class ByteArrayBuilder extends OutputStream {
     private static final int MAX_BLOCK_SIZE = 262144;
     static final int DEFAULT_BLOCK_ARRAY_SIZE = 40;
     private final BufferRecycler _bufferRecycler;
-    private final LinkedList _pastBlocks = new LinkedList();
+    private final LinkedList<byte[]> _pastBlocks = new LinkedList<>();
     private int _pastLen;
     private byte[] _currBlock;
     private int _currBlockPtr;

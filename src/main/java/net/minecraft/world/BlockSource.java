@@ -56,8 +56,8 @@ public class BlockSource implements IBlockSource {
     }
 
     @Override
-    public BlockEntity getBlockEntity() {
-        return this.world.getBlockEntity(this.x, this.y, this.z);
+    public <T extends BlockEntity> T getBlockEntity() {
+        return (T)this.world.getBlockEntity(this.x, this.y, this.z);
     }
 }
 

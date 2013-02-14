@@ -12,17 +12,17 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class CacheControl {
     private boolean _private;
-    private List privateFields;
+    private List<String> privateFields;
     private boolean noCache;
-    private List noCacheFields;
+    private List<String> noCacheFields;
     private boolean noStore;
     private boolean noTransform;
     private boolean mustRevalidate;
     private boolean proxyRevalidate;
     private int maxAge = -1;
     private int sMaxAge = -1;
-    private Map cacheExtension;
-    private static final RuntimeDelegate$HeaderDelegate delegate = RuntimeDelegate.getInstance().createHeaderDelegate(CacheControl.class);
+    private Map<String, String> cacheExtension;
+    private static final RuntimeDelegate$HeaderDelegate<CacheControl> delegate = RuntimeDelegate.getInstance().createHeaderDelegate(CacheControl.class);
 
     public CacheControl() {
         this._private = false;
@@ -34,7 +34,7 @@ public class CacheControl {
     }
 
     public static CacheControl valueOf(String var0) {
-        return (CacheControl)delegate.fromString(var0);
+        return delegate.fromString(var0);
     }
 
     public boolean isMustRevalidate() {
@@ -69,9 +69,9 @@ public class CacheControl {
         this.sMaxAge = var1;
     }
 
-    public List getNoCacheFields() {
+    public List<String> getNoCacheFields() {
         if (this.noCacheFields == null) {
-            this.noCacheFields = new ArrayList();
+            this.noCacheFields = new ArrayList<>();
         }
 
         return this.noCacheFields;
@@ -89,9 +89,9 @@ public class CacheControl {
         return this._private;
     }
 
-    public List getPrivateFields() {
+    public List<String> getPrivateFields() {
         if (this.privateFields == null) {
-            this.privateFields = new ArrayList();
+            this.privateFields = new ArrayList<>();
         }
 
         return this.privateFields;
@@ -117,9 +117,9 @@ public class CacheControl {
         this.noStore = var1;
     }
 
-    public Map getCacheExtension() {
+    public Map<String, String> getCacheExtension() {
         if (this.cacheExtension == null) {
-            this.cacheExtension = new HashMap();
+            this.cacheExtension = new HashMap<>();
         }
 
         return this.cacheExtension;

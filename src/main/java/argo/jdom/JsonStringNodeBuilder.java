@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class JsonStringNodeBuilder implements JsonNodeBuilder {
+public final class JsonStringNodeBuilder implements JsonNodeBuilder<JsonStringNode> {
     private final String value;
 
     JsonStringNodeBuilder(String var1) {

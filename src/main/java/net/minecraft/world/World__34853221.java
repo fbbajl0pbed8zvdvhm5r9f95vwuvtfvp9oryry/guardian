@@ -3,7 +3,7 @@ package net.minecraft.world;
 import java.util.concurrent.Callable;
 import net.minecraft.block.Block;
 
-class World__34853221 implements Callable {
+class World__34853221 implements Callable<String> {
     World__34853221(World var1, int var2) {
         this.f_23041933 = var1;
         this.f_26014293 = var2;

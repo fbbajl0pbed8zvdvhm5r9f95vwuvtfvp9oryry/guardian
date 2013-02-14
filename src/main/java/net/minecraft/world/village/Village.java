@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 
 public class Village {
     private World world;
-    private final List doors = new ArrayList();
+    private final List<VillageDoor> doors = new ArrayList<>();
     private final Vec3i combinedDoorPositions = new Vec3i(0, 0, 0);
     private final Vec3i center = new Vec3i(0, 0, 0);
     private int radius = 0;
@@ -27,8 +27,8 @@ public class Village {
     private int ticks = 0;
     private int populationSize = 0;
     private int lastMatingTicks;
-    private TreeMap playerReputations = new TreeMap();
-    private List attackers = new ArrayList();
+    private TreeMap<String, Integer> playerReputations = new TreeMap<>();
+    private List<Village__Attacker> attackers = new ArrayList<>();
     private int golems = 0;
 
     public Village() {
@@ -163,7 +163,7 @@ public class Village {
         return this.center.squaredDistanceTo(var1, var2, var3) < this.radius * this.radius;
     }
 
-    public List getDoors() {
+    public List<VillageDoor> getDoors() {
         return this.doors;
     }
 
@@ -246,7 +246,7 @@ public class Village {
         Village__Attacker var4 = null;
 
         for (int var5 = 0; var5 < this.attackers.size(); var5++) {
-            Village__Attacker var6 = (Village__Attacker)this.attackers.get(var5);
+            Village__Attacker var6 = this.attackers.get(var5);
             double var7 = var6.attacker.squaredDistanceTo(var1);
             if (!(var7 > var2)) {
                 var4 = var6;
@@ -337,7 +337,7 @@ public class Village {
     }
 
     public int getReputation(String var1) {
-        Integer var2 = (Integer)this.playerReputations.get(var1);
+        Integer var2 = this.playerReputations.get(var1);
         return var2 != null ? var2 : 0;
     }
 
@@ -413,7 +413,7 @@ public class Village {
         for (String var9 : this.playerReputations.keySet()) {
             NbtCompound var6 = new NbtCompound(var9);
             var6.putString("Name", var9);
-            var6.putInt("S", (Integer)this.playerReputations.get(var9));
+            var6.putInt("S", this.playerReputations.get(var9));
             var7.addElement(var6);
         }
 

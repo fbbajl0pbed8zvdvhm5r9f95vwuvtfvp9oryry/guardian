@@ -2,12 +2,13 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.entity.MagmaCubeModel;
 import net.minecraft.entity.mob.monster.MagmaCubeEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class MagmaCubeRenderer extends MobRenderer {
+public class MagmaCubeRenderer extends MobRenderer<MagmaCubeEntity> {
     private int type = ((MagmaCubeModel)this.model).getVersion();
 
     public MagmaCubeRenderer() {
@@ -19,7 +20,7 @@ public class MagmaCubeRenderer extends MobRenderer {
         if (var10 != this.type) {
             this.type = var10;
             this.model = new MagmaCubeModel();
-            System.out.println("new lava slime model");
+            Minecraft.getInstance().getLogger().info("Loaded new lava slime model");
         }
 
         super.render(var1, var2, var4, var6, var8, var9);

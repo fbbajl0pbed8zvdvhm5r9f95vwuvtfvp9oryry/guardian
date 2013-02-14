@@ -15,8 +15,8 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
-    private static final Map LIST_RANGES = new HashMap();
-    private static final List LISTS = new ArrayList();
+    private static final Map<Integer, Integer> LIST_RANGES = new HashMap<>();
+    private static final List<Integer> LISTS = new ArrayList<>();
 
     public static synchronized int getLists(int var0) {
         int var1 = GL11.glGenLists(var0);
@@ -33,7 +33,7 @@ public class MemoryTracker {
     }
 
     public static synchronized void releaseList(int var0) {
-        GL11.glDeleteLists(var0, (Integer)LIST_RANGES.remove(var0));
+        GL11.glDeleteLists(var0, LIST_RANGES.remove(var0));
     }
 
     public static synchronized void releaseLists() {
@@ -44,7 +44,7 @@ public class MemoryTracker {
         LIST_RANGES.clear();
 
         for (int var2 = 0; var2 < LISTS.size(); var2++) {
-            GL11.glDeleteTextures((Integer)LISTS.get(var2));
+            GL11.glDeleteTextures(LISTS.get(var2));
         }
 
         LISTS.clear();

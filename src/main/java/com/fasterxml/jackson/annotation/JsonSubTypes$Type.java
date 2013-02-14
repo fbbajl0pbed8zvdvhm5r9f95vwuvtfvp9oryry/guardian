@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public @interface JsonSubTypes$Type {
-    Class value();
+    Class<?> value();
 
     String name() default "";
 }

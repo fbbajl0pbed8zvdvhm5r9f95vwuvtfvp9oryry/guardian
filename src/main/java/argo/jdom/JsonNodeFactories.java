@@ -27,7 +27,7 @@ public final class JsonNodeFactories {
         return new JsonNumberNode(var0);
     }
 
-    public static JsonRootNode array(Iterable var0) {
+    public static JsonRootNode array(Iterable<JsonNode> var0) {
         return new JsonArray(var0);
     }
 
@@ -35,7 +35,7 @@ public final class JsonNodeFactories {
         return array(Arrays.asList(var0));
     }
 
-    public static JsonRootNode object(Map var0) {
+    public static JsonRootNode object(Map<JsonStringNode, JsonNode> var0) {
         return new JsonObject(var0);
     }
 }

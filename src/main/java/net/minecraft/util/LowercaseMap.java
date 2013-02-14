@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 
-public class LowercaseMap implements Map {
-    private final Map delegate = new LinkedHashMap();
+public class LowercaseMap<V> implements Map<String, V> {
+    private final Map<String, V> delegate = new LinkedHashMap<>();
 
     @Override
     public int size() {
@@ -30,23 +30,23 @@ public class LowercaseMap implements Map {
     }
 
     @Override
-    public Object get(Object var1) {
+    public V get(Object var1) {
         return this.delegate.get(var1.toString().toLowerCase());
     }
 
-    public Object put(String var1, Object var2) {
-        return this.delegate.put(var1.toLowerCase(), var2);
+    public V put(String var1, V var2) {
+        return this.delegate.put(var1.toLowerCase(), (V)var2);
     }
 
     @Override
-    public Object remove(Object var1) {
+    public V remove(Object var1) {
         return this.delegate.remove(var1.toString().toLowerCase());
     }
 
     @Override
-    public void putAll(Map var1) {
+    public void putAll(Map<? extends String, ? extends V> var1) {
         for (Entry var3 : var1.entrySet()) {
-            this.put((String)var3.getKey(), var3.getValue());
+            this.put((String)var3.getKey(), (V)var3.getValue());
         }
     }
 
@@ -56,17 +56,17 @@ public class LowercaseMap implements Map {
     }
 
     @Override
-    public Set keySet() {
+    public Set<String> keySet() {
         return this.delegate.keySet();
     }
 
     @Override
-    public Collection values() {
+    public Collection<V> values() {
         return this.delegate.values();
     }
 
     @Override
-    public Set entrySet() {
+    public Set<Entry<String, V>> entrySet() {
         return this.delegate.entrySet();
     }
 }

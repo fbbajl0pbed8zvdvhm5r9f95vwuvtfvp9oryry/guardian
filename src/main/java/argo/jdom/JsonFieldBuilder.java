@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class JsonFieldBuilder {
-    private JsonNodeBuilder keyBuilder;
+    private JsonNodeBuilder<JsonStringNode> keyBuilder;
     private JsonNodeBuilder valueBuilder;
 
     private JsonFieldBuilder() {
@@ -15,7 +15,7 @@ final class JsonFieldBuilder {
         return new JsonFieldBuilder();
     }
 
-    JsonFieldBuilder withKey(JsonNodeBuilder var1) {
+    JsonFieldBuilder withKey(JsonNodeBuilder<JsonStringNode> var1) {
         this.keyBuilder = var1;
         return this;
     }
@@ -26,7 +26,7 @@ final class JsonFieldBuilder {
     }
 
     JsonStringNode buildKey() {
-        return (JsonStringNode)this.keyBuilder.build();
+        return this.keyBuilder.build();
     }
 
     JsonNode buildValue() {

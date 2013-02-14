@@ -8,8 +8,8 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.util.crash.CrashReport;
 
 @Environment(EnvType.CLIENT)
-public class MinecraftApplet__71402804 extends Minecraft {
-    public MinecraftApplet__71402804(MinecraftApplet var1, Canvas var2, MinecraftApplet var3, int var4, int var5, boolean var6) {
+class MinecraftApplet__71402804 extends Minecraft {
+    MinecraftApplet__71402804(MinecraftApplet var1, Canvas var2, MinecraftApplet var3, int var4, int var5, boolean var6) {
         super(var2, var3, var4, var5, var6);
         this.f_68983579 = var1;
     }

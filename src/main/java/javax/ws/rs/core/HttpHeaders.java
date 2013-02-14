@@ -35,18 +35,18 @@ public interface HttpHeaders {
     String COOKIE = "Cookie";
     String SET_COOKIE = "Set-Cookie";
 
-    List getRequestHeader(String string);
+    List<String> getRequestHeader(String string);
 
-    MultivaluedMap getRequestHeaders();
+    MultivaluedMap<String, String> getRequestHeaders();
 
-    List getAcceptableMediaTypes();
+    List<MediaType> getAcceptableMediaTypes();
 
-    List getAcceptableLanguages();
+    List<Locale> getAcceptableLanguages();
 
     MediaType getMediaType();
 
     Locale getLanguage();
 
-    Map getCookies();
+    Map<String, Cookie> getCookies();
 }
 

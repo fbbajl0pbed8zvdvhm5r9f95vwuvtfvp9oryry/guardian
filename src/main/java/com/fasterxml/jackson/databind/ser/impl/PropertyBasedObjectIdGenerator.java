@@ -16,13 +16,13 @@ public class PropertyBasedObjectIdGenerator extends ObjectIdGenerators$PropertyG
         this(var1.getScope(), var2);
     }
 
-    protected PropertyBasedObjectIdGenerator(Class var1, BeanPropertyWriter var2) {
+    protected PropertyBasedObjectIdGenerator(Class<?> var1, BeanPropertyWriter var2) {
         super(var1);
         this._property = var2;
     }
 
     @Override
-    public boolean canUseFor(ObjectIdGenerator var1) {
+    public boolean canUseFor(ObjectIdGenerator<?> var1) {
         if (var1.getClass() == this.getClass()) {
             PropertyBasedObjectIdGenerator var2 = (PropertyBasedObjectIdGenerator)var1;
             if (var2.getScope() == this._scope) {
@@ -45,12 +45,12 @@ public class PropertyBasedObjectIdGenerator extends ObjectIdGenerators$PropertyG
     }
 
     @Override
-    public ObjectIdGenerator forScope(Class var1) {
+    public ObjectIdGenerator<Object> forScope(Class<?> var1) {
         return var1 == this._scope ? this : new PropertyBasedObjectIdGenerator(var1, this._property);
     }
 
     @Override
-    public ObjectIdGenerator newForSerialization(Object var1) {
+    public ObjectIdGenerator<Object> newForSerialization(Object var1) {
         return this;
     }
 

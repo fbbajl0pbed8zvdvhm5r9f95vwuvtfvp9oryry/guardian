@@ -10,7 +10,7 @@ import net.minecraft.util.math.MathHelper;
 public class CrashReportCategory {
     private final CrashReport report;
     private final String title;
-    private final List entries = new ArrayList();
+    private final List<CrashReportCategory__Entry> entries = new ArrayList<>();
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
     public CrashReportCategory(CrashReport var1, String var2) {
@@ -86,7 +86,7 @@ public class CrashReportCategory {
         return var3.toString();
     }
 
-    public void add(String var1, Callable var2) {
+    public void add(String var1, Callable<String> var2) {
         try {
             this.add(var1, var2.call());
         } catch (Throwable var4) {

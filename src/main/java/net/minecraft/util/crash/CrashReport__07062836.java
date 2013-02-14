@@ -3,7 +3,7 @@ package net.minecraft.util.crash;
 import java.util.concurrent.Callable;
 import net.minecraft.util.math.Box;
 
-class CrashReport__07062836 implements Callable {
+class CrashReport__07062836 implements Callable<String> {
     CrashReport__07062836(CrashReport var1) {
         this.f_07140932 = var1;
     }

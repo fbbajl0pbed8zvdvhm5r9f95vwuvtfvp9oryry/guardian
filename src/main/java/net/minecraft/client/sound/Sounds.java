@@ -13,8 +13,8 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class Sounds {
     private Random random = new Random();
-    private Map soundsByPath = new HashMap();
-    private List sounds = new ArrayList();
+    private Map<String, List<Sound>> soundsByPath = new HashMap<>();
+    private List<Sound> sounds = new ArrayList<>();
     public int soundCount = 0;
     public boolean trimTrailingDigits = true;
 
@@ -30,11 +30,11 @@ public class Sounds {
 
             var1 = var1.replaceAll("/", ".");
             if (!this.soundsByPath.containsKey(var1)) {
-                this.soundsByPath.put(var1, new ArrayList());
+                this.soundsByPath.put(var1, new ArrayList<>());
             }
 
             Sound var4 = new Sound(var3, var2.toURI().toURL());
-            ((List)this.soundsByPath.get(var1)).add(var4);
+            this.soundsByPath.get(var1).add(var4);
             this.sounds.add(var4);
             this.soundCount++;
             return var4;
@@ -45,12 +45,12 @@ public class Sounds {
     }
 
     public Sound getRandom(String var1) {
-        List var2 = (List)this.soundsByPath.get(var1);
+        List var2 = this.soundsByPath.get(var1);
         return var2 == null ? null : (Sound)var2.get(this.random.nextInt(var2.size()));
     }
 
     public Sound getRandom() {
-        return this.sounds.isEmpty() ? null : (Sound)this.sounds.get(this.random.nextInt(this.sounds.size()));
+        return this.sounds.isEmpty() ? null : this.sounds.get(this.random.nextInt(this.sounds.size()));
     }
 }
 

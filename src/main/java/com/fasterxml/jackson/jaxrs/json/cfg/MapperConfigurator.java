@@ -18,7 +18,7 @@ public class MapperConfigurator {
     protected ObjectMapper _mapper;
     protected ObjectMapper _defaultMapper;
     protected Annotations[] _defaultAnnotationsToUse;
-    protected Class _jaxbIntrospectorClass;
+    protected Class<? extends AnnotationIntrospector> _jaxbIntrospectorClass;
 
     public MapperConfigurator(ObjectMapper var1, Annotations[] var2) {
         this._mapper = var1;
@@ -118,7 +118,7 @@ public class MapperConfigurator {
                         this._jaxbIntrospectorClass = JaxbAnnotationIntrospector.class;
                     }
 
-                    return (AnnotationIntrospector)this._jaxbIntrospectorClass.newInstance();
+                    return this._jaxbIntrospectorClass.newInstance();
                 } catch (Exception var3) {
                     throw new IllegalStateException("Failed to instantiate JaxbAnnotationIntrospector: " + var3.getMessage(), var3);
                 }

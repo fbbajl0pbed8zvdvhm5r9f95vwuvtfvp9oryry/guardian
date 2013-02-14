@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class Minecraft__35989700 extends WindowAdapter {
+final class Minecraft__35989700 extends WindowAdapter {
     @Override
     public void windowClosing(WindowEvent var1) {
         System.err.println("Someone is closing me!");

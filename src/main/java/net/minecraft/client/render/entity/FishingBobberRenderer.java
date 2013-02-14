@@ -10,7 +10,7 @@ import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class FishingBobberRenderer extends EntityRenderer {
+public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
     public void render(FishingBobberEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);

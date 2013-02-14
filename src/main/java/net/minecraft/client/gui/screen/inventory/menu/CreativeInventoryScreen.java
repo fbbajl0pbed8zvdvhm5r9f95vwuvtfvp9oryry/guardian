@@ -33,7 +33,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private boolean hasScrollBar = false;
     private boolean isMouseButtonDown;
     private TextFieldWidget searchField;
-    private List slots;
+    private List<InventorySlot> slots;
     private InventorySlot slot = null;
     private boolean scrolling = false;
     private CreativeInventoryListener listener;
@@ -325,12 +325,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.slots = var3.slots;
             }
 
-            var3.slots = new ArrayList();
+            var3.slots = new ArrayList<>();
 
             for (int var5 = 0; var5 < var4.slots.size(); var5++) {
-                CreativeInventoryScreen__CreativeInventorySlot var6 = new CreativeInventoryScreen__CreativeInventorySlot(
-                    this, (InventorySlot)var4.slots.get(var5), var5
-                );
+                CreativeInventoryScreen__CreativeInventorySlot var6 = new CreativeInventoryScreen__CreativeInventorySlot(this, var4.slots.get(var5), var5);
                 var3.slots.add(var6);
                 if (var5 >= 5 && var5 < 9) {
                     int var10 = var5 - 5;

@@ -5,12 +5,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class ObjectIdGenerator$IdKey {
-    private final Class type;
-    private final Class scope;
+    private final Class<?> type;
+    private final Class<?> scope;
     private final Object key;
     private final int hashCode;
 
-    public ObjectIdGenerator$IdKey(Class var1, Class var2, Object var3) {
+    public ObjectIdGenerator$IdKey(Class<?> var1, Class<?> var2, Object var3) {
         this.type = var1;
         this.scope = var2;
         this.key = var3;

@@ -12,8 +12,8 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 
 public class TempleStructure extends StructureFeature {
-    private static List VALID_BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
-    private List spawnEntries = new ArrayList();
+    private static List<Biome> VALID_BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
+    private List<Biome__SpawnEntry> spawnEntries = new ArrayList<>();
     private int distance = 32;
     private int minDistance = 8;
 
@@ -21,7 +21,7 @@ public class TempleStructure extends StructureFeature {
         this.spawnEntries.add(new Biome__SpawnEntry(WitchEntity.class, 1, 1, 1));
     }
 
-    public TempleStructure(Map var1) {
+    public TempleStructure(Map<String, String> var1) {
         this();
 
         for (Entry var3 : var1.entrySet()) {
@@ -70,7 +70,7 @@ public class TempleStructure extends StructureFeature {
         return new TempleStructure__Start(this.world, this.random, var1, var2);
     }
 
-    public List getSpawnEntries() {
+    public List<Biome__SpawnEntry> getSpawnEntries() {
         return this.spawnEntries;
     }
 }

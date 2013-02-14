@@ -17,7 +17,7 @@ public abstract class TypeDeserializer {
 
     public abstract TypeIdResolver getTypeIdResolver();
 
-    public abstract Class getDefaultImpl();
+    public abstract Class<?> getDefaultImpl();
 
     public abstract Object deserializeTypedFromObject(JsonParser jsonParser, DeserializationContext deserializationContext);
 

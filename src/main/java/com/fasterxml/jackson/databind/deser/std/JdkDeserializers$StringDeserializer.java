@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class JdkDeserializers$StringDeserializer extends StdScalarDeserializer {
+public final class JdkDeserializers$StringDeserializer extends StdScalarDeserializer<String> {
     public JdkDeserializers$StringDeserializer() {
         super(String.class);
     }

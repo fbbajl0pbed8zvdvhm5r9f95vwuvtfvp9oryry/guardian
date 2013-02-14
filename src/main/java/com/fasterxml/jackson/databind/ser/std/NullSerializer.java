@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class NullSerializer extends StdSerializer {
+public class NullSerializer extends StdSerializer<Object> {
     public static final NullSerializer instance = new NullSerializer();
 
     private NullSerializer() {

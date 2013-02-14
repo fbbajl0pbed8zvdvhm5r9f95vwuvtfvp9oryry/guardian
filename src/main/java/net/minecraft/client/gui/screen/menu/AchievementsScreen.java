@@ -218,7 +218,7 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(3553);
 
         for (int var32 = 0; var32 < Achievements.ALL.size(); var32++) {
-            AchievementStat var34 = (AchievementStat)Achievements.ALL.get(var32);
+            AchievementStat var34 = Achievements.ALL.get(var32);
             if (var34.parent != null) {
                 int var36 = var34.column * 24 - var4 + 11 + var10;
                 int var39 = var34.row * 24 - var5 + 11 + var11;
@@ -247,7 +247,7 @@ public class AchievementsScreen extends Screen {
         GL11.glEnable(2903);
 
         for (int var37 = 0; var37 < Achievements.ALL.size(); var37++) {
-            AchievementStat var40 = (AchievementStat)Achievements.ALL.get(var37);
+            AchievementStat var40 = Achievements.ALL.get(var37);
             int var43 = var40.column * 24 - var4;
             int var45 = var40.row * 24 - var5;
             if (var43 >= -24 && var45 >= -24 && var43 <= 224 && var45 <= 155) {

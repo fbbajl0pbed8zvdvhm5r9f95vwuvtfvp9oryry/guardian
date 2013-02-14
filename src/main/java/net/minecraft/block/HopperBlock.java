@@ -43,7 +43,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
         super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
         float var8 = 0.125F;

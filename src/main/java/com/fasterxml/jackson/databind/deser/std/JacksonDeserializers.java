@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class JacksonDeserializers {
-    public static StdDeserializer[] all() {
+    public static StdDeserializer<?>[] all() {
         return new StdDeserializer[]{new JacksonDeserializers$JavaTypeDeserializer(), new JacksonDeserializers$TokenBufferDeserializer()};
     }
 

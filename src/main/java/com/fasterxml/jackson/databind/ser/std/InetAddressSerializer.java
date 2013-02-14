@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class InetAddressSerializer extends StdScalarSerializer {
+public class InetAddressSerializer extends StdScalarSerializer<InetAddress> {
     public static final InetAddressSerializer instance = new InetAddressSerializer();
 
     public InetAddressSerializer() {

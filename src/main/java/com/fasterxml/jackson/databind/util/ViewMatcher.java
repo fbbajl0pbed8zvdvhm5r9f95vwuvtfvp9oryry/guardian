@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class ViewMatcher {
-    public abstract boolean isVisibleForView(Class class_);
+    public abstract boolean isVisibleForView(Class<?> class_);
 
-    public static ViewMatcher construct(Class[] var0) {
+    public static ViewMatcher construct(Class<?>[] var0) {
         if (var0 == null) {
             return ViewMatcher$Empty.instance;
         }

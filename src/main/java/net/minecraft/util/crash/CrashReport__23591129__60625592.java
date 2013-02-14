@@ -2,7 +2,7 @@ package net.minecraft.util.crash;
 
 import java.util.Comparator;
 
-class CrashReport__23591129__60625592 implements Comparator {
+class CrashReport__23591129__60625592 implements Comparator<Class> {
     CrashReport__23591129__60625592(CrashReport__23591129 var1) {
         this.f_19559108 = var1;
     }

@@ -19,8 +19,8 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 
 public class CommandRegistry implements CommandHandler {
-    private final Map commandsByName = new HashMap();
-    private final Set commands = new HashSet();
+    private final Map<String, Command> commandsByName = new HashMap<>();
+    private final Set<Command> commands = new HashSet<>();
 
     @Override
     public int run(CommandSource var1, String var2) {
@@ -31,7 +31,7 @@ public class CommandRegistry implements CommandHandler {
         String[] var3 = var2.split(" ");
         String var4 = var3[0];
         var3 = getCommandArgs(var3);
-        Command var5 = (Command)this.commandsByName.get(var4);
+        Command var5 = this.commandsByName.get(var4);
         int var6 = this.getIndexOfTargetSelector(var5, var3);
         int var7 = 0;
 
@@ -82,7 +82,7 @@ public class CommandRegistry implements CommandHandler {
         this.commands.add(var1);
         if (var2 != null) {
             for (String var4 : var2) {
-                Command var5 = (Command)this.commandsByName.get(var4);
+                Command var5 = this.commandsByName.get(var4);
                 if (var5 == null || !var5.getName().equals(var4)) {
                     this.commandsByName.put(var4, var1);
                 }
@@ -103,7 +103,7 @@ public class CommandRegistry implements CommandHandler {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String var2) {
+    public List<String> getSuggestions(CommandSource var1, String var2) {
         String[] var3 = var2.split(" ", -1);
         String var4 = var3[0];
         if (var3.length == 1) {
@@ -118,7 +118,7 @@ public class CommandRegistry implements CommandHandler {
             return var8;
         } else {
             if (var3.length > 1) {
-                Command var5 = (Command)this.commandsByName.get(var4);
+                Command var5 = this.commandsByName.get(var4);
                 if (var5 != null) {
                     return var5.getSuggestions(var1, getCommandArgs(var3));
                 }
@@ -129,7 +129,7 @@ public class CommandRegistry implements CommandHandler {
     }
 
     @Override
-    public List getAvailableCommands(CommandSource var1) {
+    public List<Command> getAvailableCommands(CommandSource var1) {
         ArrayList var2 = new ArrayList();
 
         for (Command var4 : this.commands) {
@@ -142,7 +142,7 @@ public class CommandRegistry implements CommandHandler {
     }
 
     @Override
-    public Map getCommands() {
+    public Map<String, Command> getCommands() {
         return this.commandsByName;
     }
 

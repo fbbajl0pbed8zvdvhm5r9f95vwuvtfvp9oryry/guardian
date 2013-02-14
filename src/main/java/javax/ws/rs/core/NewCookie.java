@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class NewCookie extends Cookie {
     public static final int DEFAULT_MAX_AGE = -1;
-    private static final RuntimeDelegate$HeaderDelegate delegate = RuntimeDelegate.getInstance().createHeaderDelegate(NewCookie.class);
+    private static final RuntimeDelegate$HeaderDelegate<NewCookie> delegate = RuntimeDelegate.getInstance().createHeaderDelegate(NewCookie.class);
     private String comment = null;
     private int maxAge = -1;
     private boolean secure = false;
@@ -49,7 +49,7 @@ public class NewCookie extends Cookie {
     }
 
     public static NewCookie valueOf(String var0) {
-        return (NewCookie)delegate.fromString(var0);
+        return delegate.fromString(var0);
     }
 
     public String getComment() {

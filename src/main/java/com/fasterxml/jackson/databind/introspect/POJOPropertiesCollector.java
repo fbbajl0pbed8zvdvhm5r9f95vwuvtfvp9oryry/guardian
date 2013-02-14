@@ -21,22 +21,22 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class POJOPropertiesCollector {
-    protected final MapperConfig _config;
+    protected final MapperConfig<?> _config;
     protected final boolean _forSerialization;
     protected final JavaType _type;
     protected final AnnotatedClass _classDef;
-    protected final VisibilityChecker _visibilityChecker;
+    protected final VisibilityChecker<?> _visibilityChecker;
     protected final AnnotationIntrospector _annotationIntrospector;
     protected final String _mutatorPrefix;
-    protected final LinkedHashMap _properties = new LinkedHashMap();
-    protected LinkedList _creatorProperties = null;
-    protected LinkedList _anyGetters = null;
-    protected LinkedList _anySetters = null;
-    protected LinkedList _jsonValueGetters = null;
-    protected HashSet _ignoredPropertyNames;
-    protected LinkedHashMap _injectables;
+    protected final LinkedHashMap<String, POJOPropertyBuilder> _properties = new LinkedHashMap<>();
+    protected LinkedList<POJOPropertyBuilder> _creatorProperties = null;
+    protected LinkedList<AnnotatedMember> _anyGetters = null;
+    protected LinkedList<AnnotatedMethod> _anySetters = null;
+    protected LinkedList<AnnotatedMethod> _jsonValueGetters = null;
+    protected HashSet<String> _ignoredPropertyNames;
+    protected LinkedHashMap<Object, AnnotatedMember> _injectables;
 
-    protected POJOPropertiesCollector(MapperConfig var1, boolean var2, JavaType var3, AnnotatedClass var4, String var5) {
+    protected POJOPropertiesCollector(MapperConfig<?> var1, boolean var2, JavaType var3, AnnotatedClass var4, String var5) {
         this._config = var1;
         this._forSerialization = var2;
         this._type = var3;
@@ -50,7 +50,7 @@ public class POJOPropertiesCollector {
         }
     }
 
-    public MapperConfig getConfig() {
+    public MapperConfig<?> getConfig() {
         return this._config;
     }
 
@@ -66,11 +66,11 @@ public class POJOPropertiesCollector {
         return this._annotationIntrospector;
     }
 
-    public List getProperties() {
-        return new ArrayList(this._properties.values());
+    public List<BeanPropertyDefinition> getProperties() {
+        return new ArrayList<>(this._properties.values());
     }
 
-    public Map getInjectables() {
+    public Map<Object, AnnotatedMember> getInjectables() {
         return this._injectables;
     }
 
@@ -80,7 +80,7 @@ public class POJOPropertiesCollector {
                 this.reportProblem("Multiple value properties defined (" + this._jsonValueGetters.get(0) + " vs " + this._jsonValueGetters.get(1) + ")");
             }
 
-            return (AnnotatedMethod)this._jsonValueGetters.get(0);
+            return this._jsonValueGetters.get(0);
         } else {
             return null;
         }
@@ -92,7 +92,7 @@ public class POJOPropertiesCollector {
                 this.reportProblem("Multiple 'any-getters' defined (" + this._anyGetters.get(0) + " vs " + this._anyGetters.get(1) + ")");
             }
 
-            return (AnnotatedMember)this._anyGetters.getFirst();
+            return this._anyGetters.getFirst();
         } else {
             return null;
         }
@@ -104,13 +104,13 @@ public class POJOPropertiesCollector {
                 this.reportProblem("Multiple 'any-setters' defined (" + this._anySetters.get(0) + " vs " + this._anySetters.get(1) + ")");
             }
 
-            return (AnnotatedMethod)this._anySetters.getFirst();
+            return this._anySetters.getFirst();
         } else {
             return null;
         }
     }
 
-    public Set getIgnoredPropertyNames() {
+    public Set<String> getIgnoredPropertyNames() {
         return this._ignoredPropertyNames;
     }
 
@@ -118,11 +118,11 @@ public class POJOPropertiesCollector {
         return this._annotationIntrospector == null ? null : this._annotationIntrospector.findObjectIdInfo(this._classDef);
     }
 
-    public Class findPOJOBuilderClass() {
+    public Class<?> findPOJOBuilderClass() {
         return this._annotationIntrospector.findPOJOBuilder(this._classDef);
     }
 
-    protected Map getPropertyMap() {
+    protected Map<String, POJOPropertyBuilder> getPropertyMap() {
         return this._properties;
     }
 
@@ -240,7 +240,7 @@ public class POJOPropertiesCollector {
         if (var1 != null) {
             for (AnnotatedConstructor var3 : this._classDef.getConstructors()) {
                 if (this._creatorProperties == null) {
-                    this._creatorProperties = new LinkedList();
+                    this._creatorProperties = new LinkedList<>();
                 }
 
                 int var4 = 0;
@@ -258,7 +258,7 @@ public class POJOPropertiesCollector {
 
             for (AnnotatedMethod var10 : this._classDef.getStaticMethods()) {
                 if (this._creatorProperties == null) {
-                    this._creatorProperties = new LinkedList();
+                    this._creatorProperties = new LinkedList<>();
                 }
 
                 int var11 = 0;
@@ -287,7 +287,7 @@ public class POJOPropertiesCollector {
                 this._addSetterMethod(var3, var1);
             } else if (var4 == 2 && var1 != null && var1.hasAnySetterAnnotation(var3)) {
                 if (this._anySetters == null) {
-                    this._anySetters = new LinkedList();
+                    this._anySetters = new LinkedList<>();
                 }
 
                 this._anySetters.add(var3);
@@ -299,7 +299,7 @@ public class POJOPropertiesCollector {
         if (var2 != null) {
             if (var2.hasAnyGetterAnnotation(var1)) {
                 if (this._anyGetters == null) {
-                    this._anyGetters = new LinkedList();
+                    this._anyGetters = new LinkedList<>();
                 }
 
                 this._anyGetters.add(var1);
@@ -308,7 +308,7 @@ public class POJOPropertiesCollector {
 
             if (var2.hasAsValueAnnotation(var1)) {
                 if (this._jsonValueGetters == null) {
-                    this._jsonValueGetters = new LinkedList();
+                    this._jsonValueGetters = new LinkedList<>();
                 }
 
                 this._jsonValueGetters.add(var1);
@@ -394,7 +394,7 @@ public class POJOPropertiesCollector {
     protected void _doAddInjectable(Object var1, AnnotatedMember var2) {
         if (var1 != null) {
             if (this._injectables == null) {
-                this._injectables = new LinkedHashMap();
+                this._injectables = new LinkedHashMap<>();
             }
 
             AnnotatedMember var3 = this._injectables.put(var1, var2);
@@ -435,7 +435,7 @@ public class POJOPropertiesCollector {
     private void _addIgnored(String var1) {
         if (!this._forSerialization) {
             if (this._ignoredPropertyNames == null) {
-                this._ignoredPropertyNames = new HashSet();
+                this._ignoredPropertyNames = new HashSet<>();
             }
 
             this._ignoredPropertyNames.add(var1);
@@ -464,7 +464,7 @@ public class POJOPropertiesCollector {
         if (var2 != null) {
             for (POJOPropertyBuilder var9 : var2) {
                 String var10 = var9.getName();
-                POJOPropertyBuilder var6 = (POJOPropertyBuilder)this._properties.get(var10);
+                POJOPropertyBuilder var6 = this._properties.get(var10);
                 if (var6 == null) {
                     this._properties.put(var10, var9);
                 } else {
@@ -500,7 +500,7 @@ public class POJOPropertiesCollector {
                 var6 = var6.withName(var7);
             }
 
-            POJOPropertyBuilder var8 = (POJOPropertyBuilder)this._properties.get(var7);
+            POJOPropertyBuilder var8 = this._properties.get(var7);
             if (var8 == null) {
                 this._properties.put(var7, var6);
             } else {
@@ -514,7 +514,7 @@ public class POJOPropertiesCollector {
     }
 
     protected POJOPropertyBuilder _property(String var1) {
-        POJOPropertyBuilder var2 = (POJOPropertyBuilder)this._properties.get(var1);
+        POJOPropertyBuilder var2 = this._properties.get(var1);
         if (var2 == null) {
             var2 = new POJOPropertyBuilder(var1, this._annotationIntrospector, this._forSerialization);
             this._properties.put(var1, var2);

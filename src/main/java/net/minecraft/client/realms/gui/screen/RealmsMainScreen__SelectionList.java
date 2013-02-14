@@ -25,14 +25,9 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     protected void entryClicked(int var1, boolean var2) {
         if (var1 < RealmsMainScreen.m_91919171(this.f_38363588).size()) {
             RealmsMainScreen.m_21527360(this.f_38363588, var1);
-            RealmsMainScreen.m_06504508(this.f_38363588).active = RealmsMainScreen.m_53435499(this.f_38363588)
-                .session
-                .username
-                .equals(((RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(RealmsMainScreen.m_10071083(this.f_38363588))).owner);
-            RealmsMainScreen.m_30502980(this.f_38363588).active = ((RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588)
-                    .get(RealmsMainScreen.m_10071083(this.f_38363588)))
-                .state
-                .equals("OPEN");
+            RealmsServer var3 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(RealmsMainScreen.m_10071083(this.f_38363588));
+            RealmsMainScreen.m_06504508(this.f_38363588).active = RealmsMainScreen.m_53435499(this.f_38363588).session.username.equals(var3.owner);
+            RealmsMainScreen.m_30502980(this.f_38363588).active = var3.state.equals("OPEN") && !var3.expired;
             if (var2 && RealmsMainScreen.m_30502980(this.f_38363588).active) {
                 RealmsMainScreen.m_75579579(this.f_38363588, RealmsMainScreen.m_10071083(this.f_38363588));
             }
@@ -64,7 +59,9 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     private void m_12539652(int var1, int var2, int var3, int var4, Tesselator var5) {
         RealmsServer var6 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(var1);
         this.f_38363588.drawString(RealmsMainScreen.m_08644823(this.f_38363588), var6.getName(), var2 + 2, var3 + 1, 16777215);
-        if (var6.state.equals("CLOSED")) {
+        if (var6.expired) {
+            RealmsMainScreen.m_70180069(this.f_38363588, var2 + 2, var3 + 12);
+        } else if (var6.state.equals("CLOSED")) {
             RealmsMainScreen.m_98956178(this.f_38363588, var2 + 2, var3 + 12);
         } else {
             RealmsMainScreen.m_13195279(this.f_38363588, var2 + 2, var3 + 12);

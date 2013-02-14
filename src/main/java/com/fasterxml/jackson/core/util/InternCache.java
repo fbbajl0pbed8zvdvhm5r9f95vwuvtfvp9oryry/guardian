@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class InternCache extends LinkedHashMap {
+public final class InternCache extends LinkedHashMap<String, String> {
     private static final int MAX_ENTRIES = 100;
     public static final InternCache instance = new InternCache();
 
@@ -15,12 +15,12 @@ public final class InternCache extends LinkedHashMap {
     }
 
     @Override
-    protected boolean removeEldestEntry(Entry var1) {
+    protected boolean removeEldestEntry(Entry<String, String> var1) {
         return this.size() > 100;
     }
 
     public synchronized String intern(String var1) {
-        String var2 = (String)this.get(var1);
+        String var2 = this.get(var1);
         if (var2 == null) {
             var2 = var1.intern();
             this.put(var2, var2);

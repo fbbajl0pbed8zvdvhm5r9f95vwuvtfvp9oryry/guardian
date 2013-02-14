@@ -4,16 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class NumberDeserializers$PrimitiveOrWrapperDeserializer extends StdScalarDeserializer {
-    final Object _nullValue;
+public abstract class NumberDeserializers$PrimitiveOrWrapperDeserializer<T> extends StdScalarDeserializer<T> {
+    final T _nullValue;
 
-    protected NumberDeserializers$PrimitiveOrWrapperDeserializer(Class var1, Object var2) {
+    protected NumberDeserializers$PrimitiveOrWrapperDeserializer(Class<T> var1, T var2) {
         super(var1);
-        this._nullValue = var2;
+        this._nullValue = (T)var2;
     }
 
     @Override
-    public final Object getNullValue() {
+    public final T getNullValue() {
         return this._nullValue;
     }
 }

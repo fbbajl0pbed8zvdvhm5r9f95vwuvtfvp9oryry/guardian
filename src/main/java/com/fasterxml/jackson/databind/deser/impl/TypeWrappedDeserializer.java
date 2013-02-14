@@ -8,11 +8,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class TypeWrappedDeserializer extends JsonDeserializer {
+public final class TypeWrappedDeserializer extends JsonDeserializer<Object> {
     final TypeDeserializer _typeDeserializer;
-    final JsonDeserializer _deserializer;
+    final JsonDeserializer<Object> _deserializer;
 
-    public TypeWrappedDeserializer(TypeDeserializer var1, JsonDeserializer var2) {
+    public TypeWrappedDeserializer(TypeDeserializer var1, JsonDeserializer<Object> var2) {
         this._typeDeserializer = var1;
         this._deserializer = var2;
     }

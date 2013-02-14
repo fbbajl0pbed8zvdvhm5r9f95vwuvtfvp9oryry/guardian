@@ -25,12 +25,12 @@ public class BeanProperty$Std implements BeanProperty {
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._member == null ? null : this._member.getAnnotation(var1);
     }
 
     @Override
-    public Annotation getContextAnnotation(Class var1) {
+    public <A extends Annotation> A getContextAnnotation(Class<A> var1) {
         return this._contextAnnotations == null ? null : this._contextAnnotations.get(var1);
     }
 

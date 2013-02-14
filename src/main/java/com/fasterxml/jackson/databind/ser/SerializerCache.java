@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class SerializerCache {
-    private HashMap _sharedMap = new HashMap(64);
+    private HashMap<SerializerCache$TypeKey, JsonSerializer<Object>> _sharedMap = new HashMap<>(64);
     private ReadOnlyClassToSerializerMap _readOnlyMap = null;
 
     public ReadOnlyClassToSerializerMap getReadOnlyLookupMap() {
@@ -29,39 +29,31 @@ public final class SerializerCache {
         return this._sharedMap.size();
     }
 
-    public JsonSerializer untypedValueSerializer(Class var1) {
+    public JsonSerializer<Object> untypedValueSerializer(Class<?> var1) {
         synchronized (this) {
-            return (JsonSerializer)this._sharedMap.get(new SerializerCache$TypeKey(var1, false));
+            return this._sharedMap.get(new SerializerCache$TypeKey(var1, false));
         }
     }
 
-    public JsonSerializer untypedValueSerializer(JavaType var1) {
+    public JsonSerializer<Object> untypedValueSerializer(JavaType var1) {
         synchronized (this) {
-            return (JsonSerializer)this._sharedMap.get(new SerializerCache$TypeKey(var1, false));
+            return this._sharedMap.get(new SerializerCache$TypeKey(var1, false));
         }
     }
 
-    public JsonSerializer typedValueSerializer(JavaType var1) {
+    public JsonSerializer<Object> typedValueSerializer(JavaType var1) {
         synchronized (this) {
-            return (JsonSerializer)this._sharedMap.get(new SerializerCache$TypeKey(var1, true));
+            return this._sharedMap.get(new SerializerCache$TypeKey(var1, true));
         }
     }
 
-    public JsonSerializer typedValueSerializer(Class var1) {
+    public JsonSerializer<Object> typedValueSerializer(Class<?> var1) {
         synchronized (this) {
-            return (JsonSerializer)this._sharedMap.get(new SerializerCache$TypeKey(var1, true));
+            return this._sharedMap.get(new SerializerCache$TypeKey(var1, true));
         }
     }
 
-    public void addTypedSerializer(JavaType var1, JsonSerializer var2) {
-        synchronized (this) {
-            if (this._sharedMap.put(new SerializerCache$TypeKey(var1, true), var2) == null) {
-                this._readOnlyMap = null;
-            }
-        }
-    }
-
-    public void addTypedSerializer(Class var1, JsonSerializer var2) {
+    public void addTypedSerializer(JavaType var1, JsonSerializer<Object> var2) {
         synchronized (this) {
             if (this._sharedMap.put(new SerializerCache$TypeKey(var1, true), var2) == null) {
                 this._readOnlyMap = null;
@@ -69,7 +61,15 @@ public final class SerializerCache {
         }
     }
 
-    public void addAndResolveNonTypedSerializer(Class var1, JsonSerializer var2, SerializerProvider var3) {
+    public void addTypedSerializer(Class<?> var1, JsonSerializer<Object> var2) {
+        synchronized (this) {
+            if (this._sharedMap.put(new SerializerCache$TypeKey(var1, true), var2) == null) {
+                this._readOnlyMap = null;
+            }
+        }
+    }
+
+    public void addAndResolveNonTypedSerializer(Class<?> var1, JsonSerializer<Object> var2, SerializerProvider var3) {
         synchronized (this) {
             if (this._sharedMap.put(new SerializerCache$TypeKey(var1, false), var2) == null) {
                 this._readOnlyMap = null;
@@ -81,7 +81,7 @@ public final class SerializerCache {
         }
     }
 
-    public void addAndResolveNonTypedSerializer(JavaType var1, JsonSerializer var2, SerializerProvider var3) {
+    public void addAndResolveNonTypedSerializer(JavaType var1, JsonSerializer<Object> var2, SerializerProvider var3) {
         synchronized (this) {
             if (this._sharedMap.put(new SerializerCache$TypeKey(var1, false), var2) == null) {
                 this._readOnlyMap = null;

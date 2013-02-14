@@ -20,7 +20,7 @@ public class MineshaftPieces {
         new LootEntry(Item.PUMPKIN_SEEDS.id, 0, 2, 4, 10)
     };
 
-    private static StructurePiece createPiece(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    private static StructurePiece createPiece(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         int var7 = var1.nextInt(100);
         if (var7 >= 80) {
             StructureBox var8 = MineshaftPieces__Crossing.findSize(var0, var1, var2, var3, var4, var5);
@@ -42,7 +42,9 @@ public class MineshaftPieces {
         return null;
     }
 
-    private static StructurePiece generateNextPiece(StructurePiece var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece generateNextPiece(
+        StructurePiece var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
+    ) {
         if (var7 > 8) {
             return null;
         }

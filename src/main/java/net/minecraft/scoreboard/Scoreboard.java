@@ -10,15 +10,15 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 
 public class Scoreboard {
-    private final Map objectivesByName = new HashMap();
-    private final Map objectivesByCriterion = new HashMap();
-    private final Map scores = new HashMap();
+    private final Map<String, ScoreboardObjective> objectivesByName = new HashMap<>();
+    private final Map<ScoreboardCriterion, List<ScoreboardObjective>> objectivesByCriterion = new HashMap<>();
+    private final Map<String, Map<ScoreboardObjective, ScoreboardScore>> scores = new HashMap<>();
     private final ScoreboardObjective[] displayObjectives = new ScoreboardObjective[3];
-    private final Map teamsByName = new HashMap();
-    private final Map teamsByMember = new HashMap();
+    private final Map<String, Team> teamsByName = new HashMap<>();
+    private final Map<String, Team> teamsByMember = new HashMap<>();
 
     public ScoreboardObjective getObjective(String var1) {
-        return (ScoreboardObjective)this.objectivesByName.get(var1);
+        return this.objectivesByName.get(var1);
     }
 
     public ScoreboardObjective createObjective(String var1, ScoreboardCriterion var2) {
@@ -28,7 +28,7 @@ public class Scoreboard {
         }
 
         var3 = new ScoreboardObjective(this, var1, var2);
-        List var4 = (List)this.objectivesByCriterion.get(var2);
+        List var4 = this.objectivesByCriterion.get(var2);
         if (var4 == null) {
             var4 = new ArrayList();
             this.objectivesByCriterion.put(var2, var4);
@@ -40,13 +40,13 @@ public class Scoreboard {
         return var3;
     }
 
-    public Collection getObjectives(ScoreboardCriterion var1) {
-        Collection var2 = (Collection)this.objectivesByCriterion.get(var1);
-        return var2 == null ? new ArrayList() : new ArrayList(var2);
+    public Collection<ScoreboardObjective> getObjectives(ScoreboardCriterion var1) {
+        Collection var2 = this.objectivesByCriterion.get(var1);
+        return var2 == null ? new ArrayList<>() : new ArrayList<>(var2);
     }
 
     public ScoreboardScore getScore(String var1, ScoreboardObjective var2) {
-        Map var3 = (Map)this.scores.get(var1);
+        Map var3 = this.scores.get(var1);
         if (var3 == null) {
             var3 = new HashMap();
             this.scores.put(var1, var3);
@@ -61,7 +61,7 @@ public class Scoreboard {
         return var4;
     }
 
-    public Collection getScores(ScoreboardObjective var1) {
+    public Collection<ScoreboardScore> getScores(ScoreboardObjective var1) {
         ArrayList var2 = new ArrayList();
 
         for (Map var4 : this.scores.values()) {
@@ -75,22 +75,22 @@ public class Scoreboard {
         return var2;
     }
 
-    public Collection getObjectives() {
+    public Collection<ScoreboardObjective> getObjectives() {
         return this.objectivesByName.values();
     }
 
-    public Collection getScoreOwners() {
+    public Collection<String> getScoreOwners() {
         return this.scores.keySet();
     }
 
     public void removeScores(String var1) {
-        Map var2 = (Map)this.scores.remove(var1);
+        Map var2 = this.scores.remove(var1);
         if (var2 != null) {
             this.onScoresRemoved(var1);
         }
     }
 
-    public Collection getScores() {
+    public Collection<ScoreboardScore> getScores() {
         Collection var1 = this.scores.values();
         ArrayList var2 = new ArrayList();
         if (var1 != null) {
@@ -102,8 +102,8 @@ public class Scoreboard {
         return var2;
     }
 
-    public Map getScores(String var1) {
-        Map var2 = (Map)this.scores.get(var1);
+    public Map<ScoreboardObjective, ScoreboardScore> getScores(String var1) {
+        Map var2 = this.scores.get(var1);
         if (var2 == null) {
             var2 = new HashMap();
         }
@@ -120,7 +120,7 @@ public class Scoreboard {
             }
         }
 
-        List var5 = (List)this.objectivesByCriterion.get(var1.getCriterion());
+        List var5 = this.objectivesByCriterion.get(var1.getCriterion());
         if (var5 != null) {
             var5.remove(var1);
         }
@@ -141,7 +141,7 @@ public class Scoreboard {
     }
 
     public Team getTeam(String var1) {
-        return (Team)this.teamsByName.get(var1);
+        return this.teamsByName.get(var1);
     }
 
     public Team addTeam(String var1) {
@@ -194,16 +194,16 @@ public class Scoreboard {
         var2.getMembers().remove(var1);
     }
 
-    public Collection getTeamNames() {
+    public Collection<String> getTeamNames() {
         return this.teamsByName.keySet();
     }
 
-    public Collection getTeams() {
+    public Collection<Team> getTeams() {
         return this.teamsByName.values();
     }
 
     public Team getTeamOfMember(String var1) {
-        return (Team)this.teamsByMember.get(var1);
+        return this.teamsByMember.get(var1);
     }
 
     public void onObjectiveCreated(ScoreboardObjective var1) {

@@ -14,7 +14,7 @@ final class PropertySerializerMap$Multi extends PropertySerializerMap {
     }
 
     @Override
-    public JsonSerializer serializerFor(Class var1) {
+    public JsonSerializer<Object> serializerFor(Class<?> var1) {
         int var2 = 0;
 
         for (int var3 = this._entries.length; var2 < var3; var2++) {
@@ -28,7 +28,7 @@ final class PropertySerializerMap$Multi extends PropertySerializerMap {
     }
 
     @Override
-    public PropertySerializerMap newWith(Class var1, JsonSerializer var2) {
+    public PropertySerializerMap newWith(Class<?> var1, JsonSerializer<Object> var2) {
         int var3 = this._entries.length;
         if (var3 == 8) {
             return this;

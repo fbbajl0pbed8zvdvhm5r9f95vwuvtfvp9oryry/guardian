@@ -11,9 +11,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleAbstractTypeResolver extends AbstractTypeResolver {
-    protected final HashMap _mappings = new HashMap();
+    protected final HashMap<ClassKey, Class<?>> _mappings = new HashMap<>();
 
-    public SimpleAbstractTypeResolver addMapping(Class var1, Class var2) {
+    public <T> SimpleAbstractTypeResolver addMapping(Class<T> var1, Class<? extends T> var2) {
         if (var1 == var2) {
             throw new IllegalArgumentException("Can not add mapping from class to itself");
         }
@@ -35,7 +35,7 @@ public class SimpleAbstractTypeResolver extends AbstractTypeResolver {
     @Override
     public JavaType findTypeMapping(DeserializationConfig var1, JavaType var2) {
         Class var3 = var2.getRawClass();
-        Class var4 = (Class)this._mappings.get(new ClassKey(var3));
+        Class var4 = this._mappings.get(new ClassKey(var3));
         return var4 == null ? null : var2.narrowBy(var4);
     }
 

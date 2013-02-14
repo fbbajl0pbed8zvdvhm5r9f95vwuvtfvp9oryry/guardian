@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.introspect.AnnotatedClass;
 import com.fasterxml.jackson.databind.introspect.AnnotatedConstructor;
 import com.fasterxml.jackson.databind.introspect.AnnotatedMember;
 import com.fasterxml.jackson.databind.introspect.AnnotatedMethod;
+import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
 import com.fasterxml.jackson.databind.introspect.ObjectIdInfo;
 import com.fasterxml.jackson.databind.type.TypeBindings;
 import com.fasterxml.jackson.databind.util.Annotations;
@@ -30,7 +31,7 @@ public abstract class BeanDescription {
         return this._type;
     }
 
-    public Class getBeanClass() {
+    public Class<?> getBeanClass() {
         return this._type.getRawClass();
     }
 
@@ -46,21 +47,21 @@ public abstract class BeanDescription {
 
     public abstract Annotations getClassAnnotations();
 
-    public abstract List findProperties();
+    public abstract List<BeanPropertyDefinition> findProperties();
 
-    public abstract Map findBackReferenceProperties();
+    public abstract Map<String, AnnotatedMember> findBackReferenceProperties();
 
-    public abstract Set getIgnoredPropertyNames();
+    public abstract Set<String> getIgnoredPropertyNames();
 
-    public abstract List getConstructors();
+    public abstract List<AnnotatedConstructor> getConstructors();
 
-    public abstract List getFactoryMethods();
+    public abstract List<AnnotatedMethod> getFactoryMethods();
 
     public abstract AnnotatedConstructor findDefaultConstructor();
 
-    public abstract Constructor findSingleArgConstructor(Class... classs);
+    public abstract Constructor<?> findSingleArgConstructor(Class<?>... classs);
 
-    public abstract Method findFactoryMethod(Class... classs);
+    public abstract Method findFactoryMethod(Class<?>... classs);
 
     public abstract AnnotatedMember findAnyGetter();
 
@@ -68,13 +69,13 @@ public abstract class BeanDescription {
 
     public abstract AnnotatedMethod findJsonValueMethod();
 
-    public abstract AnnotatedMethod findMethod(String string, Class[] classs);
+    public abstract AnnotatedMethod findMethod(String string, Class<?>[] classs);
 
-    public abstract Map findInjectables();
+    public abstract Map<Object, AnnotatedMember> findInjectables();
 
     public abstract JsonInclude$Include findSerializationInclusion(JsonInclude$Include include);
 
-    public abstract Class findPOJOBuilder();
+    public abstract Class<?> findPOJOBuilder();
 
     public abstract JsonPOJOBuilder$Value findPOJOBuilderConfig();
 

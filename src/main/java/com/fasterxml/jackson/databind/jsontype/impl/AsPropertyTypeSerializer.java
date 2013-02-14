@@ -37,7 +37,7 @@ public class AsPropertyTypeSerializer extends AsArrayTypeSerializer {
     }
 
     @Override
-    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class<?> var3) {
         var2.writeStartObject();
         var2.writeStringField(this._typePropertyName, this.idFromValueAndType(var1, var3));
     }

@@ -28,19 +28,19 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class MapDeserializer extends ContainerDeserializerBase implements ContextualDeserializer, ResolvableDeserializer {
+public class MapDeserializer extends ContainerDeserializerBase<Map<Object, Object>> implements ContextualDeserializer, ResolvableDeserializer {
     protected final JavaType _mapType;
     protected final KeyDeserializer _keyDeserializer;
     protected boolean _standardStringKey;
-    protected final JsonDeserializer _valueDeserializer;
+    protected final JsonDeserializer<Object> _valueDeserializer;
     protected final TypeDeserializer _valueTypeDeserializer;
     protected final ValueInstantiator _valueInstantiator;
     protected final boolean _hasDefaultCreator;
-    protected JsonDeserializer _delegateDeserializer;
+    protected JsonDeserializer<Object> _delegateDeserializer;
     protected PropertyBasedCreator _propertyBasedCreator;
-    protected HashSet _ignorableProperties;
+    protected HashSet<String> _ignorableProperties;
 
-    public MapDeserializer(JavaType var1, ValueInstantiator var2, KeyDeserializer var3, JsonDeserializer var4, TypeDeserializer var5) {
+    public MapDeserializer(JavaType var1, ValueInstantiator var2, KeyDeserializer var3, JsonDeserializer<Object> var4, TypeDeserializer var5) {
         super(Map.class);
         this._mapType = var1;
         this._keyDeserializer = var3;
@@ -67,7 +67,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         this._standardStringKey = var1._standardStringKey;
     }
 
-    protected MapDeserializer(MapDeserializer var1, KeyDeserializer var2, JsonDeserializer var3, TypeDeserializer var4, HashSet var5) {
+    protected MapDeserializer(MapDeserializer var1, KeyDeserializer var2, JsonDeserializer<Object> var3, TypeDeserializer var4, HashSet<String> var5) {
         super(var1._valueClass);
         this._mapType = var1._mapType;
         this._keyDeserializer = var2;
@@ -81,7 +81,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         this._standardStringKey = this._isStdKeyDeser(this._mapType, var2);
     }
 
-    protected MapDeserializer withResolved(KeyDeserializer var1, TypeDeserializer var2, JsonDeserializer var3, HashSet var4) {
+    protected MapDeserializer withResolved(KeyDeserializer var1, TypeDeserializer var2, JsonDeserializer<?> var3, HashSet<String> var4) {
         return this._keyDeserializer == var1 && this._valueDeserializer == var3 && this._valueTypeDeserializer == var2 && this._ignorableProperties == var4
             ? this
             : new MapDeserializer(this, var1, var3, var2, var4);
@@ -131,7 +131,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
     }
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<?> createContextual(DeserializationContext var1, BeanProperty var2) {
         KeyDeserializer var3 = this._keyDeserializer;
         if (var3 == null) {
             var3 = var1.findKeyDeserializer(this._mapType.getKeyType(), var2);
@@ -173,17 +173,17 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
     }
 
     @Override
-    public JsonDeserializer getContentDeserializer() {
+    public JsonDeserializer<Object> getContentDeserializer() {
         return this._valueDeserializer;
     }
 
-    public Map deserialize(JsonParser var1, DeserializationContext var2) {
+    public Map<Object, Object> deserialize(JsonParser var1, DeserializationContext var2) {
         if (this._propertyBasedCreator != null) {
             return this._deserializeUsingCreator(var1, var2);
         }
 
         if (this._delegateDeserializer != null) {
-            return (Map)this._valueInstantiator.createUsingDelegate(var2, this._delegateDeserializer.deserialize(var1, var2));
+            return (Map<Object, Object>)this._valueInstantiator.createUsingDelegate(var2, this._delegateDeserializer.deserialize(var1, var2));
         }
 
         if (!this._hasDefaultCreator) {
@@ -201,13 +201,13 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
                 return var4;
             }
         } else if (var3 == JsonToken.VALUE_STRING) {
-            return (Map)this._valueInstantiator.createFromString(var2, var1.getText());
+            return (Map<Object, Object>)this._valueInstantiator.createFromString(var2, var1.getText());
         } else {
             throw var2.mappingException(this.getMapClass());
         }
     }
 
-    public Map deserialize(JsonParser var1, DeserializationContext var2, Map var3) {
+    public Map<Object, Object> deserialize(JsonParser var1, DeserializationContext var2, Map<Object, Object> var3) {
         JsonToken var4 = var1.getCurrentToken();
         if (var4 != JsonToken.START_OBJECT && var4 != JsonToken.FIELD_NAME) {
             throw var2.mappingException(this.getMapClass());
@@ -225,7 +225,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         return var3.deserializeTypedFromObject(var1, var2);
     }
 
-    public final Class getMapClass() {
+    public final Class<?> getMapClass() {
         return this._mapType.getRawClass();
     }
 
@@ -234,7 +234,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         return this._mapType;
     }
 
-    protected final void _readAndBind(JsonParser var1, DeserializationContext var2, Map var3) {
+    protected final void _readAndBind(JsonParser var1, DeserializationContext var2, Map<Object, Object> var3) {
         JsonToken var4 = var1.getCurrentToken();
         if (var4 == JsonToken.START_OBJECT) {
             var4 = var1.nextToken();
@@ -267,7 +267,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         }
     }
 
-    protected final void _readAndBindStringMap(JsonParser var1, DeserializationContext var2, Map var3) {
+    protected final void _readAndBindStringMap(JsonParser var1, DeserializationContext var2, Map<Object, Object> var3) {
         JsonToken var4 = var1.getCurrentToken();
         if (var4 == JsonToken.START_OBJECT) {
             var4 = var1.nextToken();
@@ -298,7 +298,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         }
     }
 
-    public Map _deserializeUsingCreator(JsonParser var1, DeserializationContext var2) {
+    public Map<Object, Object> _deserializeUsingCreator(JsonParser var1, DeserializationContext var2) {
         PropertyBasedCreator var3 = this._propertyBasedCreator;
         PropertyValueBuffer var4 = var3.startBuilding(var1, var2);
         JsonToken var5 = var1.getCurrentToken();
@@ -352,7 +352,7 @@ public class MapDeserializer extends ContainerDeserializerBase implements Contex
         }
 
         try {
-            return (Map)var3.build(var2, var4);
+            return (Map<Object, Object>)var3.build(var2, var4);
         } catch (Exception var14) {
             this.wrapAndThrow(var14, this._mapType.getRawClass());
             return null;

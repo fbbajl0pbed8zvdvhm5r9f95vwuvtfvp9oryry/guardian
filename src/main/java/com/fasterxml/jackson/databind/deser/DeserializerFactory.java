@@ -34,33 +34,37 @@ public abstract class DeserializerFactory {
 
     public abstract ValueInstantiator findValueInstantiator(DeserializationContext deserializationContext, BeanDescription beanDescription);
 
-    public abstract JsonDeserializer createBeanDeserializer(DeserializationContext deserializationContext, JavaType javaType, BeanDescription beanDescription);
-
-    public abstract JsonDeserializer createBuilderBasedDeserializer(
-        DeserializationContext deserializationContext, JavaType javaType, BeanDescription beanDescription, Class class_
+    public abstract JsonDeserializer<Object> createBeanDeserializer(
+        DeserializationContext deserializationContext, JavaType javaType, BeanDescription beanDescription
     );
 
-    public abstract JsonDeserializer createArrayDeserializer(
+    public abstract JsonDeserializer<Object> createBuilderBasedDeserializer(
+        DeserializationContext deserializationContext, JavaType javaType, BeanDescription beanDescription, Class<?> class_
+    );
+
+    public abstract JsonDeserializer<?> createArrayDeserializer(
         DeserializationContext deserializationContext, ArrayType arrayType, BeanDescription beanDescription
     );
 
-    public abstract JsonDeserializer createCollectionDeserializer(
+    public abstract JsonDeserializer<?> createCollectionDeserializer(
         DeserializationContext deserializationContext, CollectionType collectionType, BeanDescription beanDescription
     );
 
-    public abstract JsonDeserializer createCollectionLikeDeserializer(
+    public abstract JsonDeserializer<?> createCollectionLikeDeserializer(
         DeserializationContext deserializationContext, CollectionLikeType collectionLikeType, BeanDescription beanDescription
     );
 
-    public abstract JsonDeserializer createEnumDeserializer(DeserializationContext deserializationContext, JavaType javaType, BeanDescription beanDescription);
+    public abstract JsonDeserializer<?> createEnumDeserializer(
+        DeserializationContext deserializationContext, JavaType javaType, BeanDescription beanDescription
+    );
 
-    public abstract JsonDeserializer createMapDeserializer(DeserializationContext deserializationContext, MapType mapType, BeanDescription beanDescription);
+    public abstract JsonDeserializer<?> createMapDeserializer(DeserializationContext deserializationContext, MapType mapType, BeanDescription beanDescription);
 
-    public abstract JsonDeserializer createMapLikeDeserializer(
+    public abstract JsonDeserializer<?> createMapLikeDeserializer(
         DeserializationContext deserializationContext, MapLikeType mapLikeType, BeanDescription beanDescription
     );
 
-    public abstract JsonDeserializer createTreeDeserializer(DeserializationConfig deserializationConfig, JavaType javaType, BeanDescription beanDescription);
+    public abstract JsonDeserializer<?> createTreeDeserializer(DeserializationConfig deserializationConfig, JavaType javaType, BeanDescription beanDescription);
 
     public abstract KeyDeserializer createKeyDeserializer(DeserializationContext deserializationContext, JavaType javaType);
 

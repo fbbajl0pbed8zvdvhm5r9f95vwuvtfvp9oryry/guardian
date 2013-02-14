@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.introspect.AnnotatedMethod;
 import com.fasterxml.jackson.databind.introspect.AnnotatedParameter;
 import com.fasterxml.jackson.databind.introspect.ObjectIdInfo;
 import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
+import com.fasterxml.jackson.databind.jsontype.NamedType;
 import com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder;
 import com.fasterxml.jackson.databind.util.NameTransformer;
 import java.lang.annotation.Annotation;
@@ -48,12 +49,12 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Collection allIntrospectors() {
-        return this.allIntrospectors(new ArrayList());
+    public Collection<AnnotationIntrospector> allIntrospectors() {
+        return this.allIntrospectors(new ArrayList<>());
     }
 
     @Override
-    public Collection allIntrospectors(Collection var1) {
+    public Collection<AnnotationIntrospector> allIntrospectors(Collection<AnnotationIntrospector> var1) {
         this._primary.allIntrospectors(var1);
         this._secondary.allIntrospectors(var1);
         return var1;
@@ -125,13 +126,13 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public VisibilityChecker findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker var2) {
+    public VisibilityChecker<?> findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker<?> var2) {
         var2 = this._secondary.findAutoDetectVisibility(var1, var2);
         return this._primary.findAutoDetectVisibility(var1, var2);
     }
 
     @Override
-    public TypeResolverBuilder findTypeResolver(MapperConfig var1, AnnotatedClass var2, JavaType var3) {
+    public TypeResolverBuilder<?> findTypeResolver(MapperConfig<?> var1, AnnotatedClass var2, JavaType var3) {
         TypeResolverBuilder var4 = this._primary.findTypeResolver(var1, var2, var3);
         if (var4 == null) {
             var4 = this._secondary.findTypeResolver(var1, var2, var3);
@@ -141,7 +142,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public TypeResolverBuilder findPropertyTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         TypeResolverBuilder var4 = this._primary.findPropertyTypeResolver(var1, var2, var3);
         if (var4 == null) {
             var4 = this._secondary.findPropertyTypeResolver(var1, var2, var3);
@@ -151,7 +152,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public TypeResolverBuilder findPropertyContentTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyContentTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         TypeResolverBuilder var4 = this._primary.findPropertyContentTypeResolver(var1, var2, var3);
         if (var4 == null) {
             var4 = this._secondary.findPropertyContentTypeResolver(var1, var2, var3);
@@ -161,7 +162,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public List findSubtypes(Annotated var1) {
+    public List<NamedType> findSubtypes(Annotated var1) {
         List var2 = this._primary.findSubtypes(var1);
         List var3 = this._secondary.findSubtypes(var1);
         if (var2 == null || var2.isEmpty()) {
@@ -268,7 +269,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findSerializationType(Annotated var1) {
+    public Class<?> findSerializationType(Annotated var1) {
         Class var2 = this._primary.findSerializationType(var1);
         if (var2 == null) {
             var2 = this._secondary.findSerializationType(var1);
@@ -278,7 +279,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findSerializationKeyType(Annotated var1, JavaType var2) {
+    public Class<?> findSerializationKeyType(Annotated var1, JavaType var2) {
         Class var3 = this._primary.findSerializationKeyType(var1, var2);
         if (var3 == null) {
             var3 = this._secondary.findSerializationKeyType(var1, var2);
@@ -288,7 +289,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findSerializationContentType(Annotated var1, JavaType var2) {
+    public Class<?> findSerializationContentType(Annotated var1, JavaType var2) {
         Class var3 = this._primary.findSerializationContentType(var1, var2);
         if (var3 == null) {
             var3 = this._secondary.findSerializationContentType(var1, var2);
@@ -308,7 +309,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class[] findViews(Annotated var1) {
+    public Class<?>[] findViews(Annotated var1) {
         Class[] var2 = this._primary.findViews(var1);
         if (var2 == null) {
             var2 = this._secondary.findViews(var1);
@@ -388,7 +389,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public String findEnumValue(Enum var1) {
+    public String findEnumValue(Enum<?> var1) {
         String var2 = this._primary.findEnumValue(var1);
         if (var2 == null) {
             var2 = this._secondary.findEnumValue(var1);
@@ -443,7 +444,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findDeserializationType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationType(Annotated var1, JavaType var2) {
         Class var3 = this._primary.findDeserializationType(var1, var2);
         if (var3 == null) {
             var3 = this._secondary.findDeserializationType(var1, var2);
@@ -453,7 +454,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findDeserializationKeyType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationKeyType(Annotated var1, JavaType var2) {
         Class var3 = this._primary.findDeserializationKeyType(var1, var2);
         if (var3 == null) {
             var3 = this._secondary.findDeserializationKeyType(var1, var2);
@@ -463,7 +464,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findDeserializationContentType(Annotated var1, JavaType var2) {
+    public Class<?> findDeserializationContentType(Annotated var1, JavaType var2) {
         Class var3 = this._primary.findDeserializationContentType(var1, var2);
         if (var3 == null) {
             var3 = this._secondary.findDeserializationContentType(var1, var2);
@@ -483,7 +484,7 @@ public class AnnotationIntrospector$Pair extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findPOJOBuilder(AnnotatedClass var1) {
+    public Class<?> findPOJOBuilder(AnnotatedClass var1) {
         Class var2 = this._primary.findPOJOBuilder(var1);
         if (var2 == null) {
             var2 = this._secondary.findPOJOBuilder(var1);

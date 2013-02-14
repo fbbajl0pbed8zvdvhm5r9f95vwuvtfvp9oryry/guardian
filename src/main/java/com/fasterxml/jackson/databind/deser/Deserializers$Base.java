@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.BeanDescription;
 import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.KeyDeserializer;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
 import com.fasterxml.jackson.databind.type.ArrayType;
@@ -17,52 +18,52 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class Deserializers$Base implements Deserializers {
     @Override
-    public JsonDeserializer findArrayDeserializer(
-        ArrayType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer var5
+    public JsonDeserializer<?> findArrayDeserializer(
+        ArrayType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer<?> var5
     ) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findCollectionDeserializer(
-        CollectionType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer var5
+    public JsonDeserializer<?> findCollectionDeserializer(
+        CollectionType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer<?> var5
     ) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findCollectionLikeDeserializer(
-        CollectionLikeType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer var5
+    public JsonDeserializer<?> findCollectionLikeDeserializer(
+        CollectionLikeType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer<?> var5
     ) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findMapDeserializer(
-        MapType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer var6
+    public JsonDeserializer<?> findMapDeserializer(
+        MapType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer<?> var6
     ) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findMapLikeDeserializer(
-        MapLikeType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer var6
+    public JsonDeserializer<?> findMapLikeDeserializer(
+        MapLikeType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer<?> var6
     ) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findEnumDeserializer(Class var1, DeserializationConfig var2, BeanDescription var3) {
+    public JsonDeserializer<?> findEnumDeserializer(Class<?> var1, DeserializationConfig var2, BeanDescription var3) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findTreeNodeDeserializer(Class var1, DeserializationConfig var2, BeanDescription var3) {
+    public JsonDeserializer<?> findTreeNodeDeserializer(Class<? extends JsonNode> var1, DeserializationConfig var2, BeanDescription var3) {
         return null;
     }
 
     @Override
-    public JsonDeserializer findBeanDeserializer(JavaType var1, DeserializationConfig var2, BeanDescription var3) {
+    public JsonDeserializer<?> findBeanDeserializer(JavaType var1, DeserializationConfig var2, BeanDescription var3) {
         return null;
     }
 }

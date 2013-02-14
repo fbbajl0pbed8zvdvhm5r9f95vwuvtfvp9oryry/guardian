@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 public class BeanSerializerBuilder {
     private static final BeanPropertyWriter[] NO_PROPERTIES = new BeanPropertyWriter[0];
     protected final BeanDescription _beanDesc;
-    protected List _properties;
+    protected List<BeanPropertyWriter> _properties;
     protected BeanPropertyWriter[] _filteredProperties;
     protected AnyGetterWriter _anyGetter;
     protected Object _filterId;
@@ -31,7 +31,7 @@ public class BeanSerializerBuilder {
         this._filterId = var1._filterId;
     }
 
-    public void setProperties(List var1) {
+    public void setProperties(List<BeanPropertyWriter> var1) {
         this._properties = var1;
     }
 
@@ -63,7 +63,7 @@ public class BeanSerializerBuilder {
         return this._beanDesc;
     }
 
-    public List getProperties() {
+    public List<BeanPropertyWriter> getProperties() {
         return this._properties;
     }
 
@@ -91,7 +91,7 @@ public class BeanSerializerBuilder {
         return this._objectIdWriter;
     }
 
-    public JsonSerializer build() {
+    public JsonSerializer<?> build() {
         BeanPropertyWriter[] var1;
         if (this._properties != null && !this._properties.isEmpty()) {
             var1 = this._properties.toArray(new BeanPropertyWriter[this._properties.size()]);

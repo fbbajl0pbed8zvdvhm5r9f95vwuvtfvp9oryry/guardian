@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class TokenBufferSerializer extends StdSerializer {
+public class TokenBufferSerializer extends StdSerializer<TokenBuffer> {
     public TokenBufferSerializer() {
         super(TokenBuffer.class);
     }

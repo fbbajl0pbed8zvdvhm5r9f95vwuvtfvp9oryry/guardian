@@ -19,14 +19,14 @@ import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public abstract class EntityRenderer {
+public abstract class EntityRenderer<T extends Entity> {
     protected EntityRenderDispatcher dispatcher;
     private Model model = new HumanoidModel();
     protected BlockRenderer blockRenderer = new BlockRenderer();
     protected float shadowSize = 0.0F;
     protected float shadowDarkness = 1.0F;
 
-    public abstract void render(Entity entity, double d, double e, double f, float g, float h);
+    public abstract void render(T entity, double d, double e, double f, float g, float h);
 
     protected void bindTexture(String var1) {
         TextureManager var2 = this.dispatcher.textureManager;

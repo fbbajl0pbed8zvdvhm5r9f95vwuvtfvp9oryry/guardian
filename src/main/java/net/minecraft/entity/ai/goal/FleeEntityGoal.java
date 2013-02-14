@@ -18,9 +18,9 @@ public class FleeEntityGoal extends Goal {
     private float range;
     private Path path;
     private PathNavigation navigation;
-    private Class targetType;
+    private Class<? extends Entity> targetType;
 
-    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, float var3, float var4, float var5) {
+    public FleeEntityGoal(PathFinderMobEntity var1, Class<? extends Entity> var2, float var3, float var4, float var5) {
         this.mob = var1;
         this.targetType = var2;
         this.range = var3;

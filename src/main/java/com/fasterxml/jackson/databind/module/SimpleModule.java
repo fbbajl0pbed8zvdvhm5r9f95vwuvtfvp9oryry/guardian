@@ -24,8 +24,8 @@ public class SimpleModule extends Module {
     protected SimpleKeyDeserializers _keyDeserializers = null;
     protected SimpleAbstractTypeResolver _abstractTypes = null;
     protected SimpleValueInstantiators _valueInstantiators = null;
-    protected HashMap _mixins = null;
-    protected LinkedHashSet _subtypes = null;
+    protected HashMap<Class<?>, Class<?>> _mixins = null;
+    protected LinkedHashSet<NamedType> _subtypes = null;
 
     public SimpleModule() {
         this._name = "SimpleModule-" + System.identityHashCode(this);
@@ -70,7 +70,7 @@ public class SimpleModule extends Module {
         this._valueInstantiators = var1;
     }
 
-    public SimpleModule addSerializer(JsonSerializer var1) {
+    public SimpleModule addSerializer(JsonSerializer<?> var1) {
         if (this._serializers == null) {
             this._serializers = new SimpleSerializers();
         }
@@ -79,7 +79,7 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule addSerializer(Class var1, JsonSerializer var2) {
+    public <T> SimpleModule addSerializer(Class<? extends T> var1, JsonSerializer<T> var2) {
         if (this._serializers == null) {
             this._serializers = new SimpleSerializers();
         }
@@ -88,7 +88,7 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule addKeySerializer(Class var1, JsonSerializer var2) {
+    public <T> SimpleModule addKeySerializer(Class<? extends T> var1, JsonSerializer<T> var2) {
         if (this._keySerializers == null) {
             this._keySerializers = new SimpleSerializers();
         }
@@ -97,7 +97,7 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule addDeserializer(Class var1, JsonDeserializer var2) {
+    public <T> SimpleModule addDeserializer(Class<T> var1, JsonDeserializer<? extends T> var2) {
         if (this._deserializers == null) {
             this._deserializers = new SimpleDeserializers();
         }
@@ -106,7 +106,7 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule addKeyDeserializer(Class var1, KeyDeserializer var2) {
+    public SimpleModule addKeyDeserializer(Class<?> var1, KeyDeserializer var2) {
         if (this._keyDeserializers == null) {
             this._keyDeserializers = new SimpleKeyDeserializers();
         }
@@ -115,7 +115,7 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule addAbstractTypeMapping(Class var1, Class var2) {
+    public <T> SimpleModule addAbstractTypeMapping(Class<T> var1, Class<? extends T> var2) {
         if (this._abstractTypes == null) {
             this._abstractTypes = new SimpleAbstractTypeResolver();
         }
@@ -124,7 +124,7 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule addValueInstantiator(Class var1, ValueInstantiator var2) {
+    public SimpleModule addValueInstantiator(Class<?> var1, ValueInstantiator var2) {
         if (this._valueInstantiators == null) {
             this._valueInstantiators = new SimpleValueInstantiators();
         }
@@ -133,9 +133,9 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule registerSubtypes(Class... var1) {
+    public SimpleModule registerSubtypes(Class<?>... var1) {
         if (this._subtypes == null) {
-            this._subtypes = new LinkedHashSet(Math.max(16, var1.length));
+            this._subtypes = new LinkedHashSet<>(Math.max(16, var1.length));
         }
 
         for (Class var5 : var1) {
@@ -147,7 +147,7 @@ public class SimpleModule extends Module {
 
     public SimpleModule registerSubtypes(NamedType... var1) {
         if (this._subtypes == null) {
-            this._subtypes = new LinkedHashSet(Math.max(16, var1.length));
+            this._subtypes = new LinkedHashSet<>(Math.max(16, var1.length));
         }
 
         for (NamedType var5 : var1) {
@@ -157,9 +157,9 @@ public class SimpleModule extends Module {
         return this;
     }
 
-    public SimpleModule setMixInAnnotation(Class var1, Class var2) {
+    public SimpleModule setMixInAnnotation(Class<?> var1, Class<?> var2) {
         if (this._mixins == null) {
-            this._mixins = new HashMap();
+            this._mixins = new HashMap<>();
         }
 
         this._mixins.put(var1, var2);
@@ -203,7 +203,7 @@ public class SimpleModule extends Module {
 
         if (this._mixins != null) {
             for (Entry var3 : this._mixins.entrySet()) {
-                var1.setMixInAnnotations((Class)var3.getKey(), (Class)var3.getValue());
+                var1.setMixInAnnotations((Class<?>)var3.getKey(), (Class<?>)var3.getValue());
             }
         }
     }

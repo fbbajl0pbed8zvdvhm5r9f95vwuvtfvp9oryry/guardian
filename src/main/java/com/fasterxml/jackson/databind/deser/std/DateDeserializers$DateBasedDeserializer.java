@@ -18,26 +18,26 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class DateDeserializers$DateBasedDeserializer extends StdScalarDeserializer implements ContextualDeserializer {
+public abstract class DateDeserializers$DateBasedDeserializer<T> extends StdScalarDeserializer<T> implements ContextualDeserializer {
     protected final DateFormat _customFormat;
     protected final String _formatString;
 
-    protected DateDeserializers$DateBasedDeserializer(Class var1) {
+    protected DateDeserializers$DateBasedDeserializer(Class<?> var1) {
         super(var1);
         this._customFormat = null;
         this._formatString = null;
     }
 
-    protected DateDeserializers$DateBasedDeserializer(DateDeserializers$DateBasedDeserializer var1, DateFormat var2, String var3) {
+    protected DateDeserializers$DateBasedDeserializer(DateDeserializers$DateBasedDeserializer<T> var1, DateFormat var2, String var3) {
         super(var1._valueClass);
         this._customFormat = var2;
         this._formatString = var3;
     }
 
-    protected abstract DateDeserializers$DateBasedDeserializer withDateFormat(DateFormat dateFormat, String string);
+    protected abstract DateDeserializers$DateBasedDeserializer<T> withDateFormat(DateFormat dateFormat, String string);
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<?> createContextual(DeserializationContext var1, BeanProperty var2) {
         if (var2 != null) {
             JsonFormat$Value var3 = var1.getAnnotationIntrospector().findFormat(var2.getMember());
             if (var3 != null) {

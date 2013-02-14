@@ -16,39 +16,41 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class Serializers$Base implements Serializers {
     @Override
-    public JsonSerializer findSerializer(SerializationConfig var1, JavaType var2, BeanDescription var3) {
+    public JsonSerializer<?> findSerializer(SerializationConfig var1, JavaType var2, BeanDescription var3) {
         return null;
     }
 
     @Override
-    public JsonSerializer findArraySerializer(SerializationConfig var1, ArrayType var2, BeanDescription var3, TypeSerializer var4, JsonSerializer var5) {
-        return null;
-    }
-
-    @Override
-    public JsonSerializer findCollectionSerializer(
-        SerializationConfig var1, CollectionType var2, BeanDescription var3, TypeSerializer var4, JsonSerializer var5
+    public JsonSerializer<?> findArraySerializer(
+        SerializationConfig var1, ArrayType var2, BeanDescription var3, TypeSerializer var4, JsonSerializer<Object> var5
     ) {
         return null;
     }
 
     @Override
-    public JsonSerializer findCollectionLikeSerializer(
-        SerializationConfig var1, CollectionLikeType var2, BeanDescription var3, TypeSerializer var4, JsonSerializer var5
+    public JsonSerializer<?> findCollectionSerializer(
+        SerializationConfig var1, CollectionType var2, BeanDescription var3, TypeSerializer var4, JsonSerializer<Object> var5
     ) {
         return null;
     }
 
     @Override
-    public JsonSerializer findMapSerializer(
-        SerializationConfig var1, MapType var2, BeanDescription var3, JsonSerializer var4, TypeSerializer var5, JsonSerializer var6
+    public JsonSerializer<?> findCollectionLikeSerializer(
+        SerializationConfig var1, CollectionLikeType var2, BeanDescription var3, TypeSerializer var4, JsonSerializer<Object> var5
     ) {
         return null;
     }
 
     @Override
-    public JsonSerializer findMapLikeSerializer(
-        SerializationConfig var1, MapLikeType var2, BeanDescription var3, JsonSerializer var4, TypeSerializer var5, JsonSerializer var6
+    public JsonSerializer<?> findMapSerializer(
+        SerializationConfig var1, MapType var2, BeanDescription var3, JsonSerializer<Object> var4, TypeSerializer var5, JsonSerializer<Object> var6
+    ) {
+        return null;
+    }
+
+    @Override
+    public JsonSerializer<?> findMapLikeSerializer(
+        SerializationConfig var1, MapLikeType var2, BeanDescription var3, JsonSerializer<Object> var4, TypeSerializer var5, JsonSerializer<Object> var6
     ) {
         return null;
     }

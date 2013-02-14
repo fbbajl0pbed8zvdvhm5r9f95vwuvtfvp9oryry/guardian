@@ -10,7 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class CoreXMLDeserializers$GregorianCalendarDeserializer extends StdScalarDeserializer {
+public class CoreXMLDeserializers$GregorianCalendarDeserializer extends StdScalarDeserializer<XMLGregorianCalendar> {
     public CoreXMLDeserializers$GregorianCalendarDeserializer() {
         super(XMLGregorianCalendar.class);
     }

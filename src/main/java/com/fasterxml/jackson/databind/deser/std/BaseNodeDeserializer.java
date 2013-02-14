@@ -15,8 +15,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-abstract class BaseNodeDeserializer extends StdDeserializer {
-    public BaseNodeDeserializer(Class var1) {
+abstract class BaseNodeDeserializer<N extends JsonNode> extends StdDeserializer<N> {
+    public BaseNodeDeserializer(Class<N> var1) {
         super(var1);
     }
 

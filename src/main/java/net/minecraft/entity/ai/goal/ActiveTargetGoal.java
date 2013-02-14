@@ -9,20 +9,20 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 
 public class ActiveTargetGoal extends TrackTargetGoal {
     MobEntity target;
-    Class targetType;
+    Class<? extends Entity> targetType;
     int chanceToStartGoal;
     private final EntityFilter targetFilter;
     private ActiveTargetGoal__EntityDistanceComparator comparator;
 
-    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5) {
+    public ActiveTargetGoal(MobEntity var1, Class<? extends Entity> var2, float var3, int var4, boolean var5) {
         this(var1, var2, var3, var4, var5, false);
     }
 
-    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6) {
+    public ActiveTargetGoal(MobEntity var1, Class<? extends Entity> var2, float var3, int var4, boolean var5, boolean var6) {
         this(var1, var2, var3, var4, var5, var6, null);
     }
 
-    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6, EntityFilter var7) {
+    public ActiveTargetGoal(MobEntity var1, Class<? extends Entity> var2, float var3, int var4, boolean var5, boolean var6, EntityFilter var7) {
         super(var1, var3, var5, var6);
         this.targetType = var2;
         this.range = var3;

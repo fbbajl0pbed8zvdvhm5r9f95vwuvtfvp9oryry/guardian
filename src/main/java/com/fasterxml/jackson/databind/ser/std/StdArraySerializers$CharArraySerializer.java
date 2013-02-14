@@ -13,7 +13,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class StdArraySerializers$CharArraySerializer extends StdSerializer {
+public final class StdArraySerializers$CharArraySerializer extends StdSerializer<char[]> {
     public StdArraySerializers$CharArraySerializer() {
         super(char[].class);
     }

@@ -6,7 +6,7 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.entity.mob.passive.animal.PigEntity;
 
 @Environment(EnvType.CLIENT)
-public class PigRenderer extends MobRenderer {
+public class PigRenderer extends MobRenderer<PigEntity> {
     public PigRenderer(Model var1, Model var2, float var3) {
         super(var1, var3);
         this.setDecorationModel(var2);

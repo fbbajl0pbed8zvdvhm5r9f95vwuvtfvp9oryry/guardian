@@ -6,30 +6,30 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class CollectionType extends CollectionLikeType {
-    private CollectionType(Class var1, JavaType var2, Object var3, Object var4) {
+    private CollectionType(Class<?> var1, JavaType var2, Object var3, Object var4) {
         super(var1, var2, var3, var4);
     }
 
     @Override
-    protected JavaType _narrow(Class var1) {
+    protected JavaType _narrow(Class<?> var1) {
         return new CollectionType(var1, this._elementType, null, null);
     }
 
     @Override
-    public JavaType narrowContentsBy(Class var1) {
+    public JavaType narrowContentsBy(Class<?> var1) {
         return var1 == this._elementType.getRawClass()
             ? this
             : new CollectionType(this._class, this._elementType.narrowBy(var1), this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType widenContentsBy(Class var1) {
+    public JavaType widenContentsBy(Class<?> var1) {
         return var1 == this._elementType.getRawClass()
             ? this
             : new CollectionType(this._class, this._elementType.widenBy(var1), this._valueHandler, this._typeHandler);
     }
 
-    public static CollectionType construct(Class var0, JavaType var1) {
+    public static CollectionType construct(Class<?> var0, JavaType var1) {
         return new CollectionType(var0, var1, null, null);
     }
 

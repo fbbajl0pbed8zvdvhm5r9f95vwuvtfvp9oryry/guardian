@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JdkDeserializers$StackTraceElementDeserializer extends StdScalarDeserializer {
+public class JdkDeserializers$StackTraceElementDeserializer extends StdScalarDeserializer<StackTraceElement> {
     public JdkDeserializers$StackTraceElementDeserializer() {
         super(StackTraceElement.class);
     }

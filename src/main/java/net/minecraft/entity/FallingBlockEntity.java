@@ -5,9 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -21,6 +24,7 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtingEntities = false;
     private int maxFallHurt = 40;
     private float fallHurtAmount = 2.0F;
+    public NbtCompound nbt = null;
 
     public FallingBlockEntity(World var1) {
         super(var1);
@@ -79,7 +83,7 @@ public class FallingBlockEntity extends Entity {
                 int var2 = MathHelper.floor(this.y);
                 int var3 = MathHelper.floor(this.z);
                 if (this.fallingTicks == 1) {
-                    if (this.fallingTicks != 1 || this.world.getBlock(var1, var2, var3) != this.block) {
+                    if (this.world.getBlock(var1, var2, var3) != this.block) {
                         this.remove();
                         return;
                     }
@@ -99,6 +103,23 @@ public class FallingBlockEntity extends Entity {
                             && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata, 3)) {
                             if (Block.BY_ID[this.block] instanceof FallingBlock) {
                                 ((FallingBlock)Block.BY_ID[this.block]).onTickFallingBlockEntity(this.world, var1, var2, var3, this.metadata);
+                            }
+
+                            if (this.nbt != null && Block.BY_ID[this.block] instanceof BlockEntityProvider) {
+                                BlockEntity var4 = this.world.getBlockEntity(var1, var2, var3);
+                                if (var4 != null) {
+                                    NbtCompound var5 = new NbtCompound();
+                                    var4.writeNbt(var5);
+
+                                    for (NbtElement var7 : this.nbt.getValues()) {
+                                        if (!var7.getName().equals("x") && !var7.getName().equals("y") && !var7.getName().equals("z")) {
+                                            var5.put(var7.getName(), var7.copy());
+                                        }
+                                    }
+
+                                    var4.readNbt(var5);
+                                    var4.markDirty();
+                                }
                             }
                         } else if (this.dropping && !this.brokeAnvil) {
                             this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
@@ -120,7 +141,7 @@ public class FallingBlockEntity extends Entity {
         if (this.hurtingEntities) {
             int var2 = MathHelper.ceil(var1 - 1.0F);
             if (var2 > 0) {
-                ArrayList var3 = new ArrayList(this.world.getEntities(this, this.shape));
+                ArrayList var3 = new ArrayList<>(this.world.getEntities(this, this.shape));
                 DamageSource var4 = this.block == Block.ANVIL.id ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
                 for (Entity var6 : var3) {
@@ -150,6 +171,9 @@ public class FallingBlockEntity extends Entity {
         var1.putBoolean("HurtEntities", this.hurtingEntities);
         var1.putFloat("FallHurtAmount", this.fallHurtAmount);
         var1.putInt("FallHurtMax", this.maxFallHurt);
+        if (this.nbt != null) {
+            var1.putCompound("TileEntityData", this.nbt);
+        }
     }
 
     @Override
@@ -172,6 +196,10 @@ public class FallingBlockEntity extends Entity {
 
         if (var1.contains("DropItem")) {
             this.dropping = var1.getBoolean("DropItem");
+        }
+
+        if (var1.contains("TileEntityData")) {
+            this.nbt = var1.getCompound("TileEntityData");
         }
 
         if (this.block == 0) {
