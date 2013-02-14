@@ -6,8 +6,8 @@ import net.minecraft.entity.Entity;
 
 public class MobVisibilityCache {
     MobEntity mob;
-    List visibleEntities = new ArrayList();
-    List invisibleEntities = new ArrayList();
+    List<Entity> visibleEntities = new ArrayList<>();
+    List<Entity> invisibleEntities = new ArrayList<>();
 
     public MobVisibilityCache(MobEntity var1) {
         this.mob = var1;

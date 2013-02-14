@@ -15,7 +15,7 @@ public abstract class Variant$VariantListBuilder {
         return RuntimeDelegate.getInstance().createVariantListBuilder();
     }
 
-    public abstract List build();
+    public abstract List<Variant> build();
 
     public abstract Variant$VariantListBuilder add();
 

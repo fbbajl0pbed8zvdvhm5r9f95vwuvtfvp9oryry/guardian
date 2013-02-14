@@ -15,7 +15,7 @@ public final class TextBuffer {
     private char[] _inputBuffer;
     private int _inputStart;
     private int _inputLen;
-    private ArrayList _segments;
+    private ArrayList<char[]> _segments;
     private boolean _hasSegments = false;
     private int _segmentSize;
     private char[] _currentSegment;
@@ -151,7 +151,7 @@ public final class TextBuffer {
                         int var4 = 0;
 
                         for (int var5 = this._segments.size(); var4 < var5; var4++) {
-                            char[] var6 = (char[])this._segments.get(var4);
+                            char[] var6 = this._segments.get(var4);
                             var3.append(var6, 0, var6.length);
                         }
                     }
@@ -314,7 +314,7 @@ public final class TextBuffer {
 
     public char[] finishCurrentSegment() {
         if (this._segments == null) {
-            this._segments = new ArrayList();
+            this._segments = new ArrayList<>();
         }
 
         this._hasSegments = true;
@@ -364,7 +364,7 @@ public final class TextBuffer {
 
     private void expand(int var1) {
         if (this._segments == null) {
-            this._segments = new ArrayList();
+            this._segments = new ArrayList<>();
         }
 
         char[] var2 = this._currentSegment;
@@ -407,7 +407,7 @@ public final class TextBuffer {
                 int var4 = 0;
 
                 for (int var5 = this._segments.size(); var4 < var5; var4++) {
-                    char[] var6 = (char[])this._segments.get(var4);
+                    char[] var6 = this._segments.get(var4);
                     int var7 = var6.length;
                     System.arraycopy(var6, 0, var1, var3, var7);
                     var3 += var7;

@@ -9,7 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class StdJdkSerializers$AtomicIntegerSerializer extends StdScalarSerializer {
+public final class StdJdkSerializers$AtomicIntegerSerializer extends StdScalarSerializer<AtomicInteger> {
     public StdJdkSerializers$AtomicIntegerSerializer() {
         super(AtomicInteger.class, false);
     }

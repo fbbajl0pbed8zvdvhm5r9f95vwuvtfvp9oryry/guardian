@@ -51,7 +51,7 @@ public class MultiplayerScreen extends Screen {
     private LanServerDetector lanServerDetector;
     private int ticks;
     private boolean initialized;
-    private List lanServers = Collections.emptyList();
+    private List<LanServer> lanServers = Collections.emptyList();
 
     public MultiplayerScreen(Screen var1) {
         this.parent = var1;
@@ -71,7 +71,7 @@ public class MultiplayerScreen extends Screen {
                 this.lanServerDetector = new LanServerDetector(this.lanServerList);
                 this.lanServerDetector.start();
             } catch (Exception var2) {
-                System.out.println("Unable to start LAN server detection: " + var2.getMessage());
+                this.minecraft.getLogger().warning("Unable to start LAN server detection: " + var2.getMessage());
             }
 
             this.serverList = new MultiplayerScreen__ServerListWidget(this);
@@ -220,7 +220,7 @@ public class MultiplayerScreen extends Screen {
                     }
                 }
             } else if (var1 == '\r') {
-                this.buttonClicked((ButtonWidget)this.buttons.get(2));
+                this.buttonClicked(this.buttons.get(2));
             } else {
                 super.keyPressed(var1, var2);
             }
@@ -246,14 +246,14 @@ public class MultiplayerScreen extends Screen {
         } else {
             var1 -= this.servers.size();
             if (var1 < this.lanServers.size()) {
-                LanServer var2 = (LanServer)this.lanServers.get(var1);
+                LanServer var2 = this.lanServers.get(var1);
                 this.connect(new ServerListEntry(var2.getMotd(), var2.getPort()));
             }
         }
     }
 
     private void connect(ServerListEntry var1) {
-        this.minecraft.openScreen(new ConnectScreen(this.minecraft, var1));
+        this.minecraft.openScreen(new ConnectScreen(this, this.minecraft, var1));
     }
 
     private static void poll(ServerListEntry var0) {

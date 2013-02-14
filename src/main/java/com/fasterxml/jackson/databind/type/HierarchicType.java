@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class HierarchicType {
     protected final Type _actualType;
-    protected final Class _rawClass;
+    protected final Class<?> _rawClass;
     protected final ParameterizedType _genericType;
     protected HierarchicType _superType;
     protected HierarchicType _subType;
@@ -16,7 +16,7 @@ public class HierarchicType {
     public HierarchicType(Type var1) {
         this._actualType = var1;
         if (var1 instanceof Class) {
-            this._rawClass = (Class)var1;
+            this._rawClass = (Class<?>)var1;
             this._genericType = null;
         } else {
             if (!(var1 instanceof ParameterizedType)) {
@@ -24,11 +24,11 @@ public class HierarchicType {
             }
 
             this._genericType = (ParameterizedType)var1;
-            this._rawClass = (Class)this._genericType.getRawType();
+            this._rawClass = (Class<?>)this._genericType.getRawType();
         }
     }
 
-    private HierarchicType(Type var1, Class var2, ParameterizedType var3, HierarchicType var4, HierarchicType var5) {
+    private HierarchicType(Type var1, Class<?> var2, ParameterizedType var3, HierarchicType var4, HierarchicType var5) {
         this._actualType = var1;
         this._rawClass = var2;
         this._genericType = var3;
@@ -70,7 +70,7 @@ public class HierarchicType {
         return this._genericType;
     }
 
-    public final Class getRawClass() {
+    public final Class<?> getRawClass() {
         return this._rawClass;
     }
 

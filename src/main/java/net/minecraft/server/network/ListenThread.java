@@ -8,16 +8,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.network.handler.ServerLoginNetworkHandler;
 
 public class ListenThread extends Thread {
-    private static Logger LOGGER = Logger.getLogger("Minecraft");
-    private final List pendingConnections = Collections.synchronizedList(new ArrayList());
-    private final HashMap addresses = new HashMap();
+    private final List<ServerLoginNetworkHandler> pendingConnections = Collections.synchronizedList(new ArrayList<>());
+    private final HashMap<InetAddress, Long> addresses = new HashMap<>();
     private int connectionCounter = 0;
     private final ServerSocket socket;
     private ConnectionListener listener;
@@ -36,13 +33,13 @@ public class ListenThread extends Thread {
     public void tick() {
         synchronized (this.pendingConnections) {
             for (int var2 = 0; var2 < this.pendingConnections.size(); var2++) {
-                ServerLoginNetworkHandler var3 = (ServerLoginNetworkHandler)this.pendingConnections.get(var2);
+                ServerLoginNetworkHandler var3 = this.pendingConnections.get(var2);
 
                 try {
                     var3.tick();
                 } catch (Exception var6) {
                     var3.disconnect("Internal server error");
-                    LOGGER.log(Level.WARNING, "Failed to handle packet for " + var3.getConnectionInfo() + ": " + var6, var6);
+                    this.listener.getServer().getLogger().warning("Failed to handle packet for " + var3.getConnectionInfo() + ": " + var6, var6);
                 }
 
                 if (var3.disconnected) {
@@ -62,7 +59,7 @@ public class ListenThread extends Thread {
                 InetAddress var2 = var1.getInetAddress();
                 long var3 = System.currentTimeMillis();
                 synchronized (this.addresses) {
-                    if (this.addresses.containsKey(var2) && !isLocal(var2) && var3 - (Long)this.addresses.get(var2) < 4000L) {
+                    if (this.addresses.containsKey(var2) && !isLocal(var2) && var3 - this.addresses.get(var2) < 4000L) {
                         this.addresses.put(var2, var3);
                         var1.close();
                         continue;
@@ -78,7 +75,7 @@ public class ListenThread extends Thread {
             }
         }
 
-        System.out.println("Closing listening thread");
+        this.listener.getServer().getLogger().info("Closing listening thread");
     }
 
     private void addPendingConnection(ServerLoginNetworkHandler var1) {

@@ -2,7 +2,7 @@ package net.minecraft.world;
 
 import java.util.concurrent.Callable;
 
-class WorldData__1944834 implements Callable {
+class WorldData__1944834 implements Callable<String> {
     WorldData__1944834(WorldData var1) {
         this.f_9415933 = var1;
     }

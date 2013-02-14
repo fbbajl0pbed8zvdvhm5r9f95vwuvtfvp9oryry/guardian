@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
@@ -31,7 +32,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List getAll() {
+    public List<WorldSaveInfo> getAll() {
         ArrayList var1 = new ArrayList();
         File[] var2 = this.dir.listFiles();
 
@@ -86,7 +87,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         File var6 = new File(this.dir, var1);
         File var7 = new File(var6, "DIM-1");
         File var8 = new File(var6, "DIM1");
-        System.out.println("Scanning folders...");
+        MinecraftServer.getInstance().getLogger().info("Scanning folders...");
         this.collectRegionFiles(var6, var3);
         if (var7.exists()) {
             this.collectRegionFiles(var7, var4);
@@ -97,7 +98,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
 
         int var9 = var3.size() + var4.size() + var5.size();
-        System.out.println("Total conversion count is " + var9);
+        MinecraftServer.getInstance().getLogger().info("Total conversion count is " + var9);
         WorldData var10 = this.getData(var1);
         BiomeSource var11 = null;
         if (var10.getGeneratorType() == WorldGeneratorType.FLAT) {
@@ -137,7 +138,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
     }
 
-    private void convertRegionsToAnvil(File var1, Iterable var2, BiomeSource var3, int var4, int var5, ProgressListener var6) {
+    private void convertRegionsToAnvil(File var1, Iterable<File> var2, BiomeSource var3, int var4, int var5, ProgressListener var6) {
         for (File var8 : var2) {
             this.convertRegionToAnvil(var1, var8, var3, var4, var5, var6);
             var4++;
@@ -157,7 +158,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
                     if (var8.hasChunkData(var10, var11) && !var9.hasChunkData(var10, var11)) {
                         DataInputStream var12 = var8.getChunkInputStream(var10, var11);
                         if (var12 == null) {
-                            System.out.println("Failed to fetch input stream");
+                            MinecraftServer.getInstance().getLogger().warning("Failed to fetch input stream");
                         } else {
                             NbtCompound var13 = NbtIo.read(var12);
                             var12.close();
@@ -188,7 +189,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
     }
 
-    private void collectRegionFiles(File var1, Collection var2) {
+    private void collectRegionFiles(File var1, Collection<File> var2) {
         File var3 = new File(var1, "region");
         File[] var4 = var3.listFiles(new AnvilWorldStorageSource__7079515(this));
         if (var4 != null) {

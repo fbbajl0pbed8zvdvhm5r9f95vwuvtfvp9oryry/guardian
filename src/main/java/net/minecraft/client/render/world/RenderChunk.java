@@ -47,11 +47,11 @@ public class RenderChunk {
     public int occlusionQuery;
     public boolean hasSkyLight;
     private boolean compiled = false;
-    public List renderableBlockEntities = new ArrayList();
-    private List blockEntitiesToBeRendered;
+    public List<BlockEntity> renderableBlockEntities = new ArrayList<>();
+    private List<BlockEntity> blockEntitiesToBeRendered;
     private int drawIndex;
 
-    public RenderChunk(World var1, List var2, int var3, int var4, int var5, int var6) {
+    public RenderChunk(World var1, List<BlockEntity> var2, int var3, int var4, int var5, int var6) {
         this.world = var1;
         this.blockEntitiesToBeRendered = var2;
         this.glList = var6;

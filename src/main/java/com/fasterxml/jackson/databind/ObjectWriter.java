@@ -163,15 +163,15 @@ public class ObjectWriter implements Versioned {
         return var1 == this._rootType ? this : new ObjectWriter(this, this._config, var1, this._prettyPrinter, this._schema);
     }
 
-    public ObjectWriter withType(Class var1) {
+    public ObjectWriter withType(Class<?> var1) {
         return this.withType(this._config.constructType(var1));
     }
 
-    public ObjectWriter withType(TypeReference var1) {
+    public ObjectWriter withType(TypeReference<?> var1) {
         return this.withType(this._config.getTypeFactory().constructType(var1.getType()));
     }
 
-    public ObjectWriter withView(Class var1) {
+    public ObjectWriter withView(Class<?> var1) {
         SerializationConfig var2 = this._config.withView(var1);
         return var2 == this._config ? this : new ObjectWriter(this, var2);
     }
@@ -248,7 +248,7 @@ public class ObjectWriter implements Versioned {
         return var3;
     }
 
-    public boolean canSerialize(Class var1) {
+    public boolean canSerialize(Class<?> var1) {
         return this._serializerProvider(this._config).hasSerializerFor(var1);
     }
 

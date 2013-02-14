@@ -28,8 +28,8 @@ public class EnchantedBookItem extends Item {
         return false;
     }
 
-    public NbtList getStoredEnchantments(ItemStack var1) {
-        return var1.nbt != null && var1.nbt.contains("StoredEnchantments") ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
+    public NbtList<NbtCompound> getStoredEnchantments(ItemStack var1) {
+        return var1.nbt != null && var1.nbt.contains("StoredEnchantments") ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList<>();
     }
 
     @Environment(EnvType.CLIENT)
@@ -40,7 +40,7 @@ public class EnchantedBookItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
         super.addHoverText(var1, var2, var3, var4);
         NbtList var5 = this.getStoredEnchantments(var1);
         if (var5 != null) {
@@ -91,7 +91,7 @@ public class EnchantedBookItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(Enchantment var1, List var2) {
+    public void addToCreativeMenu(Enchantment var1, List<ItemStack> var2) {
         for (int var3 = var1.getMinLevel(); var3 <= var1.getMaxLevel(); var3++) {
             var2.add(this.withEnchantment(new EnchantmentEntry(var1, var3)));
         }

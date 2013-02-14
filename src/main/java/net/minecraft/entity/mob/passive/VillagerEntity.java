@@ -57,8 +57,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private String lastSuccessfulTradeCustomer;
     private boolean convertedZombie;
     private float tradeOfferSize;
-    private static final Map BUY_OFFERS = new HashMap();
-    private static final Map SELL_OFFERS = new HashMap();
+    private static final Map<Integer, Pair<Integer, Integer>> BUY_OFFERS = new HashMap<>();
+    private static final Map<Integer, Pair<Integer, Integer>> SELL_OFFERS = new HashMap<>();
 
     public VillagerEntity(World var1) {
         this(var1, 0);
@@ -307,7 +307,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public void trade(TradeOffer var1) {
         var1.use();
-        if (var1.matchesPaymentItems((TradeOffer)this.traderOffers.get(this.traderOffers.size() - 1))) {
+        if (var1.matchesPaymentItems(this.traderOffers.get(this.traderOffers.size() - 1))) {
             this.levelUpCountdown = 40;
             this.levelUp = true;
             if (this.customer != null) {
@@ -461,7 +461,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         for (int var9 = 0; var9 < var1 && var9 < var2.size(); var9++) {
-            this.traderOffers.improve((TradeOffer)var2.get(var9));
+            this.traderOffers.improve(var2.get(var9));
         }
     }
 
@@ -481,7 +481,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     private static int pickBuyTradeItemAmount(int var0, Random var1) {
-        Pair var2 = (Pair)BUY_OFFERS.get(var0);
+        Pair var2 = BUY_OFFERS.get(var0);
         if (var2 == null) {
             return 1;
         } else {
@@ -509,7 +509,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     private static int pickSellTradeItemAmount(int var0, Random var1) {
-        Pair var2 = (Pair)SELL_OFFERS.get(var0);
+        Pair var2 = SELL_OFFERS.get(var0);
         if (var2 == null) {
             return 1;
         } else {
@@ -568,70 +568,70 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     static {
-        BUY_OFFERS.put(Item.COAL.id, new Pair(16, 24));
-        BUY_OFFERS.put(Item.IRON_INGOT.id, new Pair(8, 10));
-        BUY_OFFERS.put(Item.GOLD_INGOT.id, new Pair(8, 10));
-        BUY_OFFERS.put(Item.DIAMOND.id, new Pair(4, 6));
-        BUY_OFFERS.put(Item.PAPER.id, new Pair(24, 36));
-        BUY_OFFERS.put(Item.BOOK.id, new Pair(11, 13));
-        BUY_OFFERS.put(Item.WRITTEN_BOOK.id, new Pair(1, 1));
-        BUY_OFFERS.put(Item.ENDER_PEARL.id, new Pair(3, 4));
-        BUY_OFFERS.put(Item.EYE_OF_ENDER.id, new Pair(2, 3));
-        BUY_OFFERS.put(Item.PORKCHOP.id, new Pair(14, 18));
-        BUY_OFFERS.put(Item.BEEF.id, new Pair(14, 18));
-        BUY_OFFERS.put(Item.CHICKEN.id, new Pair(14, 18));
-        BUY_OFFERS.put(Item.COOKED_FISH.id, new Pair(9, 13));
-        BUY_OFFERS.put(Item.WHEAT_SEEDS.id, new Pair(34, 48));
-        BUY_OFFERS.put(Item.MELON_SEEDS.id, new Pair(30, 38));
-        BUY_OFFERS.put(Item.PUMPKIN_SEEDS.id, new Pair(30, 38));
-        BUY_OFFERS.put(Item.WHEAT.id, new Pair(18, 22));
-        BUY_OFFERS.put(Block.WOOL.id, new Pair(14, 22));
-        BUY_OFFERS.put(Item.ROTTEN_FLESH.id, new Pair(36, 64));
-        SELL_OFFERS.put(Item.FLINT_AND_STEEL.id, new Pair(3, 4));
-        SELL_OFFERS.put(Item.SHEARS.id, new Pair(3, 4));
-        SELL_OFFERS.put(Item.IRON_SWORD.id, new Pair(7, 11));
-        SELL_OFFERS.put(Item.DIAMOND_SWORD.id, new Pair(12, 14));
-        SELL_OFFERS.put(Item.IRON_AXE.id, new Pair(6, 8));
-        SELL_OFFERS.put(Item.DIAMOND_AXE.id, new Pair(9, 12));
-        SELL_OFFERS.put(Item.IRON_PICKAXE.id, new Pair(7, 9));
-        SELL_OFFERS.put(Item.DIAMOND_PICKAXE.id, new Pair(10, 12));
-        SELL_OFFERS.put(Item.IRON_SHOVEL.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_SHOVEL.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_HOE.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_HOE.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_BOOTS.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_BOOTS.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_HELMET.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_HELMET.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_CHESTPLATE.id, new Pair(10, 14));
-        SELL_OFFERS.put(Item.DIAMOND_CHESTPLATE.id, new Pair(16, 19));
-        SELL_OFFERS.put(Item.IRON_LEGGINGS.id, new Pair(8, 10));
-        SELL_OFFERS.put(Item.DIAMOND_LEGGINGS.id, new Pair(11, 14));
-        SELL_OFFERS.put(Item.CHAINMAIL_BOOTS.id, new Pair(5, 7));
-        SELL_OFFERS.put(Item.CHAINMAIL_HELMET.id, new Pair(5, 7));
-        SELL_OFFERS.put(Item.CHAINMAIL_CHESTPLATE.id, new Pair(11, 15));
-        SELL_OFFERS.put(Item.CHAINMAIL_LEGGINGS.id, new Pair(9, 11));
-        SELL_OFFERS.put(Item.BREAD.id, new Pair(-4, -2));
-        SELL_OFFERS.put(Item.MELON.id, new Pair(-8, -4));
-        SELL_OFFERS.put(Item.APPLE.id, new Pair(-8, -4));
-        SELL_OFFERS.put(Item.COOKIE.id, new Pair(-10, -7));
-        SELL_OFFERS.put(Block.GLASS.id, new Pair(-5, -3));
-        SELL_OFFERS.put(Block.BOOKSHELF.id, new Pair(3, 4));
-        SELL_OFFERS.put(Item.LEATHER_CHESTPLATE.id, new Pair(4, 5));
-        SELL_OFFERS.put(Item.LEATHER_BOOTS.id, new Pair(2, 4));
-        SELL_OFFERS.put(Item.LEATHER_HELMET.id, new Pair(2, 4));
-        SELL_OFFERS.put(Item.LEATHER_LEGGINGS.id, new Pair(2, 4));
-        SELL_OFFERS.put(Item.SADDLE.id, new Pair(6, 8));
-        SELL_OFFERS.put(Item.EXPERIENCE_BOTTLE.id, new Pair(-4, -1));
-        SELL_OFFERS.put(Item.REDSTONE.id, new Pair(-4, -1));
-        SELL_OFFERS.put(Item.COMPASS.id, new Pair(10, 12));
-        SELL_OFFERS.put(Item.CLOCK.id, new Pair(10, 12));
-        SELL_OFFERS.put(Block.GLOWSTONE.id, new Pair(-3, -1));
-        SELL_OFFERS.put(Item.COOKED_PORKCHOP.id, new Pair(-7, -5));
-        SELL_OFFERS.put(Item.COOKED_BEEF.id, new Pair(-7, -5));
-        SELL_OFFERS.put(Item.COOKED_CHICKEN.id, new Pair(-8, -6));
-        SELL_OFFERS.put(Item.EYE_OF_ENDER.id, new Pair(7, 11));
-        SELL_OFFERS.put(Item.ARROW.id, new Pair(-12, -8));
+        BUY_OFFERS.put(Item.COAL.id, new Pair<>(16, 24));
+        BUY_OFFERS.put(Item.IRON_INGOT.id, new Pair<>(8, 10));
+        BUY_OFFERS.put(Item.GOLD_INGOT.id, new Pair<>(8, 10));
+        BUY_OFFERS.put(Item.DIAMOND.id, new Pair<>(4, 6));
+        BUY_OFFERS.put(Item.PAPER.id, new Pair<>(24, 36));
+        BUY_OFFERS.put(Item.BOOK.id, new Pair<>(11, 13));
+        BUY_OFFERS.put(Item.WRITTEN_BOOK.id, new Pair<>(1, 1));
+        BUY_OFFERS.put(Item.ENDER_PEARL.id, new Pair<>(3, 4));
+        BUY_OFFERS.put(Item.EYE_OF_ENDER.id, new Pair<>(2, 3));
+        BUY_OFFERS.put(Item.PORKCHOP.id, new Pair<>(14, 18));
+        BUY_OFFERS.put(Item.BEEF.id, new Pair<>(14, 18));
+        BUY_OFFERS.put(Item.CHICKEN.id, new Pair<>(14, 18));
+        BUY_OFFERS.put(Item.COOKED_FISH.id, new Pair<>(9, 13));
+        BUY_OFFERS.put(Item.WHEAT_SEEDS.id, new Pair<>(34, 48));
+        BUY_OFFERS.put(Item.MELON_SEEDS.id, new Pair<>(30, 38));
+        BUY_OFFERS.put(Item.PUMPKIN_SEEDS.id, new Pair<>(30, 38));
+        BUY_OFFERS.put(Item.WHEAT.id, new Pair<>(18, 22));
+        BUY_OFFERS.put(Block.WOOL.id, new Pair<>(14, 22));
+        BUY_OFFERS.put(Item.ROTTEN_FLESH.id, new Pair<>(36, 64));
+        SELL_OFFERS.put(Item.FLINT_AND_STEEL.id, new Pair<>(3, 4));
+        SELL_OFFERS.put(Item.SHEARS.id, new Pair<>(3, 4));
+        SELL_OFFERS.put(Item.IRON_SWORD.id, new Pair<>(7, 11));
+        SELL_OFFERS.put(Item.DIAMOND_SWORD.id, new Pair<>(12, 14));
+        SELL_OFFERS.put(Item.IRON_AXE.id, new Pair<>(6, 8));
+        SELL_OFFERS.put(Item.DIAMOND_AXE.id, new Pair<>(9, 12));
+        SELL_OFFERS.put(Item.IRON_PICKAXE.id, new Pair<>(7, 9));
+        SELL_OFFERS.put(Item.DIAMOND_PICKAXE.id, new Pair<>(10, 12));
+        SELL_OFFERS.put(Item.IRON_SHOVEL.id, new Pair<>(4, 6));
+        SELL_OFFERS.put(Item.DIAMOND_SHOVEL.id, new Pair<>(7, 8));
+        SELL_OFFERS.put(Item.IRON_HOE.id, new Pair<>(4, 6));
+        SELL_OFFERS.put(Item.DIAMOND_HOE.id, new Pair<>(7, 8));
+        SELL_OFFERS.put(Item.IRON_BOOTS.id, new Pair<>(4, 6));
+        SELL_OFFERS.put(Item.DIAMOND_BOOTS.id, new Pair<>(7, 8));
+        SELL_OFFERS.put(Item.IRON_HELMET.id, new Pair<>(4, 6));
+        SELL_OFFERS.put(Item.DIAMOND_HELMET.id, new Pair<>(7, 8));
+        SELL_OFFERS.put(Item.IRON_CHESTPLATE.id, new Pair<>(10, 14));
+        SELL_OFFERS.put(Item.DIAMOND_CHESTPLATE.id, new Pair<>(16, 19));
+        SELL_OFFERS.put(Item.IRON_LEGGINGS.id, new Pair<>(8, 10));
+        SELL_OFFERS.put(Item.DIAMOND_LEGGINGS.id, new Pair<>(11, 14));
+        SELL_OFFERS.put(Item.CHAINMAIL_BOOTS.id, new Pair<>(5, 7));
+        SELL_OFFERS.put(Item.CHAINMAIL_HELMET.id, new Pair<>(5, 7));
+        SELL_OFFERS.put(Item.CHAINMAIL_CHESTPLATE.id, new Pair<>(11, 15));
+        SELL_OFFERS.put(Item.CHAINMAIL_LEGGINGS.id, new Pair<>(9, 11));
+        SELL_OFFERS.put(Item.BREAD.id, new Pair<>(-4, -2));
+        SELL_OFFERS.put(Item.MELON.id, new Pair<>(-8, -4));
+        SELL_OFFERS.put(Item.APPLE.id, new Pair<>(-8, -4));
+        SELL_OFFERS.put(Item.COOKIE.id, new Pair<>(-10, -7));
+        SELL_OFFERS.put(Block.GLASS.id, new Pair<>(-5, -3));
+        SELL_OFFERS.put(Block.BOOKSHELF.id, new Pair<>(3, 4));
+        SELL_OFFERS.put(Item.LEATHER_CHESTPLATE.id, new Pair<>(4, 5));
+        SELL_OFFERS.put(Item.LEATHER_BOOTS.id, new Pair<>(2, 4));
+        SELL_OFFERS.put(Item.LEATHER_HELMET.id, new Pair<>(2, 4));
+        SELL_OFFERS.put(Item.LEATHER_LEGGINGS.id, new Pair<>(2, 4));
+        SELL_OFFERS.put(Item.SADDLE.id, new Pair<>(6, 8));
+        SELL_OFFERS.put(Item.EXPERIENCE_BOTTLE.id, new Pair<>(-4, -1));
+        SELL_OFFERS.put(Item.REDSTONE.id, new Pair<>(-4, -1));
+        SELL_OFFERS.put(Item.COMPASS.id, new Pair<>(10, 12));
+        SELL_OFFERS.put(Item.CLOCK.id, new Pair<>(10, 12));
+        SELL_OFFERS.put(Block.GLOWSTONE.id, new Pair<>(-3, -1));
+        SELL_OFFERS.put(Item.COOKED_PORKCHOP.id, new Pair<>(-7, -5));
+        SELL_OFFERS.put(Item.COOKED_BEEF.id, new Pair<>(-7, -5));
+        SELL_OFFERS.put(Item.COOKED_CHICKEN.id, new Pair<>(-8, -6));
+        SELL_OFFERS.put(Item.EYE_OF_ENDER.id, new Pair<>(7, 11));
+        SELL_OFFERS.put(Item.ARROW.id, new Pair<>(-12, -8));
     }
 }
 

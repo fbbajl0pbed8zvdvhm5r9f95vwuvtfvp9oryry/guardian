@@ -18,20 +18,20 @@ public final class SettableAnyProperty {
     protected final BeanProperty _property;
     protected final Method _setter;
     protected final JavaType _type;
-    protected JsonDeserializer _valueDeserializer;
+    protected JsonDeserializer<Object> _valueDeserializer;
 
-    public SettableAnyProperty(BeanProperty var1, AnnotatedMethod var2, JavaType var3, JsonDeserializer var4) {
+    public SettableAnyProperty(BeanProperty var1, AnnotatedMethod var2, JavaType var3, JsonDeserializer<Object> var4) {
         this(var1, var2.getAnnotated(), var3, var4);
     }
 
-    public SettableAnyProperty(BeanProperty var1, Method var2, JavaType var3, JsonDeserializer var4) {
+    public SettableAnyProperty(BeanProperty var1, Method var2, JavaType var3, JsonDeserializer<Object> var4) {
         this._property = var1;
         this._type = var3;
         this._setter = var2;
         this._valueDeserializer = var4;
     }
 
-    public SettableAnyProperty withValueDeserializer(JsonDeserializer var1) {
+    public SettableAnyProperty withValueDeserializer(JsonDeserializer<Object> var1) {
         return new SettableAnyProperty(this._property, this._setter, this._type, var1);
     }
 

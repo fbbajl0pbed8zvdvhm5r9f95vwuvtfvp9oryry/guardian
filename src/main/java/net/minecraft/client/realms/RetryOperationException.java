@@ -5,11 +5,11 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RetryOperationException extends RealmsException {
-    public final int retryAfterAmountInSeconds;
+    public final int delaySeconds;
 
     public RetryOperationException(int var1) {
         super(503, "Retry operation");
-        this.retryAfterAmountInSeconds = var1;
+        this.delaySeconds = var1;
     }
 }
 

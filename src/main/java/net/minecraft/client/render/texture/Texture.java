@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
-import java.util.logging.Level;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -232,9 +231,9 @@ public class Texture {
                     this.uploaded = false;
                 }
             } else {
-                Minecraft.getLogger()
-                    .log(
-                        Level.WARNING,
+                Minecraft.getInstance()
+                    .getLogger()
+                    .warning(
                         "transferFromImage called with a BufferedImage with dimensions ("
                             + var2
                             + ", "

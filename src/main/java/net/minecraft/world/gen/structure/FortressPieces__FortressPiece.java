@@ -8,7 +8,7 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         super(var1);
     }
 
-    private int getTotalWeight(List var1) {
+    private int getTotalWeight(List<FortressPieces__FortressPieceWeight> var1) {
         boolean var2 = false;
         int var3 = 0;
 
@@ -24,7 +24,15 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
     }
 
     private FortressPieces__FortressPiece generateNextPiece(
-        FortressPieces__Start var1, List var2, List var3, Random var4, int var5, int var6, int var7, int var8, int var9
+        FortressPieces__Start var1,
+        List<FortressPieces__FortressPieceWeight> var2,
+        List<StructurePiece> var3,
+        Random var4,
+        int var5,
+        int var6,
+        int var7,
+        int var8,
+        int var9
     ) {
         int var10 = this.getTotalWeight(var2);
         boolean var11 = var10 > 0 && var9 <= 30;
@@ -58,7 +66,9 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         return FortressPieces__BridgeEnd.of(var3, var4, var5, var6, var7, var8, var9);
     }
 
-    private StructurePiece generateNextPiece(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, int var6, int var7, int var8, boolean var9) {
+    private StructurePiece generateNextPiece(
+        FortressPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5, int var6, int var7, int var8, boolean var9
+    ) {
         if (Math.abs(var4 - var1.getBounds().minX) <= 112 && Math.abs(var6 - var1.getBounds().minZ) <= 112) {
             List var10 = var1.bridgePieces;
             if (var9) {
@@ -77,7 +87,7 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceForward(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, boolean var6) {
+    protected StructurePiece generatePieceForward(FortressPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5, boolean var6) {
         switch (this.facing) {
             case 0:
                 return this.generateNextPiece(
@@ -100,7 +110,7 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceLeft(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, boolean var6) {
+    protected StructurePiece generatePieceLeft(FortressPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5, boolean var6) {
         switch (this.facing) {
             case 0:
                 return this.generateNextPiece(
@@ -123,7 +133,7 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         }
     }
 
-    protected StructurePiece generatePieceRight(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, boolean var6) {
+    protected StructurePiece generatePieceRight(FortressPieces__Start var1, List<StructurePiece> var2, Random var3, int var4, int var5, boolean var6) {
         switch (this.facing) {
             case 0:
                 return this.generateNextPiece(

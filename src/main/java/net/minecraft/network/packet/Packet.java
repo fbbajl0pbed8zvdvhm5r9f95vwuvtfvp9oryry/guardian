@@ -14,12 +14,14 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.Logger;
 
 public abstract class Packet {
-    public static Int2ObjectHashMap ID_TO_TYPE = new Int2ObjectHashMap();
-    private static Map TYPE_TO_ID = new HashMap();
-    private static Set S2C = new HashSet();
-    private static Set C2S = new HashSet();
+    public static Int2ObjectHashMap<Class<? extends Packet>> ID_TO_TYPE = new Int2ObjectHashMap<>();
+    private static Map<Class<? extends Packet>, Integer> TYPE_TO_ID = new HashMap<>();
+    private static Set<Integer> S2C = new HashSet<>();
+    private static Set<Integer> C2S = new HashSet<>();
+    protected Logger logger;
     public final long creationTime = System.currentTimeMillis();
     public static long deserialized;
     public static long deserializedSize;
@@ -27,7 +29,7 @@ public abstract class Packet {
     public static long serializedSize;
     public boolean shouldDelay = false;
 
-    static void register(int var0, boolean var1, boolean var2, Class var3) {
+    static void register(int var0, boolean var1, boolean var2, Class<? extends Packet> var3) {
         if (ID_TO_TYPE.containsKey(var0)) {
             throw new IllegalArgumentException("Duplicate packet id:" + var0);
         }
@@ -47,13 +49,13 @@ public abstract class Packet {
         }
     }
 
-    public static Packet create(int var0) {
+    public static Packet create(Logger var0, int var1) {
         try {
-            Class var1 = (Class)ID_TO_TYPE.get(var0);
-            return var1 == null ? null : (Packet)var1.newInstance();
-        } catch (Exception var2) {
-            var2.printStackTrace();
-            System.out.println("Skipping packet with id " + var0);
+            Class var2 = ID_TO_TYPE.get(var1);
+            return var2 == null ? null : (Packet)var2.newInstance();
+        } catch (Exception var3) {
+            var3.printStackTrace();
+            var0.severe("Skipping packet with id " + var1);
             return null;
         }
     }
@@ -75,46 +77,47 @@ public abstract class Packet {
     }
 
     public final int getId() {
-        return (Integer)TYPE_TO_ID.get(this.getClass());
+        return TYPE_TO_ID.get(this.getClass());
     }
 
-    public static Packet deserialize(DataInputStream var0, boolean var1, Socket var2) {
-        int var3 = 0;
-        Packet var4 = null;
-        int var5 = var2.getSoTimeout();
+    public static Packet deserialize(Logger var0, DataInputStream var1, boolean var2, Socket var3) {
+        int var4 = 0;
+        Packet var5 = null;
+        int var6 = var3.getSoTimeout();
 
         try {
-            var3 = var0.read();
-            if (var3 == -1) {
+            var4 = var1.read();
+            if (var4 == -1) {
                 return null;
             }
 
-            if (var1 && !C2S.contains(var3) || !var1 && !S2C.contains(var3)) {
-                throw new IOException("Bad packet id " + var3);
+            if (var2 && !C2S.contains(var4) || !var2 && !S2C.contains(var4)) {
+                throw new IOException("Bad packet id " + var4);
             }
 
-            var4 = create(var3);
-            if (var4 == null) {
-                throw new IOException("Bad packet id " + var3);
+            var5 = create(var0, var4);
+            if (var5 == null) {
+                throw new IOException("Bad packet id " + var4);
             }
 
-            if (var4 instanceof PingHostPacket) {
-                var2.setSoTimeout(1500);
+            var5.logger = var0;
+            if (var5 instanceof PingHostPacket) {
+                var3.setSoTimeout(1500);
             }
 
-            var4.read(var0);
+            var5.read(var1);
             deserialized++;
-            deserializedSize = deserializedSize + var4.getSize();
-        } catch (EOFException var7) {
-            System.out.println("Reached end of stream");
+            deserializedSize = deserializedSize + var5.getSize();
+        } catch (EOFException var8) {
+            var0.severe("Reached end of stream");
             return null;
         }
 
-        PacketTracker.update(var3, var4.getSize());
+        PacketTracker.update(var4, var5.getSize());
         deserialized++;
-        deserializedSize = deserializedSize + var4.getSize();
-        var2.setSoTimeout(var5);
-        return var4;
+        deserializedSize = deserializedSize + var5.getSize();
+        var3.setSoTimeout(var6);
+        return var5;
     }
 
     public static void serialize(Packet var0, DataOutputStream var1) {

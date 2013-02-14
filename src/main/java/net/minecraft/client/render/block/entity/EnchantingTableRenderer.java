@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EnchantingTableRenderer extends BlockEntityRenderer {
+public class EnchantingTableRenderer extends BlockEntityRenderer<EnchantingTableBlockEntity> {
     private EnchantingTableBookModel bookModel = new EnchantingTableBookModel();
 
     public void render(EnchantingTableBlockEntity var1, double var2, double var4, double var6, float var8) {

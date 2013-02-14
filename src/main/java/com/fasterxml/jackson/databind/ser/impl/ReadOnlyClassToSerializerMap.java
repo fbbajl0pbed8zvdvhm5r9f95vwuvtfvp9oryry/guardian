@@ -20,26 +20,26 @@ public final class ReadOnlyClassToSerializerMap {
         return new ReadOnlyClassToSerializerMap(this._map);
     }
 
-    public static ReadOnlyClassToSerializerMap from(HashMap var0) {
+    public static ReadOnlyClassToSerializerMap from(HashMap<SerializerCache$TypeKey, JsonSerializer<Object>> var0) {
         return new ReadOnlyClassToSerializerMap(new JsonSerializerMap(var0));
     }
 
-    public JsonSerializer typedValueSerializer(JavaType var1) {
+    public JsonSerializer<Object> typedValueSerializer(JavaType var1) {
         this._cacheKey.resetTyped(var1);
         return this._map.find(this._cacheKey);
     }
 
-    public JsonSerializer typedValueSerializer(Class var1) {
+    public JsonSerializer<Object> typedValueSerializer(Class<?> var1) {
         this._cacheKey.resetTyped(var1);
         return this._map.find(this._cacheKey);
     }
 
-    public JsonSerializer untypedValueSerializer(Class var1) {
+    public JsonSerializer<Object> untypedValueSerializer(Class<?> var1) {
         this._cacheKey.resetUntyped(var1);
         return this._map.find(this._cacheKey);
     }
 
-    public JsonSerializer untypedValueSerializer(JavaType var1) {
+    public JsonSerializer<Object> untypedValueSerializer(JavaType var1) {
         this._cacheKey.resetUntyped(var1);
         return this._map.find(this._cacheKey);
     }

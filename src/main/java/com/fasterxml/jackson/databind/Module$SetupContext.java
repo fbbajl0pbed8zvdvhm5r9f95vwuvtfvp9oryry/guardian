@@ -22,7 +22,7 @@ import net.fabricmc.api.Environment;
 public interface Module$SetupContext {
     Version getMapperVersion();
 
-    ObjectCodec getOwner();
+    <C extends ObjectCodec> C getOwner();
 
     TypeFactory getTypeFactory();
 
@@ -60,11 +60,11 @@ public interface Module$SetupContext {
 
     void appendAnnotationIntrospector(AnnotationIntrospector annotationIntrospector);
 
-    void registerSubtypes(Class... classs);
+    void registerSubtypes(Class<?>... classs);
 
     void registerSubtypes(NamedType... namedTypes);
 
-    void setMixInAnnotations(Class class_, Class class_2);
+    void setMixInAnnotations(Class<?> class_, Class<?> class_2);
 
     void addDeserializationProblemHandler(DeserializationProblemHandler deserializationProblemHandler);
 }

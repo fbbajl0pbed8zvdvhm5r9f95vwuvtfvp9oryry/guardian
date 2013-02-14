@@ -14,8 +14,8 @@ import net.minecraft.util.math.MathHelper;
 public class PortalForcer {
     private final ServerWorld world;
     private final Random random;
-    private final Long2ObjectHashMap portalCache = new Long2ObjectHashMap();
-    private final List portalCacheKeys = new ArrayList();
+    private final Long2ObjectHashMap<PortalForcer__PortalPos> portalCache = new Long2ObjectHashMap<>();
+    private final List<Long> portalCacheKeys = new ArrayList<>();
 
     public PortalForcer(ServerWorld var1) {
         this.world = var1;
@@ -63,7 +63,7 @@ public class PortalForcer {
         long var17 = ChunkPos.toLong(var15, var16);
         boolean var19 = true;
         if (this.portalCache.contains(var17)) {
-            PortalForcer__PortalPos var20 = (PortalForcer__PortalPos)this.portalCache.get(var17);
+            PortalForcer__PortalPos var20 = this.portalCache.get(var17);
             var10 = 0.0;
             var12 = var20.x;
             var13 = var20.y;
@@ -372,7 +372,7 @@ public class PortalForcer {
 
             while (var3.hasNext()) {
                 Long var6 = (Long)var3.next();
-                PortalForcer__PortalPos var7 = (PortalForcer__PortalPos)this.portalCache.get(var6);
+                PortalForcer__PortalPos var7 = this.portalCache.get(var6);
                 if (var7 == null || var7.lastUseTime < var4) {
                     var3.remove();
                     this.portalCache.remove(var6);

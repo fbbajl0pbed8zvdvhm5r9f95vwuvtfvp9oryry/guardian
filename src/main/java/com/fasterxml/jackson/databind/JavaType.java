@@ -7,12 +7,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class JavaType extends ResolvedType {
-    protected final Class _class;
+    protected final Class<?> _class;
     protected final int _hashCode;
     protected final Object _valueHandler;
     protected final Object _typeHandler;
 
-    public JavaType(Class var1, int var2, Object var3, Object var4) {
+    public JavaType(Class<?> var1, int var2, Object var3, Object var4) {
         this._class = var1;
         this._hashCode = var1.getName().hashCode() + var2;
         this._valueHandler = var3;
@@ -27,7 +27,7 @@ public abstract class JavaType extends ResolvedType {
 
     public abstract JavaType withContentValueHandler(Object object);
 
-    public JavaType narrowBy(Class var1) {
+    public JavaType narrowBy(Class<?> var1) {
         if (var1 == this._class) {
             return this;
         }
@@ -45,7 +45,7 @@ public abstract class JavaType extends ResolvedType {
         return var2;
     }
 
-    public JavaType forcedNarrowBy(Class var1) {
+    public JavaType forcedNarrowBy(Class<?> var1) {
         if (var1 == this._class) {
             return this;
         }
@@ -62,7 +62,7 @@ public abstract class JavaType extends ResolvedType {
         return var2;
     }
 
-    public JavaType widenBy(Class var1) {
+    public JavaType widenBy(Class<?> var1) {
         if (var1 == this._class) {
             return this;
         }
@@ -71,23 +71,23 @@ public abstract class JavaType extends ResolvedType {
         return this._widen(var1);
     }
 
-    protected abstract JavaType _narrow(Class class_);
+    protected abstract JavaType _narrow(Class<?> class_);
 
-    protected JavaType _widen(Class var1) {
+    protected JavaType _widen(Class<?> var1) {
         return this._narrow(var1);
     }
 
-    public abstract JavaType narrowContentsBy(Class class_);
+    public abstract JavaType narrowContentsBy(Class<?> class_);
 
-    public abstract JavaType widenContentsBy(Class class_);
+    public abstract JavaType widenContentsBy(Class<?> class_);
 
     @Override
-    public final Class getRawClass() {
+    public final Class<?> getRawClass() {
         return this._class;
     }
 
     @Override
-    public final boolean hasRawClass(Class var1) {
+    public final boolean hasRawClass(Class<?> var1) {
         return this._class == var1;
     }
 
@@ -172,12 +172,12 @@ public abstract class JavaType extends ResolvedType {
         return null;
     }
 
-    public Object getValueHandler() {
-        return this._valueHandler;
+    public <T> T getValueHandler() {
+        return (T)this._valueHandler;
     }
 
-    public Object getTypeHandler() {
-        return this._typeHandler;
+    public <T> T getTypeHandler() {
+        return (T)this._typeHandler;
     }
 
     public String getGenericSignature() {
@@ -196,7 +196,7 @@ public abstract class JavaType extends ResolvedType {
 
     public abstract StringBuilder getErasedSignature(StringBuilder stringBuilder);
 
-    protected void _assertSubclass(Class var1, Class var2) {
+    protected void _assertSubclass(Class<?> var1, Class<?> var2) {
         if (!this._class.isAssignableFrom(var1)) {
             throw new IllegalArgumentException("Class " + var1.getName() + " is not assignable to " + this._class.getName());
         }

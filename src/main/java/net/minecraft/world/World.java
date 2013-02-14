@@ -27,6 +27,8 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -56,13 +58,13 @@ import net.minecraft.world.village.VillageSiege;
 
 public abstract class World implements WorldView {
     public boolean doTicksImmediately = false;
-    public List entities = new ArrayList();
-    protected List entitiesToRemove = new ArrayList();
-    public List blockEntities = new ArrayList();
-    private List pendingBlockEntities = new ArrayList();
-    private List removedBlockEntities = new ArrayList();
-    public List players = new ArrayList();
-    public List globalEntities = new ArrayList();
+    public List<Entity> entities = new ArrayList<>();
+    protected List<Entity> entitiesToRemove = new ArrayList<>();
+    public List<BlockEntity> blockEntities = new ArrayList<>();
+    private List<BlockEntity> pendingBlockEntities = new ArrayList<>();
+    private List<BlockEntity> removedBlockEntities = new ArrayList<>();
+    public List<PlayerEntity> players = new ArrayList<>();
+    public List<Entity> globalEntities = new ArrayList<>();
     private long cloudColor = 16777215L;
     public int ambientDarkness = 0;
     protected int randomTickLCG = new Random().nextInt();
@@ -75,7 +77,7 @@ public abstract class World implements WorldView {
     public int difficulty;
     public Random random = new Random();
     public final Dimension dimension;
-    protected List eventListeners = new ArrayList();
+    protected List<WorldEventListener> eventListeners = new ArrayList<>();
     protected ChunkSource chunkSource;
     protected final WorldStorage storage;
     protected WorldData data;
@@ -87,14 +89,14 @@ public abstract class World implements WorldView {
     private final Vec3dPool vec3dPool = new Vec3dPool(300, 2000);
     private final Calendar calendar = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
-    private ArrayList collisions = new ArrayList();
+    private final Logger logger;
+    private ArrayList<Box> collisions = new ArrayList<>();
     private boolean isTickingBlockEntities;
     protected boolean spawnAnimals = true;
     protected boolean spawnMonsters = true;
-    protected Set tickingChunks = new HashSet();
+    protected Set<ChunkPos> tickingChunks = new HashSet<>();
     private int ambientSoundCooldown = this.random.nextInt(12000);
     int[] lightPropagation = new int[32768];
-    private List entitiesInArea = new ArrayList();
     public boolean isMultiplayer = false;
 
     @Override
@@ -114,18 +116,19 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public World(WorldStorage var1, String var2, Dimension var3, WorldSettings var4, Profiler var5) {
+    public World(WorldStorage var1, String var2, Dimension var3, WorldSettings var4, Profiler var5, Logger var6) {
         this.storage = var1;
         this.profiler = var5;
         this.data = new WorldData(var4, var2);
         this.dimension = var3;
         this.savedDataStorage = new SavedDataStorage(var1);
-        SavedVillageData var6 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
-        if (var6 == null) {
+        this.logger = var6;
+        SavedVillageData var7 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
+        if (var7 == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set("villages", this.villages);
         } else {
-            this.villages = var6;
+            this.villages = var7;
             this.villages.setWorld(this);
         }
 
@@ -135,10 +138,11 @@ public abstract class World implements WorldView {
         this.initWeather();
     }
 
-    public World(WorldStorage var1, String var2, WorldSettings var3, Dimension var4, Profiler var5) {
+    public World(WorldStorage var1, String var2, WorldSettings var3, Dimension var4, Profiler var5, Logger var6) {
         this.storage = var1;
         this.profiler = var5;
         this.savedDataStorage = new SavedDataStorage(var1);
+        this.logger = var6;
         this.data = var1.loadData();
         if (var4 != null) {
             this.dimension = var4;
@@ -159,26 +163,26 @@ public abstract class World implements WorldView {
         if (!this.data.isInitialized()) {
             try {
                 this.init(var3);
-            } catch (Throwable var10) {
-                CrashReport var7 = CrashReport.of(var10, "Exception initializing level");
+            } catch (Throwable var11) {
+                CrashReport var8 = CrashReport.of(var11, "Exception initializing level");
 
                 try {
-                    this.populateCrashReport(var7);
-                } catch (Throwable var9) {
+                    this.populateCrashReport(var8);
+                } catch (Throwable var10) {
                 }
 
-                throw new CrashException(var7);
+                throw new CrashException(var8);
             }
 
             this.data.setInitialized(true);
         }
 
-        SavedVillageData var6 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
-        if (var6 == null) {
+        SavedVillageData var7 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
+        if (var7 == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set("villages", this.villages);
         } else {
-            this.villages = var6;
+            this.villages = var7;
             this.villages.setWorld(this);
         }
 
@@ -417,7 +421,7 @@ public abstract class World implements WorldView {
 
     public void notifyBlockChanged(int var1, int var2, int var3) {
         for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
-            ((WorldEventListener)this.eventListeners.get(var4)).notifyBlockChanged(var1, var2, var3);
+            this.eventListeners.get(var4).notifyBlockChanged(var1, var2, var3);
         }
     }
 
@@ -443,7 +447,7 @@ public abstract class World implements WorldView {
 
     public void notifyRegionChanged(int var1, int var2, int var3, int var4, int var5, int var6) {
         for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
-            ((WorldEventListener)this.eventListeners.get(var7)).notifyRegionChanged(var1, var2, var3, var4, var5, var6);
+            this.eventListeners.get(var7).notifyRegionChanged(var1, var2, var3, var4, var5, var6);
         }
     }
 
@@ -690,7 +694,7 @@ public abstract class World implements WorldView {
                         var6.setLightAt(var1, var2 & 15, var3, var4 & 15, var5);
 
                         for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
-                            ((WorldEventListener)this.eventListeners.get(var7)).notifyLightChanged(var2, var3, var4);
+                            this.eventListeners.get(var7).notifyLightChanged(var2, var3, var4);
                         }
                     }
                 }
@@ -700,7 +704,7 @@ public abstract class World implements WorldView {
 
     public void notifyLightChanged(int var1, int var2, int var3) {
         for (int var4 = 0; var4 < this.eventListeners.size(); var4++) {
-            ((WorldEventListener)this.eventListeners.get(var4)).notifyLightChanged(var1, var2, var3);
+            this.eventListeners.get(var4).notifyLightChanged(var1, var2, var3);
         }
     }
 
@@ -897,7 +901,7 @@ public abstract class World implements WorldView {
     public void playSound(Entity var1, String var2, float var3, float var4) {
         if (var1 != null && var2 != null) {
             for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
+                this.eventListeners.get(var5).playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
             }
         }
     }
@@ -905,7 +909,7 @@ public abstract class World implements WorldView {
     public void playSound(PlayerEntity var1, String var2, float var3, float var4) {
         if (var1 != null && var2 != null) {
             for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5)).playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
+                this.eventListeners.get(var5).playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
             }
         }
     }
@@ -913,7 +917,7 @@ public abstract class World implements WorldView {
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9) {
         if (var7 != null) {
             for (int var10 = 0; var10 < this.eventListeners.size(); var10++) {
-                ((WorldEventListener)this.eventListeners.get(var10)).playSound(var7, var1, var3, var5, var8, var9);
+                this.eventListeners.get(var10).playSound(var7, var1, var3, var5, var8, var9);
             }
         }
     }
@@ -923,13 +927,13 @@ public abstract class World implements WorldView {
 
     public void playRecordMusic(String var1, int var2, int var3, int var4) {
         for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-            ((WorldEventListener)this.eventListeners.get(var5)).playRecordMusic(var1, var2, var3, var4);
+            this.eventListeners.get(var5).playRecordMusic(var1, var2, var3, var4);
         }
     }
 
     public void addParticle(String var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         for (int var14 = 0; var14 < this.eventListeners.size(); var14++) {
-            ((WorldEventListener)this.eventListeners.get(var14)).addParticle(var1, var2, var4, var6, var8, var10, var12);
+            this.eventListeners.get(var14).addParticle(var1, var2, var4, var6, var8, var10, var12);
         }
     }
 
@@ -964,13 +968,13 @@ public abstract class World implements WorldView {
 
     protected void notifyEntityAdded(Entity var1) {
         for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
-            ((WorldEventListener)this.eventListeners.get(var2)).notifyEntityAdded(var1);
+            this.eventListeners.get(var2).notifyEntityAdded(var1);
         }
     }
 
     protected void notifyEntityRemoved(Entity var1) {
         for (int var2 = 0; var2 < this.eventListeners.size(); var2++) {
-            ((WorldEventListener)this.eventListeners.get(var2)).notifyEntityRemoved(var1);
+            this.eventListeners.get(var2).notifyEntityRemoved(var1);
         }
     }
 
@@ -1016,7 +1020,7 @@ public abstract class World implements WorldView {
         this.eventListeners.remove(var1);
     }
 
-    public List getCollisions(Entity var1, Box var2) {
+    public List<Box> getCollisions(Entity var1, Box var2) {
         this.collisions.clear();
         int var3 = MathHelper.floor(var2.minX);
         int var4 = MathHelper.floor(var2.maxX + 1.0);
@@ -1056,7 +1060,7 @@ public abstract class World implements WorldView {
         return this.collisions;
     }
 
-    public List getBlockCollisions(Box var1) {
+    public List<Box> getBlockCollisions(Box var1) {
         this.collisions.clear();
         int var2 = MathHelper.floor(var1.minX);
         int var3 = MathHelper.floor(var1.maxX + 1.0);
@@ -1283,7 +1287,7 @@ public abstract class World implements WorldView {
         this.profiler.push("global");
 
         for (int var1 = 0; var1 < this.globalEntities.size(); var1++) {
-            Entity var2 = (Entity)this.globalEntities.get(var1);
+            Entity var2 = this.globalEntities.get(var1);
 
             try {
                 var2.ticks++;
@@ -1309,7 +1313,7 @@ public abstract class World implements WorldView {
         this.entities.removeAll(this.entitiesToRemove);
 
         for (int var9 = 0; var9 < this.entitiesToRemove.size(); var9++) {
-            Entity var13 = (Entity)this.entitiesToRemove.get(var9);
+            Entity var13 = this.entitiesToRemove.get(var9);
             int var3 = var13.chunkX;
             int var20 = var13.chunkZ;
             if (var13.inChunk && this.isChunkLoadedAt(var3, var20)) {
@@ -1318,14 +1322,14 @@ public abstract class World implements WorldView {
         }
 
         for (int var10 = 0; var10 < this.entitiesToRemove.size(); var10++) {
-            this.notifyEntityRemoved((Entity)this.entitiesToRemove.get(var10));
+            this.notifyEntityRemoved(this.entitiesToRemove.get(var10));
         }
 
         this.entitiesToRemove.clear();
         this.profiler.swap("regular");
 
         for (int var11 = 0; var11 < this.entities.size(); var11++) {
-            Entity var14 = (Entity)this.entities.get(var11);
+            Entity var14 = this.entities.get(var11);
             if (var14.vehicle != null) {
                 if (!var14.vehicle.removed && var14.vehicle.rider == var14) {
                     continue;
@@ -1400,7 +1404,7 @@ public abstract class World implements WorldView {
         this.profiler.swap("pendingTileEntities");
         if (!this.pendingBlockEntities.isEmpty()) {
             for (int var16 = 0; var16 < this.pendingBlockEntities.size(); var16++) {
-                BlockEntity var19 = (BlockEntity)this.pendingBlockEntities.get(var16);
+                BlockEntity var19 = this.pendingBlockEntities.get(var16);
                 if (!var19.isRemoved()) {
                     if (!this.blockEntities.contains(var19)) {
                         this.blockEntities.add(var19);
@@ -1424,7 +1428,7 @@ public abstract class World implements WorldView {
         this.profiler.pop();
     }
 
-    public void loadBlockEntities(Collection var1) {
+    public void loadBlockEntities(Collection<BlockEntity> var1) {
         if (this.isTickingBlockEntities) {
             this.pendingBlockEntities.addAll(var1);
         } else {
@@ -1795,7 +1799,7 @@ public abstract class World implements WorldView {
             BlockEntity var5 = var4.getBlockEntityAt(var1 & 15, var2, var3 & 15);
             if (var5 == null) {
                 for (int var6 = 0; var6 < this.pendingBlockEntities.size(); var6++) {
-                    BlockEntity var7 = (BlockEntity)this.pendingBlockEntities.get(var6);
+                    BlockEntity var7 = this.pendingBlockEntities.get(var6);
                     if (!var7.isRemoved() && var7.x == var1 && var7.y == var2 && var7.z == var3) {
                         var5 = var7;
                         break;
@@ -1997,7 +2001,7 @@ public abstract class World implements WorldView {
         this.profiler.push("buildList");
 
         for (int var1 = 0; var1 < this.players.size(); var1++) {
-            PlayerEntity var2 = (PlayerEntity)this.players.get(var1);
+            PlayerEntity var2 = this.players.get(var1);
             int var3 = MathHelper.floor(var2.x / 16.0);
             int var4 = MathHelper.floor(var2.z / 16.0);
             byte var5 = 7;
@@ -2017,7 +2021,7 @@ public abstract class World implements WorldView {
         this.profiler.push("playerCheckLight");
         if (!this.players.isEmpty()) {
             int var8 = this.random.nextInt(this.players.size());
-            PlayerEntity var9 = (PlayerEntity)this.players.get(var8);
+            PlayerEntity var9 = this.players.get(var8);
             int var10 = MathHelper.floor(var9.x) + this.random.nextInt(11) - 5;
             int var11 = MathHelper.floor(var9.y) + this.random.nextInt(11) - 5;
             int var12 = MathHelper.floor(var9.z) + this.random.nextInt(11) - 5;
@@ -2275,37 +2279,37 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public List getScheduledTicks(WorldChunk var1, boolean var2) {
+    public List<ScheduledTick> getScheduledTicks(WorldChunk var1, boolean var2) {
         return null;
     }
 
-    public List getEntities(Entity var1, Box var2) {
+    public List<Entity> getEntities(Entity var1, Box var2) {
         return this.getEntities(var1, var2, null);
     }
 
-    public List getEntities(Entity var1, Box var2, EntityFilter var3) {
-        this.entitiesInArea.clear();
-        int var4 = MathHelper.floor((var2.minX - 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
-        int var6 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
-        int var7 = MathHelper.floor((var2.maxZ + 2.0) / 16.0);
+    public List<Entity> getEntities(Entity var1, Box var2, EntityFilter var3) {
+        ArrayList var4 = new ArrayList();
+        int var5 = MathHelper.floor((var2.minX - 2.0) / 16.0);
+        int var6 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
+        int var7 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
+        int var8 = MathHelper.floor((var2.maxZ + 2.0) / 16.0);
 
-        for (int var8 = var4; var8 <= var5; var8++) {
-            for (int var9 = var6; var9 <= var7; var9++) {
-                if (this.isChunkLoadedAt(var8, var9)) {
-                    this.getChunkAt(var8, var9).getEntities(var1, var2, this.entitiesInArea, var3);
+        for (int var9 = var5; var9 <= var6; var9++) {
+            for (int var10 = var7; var10 <= var8; var10++) {
+                if (this.isChunkLoadedAt(var9, var10)) {
+                    this.getChunkAt(var9, var10).getEntities(var1, var2, var4, var3);
                 }
             }
         }
 
-        return this.entitiesInArea;
+        return var4;
     }
 
-    public List getEntitiesOfType(Class var1, Box var2) {
+    public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> var1, Box var2) {
         return this.getEntitiesOfType(var1, var2, null);
     }
 
-    public List getEntitiesOfType(Class var1, Box var2, EntityFilter var3) {
+    public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> var1, Box var2, EntityFilter var3) {
         int var4 = MathHelper.floor((var2.minX - 2.0) / 16.0);
         int var5 = MathHelper.floor((var2.maxX + 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.minZ - 2.0) / 16.0);
@@ -2323,7 +2327,7 @@ public abstract class World implements WorldView {
         return var8;
     }
 
-    public Entity getNearestEntity(Class var1, Box var2, Entity var3) {
+    public <T extends Entity> T getNearestEntity(Class<? extends T> var1, Box var2, T var3) {
         List var4 = this.getEntitiesOfType(var1, var2);
         Entity var5 = null;
         double var6 = Double.MAX_VALUE;
@@ -2339,7 +2343,7 @@ public abstract class World implements WorldView {
             }
         }
 
-        return var5;
+        return (T)var5;
     }
 
     public abstract Entity getEntity(int i);
@@ -2351,15 +2355,15 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getEntities() {
+    public List<Entity> getEntities() {
         return this.entities;
     }
 
-    public int getEntityCount(Class var1) {
+    public int getEntityCount(Class<?> var1) {
         int var2 = 0;
 
         for (int var3 = 0; var3 < this.entities.size(); var3++) {
-            Entity var4 = (Entity)this.entities.get(var3);
+            Entity var4 = this.entities.get(var3);
             if (var1.isAssignableFrom(var4.getClass())) {
                 var2++;
             }
@@ -2368,7 +2372,7 @@ public abstract class World implements WorldView {
         return var2;
     }
 
-    public void loadEntities(List var1) {
+    public void loadEntities(List<Entity> var1) {
         this.entities.addAll(var1);
 
         for (int var2 = 0; var2 < var1.size(); var2++) {
@@ -2376,7 +2380,7 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void unloadEntities(List var1) {
+    public void unloadEntities(List<Entity> var1) {
         this.entitiesToRemove.addAll(var1);
     }
 
@@ -2536,7 +2540,7 @@ public abstract class World implements WorldView {
         PlayerEntity var11 = null;
 
         for (int var12 = 0; var12 < this.players.size(); var12++) {
-            PlayerEntity var13 = (PlayerEntity)this.players.get(var12);
+            PlayerEntity var13 = this.players.get(var12);
             double var14 = var13.squaredDistanceTo(var1, var3, var5);
             if ((var7 < 0.0 || var14 < var7 * var7) && (var9 == -1.0 || var14 < var9)) {
                 var9 = var14;
@@ -2556,7 +2560,7 @@ public abstract class World implements WorldView {
         PlayerEntity var11 = null;
 
         for (int var12 = 0; var12 < this.players.size(); var12++) {
-            PlayerEntity var13 = (PlayerEntity)this.players.get(var12);
+            PlayerEntity var13 = this.players.get(var12);
             if (!var13.abilities.invulnerable && var13.isAlive()) {
                 double var14 = var13.squaredDistanceTo(var1, var3, var5);
                 double var16 = var7;
@@ -2585,8 +2589,8 @@ public abstract class World implements WorldView {
 
     public PlayerEntity getPlayer(String var1) {
         for (int var2 = 0; var2 < this.players.size(); var2++) {
-            if (var1.equals(((PlayerEntity)this.players.get(var2)).name)) {
-                return (PlayerEntity)this.players.get(var2);
+            if (var1.equals(this.players.get(var2).name)) {
+                return this.players.get(var2);
             }
         }
 
@@ -2728,7 +2732,7 @@ public abstract class World implements WorldView {
         this.savedDataStorage.set(var1, var2);
     }
 
-    public SavedData loadSavedData(Class var1, String var2) {
+    public SavedData loadSavedData(Class<? extends SavedData> var1, String var2) {
         return this.savedDataStorage.load(var1, var2);
     }
 
@@ -2738,7 +2742,7 @@ public abstract class World implements WorldView {
 
     public void doGlobalEvent(int var1, int var2, int var3, int var4, int var5) {
         for (int var6 = 0; var6 < this.eventListeners.size(); var6++) {
-            ((WorldEventListener)this.eventListeners.get(var6)).doGlobalEvent(var1, var2, var3, var4, var5);
+            this.eventListeners.get(var6).doGlobalEvent(var1, var2, var3, var4, var5);
         }
     }
 
@@ -2749,7 +2753,7 @@ public abstract class World implements WorldView {
     public void doEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
         try {
             for (int var7 = 0; var7 < this.eventListeners.size(); var7++) {
-                ((WorldEventListener)this.eventListeners.get(var7)).doEvent(var1, var2, var3, var4, var5, var6);
+                this.eventListeners.get(var7).doEvent(var1, var2, var3, var4, var5, var6);
             }
         } catch (Throwable var10) {
             CrashReport var8 = CrashReport.of(var10, "Playing level event");
@@ -2813,7 +2817,7 @@ public abstract class World implements WorldView {
 
     public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {
         for (int var6 = 0; var6 < this.eventListeners.size(); var6++) {
-            WorldEventListener var7 = (WorldEventListener)this.eventListeners.get(var6);
+            WorldEventListener var7 = this.eventListeners.get(var6);
             var7.updateBlockMiningProgress(var1, var2, var3, var4, var5);
         }
     }
@@ -2859,6 +2863,10 @@ public abstract class World implements WorldView {
                 }
             }
         }
+    }
+
+    public Logger getLogger() {
+        return this.logger;
     }
 }
 

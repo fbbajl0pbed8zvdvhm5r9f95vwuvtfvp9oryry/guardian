@@ -4,23 +4,23 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class JsonNodeSelector {
-    final Functor valueGetter;
+public final class JsonNodeSelector<T, U> {
+    final Functor<T, U> valueGetter;
 
-    JsonNodeSelector(Functor var1) {
+    JsonNodeSelector(Functor<T, U> var1) {
         this.valueGetter = var1;
     }
 
-    public boolean matches(Object var1) {
-        return this.valueGetter.matchesNode(var1);
+    public boolean matches(T var1) {
+        return this.valueGetter.matchesNode((T)var1);
     }
 
-    public Object getValue(Object var1) {
-        return this.valueGetter.applyTo(var1);
+    public U getValue(T var1) {
+        return this.valueGetter.applyTo((T)var1);
     }
 
-    public JsonNodeSelector with(JsonNodeSelector var1) {
-        return new JsonNodeSelector(new ChainedFunctor(this, var1));
+    public <V> JsonNodeSelector<T, V> with(JsonNodeSelector<U, V> var1) {
+        return new JsonNodeSelector<>(new ChainedFunctor<>(this, var1));
     }
 
     String shortForm() {

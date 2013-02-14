@@ -5,13 +5,13 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RealmsException extends Exception {
-    public final int responseCode;
-    public final String error;
+    public final int httpResultCode;
+    public final String httpResponseContent;
 
     public RealmsException(int var1, String var2) {
-        super("code=" + var1 + " content=" + var2);
-        this.responseCode = var1;
-        this.error = var2;
+        super(var2);
+        this.httpResultCode = var1;
+        this.httpResponseContent = var2;
     }
 }
 

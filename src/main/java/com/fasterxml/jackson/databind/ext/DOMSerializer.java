@@ -13,7 +13,7 @@ import org.w3c.dom.ls.DOMImplementationLS;
 import org.w3c.dom.ls.LSSerializer;
 
 @Environment(EnvType.CLIENT)
-public class DOMSerializer extends StdSerializer {
+public class DOMSerializer extends StdSerializer<Node> {
     protected final DOMImplementationLS _domImpl;
 
     public DOMSerializer() {

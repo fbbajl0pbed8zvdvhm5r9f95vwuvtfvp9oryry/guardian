@@ -26,7 +26,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher {
-    private Map renderers = new HashMap();
+    private Map<Class<? extends BlockEntity>, BlockEntityRenderer<? extends BlockEntity>> renderers = new HashMap<>();
     public static BlockEntityRenderDispatcher INSTANCE = new BlockEntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double offsetX;
@@ -57,8 +57,8 @@ public class BlockEntityRenderDispatcher {
         }
     }
 
-    public BlockEntityRenderer getRenderer(Class var1) {
-        BlockEntityRenderer var2 = (BlockEntityRenderer)this.renderers.get(var1);
+    public <T extends BlockEntity> BlockEntityRenderer<T> getRenderer(Class<? extends BlockEntity> var1) {
+        BlockEntityRenderer var2 = this.renderers.get(var1);
         if (var2 == null && var1 != BlockEntity.class) {
             var2 = this.getRenderer(var1.getSuperclass());
             this.renderers.put(var1, var2);
@@ -71,8 +71,8 @@ public class BlockEntityRenderDispatcher {
         return this.getRenderer(var1) != null;
     }
 
-    public BlockEntityRenderer getRenderer(BlockEntity var1) {
-        return var1 == null ? null : this.getRenderer(var1.getClass());
+    public <T extends BlockEntity> BlockEntityRenderer<T> getRenderer(BlockEntity var1) {
+        return var1 == null ? null : this.getRenderer((Class<? extends BlockEntity>)var1.getClass());
     }
 
     public void prepare(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, float var5) {

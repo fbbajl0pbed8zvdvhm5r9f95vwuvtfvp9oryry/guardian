@@ -5,21 +5,21 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class NamedType {
-    protected final Class _class;
+    protected final Class<?> _class;
     protected final int _hashCode;
     protected String _name;
 
-    public NamedType(Class var1) {
+    public NamedType(Class<?> var1) {
         this(var1, null);
     }
 
-    public NamedType(Class var1, String var2) {
+    public NamedType(Class<?> var1, String var2) {
         this._class = var1;
         this._hashCode = var1.getName().hashCode();
         this.setName(var2);
     }
 
-    public Class getType() {
+    public Class<?> getType() {
         return this._class;
     }
 

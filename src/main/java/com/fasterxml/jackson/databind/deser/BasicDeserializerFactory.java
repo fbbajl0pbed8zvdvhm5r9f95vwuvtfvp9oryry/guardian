@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.KeyDeserializer;
 import com.fasterxml.jackson.databind.annotation.NoClass;
 import com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig;
@@ -75,21 +76,21 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class BasicDeserializerFactory extends DeserializerFactory {
-    protected static final HashMap _simpleDeserializers = new HashMap();
-    protected static final HashMap _arrayDeserializers = PrimitiveArrayDeserializers.getAll();
-    protected static final HashMap _keyDeserializers = StdKeyDeserializers.constructAll();
-    static final HashMap _mapFallbacks = new HashMap();
-    static final HashMap _collectionFallbacks;
+    protected static final HashMap<ClassKey, JsonDeserializer<Object>> _simpleDeserializers = new HashMap<>();
+    protected static final HashMap<JavaType, JsonDeserializer<Object>> _arrayDeserializers = PrimitiveArrayDeserializers.getAll();
+    protected static final HashMap<JavaType, KeyDeserializer> _keyDeserializers = StdKeyDeserializers.constructAll();
+    static final HashMap<String, Class<? extends Map>> _mapFallbacks = new HashMap<>();
+    static final HashMap<String, Class<? extends Collection>> _collectionFallbacks;
     protected OptionalHandlerFactory optionalHandlers = OptionalHandlerFactory.instance;
     protected final DeserializerFactoryConfig _factoryConfig;
 
-    private static void _add(Map var0, StdDeserializer[] var1) {
+    private static void _add(Map<ClassKey, JsonDeserializer<Object>> var0, StdDeserializer<?>[] var1) {
         for (StdDeserializer var5 : var1) {
             _add(var0, var5.getValueClass(), var5);
         }
     }
 
-    private static void _add(Map var0, Class var1, StdDeserializer var2) {
+    private static void _add(Map<ClassKey, JsonDeserializer<Object>> var0, Class<?> var1, StdDeserializer<?> var2) {
         StdDeserializer var3 = var2;
         var0.put(new ClassKey(var1), var3);
     }
@@ -245,7 +246,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
             if (var6 != null) {
                 var4 = var6.valueInstantiatorInstance(var1, var2, var5);
             } else {
-                var4 = (ValueInstantiator)ClassUtil.createInstance(var5, var1.canOverrideAccessModifiers());
+                var4 = ClassUtil.createInstance(var5, var1.canOverrideAccessModifiers());
             }
         }
 
@@ -253,7 +254,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     protected void _addDeserializerConstructors(
-        DeserializationContext var1, BeanDescription var2, VisibilityChecker var3, AnnotationIntrospector var4, CreatorCollector var5
+        DeserializationContext var1, BeanDescription var2, VisibilityChecker<?> var3, AnnotationIntrospector var4, CreatorCollector var5
     ) {
         for (AnnotatedConstructor var7 : var2.getConstructors()) {
             int var8 = var7.getParameterCount();
@@ -308,7 +309,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     protected boolean _handleSingleArgumentConstructor(
         DeserializationContext var1,
         BeanDescription var2,
-        VisibilityChecker var3,
+        VisibilityChecker<?> var3,
         AnnotationIntrospector var4,
         CreatorCollector var5,
         AnnotatedConstructor var6,
@@ -364,7 +365,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     protected void _addDeserializerFactoryMethods(
-        DeserializationContext var1, BeanDescription var2, VisibilityChecker var3, AnnotationIntrospector var4, CreatorCollector var5
+        DeserializationContext var1, BeanDescription var2, VisibilityChecker<?> var3, AnnotationIntrospector var4, CreatorCollector var5
     ) {
         DeserializationConfig var6 = var1.getConfig();
         Iterator var7 = var2.getFactoryMethods().iterator();
@@ -443,7 +444,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     protected boolean _handleSingleArgumentFactory(
         DeserializationConfig var1,
         BeanDescription var2,
-        VisibilityChecker var3,
+        VisibilityChecker<?> var3,
         AnnotationIntrospector var4,
         CreatorCollector var5,
         AnnotatedMethod var6,
@@ -509,7 +510,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
 
         JsonDeserializer var11 = this.findDeserializerFromAnnotation(var1, var5);
         var10 = this.modifyTypeByAnnotation(var1, var5, var10);
-        TypeDeserializer var12 = (TypeDeserializer)var10.getTypeHandler();
+        TypeDeserializer var12 = var10.getTypeHandler();
         if (var12 == null) {
             var12 = this.findTypeDeserializer(var7, var10);
         }
@@ -523,11 +524,11 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createArrayDeserializer(DeserializationContext var1, ArrayType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createArrayDeserializer(DeserializationContext var1, ArrayType var2, BeanDescription var3) {
         JavaType var4 = var2.getContentType();
-        JsonDeserializer var5 = (JsonDeserializer)var4.getValueHandler();
+        JsonDeserializer var5 = var4.getValueHandler();
         if (var5 == null) {
-            JsonDeserializer var6 = (JsonDeserializer)_arrayDeserializers.get(var4);
+            JsonDeserializer var6 = _arrayDeserializers.get(var4);
             if (var6 != null) {
                 JsonDeserializer var9 = this._findCustomArrayDeserializer(var2, var1.getConfig(), var3, null, var5);
                 if (var9 != null) {
@@ -542,7 +543,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
             }
         }
 
-        TypeDeserializer var8 = (TypeDeserializer)var4.getTypeHandler();
+        TypeDeserializer var8 = var4.getTypeHandler();
         if (var8 == null) {
             var8 = this.findTypeDeserializer(var1.getConfig(), var4);
         }
@@ -551,8 +552,8 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return var7 != null ? var7 : new ObjectArrayDeserializer(var2, var5, var8);
     }
 
-    protected JsonDeserializer _findCustomArrayDeserializer(
-        ArrayType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer var5
+    protected JsonDeserializer<?> _findCustomArrayDeserializer(
+        ArrayType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer<?> var5
     ) {
         for (Deserializers var7 : this._factoryConfig.deserializers()) {
             JsonDeserializer var8 = var7.findArrayDeserializer(var1, var2, var3, var4, var5);
@@ -565,10 +566,10 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createCollectionDeserializer(DeserializationContext var1, CollectionType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createCollectionDeserializer(DeserializationContext var1, CollectionType var2, BeanDescription var3) {
         JavaType var4 = var2.getContentType();
-        JsonDeserializer var5 = (JsonDeserializer)var4.getValueHandler();
-        TypeDeserializer var6 = (TypeDeserializer)var4.getTypeHandler();
+        JsonDeserializer var5 = var4.getValueHandler();
+        TypeDeserializer var6 = var4.getTypeHandler();
         if (var6 == null) {
             var6 = this.findTypeDeserializer(var1.getConfig(), var4);
         }
@@ -584,7 +585,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         }
 
         if (var2.isInterface() || var2.isAbstract()) {
-            Class var9 = (Class)_collectionFallbacks.get(var8.getName());
+            Class var9 = _collectionFallbacks.get(var8.getName());
             if (var9 == null) {
                 throw new IllegalArgumentException("Can not find a deserializer for non-concrete Collection type " + var2);
             }
@@ -599,10 +600,10 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createCollectionLikeDeserializer(DeserializationContext var1, CollectionLikeType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createCollectionLikeDeserializer(DeserializationContext var1, CollectionLikeType var2, BeanDescription var3) {
         JavaType var4 = var2.getContentType();
-        JsonDeserializer var5 = (JsonDeserializer)var4.getValueHandler();
-        TypeDeserializer var6 = (TypeDeserializer)var4.getTypeHandler();
+        JsonDeserializer var5 = var4.getValueHandler();
+        TypeDeserializer var6 = var4.getTypeHandler();
         if (var6 == null) {
             var6 = this.findTypeDeserializer(var1.getConfig(), var4);
         }
@@ -610,8 +611,8 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return this._findCustomCollectionLikeDeserializer(var2, var1.getConfig(), var3, var6, var5);
     }
 
-    protected JsonDeserializer _findCustomCollectionDeserializer(
-        CollectionType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer var5
+    protected JsonDeserializer<?> _findCustomCollectionDeserializer(
+        CollectionType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer<?> var5
     ) {
         for (Deserializers var7 : this._factoryConfig.deserializers()) {
             JsonDeserializer var8 = var7.findCollectionDeserializer(var1, var2, var3, var4, var5);
@@ -623,8 +624,8 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return null;
     }
 
-    protected JsonDeserializer _findCustomCollectionLikeDeserializer(
-        CollectionLikeType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer var5
+    protected JsonDeserializer<?> _findCustomCollectionLikeDeserializer(
+        CollectionLikeType var1, DeserializationConfig var2, BeanDescription var3, TypeDeserializer var4, JsonDeserializer<?> var5
     ) {
         for (Deserializers var7 : this._factoryConfig.deserializers()) {
             JsonDeserializer var8 = var7.findCollectionLikeDeserializer(var1, var2, var3, var4, var5);
@@ -637,13 +638,13 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createMapDeserializer(DeserializationContext var1, MapType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createMapDeserializer(DeserializationContext var1, MapType var2, BeanDescription var3) {
         DeserializationConfig var4 = var1.getConfig();
         JavaType var5 = var2.getKeyType();
         JavaType var6 = var2.getContentType();
-        JsonDeserializer var7 = (JsonDeserializer)var6.getValueHandler();
-        KeyDeserializer var8 = (KeyDeserializer)var5.getValueHandler();
-        TypeDeserializer var9 = (TypeDeserializer)var6.getTypeHandler();
+        JsonDeserializer var7 = var6.getValueHandler();
+        KeyDeserializer var8 = var5.getValueHandler();
+        TypeDeserializer var9 = var6.getTypeHandler();
         if (var9 == null) {
             var9 = this.findTypeDeserializer(var4, var6);
         }
@@ -663,7 +664,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
             }
         } else {
             if (var2.isInterface() || var2.isAbstract()) {
-                Class var12 = (Class)_mapFallbacks.get(var11.getName());
+                Class var12 = _mapFallbacks.get(var11.getName());
                 if (var12 == null) {
                     throw new IllegalArgumentException("Can not find a deserializer for non-concrete Map type " + var2);
                 }
@@ -681,12 +682,12 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createMapLikeDeserializer(DeserializationContext var1, MapLikeType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createMapLikeDeserializer(DeserializationContext var1, MapLikeType var2, BeanDescription var3) {
         JavaType var4 = var2.getKeyType();
         JavaType var5 = var2.getContentType();
-        JsonDeserializer var6 = (JsonDeserializer)var5.getValueHandler();
-        KeyDeserializer var7 = (KeyDeserializer)var4.getValueHandler();
-        TypeDeserializer var8 = (TypeDeserializer)var5.getTypeHandler();
+        JsonDeserializer var6 = var5.getValueHandler();
+        KeyDeserializer var7 = var4.getValueHandler();
+        TypeDeserializer var8 = var5.getTypeHandler();
         if (var8 == null) {
             var8 = this.findTypeDeserializer(var1.getConfig(), var5);
         }
@@ -694,8 +695,8 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return this._findCustomMapLikeDeserializer(var2, var1.getConfig(), var3, var7, var8, var6);
     }
 
-    protected JsonDeserializer _findCustomMapDeserializer(
-        MapType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer var6
+    protected JsonDeserializer<?> _findCustomMapDeserializer(
+        MapType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer<?> var6
     ) {
         for (Deserializers var8 : this._factoryConfig.deserializers()) {
             JsonDeserializer var9 = var8.findMapDeserializer(var1, var2, var3, var4, var5, var6);
@@ -707,8 +708,8 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return null;
     }
 
-    protected JsonDeserializer _findCustomMapLikeDeserializer(
-        MapLikeType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer var6
+    protected JsonDeserializer<?> _findCustomMapLikeDeserializer(
+        MapLikeType var1, DeserializationConfig var2, BeanDescription var3, KeyDeserializer var4, TypeDeserializer var5, JsonDeserializer<?> var6
     ) {
         for (Deserializers var8 : this._factoryConfig.deserializers()) {
             JsonDeserializer var9 = var8.findMapLikeDeserializer(var1, var2, var3, var4, var5, var6);
@@ -721,7 +722,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createEnumDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createEnumDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
         Class var4 = var2.getRawClass();
         JsonDeserializer var5 = this._findCustomEnumDeserializer(var4, var1.getConfig(), var3);
         if (var5 != null) {
@@ -745,7 +746,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return new EnumDeserializer(this.constructEnumResolver(var4, var1.getConfig(), var3.findJsonValueMethod()));
     }
 
-    protected JsonDeserializer _findCustomEnumDeserializer(Class var1, DeserializationConfig var2, BeanDescription var3) {
+    protected JsonDeserializer<?> _findCustomEnumDeserializer(Class<?> var1, DeserializationConfig var2, BeanDescription var3) {
         for (Deserializers var5 : this._factoryConfig.deserializers()) {
             JsonDeserializer var6 = var5.findEnumDeserializer(var1, var2, var3);
             if (var6 != null) {
@@ -757,13 +758,13 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createTreeDeserializer(DeserializationConfig var1, JavaType var2, BeanDescription var3) {
+    public JsonDeserializer<?> createTreeDeserializer(DeserializationConfig var1, JavaType var2, BeanDescription var3) {
         Class var4 = var2.getRawClass();
         JsonDeserializer var5 = this._findCustomTreeNodeDeserializer(var4, var1, var3);
         return var5 != null ? var5 : JsonNodeDeserializer.getDeserializer(var4);
     }
 
-    protected JsonDeserializer _findCustomTreeNodeDeserializer(Class var1, DeserializationConfig var2, BeanDescription var3) {
+    protected JsonDeserializer<?> _findCustomTreeNodeDeserializer(Class<? extends JsonNode> var1, DeserializationConfig var2, BeanDescription var3) {
         for (Deserializers var5 : this._factoryConfig.deserializers()) {
             JsonDeserializer var6 = var5.findTreeNodeDeserializer(var1, var2, var3);
             if (var6 != null) {
@@ -817,7 +818,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
 
         Class var8 = var2.getRawClass();
         if (var8 != String.class && var8 != Object.class) {
-            KeyDeserializer var9 = (KeyDeserializer)_keyDeserializers.get(var2);
+            KeyDeserializer var9 = _keyDeserializers.get(var2);
             if (var9 != null) {
                 return var9;
             } else {
@@ -892,12 +893,12 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return var5.buildTypeDeserializer(var1, var6, var7);
     }
 
-    protected JsonDeserializer findDeserializerFromAnnotation(DeserializationContext var1, Annotated var2) {
+    protected JsonDeserializer<Object> findDeserializerFromAnnotation(DeserializationContext var1, Annotated var2) {
         Object var3 = var1.getAnnotationIntrospector().findDeserializer(var2);
         return var3 == null ? null : var1.deserializerInstance(var2, var3);
     }
 
-    protected JavaType modifyTypeByAnnotation(DeserializationContext var1, Annotated var2, JavaType var3) {
+    protected <T extends JavaType> T modifyTypeByAnnotation(DeserializationContext var1, Annotated var2, T var3) {
         AnnotationIntrospector var4 = var1.getAnnotationIntrospector();
         Class var5 = var4.findDeserializationType(var2, var3);
         if (var5 != null) {
@@ -966,7 +967,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
             }
         }
 
-        return var3;
+        return (T)var3;
     }
 
     protected JavaType resolveType(DeserializationContext var1, BeanDescription var2, JavaType var3, AnnotatedMember var4) {
@@ -1010,7 +1011,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         return var3;
     }
 
-    protected EnumResolver constructEnumResolver(Class var1, DeserializationConfig var2, AnnotatedMethod var3) {
+    protected EnumResolver<?> constructEnumResolver(Class<?> var1, DeserializationConfig var2, AnnotatedMethod var3) {
         if (var3 != null) {
             Method var4 = var3.getAnnotated();
             if (var2.canOverrideAccessModifiers()) {
@@ -1056,7 +1057,7 @@ public abstract class BasicDeserializerFactory extends DeserializerFactory {
         } catch (ClassNotFoundException var3) {
         }
 
-        _collectionFallbacks = new HashMap();
+        _collectionFallbacks = new HashMap<>();
         _collectionFallbacks.put(Collection.class.getName(), ArrayList.class);
         _collectionFallbacks.put(List.class.getName(), ArrayList.class);
         _collectionFallbacks.put(Set.class.getName(), HashSet.class);

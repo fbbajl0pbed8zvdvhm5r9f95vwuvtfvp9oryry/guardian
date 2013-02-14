@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JdkDeserializers$URLDeserializer extends FromStringDeserializer {
+public class JdkDeserializers$URLDeserializer extends FromStringDeserializer<URL> {
     public JdkDeserializers$URLDeserializer() {
         super(URL.class);
     }

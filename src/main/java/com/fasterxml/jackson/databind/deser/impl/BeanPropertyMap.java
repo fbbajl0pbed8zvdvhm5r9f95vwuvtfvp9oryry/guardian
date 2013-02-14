@@ -11,12 +11,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class BeanPropertyMap implements Iterable {
+public final class BeanPropertyMap implements Iterable<SettableBeanProperty> {
     private final BeanPropertyMap$Bucket[] _buckets;
     private final int _hashMask;
     private final int _size;
 
-    public BeanPropertyMap(Collection var1) {
+    public BeanPropertyMap(Collection<SettableBeanProperty> var1) {
         this._size = var1.size();
         int var2 = findSize(this._size);
         this._hashMask = var2 - 1;
@@ -106,7 +106,7 @@ public final class BeanPropertyMap implements Iterable {
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<SettableBeanProperty> iterator() {
         return new BeanPropertyMap$IteratorImpl(this._buckets);
     }
 

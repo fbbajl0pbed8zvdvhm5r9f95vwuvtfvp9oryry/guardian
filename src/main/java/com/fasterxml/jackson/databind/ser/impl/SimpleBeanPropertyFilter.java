@@ -12,7 +12,7 @@ public abstract class SimpleBeanPropertyFilter implements BeanPropertyFilter {
     protected SimpleBeanPropertyFilter() {
     }
 
-    public static SimpleBeanPropertyFilter filterOutAllExcept(Set var0) {
+    public static SimpleBeanPropertyFilter filterOutAllExcept(Set<String> var0) {
         return new SimpleBeanPropertyFilter$FilterExceptFilter(var0);
     }
 
@@ -22,7 +22,7 @@ public abstract class SimpleBeanPropertyFilter implements BeanPropertyFilter {
         return new SimpleBeanPropertyFilter$FilterExceptFilter(var1);
     }
 
-    public static SimpleBeanPropertyFilter serializeAllExcept(Set var0) {
+    public static SimpleBeanPropertyFilter serializeAllExcept(Set<String> var0) {
         return new SimpleBeanPropertyFilter$SerializeExceptFilter(var0);
     }
 

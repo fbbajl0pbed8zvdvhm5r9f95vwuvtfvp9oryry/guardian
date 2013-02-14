@@ -8,6 +8,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface ContextualDeserializer {
-    JsonDeserializer createContextual(DeserializationContext deserializationContext, BeanProperty beanProperty);
+    JsonDeserializer<?> createContextual(DeserializationContext deserializationContext, BeanProperty beanProperty);
 }
 

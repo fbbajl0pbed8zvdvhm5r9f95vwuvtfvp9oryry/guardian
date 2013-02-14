@@ -35,7 +35,7 @@ public final class AnnotatedField extends AnnotatedMember {
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._annotations.get(var1);
     }
 
@@ -45,12 +45,12 @@ public final class AnnotatedField extends AnnotatedMember {
     }
 
     @Override
-    public Class getRawType() {
+    public Class<?> getRawType() {
         return this._field.getType();
     }
 
     @Override
-    public Class getDeclaringClass() {
+    public Class<?> getDeclaringClass() {
         return this._field.getDeclaringClass();
     }
 

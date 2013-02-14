@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 public class BoxPool {
     private final int trimPeriod;
     private final int trimSize;
-    private final List boxes = new ArrayList();
+    private final List<Box> boxes = new ArrayList<>();
     private int sizeThisTick = 0;
     private int activeSize = 0;
     private int ticks = 0;
@@ -24,7 +24,7 @@ public class BoxPool {
             var13 = new Box(var1, var3, var5, var7, var9, var11);
             this.boxes.add(var13);
         } else {
-            var13 = (Box)this.boxes.get(this.sizeThisTick);
+            var13 = this.boxes.get(this.sizeThisTick);
             var13.set(var1, var3, var5, var7, var9, var11);
         }
 

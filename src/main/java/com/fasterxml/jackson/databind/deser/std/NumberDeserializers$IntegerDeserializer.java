@@ -9,8 +9,8 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class NumberDeserializers$IntegerDeserializer extends NumberDeserializers$PrimitiveOrWrapperDeserializer {
-    public NumberDeserializers$IntegerDeserializer(Class var1, Integer var2) {
+public final class NumberDeserializers$IntegerDeserializer extends NumberDeserializers$PrimitiveOrWrapperDeserializer<Integer> {
+    public NumberDeserializers$IntegerDeserializer(Class<Integer> var1, Integer var2) {
         super(var1, var2);
     }
 

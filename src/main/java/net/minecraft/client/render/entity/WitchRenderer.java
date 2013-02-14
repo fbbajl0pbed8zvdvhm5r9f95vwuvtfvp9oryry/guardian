@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.entity.WitchModel;
 import net.minecraft.entity.mob.monster.WitchEntity;
@@ -11,7 +12,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WitchRenderer extends MobRenderer {
+public class WitchRenderer extends MobRenderer<WitchEntity> {
     private WitchModel model = (WitchModel)this.model;
     private int version = this.model.getVersion();
 
@@ -22,7 +23,7 @@ public class WitchRenderer extends MobRenderer {
     public void render(WitchEntity var1, double var2, double var4, double var6, float var8, float var9) {
         ItemStack var10 = var1.getDisplayItemInHand();
         if (this.model.getVersion() != this.version) {
-            System.out.println("Updating witch model");
+            Minecraft.getInstance().getLogger().info("Loaded new witch model");
             this.model = this.model = new WitchModel(0.0F);
             this.version = this.model.getVersion();
         }

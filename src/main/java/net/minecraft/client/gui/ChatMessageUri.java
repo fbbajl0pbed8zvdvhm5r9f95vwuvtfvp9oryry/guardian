@@ -2,12 +2,11 @@ package net.minecraft.client.gui;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.text.StringUtils;
 
@@ -50,7 +49,7 @@ public class ChatMessageUri {
 
                 return new URI(var3);
             } catch (URISyntaxException var4) {
-                Logger.getLogger("Minecraft").log(Level.SEVERE, "Couldn't create URI from chat", var4);
+                Minecraft.getInstance().getLogger().severe("Couldn't create URI from chat", var4);
             }
         }
 

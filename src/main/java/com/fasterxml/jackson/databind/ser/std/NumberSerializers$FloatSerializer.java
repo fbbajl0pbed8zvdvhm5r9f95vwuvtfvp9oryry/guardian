@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class NumberSerializers$FloatSerializer extends StdScalarSerializer {
+public final class NumberSerializers$FloatSerializer extends StdScalarSerializer<Float> {
     static final NumberSerializers$FloatSerializer instance = new NumberSerializers$FloatSerializer();
 
     public NumberSerializers$FloatSerializer() {

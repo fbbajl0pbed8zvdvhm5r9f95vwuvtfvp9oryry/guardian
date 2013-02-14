@@ -10,9 +10,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class AnnotatedConstructor extends AnnotatedWithParams {
-    protected final Constructor _constructor;
+    protected final Constructor<?> _constructor;
 
-    public AnnotatedConstructor(Constructor var1, AnnotationMap var2, AnnotationMap[] var3) {
+    public AnnotatedConstructor(Constructor<?> var1, AnnotationMap var2, AnnotationMap[] var3) {
         super(var2, var3);
         if (var1 == null) {
             throw new IllegalArgumentException("Null constructor not allowed");
@@ -25,7 +25,7 @@ public final class AnnotatedConstructor extends AnnotatedWithParams {
         return new AnnotatedConstructor(this._constructor, var1, this._paramAnnotations);
     }
 
-    public Constructor getAnnotated() {
+    public Constructor<?> getAnnotated() {
         return this._constructor;
     }
 
@@ -45,7 +45,7 @@ public final class AnnotatedConstructor extends AnnotatedWithParams {
     }
 
     @Override
-    public Class getRawType() {
+    public Class<?> getRawType() {
         return this._constructor.getDeclaringClass();
     }
 
@@ -60,7 +60,7 @@ public final class AnnotatedConstructor extends AnnotatedWithParams {
     }
 
     @Override
-    public Class getRawParameterType(int var1) {
+    public Class<?> getRawParameterType(int var1) {
         Class[] var2 = this._constructor.getParameterTypes();
         return var1 >= var2.length ? null : var2[var1];
     }
@@ -87,7 +87,7 @@ public final class AnnotatedConstructor extends AnnotatedWithParams {
     }
 
     @Override
-    public Class getDeclaringClass() {
+    public Class<?> getDeclaringClass() {
         return this._constructor.getDeclaringClass();
     }
 

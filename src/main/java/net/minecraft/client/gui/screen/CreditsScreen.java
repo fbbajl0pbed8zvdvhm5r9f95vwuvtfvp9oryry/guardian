@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class CreditsScreen extends Screen {
     private int ticksOpen = 0;
-    private List creditTextLines;
+    private List<String> creditTextLines;
     private int creditsHeight = 0;
     private float speed = 0.5F;
 
@@ -50,7 +50,7 @@ public class CreditsScreen extends Screen {
     @Override
     public void init() {
         if (this.creditTextLines == null) {
-            this.creditTextLines = new ArrayList();
+            this.creditTextLines = new ArrayList<>();
 
             try {
                 String var1 = "";
@@ -151,7 +151,7 @@ public class CreditsScreen extends Screen {
             }
 
             if (var9 + var8 + 12.0F + 8.0F > 0.0F && var9 + var8 < this.height) {
-                String var13 = (String)this.creditTextLines.get(var10);
+                String var13 = this.creditTextLines.get(var10);
                 if (var13.startsWith("[C]")) {
                     this.textRenderer.drawWithShadow(var13.substring(3), var6 + (var5 - this.textRenderer.getWidth(var13.substring(3))) / 2, var9, 16777215);
                 } else {

@@ -9,9 +9,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class StdKeyDeserializer extends KeyDeserializer {
-    protected final Class _keyClass;
+    protected final Class<?> _keyClass;
 
-    protected StdKeyDeserializer(Class var1) {
+    protected StdKeyDeserializer(Class<?> var1) {
         this._keyClass = var1;
     }
 
@@ -37,7 +37,7 @@ public abstract class StdKeyDeserializer extends KeyDeserializer {
         }
     }
 
-    public Class getKeyClass() {
+    public Class<?> getKeyClass() {
         return this._keyClass;
     }
 

@@ -20,12 +20,12 @@ class ConfigureRealmsWorldScreen__C_4754230 extends AbstractRealmsWorldScreen {
 
     @Override
     protected int getInvitesListSize() {
-        return ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invites.size() + 1;
+        return ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invited.size() + 1;
     }
 
     @Override
     protected void m_5481345(int var1, boolean var2) {
-        if (var1 < ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invites.size()) {
+        if (var1 < ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invited.size()) {
             ConfigureRealmsWorldScreen.m_1737841(this.f_4066839, var1);
         }
     }
@@ -46,13 +46,13 @@ class ConfigureRealmsWorldScreen__C_4754230 extends AbstractRealmsWorldScreen {
 
     @Override
     protected void m_9650849(int var1, int var2, int var3, int var4, Tesselator var5) {
-        if (var1 < ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invites.size()) {
+        if (var1 < ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invited.size()) {
             this.m_5035569(var1, var2, var3, var4, var5);
         }
     }
 
     private void m_5035569(int var1, int var2, int var3, int var4, Tesselator var5) {
-        String var6 = (String)ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invites.get(var1);
+        String var6 = ConfigureRealmsWorldScreen.m_9964867(this.f_4066839).invited.get(var1);
         this.f_4066839.drawString(ConfigureRealmsWorldScreen.m_5847472(this.f_4066839), var6, var2 + 2, var3 + 1, 16777215);
     }
 }

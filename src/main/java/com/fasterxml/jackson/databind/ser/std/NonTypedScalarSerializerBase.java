@@ -7,14 +7,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class NonTypedScalarSerializerBase extends StdScalarSerializer {
-    protected NonTypedScalarSerializerBase(Class var1) {
+public abstract class NonTypedScalarSerializerBase<T> extends StdScalarSerializer<T> {
+    protected NonTypedScalarSerializerBase(Class<T> var1) {
         super(var1);
     }
 
     @Override
-    public final void serializeWithType(Object var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
-        this.serialize(var1, var2, var3);
+    public final void serializeWithType(T var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+        this.serialize((T)var1, var2, var3);
     }
 }
 

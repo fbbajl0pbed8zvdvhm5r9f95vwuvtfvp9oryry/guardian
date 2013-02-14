@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class ClassKey implements Comparable {
+public final class ClassKey implements Comparable<ClassKey> {
     private String _className;
-    private Class _class;
+    private Class<?> _class;
     private int _hashCode;
 
     public ClassKey() {
@@ -15,13 +15,13 @@ public final class ClassKey implements Comparable {
         this._hashCode = 0;
     }
 
-    public ClassKey(Class var1) {
+    public ClassKey(Class<?> var1) {
         this._class = var1;
         this._className = var1.getName();
         this._hashCode = this._className.hashCode();
     }
 
-    public void reset(Class var1) {
+    public void reset(Class<?> var1) {
         this._class = var1;
         this._className = var1.getName();
         this._hashCode = this._className.hashCode();

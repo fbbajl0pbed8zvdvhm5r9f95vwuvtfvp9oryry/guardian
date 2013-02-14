@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class JdkDeserializers {
-    public static StdDeserializer[] all() {
+    public static StdDeserializer<?>[] all() {
         return new StdDeserializer[]{
             new JdkDeserializers$StringDeserializer(),
             new JdkDeserializers$UUIDDeserializer(),

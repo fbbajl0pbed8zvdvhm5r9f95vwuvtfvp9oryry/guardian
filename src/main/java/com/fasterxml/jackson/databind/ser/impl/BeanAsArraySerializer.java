@@ -27,7 +27,7 @@ public class BeanAsArraySerializer extends BeanSerializerBase {
     }
 
     @Override
-    public JsonSerializer unwrappingSerializer(NameTransformer var1) {
+    public JsonSerializer<Object> unwrappingSerializer(NameTransformer var1) {
         return this._defaultSerializer.unwrappingSerializer(var1);
     }
 

@@ -25,7 +25,7 @@ public class Screen extends GuiElement {
     protected Minecraft minecraft;
     public int width;
     public int height;
-    protected List buttons = new ArrayList();
+    protected List<ButtonWidget> buttons = new ArrayList<>();
     public boolean passEvents = false;
     protected TextRenderer textRenderer;
     public ParticlesGui particlesGui;
@@ -36,7 +36,7 @@ public class Screen extends GuiElement {
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
-            ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
+            ButtonWidget var5 = this.buttons.get(var4);
             var5.render(this.minecraft, var1, var2);
         }
     }
@@ -71,7 +71,7 @@ public class Screen extends GuiElement {
     protected void mouseClicked(int var1, int var2, int var3) {
         if (var3 == 0) {
             for (int var4 = 0; var4 < this.buttons.size(); var4++) {
-                ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
+                ButtonWidget var5 = this.buttons.get(var4);
                 if (var5.mouseClicked(this.minecraft, var1, var2)) {
                     this.lastClickedButton = var5;
                     this.minecraft.soundEngine.play("random.click", 1.0F, 1.0F);

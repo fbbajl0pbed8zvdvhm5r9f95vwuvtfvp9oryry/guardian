@@ -47,15 +47,15 @@ import net.fabricmc.api.Environment;
 @Consumes("*/*")
 @Produces("*/*")
 @Environment(EnvType.CLIENT)
-public class JacksonJsonProvider implements Versioned, MessageBodyReader, MessageBodyWriter {
+public class JacksonJsonProvider implements Versioned, MessageBodyReader<Object>, MessageBodyWriter<Object> {
     public static final Annotations[] BASIC_ANNOTATIONS = new Annotations[]{Annotations.JACKSON};
-    public static final HashSet _untouchables = new HashSet();
-    public static final Class[] _unreadableClasses = new Class[]{InputStream.class, Reader.class};
-    public static final Class[] _unwritableClasses = new Class[]{OutputStream.class, Writer.class, StreamingOutput.class, Response.class};
-    protected final LRUMap _readers = new LRUMap(16, 120);
-    protected final LRUMap _writers = new LRUMap(16, 120);
+    public static final HashSet<ClassKey> _untouchables = new HashSet<>();
+    public static final Class<?>[] _unreadableClasses = new Class[]{InputStream.class, Reader.class};
+    public static final Class<?>[] _unwritableClasses = new Class[]{OutputStream.class, Writer.class, StreamingOutput.class, Response.class};
+    protected final LRUMap<AnnotationBundleKey, EndpointConfig> _readers = new LRUMap<>(16, 120);
+    protected final LRUMap<AnnotationBundleKey, EndpointConfig> _writers = new LRUMap<>(16, 120);
     protected final MapperConfigurator _mapperConfig;
-    protected HashSet _cfgCustomUntouchables;
+    protected HashSet<ClassKey> _cfgCustomUntouchables;
     protected String _jsonpFunctionName;
     @Context
     protected Providers _providers;
@@ -159,9 +159,9 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
         return this;
     }
 
-    public void addUntouchable(Class var1) {
+    public void addUntouchable(Class<?> var1) {
         if (this._cfgCustomUntouchables == null) {
-            this._cfgCustomUntouchables = new HashSet();
+            this._cfgCustomUntouchables = new HashSet<>();
         }
 
         this._cfgCustomUntouchables.add(new ClassKey(var1));
@@ -172,7 +172,7 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
     }
 
     @Override
-    public boolean isReadable(Class var1, Type var2, Annotation[] var3, MediaType var4) {
+    public boolean isReadable(Class<?> var1, Type var2, Annotation[] var3, MediaType var4) {
         if (!this.isJsonType(var4)) {
             return false;
         }
@@ -202,11 +202,11 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
     }
 
     @Override
-    public Object readFrom(Class var1, Type var2, Annotation[] var3, MediaType var4, MultivaluedMap var5, InputStream var6) {
+    public Object readFrom(Class<Object> var1, Type var2, Annotation[] var3, MediaType var4, MultivaluedMap<String, String> var5, InputStream var6) {
         AnnotationBundleKey var7 = new AnnotationBundleKey(var3);
         EndpointConfig var8;
         synchronized (this._readers) {
-            var8 = (EndpointConfig)this._readers.get(var7);
+            var8 = this._readers.get(var7);
         }
 
         if (var8 == null) {
@@ -223,12 +223,12 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
     }
 
     @Override
-    public long getSize(Object var1, Class var2, Type var3, Annotation[] var4, MediaType var5) {
+    public long getSize(Object var1, Class<?> var2, Type var3, Annotation[] var4, MediaType var5) {
         return -1L;
     }
 
     @Override
-    public boolean isWriteable(Class var1, Type var2, Annotation[] var3, MediaType var4) {
+    public boolean isWriteable(Class<?> var1, Type var2, Annotation[] var3, MediaType var4) {
         if (!this.isJsonType(var4)) {
             return false;
         }
@@ -247,11 +247,11 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
     }
 
     @Override
-    public void writeTo(Object var1, Class var2, Type var3, Annotation[] var4, MediaType var5, MultivaluedMap var6, OutputStream var7) {
+    public void writeTo(Object var1, Class<?> var2, Type var3, Annotation[] var4, MediaType var5, MultivaluedMap<String, Object> var6, OutputStream var7) {
         AnnotationBundleKey var8 = new AnnotationBundleKey(var4);
         EndpointConfig var9;
         synchronized (this._writers) {
-            var9 = (EndpointConfig)this._writers.get(var8);
+            var9 = this._writers.get(var8);
         }
 
         if (var9 == null) {
@@ -285,7 +285,7 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
         var18.writeValue(var12, var1);
     }
 
-    protected JsonEncoding findEncoding(MediaType var1, MultivaluedMap var2) {
+    protected JsonEncoding findEncoding(MediaType var1, MultivaluedMap<String, Object> var2) {
         return JsonEncoding.UTF8;
     }
 
@@ -298,7 +298,7 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
         return "json".equalsIgnoreCase(var2) || var2.endsWith("+json");
     }
 
-    public ObjectMapper locateMapper(Class var1, MediaType var2) {
+    public ObjectMapper locateMapper(Class<?> var1, MediaType var2) {
         ObjectMapper var3 = this._mapperConfig.getConfiguredMapper();
         if (var3 == null) {
             if (this._providers != null) {
@@ -320,7 +320,7 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
         return var3;
     }
 
-    protected static boolean _containedIn(Class var0, HashSet var1) {
+    protected static boolean _containedIn(Class<?> var0, HashSet<ClassKey> var1) {
         if (var1 != null) {
             ClassKey var2 = new ClassKey(var0);
             if (var1.contains(var2)) {
@@ -338,16 +338,16 @@ public class JacksonJsonProvider implements Versioned, MessageBodyReader, Messag
         return false;
     }
 
-    private static List findSuperTypes(Class var0, Class var1) {
-        return findSuperTypes(var0, var1, new ArrayList(8));
+    private static List<Class<?>> findSuperTypes(Class<?> var0, Class<?> var1) {
+        return findSuperTypes(var0, var1, new ArrayList<>(8));
     }
 
-    private static List findSuperTypes(Class var0, Class var1, List var2) {
+    private static List<Class<?>> findSuperTypes(Class<?> var0, Class<?> var1, List<Class<?>> var2) {
         _addSuperTypes(var0, var1, var2, false);
         return var2;
     }
 
-    private static void _addSuperTypes(Class var0, Class var1, Collection var2, boolean var3) {
+    private static void _addSuperTypes(Class<?> var0, Class<?> var1, Collection<Class<?>> var2, boolean var3) {
         if (var0 != var1 && var0 != null && var0 != Object.class) {
             if (var3) {
                 if (var2.contains(var0)) {

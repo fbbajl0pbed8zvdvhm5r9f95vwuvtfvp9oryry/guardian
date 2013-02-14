@@ -8,9 +8,9 @@ import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
 public class DecorationItem extends Item {
-    private final Class type;
+    private final Class<? extends DecorationEntity> type;
 
-    public DecorationItem(int var1, Class var2) {
+    public DecorationItem(int var1, Class<? extends DecorationEntity> var2) {
         super(var1);
         this.type = var2;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);

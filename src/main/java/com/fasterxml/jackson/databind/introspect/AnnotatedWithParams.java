@@ -33,7 +33,7 @@ public abstract class AnnotatedWithParams extends AnnotatedMember {
         return this.getParameter(var1);
     }
 
-    protected JavaType getType(TypeBindings var1, TypeVariable[] var2) {
+    protected JavaType getType(TypeBindings var1, TypeVariable<?>[] var2) {
         if (var2 != null && var2.length > 0) {
             var1 = var1.childInstance();
 
@@ -50,7 +50,7 @@ public abstract class AnnotatedWithParams extends AnnotatedMember {
     }
 
     @Override
-    public final Annotation getAnnotation(Class var1) {
+    public final <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._annotations.get(var1);
     }
 
@@ -64,7 +64,7 @@ public abstract class AnnotatedWithParams extends AnnotatedMember {
 
     public abstract int getParameterCount();
 
-    public abstract Class getRawParameterType(int i);
+    public abstract Class<?> getRawParameterType(int i);
 
     public abstract Type getGenericParameterType(int i);
 

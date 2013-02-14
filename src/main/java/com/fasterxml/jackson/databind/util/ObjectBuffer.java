@@ -47,15 +47,15 @@ public final class ObjectBuffer {
         return var4;
     }
 
-    public Object[] completeAndClearBuffer(Object[] var1, int var2, Class var3) {
+    public <T> T[] completeAndClearBuffer(Object[] var1, int var2, Class<T> var3) {
         int var4 = var2 + this._bufferedEntryCount;
         Object[] var5 = (Object[])Array.newInstance(var3, var4);
         this._copyTo(var5, var4, var1, var2);
         this._reset();
-        return var5;
+        return (T[])var5;
     }
 
-    public void completeAndClearBuffer(Object[] var1, int var2, List var3) {
+    public void completeAndClearBuffer(Object[] var1, int var2, List<Object> var3) {
         for (ObjectBuffer$Node var4 = this._bufferHead; var4 != null; var4 = var4.next()) {
             Object[] var5 = var4.getData();
             int var6 = 0;

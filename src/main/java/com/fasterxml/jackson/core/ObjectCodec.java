@@ -8,19 +8,19 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class ObjectCodec {
-    public abstract Object readValue(JsonParser jsonParser, Class class_);
+    public abstract <T> T readValue(JsonParser jsonParser, Class<T> class_);
 
-    public abstract Object readValue(JsonParser jsonParser, TypeReference typeReference);
+    public abstract <T> T readValue(JsonParser jsonParser, TypeReference<?> typeReference);
 
-    public abstract Object readValue(JsonParser jsonParser, ResolvedType resolvedType);
+    public abstract <T> T readValue(JsonParser jsonParser, ResolvedType resolvedType);
 
-    public abstract TreeNode readTree(JsonParser jsonParser);
+    public abstract <T extends TreeNode> T readTree(JsonParser jsonParser);
 
-    public abstract Iterator readValues(JsonParser jsonParser, Class class_);
+    public abstract <T> Iterator<T> readValues(JsonParser jsonParser, Class<T> class_);
 
-    public abstract Iterator readValues(JsonParser jsonParser, TypeReference typeReference);
+    public abstract <T> Iterator<T> readValues(JsonParser jsonParser, TypeReference<?> typeReference);
 
-    public abstract Iterator readValues(JsonParser jsonParser, ResolvedType resolvedType);
+    public abstract <T> Iterator<T> readValues(JsonParser jsonParser, ResolvedType resolvedType);
 
     public abstract void writeValue(JsonGenerator jsonGenerator, Object object);
 
@@ -30,7 +30,7 @@ public abstract class ObjectCodec {
 
     public abstract JsonParser treeAsTokens(TreeNode treeNode);
 
-    public abstract Object treeToValue(TreeNode treeNode, Class class_);
+    public abstract <T> T treeToValue(TreeNode treeNode, Class<T> class_);
 
     public abstract JsonFactory getJsonFactory();
 }

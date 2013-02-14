@@ -9,12 +9,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class StaticListSerializerBase extends StdSerializer {
-    public StaticListSerializerBase(Class var1) {
+public abstract class StaticListSerializerBase<T extends Collection<?>> extends StdSerializer<T> {
+    public StaticListSerializerBase(Class<?> var1) {
         super(var1, false);
     }
 
-    public boolean isEmpty(Collection var1) {
+    public boolean isEmpty(T var1) {
         return var1 == null || var1.size() == 0;
     }
 

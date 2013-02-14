@@ -10,21 +10,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class MappingIterator implements Iterator {
-    protected static final MappingIterator EMPTY_ITERATOR = new MappingIterator(null, null, null, null, false, null);
+public class MappingIterator<T> implements Iterator<T> {
+    protected static final MappingIterator<?> EMPTY_ITERATOR = new MappingIterator(null, null, null, null, false, null);
     protected final JavaType _type;
     protected final DeserializationContext _context;
-    protected final JsonDeserializer _deserializer;
+    protected final JsonDeserializer<T> _deserializer;
     protected JsonParser _parser;
     protected final boolean _closeParser;
     protected boolean _hasNextChecked;
-    protected final Object _updatedValue;
+    protected final T _updatedValue;
 
-    protected MappingIterator(JavaType var1, JsonParser var2, DeserializationContext var3, JsonDeserializer var4) {
+    protected MappingIterator(JavaType var1, JsonParser var2, DeserializationContext var3, JsonDeserializer<?> var4) {
         this(var1, var2, var3, var4, true, null);
     }
 
-    protected MappingIterator(JavaType var1, JsonParser var2, DeserializationContext var3, JsonDeserializer var4, boolean var5, Object var6) {
+    protected MappingIterator(JavaType var1, JsonParser var2, DeserializationContext var3, JsonDeserializer<?> var4, boolean var5, Object var6) {
         this._type = var1;
         this._parser = var2;
         this._context = var3;
@@ -40,12 +40,12 @@ public class MappingIterator implements Iterator {
         if (var6 == null) {
             this._updatedValue = null;
         } else {
-            this._updatedValue = var6;
+            this._updatedValue = (T)var6;
         }
     }
 
-    protected static MappingIterator emptyIterator() {
-        return EMPTY_ITERATOR;
+    protected static <T> MappingIterator<T> emptyIterator() {
+        return (MappingIterator<T>)EMPTY_ITERATOR;
     }
 
     @Override
@@ -60,7 +60,7 @@ public class MappingIterator implements Iterator {
     }
 
     @Override
-    public Object next() {
+    public T next() {
         try {
             return this.nextValue();
         } catch (JsonMappingException var2) {
@@ -104,7 +104,7 @@ public class MappingIterator implements Iterator {
         return true;
     }
 
-    public Object nextValue() {
+    public T nextValue() {
         if (!this._hasNextChecked && !this.hasNextValue()) {
             throw new NoSuchElementException();
         }
@@ -123,7 +123,7 @@ public class MappingIterator implements Iterator {
         }
 
         this._parser.clearCurrentToken();
-        return var1;
+        return (T)var1;
     }
 }
 

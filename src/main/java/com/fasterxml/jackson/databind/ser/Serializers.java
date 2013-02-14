@@ -15,48 +15,48 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Serializers {
-    JsonSerializer findSerializer(SerializationConfig serializationConfig, JavaType javaType, BeanDescription beanDescription);
+    JsonSerializer<?> findSerializer(SerializationConfig serializationConfig, JavaType javaType, BeanDescription beanDescription);
 
-    JsonSerializer findArraySerializer(
+    JsonSerializer<?> findArraySerializer(
         SerializationConfig serializationConfig,
         ArrayType arrayType,
         BeanDescription beanDescription,
         TypeSerializer typeSerializer,
-        JsonSerializer jsonSerializer
+        JsonSerializer<Object> jsonSerializer
     );
 
-    JsonSerializer findCollectionSerializer(
+    JsonSerializer<?> findCollectionSerializer(
         SerializationConfig serializationConfig,
         CollectionType collectionType,
         BeanDescription beanDescription,
         TypeSerializer typeSerializer,
-        JsonSerializer jsonSerializer
+        JsonSerializer<Object> jsonSerializer
     );
 
-    JsonSerializer findCollectionLikeSerializer(
+    JsonSerializer<?> findCollectionLikeSerializer(
         SerializationConfig serializationConfig,
         CollectionLikeType collectionLikeType,
         BeanDescription beanDescription,
         TypeSerializer typeSerializer,
-        JsonSerializer jsonSerializer
+        JsonSerializer<Object> jsonSerializer
     );
 
-    JsonSerializer findMapSerializer(
+    JsonSerializer<?> findMapSerializer(
         SerializationConfig serializationConfig,
         MapType mapType,
         BeanDescription beanDescription,
-        JsonSerializer jsonSerializer,
+        JsonSerializer<Object> jsonSerializer,
         TypeSerializer typeSerializer,
-        JsonSerializer jsonSerializer2
+        JsonSerializer<Object> jsonSerializer2
     );
 
-    JsonSerializer findMapLikeSerializer(
+    JsonSerializer<?> findMapLikeSerializer(
         SerializationConfig serializationConfig,
         MapLikeType mapLikeType,
         BeanDescription beanDescription,
-        JsonSerializer jsonSerializer,
+        JsonSerializer<Object> jsonSerializer,
         TypeSerializer typeSerializer,
-        JsonSerializer jsonSerializer2
+        JsonSerializer<Object> jsonSerializer2
     );
 }
 

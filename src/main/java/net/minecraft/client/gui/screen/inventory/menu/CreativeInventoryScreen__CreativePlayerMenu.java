@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
-    public List items = new ArrayList();
+    public List<ItemStack> items = new ArrayList<>();
 
     public CreativeInventoryScreen__CreativePlayerMenu(PlayerEntity var1) {
         PlayerInventory var2 = var1.inventory;
@@ -46,7 +46,7 @@ class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
             for (int var5 = 0; var5 < 9; var5++) {
                 int var6 = var5 + (var4 + var3) * 9;
                 if (var6 >= 0 && var6 < this.items.size()) {
-                    CreativeInventoryScreen.getInventory().setItem(var5 + var4 * 9, (ItemStack)this.items.get(var6));
+                    CreativeInventoryScreen.getInventory().setItem(var5 + var4 * 9, this.items.get(var6));
                 } else {
                     CreativeInventoryScreen.getInventory().setItem(var5 + var4 * 9, null);
                 }
@@ -65,7 +65,7 @@ class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
     @Override
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
         if (var2 >= this.slots.size() - 9 && var2 < this.slots.size()) {
-            InventorySlot var3 = (InventorySlot)this.slots.get(var2);
+            InventorySlot var3 = this.slots.get(var2);
             if (var3 != null && var3.hasItem()) {
                 var3.setItem(null);
             }

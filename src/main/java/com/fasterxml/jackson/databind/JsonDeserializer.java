@@ -9,10 +9,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class JsonDeserializer {
-    public abstract Object deserialize(JsonParser jsonParser, DeserializationContext deserializationContext);
+public abstract class JsonDeserializer<T> {
+    public abstract T deserialize(JsonParser jsonParser, DeserializationContext deserializationContext);
 
-    public Object deserialize(JsonParser var1, DeserializationContext var2, Object var3) {
+    public T deserialize(JsonParser var1, DeserializationContext var2, T var3) {
         throw new UnsupportedOperationException("Can not update object of type " + var3.getClass().getName());
     }
 
@@ -20,19 +20,19 @@ public abstract class JsonDeserializer {
         return var3.deserializeTypedFromAny(var1, var2);
     }
 
-    public JsonDeserializer unwrappingDeserializer(NameTransformer var1) {
+    public JsonDeserializer<T> unwrappingDeserializer(NameTransformer var1) {
         return this;
     }
 
-    public Object getNullValue() {
+    public T getNullValue() {
         return null;
     }
 
-    public Object getEmptyValue() {
+    public T getEmptyValue() {
         return this.getNullValue();
     }
 
-    public Collection getKnownPropertyNames() {
+    public Collection<Object> getKnownPropertyNames() {
         return null;
     }
 

@@ -47,8 +47,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BeanDeserializerFactory extends BasicDeserializerFactory {
-    private static final Class[] INIT_CAUSE_PARAMS = new Class[]{Throwable.class};
-    private static final Class[] NO_VIEWS = new Class[0];
+    private static final Class<?>[] INIT_CAUSE_PARAMS = new Class[]{Throwable.class};
+    private static final Class<?>[] NO_VIEWS = new Class[0];
     public static final BeanDeserializerFactory instance = new BeanDeserializerFactory(new DeserializerFactoryConfig());
 
     public BeanDeserializerFactory(DeserializerFactoryConfig var1) {
@@ -71,7 +71,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         }
     }
 
-    protected JsonDeserializer _findCustomBeanDeserializer(JavaType var1, DeserializationConfig var2, BeanDescription var3) {
+    protected JsonDeserializer<Object> _findCustomBeanDeserializer(JavaType var1, DeserializationConfig var2, BeanDescription var3) {
         for (Deserializers var5 : this._factoryConfig.deserializers()) {
             JsonDeserializer var6 = var5.findBeanDeserializer(var1, var2, var3);
             if (var6 != null) {
@@ -83,7 +83,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createBeanDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
+    public JsonDeserializer<Object> createBeanDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
         DeserializationConfig var4 = var1.getConfig();
         JsonDeserializer var5 = this._findCustomBeanDeserializer(var2, var4, var3);
         if (var5 != null) {
@@ -111,15 +111,15 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
     }
 
     @Override
-    public JsonDeserializer createBuilderBasedDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3, Class var4) {
+    public JsonDeserializer<Object> createBuilderBasedDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3, Class<?> var4) {
         JavaType var5 = var1.constructType(var4);
         BeanDescription var6 = var1.getConfig().introspectForBuilder(var5);
         return this.buildBuilderBasedDeserializer(var1, var2, var6);
     }
 
-    protected JsonDeserializer findStdDeserializer(DeserializationConfig var1, JavaType var2) {
+    protected JsonDeserializer<Object> findStdDeserializer(DeserializationConfig var1, JavaType var2) {
         Class var3 = var2.getRawClass();
-        JsonDeserializer var4 = (JsonDeserializer)_simpleDeserializers.get(new ClassKey(var3));
+        JsonDeserializer var4 = _simpleDeserializers.get(new ClassKey(var3));
         if (var4 != null) {
             return var4;
         }
@@ -154,7 +154,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         return null;
     }
 
-    public JsonDeserializer buildBeanDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
+    public JsonDeserializer<Object> buildBeanDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
         ValueInstantiator var4 = this.findValueInstantiator(var1, var3);
         BeanDeserializerBuilder var5 = this.constructBeanDeserializerBuilder(var1, var3);
         var5.setValueInstantiator(var4);
@@ -185,7 +185,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         return var10;
     }
 
-    protected JsonDeserializer buildBuilderBasedDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
+    protected JsonDeserializer<Object> buildBuilderBasedDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
         ValueInstantiator var4 = this.findValueInstantiator(var1, var3);
         DeserializationConfig var5 = var1.getConfig();
         BeanDeserializerBuilder var6 = this.constructBeanDeserializerBuilder(var1, var3);
@@ -248,7 +248,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         }
     }
 
-    public JsonDeserializer buildThrowableDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
+    public JsonDeserializer<Object> buildThrowableDeserializer(DeserializationContext var1, JavaType var2, BeanDescription var3) {
         DeserializationConfig var4 = var1.getConfig();
         BeanDeserializerBuilder var5 = this.constructBeanDeserializerBuilder(var1, var3);
         var5.setValueInstantiator(this.findValueInstantiator(var1, var3));
@@ -358,7 +358,9 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         }
     }
 
-    protected List filterBeanProps(DeserializationContext var1, BeanDescription var2, BeanDeserializerBuilder var3, List var4, Set var5) {
+    protected List<BeanPropertyDefinition> filterBeanProps(
+        DeserializationContext var1, BeanDescription var2, BeanDeserializerBuilder var3, List<BeanPropertyDefinition> var4, Set<String> var5
+    ) {
         ArrayList var6 = new ArrayList(Math.max(4, var4.size()));
         HashMap var7 = new HashMap();
 
@@ -453,7 +455,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
 
         JsonDeserializer var9 = this.findDeserializerFromAnnotation(var1, var5);
         var8 = this.modifyTypeByAnnotation(var1, var5, var8);
-        TypeDeserializer var10 = (TypeDeserializer)var8.getTypeHandler();
+        TypeDeserializer var10 = var8.getTypeHandler();
         SettableBeanProperty var11;
         if (var5 instanceof AnnotatedMethod) {
             var11 = new MethodProperty(var3, var8, var10, var2.getClassAnnotations(), (AnnotatedMethod)var5);
@@ -482,7 +484,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         JavaType var5 = var4.getType(var2.bindingsForBeanType());
         JsonDeserializer var6 = this.findDeserializerFromAnnotation(var1, var4);
         var5 = this.modifyTypeByAnnotation(var1, var4, var5);
-        TypeDeserializer var7 = (TypeDeserializer)var5.getTypeHandler();
+        TypeDeserializer var7 = var5.getTypeHandler();
         SettableBeanProperty var8 = new SetterlessProperty(var3, var5, var7, var2.getClassAnnotations(), var4);
         if (var6 != null) {
             var8 = var8.withValueDeserializer(var6);
@@ -491,7 +493,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         return var8;
     }
 
-    protected boolean isPotentialBeanType(Class var1) {
+    protected boolean isPotentialBeanType(Class<?> var1) {
         String var2 = ClassUtil.canBeABeanType(var1);
         if (var2 != null) {
             throw new IllegalArgumentException("Can not deserialize Class " + var1.getName() + " (of type " + var2 + ") as a Bean");
@@ -507,7 +509,7 @@ public class BeanDeserializerFactory extends BasicDeserializerFactory {
         }
     }
 
-    protected boolean isIgnorableType(DeserializationConfig var1, BeanDescription var2, Class var3, Map var4) {
+    protected boolean isIgnorableType(DeserializationConfig var1, BeanDescription var2, Class<?> var3, Map<Class<?>, Boolean> var4) {
         Boolean var5 = (Boolean)var4.get(var3);
         if (var5 == null) {
             BeanDescription var6 = var1.introspectClassAnnotations(var3);

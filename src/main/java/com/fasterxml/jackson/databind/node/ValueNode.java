@@ -14,8 +14,8 @@ public abstract class ValueNode extends BaseJsonNode {
     }
 
     @Override
-    public JsonNode deepCopy() {
-        return this;
+    public <T extends JsonNode> T deepCopy() {
+        return (T)this;
     }
 
     @Override

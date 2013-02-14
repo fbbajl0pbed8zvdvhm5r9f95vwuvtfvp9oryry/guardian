@@ -23,12 +23,12 @@ public class TextureAtlas implements SpriteRegistry {
     private final String name;
     private final String path;
     private final String extension;
-    private final HashMap stitchedSprites = new HashMap();
+    private final HashMap<String, TextureAtlasSprite> stitchedSprites = new HashMap<>();
     private BufferedImage image = new BufferedImage(64, 64, 2);
     private TextureAtlasSprite missingSprite;
     private Texture texture;
-    private final List animatedSprites = new ArrayList();
-    private final Map sourcedSprites = new HashMap();
+    private final List<TextureAtlasSprite> animatedSprites = new ArrayList<>();
+    private final Map<String, TextureAtlasSprite> sourcedSprites = new HashMap<>();
 
     public TextureAtlas(int var1, String var2, String var3, BufferedImage var4) {
         this.type = var1;
@@ -94,13 +94,13 @@ public class TextureAtlas implements SpriteRegistry {
             Texture var31 = (Texture)var29.getValue();
             TextureRegion var32 = (TextureRegion)var29.getKey();
             List var10 = (List)var16.get(var32.getSprite());
-            TextureAtlasSprite var11 = (TextureAtlasSprite)this.sourcedSprites.get(var31.getPath());
+            TextureAtlasSprite var11 = this.sourcedSprites.get(var31.getPath());
             boolean var12 = false;
             if (var11 == null) {
                 var12 = true;
                 var11 = TextureAtlasSprite.of(var31.getPath());
                 if (!var31.getPath().equals("missingno")) {
-                    System.out.println("Couldn't find premade icon for " + var31.getPath() + " doing " + this.name);
+                    Minecraft.getInstance().getLogger().warning("Couldn't find premade icon for " + var31.getPath() + " doing " + this.name);
                 }
             }
 
@@ -117,13 +117,13 @@ public class TextureAtlas implements SpriteRegistry {
                 String var13 = this.path + var31.getPath() + ".txt";
                 InputStream var14 = Minecraft.getInstance().texturePacks.getSelected().getResource("/" + var13);
                 if (var14 != null) {
-                    System.out.println("Found animation info for: " + var13);
+                    Minecraft.getInstance().getLogger().info("Found animation info for: " + var13);
                     var11.loadAnimation(new BufferedReader(new InputStreamReader(var14)));
                 }
             }
         }
 
-        this.missingSprite = (TextureAtlasSprite)this.stitchedSprites.get("missingno");
+        this.missingSprite = this.stitchedSprites.get("missingno");
 
         for (TextureAtlasSprite var30 : this.sourcedSprites.values()) {
             var30.set(this.missingSprite);
@@ -153,7 +153,7 @@ public class TextureAtlas implements SpriteRegistry {
             var3.printStackTrace();
         }
 
-        TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);
+        TextureAtlasSprite var2 = this.sourcedSprites.get(var1);
         if (var2 == null) {
             var2 = TextureAtlasSprite.of(var1);
             this.sourcedSprites.put(var1, var2);

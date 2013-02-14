@@ -18,12 +18,12 @@ public class TypeBindings {
     public static final JavaType UNBOUND = new SimpleType(Object.class);
     protected final TypeFactory _typeFactory;
     protected final JavaType _contextType;
-    protected final Class _contextClass;
-    protected Map _bindings;
-    protected HashSet _placeholders;
+    protected final Class<?> _contextClass;
+    protected Map<String, JavaType> _bindings;
+    protected HashSet<String> _placeholders;
     private final TypeBindings _parentBindings;
 
-    public TypeBindings(TypeFactory var1, Class var2) {
+    public TypeBindings(TypeFactory var1, Class<?> var2) {
         this(var1, null, var2, null);
     }
 
@@ -35,14 +35,14 @@ public class TypeBindings {
         return new TypeBindings(this._typeFactory, this, this._contextClass, this._contextType);
     }
 
-    private TypeBindings(TypeFactory var1, TypeBindings var2, Class var3, JavaType var4) {
+    private TypeBindings(TypeFactory var1, TypeBindings var2, Class<?> var3, JavaType var4) {
         this._typeFactory = var1;
         this._parentBindings = var2;
         this._contextClass = var3;
         this._contextType = var4;
     }
 
-    public JavaType resolveType(Class var1) {
+    public JavaType resolveType(Class<?> var1) {
         return this._typeFactory._constructType(var1, this);
     }
 
@@ -63,7 +63,7 @@ public class TypeBindings {
             this._resolve();
         }
 
-        JavaType var2 = (JavaType)this._bindings.get(var1);
+        JavaType var2 = this._bindings.get(var1);
         if (var2 != null) {
             return var2;
         }
@@ -97,7 +97,7 @@ public class TypeBindings {
 
     public void addBinding(String var1, JavaType var2) {
         if (this._bindings == null || this._bindings.size() == 0) {
-            this._bindings = new LinkedHashMap();
+            this._bindings = new LinkedHashMap<>();
         }
 
         this._bindings.put(var1, var2);
@@ -131,7 +131,7 @@ public class TypeBindings {
 
     public void _addPlaceholder(String var1) {
         if (this._placeholders == null) {
-            this._placeholders = new HashSet();
+            this._placeholders = new HashSet<>();
         }
 
         this._placeholders.add(var1);
@@ -164,7 +164,7 @@ public class TypeBindings {
                         TypeVariable var9 = var6[var7];
                         String var10 = var9.getName();
                         if (this._bindings == null) {
-                            this._bindings = new LinkedHashMap();
+                            this._bindings = new LinkedHashMap<>();
                         } else if (this._bindings.containsKey(var10)) {
                             continue;
                         }
@@ -195,7 +195,7 @@ public class TypeBindings {
                         Type var20 = var17.getBounds()[0];
                         if (var20 != null) {
                             if (this._bindings == null) {
-                                this._bindings = new LinkedHashMap();
+                                this._bindings = new LinkedHashMap<>();
                             } else if (this._bindings.containsKey(var19)) {
                                 continue;
                             }

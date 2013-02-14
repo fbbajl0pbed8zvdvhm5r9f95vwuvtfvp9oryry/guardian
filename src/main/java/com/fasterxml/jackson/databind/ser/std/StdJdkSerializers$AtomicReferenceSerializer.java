@@ -9,12 +9,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class StdJdkSerializers$AtomicReferenceSerializer extends StdSerializer {
+public final class StdJdkSerializers$AtomicReferenceSerializer extends StdSerializer<AtomicReference<?>> {
     public StdJdkSerializers$AtomicReferenceSerializer() {
         super(AtomicReference.class, false);
     }
 
-    public void serialize(AtomicReference var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serialize(AtomicReference<?> var1, JsonGenerator var2, SerializerProvider var3) {
         var3.defaultSerializeValue(var1.get(), var2);
     }
 

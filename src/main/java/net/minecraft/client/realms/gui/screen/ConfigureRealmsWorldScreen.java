@@ -26,6 +26,9 @@ public class ConfigureRealmsWorldScreen extends Screen {
     private ButtonWidget closeButton;
     private ButtonWidget editButton;
     private ButtonWidget resetButton;
+    private ButtonWidget inviteButton;
+    private ButtonWidget uninviteButton;
+    private ButtonWidget subscriptionButton;
 
     public ConfigureRealmsWorldScreen(Screen var1, RealmsServer var2) {
         this.parent = var1;
@@ -48,18 +51,31 @@ public class ConfigureRealmsWorldScreen extends Screen {
             this.buttons
                 .add(
                     this.openButton = new ButtonWidget(
-                        0, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("mco.configure.world.buttons.open")
+                        0, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.open")
                     )
                 );
+            this.openButton.active = !this.server.expired;
         } else {
             this.buttons
                 .add(
                     this.closeButton = new ButtonWidget(
-                        1, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("mco.configure.world.buttons.close")
+                        1, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.close")
                     )
                 );
+            this.closeButton.active = !this.server.expired;
         }
 
+        this.buttons
+            .add(
+                this.subscriptionButton = new ButtonWidget(
+                    7,
+                    this.halfWidthOffset + this.buttonDelta / 2 + 2,
+                    this.lineairFunc(12),
+                    this.buttonDelta / 2 - 2,
+                    20,
+                    var1.translate("mco.configure.world.buttons.subscription")
+                )
+            );
         this.buttons
             .add(
                 this.editButton = new ButtonWidget(
@@ -78,10 +94,14 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 )
             );
         this.buttons
-            .add(new ButtonWidget(4, this.halfWidth, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.invite")));
+            .add(
+                this.inviteButton = new ButtonWidget(
+                    4, this.halfWidth, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.invite")
+                )
+            );
         this.buttons
             .add(
-                new ButtonWidget(
+                this.uninviteButton = new ButtonWidget(
                     3,
                     this.halfWidth + this.buttonDelta / 2 + 2,
                     this.lineairFunc(10),
@@ -90,8 +110,12 @@ public class ConfigureRealmsWorldScreen extends Screen {
                     var1.translate("mco.configure.world.buttons.uninvite")
                 )
             );
-        this.buttons.add(new ButtonWidget(10, this.halfWidth, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(10, this.halfWidth, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("gui.back")));
         this.instance = new ConfigureRealmsWorldScreen__C_4754230(this);
+        this.editButton.active = !this.server.expired;
+        this.resetButton.active = !this.server.expired;
+        this.inviteButton.active = !this.server.expired;
+        this.uninviteButton.active = !this.server.expired;
     }
 
     private int lineairFunc(int var1) {
@@ -123,6 +147,8 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.uninvite();
             } else if (var1.id == 6) {
                 this.minecraft.openScreen(new ConfigureRealmsServerScreen(this, this.server));
+            } else if (var1.id == 7) {
+                this.minecraft.openScreen(new RealmsSubscriptionScreen(this, this.server));
             }
         }
     }
@@ -137,7 +163,6 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.init();
             }
         } catch (RealmsException var3) {
-            System.err.println("Could not open the world");
         } catch (IOException var4) {
         }
     }
@@ -152,14 +177,13 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.init();
             }
         } catch (RealmsException var3) {
-            System.err.println("Could not close the world");
         } catch (IOException var4) {
         }
     }
 
     private void uninvite() {
-        if (this.id >= 0 && this.id < this.server.invites.size()) {
-            this.playerName = (String)this.server.invites.get(this.id);
+        if (this.id >= 0 && this.id < this.server.invited.size()) {
+            this.playerName = this.server.invited.get(this.id);
             Language var1 = Language.getInstance();
             ConfirmScreen var2 = new ConfirmScreen(this, "Warning!", var1.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
             this.minecraft.openScreen(var2);
@@ -194,7 +218,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     }
 
     private void removeInvite(int var1) {
-        this.server.invites.remove(var1);
+        this.server.invited.remove(var1);
     }
 
     @Override

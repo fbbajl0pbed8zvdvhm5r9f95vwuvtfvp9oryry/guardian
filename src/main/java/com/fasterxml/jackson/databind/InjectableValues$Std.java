@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class InjectableValues$Std extends InjectableValues {
-    protected final Map _values;
+    protected final Map<String, Object> _values;
 
     public InjectableValues$Std() {
-        this(new HashMap());
+        this(new HashMap<>());
     }
 
-    public InjectableValues$Std(Map var1) {
+    public InjectableValues$Std(Map<String, Object> var1) {
         this._values = var1;
     }
 
@@ -22,7 +22,7 @@ public class InjectableValues$Std extends InjectableValues {
         return this;
     }
 
-    public InjectableValues$Std addValue(Class var1, Object var2) {
+    public InjectableValues$Std addValue(Class<?> var1, Object var2) {
         this._values.put(var1.getName(), var2);
         return this;
     }

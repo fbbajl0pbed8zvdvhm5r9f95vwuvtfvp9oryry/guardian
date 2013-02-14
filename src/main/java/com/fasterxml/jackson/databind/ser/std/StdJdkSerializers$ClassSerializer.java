@@ -8,12 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class StdJdkSerializers$ClassSerializer extends StdScalarSerializer {
+public final class StdJdkSerializers$ClassSerializer extends StdScalarSerializer<Class<?>> {
     public StdJdkSerializers$ClassSerializer() {
         super(Class.class, false);
     }
 
-    public void serialize(Class var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serialize(Class<?> var1, JsonGenerator var2, SerializerProvider var3) {
         var2.writeString(var1.getName());
     }
 

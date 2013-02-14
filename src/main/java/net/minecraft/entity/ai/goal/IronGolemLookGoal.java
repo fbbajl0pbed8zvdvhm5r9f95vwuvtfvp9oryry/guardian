@@ -23,7 +23,7 @@ public class IronGolemLookGoal extends Goal {
             return false;
         }
 
-        this.villager = (VillagerEntity)this.golem.world.getNearestEntity(VillagerEntity.class, this.golem.shape.grown(6.0, 2.0, 6.0), this.golem);
+        this.villager = this.golem.world.getNearestEntity(VillagerEntity.class, this.golem.shape.grown(6.0, 2.0, 6.0), this.golem);
         return this.villager != null;
     }
 

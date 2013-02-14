@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class ContainerNode$NoStringsIterator implements Iterator {
+public class ContainerNode$NoStringsIterator implements Iterator<String> {
     static final ContainerNode$NoStringsIterator instance = new ContainerNode$NoStringsIterator();
 
     private ContainerNode$NoStringsIterator() {

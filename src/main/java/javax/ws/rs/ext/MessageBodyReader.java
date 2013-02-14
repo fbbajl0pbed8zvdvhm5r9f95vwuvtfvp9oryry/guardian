@@ -9,9 +9,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface MessageBodyReader {
-    boolean isReadable(Class class_, Type type, Annotation[] annotations, MediaType mediaType);
+public interface MessageBodyReader<T> {
+    boolean isReadable(Class<?> class_, Type type, Annotation[] annotations, MediaType mediaType);
 
-    Object readFrom(Class class_, Type type, Annotation[] annotations, MediaType mediaType, MultivaluedMap multivaluedMap, InputStream inputStream);
+    T readFrom(
+        Class<T> class_, Type type, Annotation[] annotations, MediaType mediaType, MultivaluedMap<String, String> multivaluedMap, InputStream inputStream
+    );
 }
 

@@ -25,19 +25,19 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BasicBeanDescription extends BeanDescription {
-    protected final MapperConfig _config;
+    protected final MapperConfig<?> _config;
     protected final AnnotationIntrospector _annotationIntrospector;
     protected final AnnotatedClass _classInfo;
     protected TypeBindings _bindings;
-    protected final List _properties;
+    protected final List<BeanPropertyDefinition> _properties;
     protected ObjectIdInfo _objectIdInfo;
     protected AnnotatedMethod _anySetterMethod;
-    protected Map _injectables;
-    protected Set _ignoredPropertyNames;
+    protected Map<Object, AnnotatedMember> _injectables;
+    protected Set<String> _ignoredPropertyNames;
     protected AnnotatedMethod _jsonValueMethod;
     protected AnnotatedMember _anyGetter;
 
-    protected BasicBeanDescription(MapperConfig var1, JavaType var2, AnnotatedClass var3, List var4) {
+    protected BasicBeanDescription(MapperConfig<?> var1, JavaType var2, AnnotatedClass var3, List<BeanPropertyDefinition> var4) {
         super(var2);
         this._config = var1;
         this._annotationIntrospector = var1 == null ? null : var1.getAnnotationIntrospector();
@@ -66,7 +66,7 @@ public class BasicBeanDescription extends BeanDescription {
         return var1;
     }
 
-    public static BasicBeanDescription forOtherUse(MapperConfig var0, JavaType var1, AnnotatedClass var2) {
+    public static BasicBeanDescription forOtherUse(MapperConfig<?> var0, JavaType var1, AnnotatedClass var2) {
         return new BasicBeanDescription(var0, var1, var2, Collections.emptyList());
     }
 
@@ -81,7 +81,7 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public List findProperties() {
+    public List<BeanPropertyDefinition> findProperties() {
         return this._properties;
     }
 
@@ -91,7 +91,7 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public Set getIgnoredPropertyNames() {
+    public Set<String> getIgnoredPropertyNames() {
         return this._ignoredPropertyNames == null ? Collections.emptySet() : this._ignoredPropertyNames;
     }
 
@@ -142,12 +142,12 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public Map findInjectables() {
+    public Map<Object, AnnotatedMember> findInjectables() {
         return this._injectables;
     }
 
     @Override
-    public List getConstructors() {
+    public List<AnnotatedConstructor> getConstructors() {
         return this._classInfo.getConstructors();
     }
 
@@ -190,12 +190,12 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public AnnotatedMethod findMethod(String var1, Class[] var2) {
+    public AnnotatedMethod findMethod(String var1, Class<?>[] var2) {
         return this._classInfo.findMethod(var1, var2);
     }
 
     @Override
-    public List getFactoryMethods() {
+    public List<AnnotatedMethod> getFactoryMethods() {
         List var1 = this._classInfo.getStaticMethods();
         if (var1.isEmpty()) {
             return var1;
@@ -213,7 +213,7 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public Constructor findSingleArgConstructor(Class... var1) {
+    public Constructor<?> findSingleArgConstructor(Class<?>... var1) {
         for (AnnotatedConstructor var3 : this._classInfo.getConstructors()) {
             if (var3.getParameterCount() == 1) {
                 Class var4 = var3.getRawParameterType(0);
@@ -230,7 +230,7 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public Method findFactoryMethod(Class... var1) {
+    public Method findFactoryMethod(Class<?>... var1) {
         for (AnnotatedMethod var3 : this._classInfo.getStaticMethods()) {
             if (this.isFactoryMethod(var3)) {
                 Class var4 = var3.getRawParameterType(0);
@@ -255,7 +255,7 @@ public class BasicBeanDescription extends BeanDescription {
         }
     }
 
-    public List findCreatorPropertyNames() {
+    public List<String> findCreatorPropertyNames() {
         ArrayList var1 = null;
 
         for (int var2 = 0; var2 < 2; var2++) {
@@ -301,7 +301,7 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public Map findBackReferenceProperties() {
+    public Map<String, AnnotatedMember> findBackReferenceProperties() {
         HashMap var1 = null;
 
         for (BeanPropertyDefinition var3 : this._properties) {
@@ -325,7 +325,7 @@ public class BasicBeanDescription extends BeanDescription {
     }
 
     @Override
-    public Class findPOJOBuilder() {
+    public Class<?> findPOJOBuilder() {
         return this._annotationIntrospector == null ? null : this._annotationIntrospector.findPOJOBuilder(this._classInfo);
     }
 
@@ -334,7 +334,7 @@ public class BasicBeanDescription extends BeanDescription {
         return this._annotationIntrospector == null ? null : this._annotationIntrospector.findPOJOBuilderConfig(this._classInfo);
     }
 
-    public LinkedHashMap _findPropertyFields(Collection var1, boolean var2) {
+    public LinkedHashMap<String, AnnotatedField> _findPropertyFields(Collection<String> var1, boolean var2) {
         LinkedHashMap var3 = new LinkedHashMap();
 
         for (BeanPropertyDefinition var5 : this._properties) {

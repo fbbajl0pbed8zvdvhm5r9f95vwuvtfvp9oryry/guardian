@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class DateDeserializers$TimeZoneDeserializer extends FromStringDeserializer {
+public class DateDeserializers$TimeZoneDeserializer extends FromStringDeserializer<TimeZone> {
     public DateDeserializers$TimeZoneDeserializer() {
         super(TimeZone.class);
     }

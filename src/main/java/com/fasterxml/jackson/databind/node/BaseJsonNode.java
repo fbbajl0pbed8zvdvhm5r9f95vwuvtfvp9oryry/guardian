@@ -33,17 +33,17 @@ public abstract class BaseJsonNode extends JsonNode implements JsonSerializable 
     }
 
     @Override
-    public List findValues(String var1, List var2) {
+    public List<JsonNode> findValues(String var1, List<JsonNode> var2) {
         return var2;
     }
 
     @Override
-    public List findValuesAsText(String var1, List var2) {
+    public List<String> findValuesAsText(String var1, List<String> var2) {
         return var2;
     }
 
     @Override
-    public List findParents(String var1, List var2) {
+    public List<JsonNode> findParents(String var1, List<JsonNode> var2) {
         return var2;
     }
 

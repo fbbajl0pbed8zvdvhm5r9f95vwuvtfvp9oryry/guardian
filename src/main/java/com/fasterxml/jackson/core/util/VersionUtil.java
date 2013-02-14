@@ -36,7 +36,7 @@ public class VersionUtil {
         return this._version;
     }
 
-    public static Version versionFor(Class var0) {
+    public static Version versionFor(Class<?> var0) {
         Version var2 = null;
 
         try {

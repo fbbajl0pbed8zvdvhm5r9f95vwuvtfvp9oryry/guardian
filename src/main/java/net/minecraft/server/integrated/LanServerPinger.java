@@ -4,14 +4,12 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public class LanServerPinger extends Thread {
-    private static Logger LOGGER = Logger.getLogger("Minecraft");
     private final String motd;
     private final DatagramSocket socket;
     private boolean isRunning = true;
@@ -36,7 +34,7 @@ public class LanServerPinger extends Thread {
                 DatagramPacket var4 = new DatagramPacket(var2, var2.length, var3, 4445);
                 this.socket.send(var4);
             } catch (IOException var6) {
-                LOGGER.log(Level.WARNING, "LanServerPinger: " + var6.getMessage());
+                Minecraft.getInstance().getLogger().warning("LanServerPinger: " + var6.getMessage());
                 break;
             }
 

@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.logging.Level;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,8 +18,8 @@ import net.minecraft.client.Minecraft;
 public class TextureRegistry {
     private static TextureRegistry INSTANCE;
     private int idCounter = 0;
-    private final HashMap textures = new HashMap();
-    private final HashMap atlases = new HashMap();
+    private final HashMap<Integer, Texture> textures = new HashMap<>();
+    private final HashMap<String, Integer> atlases = new HashMap<>();
 
     public static void init() {
         INSTANCE = new TextureRegistry();
@@ -46,7 +45,7 @@ public class TextureRegistry {
 
     public void register(Texture var1) {
         if (this.textures.containsValue(var1)) {
-            Minecraft.getLogger().log(Level.WARNING, "TextureManager.registerTexture called, but this texture has already been registered. ignoring.");
+            Minecraft.getInstance().getLogger().warning("TextureManager.registerTexture called, but this texture has already been registered. ignoring.");
         } else {
             this.textures.put(var1.getId(), var1);
         }
@@ -56,7 +55,7 @@ public class TextureRegistry {
         return new Stitcher(var1, 4096, 4096, true);
     }
 
-    public List create(String var1) {
+    public List<Texture> create(String var1) {
         try {
             File var2 = new File(var1);
             InputStream var3 = Minecraft.getInstance().texturePacks.getSelected().getResource("/" + var1);
@@ -89,10 +88,11 @@ public class TextureRegistry {
             var12.setPath(var11);
             return Arrays.asList(var12);
         } catch (FileNotFoundException var16) {
-            Minecraft.getLogger().log(Level.WARNING, "TextureManager.createTexture called for file " + var1 + ", but that file does not exist. Ignoring.");
+            Minecraft.getInstance().getLogger().warning("TextureManager.createTexture called for file " + var1 + ", but that file does not exist. Ignoring.");
         } catch (IOException var17) {
-            Minecraft.getLogger()
-                .log(Level.WARNING, "TextureManager.createTexture encountered an IOException when trying to read file " + var1 + ". Ignoring.");
+            Minecraft.getInstance()
+                .getLogger()
+                .warning("TextureManager.createTexture encountered an IOException when trying to read file " + var1 + ". Ignoring.");
         }
 
         return null;

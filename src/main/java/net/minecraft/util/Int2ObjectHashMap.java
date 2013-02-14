@@ -5,13 +5,13 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public class Int2ObjectHashMap {
-    private transient Int2ObjectHashMap__Node[] nodes;
+public class Int2ObjectHashMap<V> {
+    private transient Int2ObjectHashMap__Node<V>[] nodes;
     private transient int size;
     private int threshold;
     private final float loadFactor;
     private transient volatile int modCount;
-    private Set ids = new HashSet();
+    private Set<Integer> ids = new HashSet<>();
 
     public Int2ObjectHashMap() {
         this.loadFactor = 0.75F;
@@ -28,7 +28,7 @@ public class Int2ObjectHashMap {
         return var0 & var1 - 1;
     }
 
-    public Object get(int var1) {
+    public V get(int var1) {
         int var2 = hash(var1);
 
         for (Int2ObjectHashMap__Node var3 = this.nodes[index(var2, this.nodes.length)]; var3 != null; var3 = var3.next) {
@@ -44,7 +44,7 @@ public class Int2ObjectHashMap {
         return this.getNode(var1) != null;
     }
 
-    final Int2ObjectHashMap__Node getNode(int var1) {
+    final Int2ObjectHashMap__Node<V> getNode(int var1) {
         int var2 = hash(var1);
 
         for (Int2ObjectHashMap__Node var3 = this.nodes[index(var2, this.nodes.length)]; var3 != null; var3 = var3.next) {
@@ -56,20 +56,20 @@ public class Int2ObjectHashMap {
         return null;
     }
 
-    public void put(int var1, Object var2) {
+    public void put(int var1, V var2) {
         this.ids.add(var1);
         int var3 = hash(var1);
         int var4 = index(var3, this.nodes.length);
 
         for (Int2ObjectHashMap__Node var5 = this.nodes[var4]; var5 != null; var5 = var5.next) {
             if (var5.key == var1) {
-                var5.value = var2;
+                var5.value = (V)var2;
                 return;
             }
         }
 
         this.modCount++;
-        this.insertNode(var3, var1, var2, var4);
+        this.insertNode(var3, var1, (V)var2, var4);
     }
 
     private void resize(int var1) {
@@ -85,7 +85,7 @@ public class Int2ObjectHashMap {
         }
     }
 
-    private void addAll(Int2ObjectHashMap__Node[] var1) {
+    private void addAll(Int2ObjectHashMap__Node<V>[] var1) {
         Int2ObjectHashMap__Node[] var2 = this.nodes;
         int var3 = var1.length;
 
@@ -108,13 +108,13 @@ public class Int2ObjectHashMap {
         }
     }
 
-    public Object remove(int var1) {
+    public V remove(int var1) {
         this.ids.remove(var1);
         Int2ObjectHashMap__Node var2 = this.removeNode(var1);
         return var2 == null ? null : var2.value;
     }
 
-    final Int2ObjectHashMap__Node removeNode(int var1) {
+    final Int2ObjectHashMap__Node<V> removeNode(int var1) {
         int var2 = hash(var1);
         int var3 = index(var2, this.nodes.length);
         Int2ObjectHashMap__Node var4 = this.nodes[var3];
@@ -152,16 +152,16 @@ public class Int2ObjectHashMap {
         this.size = 0;
     }
 
-    private void insertNode(int var1, int var2, Object var3, int var4) {
+    private void insertNode(int var1, int var2, V var3, int var4) {
         Int2ObjectHashMap__Node var5 = this.nodes[var4];
-        this.nodes[var4] = new Int2ObjectHashMap__Node(var1, var2, var3, var5);
+        this.nodes[var4] = new Int2ObjectHashMap__Node<>(var1, var2, (V)var3, var5);
         if (this.size++ >= this.threshold) {
             this.resize(2 * this.nodes.length);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Set getIds() {
+    public Set<Integer> getIds() {
         return this.ids;
     }
 }

@@ -100,7 +100,7 @@ public class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addItems(List var1) {
+    public void addItems(List<ItemStack> var1) {
         for (Item var5 : Item.BY_ID) {
             if (var5 != null && var5.getCreativeModeTab() == this) {
                 var5.addToCreativeMenu(var5.id, this, var1);
@@ -109,7 +109,7 @@ public class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addEnchantedBooks(List var1, EnchantmentCategory... var2) {
+    public void addEnchantedBooks(List<ItemStack> var1, EnchantmentCategory... var2) {
         for (Enchantment var6 : Enchantment.BY_ID) {
             if (var6 != null && var6.category != null) {
                 boolean var7 = false;

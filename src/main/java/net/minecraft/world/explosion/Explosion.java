@@ -30,8 +30,8 @@ public class Explosion {
     public double z;
     public Entity source;
     public float power;
-    public List damagedBlocks = new ArrayList();
-    private Map damagedPlayers = new HashMap();
+    public List<BlockPos> damagedBlocks = new ArrayList<>();
+    private Map<PlayerEntity, Vec3d> damagedPlayers = new HashMap<>();
 
     public Explosion(World var1, Entity var2, double var3, double var5, double var7, float var9) {
         this.world = var1;
@@ -190,7 +190,7 @@ public class Explosion {
         }
     }
 
-    public Map getDamagedPlayers() {
+    public Map<PlayerEntity, Vec3d> getDamagedPlayers() {
         return this.damagedPlayers;
     }
 

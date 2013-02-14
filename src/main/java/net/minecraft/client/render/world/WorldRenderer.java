@@ -54,6 +54,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.world.WorldRenderer$net.minecraft.client.render.world.WorldRenderer__1;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
@@ -76,10 +77,10 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements WorldEventListener {
-    public List blockEntitiesToBeRendered = new ArrayList();
+    public List<BlockEntity> blockEntitiesToBeRendered = new ArrayList<>();
     private ClientWorld world;
     private final TextureManager textureManager;
-    private List dirtyChunks = new ArrayList();
+    private List<RenderChunk> dirtyChunks = new ArrayList<>();
     private RenderChunk[] sortedChunks;
     private RenderChunk[] chunks;
     private int chunkCountX;
@@ -100,7 +101,7 @@ public class WorldRenderer implements WorldEventListener {
     private int maxChunkX;
     private int maxChunkY;
     private int maxChunkZ;
-    private Map miningProgress = new HashMap();
+    private Map<Integer, BlockMiningProgress> miningProgress = new HashMap<>();
     private Sprite[] miningProgressSprites;
     private int lastViewDistance = -1;
     private int entityRenderCooldown = 2;
@@ -116,7 +117,7 @@ public class WorldRenderer implements WorldEventListener {
     private int emptyChunkCount;
     private int f_1376490;
     private int chunkCheckIndex;
-    private List chunksInCurrentLayer = new ArrayList();
+    private List<RenderChunk> chunksInCurrentLayer = new ArrayList<>();
     private ChunkRenderer[] chunkRenderers = new ChunkRenderer[]{new ChunkRenderer(), new ChunkRenderer(), new ChunkRenderer(), new ChunkRenderer()};
     double prevCameraX = -9999.0;
     double prevCameraY = -9999.0;
@@ -279,7 +280,7 @@ public class WorldRenderer implements WorldEventListener {
             this.maxChunkZ = this.chunkCountZ;
 
             for (int var4 = 0; var4 < this.dirtyChunks.size(); var4++) {
-                ((RenderChunk)this.dirtyChunks.get(var4)).dirty = false;
+                this.dirtyChunks.get(var4).dirty = false;
             }
 
             this.dirtyChunks.clear();
@@ -353,7 +354,7 @@ public class WorldRenderer implements WorldEventListener {
             this.entityCount = var5.size();
 
             for (int var6 = 0; var6 < this.world.globalEntities.size(); var6++) {
-                Entity var7 = (Entity)this.world.globalEntities.get(var6);
+                Entity var7 = this.world.globalEntities.get(var6);
                 this.renderedEntityCount++;
                 if (var7.shouldRender(var1)) {
                     EntityRenderDispatcher.INSTANCE.render(var7, var3);
@@ -377,7 +378,7 @@ public class WorldRenderer implements WorldEventListener {
             Lighting.turnOn();
 
             for (int var9 = 0; var9 < this.blockEntitiesToBeRendered.size(); var9++) {
-                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var9), var3);
+                BlockEntityRenderDispatcher.INSTANCE.render(this.blockEntitiesToBeRendered.get(var9), var3);
             }
 
             this.minecraft.gameRenderer.disableLightMap(var3);
@@ -668,7 +669,7 @@ public class WorldRenderer implements WorldEventListener {
         }
 
         for (int var21 = 0; var21 < this.chunksInCurrentLayer.size(); var21++) {
-            RenderChunk var16 = (RenderChunk)this.chunksInCurrentLayer.get(var21);
+            RenderChunk var16 = this.chunksInCurrentLayer.get(var21);
             int var17 = -1;
 
             for (int var18 = 0; var18 < var14; var18++) {
@@ -1193,7 +1194,7 @@ public class WorldRenderer implements WorldEventListener {
         this.world.profiler.push("nearChunksSearch");
 
         for (int var9 = 0; var9 < var7; var9++) {
-            RenderChunk var10 = (RenderChunk)this.dirtyChunks.get(var9);
+            RenderChunk var10 = this.dirtyChunks.get(var9);
             if (var10 != null) {
                 if (!var2) {
                     if (var10.squaredDistanceToCenter(var1) > 256.0F) {
@@ -1269,7 +1270,7 @@ public class WorldRenderer implements WorldEventListener {
         int var23 = 0;
 
         for (int var24 = this.dirtyChunks.size(); var20 != var24; var20++) {
-            RenderChunk var13 = (RenderChunk)this.dirtyChunks.get(var20);
+            RenderChunk var13 = this.dirtyChunks.get(var20);
             if (var13 != null) {
                 boolean var14 = false;
 
@@ -1506,7 +1507,7 @@ public class WorldRenderer implements WorldEventListener {
             CrashReport var15 = CrashReport.of(var17, "Exception while adding particle");
             CrashReportCategory var16 = var15.addCategory("Particle being added");
             var16.add("Name", var1);
-            var16.add("Position", new WorldRenderer__4950665(this, var2, var4, var6));
+            var16.add("Position", new WorldRenderer__1(this, var2, var4, var6));
             throw new CrashException(var15);
         }
     }
@@ -1876,7 +1877,7 @@ public class WorldRenderer implements WorldEventListener {
     @Override
     public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {
         if (var5 >= 0 && var5 < 10) {
-            BlockMiningProgress var6 = (BlockMiningProgress)this.miningProgress.get(var1);
+            BlockMiningProgress var6 = this.miningProgress.get(var1);
             if (var6 == null || var6.getX() != var2 || var6.getY() != var3 || var6.getZ() != var4) {
                 var6 = new BlockMiningProgress(var1, var2, var3, var4);
                 this.miningProgress.put(var1, var6);

@@ -11,11 +11,11 @@ import net.fabricmc.api.Environment;
 public final class ObjectIdReader {
     public final JavaType idType;
     public final String propertyName;
-    public final ObjectIdGenerator generator;
-    public final JsonDeserializer deserializer;
+    public final ObjectIdGenerator<?> generator;
+    public final JsonDeserializer<Object> deserializer;
     public final SettableBeanProperty idProperty;
 
-    protected ObjectIdReader(JavaType var1, String var2, ObjectIdGenerator var3, JsonDeserializer var4, SettableBeanProperty var5) {
+    protected ObjectIdReader(JavaType var1, String var2, ObjectIdGenerator<?> var3, JsonDeserializer<?> var4, SettableBeanProperty var5) {
         this.idType = var1;
         this.propertyName = var2;
         this.generator = var3;
@@ -23,7 +23,7 @@ public final class ObjectIdReader {
         this.idProperty = var5;
     }
 
-    public static ObjectIdReader construct(JavaType var0, String var1, ObjectIdGenerator var2, JsonDeserializer var3, SettableBeanProperty var4) {
+    public static ObjectIdReader construct(JavaType var0, String var1, ObjectIdGenerator<?> var2, JsonDeserializer<?> var3, SettableBeanProperty var4) {
         return new ObjectIdReader(var0, var1, var2, var3, var4);
     }
 }

@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class DateDeserializers$DateDeserializer extends DateDeserializers$DateBasedDeserializer {
+public class DateDeserializers$DateDeserializer extends DateDeserializers$DateBasedDeserializer<Date> {
     public DateDeserializers$DateDeserializer() {
         super(Date.class);
     }

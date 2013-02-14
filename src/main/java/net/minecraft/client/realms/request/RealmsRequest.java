@@ -6,9 +6,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.util.Pair;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsRequest {
+public abstract class RealmsRequest<T extends RealmsRequest> {
     protected HttpURLConnection connection;
     private boolean connected;
     protected String url;
@@ -24,9 +25,9 @@ public abstract class RealmsRequest {
         }
     }
 
-    public RealmsRequest setCookie(String var1, String var2) {
-        this.connection.setRequestProperty(var1, var2);
-        return this;
+    public T setCookie(String var1, String var2) {
+        this.connection.addRequestProperty(var1, var2);
+        return (T)this;
     }
 
     public int tryConnect() {
@@ -38,12 +39,14 @@ public abstract class RealmsRequest {
         }
     }
 
-    public String m_4181059() {
-        try {
-            this.connect();
-            return this.connection.getResponseMessage();
-        } catch (Exception var2) {
-            throw new RealmsRequestException("Failed URL: " + this.url, var2);
+    public Cookie<Pair<String, String>> getCookie() {
+        String var1 = this.connection.getHeaderField("Set-Cookie");
+        if (var1 != null) {
+            String var2 = var1.substring(0, var1.indexOf("="));
+            String var3 = var1.substring(var1.indexOf("=") + 1, var1.indexOf(";"));
+            return Cookie.of(Pair.of(var2, var3));
+        } else {
+            return Cookie.none();
         }
     }
 
@@ -97,35 +100,35 @@ public abstract class RealmsRequest {
         }
     }
 
-    protected RealmsRequest connect() {
+    protected T connect() {
         if (!this.connected) {
             RealmsRequest var1 = this.init();
             this.connected = true;
-            return var1;
+            return (T)var1;
         } else {
-            return this;
+            return (T)this;
         }
     }
 
-    protected abstract RealmsRequest init();
+    protected abstract T init();
 
-    public static RealmsRequest get(String var0) {
+    public static RealmsRequest<?> get(String var0) {
         return new GetRequest(var0, 5000, 5000);
     }
 
-    public static RealmsRequest post(String var0, String var1) {
+    public static RealmsRequest<?> post(String var0, String var1) {
         return new PostRequest(var0, var1.getBytes(), 5000, 5000);
     }
 
-    public static RealmsRequest delete(String var0) {
+    public static RealmsRequest<?> delete(String var0) {
         return new DeleteRequest(var0, 5000, 5000);
     }
 
-    public static RealmsRequest put(String var0, String var1) {
+    public static RealmsRequest<?> put(String var0, String var1) {
         return new PutRequest(var0, var1.getBytes(), 5000, 5000);
     }
 
-    public static RealmsRequest put(String var0, String var1, int var2, int var3) {
+    public static RealmsRequest<?> put(String var0, String var1, int var2, int var3) {
         return new PutRequest(var0, var1.getBytes(), var2, var3);
     }
 }

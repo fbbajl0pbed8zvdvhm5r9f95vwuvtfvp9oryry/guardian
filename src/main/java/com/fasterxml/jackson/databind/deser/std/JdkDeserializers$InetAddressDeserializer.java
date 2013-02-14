@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JdkDeserializers$InetAddressDeserializer extends FromStringDeserializer {
+public class JdkDeserializers$InetAddressDeserializer extends FromStringDeserializer<InetAddress> {
     public JdkDeserializers$InetAddressDeserializer() {
         super(InetAddress.class);
     }

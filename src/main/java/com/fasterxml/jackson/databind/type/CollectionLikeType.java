@@ -9,31 +9,31 @@ import net.fabricmc.api.Environment;
 public class CollectionLikeType extends TypeBase {
     protected final JavaType _elementType;
 
-    protected CollectionLikeType(Class var1, JavaType var2, Object var3, Object var4) {
+    protected CollectionLikeType(Class<?> var1, JavaType var2, Object var3, Object var4) {
         super(var1, var2.hashCode(), var3, var4);
         this._elementType = var2;
     }
 
     @Override
-    protected JavaType _narrow(Class var1) {
+    protected JavaType _narrow(Class<?> var1) {
         return new CollectionLikeType(var1, this._elementType, this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType narrowContentsBy(Class var1) {
+    public JavaType narrowContentsBy(Class<?> var1) {
         return var1 == this._elementType.getRawClass()
             ? this
             : new CollectionLikeType(this._class, this._elementType.narrowBy(var1), this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType widenContentsBy(Class var1) {
+    public JavaType widenContentsBy(Class<?> var1) {
         return var1 == this._elementType.getRawClass()
             ? this
             : new CollectionLikeType(this._class, this._elementType.widenBy(var1), this._valueHandler, this._typeHandler);
     }
 
-    public static CollectionLikeType construct(Class var0, JavaType var1) {
+    public static CollectionLikeType construct(Class<?> var0, JavaType var1) {
         return new CollectionLikeType(var0, var1, null, null);
     }
 

@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public final class AnnotatedMethod extends AnnotatedWithParams {
     protected final Method _method;
-    protected Class[] _paramClasses;
+    protected Class<?>[] _paramClasses;
 
     public AnnotatedMethod(Method var1, AnnotationMap var2, AnnotationMap[] var3) {
         super(var2, var3);
@@ -50,7 +50,7 @@ public final class AnnotatedMethod extends AnnotatedWithParams {
     }
 
     @Override
-    public Class getRawType() {
+    public Class<?> getRawType() {
         return this._method.getReturnType();
     }
 
@@ -75,7 +75,7 @@ public final class AnnotatedMethod extends AnnotatedWithParams {
     }
 
     @Override
-    public Class getDeclaringClass() {
+    public Class<?> getDeclaringClass() {
         return this._method.getDeclaringClass();
     }
 
@@ -114,7 +114,7 @@ public final class AnnotatedMethod extends AnnotatedWithParams {
         return this.getDeclaringClass().getName() + "#" + this.getName() + "(" + this.getParameterCount() + " params)";
     }
 
-    public Class[] getRawParameterTypes() {
+    public Class<?>[] getRawParameterTypes() {
         if (this._paramClasses == null) {
             this._paramClasses = this._method.getParameterTypes();
         }
@@ -127,7 +127,7 @@ public final class AnnotatedMethod extends AnnotatedWithParams {
     }
 
     @Override
-    public Class getRawParameterType(int var1) {
+    public Class<?> getRawParameterType(int var1) {
         Class[] var2 = this.getRawParameterTypes();
         return var1 >= var2.length ? null : var2[var1];
     }
@@ -138,7 +138,7 @@ public final class AnnotatedMethod extends AnnotatedWithParams {
         return var1 >= var2.length ? null : var2[var1];
     }
 
-    public Class getRawReturnType() {
+    public Class<?> getRawReturnType() {
         return this._method.getReturnType();
     }
 

@@ -19,7 +19,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class ParticleManager {
     protected World world;
-    private List[] particles = new List[4];
+    private List<Particle>[] particles = new List[4];
     private TextureManager textureManager;
     private Random random = new Random();
 
@@ -31,7 +31,7 @@ public class ParticleManager {
         this.textureManager = var2;
 
         for (int var3 = 0; var3 < 4; var3++) {
-            this.particles[var3] = new ArrayList();
+            this.particles[var3] = new ArrayList<>();
         }
     }
 
@@ -47,7 +47,7 @@ public class ParticleManager {
     public void tick() {
         for (int var1 = 0; var1 < 4; var1++) {
             for (int var2 = 0; var2 < this.particles[var1].size(); var2++) {
-                Particle var3 = (Particle)this.particles[var1].get(var2);
+                Particle var3 = this.particles[var1].get(var2);
                 var3.tick();
                 if (var3.removed) {
                     this.particles[var1].remove(var2--);
@@ -90,7 +90,7 @@ public class ParticleManager {
                 var10.begin();
 
                 for (int var11 = 0; var11 < this.particles[var8].size(); var11++) {
-                    Particle var12 = (Particle)this.particles[var8].get(var11);
+                    Particle var12 = this.particles[var8].get(var11);
                     var10.brightness(var12.getLightLevel(var2));
                     var12.render(var10, var2, var3, var7, var4, var5, var6);
                 }
@@ -113,7 +113,7 @@ public class ParticleManager {
             Tesselator var10 = Tesselator.INSTANCE;
 
             for (int var11 = 0; var11 < this.particles[var9].size(); var11++) {
-                Particle var12 = (Particle)this.particles[var9].get(var11);
+                Particle var12 = this.particles[var9].get(var11);
                 var10.brightness(var12.getLightLevel(var2));
                 var12.render(var10, var2, var4, var8, var5, var6, var7);
             }

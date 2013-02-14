@@ -9,7 +9,7 @@ import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 
 public class FortressStructure extends StructureFeature {
-    private List monsterSpawnEntries = new ArrayList();
+    private List<Biome__SpawnEntry> monsterSpawnEntries = new ArrayList<>();
 
     public FortressStructure() {
         this.monsterSpawnEntries.add(new Biome__SpawnEntry(BlazeEntity.class, 10, 2, 3));
@@ -18,7 +18,7 @@ public class FortressStructure extends StructureFeature {
         this.monsterSpawnEntries.add(new Biome__SpawnEntry(MagmaCubeEntity.class, 3, 4, 4));
     }
 
-    public List getMonsterSpawnEntries() {
+    public List<Biome__SpawnEntry> getMonsterSpawnEntries() {
         return this.monsterSpawnEntries;
     }
 

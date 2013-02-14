@@ -2,7 +2,7 @@ package net.minecraft.server;
 
 import java.util.concurrent.Callable;
 
-class EntityMap__2378928 implements Callable {
+class EntityMap__2378928 implements Callable<String> {
     EntityMap__2378928(EntityMap var1, int var2) {
         this.f_3942924 = var1;
         this.f_0723260 = var2;

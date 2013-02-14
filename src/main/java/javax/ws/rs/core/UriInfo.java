@@ -11,9 +11,9 @@ public interface UriInfo {
 
     String getPath(boolean bl);
 
-    List getPathSegments();
+    List<PathSegment> getPathSegments();
 
-    List getPathSegments(boolean bl);
+    List<PathSegment> getPathSegments(boolean bl);
 
     URI getRequestUri();
 
@@ -27,18 +27,18 @@ public interface UriInfo {
 
     UriBuilder getBaseUriBuilder();
 
-    MultivaluedMap getPathParameters();
+    MultivaluedMap<String, String> getPathParameters();
 
-    MultivaluedMap getPathParameters(boolean bl);
+    MultivaluedMap<String, String> getPathParameters(boolean bl);
 
-    MultivaluedMap getQueryParameters();
+    MultivaluedMap<String, String> getQueryParameters();
 
-    MultivaluedMap getQueryParameters(boolean bl);
+    MultivaluedMap<String, String> getQueryParameters(boolean bl);
 
-    List getMatchedURIs();
+    List<String> getMatchedURIs();
 
-    List getMatchedURIs(boolean bl);
+    List<String> getMatchedURIs(boolean bl);
 
-    List getMatchedResources();
+    List<Object> getMatchedResources();
 }
 

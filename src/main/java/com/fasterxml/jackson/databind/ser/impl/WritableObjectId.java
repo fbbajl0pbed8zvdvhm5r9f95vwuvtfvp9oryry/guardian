@@ -7,11 +7,11 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class WritableObjectId {
-    public final ObjectIdGenerator generator;
-    public JsonSerializer serializer;
+    public final ObjectIdGenerator<?> generator;
+    public JsonSerializer<Object> serializer;
     public Object id;
 
-    public WritableObjectId(ObjectIdGenerator var1) {
+    public WritableObjectId(ObjectIdGenerator<?> var1) {
         this.generator = var1;
     }
 }

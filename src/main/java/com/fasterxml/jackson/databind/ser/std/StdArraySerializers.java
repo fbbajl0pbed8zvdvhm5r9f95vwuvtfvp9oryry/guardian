@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StdArraySerializers {
-    protected static final HashMap _arraySerializers = new HashMap();
+    protected static final HashMap<String, JsonSerializer<?>> _arraySerializers = new HashMap<>();
 
     protected StdArraySerializers() {
     }
 
-    public static JsonSerializer findStandardImpl(Class var0) {
-        return (JsonSerializer)_arraySerializers.get(var0.getName());
+    public static JsonSerializer<?> findStandardImpl(Class<?> var0) {
+        return _arraySerializers.get(var0.getName());
     }
 
     static {

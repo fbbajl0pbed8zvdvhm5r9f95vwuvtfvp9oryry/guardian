@@ -10,7 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class FailingSerializer extends StdSerializer {
+public final class FailingSerializer extends StdSerializer<Object> {
     final String _msg;
 
     public FailingSerializer(String var1) {

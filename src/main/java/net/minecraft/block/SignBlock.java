@@ -13,10 +13,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SignBlock extends BlockWithBlockEntity {
-    private Class blockEntityType;
+    private Class<? extends BlockEntity> blockEntityType;
     private boolean standing;
 
-    protected SignBlock(int var1, Class var2, boolean var3) {
+    protected SignBlock(int var1, Class<? extends BlockEntity> var2, boolean var3) {
         super(var1, Material.WOOD);
         this.standing = var3;
         this.blockEntityType = var2;
@@ -94,7 +94,7 @@ public class SignBlock extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(World var1) {
         try {
-            return (BlockEntity)this.blockEntityType.newInstance();
+            return this.blockEntityType.newInstance();
         } catch (Exception var3) {
             throw new RuntimeException(var3);
         }

@@ -6,10 +6,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class PropertySerializerMap$SerializerAndMapResult {
-    public final JsonSerializer serializer;
+    public final JsonSerializer<Object> serializer;
     public final PropertySerializerMap map;
 
-    public PropertySerializerMap$SerializerAndMapResult(JsonSerializer var1, PropertySerializerMap var2) {
+    public PropertySerializerMap$SerializerAndMapResult(JsonSerializer<Object> var1, PropertySerializerMap var2) {
         this.serializer = var1;
         this.map = var2;
     }

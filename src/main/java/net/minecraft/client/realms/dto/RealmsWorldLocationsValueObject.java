@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldLocationsValueObject {
-    public List locations;
+    public List<RealmsWorldLocationValueObject> locations;
     public RealmsWorldLocationValueObject suggestion;
 }
 

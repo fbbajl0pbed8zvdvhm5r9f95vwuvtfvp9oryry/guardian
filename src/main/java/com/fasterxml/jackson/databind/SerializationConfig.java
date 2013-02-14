@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
 import com.fasterxml.jackson.databind.jsontype.SubtypeResolver;
 import com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder;
 import com.fasterxml.jackson.databind.ser.FilterProvider;
+import com.fasterxml.jackson.databind.type.ClassKey;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import java.text.DateFormat;
 import java.util.Locale;
@@ -20,12 +21,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class SerializationConfig extends MapperConfigBase {
+public final class SerializationConfig extends MapperConfigBase<SerializationFeature, SerializationConfig> {
     protected final int _serFeatures;
     protected JsonInclude$Include _serializationInclusion = null;
     protected final FilterProvider _filterProvider;
 
-    public SerializationConfig(BaseSettings var1, SubtypeResolver var2, Map var3) {
+    public SerializationConfig(BaseSettings var1, SubtypeResolver var2, Map<ClassKey, Class<?>> var3) {
         super(var1, var2, var3);
         this._serFeatures = collectFeatureDefaults(SerializationFeature.class);
         this._filterProvider = null;
@@ -59,7 +60,7 @@ public final class SerializationConfig extends MapperConfigBase {
         this._filterProvider = var2;
     }
 
-    private SerializationConfig(SerializationConfig var1, Class var2) {
+    private SerializationConfig(SerializationConfig var1, Class<?> var2) {
         super(var1, var2);
         this._serFeatures = var1._serFeatures;
         this._serializationInclusion = var1._serializationInclusion;
@@ -155,15 +156,15 @@ public final class SerializationConfig extends MapperConfigBase {
         return this._withBase(this._base.withTypeFactory(var1));
     }
 
-    public SerializationConfig with(TypeResolverBuilder var1) {
+    public SerializationConfig with(TypeResolverBuilder<?> var1) {
         return this._withBase(this._base.withTypeResolverBuilder(var1));
     }
 
-    public SerializationConfig withView(Class var1) {
+    public SerializationConfig withView(Class<?> var1) {
         return this._view == var1 ? this : new SerializationConfig(this, var1);
     }
 
-    public SerializationConfig with(VisibilityChecker var1) {
+    public SerializationConfig with(VisibilityChecker<?> var1) {
         return this._withBase(this._base.withVisibilityChecker(var1));
     }
 
@@ -262,7 +263,7 @@ public final class SerializationConfig extends MapperConfigBase {
     }
 
     @Override
-    public VisibilityChecker getDefaultVisibilityChecker() {
+    public VisibilityChecker<?> getDefaultVisibilityChecker() {
         VisibilityChecker var1 = super.getDefaultVisibilityChecker();
         if (!this.isEnabled(MapperFeature.AUTO_DETECT_GETTERS)) {
             var1 = var1.withGetterVisibility(JsonAutoDetect$Visibility.NONE);
@@ -295,8 +296,8 @@ public final class SerializationConfig extends MapperConfigBase {
         return this._filterProvider;
     }
 
-    public BeanDescription introspect(JavaType var1) {
-        return this.getClassIntrospector().forSerialization(this, var1, this);
+    public <T extends BeanDescription> T introspect(JavaType var1) {
+        return (T)this.getClassIntrospector().forSerialization(this, var1, this);
     }
 
     @Override

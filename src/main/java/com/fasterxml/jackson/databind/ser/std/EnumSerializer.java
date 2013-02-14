@@ -19,7 +19,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class EnumSerializer extends StdScalarSerializer {
+public class EnumSerializer extends StdScalarSerializer<Enum<?>> {
     protected final EnumValues _values;
 
     public EnumSerializer(EnumValues var1) {
@@ -27,7 +27,7 @@ public class EnumSerializer extends StdScalarSerializer {
         this._values = var1;
     }
 
-    public static EnumSerializer construct(Class var0, SerializationConfig var1, BeanDescription var2) {
+    public static EnumSerializer construct(Class<Enum<?>> var0, SerializationConfig var1, BeanDescription var2) {
         AnnotationIntrospector var3 = var1.getAnnotationIntrospector();
         EnumValues var4 = var1.isEnabled(SerializationFeature.WRITE_ENUMS_USING_TO_STRING)
             ? EnumValues.constructFromToString(var0, var3)
@@ -35,7 +35,7 @@ public class EnumSerializer extends StdScalarSerializer {
         return new EnumSerializer(var4);
     }
 
-    public final void serialize(Enum var1, JsonGenerator var2, SerializerProvider var3) {
+    public final void serialize(Enum<?> var1, JsonGenerator var2, SerializerProvider var3) {
         if (var3.isEnabled(SerializationFeature.WRITE_ENUMS_USING_INDEX)) {
             var2.writeNumber(var1.ordinal());
         } else {

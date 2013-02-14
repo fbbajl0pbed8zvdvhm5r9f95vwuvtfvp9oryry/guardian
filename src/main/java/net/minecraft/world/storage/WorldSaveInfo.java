@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.world.WorldSettings__GameMode;
 
 @Environment(EnvType.CLIENT)
-public class WorldSaveInfo implements Comparable {
+public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     private final String saveName;
     private final String name;
     private final long lastPlayed;

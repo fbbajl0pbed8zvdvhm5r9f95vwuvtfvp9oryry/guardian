@@ -47,7 +47,7 @@ public final class ArrayType extends TypeBase {
     }
 
     @Override
-    protected JavaType _narrow(Class var1) {
+    protected JavaType _narrow(Class<?> var1) {
         if (!var1.isArray()) {
             throw new IllegalArgumentException("Incompatible narrowing operation: trying to narrow " + this.toString() + " to class " + var1.getName());
         }
@@ -58,12 +58,12 @@ public final class ArrayType extends TypeBase {
     }
 
     @Override
-    public JavaType narrowContentsBy(Class var1) {
+    public JavaType narrowContentsBy(Class<?> var1) {
         return var1 == this._componentType.getRawClass() ? this : construct(this._componentType.narrowBy(var1), this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType widenContentsBy(Class var1) {
+    public JavaType widenContentsBy(Class<?> var1) {
         return var1 == this._componentType.getRawClass() ? this : construct(this._componentType.widenBy(var1), this._valueHandler, this._typeHandler);
     }
 

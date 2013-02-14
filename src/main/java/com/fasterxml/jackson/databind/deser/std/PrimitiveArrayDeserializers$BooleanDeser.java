@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-final class PrimitiveArrayDeserializers$BooleanDeser extends PrimitiveArrayDeserializers$Base {
+final class PrimitiveArrayDeserializers$BooleanDeser extends PrimitiveArrayDeserializers$Base<boolean[]> {
     public PrimitiveArrayDeserializers$BooleanDeser() {
         super(boolean[].class);
     }
@@ -22,20 +22,20 @@ final class PrimitiveArrayDeserializers$BooleanDeser extends PrimitiveArrayDeser
         }
 
         ArrayBuilders$BooleanBuilder var3 = var2.getArrayBuilders().getBooleanBuilder();
-        boolean[] var4 = (boolean[])var3.resetAndStart();
+        boolean[] var4 = var3.resetAndStart();
         int var5 = 0;
 
         while (var1.nextToken() != JsonToken.END_ARRAY) {
             boolean var6 = this._parseBooleanPrimitive(var1, var2);
             if (var5 >= var4.length) {
-                var4 = (boolean[])var3.appendCompletedChunk(var4, var5);
+                var4 = var3.appendCompletedChunk(var4, var5);
                 var5 = 0;
             }
 
             var4[var5++] = var6;
         }
 
-        return (boolean[])var3.completeAndClearBuffer(var4, var5);
+        return var3.completeAndClearBuffer(var4, var5);
     }
 
     private final boolean[] handleNonArray(JsonParser var1, DeserializationContext var2) {

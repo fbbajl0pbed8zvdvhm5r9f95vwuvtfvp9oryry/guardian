@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.passive.animal.ChickenEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class ChickenRenderer extends MobRenderer {
+public class ChickenRenderer extends MobRenderer<ChickenEntity> {
     public ChickenRenderer(Model var1, float var2) {
         super(var1, var2);
     }

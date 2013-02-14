@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class BooleanSerializer extends NonTypedScalarSerializerBase {
+public final class BooleanSerializer extends NonTypedScalarSerializerBase<Boolean> {
     final boolean _forPrimitive;
 
     public BooleanSerializer(boolean var1) {

@@ -18,28 +18,28 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class StdSerializer extends JsonSerializer implements SchemaAware {
-    protected final Class _handledType;
+public abstract class StdSerializer<T> extends JsonSerializer<T> implements SchemaAware {
+    protected final Class<T> _handledType;
 
-    public StdSerializer(Class var1) {
+    public StdSerializer(Class<T> var1) {
         this._handledType = var1;
     }
 
     protected StdSerializer(JavaType var1) {
-        this._handledType = var1.getRawClass();
+        this._handledType = (Class<T>)var1.getRawClass();
     }
 
-    public StdSerializer(Class var1, boolean var2) {
+    public StdSerializer(Class<?> var1, boolean var2) {
         this._handledType = var1;
     }
 
     @Override
-    public final Class handledType() {
+    public final Class<T> handledType() {
         return this._handledType;
     }
 
     @Override
-    public abstract void serialize(Object object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
+    public abstract void serialize(T object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
 
     @Override
     public JsonNode getSchema(SerializerProvider var1, Type var2) {
@@ -107,7 +107,7 @@ public abstract class StdSerializer extends JsonSerializer implements SchemaAwar
         throw JsonMappingException.wrapWithPath(var2, var3, var4);
     }
 
-    protected boolean isDefaultSerializer(JsonSerializer var1) {
+    protected boolean isDefaultSerializer(JsonSerializer<?> var1) {
         return var1 != null && var1.getClass().getAnnotation(JacksonStdImpl.class) != null;
     }
 }

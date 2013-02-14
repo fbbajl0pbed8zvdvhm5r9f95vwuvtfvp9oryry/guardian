@@ -11,6 +11,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
+import net.minecraft.client.realms.task.RealmsServerLoginTask$net.minecraft.client.realms.task.RealmsServerLoginTask__1;
 import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
@@ -29,21 +30,22 @@ public class RealmsServerLoginTask extends RealmsTask {
         this.setTitle(Language.getInstance().translate("mco.connect.connecting"));
         RealmsClient var1 = new RealmsClient(this.getMinecraft().session.id);
         boolean var2 = false;
-        ServerAdressValueObject var3 = null;
-        int var4 = 0;
-        byte var5 = 3;
+        boolean var3 = false;
+        ServerAdressValueObject var4 = null;
 
-        for (int var6 = 0; var6 < 10 && !this.isCancelled(); var6++) {
+        for (int var5 = 0; var5 < 10 && !this.isCancelled(); var5++) {
             try {
-                var3 = var1.joinWorld(this.server.id);
+                var4 = var1.joinWorld(this.server.id);
                 var2 = true;
-            } catch (RetryOperationException var8) {
-            } catch (RealmsException var9) {
-                System.err.println(var9);
-                if (++var4 == var5) {
-                    break;
-                }
-            } catch (IOException var10) {
+            } catch (RetryOperationException var7) {
+            } catch (RealmsException var8) {
+                var3 = true;
+                this.setMessage(var8.getLocalizedMessage());
+                break;
+            } catch (IOException var9) {
+            } catch (Exception var10) {
+                var3 = true;
+                this.setMessage(var10.getLocalizedMessage());
             }
 
             if (var2) {
@@ -53,9 +55,9 @@ public class RealmsServerLoginTask extends RealmsTask {
             this.waitUntilRetry();
         }
 
-        if (!this.isCancelled()) {
+        if (!this.isCancelled() && !var3) {
             if (var2) {
-                ServerAddress var11 = ServerAddress.parse(var3.serverAddress);
+                ServerAddress var11 = ServerAddress.parse(var4.address);
                 this.login(var11.getAddress(), var11.getPort());
             } else {
                 this.getMinecraft().openScreen(this.screen);
@@ -72,7 +74,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     }
 
     private void login(String var1, int var2) {
-        new RealmsServerLoginTask__4858906(this, var1, var2).start();
+        new RealmsServerLoginTask__1(this, var1, var2).start();
     }
 
     @Override

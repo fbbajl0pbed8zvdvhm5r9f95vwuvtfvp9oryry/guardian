@@ -13,7 +13,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class NumberDeserializers$NumberDeserializer extends StdScalarDeserializer {
+public final class NumberDeserializers$NumberDeserializer extends StdScalarDeserializer<Number> {
     public NumberDeserializers$NumberDeserializer() {
         super(Number.class);
     }

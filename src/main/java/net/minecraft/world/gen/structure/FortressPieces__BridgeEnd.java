@@ -15,7 +15,7 @@ public class FortressPieces__BridgeEnd extends FortressPieces__FortressPiece {
         this.seed = var2.nextInt();
     }
 
-    public static FortressPieces__BridgeEnd of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static FortressPieces__BridgeEnd of(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -3, 0, 5, 10, 8, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null ? new FortressPieces__BridgeEnd(var6, var1, var7, var5) : null;
     }

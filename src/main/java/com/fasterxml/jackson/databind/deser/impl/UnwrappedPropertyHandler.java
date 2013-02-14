@@ -13,14 +13,14 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class UnwrappedPropertyHandler {
-    protected final ArrayList _properties = new ArrayList();
+    protected final ArrayList<SettableBeanProperty> _properties = new ArrayList<>();
 
     public void addProperty(SettableBeanProperty var1) {
         this._properties.add(var1);
     }
 
     public void renameAll(NameTransformer var1) {
-        ArrayList var2 = new ArrayList(this._properties);
+        ArrayList var2 = new ArrayList<>(this._properties);
         Iterator var3 = var2.iterator();
         this._properties.clear();
 
@@ -44,7 +44,7 @@ public class UnwrappedPropertyHandler {
         int var5 = 0;
 
         for (int var6 = this._properties.size(); var5 < var6; var5++) {
-            SettableBeanProperty var7 = (SettableBeanProperty)this._properties.get(var5);
+            SettableBeanProperty var7 = this._properties.get(var5);
             JsonParser var8 = var4.asParser();
             var8.nextToken();
             var7.deserializeAndSet(var8, var2, var3);

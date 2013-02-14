@@ -40,8 +40,11 @@ import com.fasterxml.jackson.core.Version;
 import com.fasterxml.jackson.databind.AnnotationIntrospector;
 import com.fasterxml.jackson.databind.AnnotationIntrospector$ReferenceProperty;
 import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonDeserializer$None;
+import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.JsonSerializer$None;
+import com.fasterxml.jackson.databind.KeyDeserializer;
 import com.fasterxml.jackson.databind.KeyDeserializer$None;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
@@ -86,37 +89,37 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public String findEnumValue(Enum var1) {
+    public String findEnumValue(Enum<?> var1) {
         return var1.name();
     }
 
     @Override
     public String findRootName(AnnotatedClass var1) {
-        JsonRootName var2 = (JsonRootName)var1.getAnnotation(JsonRootName.class);
+        JsonRootName var2 = var1.getAnnotation(JsonRootName.class);
         return var2 == null ? null : var2.value();
     }
 
     @Override
     public String[] findPropertiesToIgnore(Annotated var1) {
-        JsonIgnoreProperties var2 = (JsonIgnoreProperties)var1.getAnnotation(JsonIgnoreProperties.class);
+        JsonIgnoreProperties var2 = var1.getAnnotation(JsonIgnoreProperties.class);
         return var2 == null ? null : var2.value();
     }
 
     @Override
     public Boolean findIgnoreUnknownProperties(AnnotatedClass var1) {
-        JsonIgnoreProperties var2 = (JsonIgnoreProperties)var1.getAnnotation(JsonIgnoreProperties.class);
+        JsonIgnoreProperties var2 = var1.getAnnotation(JsonIgnoreProperties.class);
         return var2 == null ? null : var2.ignoreUnknown();
     }
 
     @Override
     public Boolean isIgnorableType(AnnotatedClass var1) {
-        JsonIgnoreType var2 = (JsonIgnoreType)var1.getAnnotation(JsonIgnoreType.class);
+        JsonIgnoreType var2 = var1.getAnnotation(JsonIgnoreType.class);
         return var2 == null ? null : var2.value();
     }
 
     @Override
     public Object findFilterId(AnnotatedClass var1) {
-        JsonFilter var2 = (JsonFilter)var1.getAnnotation(JsonFilter.class);
+        JsonFilter var2 = var1.getAnnotation(JsonFilter.class);
         if (var2 != null) {
             String var3 = var2.value();
             if (var3.length() > 0) {
@@ -128,25 +131,25 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public VisibilityChecker findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker var2) {
-        JsonAutoDetect var3 = (JsonAutoDetect)var1.getAnnotation(JsonAutoDetect.class);
+    public VisibilityChecker<?> findAutoDetectVisibility(AnnotatedClass var1, VisibilityChecker<?> var2) {
+        JsonAutoDetect var3 = var1.getAnnotation(JsonAutoDetect.class);
         return var3 == null ? var2 : var2.with(var3);
     }
 
     @Override
     public AnnotationIntrospector$ReferenceProperty findReferenceType(AnnotatedMember var1) {
-        JsonManagedReference var2 = (JsonManagedReference)var1.getAnnotation(JsonManagedReference.class);
+        JsonManagedReference var2 = var1.getAnnotation(JsonManagedReference.class);
         if (var2 != null) {
             return AnnotationIntrospector$ReferenceProperty.managed(var2.value());
         }
 
-        JsonBackReference var3 = (JsonBackReference)var1.getAnnotation(JsonBackReference.class);
+        JsonBackReference var3 = var1.getAnnotation(JsonBackReference.class);
         return var3 != null ? AnnotationIntrospector$ReferenceProperty.back(var3.value()) : null;
     }
 
     @Override
     public NameTransformer findUnwrappingNameTransformer(AnnotatedMember var1) {
-        JsonUnwrapped var2 = (JsonUnwrapped)var1.getAnnotation(JsonUnwrapped.class);
+        JsonUnwrapped var2 = var1.getAnnotation(JsonUnwrapped.class);
         if (var2 != null && var2.enabled()) {
             String var3 = var2.prefix();
             String var4 = var2.suffix();
@@ -163,13 +166,13 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public Boolean hasRequiredMarker(AnnotatedMember var1) {
-        JsonProperty var2 = (JsonProperty)var1.getAnnotation(JsonProperty.class);
+        JsonProperty var2 = var1.getAnnotation(JsonProperty.class);
         return var2 != null ? var2.required() : null;
     }
 
     @Override
     public Object findInjectableValueId(AnnotatedMember var1) {
-        JacksonInject var2 = (JacksonInject)var1.getAnnotation(JacksonInject.class);
+        JacksonInject var2 = var1.getAnnotation(JacksonInject.class);
         if (var2 == null) {
             return null;
         }
@@ -188,17 +191,17 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public TypeResolverBuilder findTypeResolver(MapperConfig var1, AnnotatedClass var2, JavaType var3) {
+    public TypeResolverBuilder<?> findTypeResolver(MapperConfig<?> var1, AnnotatedClass var2, JavaType var3) {
         return this._findTypeResolver(var1, var2, var3);
     }
 
     @Override
-    public TypeResolverBuilder findPropertyTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         return var3.isContainerType() ? null : this._findTypeResolver(var1, var2, var3);
     }
 
     @Override
-    public TypeResolverBuilder findPropertyContentTypeResolver(MapperConfig var1, AnnotatedMember var2, JavaType var3) {
+    public TypeResolverBuilder<?> findPropertyContentTypeResolver(MapperConfig<?> var1, AnnotatedMember var2, JavaType var3) {
         if (!var3.isContainerType()) {
             throw new IllegalArgumentException("Must call method with a container type (got " + var3 + ")");
         } else {
@@ -207,8 +210,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public List findSubtypes(Annotated var1) {
-        JsonSubTypes var2 = (JsonSubTypes)var1.getAnnotation(JsonSubTypes.class);
+    public List<NamedType> findSubtypes(Annotated var1) {
+        JsonSubTypes var2 = var1.getAnnotation(JsonSubTypes.class);
         if (var2 == null) {
             return null;
         }
@@ -225,13 +228,13 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public String findTypeName(AnnotatedClass var1) {
-        JsonTypeName var2 = (JsonTypeName)var1.getAnnotation(JsonTypeName.class);
+        JsonTypeName var2 = var1.getAnnotation(JsonTypeName.class);
         return var2 == null ? null : var2.value();
     }
 
     @Override
     public Object findSerializer(Annotated var1) {
-        JsonSerialize var2 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+        JsonSerialize var2 = var1.getAnnotation(JsonSerialize.class);
         if (var2 != null) {
             Class var3 = var2.using();
             if (var3 != JsonSerializer$None.class) {
@@ -239,7 +242,7 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
             }
         }
 
-        JsonRawValue var5 = (JsonRawValue)var1.getAnnotation(JsonRawValue.class);
+        JsonRawValue var5 = var1.getAnnotation(JsonRawValue.class);
         if (var5 != null && var5.value()) {
             Class var4 = var1.getRawType();
             return new RawSerializer(var4);
@@ -248,8 +251,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
         }
     }
 
-    public Class findKeySerializer(Annotated var1) {
-        JsonSerialize var2 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+    public Class<? extends JsonSerializer<?>> findKeySerializer(Annotated var1) {
+        JsonSerialize var2 = var1.getAnnotation(JsonSerialize.class);
         if (var2 != null) {
             Class var3 = var2.keyUsing();
             if (var3 != JsonSerializer$None.class) {
@@ -260,8 +263,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
         return null;
     }
 
-    public Class findContentSerializer(Annotated var1) {
-        JsonSerialize var2 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+    public Class<? extends JsonSerializer<?>> findContentSerializer(Annotated var1) {
+        JsonSerialize var2 = var1.getAnnotation(JsonSerialize.class);
         if (var2 != null) {
             Class var3 = var2.contentUsing();
             if (var3 != JsonSerializer$None.class) {
@@ -276,12 +279,12 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
     public JsonInclude$Include findSerializationInclusion(Annotated var1, JsonInclude$Include var2) {
-        JsonInclude var3 = (JsonInclude)var1.getAnnotation(JsonInclude.class);
+        JsonInclude var3 = var1.getAnnotation(JsonInclude.class);
         if (var3 != null) {
             return var3.value();
         }
 
-        JsonSerialize var4 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+        JsonSerialize var4 = var1.getAnnotation(JsonSerialize.class);
         if (var4 != null) {
             JsonSerialize$Inclusion var5 = var4.include();
             switch (var5) {
@@ -300,8 +303,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findSerializationType(Annotated var1) {
-        JsonSerialize var2 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+    public Class<?> findSerializationType(Annotated var1) {
+        JsonSerialize var2 = var1.getAnnotation(JsonSerialize.class);
         if (var2 != null) {
             Class var3 = var2.as();
             if (var3 != NoClass.class) {
@@ -313,8 +316,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findSerializationKeyType(Annotated var1, JavaType var2) {
-        JsonSerialize var3 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+    public Class<?> findSerializationKeyType(Annotated var1, JavaType var2) {
+        JsonSerialize var3 = var1.getAnnotation(JsonSerialize.class);
         if (var3 != null) {
             Class var4 = var3.keyAs();
             if (var4 != NoClass.class) {
@@ -326,8 +329,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findSerializationContentType(Annotated var1, JavaType var2) {
-        JsonSerialize var3 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+    public Class<?> findSerializationContentType(Annotated var1, JavaType var2) {
+        JsonSerialize var3 = var1.getAnnotation(JsonSerialize.class);
         if (var3 != null) {
             Class var4 = var3.contentAs();
             if (var4 != NoClass.class) {
@@ -340,13 +343,13 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public JsonSerialize$Typing findSerializationTyping(Annotated var1) {
-        JsonSerialize var2 = (JsonSerialize)var1.getAnnotation(JsonSerialize.class);
+        JsonSerialize var2 = var1.getAnnotation(JsonSerialize.class);
         return var2 == null ? null : var2.typing();
     }
 
     @Override
-    public Class[] findViews(Annotated var1) {
-        JsonView var2 = (JsonView)var1.getAnnotation(JsonView.class);
+    public Class<?>[] findViews(Annotated var1) {
+        JsonView var2 = var1.getAnnotation(JsonView.class);
         return var2 == null ? null : var2.value();
     }
 
@@ -357,35 +360,35 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public ObjectIdInfo findObjectIdInfo(Annotated var1) {
-        JsonIdentityInfo var2 = (JsonIdentityInfo)var1.getAnnotation(JsonIdentityInfo.class);
+        JsonIdentityInfo var2 = var1.getAnnotation(JsonIdentityInfo.class);
         return var2 != null && var2.generator() != ObjectIdGenerators$None.class ? new ObjectIdInfo(var2.property(), var2.scope(), var2.generator()) : null;
     }
 
     @Override
     public JsonFormat$Value findFormat(AnnotatedMember var1) {
-        JsonFormat var2 = (JsonFormat)var1.getAnnotation(JsonFormat.class);
+        JsonFormat var2 = var1.getAnnotation(JsonFormat.class);
         return var2 == null ? null : new JsonFormat$Value(var2);
     }
 
     @Override
     public String[] findSerializationPropertyOrder(AnnotatedClass var1) {
-        JsonPropertyOrder var2 = (JsonPropertyOrder)var1.getAnnotation(JsonPropertyOrder.class);
+        JsonPropertyOrder var2 = var1.getAnnotation(JsonPropertyOrder.class);
         return var2 == null ? null : var2.value();
     }
 
     @Override
     public Boolean findSerializationSortAlphabetically(AnnotatedClass var1) {
-        JsonPropertyOrder var2 = (JsonPropertyOrder)var1.getAnnotation(JsonPropertyOrder.class);
+        JsonPropertyOrder var2 = var1.getAnnotation(JsonPropertyOrder.class);
         return var2 == null ? null : var2.alphabetic();
     }
 
     @Override
     public String findSerializationName(AnnotatedMethod var1) {
-        JsonGetter var2 = (JsonGetter)var1.getAnnotation(JsonGetter.class);
+        JsonGetter var2 = var1.getAnnotation(JsonGetter.class);
         if (var2 != null) {
             return var2.value();
         } else {
-            JsonProperty var3 = (JsonProperty)var1.getAnnotation(JsonProperty.class);
+            JsonProperty var3 = var1.getAnnotation(JsonProperty.class);
             if (var3 != null) {
                 return var3.value();
             } else {
@@ -396,13 +399,13 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public boolean hasAsValueAnnotation(AnnotatedMethod var1) {
-        JsonValue var2 = (JsonValue)var1.getAnnotation(JsonValue.class);
+        JsonValue var2 = var1.getAnnotation(JsonValue.class);
         return var2 != null && var2.value();
     }
 
     @Override
     public String findSerializationName(AnnotatedField var1) {
-        JsonProperty var2 = (JsonProperty)var1.getAnnotation(JsonProperty.class);
+        JsonProperty var2 = var1.getAnnotation(JsonProperty.class);
         if (var2 != null) {
             return var2.value();
         } else {
@@ -410,8 +413,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
         }
     }
 
-    public Class findDeserializer(Annotated var1) {
-        JsonDeserialize var2 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<? extends JsonDeserializer<?>> findDeserializer(Annotated var1) {
+        JsonDeserialize var2 = var1.getAnnotation(JsonDeserialize.class);
         if (var2 != null) {
             Class var3 = var2.using();
             if (var3 != JsonDeserializer$None.class) {
@@ -422,8 +425,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
         return null;
     }
 
-    public Class findKeyDeserializer(Annotated var1) {
-        JsonDeserialize var2 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<? extends KeyDeserializer> findKeyDeserializer(Annotated var1) {
+        JsonDeserialize var2 = var1.getAnnotation(JsonDeserialize.class);
         if (var2 != null) {
             Class var3 = var2.keyUsing();
             if (var3 != KeyDeserializer$None.class) {
@@ -434,8 +437,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
         return null;
     }
 
-    public Class findContentDeserializer(Annotated var1) {
-        JsonDeserialize var2 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<? extends JsonDeserializer<?>> findContentDeserializer(Annotated var1) {
+        JsonDeserialize var2 = var1.getAnnotation(JsonDeserialize.class);
         if (var2 != null) {
             Class var3 = var2.contentUsing();
             if (var3 != JsonDeserializer$None.class) {
@@ -447,8 +450,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findDeserializationType(Annotated var1, JavaType var2) {
-        JsonDeserialize var3 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<?> findDeserializationType(Annotated var1, JavaType var2) {
+        JsonDeserialize var3 = var1.getAnnotation(JsonDeserialize.class);
         if (var3 != null) {
             Class var4 = var3.as();
             if (var4 != NoClass.class) {
@@ -460,8 +463,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findDeserializationKeyType(Annotated var1, JavaType var2) {
-        JsonDeserialize var3 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<?> findDeserializationKeyType(Annotated var1, JavaType var2) {
+        JsonDeserialize var3 = var1.getAnnotation(JsonDeserialize.class);
         if (var3 != null) {
             Class var4 = var3.keyAs();
             if (var4 != NoClass.class) {
@@ -473,8 +476,8 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     @Override
-    public Class findDeserializationContentType(Annotated var1, JavaType var2) {
-        JsonDeserialize var3 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<?> findDeserializationContentType(Annotated var1, JavaType var2) {
+        JsonDeserialize var3 = var1.getAnnotation(JsonDeserialize.class);
         if (var3 != null) {
             Class var4 = var3.contentAs();
             if (var4 != NoClass.class) {
@@ -487,29 +490,29 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public Object findValueInstantiator(AnnotatedClass var1) {
-        JsonValueInstantiator var2 = (JsonValueInstantiator)var1.getAnnotation(JsonValueInstantiator.class);
+        JsonValueInstantiator var2 = var1.getAnnotation(JsonValueInstantiator.class);
         return var2 == null ? null : var2.value();
     }
 
     @Override
-    public Class findPOJOBuilder(AnnotatedClass var1) {
-        JsonDeserialize var2 = (JsonDeserialize)var1.getAnnotation(JsonDeserialize.class);
+    public Class<?> findPOJOBuilder(AnnotatedClass var1) {
+        JsonDeserialize var2 = var1.getAnnotation(JsonDeserialize.class);
         return var2 != null && var2.builder() != NoClass.class ? var2.builder() : null;
     }
 
     @Override
     public JsonPOJOBuilder$Value findPOJOBuilderConfig(AnnotatedClass var1) {
-        JsonPOJOBuilder var2 = (JsonPOJOBuilder)var1.getAnnotation(JsonPOJOBuilder.class);
+        JsonPOJOBuilder var2 = var1.getAnnotation(JsonPOJOBuilder.class);
         return var2 == null ? null : new JsonPOJOBuilder$Value(var2);
     }
 
     @Override
     public String findDeserializationName(AnnotatedMethod var1) {
-        JsonSetter var2 = (JsonSetter)var1.getAnnotation(JsonSetter.class);
+        JsonSetter var2 = var1.getAnnotation(JsonSetter.class);
         if (var2 != null) {
             return var2.value();
         } else {
-            JsonProperty var3 = (JsonProperty)var1.getAnnotation(JsonProperty.class);
+            JsonProperty var3 = var1.getAnnotation(JsonProperty.class);
             if (var3 != null) {
                 return var3.value();
             } else {
@@ -540,7 +543,7 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
 
     @Override
     public String findDeserializationName(AnnotatedField var1) {
-        JsonProperty var2 = (JsonProperty)var1.getAnnotation(JsonProperty.class);
+        JsonProperty var2 = var1.getAnnotation(JsonProperty.class);
         if (var2 != null) {
             return var2.value();
         } else {
@@ -556,7 +559,7 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     @Override
     public String findDeserializationName(AnnotatedParameter var1) {
         if (var1 != null) {
-            JsonProperty var2 = (JsonProperty)var1.getAnnotation(JsonProperty.class);
+            JsonProperty var2 = var1.getAnnotation(JsonProperty.class);
             if (var2 != null) {
                 return var2.value();
             }
@@ -566,13 +569,13 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
     }
 
     protected boolean _isIgnorable(Annotated var1) {
-        JsonIgnore var2 = (JsonIgnore)var1.getAnnotation(JsonIgnore.class);
+        JsonIgnore var2 = var1.getAnnotation(JsonIgnore.class);
         return var2 != null && var2.value();
     }
 
-    protected TypeResolverBuilder _findTypeResolver(MapperConfig var1, Annotated var2, JavaType var3) {
-        JsonTypeInfo var5 = (JsonTypeInfo)var2.getAnnotation(JsonTypeInfo.class);
-        JsonTypeResolver var6 = (JsonTypeResolver)var2.getAnnotation(JsonTypeResolver.class);
+    protected TypeResolverBuilder<?> _findTypeResolver(MapperConfig<?> var1, Annotated var2, JavaType var3) {
+        JsonTypeInfo var5 = var2.getAnnotation(JsonTypeInfo.class);
+        JsonTypeResolver var6 = var2.getAnnotation(JsonTypeResolver.class);
         TypeResolverBuilder var4;
         if (var6 != null) {
             if (var5 == null) {
@@ -592,7 +595,7 @@ public class JacksonAnnotationIntrospector extends AnnotationIntrospector {
             var4 = this._constructStdTypeResolverBuilder();
         }
 
-        JsonTypeIdResolver var7 = (JsonTypeIdResolver)var2.getAnnotation(JsonTypeIdResolver.class);
+        JsonTypeIdResolver var7 = var2.getAnnotation(JsonTypeIdResolver.class);
         TypeIdResolver var8 = var7 == null ? null : var1.typeIdResolverInstance(var2, var7.value());
         if (var8 != null) {
             var8.init(var3);

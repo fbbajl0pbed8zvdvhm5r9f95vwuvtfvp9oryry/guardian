@@ -12,7 +12,7 @@ import net.minecraft.text.Formatting;
 
 public class TellCommand extends AbstractCommand {
     @Override
-    public List getAliases() {
+    public List<String> getAliases() {
         return Arrays.asList("w", "msg");
     }
 
@@ -47,7 +47,7 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List<String> getSuggestions(CommandSource var1, String[] var2) {
         return suggestMatching(var2, MinecraftServer.getInstance().getPlayerNames());
     }
 

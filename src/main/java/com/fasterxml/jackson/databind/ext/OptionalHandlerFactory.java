@@ -27,7 +27,7 @@ public class OptionalHandlerFactory {
     protected OptionalHandlerFactory() {
     }
 
-    public JsonSerializer findSerializer(SerializationConfig var1, JavaType var2) {
+    public JsonSerializer<?> findSerializer(SerializationConfig var1, JavaType var2) {
         Class var3 = var2.getRawClass();
         String var4 = var3.getName();
         if (var4.startsWith("javax.xml.") || this.hasSupertypeStartingWith(var3, "javax.xml.")) {
@@ -42,13 +42,13 @@ public class OptionalHandlerFactory {
 
             for (Entry var10 : var8) {
                 if (var3 == var10.getKey()) {
-                    return (JsonSerializer)var10.getValue();
+                    return (JsonSerializer<?>)var10.getValue();
                 }
             }
 
             for (Entry var12 : var8) {
                 if (((Class)var12.getKey()).isAssignableFrom(var3)) {
-                    return (JsonSerializer)var12.getValue();
+                    return (JsonSerializer<?>)var12.getValue();
                 }
             }
 
@@ -58,7 +58,7 @@ public class OptionalHandlerFactory {
         }
     }
 
-    public JsonDeserializer findDeserializer(JavaType var1, DeserializationConfig var2) {
+    public JsonDeserializer<?> findDeserializer(JavaType var1, DeserializationConfig var2) {
         Class var3 = var1.getRawClass();
         String var4 = var3.getName();
         if (var4.startsWith("javax.xml.") || this.hasSupertypeStartingWith(var3, "javax.xml.")) {
@@ -85,7 +85,7 @@ public class OptionalHandlerFactory {
 
             return null;
         } else if (this.doesImplement(var3, "org.w3c.dom.Node")) {
-            return (JsonDeserializer)this.instantiate("com.fasterxml.jackson.databind.ext.DOMDeserializer$DocumentDeserializer");
+            return (JsonDeserializer<?>)this.instantiate("com.fasterxml.jackson.databind.ext.DOMDeserializer$DocumentDeserializer");
         } else {
             return this.doesImplement(var3, "org.w3c.dom.Node")
                 ? (JsonDeserializer)this.instantiate("com.fasterxml.jackson.databind.ext.DOMDeserializer$NodeDeserializer")
@@ -103,7 +103,7 @@ public class OptionalHandlerFactory {
         return null;
     }
 
-    private boolean doesImplement(Class var1, String var2) {
+    private boolean doesImplement(Class<?> var1, String var2) {
         for (Class var3 = var1; var3 != null; var3 = var3.getSuperclass()) {
             if (var3.getName().equals(var2)) {
                 return true;
@@ -117,7 +117,7 @@ public class OptionalHandlerFactory {
         return false;
     }
 
-    private boolean hasInterface(Class var1, String var2) {
+    private boolean hasInterface(Class<?> var1, String var2) {
         Class[] var3 = var1.getInterfaces();
 
         for (Class var7 : var3) {
@@ -135,7 +135,7 @@ public class OptionalHandlerFactory {
         return false;
     }
 
-    private boolean hasSupertypeStartingWith(Class var1, String var2) {
+    private boolean hasSupertypeStartingWith(Class<?> var1, String var2) {
         for (Class var3 = var1.getSuperclass(); var3 != null; var3 = var3.getSuperclass()) {
             if (var3.getName().startsWith(var2)) {
                 return true;
@@ -151,7 +151,7 @@ public class OptionalHandlerFactory {
         return false;
     }
 
-    private boolean hasInterfaceStartingWith(Class var1, String var2) {
+    private boolean hasInterfaceStartingWith(Class<?> var1, String var2) {
         Class[] var3 = var1.getInterfaces();
 
         for (Class var7 : var3) {

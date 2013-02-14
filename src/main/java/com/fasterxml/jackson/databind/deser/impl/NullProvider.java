@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 public final class NullProvider {
     private final Object _nullValue;
     private final boolean _isPrimitive;
-    private final Class _rawType;
+    private final Class<?> _rawType;
 
     public NullProvider(JavaType var1, Object var2) {
         this._nullValue = var2;

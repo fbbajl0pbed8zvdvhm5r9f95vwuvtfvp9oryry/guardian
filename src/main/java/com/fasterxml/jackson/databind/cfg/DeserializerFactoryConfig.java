@@ -41,7 +41,7 @@ public class DeserializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null Deserializers");
         }
 
-        Deserializers[] var2 = (Deserializers[])ArrayBuilders.insertInListNoDup(this._additionalDeserializers, var1);
+        Deserializers[] var2 = ArrayBuilders.insertInListNoDup(this._additionalDeserializers, var1);
         return new DeserializerFactoryConfig(var2, this._additionalKeyDeserializers, this._modifiers, this._abstractTypeResolvers, this._valueInstantiators);
     }
 
@@ -50,7 +50,7 @@ public class DeserializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null KeyDeserializers");
         }
 
-        KeyDeserializers[] var2 = (KeyDeserializers[])ArrayBuilders.insertInListNoDup(this._additionalKeyDeserializers, var1);
+        KeyDeserializers[] var2 = ArrayBuilders.insertInListNoDup(this._additionalKeyDeserializers, var1);
         return new DeserializerFactoryConfig(this._additionalDeserializers, var2, this._modifiers, this._abstractTypeResolvers, this._valueInstantiators);
     }
 
@@ -59,7 +59,7 @@ public class DeserializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null modifier");
         }
 
-        BeanDeserializerModifier[] var2 = (BeanDeserializerModifier[])ArrayBuilders.insertInListNoDup(this._modifiers, var1);
+        BeanDeserializerModifier[] var2 = ArrayBuilders.insertInListNoDup(this._modifiers, var1);
         return new DeserializerFactoryConfig(
             this._additionalDeserializers, this._additionalKeyDeserializers, var2, this._abstractTypeResolvers, this._valueInstantiators
         );
@@ -70,7 +70,7 @@ public class DeserializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null resolver");
         }
 
-        AbstractTypeResolver[] var2 = (AbstractTypeResolver[])ArrayBuilders.insertInListNoDup(this._abstractTypeResolvers, var1);
+        AbstractTypeResolver[] var2 = ArrayBuilders.insertInListNoDup(this._abstractTypeResolvers, var1);
         return new DeserializerFactoryConfig(this._additionalDeserializers, this._additionalKeyDeserializers, this._modifiers, var2, this._valueInstantiators);
     }
 
@@ -79,7 +79,7 @@ public class DeserializerFactoryConfig {
             throw new IllegalArgumentException("Can not pass null resolver");
         }
 
-        ValueInstantiators[] var2 = (ValueInstantiators[])ArrayBuilders.insertInListNoDup(this._valueInstantiators, var1);
+        ValueInstantiators[] var2 = ArrayBuilders.insertInListNoDup(this._valueInstantiators, var1);
         return new DeserializerFactoryConfig(
             this._additionalDeserializers, this._additionalKeyDeserializers, this._modifiers, this._abstractTypeResolvers, var2
         );
@@ -105,23 +105,23 @@ public class DeserializerFactoryConfig {
         return this._valueInstantiators.length > 0;
     }
 
-    public Iterable deserializers() {
+    public Iterable<Deserializers> deserializers() {
         return ArrayBuilders.arrayAsIterable(this._additionalDeserializers);
     }
 
-    public Iterable keyDeserializers() {
+    public Iterable<KeyDeserializers> keyDeserializers() {
         return ArrayBuilders.arrayAsIterable(this._additionalKeyDeserializers);
     }
 
-    public Iterable deserializerModifiers() {
+    public Iterable<BeanDeserializerModifier> deserializerModifiers() {
         return ArrayBuilders.arrayAsIterable(this._modifiers);
     }
 
-    public Iterable abstractTypeResolvers() {
+    public Iterable<AbstractTypeResolver> abstractTypeResolvers() {
         return ArrayBuilders.arrayAsIterable(this._abstractTypeResolvers);
     }
 
-    public Iterable valueInstantiators() {
+    public Iterable<ValueInstantiators> valueInstantiators() {
         return ArrayBuilders.arrayAsIterable(this._valueInstantiators);
     }
 }

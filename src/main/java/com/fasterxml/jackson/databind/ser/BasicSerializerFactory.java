@@ -75,8 +75,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class BasicSerializerFactory extends SerializerFactory {
-    protected static final HashMap _concrete = new HashMap();
-    protected static final HashMap _concreteLazy = new HashMap();
+    protected static final HashMap<String, JsonSerializer<?>> _concrete = new HashMap<>();
+    protected static final HashMap<String, Class<? extends JsonSerializer<?>>> _concreteLazy = new HashMap<>();
     protected final SerializerFactoryConfig _factoryConfig;
     protected OptionalHandlerFactory optionalHandlers = OptionalHandlerFactory.instance;
 
@@ -102,10 +102,10 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
     }
 
     @Override
-    public abstract JsonSerializer createSerializer(SerializerProvider serializerProvider, JavaType javaType, BeanProperty beanProperty);
+    public abstract JsonSerializer<Object> createSerializer(SerializerProvider serializerProvider, JavaType javaType, BeanProperty beanProperty);
 
     @Override
-    public JsonSerializer createKeySerializer(SerializationConfig var1, JavaType var2) {
+    public JsonSerializer<Object> createKeySerializer(SerializationConfig var1, JavaType var2) {
         if (!this._factoryConfig.hasKeySerializers()) {
             return null;
         }
@@ -139,24 +139,24 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         return var6 == null ? null : var6.buildTypeSerializer(var1, var2, var7);
     }
 
-    public final JsonSerializer getNullSerializer() {
+    public final JsonSerializer<?> getNullSerializer() {
         return NullSerializer.instance;
     }
 
-    protected abstract Iterable customSerializers();
+    protected abstract Iterable<Serializers> customSerializers();
 
-    protected final JsonSerializer findSerializerByLookup(JavaType var1, SerializationConfig var2, BeanDescription var3, boolean var4) {
+    protected final JsonSerializer<?> findSerializerByLookup(JavaType var1, SerializationConfig var2, BeanDescription var3, boolean var4) {
         Class var5 = var1.getRawClass();
         String var6 = var5.getName();
-        JsonSerializer var7 = (JsonSerializer)_concrete.get(var6);
+        JsonSerializer var7 = _concrete.get(var6);
         if (var7 != null) {
             return var7;
         }
 
-        Class var8 = (Class)_concreteLazy.get(var6);
+        Class var8 = _concreteLazy.get(var6);
         if (var8 != null) {
             try {
-                return (JsonSerializer)var8.newInstance();
+                return (JsonSerializer<?>)var8.newInstance();
             } catch (Exception var10) {
                 throw new IllegalStateException("Failed to instantiate standard serializer (of type " + var8.getName() + "): " + var10.getMessage(), var10);
             }
@@ -165,7 +165,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected final JsonSerializer findSerializerByAnnotations(SerializerProvider var1, JavaType var2, BeanDescription var3) {
+    protected final JsonSerializer<?> findSerializerByAnnotations(SerializerProvider var1, JavaType var2, BeanDescription var3) {
         Class var4 = var2.getRawClass();
         if (JsonSerializable.class.isAssignableFrom(var4)) {
             return SerializableSerializer.instance;
@@ -185,7 +185,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected final JsonSerializer findSerializerByPrimaryType(SerializerProvider var1, JavaType var2, BeanDescription var3, boolean var4) {
+    protected final JsonSerializer<?> findSerializerByPrimaryType(SerializerProvider var1, JavaType var2, BeanDescription var3, boolean var4) {
         Class var5 = var2.getRawClass();
         if (InetAddress.class.isAssignableFrom(var5)) {
             return InetAddressSerializer.instance;
@@ -210,7 +210,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected final JsonSerializer findSerializerByAddonType(SerializationConfig var1, JavaType var2, BeanDescription var3, boolean var4) {
+    protected final JsonSerializer<?> findSerializerByAddonType(SerializationConfig var1, JavaType var2, BeanDescription var3, boolean var4) {
         Class var5 = var2.getRawClass();
         if (Iterator.class.isAssignableFrom(var5)) {
             return this.buildIteratorSerializer(var1, var2, var3, var4);
@@ -221,12 +221,12 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected JsonSerializer findSerializerFromAnnotation(SerializerProvider var1, Annotated var2) {
+    protected JsonSerializer<Object> findSerializerFromAnnotation(SerializerProvider var1, Annotated var2) {
         Object var3 = var1.getAnnotationIntrospector().findSerializer(var2);
         return var3 == null ? null : var1.serializerInstance(var2, var3);
     }
 
-    protected JsonSerializer buildContainerSerializer(SerializerProvider var1, JavaType var2, BeanDescription var3, BeanProperty var4, boolean var5) {
+    protected JsonSerializer<?> buildContainerSerializer(SerializerProvider var1, JavaType var2, BeanDescription var3, BeanProperty var4, boolean var5) {
         SerializationConfig var6 = var1.getConfig();
         JavaType var7 = var2.getContentType();
         TypeSerializer var8 = this.createTypeSerializer(var6, var7);
@@ -269,8 +269,8 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected JsonSerializer buildCollectionSerializer(
-        SerializationConfig var1, CollectionType var2, BeanDescription var3, BeanProperty var4, boolean var5, TypeSerializer var6, JsonSerializer var7
+    protected JsonSerializer<?> buildCollectionSerializer(
+        SerializationConfig var1, CollectionType var2, BeanDescription var3, BeanProperty var4, boolean var5, TypeSerializer var6, JsonSerializer<Object> var7
     ) {
         for (Serializers var9 : this.customSerializers()) {
             JsonSerializer var10 = var9.findCollectionSerializer(var1, var2, var3, var6, var7);
@@ -301,12 +301,18 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected boolean isIndexedList(Class var1) {
+    protected boolean isIndexedList(Class<?> var1) {
         return RandomAccess.class.isAssignableFrom(var1);
     }
 
-    protected JsonSerializer buildMapSerializer(
-        SerializationConfig var1, MapType var2, BeanDescription var3, boolean var4, JsonSerializer var5, TypeSerializer var6, JsonSerializer var7
+    protected JsonSerializer<?> buildMapSerializer(
+        SerializationConfig var1,
+        MapType var2,
+        BeanDescription var3,
+        boolean var4,
+        JsonSerializer<Object> var5,
+        TypeSerializer var6,
+        JsonSerializer<Object> var7
     ) {
         for (Serializers var9 : this.customSerializers()) {
             JsonSerializer var10 = var9.findMapSerializer(var1, var2, var3, var5, var6, var7);
@@ -329,8 +335,8 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         }
     }
 
-    protected JsonSerializer buildArraySerializer(
-        SerializationConfig var1, ArrayType var2, BeanDescription var3, boolean var4, TypeSerializer var5, JsonSerializer var6
+    protected JsonSerializer<?> buildArraySerializer(
+        SerializationConfig var1, ArrayType var2, BeanDescription var3, boolean var4, TypeSerializer var5, JsonSerializer<Object> var6
     ) {
         Class var7 = var2.getRawClass();
         if (var6 == null || ClassUtil.isJacksonStdImpl(var6)) {
@@ -347,7 +353,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         return new ObjectArraySerializer(var2.getContentType(), var4, var5, var6);
     }
 
-    protected JsonSerializer buildIteratorSerializer(SerializationConfig var1, JavaType var2, BeanDescription var3, boolean var4) {
+    protected JsonSerializer<?> buildIteratorSerializer(SerializationConfig var1, JavaType var2, BeanDescription var3, boolean var4) {
         JavaType var5 = var2.containedType(0);
         if (var5 == null) {
             var5 = TypeFactory.unknownType();
@@ -357,7 +363,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         return StdContainerSerializers.iteratorSerializer(var5, this.usesStaticTyping(var1, var3, var6, null), var6);
     }
 
-    protected JsonSerializer buildIterableSerializer(SerializationConfig var1, JavaType var2, BeanDescription var3, boolean var4) {
+    protected JsonSerializer<?> buildIterableSerializer(SerializationConfig var1, JavaType var2, BeanDescription var3, boolean var4) {
         JavaType var5 = var2.containedType(0);
         if (var5 == null) {
             var5 = TypeFactory.unknownType();
@@ -367,7 +373,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         return StdContainerSerializers.iterableSerializer(var5, this.usesStaticTyping(var1, var3, var6, null), var6);
     }
 
-    protected JavaType modifyTypeByAnnotation(SerializationConfig var1, Annotated var2, JavaType var3) {
+    protected <T extends JavaType> T modifyTypeByAnnotation(SerializationConfig var1, Annotated var2, T var3) {
         Class var4 = var1.getAnnotationIntrospector().findSerializationType(var2);
         if (var4 != null) {
             try {
@@ -386,10 +392,10 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
             }
         }
 
-        return modifySecondaryTypesByAnnotation(var1, var2, var3);
+        return modifySecondaryTypesByAnnotation(var1, var2, (T)var3);
     }
 
-    protected static JavaType modifySecondaryTypesByAnnotation(SerializationConfig var0, Annotated var1, JavaType var2) {
+    protected static <T extends JavaType> T modifySecondaryTypesByAnnotation(SerializationConfig var0, Annotated var1, T var2) {
         AnnotationIntrospector var3 = var0.getAnnotationIntrospector();
         if (var2.isContainerType()) {
             Class var4 = var3.findSerializationKeyType(var1, var2.getKeyType());
@@ -419,10 +425,10 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
             }
         }
 
-        return var2;
+        return (T)var2;
     }
 
-    protected JsonSerializer _findKeySerializer(SerializerProvider var1, Annotated var2, BeanProperty var3) {
+    protected JsonSerializer<Object> _findKeySerializer(SerializerProvider var1, Annotated var2, BeanProperty var3) {
         AnnotationIntrospector var4 = var1.getAnnotationIntrospector();
         if (var3 != null) {
             AnnotatedMember var5 = var3.getMember();
@@ -438,7 +444,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         return var7 != null ? var1.serializerInstance(var2, var7) : null;
     }
 
-    protected JsonSerializer _findContentSerializer(SerializerProvider var1, Annotated var2, BeanProperty var3) {
+    protected JsonSerializer<Object> _findContentSerializer(SerializerProvider var1, Annotated var2, BeanProperty var3) {
         AnnotationIntrospector var4 = var1.getAnnotationIntrospector();
         if (var3 != null) {
             AnnotatedMember var5 = var3.getMember();
@@ -485,7 +491,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         return false;
     }
 
-    protected Class _verifyAsClass(Object var1, String var2, Class var3) {
+    protected Class<?> _verifyAsClass(Object var1, String var2, Class<?> var3) {
         if (var1 == null) {
             return null;
         }
@@ -527,7 +533,7 @@ public abstract class BasicSerializerFactory extends SerializerFactory {
         for (Entry var4 : new StdJdkSerializers().provide()) {
             Object var5 = var4.getValue();
             if (var5 instanceof JsonSerializer) {
-                _concrete.put(((Class)var4.getKey()).getName(), (JsonSerializer)var5);
+                _concrete.put(((Class)var4.getKey()).getName(), (JsonSerializer<?>)var5);
             } else {
                 if (!(var5 instanceof Class)) {
                     throw new IllegalStateException("Internal error: unrecognized value of type " + var4.getClass().getName());

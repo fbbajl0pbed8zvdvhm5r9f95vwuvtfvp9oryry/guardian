@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class ToStringSerializer extends StdSerializer {
+public class ToStringSerializer extends StdSerializer<Object> {
     public static final ToStringSerializer instance = new ToStringSerializer();
 
     public ToStringSerializer() {

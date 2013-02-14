@@ -9,8 +9,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class NodeCursor$Object extends NodeCursor {
-    protected Iterator _contents;
-    protected Entry _current;
+    protected Iterator<Entry<String, JsonNode>> _contents;
+    protected Entry<String, JsonNode> _current;
     protected boolean _needEntry;
 
     public NodeCursor$Object(JsonNode var1, NodeCursor var2) {
@@ -28,13 +28,13 @@ public final class NodeCursor$Object extends NodeCursor {
                 return null;
             } else {
                 this._needEntry = false;
-                this._current = (Entry)this._contents.next();
-                this._currentName = this._current == null ? null : (String)this._current.getKey();
+                this._current = this._contents.next();
+                this._currentName = this._current == null ? null : this._current.getKey();
                 return JsonToken.FIELD_NAME;
             }
         } else {
             this._needEntry = true;
-            return ((JsonNode)this._current.getValue()).asToken();
+            return this._current.getValue().asToken();
         }
     }
 
@@ -55,7 +55,7 @@ public final class NodeCursor$Object extends NodeCursor {
 
     @Override
     public JsonNode currentNode() {
-        return this._current == null ? null : (JsonNode)this._current.getValue();
+        return this._current == null ? null : this._current.getValue();
     }
 
     @Override

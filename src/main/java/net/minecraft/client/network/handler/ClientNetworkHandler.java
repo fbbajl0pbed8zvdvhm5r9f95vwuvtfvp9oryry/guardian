@@ -43,9 +43,12 @@ import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
+import net.minecraft.client.network.handler.ClientNetworkHandler$net.minecraft.client.network.handler.ClientNetworkHandler__1;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
@@ -180,20 +183,20 @@ public class ClientNetworkHandler extends PacketHandler {
     private ClientWorld world;
     private boolean started = false;
     public SavedDataStorage savedDataStorage = new SavedDataStorage(null);
-    private Map onlinePlayersByName = new HashMap();
-    public List onlinePlayers = new ArrayList();
+    private Map<String, PlayerInfo> onlinePlayersByName = new HashMap<>();
+    public List<PlayerInfo> onlinePlayers = new ArrayList<>();
     public int maxPlayerCount = 20;
     Random random = new Random();
 
     public ClientNetworkHandler(Minecraft var1, String var2, int var3) {
         this.minecraft = var1;
         Socket var4 = new Socket(InetAddress.getByName(var2), var3);
-        this.connection = new RemoteConnection(var4, "Client", this);
+        this.connection = new RemoteConnection(var1.getLogger(), var4, "Client", this);
     }
 
     public ClientNetworkHandler(Minecraft var1, IntegratedServer var2) {
         this.minecraft = var1;
-        this.connection = new LocalConnection(this);
+        this.connection = new LocalConnection(var1.getLogger(), this);
         var2.getConnection().setConnection((LocalConnection)this.connection, var1.session.username);
     }
 
@@ -266,7 +269,12 @@ public class ClientNetworkHandler extends PacketHandler {
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
         this.minecraft.stats.increment(Stats.MULTIPLAYER_GAMES_JOINED, 1);
         this.world = new ClientWorld(
-            this, new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType), var1.dimension, var1.difficulty, this.minecraft.profiler
+            this,
+            new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType),
+            var1.dimension,
+            var1.difficulty,
+            this.minecraft.profiler,
+            this.minecraft.getLogger()
         );
         this.world.isMultiplayer = true;
         this.minecraft.setWorld(this.world);
@@ -599,7 +607,8 @@ public class ClientNetworkHandler extends PacketHandler {
         this.connection.disconnect("disconnect.kicked");
         this.disconnected = true;
         this.minecraft.setWorld(null);
-        this.minecraft.openScreen(new DisconnectedScreen("disconnect.disconnected", "disconnect.genericReason", var1.reason));
+        this.minecraft
+            .openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.disconnected", "disconnect.genericReason", var1.reason));
     }
 
     @Override
@@ -607,7 +616,7 @@ public class ClientNetworkHandler extends PacketHandler {
         if (!this.disconnected) {
             this.disconnected = true;
             this.minecraft.setWorld(null);
-            this.minecraft.openScreen(new DisconnectedScreen("disconnect.lost", var1, var2));
+            this.minecraft.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1, var2));
         }
     }
 
@@ -787,7 +796,8 @@ public class ClientNetworkHandler extends PacketHandler {
                 new WorldSettings(0L, var1.gameMode, false, this.minecraft.world.getData().isHardcore(), var1.generatorType),
                 var1.dimension,
                 var1.difficulty,
-                this.minecraft.profiler
+                this.minecraft.profiler,
+                this.minecraft.getLogger()
             );
             this.world.setScoreboard(var2);
             this.world.isMultiplayer = true;
@@ -1093,7 +1103,7 @@ public class ClientNetworkHandler extends PacketHandler {
         if (var1.type == Item.FILLED_MAP.id) {
             FilledMapItem.getMapData(var1.id, this.minecraft.world).update(var1.data);
         } else {
-            System.out.println("Unknown itemid: " + var1.id);
+            this.minecraft.getLogger().warning("Unknown itemid: " + var1.id);
         }
     }
 
@@ -1134,7 +1144,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handlePlayerInfo(PlayerInfoPacket var1) {
-        PlayerInfo var2 = (PlayerInfo)this.onlinePlayersByName.get(var1.playerName);
+        PlayerInfo var2 = this.onlinePlayersByName.get(var1.playerName);
         if (var2 == null && var1.online) {
             var2 = new PlayerInfo(var1.playerName);
             this.onlinePlayersByName.put(var1.playerName, var2);
@@ -1193,7 +1203,7 @@ public class ClientNetworkHandler extends PacketHandler {
                     this.minecraft
                         .openScreen(
                             new ConfirmScreen(
-                                new ClientNetworkHandler__6309557(this, var3),
+                                new ClientNetworkHandler__1(this, var3),
                                 Language.getInstance().translate("multiplayer.texturePrompt.line1"),
                                 Language.getInstance().translate("multiplayer.texturePrompt.line2"),
                                 0

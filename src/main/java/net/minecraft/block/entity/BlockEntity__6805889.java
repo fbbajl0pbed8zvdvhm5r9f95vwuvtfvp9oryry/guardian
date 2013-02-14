@@ -2,7 +2,7 @@ package net.minecraft.block.entity;
 
 import java.util.concurrent.Callable;
 
-class BlockEntity__6805889 implements Callable {
+class BlockEntity__6805889 implements Callable<String> {
     BlockEntity__6805889(BlockEntity var1) {
         this.f_4302471 = var1;
     }

@@ -8,12 +8,13 @@ import net.minecraft.block.Block;
 import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.World;
 
 public class BlockEntity {
-    private static Map ID_TO_TYPE = new HashMap();
-    private static Map TYPE_TO_ID = new HashMap();
+    private static Map<String, Class<? extends BlockEntity>> ID_TO_TYPE = new HashMap<>();
+    private static Map<Class<? extends BlockEntity>, String> TYPE_TO_ID = new HashMap<>();
     protected World world;
     public int x;
     public int y;
@@ -22,7 +23,7 @@ public class BlockEntity {
     public int metadata = -1;
     public Block block;
 
-    private static void register(Class var0, String var1) {
+    private static void register(Class<? extends BlockEntity> var0, String var1) {
         if (ID_TO_TYPE.containsKey(var1)) {
             throw new IllegalArgumentException("Duplicate id: " + var1);
         }
@@ -50,7 +51,7 @@ public class BlockEntity {
     }
 
     public void writeNbt(NbtCompound var1) {
-        String var2 = (String)TYPE_TO_ID.get(this.getClass());
+        String var2 = TYPE_TO_ID.get(this.getClass());
         if (var2 == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
         }
@@ -68,7 +69,7 @@ public class BlockEntity {
         BlockEntity var1 = null;
 
         try {
-            Class var2 = (Class)ID_TO_TYPE.get(var0.getString("id"));
+            Class var2 = ID_TO_TYPE.get(var0.getString("id"));
             if (var2 != null) {
                 var1 = (BlockEntity)var2.newInstance();
             }
@@ -79,7 +80,7 @@ public class BlockEntity {
         if (var1 != null) {
             var1.readNbt(var0);
         } else {
-            System.out.println("Skipping TileEntity with id " + var0.getString("id"));
+            MinecraftServer.getInstance().getLogger().warning("Skipping TileEntity with id " + var0.getString("id"));
         }
 
         return var1;

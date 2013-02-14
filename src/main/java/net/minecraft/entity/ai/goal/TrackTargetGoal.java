@@ -78,7 +78,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.canExplode(var1.getClass())) {
+        if (!this.mob.canExplode((Class<? extends MobEntity>)var1.getClass())) {
             return false;
         }
 

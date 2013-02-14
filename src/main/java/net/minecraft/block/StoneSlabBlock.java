@@ -75,7 +75,7 @@ public class StoneSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
         if (var1 != Block.DOUBLE_STONE_SLAB.id) {
             for (int var4 = 0; var4 <= 7; var4++) {
                 if (var4 != 2) {

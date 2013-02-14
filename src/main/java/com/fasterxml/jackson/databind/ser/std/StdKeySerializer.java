@@ -9,7 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class StdKeySerializer extends StdSerializer {
+public class StdKeySerializer extends StdSerializer<Object> {
     static final StdKeySerializer instace = new StdKeySerializer();
 
     public StdKeySerializer() {

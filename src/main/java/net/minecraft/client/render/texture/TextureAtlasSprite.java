@@ -11,8 +11,8 @@ import net.minecraft.util.Pair;
 public class TextureAtlasSprite implements Sprite {
     private final String name;
     protected Texture meta;
-    protected List frames;
-    private List animation;
+    protected List<Texture> frames;
+    private List<Pair<Integer, Integer>> animation;
     protected boolean rotated;
     protected int x;
     protected int y;
@@ -39,7 +39,7 @@ public class TextureAtlasSprite implements Sprite {
         this.name = var1;
     }
 
-    public void set(Texture var1, List var2, int var3, int var4, int var5, int var6, boolean var7) {
+    public void set(Texture var1, List<Texture> var2, int var3, int var4, int var5, int var6, boolean var7) {
         this.meta = var1;
         this.frames = var2;
         this.x = var3;
@@ -118,23 +118,23 @@ public class TextureAtlasSprite implements Sprite {
 
     public void tick() {
         if (this.animation != null) {
-            Pair var1 = (Pair)this.animation.get(this.activeFrame);
+            Pair var1 = this.animation.get(this.activeFrame);
             this.frameTicks++;
             if (this.frameTicks >= (Integer)var1.getRight()) {
                 int var2 = (Integer)var1.getLeft();
                 this.activeFrame = (this.activeFrame + 1) % this.animation.size();
                 this.frameTicks = 0;
-                var1 = (Pair)this.animation.get(this.activeFrame);
+                var1 = this.animation.get(this.activeFrame);
                 int var3 = (Integer)var1.getLeft();
                 if (var2 != var3 && var3 >= 0 && var3 < this.frames.size()) {
-                    this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(var3), this.rotated);
+                    this.meta.transferFromTexture(this.x, this.y, this.frames.get(var3), this.rotated);
                 }
             }
         } else {
             int var5 = this.activeFrame;
             this.activeFrame = (this.activeFrame + 1) % this.frames.size();
             if (var5 != this.activeFrame) {
-                this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(this.activeFrame), this.rotated);
+                this.meta.transferFromTexture(this.x, this.y, this.frames.get(this.activeFrame), this.rotated);
             }
         }
     }
@@ -153,9 +153,9 @@ public class TextureAtlasSprite implements Sprite {
                         if (var9 > 0) {
                             Integer var10 = new Integer(var8.substring(0, var9));
                             Integer var11 = new Integer(var8.substring(var9 + 1));
-                            var2.add(new Pair(var10, var11));
+                            var2.add(new Pair<>(var10, var11));
                         } else {
-                            var2.add(new Pair(new Integer(var8), 1));
+                            var2.add(new Pair<>(new Integer(var8), 1));
                         }
                     }
                 }

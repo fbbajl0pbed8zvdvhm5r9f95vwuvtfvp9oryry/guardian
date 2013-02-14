@@ -18,7 +18,7 @@ final class CreativeModeTab__1908400 extends CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addItems(List var1) {
+    public void addItems(List<ItemStack> var1) {
         super.addItems(var1);
         this.addEnchantedBooks(var1, EnchantmentCategory.ALL);
     }

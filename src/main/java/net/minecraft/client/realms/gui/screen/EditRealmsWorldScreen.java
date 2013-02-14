@@ -68,12 +68,14 @@ public class EditRealmsWorldScreen extends Screen {
         RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
 
         try {
-            var1.setServerInfo(this.server.id, this.serverNameTextField.getText(), this.serverMotdTextWidget.getText());
+            String var2 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
+                ? this.serverMotdTextWidget.getText()
+                : "";
+            var1.setServerInfo(this.server.id, this.serverNameTextField.getText(), var2);
             this.server.setName(this.serverNameTextField.getText());
             this.server.setMotd(this.serverMotdTextWidget.getText());
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
         } catch (Exception var3) {
-            System.err.println("Could not update the world");
         }
     }
 
@@ -95,10 +97,7 @@ public class EditRealmsWorldScreen extends Screen {
             this.applyChangesToServer();
         }
 
-        this.doneButton.active = this.serverNameTextField.getText() != null
-            && !this.serverNameTextField.getText().trim().equals("")
-            && this.serverMotdTextWidget.getText() != null
-            && !this.serverMotdTextWidget.getText().equals("");
+        this.doneButton.active = this.serverNameTextField.getText() != null && !this.serverNameTextField.getText().trim().equals("");
     }
 
     @Override

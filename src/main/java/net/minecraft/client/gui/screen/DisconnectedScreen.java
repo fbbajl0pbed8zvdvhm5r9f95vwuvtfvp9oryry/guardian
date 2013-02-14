@@ -11,13 +11,15 @@ public class DisconnectedScreen extends Screen {
     private String title;
     private String reason;
     private Object[] reasonArgs;
-    private List textLines;
+    private List<String> textLines;
+    private final Screen parent;
 
-    public DisconnectedScreen(String var1, String var2, Object... var3) {
-        Language var4 = Language.getInstance();
-        this.title = var4.translate(var1);
-        this.reason = var2;
-        this.reasonArgs = var3;
+    public DisconnectedScreen(Screen var1, String var2, String var3, Object... var4) {
+        Language var5 = Language.getInstance();
+        this.parent = var1;
+        this.title = var5.translate(var2);
+        this.reason = var3;
+        this.reasonArgs = var4;
     }
 
     @Override
@@ -39,7 +41,7 @@ public class DisconnectedScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.openScreen(new TitleScreen());
+            this.minecraft.openScreen(this.parent);
         }
     }
 

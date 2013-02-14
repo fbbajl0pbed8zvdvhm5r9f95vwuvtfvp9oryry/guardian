@@ -9,12 +9,12 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class StreamThread extends SimpleThread {
     private SoundSystemLogger logger;
-    private List streamingSources;
+    private List<Source> streamingSources;
     private final Object listLock = new Object();
 
     public StreamThread() {
         this.logger = SoundSystemConfig.getLogger();
-        this.streamingSources = new LinkedList();
+        this.streamingSources = new LinkedList<>();
     }
 
     @Override

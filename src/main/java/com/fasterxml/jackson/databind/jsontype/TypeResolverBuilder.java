@@ -10,21 +10,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface TypeResolverBuilder {
-    Class getDefaultImpl();
+public interface TypeResolverBuilder<T extends TypeResolverBuilder<T>> {
+    Class<?> getDefaultImpl();
 
-    TypeSerializer buildTypeSerializer(SerializationConfig serializationConfig, JavaType javaType, Collection collection);
+    TypeSerializer buildTypeSerializer(SerializationConfig serializationConfig, JavaType javaType, Collection<NamedType> collection);
 
-    TypeDeserializer buildTypeDeserializer(DeserializationConfig deserializationConfig, JavaType javaType, Collection collection);
+    TypeDeserializer buildTypeDeserializer(DeserializationConfig deserializationConfig, JavaType javaType, Collection<NamedType> collection);
 
-    TypeResolverBuilder init(JsonTypeInfo$Id id, TypeIdResolver typeIdResolver);
+    T init(JsonTypeInfo$Id id, TypeIdResolver typeIdResolver);
 
-    TypeResolverBuilder inclusion(JsonTypeInfo$As as);
+    T inclusion(JsonTypeInfo$As as);
 
-    TypeResolverBuilder typeProperty(String string);
+    T typeProperty(String string);
 
-    TypeResolverBuilder defaultImpl(Class class_);
+    T defaultImpl(Class<?> class_);
 
-    TypeResolverBuilder typeIdVisibility(boolean bl);
+    T typeIdVisibility(boolean bl);
 }
 

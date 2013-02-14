@@ -14,8 +14,8 @@ import net.fabricmc.api.Environment;
 public @interface JsonIdentityInfo {
     String property() default "@id";
 
-    Class generator();
+    Class<? extends ObjectIdGenerator<?>> generator();
 
-    Class scope() default Object.class;
+    Class<?> scope() default Object.class;
 }
 

@@ -351,7 +351,7 @@ public class PlayerInventory implements Inventory {
         return var2;
     }
 
-    public NbtList writeNbt(NbtList var1) {
+    public NbtList<NbtCompound> writeNbt(NbtList<NbtCompound> var1) {
         for (int var2 = 0; var2 < this.items.length; var2++) {
             if (this.items[var2] != null) {
                 NbtCompound var3 = new NbtCompound();
@@ -373,7 +373,7 @@ public class PlayerInventory implements Inventory {
         return var1;
     }
 
-    public void readNbt(NbtList var1) {
+    public void readNbt(NbtList<NbtCompound> var1) {
         this.items = new ItemStack[36];
         this.armor = new ItemStack[4];
 

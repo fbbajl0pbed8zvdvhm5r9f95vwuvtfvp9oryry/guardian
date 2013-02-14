@@ -3,7 +3,7 @@ package net.minecraft.util.profiler;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public final class Profiler__Result implements Comparable {
+public final class Profiler__Result implements Comparable<Profiler__Result> {
     public double percentageOfParent;
     public double percentageOfTotal;
     public String location;

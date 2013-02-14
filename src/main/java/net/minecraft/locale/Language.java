@@ -15,8 +15,8 @@ import net.fabricmc.api.Environment;
 public class Language {
     private static Language INSTANCE = new Language("en_US");
     private Properties translations;
-    private TreeMap languageNames;
-    private TreeMap languageFilePaths = new TreeMap();
+    private TreeMap<String, String> languageNames;
+    private TreeMap<String, File> languageFilePaths = new TreeMap<>();
     private String currentCode;
     private boolean unicode;
 
@@ -51,14 +51,14 @@ public class Language {
         this.languageNames.put("en_US", "English (US)");
     }
 
-    public TreeMap getLanguageNames() {
+    public TreeMap<String, String> getLanguageNames() {
         return this.languageNames;
     }
 
     private void loadTranslations(Properties var1, String var2) {
         BufferedReader var3 = null;
         if (this.languageFilePaths.containsKey(var2)) {
-            var3 = new BufferedReader(new FileReader((File)this.languageFilePaths.get(var2)));
+            var3 = new BufferedReader(new FileReader(this.languageFilePaths.get(var2)));
         } else {
             var3 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/" + var2 + ".lang"), "UTF-8"));
         }

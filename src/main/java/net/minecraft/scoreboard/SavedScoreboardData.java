@@ -5,6 +5,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedScoreboardData extends SavedData {
@@ -43,7 +44,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected void readTeamsFromNbt(NbtList var1) {
+    protected void readTeamsFromNbt(NbtList<NbtCompound> var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = (NbtCompound)var1.get(var2);
             Team var4 = this.scoreboard.addTeam(var3.getString("Name"));
@@ -58,7 +59,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected void readTeamMembersFromNbt(Team var1, NbtList var2) {
+    protected void readTeamMembersFromNbt(Team var1, NbtList<NbtString> var2) {
         for (int var3 = 0; var3 < var2.size(); var3++) {
             this.scoreboard.addMemberToTeam(((NbtString)var2.get(var3)).value, var1);
         }
@@ -74,16 +75,16 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected void readObjectivesFromNbt(NbtList var1) {
+    protected void readObjectivesFromNbt(NbtList<NbtCompound> var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = (NbtCompound)var1.get(var2);
-            ScoreboardCriterion var4 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var3.getString("CriteriaName"));
+            ScoreboardCriterion var4 = ScoreboardCriterion.BY_NAME.get(var3.getString("CriteriaName"));
             ScoreboardObjective var5 = this.scoreboard.createObjective(var3.getString("Name"), var4);
             var5.setDisplayName(var3.getString("DisplayName"));
         }
     }
 
-    protected void readScoresFromNbt(NbtList var1) {
+    protected void readScoresFromNbt(NbtList<NbtCompound> var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = (NbtCompound)var1.get(var2);
             ScoreboardObjective var4 = this.scoreboard.getObjective(var3.getString("Objective"));
@@ -95,7 +96,7 @@ public class SavedScoreboardData extends SavedData {
     @Override
     public void writeNbt(NbtCompound var1) {
         if (this.scoreboard == null) {
-            System.out.println("Tried to save scoreboard without having a scoreboard...");
+            MinecraftServer.getInstance().getLogger().warning("Tried to save scoreboard without having a scoreboard...");
         } else {
             var1.put("Objectives", this.objectivesToNbt());
             var1.put("PlayerScores", this.scoresToNbt());
@@ -104,7 +105,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected NbtList teamsToNbt() {
+    protected NbtList<NbtCompound> teamsToNbt() {
         NbtList var1 = new NbtList();
 
         for (Team var4 : this.scoreboard.getTeams()) {
@@ -144,7 +145,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected NbtList objectivesToNbt() {
+    protected NbtList<NbtCompound> objectivesToNbt() {
         NbtList var1 = new NbtList();
 
         for (ScoreboardObjective var4 : this.scoreboard.getObjectives()) {
@@ -158,7 +159,7 @@ public class SavedScoreboardData extends SavedData {
         return var1;
     }
 
-    protected NbtList scoresToNbt() {
+    protected NbtList<NbtCompound> scoresToNbt() {
         NbtList var1 = new NbtList();
 
         for (ScoreboardScore var4 : this.scoreboard.getScores()) {

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.ConnectScreen$net.minecraft.client.gui.screen.ConnectScreen__1;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
@@ -13,24 +14,27 @@ import net.minecraft.locale.Language;
 public class ConnectScreen extends Screen {
     private ClientNetworkHandler networkHandler;
     private boolean aborted = false;
+    private final Screen parent;
 
-    public ConnectScreen(Minecraft var1, ServerListEntry var2) {
-        this.minecraft = var1;
-        ServerAddress var3 = ServerAddress.parse(var2.ip);
-        var1.setWorld(null);
-        var1.setCurrentServerEntry(var2);
-        this.connect(var3.getAddress(), var3.getPort());
+    public ConnectScreen(Screen var1, Minecraft var2, ServerListEntry var3) {
+        this.minecraft = var2;
+        this.parent = var1;
+        ServerAddress var4 = ServerAddress.parse(var3.ip);
+        var2.setWorld(null);
+        var2.setCurrentServerEntry(var3);
+        this.connect(var4.getAddress(), var4.getPort());
     }
 
-    public ConnectScreen(Minecraft var1, String var2, int var3) {
-        this.minecraft = var1;
-        var1.setWorld(null);
-        this.connect(var2, var3);
+    public ConnectScreen(Screen var1, Minecraft var2, String var3, int var4) {
+        this.minecraft = var2;
+        this.parent = var1;
+        var2.setWorld(null);
+        this.connect(var3, var4);
     }
 
     private void connect(String var1, int var2) {
-        System.out.println("Connecting to " + var1 + ", " + var2);
-        new ConnectScreen__5034308(this, var1, var2).start();
+        this.minecraft.getLogger().info("Connecting to " + var1 + ", " + var2);
+        new ConnectScreen__1(this, var1, var2).start();
     }
 
     @Override
@@ -59,7 +63,7 @@ public class ConnectScreen extends Screen {
                 this.networkHandler.disconnect();
             }
 
-            this.minecraft.openScreen(new TitleScreen());
+            this.minecraft.openScreen(this.parent);
         }
     }
 

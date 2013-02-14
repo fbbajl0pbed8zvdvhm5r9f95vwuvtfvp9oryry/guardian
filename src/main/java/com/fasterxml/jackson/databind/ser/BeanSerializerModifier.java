@@ -9,11 +9,11 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class BeanSerializerModifier {
-    public List changeProperties(SerializationConfig var1, BeanDescription var2, List var3) {
+    public List<BeanPropertyWriter> changeProperties(SerializationConfig var1, BeanDescription var2, List<BeanPropertyWriter> var3) {
         return var3;
     }
 
-    public List orderProperties(SerializationConfig var1, BeanDescription var2, List var3) {
+    public List<BeanPropertyWriter> orderProperties(SerializationConfig var1, BeanDescription var2, List<BeanPropertyWriter> var3) {
         return var3;
     }
 
@@ -21,7 +21,7 @@ public abstract class BeanSerializerModifier {
         return var3;
     }
 
-    public JsonSerializer modifySerializer(SerializationConfig var1, BeanDescription var2, JsonSerializer var3) {
+    public JsonSerializer<?> modifySerializer(SerializationConfig var1, BeanDescription var2, JsonSerializer<?> var3) {
         return var3;
     }
 }

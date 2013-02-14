@@ -43,7 +43,7 @@ public class TexturePacksScreen extends Screen {
             if (var1.id == 5) {
                 if (Minecraft.getOs() == Minecraft__OS.MACOS) {
                     try {
-                        System.out.println(this.texturePacksDir);
+                        this.minecraft.getLogger().info(this.texturePacksDir);
                         Runtime.getRuntime().exec(new String[]{"/usr/bin/open", this.texturePacksDir});
                         return;
                     } catch (IOException var7) {
@@ -72,7 +72,7 @@ public class TexturePacksScreen extends Screen {
                 }
 
                 if (var8) {
-                    System.out.println("Opening via system class!");
+                    this.minecraft.getLogger().info("Opening via system class!");
                     Sys.openURL("file://" + this.texturePacksDir);
                 }
             } else if (var1.id == 6) {

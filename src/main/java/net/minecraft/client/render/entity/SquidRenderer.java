@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.water.SquidEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SquidRenderer extends MobRenderer {
+public class SquidRenderer extends MobRenderer<SquidEntity> {
     public SquidRenderer(Model var1, float var2) {
         super(var1, var2);
     }

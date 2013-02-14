@@ -6,10 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class TypeReference implements Comparable {
+public abstract class TypeReference<T> implements Comparable<TypeReference<T>> {
     protected final Type _type;
 
-    public TypeReference() {
+    protected TypeReference() {
         Type var1 = this.getClass().getGenericSuperclass();
         if (var1 instanceof Class) {
             throw new IllegalArgumentException("Internal error: TypeReference constructed without actual type information");
@@ -22,7 +22,7 @@ public abstract class TypeReference implements Comparable {
         return this._type;
     }
 
-    public int compareTo(TypeReference var1) {
+    public int compareTo(TypeReference<T> var1) {
         return 0;
     }
 }

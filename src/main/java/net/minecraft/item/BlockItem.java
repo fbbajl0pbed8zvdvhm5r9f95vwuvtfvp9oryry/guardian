@@ -152,7 +152,7 @@ public class BlockItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
         Block.BY_ID[this.block].addToCreativeMenu(var1, var2, var3);
     }
 

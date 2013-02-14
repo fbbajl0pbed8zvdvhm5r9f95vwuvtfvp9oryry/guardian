@@ -15,12 +15,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Snooper {
-    private Map data = new HashMap();
+    private Map<String, Object> data = new HashMap<>();
     private final String token = UUID.randomUUID().toString();
     private final URL url;
     private final SnooperPopulator populator;
     private final Timer timer = new Timer("Snooper Timer", true);
     private final Object lock = new Object();
+    private final long initTime = System.currentTimeMillis();
     private boolean initialized = false;
     private int count = 0;
 
@@ -49,7 +50,7 @@ public class Snooper {
         this.put("os_version", System.getProperty("os.version"));
         this.put("os_architecture", System.getProperty("os.arch"));
         this.put("java_version", System.getProperty("java.version"));
-        this.put("version", "13w06a");
+        this.put("version", "13w07a");
         this.populator.initSnooper(this);
     }
 
@@ -72,6 +73,7 @@ public class Snooper {
         this.put("memory_max", Runtime.getRuntime().maxMemory());
         this.put("memory_free", Runtime.getRuntime().freeMemory());
         this.put("cpu_cores", Runtime.getRuntime().availableProcessors());
+        this.put("run_time", (System.currentTimeMillis() - this.initTime) / 60L * 1000L);
         this.populator.populateSnooper(this);
     }
 
@@ -82,7 +84,7 @@ public class Snooper {
     }
 
     @Environment(EnvType.CLIENT)
-    public Map getAll() {
+    public Map<String, String> getAll() {
         LinkedHashMap var1 = new LinkedHashMap();
         synchronized (this.lock) {
             this.populate();

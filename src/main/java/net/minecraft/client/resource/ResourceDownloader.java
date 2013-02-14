@@ -76,7 +76,7 @@ public class ResourceDownloader extends Thread {
                 try {
                     this.minecraft.loadResource(var2 + var3[var4].getName(), var3[var4]);
                 } catch (Exception var6) {
-                    System.out.println("Failed to add " + var2 + var3[var4].getName());
+                    this.minecraft.getLogger().warning("Failed to add " + var2 + var3[var4].getName() + " in resources");
                 }
             }
         }

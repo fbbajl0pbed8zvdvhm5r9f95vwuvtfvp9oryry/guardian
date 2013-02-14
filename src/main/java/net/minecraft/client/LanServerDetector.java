@@ -41,7 +41,7 @@ public class LanServerDetector extends Thread {
             }
 
             String var3 = new String(var1.getData(), var1.getOffset(), var1.getLength());
-            System.out.println(var1.getAddress() + ": " + var3);
+            Minecraft.getInstance().getLogger().fine(var1.getAddress() + ": " + var3);
             this.serverList.add(var3, var1.getAddress());
         }
 

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.realms.gui.screen.RealmsMainScreen__SelectionList$net.minecraft.client.realms.gui.screen.RealmsMainScreen__SelectionList__1;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
@@ -25,14 +26,9 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     protected void entryClicked(int var1, boolean var2) {
         if (var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()) {
             RealmsMainScreen.m_2144305(this.f_8503798, var1);
-            RealmsMainScreen.m_6732955(this.f_8503798).active = RealmsMainScreen.m_1652139(this.f_8503798)
-                .session
-                .username
-                .equals(((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(RealmsMainScreen.m_2254088(this.f_8503798))).owner);
-            RealmsMainScreen.m_8930105(this.f_8503798).active = ((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798)
-                    .get(RealmsMainScreen.m_2254088(this.f_8503798)))
-                .state
-                .equals("OPEN");
+            RealmsServer var3 = (RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(RealmsMainScreen.m_2254088(this.f_8503798));
+            RealmsMainScreen.m_6732955(this.f_8503798).active = RealmsMainScreen.m_1652139(this.f_8503798).session.username.equals(var3.owner);
+            RealmsMainScreen.m_8930105(this.f_8503798).active = var3.state.equals("OPEN") && !var3.expired;
             if (var2 && RealmsMainScreen.m_8930105(this.f_8503798).active) {
                 RealmsMainScreen.m_7078237(this.f_8503798, RealmsMainScreen.m_2254088(this.f_8503798));
             }
@@ -64,7 +60,9 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     private void m_9884927(int var1, int var2, int var3, int var4, Tesselator var5) {
         RealmsServer var6 = (RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(var1);
         this.f_8503798.drawString(RealmsMainScreen.m_9645723(this.f_8503798), var6.getName(), var2 + 2, var3 + 1, 16777215);
-        if (var6.state.equals("CLOSED")) {
+        if (var6.expired) {
+            RealmsMainScreen.m_8323426(this.f_8503798, var2 + 2, var3 + 12);
+        } else if (var6.state.equals("CLOSED")) {
             RealmsMainScreen.m_9149036(this.f_8503798, var2 + 2, var3 + 12);
         } else {
             RealmsMainScreen.m_7640052(this.f_8503798, var2 + 2, var3 + 12);
@@ -77,31 +75,31 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     private void m_7139581(int var1, int var2, int var3, RealmsServer var4) {
         if (var4.ip != null) {
             synchronized (RealmsMainScreen.m_8056579()) {
-                if (RealmsMainScreen.m_3875465() < 5 && !var4.f_8828385) {
-                    var4.f_8828385 = true;
-                    var4.f_4012702 = -2L;
-                    var4.serverName = "";
+                if (RealmsMainScreen.m_3875465() < 5 && !var4.pinged) {
+                    var4.pinged = true;
+                    var4.ping = -2L;
+                    var4.status = "";
                     RealmsMainScreen.m_5110513();
-                    new RealmsMainScreen__SelectionList__0418901(this, var4).start();
+                    new RealmsMainScreen__SelectionList__1(this, var4).start();
                 }
             }
 
-            boolean var5 = var4.serverId > 58;
-            boolean var6 = var4.serverId < 58;
+            boolean var5 = var4.protocol > 58;
+            boolean var6 = var4.protocol < 58;
             boolean var7 = var5 || var6;
-            if (var4.serverName != null) {
+            if (var4.status != null) {
                 this.f_8503798
                     .drawString(
                         RealmsMainScreen.m_4305609(this.f_8503798),
-                        var4.serverName,
-                        var2 + 215 - RealmsMainScreen.m_9524003(this.f_8503798).getWidth(var4.serverName),
+                        var4.status,
+                        var2 + 215 - RealmsMainScreen.m_9524003(this.f_8503798).getWidth(var4.status),
                         var3 + 12,
                         8421504
                     );
             }
 
             if (var7) {
-                String var8 = Formatting.DARK_RED + var4.f_0788338;
+                String var8 = Formatting.DARK_RED + var4.version;
                 this.f_8503798
                     .drawString(
                         RealmsMainScreen.m_9960539(this.f_8503798),
@@ -120,25 +118,25 @@ class RealmsMainScreen__SelectionList extends ListWidget {
             if (var7) {
                 var10 = var5 ? "Client out of date!" : "Server out of date!";
                 var9 = 5;
-            } else if (var4.f_8828385 && var4.f_4012702 != -2L) {
-                if (var4.f_4012702 < 0L) {
+            } else if (var4.pinged && var4.ping != -2L) {
+                if (var4.ping < 0L) {
                     var9 = 5;
-                } else if (var4.f_4012702 < 150L) {
+                } else if (var4.ping < 150L) {
                     var9 = 0;
-                } else if (var4.f_4012702 < 300L) {
+                } else if (var4.ping < 300L) {
                     var9 = 1;
-                } else if (var4.f_4012702 < 600L) {
+                } else if (var4.ping < 600L) {
                     var9 = 2;
-                } else if (var4.f_4012702 < 1000L) {
+                } else if (var4.ping < 1000L) {
                     var9 = 3;
                 } else {
                     var9 = 4;
                 }
 
-                if (var4.f_4012702 < 0L) {
+                if (var4.ping < 0L) {
                     var10 = "(no connection)";
                 } else {
-                    var10 = var4.f_4012702 + "ms";
+                    var10 = var4.ping + "ms";
                 }
             } else {
                 var13 = 1;

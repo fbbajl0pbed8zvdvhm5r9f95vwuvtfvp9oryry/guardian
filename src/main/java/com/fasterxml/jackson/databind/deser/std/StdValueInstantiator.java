@@ -28,7 +28,7 @@ public class StdValueInstantiator extends ValueInstantiator {
     protected AnnotatedWithParams _fromDoubleCreator;
     protected AnnotatedWithParams _fromBooleanCreator;
 
-    public StdValueInstantiator(DeserializationConfig var1, Class var2) {
+    public StdValueInstantiator(DeserializationConfig var1, Class<?> var2) {
         this._cfgEmptyStringsAsObjects = var1 == null ? false : var1.isEnabled(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
         this._valueTypeDesc = var2 == null ? "UNKNOWN TYPE" : var2.getName();
     }

@@ -15,21 +15,21 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public abstract class HandlerInstantiator {
-    public abstract JsonDeserializer deserializerInstance(DeserializationConfig deserializationConfig, Annotated annotated, Class class_);
+    public abstract JsonDeserializer<?> deserializerInstance(DeserializationConfig deserializationConfig, Annotated annotated, Class<?> class_);
 
-    public abstract KeyDeserializer keyDeserializerInstance(DeserializationConfig deserializationConfig, Annotated annotated, Class class_);
+    public abstract KeyDeserializer keyDeserializerInstance(DeserializationConfig deserializationConfig, Annotated annotated, Class<?> class_);
 
-    public abstract JsonSerializer serializerInstance(SerializationConfig serializationConfig, Annotated annotated, Class class_);
+    public abstract JsonSerializer<?> serializerInstance(SerializationConfig serializationConfig, Annotated annotated, Class<?> class_);
 
-    public abstract TypeResolverBuilder typeResolverBuilderInstance(MapperConfig mapperConfig, Annotated annotated, Class class_);
+    public abstract TypeResolverBuilder<?> typeResolverBuilderInstance(MapperConfig<?> mapperConfig, Annotated annotated, Class<?> class_);
 
-    public abstract TypeIdResolver typeIdResolverInstance(MapperConfig mapperConfig, Annotated annotated, Class class_);
+    public abstract TypeIdResolver typeIdResolverInstance(MapperConfig<?> mapperConfig, Annotated annotated, Class<?> class_);
 
-    public ValueInstantiator valueInstantiatorInstance(MapperConfig var1, Annotated var2, Class var3) {
+    public ValueInstantiator valueInstantiatorInstance(MapperConfig<?> var1, Annotated var2, Class<?> var3) {
         return null;
     }
 
-    public ObjectIdGenerator objectIdGeneratorInstance(MapperConfig var1, Annotated var2, Class var3) {
+    public ObjectIdGenerator<?> objectIdGeneratorInstance(MapperConfig<?> var1, Annotated var2, Class<?> var3) {
         return null;
     }
 }

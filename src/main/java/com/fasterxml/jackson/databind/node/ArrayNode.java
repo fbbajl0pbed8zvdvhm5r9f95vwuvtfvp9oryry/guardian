@@ -14,14 +14,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class ArrayNode extends ContainerNode {
-    protected ArrayList _children;
+public class ArrayNode extends ContainerNode<ArrayNode> {
+    protected ArrayList<JsonNode> _children;
 
     public ArrayNode(JsonNodeFactory var1) {
         super(var1);
     }
 
-    protected ArrayNode(JsonNodeFactory var1, ArrayList var2) {
+    protected ArrayNode(JsonNodeFactory var1, ArrayList<JsonNode> var2) {
         super(var1);
         this._children = var2;
     }
@@ -35,7 +35,7 @@ public class ArrayNode extends ContainerNode {
         ArrayList var2 = new ArrayList(Math.max(4, var1));
 
         for (int var3 = 0; var3 < var1; var3++) {
-            var2.add(((JsonNode)this._children.get(var3)).deepCopy());
+            var2.add(this._children.get(var3).deepCopy());
         }
 
         return new ArrayNode(this._nodeFactory, var2);
@@ -57,13 +57,13 @@ public class ArrayNode extends ContainerNode {
     }
 
     @Override
-    public Iterator elements() {
+    public Iterator<JsonNode> elements() {
         return this._children == null ? ContainerNode$NoNodesIterator.instance() : this._children.iterator();
     }
 
     @Override
     public JsonNode get(int var1) {
-        return var1 >= 0 && this._children != null && var1 < this._children.size() ? (JsonNode)this._children.get(var1) : null;
+        return var1 >= 0 && this._children != null && var1 < this._children.size() ? this._children.get(var1) : null;
     }
 
     @Override
@@ -78,7 +78,7 @@ public class ArrayNode extends ContainerNode {
 
     @Override
     public JsonNode path(int var1) {
-        return var1 >= 0 && this._children != null && var1 < this._children.size() ? (JsonNode)this._children.get(var1) : MissingNode.getInstance();
+        return var1 >= 0 && this._children != null && var1 < this._children.size() ? this._children.get(var1) : MissingNode.getInstance();
     }
 
     @Override
@@ -120,7 +120,7 @@ public class ArrayNode extends ContainerNode {
     }
 
     @Override
-    public List findValues(String var1, List var2) {
+    public List<JsonNode> findValues(String var1, List<JsonNode> var2) {
         if (this._children != null) {
             for (JsonNode var4 : this._children) {
                 var2 = var4.findValues(var1, var2);
@@ -131,7 +131,7 @@ public class ArrayNode extends ContainerNode {
     }
 
     @Override
-    public List findValuesAsText(String var1, List var2) {
+    public List<String> findValuesAsText(String var1, List<String> var2) {
         if (this._children != null) {
             for (JsonNode var4 : this._children) {
                 var2 = var4.findValuesAsText(var1, var2);
@@ -156,7 +156,7 @@ public class ArrayNode extends ContainerNode {
     }
 
     @Override
-    public List findParents(String var1, List var2) {
+    public List<JsonNode> findParents(String var1, List<JsonNode> var2) {
         if (this._children != null) {
             for (JsonNode var4 : this._children) {
                 var2 = var4.findParents(var1, var2);
@@ -187,7 +187,7 @@ public class ArrayNode extends ContainerNode {
         int var2 = var1.size();
         if (var2 > 0) {
             if (this._children == null) {
-                this._children = new ArrayList(var2 + 2);
+                this._children = new ArrayList<>(var2 + 2);
             }
 
             var1.addContentsTo(this._children);
@@ -196,11 +196,11 @@ public class ArrayNode extends ContainerNode {
         return this;
     }
 
-    public ArrayNode addAll(Collection var1) {
+    public ArrayNode addAll(Collection<JsonNode> var1) {
         int var2 = var1.size();
         if (var2 > 0) {
             if (this._children == null) {
-                this._children = new ArrayList(var1);
+                this._children = new ArrayList<>(var1);
             } else {
                 this._children.addAll(var1);
             }
@@ -219,7 +219,7 @@ public class ArrayNode extends ContainerNode {
     }
 
     public JsonNode remove(int var1) {
-        return var1 >= 0 && this._children != null && var1 < this._children.size() ? (JsonNode)this._children.remove(var1) : null;
+        return var1 >= 0 && this._children != null && var1 < this._children.size() ? this._children.remove(var1) : null;
     }
 
     public ArrayNode removeAll() {
@@ -387,7 +387,7 @@ public class ArrayNode extends ContainerNode {
         return var2 == null ? this.insertNull(var1) : this._insert(var1, this.binaryNode(var2));
     }
 
-    protected void addContentsTo(List var1) {
+    protected void addContentsTo(List<JsonNode> var1) {
         if (this._children != null) {
             for (JsonNode var3 : this._children) {
                 var1.add(var3);
@@ -443,7 +443,7 @@ public class ArrayNode extends ContainerNode {
                     var1.append(',');
                 }
 
-                var1.append(((JsonNode)this._children.get(var2)).toString());
+                var1.append(this._children.get(var2).toString());
             }
         }
 
@@ -461,7 +461,7 @@ public class ArrayNode extends ContainerNode {
 
     private ArrayNode _add(JsonNode var1) {
         if (this._children == null) {
-            this._children = new ArrayList();
+            this._children = new ArrayList<>();
         }
 
         this._children.add(var1);
@@ -470,7 +470,7 @@ public class ArrayNode extends ContainerNode {
 
     private ArrayNode _insert(int var1, JsonNode var2) {
         if (this._children == null) {
-            this._children = new ArrayList();
+            this._children = new ArrayList<>();
             this._children.add(var2);
             return this;
         }
@@ -486,14 +486,14 @@ public class ArrayNode extends ContainerNode {
         return this;
     }
 
-    private boolean _sameChildren(ArrayList var1) {
+    private boolean _sameChildren(ArrayList<JsonNode> var1) {
         int var2 = var1.size();
         if (this.size() != var2) {
             return false;
         }
 
         for (int var3 = 0; var3 < var2; var3++) {
-            if (!((JsonNode)this._children.get(var3)).equals(var1.get(var3))) {
+            if (!this._children.get(var3).equals(var1.get(var3))) {
                 return false;
             }
         }

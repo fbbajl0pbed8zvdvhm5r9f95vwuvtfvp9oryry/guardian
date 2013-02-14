@@ -24,7 +24,7 @@ public class StrongholdPieces__FiveWayCrossing extends StrongholdPieces__Strongh
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List var2, Random var3) {
+    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
         int var4 = 3;
         int var5 = 5;
         if (this.facing == 1 || this.facing == 2) {
@@ -50,7 +50,7 @@ public class StrongholdPieces__FiveWayCrossing extends StrongholdPieces__Strongh
         }
     }
 
-    public static StrongholdPieces__FiveWayCrossing of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__FiveWayCrossing of(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -4, -3, 0, 10, 9, 11, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
             ? new StrongholdPieces__FiveWayCrossing(var6, var1, var7, var5)

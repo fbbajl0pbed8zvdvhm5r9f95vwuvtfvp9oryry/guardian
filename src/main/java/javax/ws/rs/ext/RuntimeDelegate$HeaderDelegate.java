@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface RuntimeDelegate$HeaderDelegate {
-    Object fromString(String string);
+public interface RuntimeDelegate$HeaderDelegate<T> {
+    T fromString(String string);
 
-    String toString(Object object);
+    String toString(T object);
 }
 

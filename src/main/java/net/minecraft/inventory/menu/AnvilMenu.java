@@ -227,7 +227,7 @@ public class AnvilMenu extends InventoryMenu {
             }
 
             if (var4 == var2 && var4 > 0 && this.repairCost >= 40) {
-                System.out.println("Naming an item only, cost too high; giving discount to cap cost to 39 levels");
+                this.world.getLogger().info("Naming an item only, cost too high; giving discount to cap cost to 39 levels");
                 this.repairCost = 39;
             }
 
@@ -296,7 +296,7 @@ public class AnvilMenu extends InventoryMenu {
     @Override
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
         ItemStack var3 = null;
-        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
+        InventorySlot var4 = this.slots.get(var2);
         if (var4 != null && var4.hasItem()) {
             ItemStack var5 = var4.getItem();
             var3 = var5.copy();

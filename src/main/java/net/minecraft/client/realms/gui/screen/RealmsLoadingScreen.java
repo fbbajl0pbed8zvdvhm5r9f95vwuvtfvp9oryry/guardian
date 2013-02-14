@@ -1,5 +1,7 @@
 package net.minecraft.client.realms.gui.screen;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,6 +13,7 @@ import net.minecraft.client.realms.task.RealmsTask;
 public class RealmsLoadingScreen extends Screen {
     private final int cancelButtonId = 666;
     private final Screen parent;
+    private final Thread taskThread;
     private volatile String title = "";
     private volatile boolean hasMessage = false;
     private volatile String message;
@@ -41,16 +44,16 @@ public class RealmsLoadingScreen extends Screen {
     };
 
     public RealmsLoadingScreen(Minecraft var1, Screen var2, RealmsTask var3) {
+        super.buttons = Collections.synchronizedList(new ArrayList<>());
         this.minecraft = var1;
         this.parent = var2;
         this.task = var3;
         var3.setLoadingScreen(this);
-        this.start(var3);
+        this.taskThread = new Thread(var3);
     }
 
-    private void start(RealmsTask var1) {
-        Thread var2 = new Thread(var1);
-        var2.start();
+    public void start() {
+        this.taskThread.start();
     }
 
     @Override

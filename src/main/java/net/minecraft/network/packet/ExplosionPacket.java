@@ -15,7 +15,7 @@ public class ExplosionPacket extends Packet {
     public double y;
     public double z;
     public float power;
-    public List damagedBlocks;
+    public List<BlockPos> damagedBlocks;
     private float playerVelocityX;
     private float playerVelocityY;
     private float playerVelocityZ;
@@ -23,12 +23,12 @@ public class ExplosionPacket extends Packet {
     public ExplosionPacket() {
     }
 
-    public ExplosionPacket(double var1, double var3, double var5, float var7, List var8, Vec3d var9) {
+    public ExplosionPacket(double var1, double var3, double var5, float var7, List<BlockPos> var8, Vec3d var9) {
         this.x = var1;
         this.y = var3;
         this.z = var5;
         this.power = var7;
-        this.damagedBlocks = new ArrayList(var8);
+        this.damagedBlocks = new ArrayList<>(var8);
         if (var9 != null) {
             this.playerVelocityX = (float)var9.x;
             this.playerVelocityY = (float)var9.y;
@@ -43,7 +43,7 @@ public class ExplosionPacket extends Packet {
         this.z = var1.readDouble();
         this.power = var1.readFloat();
         int var2 = var1.readInt();
-        this.damagedBlocks = new ArrayList(var2);
+        this.damagedBlocks = new ArrayList<>(var2);
         int var3 = (int)this.x;
         int var4 = (int)this.y;
         int var5 = (int)this.z;

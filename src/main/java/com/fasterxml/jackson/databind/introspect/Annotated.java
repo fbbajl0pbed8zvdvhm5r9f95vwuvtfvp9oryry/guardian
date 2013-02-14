@@ -14,9 +14,9 @@ public abstract class Annotated {
     protected Annotated() {
     }
 
-    public abstract Annotation getAnnotation(Class class_);
+    public abstract <A extends Annotation> A getAnnotation(Class<A> class_);
 
-    public final boolean hasAnnotation(Class var1) {
+    public final <A extends Annotation> boolean hasAnnotation(Class<A> var1) {
         return this.getAnnotation(var1) != null;
     }
 
@@ -42,7 +42,7 @@ public abstract class Annotated {
 
     public abstract Type getGenericType();
 
-    public abstract Class getRawType();
+    public abstract Class<?> getRawType();
 
     protected abstract AnnotationMap getAllAnnotations();
 }

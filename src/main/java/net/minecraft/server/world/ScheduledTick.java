@@ -2,7 +2,7 @@ package net.minecraft.server.world;
 
 import net.minecraft.block.Block;
 
-public class ScheduledTick implements Comparable {
+public class ScheduledTick implements Comparable<ScheduledTick> {
     private static long idCounter = 0L;
     public int x;
     public int y;

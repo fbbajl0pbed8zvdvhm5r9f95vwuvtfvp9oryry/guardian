@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class POJOPropertyBuilder$3 implements POJOPropertyBuilder$WithMember {
+class POJOPropertyBuilder$3 implements POJOPropertyBuilder$WithMember<Boolean> {
     POJOPropertyBuilder$3(POJOPropertyBuilder var1) {
         this.this$0 = var1;
     }

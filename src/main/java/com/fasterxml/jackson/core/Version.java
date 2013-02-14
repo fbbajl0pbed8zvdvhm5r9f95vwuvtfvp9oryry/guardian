@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Version implements Comparable {
+public class Version implements Comparable<Version> {
     private static final Version UNKNOWN_VERSION = new Version(0, 0, 0, null, null, null);
     protected final int _majorVersion;
     protected final int _minorVersion;

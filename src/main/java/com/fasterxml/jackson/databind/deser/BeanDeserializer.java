@@ -20,7 +20,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BeanDeserializer extends BeanDeserializerBase {
-    public BeanDeserializer(BeanDeserializerBuilder var1, BeanDescription var2, BeanPropertyMap var3, Map var4, HashSet var5, boolean var6, boolean var7) {
+    public BeanDeserializer(
+        BeanDeserializerBuilder var1,
+        BeanDescription var2,
+        BeanPropertyMap var3,
+        Map<String, SettableBeanProperty> var4,
+        HashSet<String> var5,
+        boolean var6,
+        boolean var7
+    ) {
         super(var1, var2, var3, var4, var5, var6, var7);
     }
 
@@ -40,12 +48,12 @@ public class BeanDeserializer extends BeanDeserializerBase {
         super(var1, var2);
     }
 
-    public BeanDeserializer(BeanDeserializerBase var1, HashSet var2) {
+    public BeanDeserializer(BeanDeserializerBase var1, HashSet<String> var2) {
         super(var1, var2);
     }
 
     @Override
-    public JsonDeserializer unwrappingDeserializer(NameTransformer var1) {
+    public JsonDeserializer<Object> unwrappingDeserializer(NameTransformer var1) {
         return this.getClass() != BeanDeserializer.class ? this : new BeanDeserializer(this, var1);
     }
 
@@ -53,7 +61,7 @@ public class BeanDeserializer extends BeanDeserializerBase {
         return new BeanDeserializer(this, var1);
     }
 
-    public BeanDeserializer withIgnorableProperties(HashSet var1) {
+    public BeanDeserializer withIgnorableProperties(HashSet<String> var1) {
         return new BeanDeserializer(this, var1);
     }
 
@@ -512,7 +520,7 @@ public class BeanDeserializer extends BeanDeserializerBase {
         }
     }
 
-    protected final Object deserializeWithView(JsonParser var1, DeserializationContext var2, Object var3, Class var4) {
+    protected final Object deserializeWithView(JsonParser var1, DeserializationContext var2, Object var3, Class<?> var4) {
         for (JsonToken var5 = var1.getCurrentToken(); var5 == JsonToken.FIELD_NAME; var5 = var1.nextToken()) {
             String var6 = var1.getCurrentName();
             var1.nextToken();

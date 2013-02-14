@@ -17,17 +17,17 @@ import net.minecraft.world.saveddata.SavedData;
 
 public class SavedDataStorage {
     private WorldStorage storage;
-    private Map savedDataById = new HashMap();
-    private List savedData = new ArrayList();
-    private Map idCounts = new HashMap();
+    private Map<String, SavedData> savedDataById = new HashMap<>();
+    private List<SavedData> savedData = new ArrayList<>();
+    private Map<String, Short> idCounts = new HashMap<>();
 
     public SavedDataStorage(WorldStorage var1) {
         this.storage = var1;
         this.loadIdCounts();
     }
 
-    public SavedData load(Class var1, String var2) {
-        SavedData var3 = (SavedData)this.savedDataById.get(var2);
+    public SavedData load(Class<? extends SavedData> var1, String var2) {
+        SavedData var3 = this.savedDataById.get(var2);
         if (var3 != null) {
             return var3;
         }
@@ -75,7 +75,7 @@ public class SavedDataStorage {
 
     public void save() {
         for (int var1 = 0; var1 < this.savedData.size(); var1++) {
-            SavedData var2 = (SavedData)this.savedData.get(var1);
+            SavedData var2 = this.savedData.get(var1);
             if (var2.isDirty()) {
                 this.save(var2);
                 var2.setDirty(false);
@@ -130,7 +130,7 @@ public class SavedDataStorage {
     }
 
     public int getNextCount(String var1) {
-        Short var2 = (Short)this.idCounts.get(var1);
+        Short var2 = this.idCounts.get(var1);
         if (var2 == null) {
             var2 = (short)0;
         } else {
@@ -148,7 +148,7 @@ public class SavedDataStorage {
                 NbtCompound var4 = new NbtCompound();
 
                 for (String var6 : this.idCounts.keySet()) {
-                    short var7 = (Short)this.idCounts.get(var6);
+                    short var7 = this.idCounts.get(var6);
                     var4.putShort(var6, var7);
                 }
 

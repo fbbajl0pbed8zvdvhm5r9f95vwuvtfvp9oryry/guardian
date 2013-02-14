@@ -25,8 +25,8 @@ public abstract class ClassIntrospector {
 
     public abstract BeanDescription forCreation(DeserializationConfig deserializationConfig, JavaType javaType, ClassIntrospector$MixInResolver mixInResolver);
 
-    public abstract BeanDescription forClassAnnotations(MapperConfig mapperConfig, JavaType javaType, ClassIntrospector$MixInResolver mixInResolver);
+    public abstract BeanDescription forClassAnnotations(MapperConfig<?> mapperConfig, JavaType javaType, ClassIntrospector$MixInResolver mixInResolver);
 
-    public abstract BeanDescription forDirectClassAnnotations(MapperConfig mapperConfig, JavaType javaType, ClassIntrospector$MixInResolver mixInResolver);
+    public abstract BeanDescription forDirectClassAnnotations(MapperConfig<?> mapperConfig, JavaType javaType, ClassIntrospector$MixInResolver mixInResolver);
 }
 

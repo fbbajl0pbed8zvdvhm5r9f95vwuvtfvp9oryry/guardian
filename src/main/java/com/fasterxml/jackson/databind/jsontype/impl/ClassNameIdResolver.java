@@ -20,7 +20,7 @@ public class ClassNameIdResolver extends TypeIdResolverBase {
         return JsonTypeInfo$Id.CLASS;
     }
 
-    public void registerSubtype(Class var1, String var2) {
+    public void registerSubtype(Class<?> var1, String var2) {
     }
 
     @Override
@@ -29,7 +29,7 @@ public class ClassNameIdResolver extends TypeIdResolverBase {
     }
 
     @Override
-    public String idFromValueAndType(Object var1, Class var2) {
+    public String idFromValueAndType(Object var1, Class<?> var2) {
         return this._idFrom(var1, var2);
     }
 
@@ -49,7 +49,7 @@ public class ClassNameIdResolver extends TypeIdResolverBase {
         }
     }
 
-    protected final String _idFrom(Object var1, Class var2) {
+    protected final String _idFrom(Object var1, Class<?> var2) {
         if (Enum.class.isAssignableFrom(var2) && !var2.isEnum()) {
             var2 = var2.getSuperclass();
         }
@@ -57,10 +57,10 @@ public class ClassNameIdResolver extends TypeIdResolverBase {
         String var3 = var2.getName();
         if (var3.startsWith("java.util")) {
             if (var1 instanceof EnumSet) {
-                Class var4 = ClassUtil.findEnumType((EnumSet)var1);
+                Class var4 = ClassUtil.findEnumType((EnumSet<?>)var1);
                 var3 = TypeFactory.defaultInstance().constructCollectionType(EnumSet.class, var4).toCanonical();
             } else if (var1 instanceof EnumMap) {
-                Class var7 = ClassUtil.findEnumType((EnumMap)var1);
+                Class var7 = ClassUtil.findEnumType((EnumMap<?, ?>)var1);
                 Class<Object> var5 = Object.class;
                 var3 = TypeFactory.defaultInstance().constructMapType(EnumMap.class, var7, var5).toCanonical();
             } else {

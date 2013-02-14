@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldLocationValueObject extends ValueObject {
-    public String id;
-    public String name;
+    public String locationId;
+    public String locationName;
 }
 

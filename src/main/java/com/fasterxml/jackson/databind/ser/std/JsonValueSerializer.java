@@ -23,13 +23,13 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class JsonValueSerializer extends StdSerializer implements SchemaAware, ContextualSerializer {
+public class JsonValueSerializer extends StdSerializer<Object> implements SchemaAware, ContextualSerializer {
     protected final Method _accessorMethod;
-    protected final JsonSerializer _valueSerializer;
+    protected final JsonSerializer<Object> _valueSerializer;
     protected final BeanProperty _property;
     protected final boolean _forceTypeInformation;
 
-    public JsonValueSerializer(Method var1, JsonSerializer var2) {
+    public JsonValueSerializer(Method var1, JsonSerializer<Object> var2) {
         super(Object.class);
         this._accessorMethod = var1;
         this._valueSerializer = var2;
@@ -37,7 +37,7 @@ public class JsonValueSerializer extends StdSerializer implements SchemaAware, C
         this._forceTypeInformation = true;
     }
 
-    public JsonValueSerializer(JsonValueSerializer var1, BeanProperty var2, JsonSerializer var3, boolean var4) {
+    public JsonValueSerializer(JsonValueSerializer var1, BeanProperty var2, JsonSerializer<?> var3, boolean var4) {
         super(Object.class);
         this._accessorMethod = var1._accessorMethod;
         this._valueSerializer = var3;
@@ -45,14 +45,14 @@ public class JsonValueSerializer extends StdSerializer implements SchemaAware, C
         this._forceTypeInformation = var4;
     }
 
-    public JsonValueSerializer withResolved(BeanProperty var1, JsonSerializer var2, boolean var3) {
+    public JsonValueSerializer withResolved(BeanProperty var1, JsonSerializer<?> var2, boolean var3) {
         return this._property == var1 && this._valueSerializer == var2 && var3 == this._forceTypeInformation
             ? this
             : new JsonValueSerializer(this, var1, var2, var3);
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         JsonSerializer var3 = this._valueSerializer;
         if (var3 == null) {
             if (var1.isEnabled(MapperFeature.USE_STATIC_TYPING) || Modifier.isFinal(this._accessorMethod.getReturnType().getModifiers())) {
@@ -148,7 +148,7 @@ public class JsonValueSerializer extends StdSerializer implements SchemaAware, C
         return this._valueSerializer instanceof SchemaAware ? ((SchemaAware)this._valueSerializer).getSchema(var1, null) : JsonSchema.getDefaultSchemaNode();
     }
 
-    protected boolean isNaturalTypeWithStdHandling(Class var1, JsonSerializer var2) {
+    protected boolean isNaturalTypeWithStdHandling(Class<?> var1, JsonSerializer<?> var2) {
         if (var1.isPrimitive()) {
             if (var1 != int.class && var1 != boolean.class && var1 != double.class) {
                 return false;

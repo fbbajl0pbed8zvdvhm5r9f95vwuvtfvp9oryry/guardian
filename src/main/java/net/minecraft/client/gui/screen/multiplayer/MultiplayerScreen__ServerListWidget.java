@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.LanServer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen__ServerListWidget$net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen__ServerListWidget__1;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -110,7 +111,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
                 var6.motd = "";
                 var6.status = "";
                 MultiplayerScreen.m_5013710();
-                new MultiplayerScreen__ServerListWidget__9324725(this, var6).start();
+                new MultiplayerScreen__ServerListWidget__1(this, var6).start();
             }
         }
 

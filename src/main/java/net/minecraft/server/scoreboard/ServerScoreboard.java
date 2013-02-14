@@ -20,7 +20,7 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 
 public class ServerScoreboard extends Scoreboard {
     private final MinecraftServer server;
-    private final Set displayedObjectives = new HashSet();
+    private final Set<ScoreboardObjective> displayedObjectives = new HashSet<>();
     private SavedScoreboardData savedData;
 
     public ServerScoreboard(MinecraftServer var1) {
@@ -138,7 +138,7 @@ public class ServerScoreboard extends Scoreboard {
         }
     }
 
-    public List createStartDisplayingObjectivePackets(ScoreboardObjective var1) {
+    public List<Packet> createStartDisplayingObjectivePackets(ScoreboardObjective var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new ScoreboardObjectivePacket(var1, 0));
 
@@ -167,7 +167,7 @@ public class ServerScoreboard extends Scoreboard {
         this.displayedObjectives.add(var1);
     }
 
-    public List createStopDisplayingObjectivePackets(ScoreboardObjective var1) {
+    public List<Packet> createStopDisplayingObjectivePackets(ScoreboardObjective var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new ScoreboardObjectivePacket(var1, 1));
 

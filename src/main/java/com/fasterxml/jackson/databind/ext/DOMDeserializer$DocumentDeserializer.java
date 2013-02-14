@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import org.w3c.dom.Document;
 
 @Environment(EnvType.CLIENT)
-public class DOMDeserializer$DocumentDeserializer extends DOMDeserializer {
+public class DOMDeserializer$DocumentDeserializer extends DOMDeserializer<Document> {
     public DOMDeserializer$DocumentDeserializer() {
         super(Document.class);
     }

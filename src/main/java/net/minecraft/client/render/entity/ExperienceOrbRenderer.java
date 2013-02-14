@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ExperienceOrbRenderer extends EntityRenderer {
+public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
     public ExperienceOrbRenderer() {
         this.shadowSize = 0.15F;
         this.shadowDarkness = 0.75F;

@@ -10,7 +10,7 @@ public class MineshaftStructure extends StructureFeature {
     public MineshaftStructure() {
     }
 
-    public MineshaftStructure(Map var1) {
+    public MineshaftStructure(Map<String, String> var1) {
         for (Entry var3 : var1.entrySet()) {
             if (((String)var3.getKey()).equals("chance")) {
                 this.spawnChance = MathHelper.parseDouble((String)var3.getValue(), this.spawnChance);

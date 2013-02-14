@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
 import com.fasterxml.jackson.databind.jsontype.SubtypeResolver;
 import com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.type.ClassKey;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.fasterxml.jackson.databind.util.LinkedNode;
 import java.text.DateFormat;
@@ -24,12 +25,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class DeserializationConfig extends MapperConfigBase {
+public final class DeserializationConfig extends MapperConfigBase<DeserializationFeature, DeserializationConfig> {
     protected final int _deserFeatures;
-    protected final LinkedNode _problemHandlers;
+    protected final LinkedNode<DeserializationProblemHandler> _problemHandlers;
     protected final JsonNodeFactory _nodeFactory;
 
-    public DeserializationConfig(BaseSettings var1, SubtypeResolver var2, Map var3) {
+    public DeserializationConfig(BaseSettings var1, SubtypeResolver var2, Map<ClassKey, Class<?>> var3) {
         super(var1, var2, var3);
         this._deserFeatures = collectFeatureDefaults(DeserializationFeature.class);
         this._nodeFactory = JsonNodeFactory.instance;
@@ -64,7 +65,7 @@ public final class DeserializationConfig extends MapperConfigBase {
         this._nodeFactory = var2;
     }
 
-    private DeserializationConfig(DeserializationConfig var1, LinkedNode var2) {
+    private DeserializationConfig(DeserializationConfig var1, LinkedNode<DeserializationProblemHandler> var2) {
         super(var1);
         this._deserFeatures = var1._deserFeatures;
         this._problemHandlers = var2;
@@ -78,7 +79,7 @@ public final class DeserializationConfig extends MapperConfigBase {
         this._nodeFactory = var1._nodeFactory;
     }
 
-    private DeserializationConfig(DeserializationConfig var1, Class var2) {
+    private DeserializationConfig(DeserializationConfig var1, Class<?> var2) {
         super(var1, var2);
         this._deserFeatures = var1._deserFeatures;
         this._problemHandlers = var1._problemHandlers;
@@ -113,7 +114,7 @@ public final class DeserializationConfig extends MapperConfigBase {
         return this._withBase(this._base.withAnnotationIntrospector(var1));
     }
 
-    public DeserializationConfig with(VisibilityChecker var1) {
+    public DeserializationConfig with(VisibilityChecker<?> var1) {
         return this._withBase(this._base.withVisibilityChecker(var1));
     }
 
@@ -121,7 +122,7 @@ public final class DeserializationConfig extends MapperConfigBase {
         return this._withBase(this._base.withVisibility(var1, var2));
     }
 
-    public DeserializationConfig with(TypeResolverBuilder var1) {
+    public DeserializationConfig with(TypeResolverBuilder<?> var1) {
         return this._withBase(this._base.withTypeResolverBuilder(var1));
     }
 
@@ -165,7 +166,7 @@ public final class DeserializationConfig extends MapperConfigBase {
         return this._withBase(this._base.withAppendedAnnotationIntrospector(var1));
     }
 
-    public DeserializationConfig withView(Class var1) {
+    public DeserializationConfig withView(Class<?> var1) {
         return this._view == var1 ? this : new DeserializationConfig(this, var1);
     }
 
@@ -186,11 +187,11 @@ public final class DeserializationConfig extends MapperConfigBase {
     }
 
     public DeserializationConfig withHandler(DeserializationProblemHandler var1) {
-        return LinkedNode.contains(this._problemHandlers, var1) ? this : new DeserializationConfig(this, new LinkedNode(var1, this._problemHandlers));
+        return LinkedNode.contains(this._problemHandlers, var1) ? this : new DeserializationConfig(this, new LinkedNode<>(var1, this._problemHandlers));
     }
 
     public DeserializationConfig withNoProblemHandlers() {
-        return this._problemHandlers == null ? this : new DeserializationConfig(this, (LinkedNode)null);
+        return this._problemHandlers == null ? this : new DeserializationConfig(this, (LinkedNode<DeserializationProblemHandler>)null);
     }
 
     public DeserializationConfig with(DeserializationFeature var1) {
@@ -264,7 +265,7 @@ public final class DeserializationConfig extends MapperConfigBase {
     }
 
     @Override
-    public VisibilityChecker getDefaultVisibilityChecker() {
+    public VisibilityChecker<?> getDefaultVisibilityChecker() {
         VisibilityChecker var1 = super.getDefaultVisibilityChecker();
         if (!this.isEnabled(MapperFeature.AUTO_DETECT_SETTERS)) {
             var1 = var1.withSetterVisibility(JsonAutoDetect$Visibility.NONE);
@@ -289,7 +290,7 @@ public final class DeserializationConfig extends MapperConfigBase {
         return this._deserFeatures;
     }
 
-    public LinkedNode getProblemHandlers() {
+    public LinkedNode<DeserializationProblemHandler> getProblemHandlers() {
         return this._problemHandlers;
     }
 
@@ -301,16 +302,16 @@ public final class DeserializationConfig extends MapperConfigBase {
         return this._nodeFactory;
     }
 
-    public BeanDescription introspect(JavaType var1) {
-        return this.getClassIntrospector().forDeserialization(this, var1, this);
+    public <T extends BeanDescription> T introspect(JavaType var1) {
+        return (T)this.getClassIntrospector().forDeserialization(this, var1, this);
     }
 
-    public BeanDescription introspectForCreation(JavaType var1) {
-        return this.getClassIntrospector().forCreation(this, var1, this);
+    public <T extends BeanDescription> T introspectForCreation(JavaType var1) {
+        return (T)this.getClassIntrospector().forCreation(this, var1, this);
     }
 
-    public BeanDescription introspectForBuilder(JavaType var1) {
-        return this.getClassIntrospector().forDeserializationWithBuilder(this, var1, this);
+    public <T extends BeanDescription> T introspectForBuilder(JavaType var1) {
+        return (T)this.getClassIntrospector().forDeserializationWithBuilder(this, var1, this);
     }
 }
 

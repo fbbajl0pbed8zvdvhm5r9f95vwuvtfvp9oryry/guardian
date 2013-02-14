@@ -75,7 +75,7 @@ public final class ArrayBuilders {
         return this._doubleBuilder;
     }
 
-    public static HashSet arrayToSet(Object[] var0) {
+    public static <T> HashSet<T> arrayToSet(T[] var0) {
         HashSet var1 = new HashSet();
         if (var0 != null) {
             for (Object var5 : var0) {
@@ -86,7 +86,7 @@ public final class ArrayBuilders {
         return var1;
     }
 
-    public static ArrayList arrayToList(Object[] var0) {
+    public static <T> ArrayList<T> arrayToList(T[] var0) {
         ArrayList var1 = new ArrayList();
         if (var0 != null) {
             for (Object var5 : var0) {
@@ -97,7 +97,7 @@ public final class ArrayBuilders {
         return var1;
     }
 
-    public static HashSet setAndArray(Set var0, Object[] var1) {
+    public static <T> HashSet<T> setAndArray(Set<T> var0, T[] var1) {
         HashSet var2 = new HashSet();
         if (var0 != null) {
             var2.addAll(var0);
@@ -112,7 +112,7 @@ public final class ArrayBuilders {
         return var2;
     }
 
-    public static List addToList(List var0, Object var1) {
+    public static <T> List<T> addToList(List<T> var0, T var1) {
         if (var0 == null) {
             var0 = new ArrayList();
         }
@@ -121,7 +121,7 @@ public final class ArrayBuilders {
         return var0;
     }
 
-    public static Object[] insertInList(Object[] var0, Object var1) {
+    public static <T> T[] insertInList(T[] var0, T var1) {
         int var2 = var0.length;
         Object[] var3 = (Object[])Array.newInstance(var0.getClass().getComponentType(), var2 + 1);
         if (var2 > 0) {
@@ -129,22 +129,22 @@ public final class ArrayBuilders {
         }
 
         var3[0] = var1;
-        return var3;
+        return (T[])var3;
     }
 
-    public static Object[] insertInListNoDup(Object[] var0, Object var1) {
+    public static <T> T[] insertInListNoDup(T[] var0, T var1) {
         int var2 = var0.length;
 
         for (int var3 = 0; var3 < var2; var3++) {
             if (var0[var3] == var1) {
                 if (var3 == 0) {
-                    return var0;
+                    return (T[])var0;
                 }
 
                 Object[] var4 = (Object[])Array.newInstance(var0.getClass().getComponentType(), var2);
                 System.arraycopy(var0, 0, var4, 1, var3);
                 var0[0] = var1;
-                return var4;
+                return (T[])var4;
             }
         }
 
@@ -154,15 +154,15 @@ public final class ArrayBuilders {
         }
 
         var5[0] = var1;
-        return var5;
+        return (T[])var5;
     }
 
-    public static Iterator arrayAsIterator(Object[] var0) {
-        return new ArrayBuilders$ArrayIterator(var0);
+    public static <T> Iterator<T> arrayAsIterator(T[] var0) {
+        return new ArrayBuilders$ArrayIterator<>((T[])var0);
     }
 
-    public static Iterable arrayAsIterable(Object[] var0) {
-        return new ArrayBuilders$ArrayIterator(var0);
+    public static <T> Iterable<T> arrayAsIterable(T[] var0) {
+        return new ArrayBuilders$ArrayIterator<>((T[])var0);
     }
 }
 

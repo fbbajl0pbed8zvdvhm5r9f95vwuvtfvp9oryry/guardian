@@ -40,10 +40,6 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
-        if (this.id == Block.COMPARATOR.id || this.id == Block.POWERED_COMPARATOR.id) {
-            System.out.println("here");
-        }
-
         if (!this.isLocked(var1, var2, var3, var4, var6)) {
             boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
             if (this.powered && !var7) {

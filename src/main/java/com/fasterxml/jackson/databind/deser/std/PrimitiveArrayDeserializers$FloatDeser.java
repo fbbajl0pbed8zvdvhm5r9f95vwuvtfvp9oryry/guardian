@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-final class PrimitiveArrayDeserializers$FloatDeser extends PrimitiveArrayDeserializers$Base {
+final class PrimitiveArrayDeserializers$FloatDeser extends PrimitiveArrayDeserializers$Base<float[]> {
     public PrimitiveArrayDeserializers$FloatDeser() {
         super(float[].class);
     }
@@ -22,20 +22,20 @@ final class PrimitiveArrayDeserializers$FloatDeser extends PrimitiveArrayDeseria
         }
 
         ArrayBuilders$FloatBuilder var3 = var2.getArrayBuilders().getFloatBuilder();
-        float[] var4 = (float[])var3.resetAndStart();
+        float[] var4 = var3.resetAndStart();
         int var5 = 0;
 
         while (var1.nextToken() != JsonToken.END_ARRAY) {
             float var6 = this._parseFloatPrimitive(var1, var2);
             if (var5 >= var4.length) {
-                var4 = (float[])var3.appendCompletedChunk(var4, var5);
+                var4 = var3.appendCompletedChunk(var4, var5);
                 var5 = 0;
             }
 
             var4[var5++] = var6;
         }
 
-        return (float[])var3.completeAndClearBuffer(var4, var5);
+        return var3.completeAndClearBuffer(var4, var5);
     }
 
     private final float[] handleNonArray(JsonParser var1, DeserializationContext var2) {

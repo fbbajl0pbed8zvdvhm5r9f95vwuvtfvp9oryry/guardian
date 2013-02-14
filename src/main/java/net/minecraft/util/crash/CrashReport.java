@@ -9,16 +9,15 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Logger;
 
 public class CrashReport {
     private final String description;
     private final Throwable exception;
     private final CrashReportCategory systemDetails = new CrashReportCategory(this, "System Details");
-    private final List details = new ArrayList();
+    private final List<CrashReportCategory> details = new ArrayList<>();
     private File file = null;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
@@ -127,7 +126,7 @@ public class CrashReport {
         return var1.toString();
     }
 
-    public boolean save(File var1) {
+    public boolean writeToFile(File var1, Logger var2) {
         if (this.file != null) {
             return false;
         }
@@ -137,13 +136,13 @@ public class CrashReport {
         }
 
         try {
-            FileWriter var2 = new FileWriter(var1);
-            var2.write(this.build());
-            var2.close();
+            FileWriter var3 = new FileWriter(var1);
+            var3.write(this.build());
+            var3.close();
             this.file = var1;
             return true;
-        } catch (Throwable var3) {
-            Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not save crash report to " + var1, var3);
+        } catch (Throwable var4) {
+            var2.severe("Could not save crash report to " + var1, var4);
             return false;
         }
     }
@@ -177,7 +176,7 @@ public class CrashReport {
 
             this.hasStackTrace = var3.validateStackTrace(var6, var7);
             if (var4 > 0 && !this.details.isEmpty()) {
-                CrashReportCategory var8 = (CrashReportCategory)this.details.get(this.details.size() - 1);
+                CrashReportCategory var8 = this.details.get(this.details.size() - 1);
                 var8.trimStackTrace(var4);
             } else if (var5 != null && var5.length >= var4) {
                 this.stackTrace = new StackTraceElement[var5.length - var4];

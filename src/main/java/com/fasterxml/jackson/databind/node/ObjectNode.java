@@ -18,14 +18,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class ObjectNode extends ContainerNode {
-    protected LinkedHashMap _children = null;
+public class ObjectNode extends ContainerNode<ObjectNode> {
+    protected LinkedHashMap<String, JsonNode> _children = null;
 
     public ObjectNode(JsonNodeFactory var1) {
         super(var1);
     }
 
-    protected ObjectNode(JsonNodeFactory var1, LinkedHashMap var2) {
+    protected ObjectNode(JsonNodeFactory var1, LinkedHashMap<String, JsonNode> var2) {
         super(var1);
         this._children = var2;
     }
@@ -61,7 +61,7 @@ public class ObjectNode extends ContainerNode {
     }
 
     @Override
-    public Iterator elements() {
+    public Iterator<JsonNode> elements() {
         return this._children == null ? ContainerNode$NoNodesIterator.instance() : this._children.values().iterator();
     }
 
@@ -72,11 +72,11 @@ public class ObjectNode extends ContainerNode {
 
     @Override
     public JsonNode get(String var1) {
-        return this._children != null ? (JsonNode)this._children.get(var1) : null;
+        return this._children != null ? this._children.get(var1) : null;
     }
 
     @Override
-    public Iterator fieldNames() {
+    public Iterator<String> fieldNames() {
         return this._children == null ? ContainerNode$NoStringsIterator.instance() : this._children.keySet().iterator();
     }
 
@@ -88,7 +88,7 @@ public class ObjectNode extends ContainerNode {
     @Override
     public JsonNode path(String var1) {
         if (this._children != null) {
-            JsonNode var2 = (JsonNode)this._children.get(var1);
+            JsonNode var2 = this._children.get(var1);
             if (var2 != null) {
                 return var2;
             }
@@ -98,15 +98,15 @@ public class ObjectNode extends ContainerNode {
     }
 
     @Override
-    public Iterator fields() {
+    public Iterator<Entry<String, JsonNode>> fields() {
         return this._children == null ? ObjectNode$NoFieldsIterator.instance : this._children.entrySet().iterator();
     }
 
     public ObjectNode with(String var1) {
         if (this._children == null) {
-            this._children = new LinkedHashMap();
+            this._children = new LinkedHashMap<>();
         } else {
-            JsonNode var2 = (JsonNode)this._children.get(var1);
+            JsonNode var2 = this._children.get(var1);
             if (var2 != null) {
                 if (var2 instanceof ObjectNode) {
                     return (ObjectNode)var2;
@@ -125,9 +125,9 @@ public class ObjectNode extends ContainerNode {
 
     public ArrayNode withArray(String var1) {
         if (this._children == null) {
-            this._children = new LinkedHashMap();
+            this._children = new LinkedHashMap<>();
         } else {
-            JsonNode var2 = (JsonNode)this._children.get(var1);
+            JsonNode var2 = this._children.get(var1);
             if (var2 != null) {
                 if (var2 instanceof ArrayNode) {
                     return (ArrayNode)var2;
@@ -163,7 +163,7 @@ public class ObjectNode extends ContainerNode {
     }
 
     @Override
-    public List findValues(String var1, List var2) {
+    public List<JsonNode> findValues(String var1, List<JsonNode> var2) {
         if (this._children != null) {
             for (Entry var4 : this._children.entrySet()) {
                 if (var1.equals(var4.getKey())) {
@@ -182,7 +182,7 @@ public class ObjectNode extends ContainerNode {
     }
 
     @Override
-    public List findValuesAsText(String var1, List var2) {
+    public List<String> findValuesAsText(String var1, List<String> var2) {
         if (this._children != null) {
             for (Entry var4 : this._children.entrySet()) {
                 if (var1.equals(var4.getKey())) {
@@ -219,7 +219,7 @@ public class ObjectNode extends ContainerNode {
     }
 
     @Override
-    public List findParents(String var1, List var2) {
+    public List<JsonNode> findParents(String var1, List<JsonNode> var2) {
         if (this._children != null) {
             for (Entry var4 : this._children.entrySet()) {
                 if (var1.equals(var4.getKey())) {
@@ -272,10 +272,10 @@ public class ObjectNode extends ContainerNode {
     }
 
     public JsonNode remove(String var1) {
-        return this._children != null ? (JsonNode)this._children.remove(var1) : null;
+        return this._children != null ? this._children.remove(var1) : null;
     }
 
-    public ObjectNode remove(Collection var1) {
+    public ObjectNode remove(Collection<String> var1) {
         if (this._children != null) {
             for (String var3 : var1) {
                 this._children.remove(var3);
@@ -290,9 +290,9 @@ public class ObjectNode extends ContainerNode {
         return this;
     }
 
-    public JsonNode putAll(Map var1) {
+    public JsonNode putAll(Map<String, JsonNode> var1) {
         if (this._children == null) {
-            this._children = new LinkedHashMap(var1);
+            this._children = new LinkedHashMap<>(var1);
         } else {
             for (Entry var3 : var1.entrySet()) {
                 JsonNode var4 = (JsonNode)var3.getValue();
@@ -300,7 +300,7 @@ public class ObjectNode extends ContainerNode {
                     var4 = this.nullNode();
                 }
 
-                this._children.put(var3.getKey(), var4);
+                this._children.put((String)var3.getKey(), var4);
             }
         }
 
@@ -311,7 +311,7 @@ public class ObjectNode extends ContainerNode {
         int var2 = var1.size();
         if (var2 > 0) {
             if (this._children == null) {
-                this._children = new LinkedHashMap(var2);
+                this._children = new LinkedHashMap<>(var2);
             }
 
             var1.putContentsTo(this._children);
@@ -320,7 +320,7 @@ public class ObjectNode extends ContainerNode {
         return this;
     }
 
-    public ObjectNode retain(Collection var1) {
+    public ObjectNode retain(Collection<String> var1) {
         if (this._children != null) {
             Iterator var2 = this._children.entrySet().iterator();
 
@@ -466,7 +466,7 @@ public class ObjectNode extends ContainerNode {
         return this;
     }
 
-    protected void putContentsTo(Map var1) {
+    protected void putContentsTo(Map<String, JsonNode> var1) {
         if (this._children != null) {
             for (Entry var3 : this._children.entrySet()) {
                 var1.put(var3.getKey(), var3.getValue());
@@ -537,7 +537,7 @@ public class ObjectNode extends ContainerNode {
 
     private final JsonNode _put(String var1, JsonNode var2) {
         if (this._children == null) {
-            this._children = new LinkedHashMap();
+            this._children = new LinkedHashMap<>();
         }
 
         return this._children.put(var1, var2);

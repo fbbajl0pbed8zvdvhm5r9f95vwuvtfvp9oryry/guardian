@@ -18,7 +18,7 @@ import net.minecraft.world.WorldView;
 
 public class RedstoneWireBlock extends Block {
     private boolean shouldSignal = true;
-    private Set neighborsToUpdate = new HashSet();
+    private Set<BlockPos> neighborsToUpdate = new HashSet<>();
     @Environment(EnvType.CLIENT)
     private Sprite crossSprite;
     @Environment(EnvType.CLIENT)
@@ -66,7 +66,7 @@ public class RedstoneWireBlock extends Block {
 
     private void updatePower(World var1, int var2, int var3, int var4) {
         this.doUpdatePower(var1, var2, var3, var4, var2, var3, var4);
-        ArrayList var5 = new ArrayList(this.neighborsToUpdate);
+        ArrayList var5 = new ArrayList<>(this.neighborsToUpdate);
         this.neighborsToUpdate.clear();
 
         for (int var6 = 0; var6 < var5.size(); var6++) {

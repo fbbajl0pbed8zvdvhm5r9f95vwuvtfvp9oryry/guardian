@@ -12,7 +12,7 @@ public class JsonSerializerMap {
     private final JsonSerializerMap$Bucket[] _buckets;
     private final int _size;
 
-    public JsonSerializerMap(Map var1) {
+    public JsonSerializerMap(Map<SerializerCache$TypeKey, JsonSerializer<Object>> var1) {
         int var2 = findSize(var1.size());
         this._size = var2;
         int var3 = var2 - 1;
@@ -21,7 +21,7 @@ public class JsonSerializerMap {
         for (Entry var6 : var1.entrySet()) {
             SerializerCache$TypeKey var7 = (SerializerCache$TypeKey)var6.getKey();
             int var8 = var7.hashCode() & var3;
-            var4[var8] = new JsonSerializerMap$Bucket(var4[var8], var7, (JsonSerializer)var6.getValue());
+            var4[var8] = new JsonSerializerMap$Bucket(var4[var8], var7, (JsonSerializer<Object>)var6.getValue());
         }
 
         this._buckets = var4;
@@ -42,7 +42,7 @@ public class JsonSerializerMap {
         return this._size;
     }
 
-    public JsonSerializer find(SerializerCache$TypeKey var1) {
+    public JsonSerializer<Object> find(SerializerCache$TypeKey var1) {
         int var2 = var1.hashCode() & this._buckets.length - 1;
         JsonSerializerMap$Bucket var3 = this._buckets[var2];
         if (var3 == null) {

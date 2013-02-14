@@ -1047,7 +1047,7 @@ public abstract class Entity {
 
     protected abstract void writeCustomNbt(NbtCompound nbtCompound);
 
-    protected NbtList toNbtList(double... var1) {
+    protected NbtList<NbtDouble> toNbtList(double... var1) {
         NbtList var2 = new NbtList();
 
         for (double var6 : var1) {
@@ -1057,7 +1057,7 @@ public abstract class Entity {
         return var2;
     }
 
-    protected NbtList toNbtList(float... var1) {
+    protected NbtList<NbtFloat> toNbtList(float... var1) {
         NbtList var2 = new NbtList();
 
         for (float var6 : var1) {

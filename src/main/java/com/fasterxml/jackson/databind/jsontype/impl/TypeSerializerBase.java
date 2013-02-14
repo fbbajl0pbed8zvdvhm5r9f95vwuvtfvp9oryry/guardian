@@ -34,7 +34,7 @@ public abstract class TypeSerializerBase extends TypeSerializer {
         return this._idResolver.idFromValue(var1);
     }
 
-    protected String idFromValueAndType(Object var1, Class var2) {
+    protected String idFromValueAndType(Object var1, Class<?> var2) {
         return this._idResolver.idFromValueAndType(var1, var2);
     }
 }

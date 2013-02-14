@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 public class EntityTag {
     private String value;
     private boolean weak;
-    private static final RuntimeDelegate$HeaderDelegate delegate = RuntimeDelegate.getInstance().createHeaderDelegate(EntityTag.class);
+    private static final RuntimeDelegate$HeaderDelegate<EntityTag> delegate = RuntimeDelegate.getInstance().createHeaderDelegate(EntityTag.class);
 
     public EntityTag(String var1) {
         this(var1, false);
@@ -25,7 +25,7 @@ public class EntityTag {
     }
 
     public static EntityTag valueOf(String var0) {
-        return (EntityTag)delegate.fromString(var0);
+        return delegate.fromString(var0);
     }
 
     public boolean isWeak() {

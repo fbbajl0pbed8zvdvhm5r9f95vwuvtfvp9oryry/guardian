@@ -25,14 +25,14 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class ObjectArraySerializer extends ArraySerializerBase implements ContextualSerializer {
+public class ObjectArraySerializer extends ArraySerializerBase<Object[]> implements ContextualSerializer {
     protected final boolean _staticTyping;
     protected final JavaType _elementType;
     protected final TypeSerializer _valueTypeSerializer;
-    protected JsonSerializer _elementSerializer;
+    protected JsonSerializer<Object> _elementSerializer;
     protected PropertySerializerMap _dynamicSerializers;
 
-    public ObjectArraySerializer(JavaType var1, boolean var2, TypeSerializer var3, JsonSerializer var4) {
+    public ObjectArraySerializer(JavaType var1, boolean var2, TypeSerializer var3, JsonSerializer<Object> var4) {
         super(Object[].class, null);
         this._elementType = var1;
         this._staticTyping = var2;
@@ -50,7 +50,7 @@ public class ObjectArraySerializer extends ArraySerializerBase implements Contex
         this._elementSerializer = var1._elementSerializer;
     }
 
-    public ObjectArraySerializer(ObjectArraySerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer var4) {
+    public ObjectArraySerializer(ObjectArraySerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer<?> var4) {
         super(var1, var2);
         this._elementType = var1._elementType;
         this._valueTypeSerializer = var3;
@@ -60,18 +60,18 @@ public class ObjectArraySerializer extends ArraySerializerBase implements Contex
     }
 
     @Override
-    public ContainerSerializer _withValueTypeSerializer(TypeSerializer var1) {
+    public ContainerSerializer<?> _withValueTypeSerializer(TypeSerializer var1) {
         return new ObjectArraySerializer(this._elementType, this._staticTyping, var1, this._elementSerializer);
     }
 
-    public ObjectArraySerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer var3) {
+    public ObjectArraySerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer<?> var3) {
         return this._property == var1 && var3 == this._elementSerializer && this._valueTypeSerializer == var2
             ? this
             : new ObjectArraySerializer(this, var1, var2, var3);
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         TypeSerializer var3 = this._valueTypeSerializer;
         if (var3 != null) {
             var3 = var3.forProperty(var2);
@@ -95,7 +95,7 @@ public class ObjectArraySerializer extends ArraySerializerBase implements Contex
     }
 
     @Override
-    public JsonSerializer getContentSerializer() {
+    public JsonSerializer<?> getContentSerializer() {
         return this._elementSerializer;
     }
 
@@ -160,7 +160,7 @@ public class ObjectArraySerializer extends ArraySerializerBase implements Contex
         }
     }
 
-    public void serializeContentsUsing(Object[] var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer var4) {
+    public void serializeContentsUsing(Object[] var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer<Object> var4) {
         int var5 = var1.length;
         TypeSerializer var6 = this._valueTypeSerializer;
         int var7 = 0;
@@ -256,7 +256,7 @@ public class ObjectArraySerializer extends ArraySerializerBase implements Contex
         return var3;
     }
 
-    protected final JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, Class var2, SerializerProvider var3) {
+    protected final JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, Class<?> var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4 = var1.findAndAddSerializer(var2, var3, this._property);
         if (var1 != var4.map) {
             this._dynamicSerializers = var4.map;
@@ -265,7 +265,7 @@ public class ObjectArraySerializer extends ArraySerializerBase implements Contex
         return var4.serializer;
     }
 
-    protected final JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, JavaType var2, SerializerProvider var3) {
+    protected final JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, JavaType var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4 = var1.findAndAddSerializer(var2, var3, this._property);
         if (var1 != var4.map) {
             this._dynamicSerializers = var4.map;

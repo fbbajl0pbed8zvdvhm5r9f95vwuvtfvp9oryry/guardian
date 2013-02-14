@@ -72,7 +72,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
 
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        FlatWorldLayer var6 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
+        FlatWorldLayer var6 = CustomizeFlatWorldScreen.getHelper(this.parent)
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
         ItemStack var7 = var6.getBlock() == 0 ? null : new ItemStack(var6.getBlock(), 1, var6.getBlockMetadata());

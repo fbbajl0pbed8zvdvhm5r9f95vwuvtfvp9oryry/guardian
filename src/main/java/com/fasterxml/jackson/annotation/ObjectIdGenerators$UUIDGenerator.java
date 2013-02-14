@@ -5,22 +5,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class ObjectIdGenerators$UUIDGenerator extends ObjectIdGenerators$Base {
+public final class ObjectIdGenerators$UUIDGenerator extends ObjectIdGenerators$Base<UUID> {
     public ObjectIdGenerators$UUIDGenerator() {
         this(Object.class);
     }
 
-    private ObjectIdGenerators$UUIDGenerator(Class var1) {
+    private ObjectIdGenerators$UUIDGenerator(Class<?> var1) {
         super(Object.class);
     }
 
     @Override
-    public ObjectIdGenerator forScope(Class var1) {
+    public ObjectIdGenerator<UUID> forScope(Class<?> var1) {
         return this;
     }
 
     @Override
-    public ObjectIdGenerator newForSerialization(Object var1) {
+    public ObjectIdGenerator<UUID> newForSerialization(Object var1) {
         return this;
     }
 
@@ -34,7 +34,7 @@ public final class ObjectIdGenerators$UUIDGenerator extends ObjectIdGenerators$B
     }
 
     @Override
-    public boolean canUseFor(ObjectIdGenerator var1) {
+    public boolean canUseFor(ObjectIdGenerator<?> var1) {
         return var1.getClass() == this.getClass();
     }
 }

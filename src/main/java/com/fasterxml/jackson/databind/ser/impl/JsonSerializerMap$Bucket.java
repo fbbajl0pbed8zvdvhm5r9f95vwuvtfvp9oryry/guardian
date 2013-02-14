@@ -8,10 +8,10 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 final class JsonSerializerMap$Bucket {
     public final SerializerCache$TypeKey key;
-    public final JsonSerializer value;
+    public final JsonSerializer<Object> value;
     public final JsonSerializerMap$Bucket next;
 
-    public JsonSerializerMap$Bucket(JsonSerializerMap$Bucket var1, SerializerCache$TypeKey var2, JsonSerializer var3) {
+    public JsonSerializerMap$Bucket(JsonSerializerMap$Bucket var1, SerializerCache$TypeKey var2, JsonSerializer<Object> var3) {
         this.next = var1;
         this.key = var2;
         this.value = var3;

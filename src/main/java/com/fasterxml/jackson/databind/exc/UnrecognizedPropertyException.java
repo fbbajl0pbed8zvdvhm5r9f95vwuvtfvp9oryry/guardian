@@ -12,20 +12,20 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class UnrecognizedPropertyException extends JsonMappingException {
     private static final long serialVersionUID = 1L;
-    protected final Class _referringClass;
+    protected final Class<?> _referringClass;
     protected final String _unrecognizedPropertyName;
-    protected final Collection _propertyIds;
+    protected final Collection<Object> _propertyIds;
     protected transient String _propertiesAsString;
     private static final int MAX_DESC_LENGTH = 200;
 
-    public UnrecognizedPropertyException(String var1, JsonLocation var2, Class var3, String var4, Collection var5) {
+    public UnrecognizedPropertyException(String var1, JsonLocation var2, Class<?> var3, String var4, Collection<Object> var5) {
         super(var1, var2);
         this._referringClass = var3;
         this._unrecognizedPropertyName = var4;
         this._propertyIds = var5;
     }
 
-    public static UnrecognizedPropertyException from(JsonParser var0, Object var1, String var2, Collection var3) {
+    public static UnrecognizedPropertyException from(JsonParser var0, Object var1, String var2, Collection<Object> var3) {
         if (var1 == null) {
             throw new IllegalArgumentException();
         }
@@ -75,7 +75,7 @@ public class UnrecognizedPropertyException extends JsonMappingException {
         return var1;
     }
 
-    public Class getReferringClass() {
+    public Class<?> getReferringClass() {
         return this._referringClass;
     }
 
@@ -83,7 +83,7 @@ public class UnrecognizedPropertyException extends JsonMappingException {
         return this._unrecognizedPropertyName;
     }
 
-    public Collection getKnownPropertyIds() {
+    public Collection<Object> getKnownPropertyIds() {
         return this._propertyIds == null ? null : Collections.unmodifiableCollection(this._propertyIds);
     }
 }

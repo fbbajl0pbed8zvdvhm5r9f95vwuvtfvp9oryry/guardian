@@ -4,24 +4,24 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class LinkedNode {
-    final Object _value;
-    final LinkedNode _next;
+public final class LinkedNode<T> {
+    final T _value;
+    final LinkedNode<T> _next;
 
-    public LinkedNode(Object var1, LinkedNode var2) {
-        this._value = var1;
+    public LinkedNode(T var1, LinkedNode<T> var2) {
+        this._value = (T)var1;
         this._next = var2;
     }
 
-    public LinkedNode next() {
+    public LinkedNode<T> next() {
         return this._next;
     }
 
-    public Object value() {
+    public T value() {
         return this._value;
     }
 
-    public static boolean contains(LinkedNode var0, Object var1) {
+    public static <ST> boolean contains(LinkedNode<ST> var0, ST var1) {
         while (var0 != null) {
             if (var0.value() == var1) {
                 return true;

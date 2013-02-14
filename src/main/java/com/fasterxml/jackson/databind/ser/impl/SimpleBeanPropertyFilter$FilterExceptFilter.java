@@ -9,9 +9,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleBeanPropertyFilter$FilterExceptFilter extends SimpleBeanPropertyFilter {
-    protected final Set _propertiesToInclude;
+    protected final Set<String> _propertiesToInclude;
 
-    public SimpleBeanPropertyFilter$FilterExceptFilter(Set var1) {
+    public SimpleBeanPropertyFilter$FilterExceptFilter(Set<String> var1) {
         this._propertiesToInclude = var1;
     }
 

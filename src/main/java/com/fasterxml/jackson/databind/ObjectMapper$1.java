@@ -32,8 +32,8 @@ class ObjectMapper$1 implements Module$SetupContext {
     }
 
     @Override
-    public ObjectCodec getOwner() {
-        return this.val$mapper;
+    public <C extends ObjectCodec> C getOwner() {
+        return (C)this.val$mapper;
     }
 
     @Override
@@ -136,7 +136,7 @@ class ObjectMapper$1 implements Module$SetupContext {
     }
 
     @Override
-    public void registerSubtypes(Class... var1) {
+    public void registerSubtypes(Class<?>... var1) {
         this.val$mapper.registerSubtypes(var1);
     }
 
@@ -146,7 +146,7 @@ class ObjectMapper$1 implements Module$SetupContext {
     }
 
     @Override
-    public void setMixInAnnotations(Class var1, Class var2) {
+    public void setMixInAnnotations(Class<?> var1, Class<?> var2) {
         this.val$mapper.addMixInAnnotations(var1, var2);
     }
 

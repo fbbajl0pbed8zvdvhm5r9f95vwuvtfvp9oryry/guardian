@@ -5,6 +5,8 @@ import java.awt.BorderLayout;
 import java.awt.Canvas;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftApplet$net.minecraft.client.MinecraftApplet__1;
+import net.minecraft.client.MinecraftApplet$net.minecraft.client.MinecraftApplet__2;
 
 @Environment(EnvType.CLIENT)
 public class MinecraftApplet extends Applet {
@@ -14,9 +16,9 @@ public class MinecraftApplet extends Applet {
 
     @Override
     public void init() {
-        this.canvas = new MinecraftApplet__2950556(this);
+        this.canvas = new MinecraftApplet__1(this);
         boolean var1 = "true".equalsIgnoreCase(this.getParameter("fullscreen"));
-        this.minecraft = new MinecraftApplet__6812394(this, this.canvas, this, this.getWidth(), this.getHeight(), var1);
+        this.minecraft = new MinecraftApplet__2(this, this.canvas, this, this.getWidth(), this.getHeight(), var1);
         this.minecraft.hostAddress = this.getDocumentBase().getHost();
         if (this.getDocumentBase().getPort() > 0) {
             this.minecraft.hostAddress = this.minecraft.hostAddress + ":" + this.getDocumentBase().getPort();
@@ -24,7 +26,8 @@ public class MinecraftApplet extends Applet {
 
         if (this.getParameter("username") != null && this.getParameter("sessionid") != null) {
             this.minecraft.session = new Session(this.getParameter("username"), this.getParameter("sessionid"));
-            System.out.println("Setting user: " + this.minecraft.session.username + ", " + this.minecraft.session.id);
+            this.minecraft.getLogger().info("Setting user: " + this.minecraft.session.username);
+            System.out.println("(Session ID is " + this.minecraft.session.id + ")");
         } else {
             this.minecraft.session = new Session("Player", "");
         }

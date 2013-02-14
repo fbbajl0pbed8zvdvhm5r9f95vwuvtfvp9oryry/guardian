@@ -27,7 +27,7 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
             var1.setSeed(this.serverId);
             ConfigureRealmsServerScreen.m_6664291(this.f_5313205).openScreen(ConfigureRealmsServerScreen.m_6025644(this.f_5313205));
         } catch (RealmsException var4) {
-            this.setMessage(var4.error);
+            this.setMessage(var4.httpResponseContent);
         } catch (IOException var5) {
         }
     }

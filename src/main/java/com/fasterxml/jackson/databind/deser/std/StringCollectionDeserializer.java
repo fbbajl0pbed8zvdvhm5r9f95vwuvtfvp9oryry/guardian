@@ -18,17 +18,17 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class StringCollectionDeserializer extends ContainerDeserializerBase implements ContextualDeserializer {
+public final class StringCollectionDeserializer extends ContainerDeserializerBase<Collection<String>> implements ContextualDeserializer {
     protected final JavaType _collectionType;
-    protected final JsonDeserializer _valueDeserializer;
+    protected final JsonDeserializer<String> _valueDeserializer;
     protected final ValueInstantiator _valueInstantiator;
-    protected final JsonDeserializer _delegateDeserializer;
+    protected final JsonDeserializer<Object> _delegateDeserializer;
 
-    public StringCollectionDeserializer(JavaType var1, JsonDeserializer var2, ValueInstantiator var3) {
+    public StringCollectionDeserializer(JavaType var1, JsonDeserializer<?> var2, ValueInstantiator var3) {
         this(var1, var3, null, var2);
     }
 
-    protected StringCollectionDeserializer(JavaType var1, ValueInstantiator var2, JsonDeserializer var3, JsonDeserializer var4) {
+    protected StringCollectionDeserializer(JavaType var1, ValueInstantiator var2, JsonDeserializer<?> var3, JsonDeserializer<?> var4) {
         super(var1.getRawClass());
         this._collectionType = var1;
         this._valueDeserializer = var4;
@@ -36,14 +36,14 @@ public final class StringCollectionDeserializer extends ContainerDeserializerBas
         this._delegateDeserializer = var3;
     }
 
-    protected StringCollectionDeserializer withResolved(JsonDeserializer var1, JsonDeserializer var2) {
+    protected StringCollectionDeserializer withResolved(JsonDeserializer<?> var1, JsonDeserializer<?> var2) {
         return this._valueDeserializer == var2 && this._delegateDeserializer == var1
             ? this
             : new StringCollectionDeserializer(this._collectionType, this._valueInstantiator, var1, var2);
     }
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<?> createContextual(DeserializationContext var1, BeanProperty var2) {
         JsonDeserializer var3 = null;
         if (this._valueInstantiator != null) {
             AnnotatedWithParams var4 = this._valueInstantiator.getDelegateCreator();
@@ -74,20 +74,20 @@ public final class StringCollectionDeserializer extends ContainerDeserializerBas
     }
 
     @Override
-    public JsonDeserializer getContentDeserializer() {
+    public JsonDeserializer<Object> getContentDeserializer() {
         return this._valueDeserializer;
     }
 
-    public Collection deserialize(JsonParser var1, DeserializationContext var2) {
+    public Collection<String> deserialize(JsonParser var1, DeserializationContext var2) {
         if (this._delegateDeserializer != null) {
-            return (Collection)this._valueInstantiator.createUsingDelegate(var2, this._delegateDeserializer.deserialize(var1, var2));
+            return (Collection<String>)this._valueInstantiator.createUsingDelegate(var2, this._delegateDeserializer.deserialize(var1, var2));
         }
 
         Collection var3 = (Collection)this._valueInstantiator.createUsingDefault(var2);
         return this.deserialize(var1, var2, var3);
     }
 
-    public Collection deserialize(JsonParser var1, DeserializationContext var2, Collection var3) {
+    public Collection<String> deserialize(JsonParser var1, DeserializationContext var2, Collection<String> var3) {
         if (!var1.isExpectedStartArrayToken()) {
             return this.handleNonArray(var1, var2, var3);
         }
@@ -104,7 +104,7 @@ public final class StringCollectionDeserializer extends ContainerDeserializerBas
         return var3;
     }
 
-    private Collection deserializeUsingCustom(JsonParser var1, DeserializationContext var2, Collection var3, JsonDeserializer var4) {
+    private Collection<String> deserializeUsingCustom(JsonParser var1, DeserializationContext var2, Collection<String> var3, JsonDeserializer<String> var4) {
         JsonToken var5;
         while ((var5 = var1.nextToken()) != JsonToken.END_ARRAY) {
             String var6;
@@ -125,7 +125,7 @@ public final class StringCollectionDeserializer extends ContainerDeserializerBas
         return var3.deserializeTypedFromArray(var1, var2);
     }
 
-    private final Collection handleNonArray(JsonParser var1, DeserializationContext var2, Collection var3) {
+    private final Collection<String> handleNonArray(JsonParser var1, DeserializationContext var2, Collection<String> var3) {
         if (!var2.isEnabled(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)) {
             throw var2.mappingException(this._collectionType.getRawClass());
         }

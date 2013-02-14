@@ -42,7 +42,7 @@ public final class AnnotatedParameter extends AnnotatedMember {
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._annotations == null ? null : this._annotations.get(var1);
     }
 
@@ -52,9 +52,9 @@ public final class AnnotatedParameter extends AnnotatedMember {
     }
 
     @Override
-    public Class getRawType() {
+    public Class<?> getRawType() {
         if (this._type instanceof Class) {
-            return (Class)this._type;
+            return (Class<?>)this._type;
         }
 
         JavaType var1 = TypeFactory.defaultInstance().constructType(this._type);
@@ -62,7 +62,7 @@ public final class AnnotatedParameter extends AnnotatedMember {
     }
 
     @Override
-    public Class getDeclaringClass() {
+    public Class<?> getDeclaringClass() {
         return this._owner.getDeclaringClass();
     }
 

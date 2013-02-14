@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -48,13 +47,12 @@ import net.minecraft.world.storage.PlayerDataStorage;
 
 public abstract class PlayerManager {
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
-    public static final Logger LOGGER = Logger.getLogger("Minecraft");
     private final MinecraftServer server;
-    public final List players = new ArrayList();
+    public final List<ServerPlayerEntity> players = new ArrayList<>();
     private final BanList bans = new BanList(new File("banned-players.txt"));
     private final BanList ipBans = new BanList(new File("banned-ips.txt"));
-    private Set ops = new HashSet();
-    private Set whitelist = new HashSet();
+    private Set<String> ops = new HashSet<>();
+    private Set<String> whitelist = new HashSet<>();
     private PlayerDataStorage dataStorage;
     private boolean enforceWhitelist;
     protected int maxPlayerCount;
@@ -79,7 +77,9 @@ public abstract class PlayerManager {
             var3 = var1.getAddress().toString();
         }
 
-        LOGGER.info(var2.name + "[" + var3 + "] logged in with entity id " + var2.networkId + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
+        this.server
+            .getLogger()
+            .info(var2.name + "[" + var3 + "] logged in with entity id " + var2.networkId + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
         ServerWorld var4 = this.server.getWorld(var2.dimension);
         Vec3i var5 = var4.getSpawnPoint();
         this.copyGameMode(var2, null, var4);
@@ -175,7 +175,7 @@ public abstract class PlayerManager {
         this.onChangedDimension(var1, null);
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
-            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
+            ServerPlayerEntity var4 = this.players.get(var3);
             var1.networkHandler.sendPacket(new PlayerInfoPacket(var4.name, true, var4.ping));
         }
     }
@@ -195,7 +195,7 @@ public abstract class PlayerManager {
 
     public String canLogin(SocketAddress var1, String var2) {
         if (this.bans.isBanned(var2)) {
-            BanEntry var8 = (BanEntry)this.bans.getBans().get(var2);
+            BanEntry var8 = this.bans.getBans().get(var2);
             String var9 = "You are banned from this server!\nReason: " + var8.getReason();
             if (var8.getExpirationDate() != null) {
                 var9 = var9 + "\nYour ban will be removed on " + DATE_FORMAT.format(var8.getExpirationDate());
@@ -211,7 +211,7 @@ public abstract class PlayerManager {
             var3 = var3.substring(var3.indexOf("/") + 1);
             var3 = var3.substring(0, var3.indexOf(":"));
             if (this.ipBans.isBanned(var3)) {
-                BanEntry var4 = (BanEntry)this.ipBans.getBans().get(var3);
+                BanEntry var4 = this.ipBans.getBans().get(var3);
                 String var5 = "Your IP address is banned from this server!\nReason: " + var4.getReason();
                 if (var4.getExpirationDate() != null) {
                     var5 = var5 + "\nYour ban will be removed on " + DATE_FORMAT.format(var4.getExpirationDate());
@@ -228,7 +228,7 @@ public abstract class PlayerManager {
         ArrayList var2 = new ArrayList();
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
-            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
+            ServerPlayerEntity var4 = this.players.get(var3);
             if (var4.name.equalsIgnoreCase(var1)) {
                 var2.add(var4);
             }
@@ -398,20 +398,20 @@ public abstract class PlayerManager {
         }
 
         if (this.pingUpdateTime < this.players.size()) {
-            ServerPlayerEntity var1 = (ServerPlayerEntity)this.players.get(this.pingUpdateTime);
+            ServerPlayerEntity var1 = this.players.get(this.pingUpdateTime);
             this.sendPacket(new PlayerInfoPacket(var1.name, true, var1.ping));
         }
     }
 
     public void sendPacket(Packet var1) {
         for (int var2 = 0; var2 < this.players.size(); var2++) {
-            ((ServerPlayerEntity)this.players.get(var2)).networkHandler.sendPacket(var1);
+            this.players.get(var2).networkHandler.sendPacket(var1);
         }
     }
 
     public void sendPacket(Packet var1, int var2) {
         for (int var3 = 0; var3 < this.players.size(); var3++) {
-            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
+            ServerPlayerEntity var4 = this.players.get(var3);
             if (var4.dimension == var2) {
                 var4.networkHandler.sendPacket(var1);
             }
@@ -426,7 +426,7 @@ public abstract class PlayerManager {
                 var1 = var1 + ", ";
             }
 
-            var1 = var1 + ((ServerPlayerEntity)this.players.get(var2)).name;
+            var1 = var1 + this.players.get(var2).name;
         }
 
         return var1;
@@ -436,7 +436,7 @@ public abstract class PlayerManager {
         String[] var1 = new String[this.players.size()];
 
         for (int var2 = 0; var2 < this.players.size(); var2++) {
-            var1[var2] = ((ServerPlayerEntity)this.players.get(var2)).name;
+            var1[var2] = this.players.get(var2).name;
         }
 
         return var1;
@@ -479,7 +479,9 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public List getMatching(Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7, Map var8, String var9, String var10) {
+    public List<ServerPlayerEntity> getMatching(
+        Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7, Map<String, Integer> var8, String var9, String var10
+    ) {
         if (this.players.isEmpty()) {
             return null;
         }
@@ -491,7 +493,7 @@ public abstract class PlayerManager {
         var4 = MathHelper.abs(var4);
 
         for (int var15 = 0; var15 < this.players.size(); var15++) {
-            ServerPlayerEntity var16 = (ServerPlayerEntity)this.players.get(var15);
+            ServerPlayerEntity var16 = this.players.get(var15);
             if (var9 != null) {
                 boolean var17 = var9.startsWith("!");
                 if (var17) {
@@ -546,7 +548,7 @@ public abstract class PlayerManager {
         return var11;
     }
 
-    private boolean doesPlayerMatchScores(PlayerEntity var1, Map var2) {
+    private boolean doesPlayerMatchScores(PlayerEntity var1, Map<String, Integer> var2) {
         if (var2 != null && var2.size() != 0) {
             for (Entry var4 : var2.entrySet()) {
                 String var5 = (String)var4.getKey();
@@ -585,7 +587,7 @@ public abstract class PlayerManager {
 
     public void sendPacket(PlayerEntity var1, double var2, double var4, double var6, double var8, int var10, Packet var11) {
         for (int var12 = 0; var12 < this.players.size(); var12++) {
-            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
+            ServerPlayerEntity var13 = this.players.get(var12);
             if (var13 != var1 && var13.dimension == var10) {
                 double var14 = var2 - var13.x;
                 double var16 = var4 - var13.y;
@@ -599,7 +601,7 @@ public abstract class PlayerManager {
 
     public void saveAll() {
         for (int var1 = 0; var1 < this.players.size(); var1++) {
-            this.save((ServerPlayerEntity)this.players.get(var1));
+            this.save(this.players.get(var1));
         }
     }
 
@@ -611,11 +613,11 @@ public abstract class PlayerManager {
         this.whitelist.remove(var1);
     }
 
-    public Set getWhitelist() {
+    public Set<String> getWhitelist() {
         return this.whitelist;
     }
 
-    public Set getOps() {
+    public Set<String> getOps() {
         return this.ops;
     }
 
@@ -655,7 +657,7 @@ public abstract class PlayerManager {
         this.enforceWhitelist = var1;
     }
 
-    public List getAtIp(String var1) {
+    public List<ServerPlayerEntity> getAtIp(String var1) {
         ArrayList var2 = new ArrayList();
 
         for (ServerPlayerEntity var4 : this.players) {
@@ -696,7 +698,7 @@ public abstract class PlayerManager {
 
     public void onServerClosed() {
         while (!this.players.isEmpty()) {
-            ((ServerPlayerEntity)this.players.get(0)).networkHandler.disconnect("Server closed");
+            this.players.get(0).networkHandler.disconnect("Server closed");
         }
     }
 

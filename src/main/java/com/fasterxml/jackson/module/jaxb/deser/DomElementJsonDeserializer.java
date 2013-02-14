@@ -16,7 +16,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 @Environment(EnvType.CLIENT)
-public class DomElementJsonDeserializer extends StdDeserializer {
+public class DomElementJsonDeserializer extends StdDeserializer<Element> {
     private final DocumentBuilder builder;
 
     public DomElementJsonDeserializer() {
@@ -38,7 +38,7 @@ public class DomElementJsonDeserializer extends StdDeserializer {
 
     public Element deserialize(JsonParser var1, DeserializationContext var2) {
         Document var3 = this.builder.newDocument();
-        JsonNode var4 = (JsonNode)var1.readValueAsTree();
+        JsonNode var4 = var1.readValueAsTree();
         return this.fromNode(var3, var4);
     }
 

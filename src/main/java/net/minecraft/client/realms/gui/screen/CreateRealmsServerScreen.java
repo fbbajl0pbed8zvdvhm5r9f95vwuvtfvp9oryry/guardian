@@ -1,16 +1,15 @@
 package net.minecraft.client.realms.gui.screen;
 
-import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.realms.RealmsClient;
-import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsWorldLocationValueObject;
-import net.minecraft.client.realms.dto.RealmsWorldLocationsValueObject;
+import net.minecraft.client.realms.gui.screen.CreateRealmsServerScreen$net.minecraft.client.realms.gui.screen.CreateRealmsServerScreen__1;
 import net.minecraft.locale.Language;
 import org.lwjgl.input.Keyboard;
 
@@ -19,15 +18,18 @@ public class CreateRealmsServerScreen extends Screen {
     private Screen parent;
     private TextFieldWidget f_5831416;
     private TextFieldWidget nameField;
+    private String name;
+    private String f_6997032;
     private static int createWorldButtonId = 0;
     private static int cancelButtonId = 1;
     private static int chooseWorldButtonId = 2;
-    private List f_8908747;
-    private RealmsWorldLocationValueObject location = null;
+    private volatile List<RealmsWorldLocationValueObject> f_8908747;
+    private volatile RealmsWorldLocationValueObject location = null;
     private boolean nameIsEmpty = false;
-    private String emptyNameError = "Enter both name and description!";
+    private String emptyNameError = "You must enter a name!";
 
     public CreateRealmsServerScreen(Screen var1) {
+        super.buttons = Collections.synchronizedList(new ArrayList<>());
         this.parent = var1;
     }
 
@@ -35,6 +37,8 @@ public class CreateRealmsServerScreen extends Screen {
     public void tick() {
         this.nameField.tick();
         this.f_5831416.tick();
+        this.name = this.nameField.getText();
+        this.f_6997032 = this.f_5831416.getText();
     }
 
     @Override
@@ -46,24 +50,24 @@ public class CreateRealmsServerScreen extends Screen {
         this.buttons.add(new ButtonWidget(cancelButtonId, this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20, var1.translate("gui.cancel")));
         this.nameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 55, 200, 20);
         this.nameField.setFocused(true);
+        if (this.name != null) {
+            this.nameField.setText(this.name);
+        }
+
         this.f_5831416 = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 95, 200, 20);
         this.f_5831416.setMaxLength(128);
+        if (this.f_6997032 != null) {
+            this.f_5831416.setText(this.f_6997032);
+        }
+
         this.m_7323841();
     }
 
     private void m_7323841() {
         if (this.location == null) {
-            try {
-                RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
-                RealmsWorldLocationsValueObject var2 = var1.getWorldsLocation();
-                this.f_8908747 = var2.locations;
-                this.location = var2.suggestion;
-                this.buttons.add(new ButtonWidget(chooseWorldButtonId, this.width / 2 - 100, 135, this.location.name));
-            } catch (RealmsException var3) {
-            } catch (IOException var4) {
-            }
+            new CreateRealmsServerScreen__1(this).start();
         } else {
-            this.buttons.add(new ButtonWidget(chooseWorldButtonId, this.width / 2 - 100, 135, this.location.name));
+            this.buttons.add(new ButtonWidget(chooseWorldButtonId, this.width / 2 - 100, 135, this.location.locationName));
         }
     }
 
@@ -90,19 +94,20 @@ public class CreateRealmsServerScreen extends Screen {
 
     private void tryCreateServer() {
         if (this.hasName()) {
-            CreateRealmsServerScreen__CreateWorldTask var1 = new CreateRealmsServerScreen__CreateWorldTask(
-                this, this.nameField.getText(), this.f_5831416.getText(), this.location.id
+            String var1 = this.f_5831416.getText() != null && !this.f_5831416.getText().trim().equals("")
+                ? this.f_5831416.getText()
+                : "Minecraft Realms Server";
+            CreateRealmsServerScreen__CreateWorldTask var2 = new CreateRealmsServerScreen__CreateWorldTask(
+                this, this.nameField.getText(), var1, this.location == null ? "NO_LOCATION" : this.location.locationId
             );
-            RealmsLoadingScreen var2 = new RealmsLoadingScreen(this.minecraft, this.parent, var1);
-            this.minecraft.openScreen(var2);
+            RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
+            var3.start();
+            this.minecraft.openScreen(var3);
         }
     }
 
     private boolean hasName() {
-        this.nameIsEmpty = this.nameField.getText() == null
-            || this.nameField.getText().trim().equals("")
-            || this.f_5831416.getText() == null
-            || this.f_5831416.getText().trim().equals("");
+        this.nameIsEmpty = this.nameField.getText() == null || this.nameField.getText().trim().equals("");
         return !this.nameIsEmpty;
     }
 
@@ -121,7 +126,7 @@ public class CreateRealmsServerScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+            this.buttonClicked(this.buttons.get(0));
         }
     }
 
@@ -144,7 +149,7 @@ public class CreateRealmsServerScreen extends Screen {
         }
 
         if (this.nameIsEmpty) {
-            this.drawCenteredString(this.textRenderer, this.emptyNameError, this.width / 2 - 100, 167, 16711680);
+            this.drawCenteredString(this.textRenderer, this.emptyNameError, this.width / 2, 167, 16711680);
         }
 
         this.nameField.render();

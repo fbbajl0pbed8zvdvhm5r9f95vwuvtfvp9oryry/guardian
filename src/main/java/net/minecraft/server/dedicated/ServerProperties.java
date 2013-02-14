@@ -5,41 +5,41 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import net.minecraft.util.Logger;
 
 public class ServerProperties {
-    public static Logger LOGGER = Logger.getLogger("Minecraft");
-    private Properties properties = new Properties();
-    private File file;
+    private final Properties properties = new Properties();
+    private final Logger logger;
+    private final File file;
 
-    public ServerProperties(File var1) {
+    public ServerProperties(File var1, Logger var2) {
         this.file = var1;
+        this.logger = var2;
         if (var1.exists()) {
-            FileInputStream var2 = null;
+            FileInputStream var3 = null;
 
             try {
-                var2 = new FileInputStream(var1);
-                this.properties.load(var2);
-            } catch (Exception var12) {
-                LOGGER.log(Level.WARNING, "Failed to load " + var1, var12);
+                var3 = new FileInputStream(var1);
+                this.properties.load(var3);
+            } catch (Exception var13) {
+                var2.warning("Failed to load " + var1, var13);
                 this.generate();
             } finally {
-                if (var2 != null) {
+                if (var3 != null) {
                     try {
-                        var2.close();
-                    } catch (IOException var11) {
+                        var3.close();
+                    } catch (IOException var12) {
                     }
                 }
             }
         } else {
-            LOGGER.log(Level.WARNING, var1 + " does not exist");
+            var2.warning(var1 + " does not exist");
             this.generate();
         }
     }
 
     public void generate() {
-        LOGGER.log(Level.INFO, "Generating new properties file");
+        this.logger.info("Generating new properties file");
         this.save();
     }
 
@@ -50,7 +50,7 @@ public class ServerProperties {
             var1 = new FileOutputStream(this.file);
             this.properties.store(var1, "Minecraft server properties");
         } catch (Exception var11) {
-            LOGGER.log(Level.WARNING, "Failed to save " + this.file, var11);
+            this.logger.warning("Failed to save " + this.file, var11);
             this.generate();
         } finally {
             if (var1 != null) {

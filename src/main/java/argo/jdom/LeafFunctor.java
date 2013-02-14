@@ -4,16 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-abstract class LeafFunctor implements Functor {
+abstract class LeafFunctor<T, V> implements Functor<T, V> {
     @Override
-    public final Object applyTo(Object var1) {
-        if (!this.matchesNode(var1)) {
+    public final V applyTo(T var1) {
+        if (!this.matchesNode((T)var1)) {
             throw JsonNodeDoesNotMatchChainedJsonNodeSelectorException.createJsonNodeDoesNotMatchJsonNodeSelectorException(this);
         } else {
-            return this.typeSafeApplyTo(var1);
+            return this.typeSafeApplyTo((T)var1);
         }
     }
 
-    protected abstract Object typeSafeApplyTo(Object object);
+    protected abstract V typeSafeApplyTo(T object);
 }
 

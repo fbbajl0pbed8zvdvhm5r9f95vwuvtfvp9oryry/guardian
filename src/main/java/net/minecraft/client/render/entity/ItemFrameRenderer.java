@@ -18,7 +18,7 @@ import net.minecraft.world.map.SavedMapData;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ItemFrameRenderer extends EntityRenderer {
+public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
     private final BlockRenderer blockRenderer = new BlockRenderer();
     private Sprite backgroundSprite;
 
@@ -115,6 +115,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                 var4.vertex(0 - var5, 0 - var5, 0.0, 0.0, 0.0);
                 var4.end();
                 SavedMapData var6 = Item.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
+                GL11.glTranslatef(0.0F, 0.0F, -1.0F);
                 if (var6 != null) {
                     this.dispatcher.itemInHandRenderer.mapRenderer.render(null, this.dispatcher.textureManager, var6);
                 }

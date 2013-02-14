@@ -7,19 +7,19 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class MemberKey {
-    static final Class[] NO_CLASSES = new Class[0];
+    static final Class<?>[] NO_CLASSES = new Class[0];
     final String _name;
-    final Class[] _argTypes;
+    final Class<?>[] _argTypes;
 
     public MemberKey(Method var1) {
         this(var1.getName(), var1.getParameterTypes());
     }
 
-    public MemberKey(Constructor var1) {
+    public MemberKey(Constructor<?> var1) {
         this("", var1.getParameterTypes());
     }
 
-    public MemberKey(String var1, Class[] var2) {
+    public MemberKey(String var1, Class<?>[] var2) {
         this._name = var1;
         this._argTypes = var2 == null ? NO_CLASSES : var2;
     }

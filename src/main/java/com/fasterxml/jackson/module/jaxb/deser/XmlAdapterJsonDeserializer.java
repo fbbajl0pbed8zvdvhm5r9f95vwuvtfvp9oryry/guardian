@@ -15,16 +15,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class XmlAdapterJsonDeserializer extends StdDeserializer implements ContextualDeserializer {
-    protected final XmlAdapter _xmlAdapter;
+public class XmlAdapterJsonDeserializer extends StdDeserializer<Object> implements ContextualDeserializer {
+    protected final XmlAdapter<Object, Object> _xmlAdapter;
     protected final JavaType _valueType;
-    protected final JsonDeserializer _deserializer;
+    protected final JsonDeserializer<?> _deserializer;
 
-    public XmlAdapterJsonDeserializer(XmlAdapter var1) {
+    public XmlAdapterJsonDeserializer(XmlAdapter<?, ?> var1) {
         this(var1, null, null);
     }
 
-    protected XmlAdapterJsonDeserializer(XmlAdapter var1, JavaType var2, JsonDeserializer var3) {
+    protected XmlAdapterJsonDeserializer(XmlAdapter<Object, Object> var1, JavaType var2, JsonDeserializer<?> var3) {
         super(Object.class);
         if (var1 == null) {
             throw new IllegalArgumentException("Null XmlAdapter passed");
@@ -36,7 +36,7 @@ public class XmlAdapterJsonDeserializer extends StdDeserializer implements Conte
     }
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<Object> createContextual(DeserializationContext var1, BeanProperty var2) {
         TypeFactory var3 = var1.getTypeFactory();
         JavaType var4 = var3.constructType(this._xmlAdapter.getClass());
         JavaType[] var5 = var3.findTypeParameters(var4, XmlAdapter.class);

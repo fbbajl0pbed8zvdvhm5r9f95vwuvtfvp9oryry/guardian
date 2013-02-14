@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class MovingBlockRenderer extends BlockEntityRenderer {
+public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> {
     private BlockRenderer blockRenderer;
 
     public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8) {

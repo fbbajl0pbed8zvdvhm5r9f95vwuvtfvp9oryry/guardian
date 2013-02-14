@@ -9,9 +9,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleBeanPropertyFilter$SerializeExceptFilter extends SimpleBeanPropertyFilter {
-    protected final Set _propertiesToExclude;
+    protected final Set<String> _propertiesToExclude;
 
-    public SimpleBeanPropertyFilter$SerializeExceptFilter(Set var1) {
+    public SimpleBeanPropertyFilter$SerializeExceptFilter(Set<String> var1) {
         this._propertiesToExclude = var1;
     }
 

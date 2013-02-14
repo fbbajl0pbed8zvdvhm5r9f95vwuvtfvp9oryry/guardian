@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @Provider
 @Environment(EnvType.CLIENT)
-public class JsonParseExceptionMapper implements ExceptionMapper {
+public class JsonParseExceptionMapper implements ExceptionMapper<JsonParseException> {
     public Response toResponse(JsonParseException var1) {
         return Response.status(Response$Status.BAD_REQUEST).entity(var1.getMessage()).type("text/plain").build();
     }

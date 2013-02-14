@@ -23,8 +23,8 @@ import net.minecraft.text.Formatting;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
-    private HashMap potionEffectsByMetadataCache = new HashMap();
-    private static final Map ITEM_STACKS = new LinkedHashMap();
+    private HashMap<Integer, List<StatusEffectInstance>> potionEffectsByMetadataCache = new HashMap<>();
+    private static final Map<List<StatusEffectInstance>, Integer> ITEM_STACKS = new LinkedHashMap<>();
     @Environment(EnvType.CLIENT)
     private Sprite splashPotionSprite;
     @Environment(EnvType.CLIENT)
@@ -40,7 +40,7 @@ public class PotionItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.BREWING);
     }
 
-    public List getPotionEffects(ItemStack var1) {
+    public List<StatusEffectInstance> getPotionEffects(ItemStack var1) {
         if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects")) {
             ArrayList var6 = new ArrayList();
             NbtList var3 = var1.getNbt().getList("CustomPotionEffects");
@@ -52,7 +52,7 @@ public class PotionItem extends Item {
 
             return var6;
         } else {
-            List var2 = (List)this.potionEffectsByMetadataCache.get(var1.getMetadata());
+            List var2 = this.potionEffectsByMetadataCache.get(var1.getMetadata());
             if (var2 == null) {
                 var2 = PotionHelper.getStatusEffects(var1.getMetadata(), false);
                 this.potionEffectsByMetadataCache.put(var1.getMetadata(), var2);
@@ -62,8 +62,8 @@ public class PotionItem extends Item {
         }
     }
 
-    public List getPotionEffects(int var1) {
-        List var2 = (List)this.potionEffectsByMetadataCache.get(var1);
+    public List<StatusEffectInstance> getPotionEffects(int var1) {
+        List var2 = this.potionEffectsByMetadataCache.get(var1);
         if (var2 == null) {
             var2 = PotionHelper.getStatusEffects(var1, false);
             this.potionEffectsByMetadataCache.put(var1, var2);
@@ -205,7 +205,7 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
         if (var1.getMetadata() != 0) {
             List var5 = Item.POTION.getPotionEffects(var1);
             if (var5 != null && !var5.isEmpty()) {
@@ -241,7 +241,7 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
         super.addToCreativeMenu(var1, var2, var3);
         if (ITEM_STACKS.isEmpty()) {
             for (int var4 = 0; var4 <= 32767; var4++) {

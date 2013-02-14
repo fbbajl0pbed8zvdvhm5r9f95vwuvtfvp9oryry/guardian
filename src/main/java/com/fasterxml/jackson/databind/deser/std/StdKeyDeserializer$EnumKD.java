@@ -12,10 +12,10 @@ import net.fabricmc.api.Environment;
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
 final class StdKeyDeserializer$EnumKD extends StdKeyDeserializer {
-    protected final EnumResolver _resolver;
+    protected final EnumResolver<?> _resolver;
     protected final AnnotatedMethod _factory;
 
-    protected StdKeyDeserializer$EnumKD(EnumResolver var1, AnnotatedMethod var2) {
+    protected StdKeyDeserializer$EnumKD(EnumResolver<?> var1, AnnotatedMethod var2) {
         super(var1.getEnumClass());
         this._resolver = var1;
         this._factory = var2;

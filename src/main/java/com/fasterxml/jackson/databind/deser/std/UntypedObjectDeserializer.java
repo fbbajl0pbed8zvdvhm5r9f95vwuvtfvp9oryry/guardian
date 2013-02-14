@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class UntypedObjectDeserializer extends StdDeserializer {
+public class UntypedObjectDeserializer extends StdDeserializer<Object> {
     private static final Object[] NO_OBJECTS = new Object[0];
 
     public UntypedObjectDeserializer() {

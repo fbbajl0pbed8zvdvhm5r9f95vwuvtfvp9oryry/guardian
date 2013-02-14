@@ -40,7 +40,7 @@ public class PropertyBuilder {
     // $VF: Unable to simplify switch on enum
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected BeanPropertyWriter buildWriter(
-        BeanPropertyDefinition var1, JavaType var2, JsonSerializer var3, TypeSerializer var4, TypeSerializer var5, AnnotatedMember var6, boolean var7
+        BeanPropertyDefinition var1, JavaType var2, JsonSerializer<?> var3, TypeSerializer var4, TypeSerializer var5, AnnotatedMember var6, boolean var7
     ) {
         JavaType var8 = this.findSerializationType(var6, var7, var2);
         if (var5 != null) {

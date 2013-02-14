@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class JsonNodeDeserializer$ObjectDeserializer extends BaseNodeDeserializer {
+final class JsonNodeDeserializer$ObjectDeserializer extends BaseNodeDeserializer<ObjectNode> {
     protected static final JsonNodeDeserializer$ObjectDeserializer _instance = new JsonNodeDeserializer$ObjectDeserializer();
 
     protected JsonNodeDeserializer$ObjectDeserializer() {

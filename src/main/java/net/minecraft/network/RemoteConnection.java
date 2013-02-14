@@ -18,20 +18,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.ClientReplyPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.Logger;
 
 public class RemoteConnection implements Connection {
     public static AtomicInteger READ_THREAD_COUNTER = new AtomicInteger();
     public static AtomicInteger WRITE_THREAD_COUNTER = new AtomicInteger();
-    private Object lock = new Object();
+    private final Object lock = new Object();
+    private final Logger logger;
     private Socket socket;
     private final SocketAddress address;
     private volatile DataInputStream input;
     private volatile DataOutputStream output;
     private volatile boolean open = true;
     private volatile boolean disconnected = false;
-    private List readQueue = Collections.synchronizedList(new ArrayList());
-    private List sendQueue = Collections.synchronizedList(new ArrayList());
-    private List delayedSendQueue = Collections.synchronizedList(new ArrayList());
+    private List<Packet> readQueue = Collections.synchronizedList(new ArrayList<>());
+    private List<Packet> sendQueue = Collections.synchronizedList(new ArrayList<>());
+    private List<Packet> delayedSendQueue = Collections.synchronizedList(new ArrayList<>());
     private PacketHandler listener;
     private boolean closed = false;
     private Thread writer;
@@ -50,27 +52,28 @@ public class RemoteConnection implements Connection {
     private int delay = 50;
 
     @Environment(EnvType.CLIENT)
-    public RemoteConnection(Socket var1, String var2, PacketHandler var3) {
-        this(var1, var2, var3, null);
+    public RemoteConnection(Logger var1, Socket var2, String var3, PacketHandler var4) {
+        this(var1, var2, var3, var4, null);
     }
 
-    public RemoteConnection(Socket var1, String var2, PacketHandler var3, PrivateKey var4) {
-        this.privateKey = var4;
-        this.socket = var1;
-        this.address = var1.getRemoteSocketAddress();
-        this.listener = var3;
+    public RemoteConnection(Logger var1, Socket var2, String var3, PacketHandler var4, PrivateKey var5) {
+        this.privateKey = var5;
+        this.socket = var2;
+        this.logger = var1;
+        this.address = var2.getRemoteSocketAddress();
+        this.listener = var4;
 
         try {
-            var1.setSoTimeout(30000);
-            var1.setTrafficClass(24);
-        } catch (SocketException var6) {
-            System.err.println(var6.getMessage());
+            var2.setSoTimeout(30000);
+            var2.setTrafficClass(24);
+        } catch (SocketException var7) {
+            System.err.println(var7.getMessage());
         }
 
-        this.input = new DataInputStream(var1.getInputStream());
-        this.output = new DataOutputStream(new BufferedOutputStream(var1.getOutputStream(), 5120));
-        this.reader = new RemoteConnection__5510478(this, var2 + " read thread");
-        this.writer = new RemoteConnection__4553622(this, var2 + " write thread");
+        this.input = new DataInputStream(var2.getInputStream());
+        this.output = new DataOutputStream(new BufferedOutputStream(var2.getOutputStream(), 5120));
+        this.reader = new RemoteConnection__5510478(this, var3 + " read thread");
+        this.writer = new RemoteConnection__4553622(this, var3 + " write thread");
         this.reader.start();
         this.writer.start();
     }
@@ -102,7 +105,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
+            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - this.sendQueue.get(0).creationTime >= this.lag) {
                 Packet var2 = this.pollSendQueue(false);
                 if (var2 != null) {
                     Packet.serialize(var2, this.output);
@@ -120,10 +123,7 @@ public class RemoteConnection implements Connection {
             }
 
             if (this.delay-- <= 0
-                && (
-                    this.lag == 0
-                        || !this.delayedSendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
-                )) {
+                && (this.lag == 0 || !this.delayedSendQueue.isEmpty() && System.currentTimeMillis() - this.delayedSendQueue.get(0).creationTime >= this.lag)) {
                 Packet var4 = this.pollSendQueue(true);
                 if (var4 != null) {
                     Packet.serialize(var4, this.output);
@@ -188,7 +188,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            Packet var2 = Packet.deserialize(this.input, this.listener.isServer(), this.socket);
+            Packet var2 = Packet.deserialize(this.logger, this.input, this.listener.isServer(), this.socket);
             if (var2 != null) {
                 if (var2 instanceof ClientReplyPacket && !this.inputDecrypted) {
                     if (this.listener.isServer()) {
@@ -275,7 +275,7 @@ public class RemoteConnection implements Connection {
         int var1 = 1000;
 
         while (!this.readQueue.isEmpty() && var1-- >= 0) {
-            Packet var2 = (Packet)this.readQueue.remove(0);
+            Packet var2 = this.readQueue.remove(0);
             var2.handle(this.listener);
         }
 

@@ -9,7 +9,7 @@ import net.minecraft.text.StringUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SkullRenderer extends BlockEntityRenderer {
+public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     public static SkullRenderer INSTANCE;
     private SkullModel model = new SkullModel(0, 0, 64, 32);
     private SkullModel humanoidModel = new SkullModel(0, 0, 64, 64);

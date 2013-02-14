@@ -15,17 +15,17 @@ class ClassUtil$EnumTypeLocator {
     private ClassUtil$EnumTypeLocator() {
     }
 
-    public Class enumTypeFor(EnumSet var1) {
+    public Class<? extends Enum<?>> enumTypeFor(EnumSet<?> var1) {
         if (this.enumSetTypeField != null) {
-            return (Class)this.get(var1, this.enumSetTypeField);
+            return (Class<? extends Enum<?>>)this.get(var1, this.enumSetTypeField);
         } else {
             throw new IllegalStateException("Can not figure out type for EnumSet (odd JDK platform?)");
         }
     }
 
-    public Class enumTypeFor(EnumMap var1) {
+    public Class<? extends Enum<?>> enumTypeFor(EnumMap<?, ?> var1) {
         if (this.enumMapTypeField != null) {
-            return (Class)this.get(var1, this.enumMapTypeField);
+            return (Class<? extends Enum<?>>)this.get(var1, this.enumMapTypeField);
         } else {
             throw new IllegalStateException("Can not figure out type for EnumMap (odd JDK platform?)");
         }
@@ -39,7 +39,7 @@ class ClassUtil$EnumTypeLocator {
         }
     }
 
-    private static Field locateField(Class var0, String var1, Class var2) {
+    private static Field locateField(Class<?> var0, String var1, Class<?> var2) {
         Field var3 = null;
         Field[] var4 = var0.getDeclaredFields();
 

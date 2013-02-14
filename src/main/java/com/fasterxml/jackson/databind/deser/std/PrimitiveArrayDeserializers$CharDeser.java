@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-final class PrimitiveArrayDeserializers$CharDeser extends PrimitiveArrayDeserializers$Base {
+final class PrimitiveArrayDeserializers$CharDeser extends PrimitiveArrayDeserializers$Base<char[]> {
     public PrimitiveArrayDeserializers$CharDeser() {
         super(char[].class);
     }

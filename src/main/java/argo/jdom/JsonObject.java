@@ -8,15 +8,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class JsonObject extends JsonRootNode {
-    private final Map fields;
+    private final Map<JsonStringNode, JsonNode> fields;
 
-    JsonObject(Map var1) {
-        this.fields = new HashMap(var1);
+    JsonObject(Map<JsonStringNode, JsonNode> var1) {
+        this.fields = new HashMap<>(var1);
     }
 
     @Override
-    public Map getFields() {
-        return new HashMap(this.fields);
+    public Map<JsonStringNode, JsonNode> getFields() {
+        return new HashMap<>(this.fields);
     }
 
     @Override
@@ -30,7 +30,7 @@ final class JsonObject extends JsonRootNode {
     }
 
     @Override
-    public List getElements() {
+    public List<JsonNode> getElements() {
         throw new IllegalStateException("Attempt to get elements on a JsonNode without elements.");
     }
 

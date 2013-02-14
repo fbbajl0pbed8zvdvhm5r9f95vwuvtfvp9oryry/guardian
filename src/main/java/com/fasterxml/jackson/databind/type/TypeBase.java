@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 public abstract class TypeBase extends JavaType implements JsonSerializable {
     volatile String _canonicalName;
 
-    protected TypeBase(Class var1, int var2, Object var3, Object var4) {
+    protected TypeBase(Class<?> var1, int var2, Object var3, Object var4) {
         super(var1, var2, var3, var4);
     }
 
@@ -35,13 +35,13 @@ public abstract class TypeBase extends JavaType implements JsonSerializable {
     public abstract StringBuilder getErasedSignature(StringBuilder stringBuilder);
 
     @Override
-    public Object getValueHandler() {
-        return this._valueHandler;
+    public <T> T getValueHandler() {
+        return (T)this._valueHandler;
     }
 
     @Override
-    public Object getTypeHandler() {
-        return this._typeHandler;
+    public <T> T getTypeHandler() {
+        return (T)this._typeHandler;
     }
 
     @Override
@@ -56,7 +56,7 @@ public abstract class TypeBase extends JavaType implements JsonSerializable {
         var1.writeString(this.toCanonical());
     }
 
-    protected static StringBuilder _classSignature(Class var0, StringBuilder var1, boolean var2) {
+    protected static StringBuilder _classSignature(Class<?> var0, StringBuilder var1, boolean var2) {
         if (var0.isPrimitive()) {
             if (var0 == boolean.class) {
                 var1.append('Z');

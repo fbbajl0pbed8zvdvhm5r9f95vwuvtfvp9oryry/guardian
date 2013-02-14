@@ -20,7 +20,7 @@ public class InviteScreen extends Screen {
     private final Screen configureWorldScreen;
     private final int inviteButtonId = 0;
     private final int cancelButtonId = 1;
-    private String couldNotInviteError;
+    private String couldNotInviteError = "Could not invite the provided name";
     private boolean isError = false;
 
     public InviteScreen(Screen var1, Screen var2, RealmsServer var3) {
@@ -61,21 +61,21 @@ public class InviteScreen extends Screen {
                 try {
                     RealmsServer var3 = var2.executeInvite(this.server.id, this.textField.getText());
                     if (var3 != null) {
-                        this.server.invites = var3.invites;
+                        this.server.invited = var3.invited;
                         this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.parent, this.server));
                     } else {
-                        this.setError("Could not invite the provided profile name");
+                        this.setError();
                     }
                 } catch (RealmsException var4) {
-                    System.err.println(var4.getMessage());
+                    this.setError();
                 } catch (IOException var5) {
+                    this.setError();
                 }
             }
         }
     }
 
-    private void setError(String var1) {
-        this.couldNotInviteError = var1;
+    private void setError() {
         this.isError = true;
     }
 
@@ -91,7 +91,7 @@ public class InviteScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+            this.buttonClicked(this.buttons.get(0));
         }
     }
 

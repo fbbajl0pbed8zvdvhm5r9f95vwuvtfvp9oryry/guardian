@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class PlayerRenderer extends MobRenderer {
+public class PlayerRenderer extends MobRenderer<PlayerEntity> {
     private HumanoidModel player = (HumanoidModel)this.model;
     private HumanoidModel armor1 = new HumanoidModel(1.0F);
     private HumanoidModel armor2 = new HumanoidModel(0.5F);

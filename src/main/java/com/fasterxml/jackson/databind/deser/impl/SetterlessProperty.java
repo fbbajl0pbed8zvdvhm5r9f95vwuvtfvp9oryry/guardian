@@ -28,7 +28,7 @@ public final class SetterlessProperty extends SettableBeanProperty {
         this._getter = var5.getAnnotated();
     }
 
-    protected SetterlessProperty(SetterlessProperty var1, JsonDeserializer var2) {
+    protected SetterlessProperty(SetterlessProperty var1, JsonDeserializer<?> var2) {
         super(var1, var2);
         this._annotated = var1._annotated;
         this._getter = var1._getter;
@@ -44,12 +44,12 @@ public final class SetterlessProperty extends SettableBeanProperty {
         return new SetterlessProperty(this, var1);
     }
 
-    public SetterlessProperty withValueDeserializer(JsonDeserializer var1) {
+    public SetterlessProperty withValueDeserializer(JsonDeserializer<?> var1) {
         return new SetterlessProperty(this, var1);
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         return this._annotated.getAnnotation(var1);
     }
 

@@ -56,7 +56,7 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List<String> getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             return suggestMatching(var2, "survival", "creative", "adventure");
         } else {

@@ -5,14 +5,14 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class ViewMatcher$Multi extends ViewMatcher {
-    private final Class[] _views;
+    private final Class<?>[] _views;
 
-    public ViewMatcher$Multi(Class[] var1) {
+    public ViewMatcher$Multi(Class<?>[] var1) {
         this._views = var1;
     }
 
     @Override
-    public boolean isVisibleForView(Class var1) {
+    public boolean isVisibleForView(Class<?> var1) {
         int var2 = 0;
 
         for (int var3 = this._views.length; var2 < var3; var2++) {

@@ -25,7 +25,7 @@ public class ThrowableDeserializer extends BeanDeserializer {
     }
 
     @Override
-    public JsonDeserializer unwrappingDeserializer(NameTransformer var1) {
+    public JsonDeserializer<Object> unwrappingDeserializer(NameTransformer var1) {
         return this.getClass() != ThrowableDeserializer.class ? this : new ThrowableDeserializer(this, var1);
     }
 

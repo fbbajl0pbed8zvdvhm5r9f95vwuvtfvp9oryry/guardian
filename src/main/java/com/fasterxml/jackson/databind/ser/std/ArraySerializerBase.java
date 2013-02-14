@@ -10,47 +10,47 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class ArraySerializerBase extends ContainerSerializer {
+public abstract class ArraySerializerBase<T> extends ContainerSerializer<T> {
     protected final BeanProperty _property;
 
-    protected ArraySerializerBase(Class var1) {
+    protected ArraySerializerBase(Class<T> var1) {
         super(var1);
         this._property = null;
     }
 
-    public ArraySerializerBase(Class var1, BeanProperty var2) {
+    public ArraySerializerBase(Class<T> var1, BeanProperty var2) {
         super(var1);
         this._property = var2;
     }
 
-    protected ArraySerializerBase(ArraySerializerBase var1) {
+    protected ArraySerializerBase(ArraySerializerBase<?> var1) {
         super(var1._handledType, false);
         this._property = var1._property;
     }
 
-    public ArraySerializerBase(ArraySerializerBase var1, BeanProperty var2) {
+    public ArraySerializerBase(ArraySerializerBase<?> var1, BeanProperty var2) {
         super(var1._handledType, false);
         this._property = var2;
     }
 
     @Override
-    public final void serialize(Object var1, JsonGenerator var2, SerializerProvider var3) {
-        if (var3.isEnabled(SerializationFeature.WRITE_SINGLE_ELEM_ARRAYS_UNWRAPPED) && this.hasSingleElement(var1)) {
-            this.serializeContents(var1, var2, var3);
+    public final void serialize(T var1, JsonGenerator var2, SerializerProvider var3) {
+        if (var3.isEnabled(SerializationFeature.WRITE_SINGLE_ELEM_ARRAYS_UNWRAPPED) && this.hasSingleElement((T)var1)) {
+            this.serializeContents((T)var1, var2, var3);
         } else {
             var2.writeStartArray();
-            this.serializeContents(var1, var2, var3);
+            this.serializeContents((T)var1, var2, var3);
             var2.writeEndArray();
         }
     }
 
     @Override
-    public final void serializeWithType(Object var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+    public final void serializeWithType(T var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
         var4.writeTypePrefixForArray(var1, var2);
-        this.serializeContents(var1, var2, var3);
+        this.serializeContents((T)var1, var2, var3);
         var4.writeTypeSuffixForArray(var1, var2);
     }
 
-    protected abstract void serializeContents(Object object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
+    protected abstract void serializeContents(T object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
 }
 

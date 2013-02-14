@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class CalendarSerializer extends DateTimeSerializerBase {
+public class CalendarSerializer extends DateTimeSerializerBase<Calendar> {
     public static CalendarSerializer instance = new CalendarSerializer();
 
     public CalendarSerializer() {

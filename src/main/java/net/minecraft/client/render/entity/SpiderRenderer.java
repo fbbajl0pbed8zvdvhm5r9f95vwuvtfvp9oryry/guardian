@@ -8,7 +8,7 @@ import net.minecraft.entity.mob.monster.SpiderEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SpiderRenderer extends MobRenderer {
+public class SpiderRenderer extends MobRenderer<SpiderEntity> {
     public SpiderRenderer() {
         super(new SpiderModel(), 1.0F);
         this.setDecorationModel(new SpiderModel());

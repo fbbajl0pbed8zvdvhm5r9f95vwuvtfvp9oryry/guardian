@@ -102,7 +102,7 @@ public abstract class MobEntity extends Entity {
     private int lastAttackedTime = 0;
     private MobEntity lastAttackedMob = null;
     public int arrowDespawnTimer = 0;
-    protected HashMap statusEffects = new HashMap();
+    protected HashMap<Integer, StatusEffectInstance> statusEffects = new HashMap<>();
     private boolean hasStatusEffect = true;
     private int statusEffect;
     private LookControl lookControl;
@@ -248,7 +248,7 @@ public abstract class MobEntity extends Entity {
         this.attackTarget = var1;
     }
 
-    public boolean canExplode(Class var1) {
+    public boolean canExplode(Class<? extends MobEntity> var1) {
         return CreeperEntity.class != var1 && GhastEntity.class != var1;
     }
 
@@ -1637,7 +1637,7 @@ public abstract class MobEntity extends Entity {
 
         while (var1.hasNext()) {
             Integer var2 = (Integer)var1.next();
-            StatusEffectInstance var3 = (StatusEffectInstance)this.statusEffects.get(var2);
+            StatusEffectInstance var3 = this.statusEffects.get(var2);
             if (!var3.tick(this)) {
                 if (!this.world.isMultiplayer) {
                     var1.remove();
@@ -1707,7 +1707,7 @@ public abstract class MobEntity extends Entity {
 
         while (var1.hasNext()) {
             Integer var2 = (Integer)var1.next();
-            StatusEffectInstance var3 = (StatusEffectInstance)this.statusEffects.get(var2);
+            StatusEffectInstance var3 = this.statusEffects.get(var2);
             if (!this.world.isMultiplayer) {
                 var1.remove();
                 this.onStatusEffectRemoved(var3);
@@ -1715,7 +1715,7 @@ public abstract class MobEntity extends Entity {
         }
     }
 
-    public Collection getStatusEffects() {
+    public Collection<StatusEffectInstance> getStatusEffects() {
         return this.statusEffects.values();
     }
 
@@ -1728,14 +1728,14 @@ public abstract class MobEntity extends Entity {
     }
 
     public StatusEffectInstance getEffectInstance(StatusEffect var1) {
-        return (StatusEffectInstance)this.statusEffects.get(var1.id);
+        return this.statusEffects.get(var1.id);
     }
 
     public void addStatusEffect(StatusEffectInstance var1) {
         if (this.canHaveStatusEffect(var1)) {
             if (this.statusEffects.containsKey(var1.getId())) {
-                ((StatusEffectInstance)this.statusEffects.get(var1.getId())).combine(var1);
-                this.onStatusEffectUpgraded((StatusEffectInstance)this.statusEffects.get(var1.getId()));
+                this.statusEffects.get(var1.getId()).combine(var1);
+                this.onStatusEffectUpgraded(this.statusEffects.get(var1.getId()));
             } else {
                 this.statusEffects.put(var1.getId(), var1);
                 this.onStatusEffectApplied(var1);
@@ -1764,7 +1764,7 @@ public abstract class MobEntity extends Entity {
     }
 
     public void removeStatusEffect(int var1) {
-        StatusEffectInstance var2 = (StatusEffectInstance)this.statusEffects.remove(var1);
+        StatusEffectInstance var2 = this.statusEffects.remove(var1);
         if (var2 != null) {
             this.onStatusEffectRemoved(var2);
         }

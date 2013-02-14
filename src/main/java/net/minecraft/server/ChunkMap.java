@@ -10,9 +10,9 @@ import net.minecraft.world.dimension.Dimension;
 
 public class ChunkMap {
     private final ServerWorld world;
-    private final List players = new ArrayList();
-    private final Long2ObjectHashMap chunks = new Long2ObjectHashMap();
-    private final List dirty = new ArrayList();
+    private final List<ServerPlayerEntity> players = new ArrayList<>();
+    private final Long2ObjectHashMap<ChunkMap__ChunkHolder> chunks = new Long2ObjectHashMap<>();
+    private final List<ChunkMap__ChunkHolder> dirty = new ArrayList<>();
     private final int chunkViewDistance;
     private final int[][] adjacentChunkCoords = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
@@ -35,7 +35,7 @@ public class ChunkMap {
 
     public void tick() {
         for (int var1 = 0; var1 < this.dirty.size(); var1++) {
-            ((ChunkMap__ChunkHolder)this.dirty.get(var1)).sendChanges();
+            this.dirty.get(var1).sendChanges();
         }
 
         this.dirty.clear();
@@ -49,7 +49,7 @@ public class ChunkMap {
 
     private ChunkMap__ChunkHolder getChunk(int var1, int var2, boolean var3) {
         long var4 = var1 + 2147483647L | var2 + 2147483647L << 32;
-        ChunkMap__ChunkHolder var6 = (ChunkMap__ChunkHolder)this.chunks.get(var4);
+        ChunkMap__ChunkHolder var6 = this.chunks.get(var4);
         if (var6 == null && var3) {
             var6 = new ChunkMap__ChunkHolder(this, var1, var2);
             this.chunks.put(var4, var6);
@@ -84,7 +84,7 @@ public class ChunkMap {
     }
 
     public void trackNewLoadedChunks(ServerPlayerEntity var1) {
-        ArrayList var2 = new ArrayList(var1.pendingChunks);
+        ArrayList var2 = new ArrayList<>(var1.pendingChunks);
         int var3 = 0;
         int var4 = this.chunkViewDistance;
         int var5 = (int)var1.x >> 4;

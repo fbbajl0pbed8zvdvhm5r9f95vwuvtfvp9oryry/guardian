@@ -6,7 +6,7 @@ import net.minecraft.client.render.model.entity.BlazeModel;
 import net.minecraft.entity.mob.monster.BlazeEntity;
 
 @Environment(EnvType.CLIENT)
-public class BlazeRenderer extends MobRenderer {
+public class BlazeRenderer extends MobRenderer<BlazeEntity> {
     private int handModel = ((BlazeModel)this.model).getNumberOfTopRods();
 
     public BlazeRenderer() {

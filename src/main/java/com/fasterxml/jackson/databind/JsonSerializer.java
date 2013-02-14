@@ -7,8 +7,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class JsonSerializer {
-    public JsonSerializer unwrappingSerializer(NameTransformer var1) {
+public abstract class JsonSerializer<T> {
+    public JsonSerializer<T> unwrappingSerializer(NameTransformer var1) {
         return this;
     }
 
@@ -16,9 +16,9 @@ public abstract class JsonSerializer {
         return false;
     }
 
-    public abstract void serialize(Object object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
+    public abstract void serialize(T object, JsonGenerator jsonGenerator, SerializerProvider serializerProvider);
 
-    public void serializeWithType(Object var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+    public void serializeWithType(T var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
         Class var5 = this.handledType();
         if (var5 == null) {
             var5 = var1.getClass();
@@ -27,11 +27,11 @@ public abstract class JsonSerializer {
         throw new UnsupportedOperationException("Type id handling not implemented for type " + var5.getName());
     }
 
-    public Class handledType() {
+    public Class<T> handledType() {
         return null;
     }
 
-    public boolean isEmpty(Object var1) {
+    public boolean isEmpty(T var1) {
         return var1 == null;
     }
 

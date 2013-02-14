@@ -6,15 +6,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.logging.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public class Stitcher {
-    private final Set sprites = new HashSet(256);
-    private final List regions = new ArrayList(256);
+    private final Set<SpriteHolder> sprites = new HashSet<>(256);
+    private final List<TextureRegion> regions = new ArrayList<>(256);
     private int width = 0;
     private int height = 0;
     private final int maxWidth;
@@ -48,7 +47,7 @@ public class Stitcher {
         this.sprites.add(var1);
     }
 
-    public void rebuild(Map var1) {
+    public void rebuild(Map<TextureRegion, Texture> var1) {
         if (this.updateSize) {
             this.width = this.smallestEncompassingPowerOfTwo(this.width);
             this.height = this.smallestEncompassingPowerOfTwo(this.height);
@@ -85,11 +84,9 @@ public class Stitcher {
             SpriteHolder var3 = var1[var2];
             boolean var4 = this.addSprite(var3);
             if (!var4) {
-                Minecraft.getLogger()
-                    .log(
-                        Level.WARNING,
-                        "Warning: Unable to find room for texture '" + var3.m_5970863() + "'. Downscaling the largest textures and trying again."
-                    );
+                Minecraft.getInstance()
+                    .getLogger()
+                    .warning("Warning: Unable to find room for texture '" + var3.m_5970863() + "'. Downscaling the largest textures and trying again.");
                 int var5 = var3.getWidth();
                 int var6 = var3.getHeight();
                 if (var5 > this.f_8084397) {
@@ -113,7 +110,7 @@ public class Stitcher {
         return 0;
     }
 
-    public List collectSprites() {
+    public List<TextureRegion> collectSprites() {
         ArrayList var1 = new ArrayList();
 
         for (TextureRegion var3 : this.regions) {
@@ -135,12 +132,12 @@ public class Stitcher {
 
     private boolean addSprite(SpriteHolder var1) {
         for (int var2 = 0; var2 < this.regions.size(); var2++) {
-            if (((TextureRegion)this.regions.get(var2)).add(var1)) {
+            if (this.regions.get(var2).add(var1)) {
                 return true;
             }
 
             var1.toggleRotated();
-            if (((TextureRegion)this.regions.get(var2)).add(var1)) {
+            if (this.regions.get(var2).add(var1)) {
                 return true;
             }
 

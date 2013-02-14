@@ -39,11 +39,17 @@ public class ConfigureRealmsServerScreen extends Screen {
         this.nameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 109, 200, 20);
         this.nameField.setFocused(true);
         this.nameField.setMaxLength(32);
+        this.nameField.setText("");
     }
 
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    protected void keyPressed(char var1, int var2) {
+        this.nameField.keyPressed(var1, var2);
     }
 
     @Override
@@ -54,6 +60,7 @@ public class ConfigureRealmsServerScreen extends Screen {
             } else if (var1.id == 1) {
                 ConfigureRealmsServerScreen__ResetWorldTask var2 = new ConfigureRealmsServerScreen__ResetWorldTask(this, this.server.id);
                 RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
+                var3.start();
                 this.minecraft.openScreen(var3);
             }
         }

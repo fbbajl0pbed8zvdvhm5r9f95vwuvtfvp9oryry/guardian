@@ -121,11 +121,11 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void getEntities(Entity var1, Box var2, List var3, EntityFilter var4) {
+    public void getEntities(Entity var1, Box var2, List<Entity> var3, EntityFilter var4) {
     }
 
     @Override
-    public void getEntitiesOfType(Class var1, Box var2, List var3, EntityFilter var4) {
+    public <T extends Entity> void getEntitiesOfType(Class<? extends T> var1, Box var2, List<T> var3, EntityFilter var4) {
     }
 
     @Override

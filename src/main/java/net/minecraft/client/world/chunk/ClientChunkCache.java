@@ -10,6 +10,7 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
@@ -17,8 +18,8 @@ import net.minecraft.world.chunk.WorldChunk;
 @Environment(EnvType.CLIENT)
 public class ClientChunkCache implements ChunkSource {
     private WorldChunk empty;
-    private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
-    private List chunks = new ArrayList();
+    private Long2ObjectHashMap<WorldChunk> chunksByPos = new Long2ObjectHashMap<>();
+    private List<WorldChunk> chunks = new ArrayList<>();
     private World world;
 
     public ClientChunkCache(World var1) {
@@ -51,7 +52,7 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public WorldChunk getChunk(int var1, int var2) {
-        WorldChunk var3 = (WorldChunk)this.chunksByPos.get(ChunkPos.toLong(var1, var2));
+        WorldChunk var3 = this.chunksByPos.get(ChunkPos.toLong(var1, var2));
         return var3 == null ? this.empty : var3;
     }
 
@@ -80,7 +81,7 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List<Biome__SpawnEntry> getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         return null;
     }
 

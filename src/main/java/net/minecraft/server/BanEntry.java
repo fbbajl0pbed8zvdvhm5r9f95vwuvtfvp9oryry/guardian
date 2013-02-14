@@ -3,13 +3,10 @@ package net.minecraft.server;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 public class BanEntry {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
-    public static Logger LOGGER = Logger.getLogger("Minecraft");
     private final String user;
     private Date startDate = new Date();
     private String source = "(Unknown)";
@@ -89,7 +86,9 @@ public class BanEntry {
         try {
             var2.setStartDate(DATE_FORMAT.parse(var1[var3].trim()));
         } catch (ParseException var6) {
-            LOGGER.log(Level.WARNING, "Could not read creation date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var6);
+            MinecraftServer.getInstance()
+                .getLogger()
+                .warning("Could not read creation date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var6);
         }
 
         if (var1.length <= ++var3) {
@@ -107,7 +106,9 @@ public class BanEntry {
                 var2.setExpirationDate(DATE_FORMAT.parse(var4));
             }
         } catch (ParseException var5) {
-            LOGGER.log(Level.WARNING, "Could not read expiry date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var5);
+            MinecraftServer.getInstance()
+                .getLogger()
+                .warning("Could not read expiry date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var5);
         }
 
         if (var1.length <= ++var3) {

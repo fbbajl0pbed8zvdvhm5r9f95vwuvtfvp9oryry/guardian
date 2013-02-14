@@ -16,7 +16,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
         this.hasTwoFloors = var3.getSpanY() > 3;
     }
 
-    public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, int var5) {
+    public static StructureBox findSize(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5) {
         StructureBox var6 = new StructureBox(var2, var3, var4, var2, var3 + 2, var4);
         if (var1.nextInt(4) == 0) {
             var6.maxY += 4;
@@ -48,7 +48,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List var2, Random var3) {
+    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
         int var4 = this.getGenerationDepth();
         switch (this.direction) {
             case 0:

@@ -19,14 +19,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class MapperConfigBase extends MapperConfig {
+public abstract class MapperConfigBase<CFG extends ConfigFeature, T extends MapperConfigBase<CFG, T>> extends MapperConfig<T> {
     private static final int DEFAULT_MAPPER_FEATURES = collectFeatureDefaults(MapperFeature.class);
-    protected final Map _mixInAnnotations;
+    protected final Map<ClassKey, Class<?>> _mixInAnnotations;
     protected final SubtypeResolver _subtypeResolver;
     protected final String _rootName;
-    protected final Class _view;
+    protected final Class<?> _view;
 
-    public MapperConfigBase(BaseSettings var1, SubtypeResolver var2, Map var3) {
+    public MapperConfigBase(BaseSettings var1, SubtypeResolver var2, Map<ClassKey, Class<?>> var3) {
         super(var1, DEFAULT_MAPPER_FEATURES);
         this._mixInAnnotations = var3;
         this._subtypeResolver = var2;
@@ -34,7 +34,7 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = null;
     }
 
-    public MapperConfigBase(MapperConfigBase var1) {
+    public MapperConfigBase(MapperConfigBase<CFG, T> var1) {
         super(var1);
         this._mixInAnnotations = var1._mixInAnnotations;
         this._subtypeResolver = var1._subtypeResolver;
@@ -42,7 +42,7 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = var1._view;
     }
 
-    public MapperConfigBase(MapperConfigBase var1, BaseSettings var2) {
+    public MapperConfigBase(MapperConfigBase<CFG, T> var1, BaseSettings var2) {
         super(var2, var1._mapperFeatures);
         this._mixInAnnotations = var1._mixInAnnotations;
         this._subtypeResolver = var1._subtypeResolver;
@@ -50,7 +50,7 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = var1._view;
     }
 
-    public MapperConfigBase(MapperConfigBase var1, int var2) {
+    public MapperConfigBase(MapperConfigBase<CFG, T> var1, int var2) {
         super(var1._base, var2);
         this._mixInAnnotations = var1._mixInAnnotations;
         this._subtypeResolver = var1._subtypeResolver;
@@ -58,7 +58,7 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = var1._view;
     }
 
-    public MapperConfigBase(MapperConfigBase var1, SubtypeResolver var2) {
+    public MapperConfigBase(MapperConfigBase<CFG, T> var1, SubtypeResolver var2) {
         super(var1);
         this._mixInAnnotations = var1._mixInAnnotations;
         this._subtypeResolver = var2;
@@ -66,7 +66,7 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = var1._view;
     }
 
-    public MapperConfigBase(MapperConfigBase var1, String var2) {
+    public MapperConfigBase(MapperConfigBase<CFG, T> var1, String var2) {
         super(var1);
         this._mixInAnnotations = var1._mixInAnnotations;
         this._subtypeResolver = var1._subtypeResolver;
@@ -74,7 +74,7 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = var1._view;
     }
 
-    public MapperConfigBase(MapperConfigBase var1, Class var2) {
+    public MapperConfigBase(MapperConfigBase<CFG, T> var1, Class<?> var2) {
         super(var1);
         this._mixInAnnotations = var1._mixInAnnotations;
         this._subtypeResolver = var1._subtypeResolver;
@@ -82,37 +82,37 @@ public abstract class MapperConfigBase extends MapperConfig {
         this._view = var2;
     }
 
-    public abstract MapperConfigBase with(AnnotationIntrospector annotationIntrospector);
+    public abstract T with(AnnotationIntrospector annotationIntrospector);
 
-    public abstract MapperConfigBase withAppendedAnnotationIntrospector(AnnotationIntrospector annotationIntrospector);
+    public abstract T withAppendedAnnotationIntrospector(AnnotationIntrospector annotationIntrospector);
 
-    public abstract MapperConfigBase withInsertedAnnotationIntrospector(AnnotationIntrospector annotationIntrospector);
+    public abstract T withInsertedAnnotationIntrospector(AnnotationIntrospector annotationIntrospector);
 
-    public abstract MapperConfigBase with(ClassIntrospector classIntrospector);
+    public abstract T with(ClassIntrospector classIntrospector);
 
-    public abstract MapperConfigBase with(DateFormat dateFormat);
+    public abstract T with(DateFormat dateFormat);
 
-    public abstract MapperConfigBase with(HandlerInstantiator handlerInstantiator);
+    public abstract T with(HandlerInstantiator handlerInstantiator);
 
-    public abstract MapperConfigBase with(PropertyNamingStrategy propertyNamingStrategy);
+    public abstract T with(PropertyNamingStrategy propertyNamingStrategy);
 
-    public abstract MapperConfigBase withRootName(String string);
+    public abstract T withRootName(String string);
 
-    public abstract MapperConfigBase with(SubtypeResolver subtypeResolver);
+    public abstract T with(SubtypeResolver subtypeResolver);
 
-    public abstract MapperConfigBase with(TypeFactory typeFactory);
+    public abstract T with(TypeFactory typeFactory);
 
-    public abstract MapperConfigBase with(TypeResolverBuilder typeResolverBuilder);
+    public abstract T with(TypeResolverBuilder<?> typeResolverBuilder);
 
-    public abstract MapperConfigBase withView(Class class_);
+    public abstract T withView(Class<?> class_);
 
-    public abstract MapperConfigBase with(VisibilityChecker visibilityChecker);
+    public abstract T with(VisibilityChecker<?> visibilityChecker);
 
-    public abstract MapperConfigBase withVisibility(PropertyAccessor propertyAccessor, JsonAutoDetect$Visibility visibility);
+    public abstract T withVisibility(PropertyAccessor propertyAccessor, JsonAutoDetect$Visibility visibility);
 
-    public abstract MapperConfigBase with(Locale locale);
+    public abstract T with(Locale locale);
 
-    public abstract MapperConfigBase with(TimeZone timeZone);
+    public abstract T with(TimeZone timeZone);
 
     @Override
     public final SubtypeResolver getSubtypeResolver() {
@@ -124,13 +124,13 @@ public abstract class MapperConfigBase extends MapperConfig {
     }
 
     @Override
-    public final Class getActiveView() {
+    public final Class<?> getActiveView() {
         return this._view;
     }
 
     @Override
-    public final Class findMixInClassFor(Class var1) {
-        return this._mixInAnnotations == null ? null : (Class)this._mixInAnnotations.get(new ClassKey(var1));
+    public final Class<?> findMixInClassFor(Class<?> var1) {
+        return this._mixInAnnotations == null ? null : this._mixInAnnotations.get(new ClassKey(var1));
     }
 
     public final int mixInCount() {

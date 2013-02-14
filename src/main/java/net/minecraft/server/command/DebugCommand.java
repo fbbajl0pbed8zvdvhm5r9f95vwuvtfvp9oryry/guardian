@@ -5,8 +5,6 @@ import java.io.FileWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -68,7 +66,7 @@ public class DebugCommand extends AbstractCommand {
             var5.write(this.buildReport(var1, var3));
             var5.close();
         } catch (Throwable var6) {
-            Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not save profiler results to " + var4, var6);
+            MinecraftServer.getInstance().getLogger().severe("Could not save profiler results to " + var4, var6);
         }
     }
 
@@ -145,7 +143,7 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
-    public List getSuggestions(CommandSource var1, String[] var2) {
+    public List<String> getSuggestions(CommandSource var1, String[] var2) {
         return var2.length == 1 ? suggestMatching(var2, "start", "stop") : null;
     }
 }

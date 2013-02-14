@@ -54,14 +54,14 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class Entities {
-    private static Map KEY_TO_TYPE = new HashMap();
-    private static Map TYPE_TO_KEY = new HashMap();
-    private static Map ID_TO_TYPE = new HashMap();
-    private static Map TYPE_TO_ID = new HashMap();
-    private static Map KEY_TO_ID = new HashMap();
-    public static HashMap SPAWN_EGG_DATA = new LinkedHashMap();
+    private static Map<String, Class<? extends Entity>> KEY_TO_TYPE = new HashMap<>();
+    private static Map<Class<? extends Entity>, String> TYPE_TO_KEY = new HashMap<>();
+    private static Map<Integer, Class<? extends Entity>> ID_TO_TYPE = new HashMap<>();
+    private static Map<Class<? extends Entity>, Integer> TYPE_TO_ID = new HashMap<>();
+    private static Map<String, Integer> KEY_TO_ID = new HashMap<>();
+    public static HashMap<Integer, Entities__SpawnEggData> SPAWN_EGG_DATA = new LinkedHashMap<>();
 
-    private static void register(Class var0, String var1, int var2) {
+    private static void register(Class<? extends Entity> var0, String var1, int var2) {
         KEY_TO_TYPE.put(var1, var0);
         TYPE_TO_KEY.put(var0, var1);
         ID_TO_TYPE.put(var2, var0);
@@ -69,7 +69,7 @@ public class Entities {
         KEY_TO_ID.put(var1, var2);
     }
 
-    private static void registerWithSpawnEgg(Class var0, String var1, int var2, int var3, int var4) {
+    private static void registerWithSpawnEgg(Class<? extends Entity> var0, String var1, int var2, int var3, int var4) {
         register(var0, var1, var2);
         SPAWN_EGG_DATA.put(var2, new Entities__SpawnEggData(var2, var3, var4));
     }
@@ -78,7 +78,7 @@ public class Entities {
         Entity var2 = null;
 
         try {
-            Class var3 = (Class)KEY_TO_TYPE.get(var0);
+            Class var3 = KEY_TO_TYPE.get(var0);
             if (var3 != null) {
                 var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
             }
@@ -107,7 +107,7 @@ public class Entities {
         }
 
         try {
-            Class var3 = (Class)KEY_TO_TYPE.get(var0.getString("id"));
+            Class var3 = KEY_TO_TYPE.get(var0.getString("id"));
             if (var3 != null) {
                 var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
             }
@@ -118,7 +118,7 @@ public class Entities {
         if (var2 != null) {
             var2.readNbt(var0);
         } else {
-            System.out.println("Skipping Entity with id " + var0.getString("id"));
+            var1.getLogger().warning("Skipping Entity with id " + var0.getString("id"));
         }
 
         return var2;
@@ -137,7 +137,7 @@ public class Entities {
         }
 
         if (var2 == null) {
-            System.out.println("Skipping Entity with id " + var0);
+            var1.getLogger().warning("Skipping Entity with id " + var0);
         }
 
         return var2;
@@ -145,20 +145,20 @@ public class Entities {
 
     public static int getId(Entity var0) {
         Class var1 = var0.getClass();
-        return TYPE_TO_ID.containsKey(var1) ? (Integer)TYPE_TO_ID.get(var1) : 0;
+        return TYPE_TO_ID.containsKey(var1) ? TYPE_TO_ID.get(var1) : 0;
     }
 
-    public static Class getType(int var0) {
-        return (Class)ID_TO_TYPE.get(var0);
+    public static Class<? extends Entity> getType(int var0) {
+        return ID_TO_TYPE.get(var0);
     }
 
     public static String getKey(Entity var0) {
-        return (String)TYPE_TO_KEY.get(var0.getClass());
+        return TYPE_TO_KEY.get(var0.getClass());
     }
 
     public static String getKey(int var0) {
         Class var1 = getType(var0);
-        return var1 != null ? (String)TYPE_TO_KEY.get(var1) : null;
+        return var1 != null ? TYPE_TO_KEY.get(var1) : null;
     }
 
     static {

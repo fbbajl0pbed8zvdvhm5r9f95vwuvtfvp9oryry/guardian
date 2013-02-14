@@ -15,33 +15,33 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class IteratorSerializer extends AsArraySerializerBase {
+public class IteratorSerializer extends AsArraySerializerBase<Iterator<?>> {
     public IteratorSerializer(JavaType var1, boolean var2, TypeSerializer var3, BeanProperty var4) {
         super(Iterator.class, var1, var2, var3, var4, null);
     }
 
-    public IteratorSerializer(IteratorSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer var4) {
+    public IteratorSerializer(IteratorSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer<?> var4) {
         super(var1, var2, var3, var4);
     }
 
-    public boolean isEmpty(Iterator var1) {
+    public boolean isEmpty(Iterator<?> var1) {
         return var1 == null || !var1.hasNext();
     }
 
-    public boolean hasSingleElement(Iterator var1) {
+    public boolean hasSingleElement(Iterator<?> var1) {
         return false;
     }
 
     @Override
-    public ContainerSerializer _withValueTypeSerializer(TypeSerializer var1) {
+    public ContainerSerializer<?> _withValueTypeSerializer(TypeSerializer var1) {
         return new IteratorSerializer(this._elementType, this._staticTyping, var1, this._property);
     }
 
-    public IteratorSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer var3) {
+    public IteratorSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer<?> var3) {
         return new IteratorSerializer(this, var1, var2, var3);
     }
 
-    public void serializeContents(Iterator var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serializeContents(Iterator<?> var1, JsonGenerator var2, SerializerProvider var3) {
         if (var1.hasNext()) {
             TypeSerializer var4 = this._valueTypeSerializer;
             JsonSerializer var5 = null;

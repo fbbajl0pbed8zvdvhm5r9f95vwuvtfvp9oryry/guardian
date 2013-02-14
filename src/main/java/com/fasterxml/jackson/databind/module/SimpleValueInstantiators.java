@@ -11,16 +11,16 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleValueInstantiators extends ValueInstantiators$Base {
-    protected HashMap _classMappings = new HashMap();
+    protected HashMap<ClassKey, ValueInstantiator> _classMappings = new HashMap<>();
 
-    public SimpleValueInstantiators addValueInstantiator(Class var1, ValueInstantiator var2) {
+    public SimpleValueInstantiators addValueInstantiator(Class<?> var1, ValueInstantiator var2) {
         this._classMappings.put(new ClassKey(var1), var2);
         return this;
     }
 
     @Override
     public ValueInstantiator findValueInstantiator(DeserializationConfig var1, BeanDescription var2, ValueInstantiator var3) {
-        ValueInstantiator var4 = (ValueInstantiator)this._classMappings.get(new ClassKey(var2.getBeanClass()));
+        ValueInstantiator var4 = this._classMappings.get(new ClassKey(var2.getBeanClass()));
         return var4 == null ? var3 : var4;
     }
 }

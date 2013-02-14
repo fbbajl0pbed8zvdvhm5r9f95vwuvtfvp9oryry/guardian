@@ -19,9 +19,9 @@ public class SavedMapData extends SavedData {
     public byte dimension;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public List holders = new ArrayList();
-    private Map holdersByPlayer = new HashMap();
-    public Map decorations = new LinkedHashMap();
+    public List<SavedMapData__Holder> holders = new ArrayList<>();
+    private Map<PlayerEntity, SavedMapData__Holder> holdersByPlayer = new HashMap<>();
+    public Map<String, SavedMapData__Decoration> decorations = new LinkedHashMap<>();
 
     public SavedMapData(String var1) {
         super(var1);
@@ -88,7 +88,7 @@ public class SavedMapData extends SavedData {
         }
 
         for (int var5 = 0; var5 < this.holders.size(); var5++) {
-            SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var5);
+            SavedMapData__Holder var4 = this.holders.get(var5);
             if (!var4.player.removed && (var4.player.inventory.contains(var2) || var2.isInItemFrame())) {
                 if (!var2.isInItemFrame() && var4.player.dimension == this.dimension) {
                     this.addDecoration(0, var4.player.world, var4.player.getSourceName(), var4.player.x, var4.player.z, var4.player.yaw);
@@ -150,7 +150,7 @@ public class SavedMapData extends SavedData {
     }
 
     public byte[] getUpdateData(ItemStack var1, World var2, PlayerEntity var3) {
-        SavedMapData__Holder var4 = (SavedMapData__Holder)this.holdersByPlayer.get(var3);
+        SavedMapData__Holder var4 = this.holdersByPlayer.get(var3);
         return var4 == null ? null : var4.getUpdateData(var1);
     }
 
@@ -158,7 +158,7 @@ public class SavedMapData extends SavedData {
         super.markDirty();
 
         for (int var4 = 0; var4 < this.holders.size(); var4++) {
-            SavedMapData__Holder var5 = (SavedMapData__Holder)this.holders.get(var4);
+            SavedMapData__Holder var5 = this.holders.get(var4);
             if (var5.dirtyMinY[var1] < 0 || var5.dirtyMinY[var1] > var2) {
                 var5.dirtyMinY[var1] = var2;
             }
@@ -196,7 +196,7 @@ public class SavedMapData extends SavedData {
     }
 
     public SavedMapData__Holder addHolder(PlayerEntity var1) {
-        SavedMapData__Holder var2 = (SavedMapData__Holder)this.holdersByPlayer.get(var1);
+        SavedMapData__Holder var2 = this.holdersByPlayer.get(var1);
         if (var2 == null) {
             var2 = new SavedMapData__Holder(this, var1);
             this.holdersByPlayer.put(var1, var2);

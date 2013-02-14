@@ -16,8 +16,8 @@ public final class MissingNode extends BaseJsonNode {
     }
 
     @Override
-    public JsonNode deepCopy() {
-        return this;
+    public <T extends JsonNode> T deepCopy() {
+        return (T)this;
     }
 
     public static MissingNode getInstance() {

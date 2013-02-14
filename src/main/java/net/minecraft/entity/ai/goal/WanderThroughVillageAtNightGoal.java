@@ -16,7 +16,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
     private Path path;
     private VillageDoor villageDoor;
     private boolean friendly;
-    private List doors = new ArrayList();
+    private List<VillageDoor> doors = new ArrayList<>();
 
     public WanderThroughVillageAtNightGoal(PathFinderMobEntity var1, float var2, boolean var3) {
         this.entity = var1;

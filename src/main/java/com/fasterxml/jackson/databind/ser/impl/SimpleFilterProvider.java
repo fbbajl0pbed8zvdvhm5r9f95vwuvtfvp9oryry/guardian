@@ -9,15 +9,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SimpleFilterProvider extends FilterProvider {
-    protected final Map _filtersById;
+    protected final Map<String, BeanPropertyFilter> _filtersById;
     protected BeanPropertyFilter _defaultFilter;
     protected boolean _cfgFailOnUnknownId = true;
 
     public SimpleFilterProvider() {
-        this(new HashMap());
+        this(new HashMap<>());
     }
 
-    public SimpleFilterProvider(Map var1) {
+    public SimpleFilterProvider(Map<String, BeanPropertyFilter> var1) {
         this._filtersById = var1;
     }
 
@@ -45,12 +45,12 @@ public class SimpleFilterProvider extends FilterProvider {
     }
 
     public BeanPropertyFilter removeFilter(String var1) {
-        return (BeanPropertyFilter)this._filtersById.remove(var1);
+        return this._filtersById.remove(var1);
     }
 
     @Override
     public BeanPropertyFilter findFilter(Object var1) {
-        BeanPropertyFilter var2 = (BeanPropertyFilter)this._filtersById.get(var1);
+        BeanPropertyFilter var2 = this._filtersById.get(var1);
         if (var2 == null) {
             var2 = this._defaultFilter;
             if (var2 == null && this._cfgFailOnUnknownId) {

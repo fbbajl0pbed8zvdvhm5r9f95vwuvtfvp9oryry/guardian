@@ -5,7 +5,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 
 public class GameRules {
-    private TreeMap values = new TreeMap();
+    private TreeMap<String, GameRules__Value> values = new TreeMap<>();
 
     public GameRules() {
         this.add("doFireTick", "true");
@@ -22,7 +22,7 @@ public class GameRules {
     }
 
     public void set(String var1, String var2) {
-        GameRules__Value var3 = (GameRules__Value)this.values.get(var1);
+        GameRules__Value var3 = this.values.get(var1);
         if (var3 != null) {
             var3.set(var2);
         } else {
@@ -31,12 +31,12 @@ public class GameRules {
     }
 
     public String get(String var1) {
-        GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
+        GameRules__Value var2 = this.values.get(var1);
         return var2 != null ? var2.get() : "";
     }
 
     public boolean getBoolean(String var1) {
-        GameRules__Value var2 = (GameRules__Value)this.values.get(var1);
+        GameRules__Value var2 = this.values.get(var1);
         return var2 != null ? var2.getBoolean() : false;
     }
 
@@ -44,7 +44,7 @@ public class GameRules {
         NbtCompound var1 = new NbtCompound("GameRules");
 
         for (String var3 : this.values.keySet()) {
-            GameRules__Value var4 = (GameRules__Value)this.values.get(var3);
+            GameRules__Value var4 = this.values.get(var3);
             var1.putString(var3, var4.get());
         }
 

@@ -15,33 +15,33 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class IndexedListSerializer extends AsArraySerializerBase {
-    public IndexedListSerializer(JavaType var1, boolean var2, TypeSerializer var3, BeanProperty var4, JsonSerializer var5) {
+public final class IndexedListSerializer extends AsArraySerializerBase<List<?>> {
+    public IndexedListSerializer(JavaType var1, boolean var2, TypeSerializer var3, BeanProperty var4, JsonSerializer<Object> var5) {
         super(List.class, var1, var2, var3, var4, var5);
     }
 
-    public IndexedListSerializer(IndexedListSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer var4) {
+    public IndexedListSerializer(IndexedListSerializer var1, BeanProperty var2, TypeSerializer var3, JsonSerializer<?> var4) {
         super(var1, var2, var3, var4);
     }
 
-    public IndexedListSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer var3) {
+    public IndexedListSerializer withResolved(BeanProperty var1, TypeSerializer var2, JsonSerializer<?> var3) {
         return new IndexedListSerializer(this, var1, var2, var3);
     }
 
-    public boolean isEmpty(List var1) {
+    public boolean isEmpty(List<?> var1) {
         return var1 == null || var1.isEmpty();
     }
 
-    public boolean hasSingleElement(List var1) {
+    public boolean hasSingleElement(List<?> var1) {
         return var1.size() == 1;
     }
 
     @Override
-    public ContainerSerializer _withValueTypeSerializer(TypeSerializer var1) {
+    public ContainerSerializer<?> _withValueTypeSerializer(TypeSerializer var1) {
         return new IndexedListSerializer(this._elementType, this._staticTyping, var1, this._property, this._elementSerializer);
     }
 
-    public void serializeContents(List var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serializeContents(List<?> var1, JsonGenerator var2, SerializerProvider var3) {
         if (this._elementSerializer != null) {
             this.serializeContentsUsing(var1, var2, var3, this._elementSerializer);
         } else if (this._valueTypeSerializer != null) {
@@ -83,7 +83,7 @@ public final class IndexedListSerializer extends AsArraySerializerBase {
         }
     }
 
-    public void serializeContentsUsing(List var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer var4) {
+    public void serializeContentsUsing(List<?> var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer<Object> var4) {
         int var5 = var1.size();
         if (var5 != 0) {
             TypeSerializer var6 = this._valueTypeSerializer;
@@ -106,7 +106,7 @@ public final class IndexedListSerializer extends AsArraySerializerBase {
         }
     }
 
-    public void serializeTypedContents(List var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serializeTypedContents(List<?> var1, JsonGenerator var2, SerializerProvider var3) {
         int var4 = var1.size();
         if (var4 != 0) {
             int var5 = 0;

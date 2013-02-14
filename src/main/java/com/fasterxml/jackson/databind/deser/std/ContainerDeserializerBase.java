@@ -6,13 +6,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class ContainerDeserializerBase extends StdDeserializer {
-    protected ContainerDeserializerBase(Class var1) {
+public abstract class ContainerDeserializerBase<T> extends StdDeserializer<T> {
+    protected ContainerDeserializerBase(Class<?> var1) {
         super(var1);
     }
 
     public abstract JavaType getContentType();
 
-    public abstract JsonDeserializer getContentDeserializer();
+    public abstract JsonDeserializer<Object> getContentDeserializer();
 }
 

@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class CoreXMLDeserializers$QNameDeserializer extends FromStringDeserializer {
+public class CoreXMLDeserializers$QNameDeserializer extends FromStringDeserializer<QName> {
     public CoreXMLDeserializers$QNameDeserializer() {
         super(QName.class);
     }

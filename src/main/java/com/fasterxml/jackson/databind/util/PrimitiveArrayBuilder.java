@@ -4,25 +4,25 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class PrimitiveArrayBuilder {
+public abstract class PrimitiveArrayBuilder<T> {
     static final int INITIAL_CHUNK_SIZE = 12;
     static final int SMALL_CHUNK_SIZE = 16384;
     static final int MAX_CHUNK_SIZE = 262144;
-    Object _freeBuffer;
-    PrimitiveArrayBuilder$Node _bufferHead;
-    PrimitiveArrayBuilder$Node _bufferTail;
+    T _freeBuffer;
+    PrimitiveArrayBuilder$Node<T> _bufferHead;
+    PrimitiveArrayBuilder$Node<T> _bufferTail;
     int _bufferedEntryCount;
 
     protected PrimitiveArrayBuilder() {
     }
 
-    public Object resetAndStart() {
+    public T resetAndStart() {
         this._reset();
         return this._freeBuffer == null ? this._constructArray(12) : this._freeBuffer;
     }
 
-    public final Object appendCompletedChunk(Object var1, int var2) {
-        PrimitiveArrayBuilder$Node var3 = new PrimitiveArrayBuilder$Node(var1, var2);
+    public final T appendCompletedChunk(T var1, int var2) {
+        PrimitiveArrayBuilder$Node var3 = new PrimitiveArrayBuilder$Node<>(var1, var2);
         if (this._bufferHead == null) {
             this._bufferHead = this._bufferTail = var3;
         } else {
@@ -41,7 +41,7 @@ public abstract class PrimitiveArrayBuilder {
         return this._constructArray(var4);
     }
 
-    public Object completeAndClearBuffer(Object var1, int var2) {
+    public T completeAndClearBuffer(T var1, int var2) {
         int var3 = var2 + this._bufferedEntryCount;
         Object var4 = this._constructArray(var3);
         int var5 = 0;
@@ -55,11 +55,11 @@ public abstract class PrimitiveArrayBuilder {
         if (var5 != var3) {
             throw new IllegalStateException("Should have gotten " + var3 + " entries, got " + var5);
         } else {
-            return var4;
+            return (T)var4;
         }
     }
 
-    protected abstract Object _constructArray(int i);
+    protected abstract T _constructArray(int i);
 
     protected void _reset() {
         if (this._bufferTail != null) {

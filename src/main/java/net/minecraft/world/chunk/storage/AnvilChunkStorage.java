@@ -23,8 +23,8 @@ import net.minecraft.world.chunk.storage.io.ChunkIo;
 import net.minecraft.world.chunk.storage.io.ChunkIoTask;
 
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
-    private List chunkSaveQueue = new ArrayList();
-    private Set queuedChunks = new HashSet();
+    private List<AnvilChunkStorage__ChunkNbt> chunkSaveQueue = new ArrayList<>();
+    private Set<ChunkPos> queuedChunks = new HashSet<>();
     private Object lock = new Object();
     private final File dir;
 
@@ -39,8 +39,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         synchronized (this.lock) {
             if (this.queuedChunks.contains(var5)) {
                 for (int var7 = 0; var7 < this.chunkSaveQueue.size(); var7++) {
-                    if (((AnvilChunkStorage__ChunkNbt)this.chunkSaveQueue.get(var7)).pos.equals(var5)) {
-                        var4 = ((AnvilChunkStorage__ChunkNbt)this.chunkSaveQueue.get(var7)).data;
+                    if (this.chunkSaveQueue.get(var7).pos.equals(var5)) {
+                        var4 = this.chunkSaveQueue.get(var7).data;
                         break;
                     }
                 }
@@ -61,19 +61,19 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     protected WorldChunk loadChunk(World var1, int var2, int var3, NbtCompound var4) {
         if (!var4.contains("Level")) {
-            System.out.println("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
+            var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
             return null;
         }
 
         if (!var4.getCompound("Level").contains("Sections")) {
-            System.out.println("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
+            var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
             return null;
         }
 
         WorldChunk var5 = this.createChunkFromNbt(var1, var4.getCompound("Level"));
         if (!var5.isAt(var2, var3)) {
-            System.out
-                .println(
+            var1.getLogger()
+                .severe(
                     "Chunk file at "
                         + var2
                         + ","
@@ -115,7 +115,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         synchronized (this.lock) {
             if (this.queuedChunks.contains(var1)) {
                 for (int var4 = 0; var4 < this.chunkSaveQueue.size(); var4++) {
-                    if (((AnvilChunkStorage__ChunkNbt)this.chunkSaveQueue.get(var4)).pos.equals(var1)) {
+                    if (this.chunkSaveQueue.get(var4).pos.equals(var1)) {
                         this.chunkSaveQueue.set(var4, new AnvilChunkStorage__ChunkNbt(var1, var2));
                         return;
                     }
@@ -136,7 +136,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 return false;
             }
 
-            var1 = (AnvilChunkStorage__ChunkNbt)this.chunkSaveQueue.remove(0);
+            var1 = this.chunkSaveQueue.remove(0);
             this.queuedChunks.remove(var1.pos);
         }
 

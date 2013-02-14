@@ -86,7 +86,7 @@ public class TallPlantBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
         for (int var4 = 1; var4 < 3; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }

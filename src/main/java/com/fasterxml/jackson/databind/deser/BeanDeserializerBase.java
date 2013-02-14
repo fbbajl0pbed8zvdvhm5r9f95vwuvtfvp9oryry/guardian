@@ -54,27 +54,35 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public abstract class BeanDeserializerBase extends StdDeserializer implements ContextualDeserializer, ResolvableDeserializer {
+public abstract class BeanDeserializerBase extends StdDeserializer<Object> implements ContextualDeserializer, ResolvableDeserializer {
     protected final Annotations _classAnnotations;
     protected final JavaType _beanType;
     protected final ValueInstantiator _valueInstantiator;
-    protected JsonDeserializer _delegateDeserializer;
+    protected JsonDeserializer<Object> _delegateDeserializer;
     protected PropertyBasedCreator _propertyBasedCreator;
     protected boolean _nonStandardCreation;
     protected boolean _vanillaProcessing;
     protected final BeanPropertyMap _beanProperties;
     protected final ValueInjector[] _injectables;
     protected SettableAnyProperty _anySetter;
-    protected final HashSet _ignorableProps;
+    protected final HashSet<String> _ignorableProps;
     protected final boolean _ignoreAllUnknown;
     protected final boolean _needViewProcesing;
-    protected final Map _backRefs;
-    protected HashMap _subDeserializers;
+    protected final Map<String, SettableBeanProperty> _backRefs;
+    protected HashMap<ClassKey, JsonDeserializer<Object>> _subDeserializers;
     protected UnwrappedPropertyHandler _unwrappedPropertyHandler;
     protected ExternalTypeHandler _externalTypeIdHandler;
     protected final ObjectIdReader _objectIdReader;
 
-    protected BeanDeserializerBase(BeanDeserializerBuilder var1, BeanDescription var2, BeanPropertyMap var3, Map var4, HashSet var5, boolean var6, boolean var7) {
+    protected BeanDeserializerBase(
+        BeanDeserializerBuilder var1,
+        BeanDescription var2,
+        BeanPropertyMap var3,
+        Map<String, SettableBeanProperty> var4,
+        HashSet<String> var5,
+        boolean var6,
+        boolean var7
+    ) {
         super(var2.getType());
         AnnotatedClass var8 = var2.getClassInfo();
         this._classAnnotations = var8.getAnnotations();
@@ -173,7 +181,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
         }
     }
 
-    public BeanDeserializerBase(BeanDeserializerBase var1, HashSet var2) {
+    public BeanDeserializerBase(BeanDeserializerBase var1, HashSet<String> var2) {
         super(var1._beanType);
         this._classAnnotations = var1._classAnnotations;
         this._beanType = var1._beanType;
@@ -194,11 +202,11 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
     }
 
     @Override
-    public abstract JsonDeserializer unwrappingDeserializer(NameTransformer nameTransformer);
+    public abstract JsonDeserializer<Object> unwrappingDeserializer(NameTransformer nameTransformer);
 
     public abstract BeanDeserializerBase withObjectIdReader(ObjectIdReader objectIdReader);
 
-    public abstract BeanDeserializerBase withIgnorableProperties(HashSet hashSet);
+    public abstract BeanDeserializerBase withIgnorableProperties(HashSet<String> hashSet);
 
     @Override
     public void resolve(DeserializationContext var1) {
@@ -301,7 +309,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
     }
 
     @Override
-    public JsonDeserializer createContextual(DeserializationContext var1, BeanProperty var2) {
+    public JsonDeserializer<?> createContextual(DeserializationContext var1, BeanProperty var2) {
         ObjectIdReader var3 = this._objectIdReader;
         String[] var4 = null;
         AnnotationIntrospector var5 = var1.getAnnotationIntrospector();
@@ -478,7 +486,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
     }
 
     @Override
-    public Collection getKnownPropertyNames() {
+    public Collection<Object> getKnownPropertyNames() {
         ArrayList var1 = new ArrayList();
 
         for (SettableBeanProperty var3 : this._beanProperties) {
@@ -488,7 +496,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
         return var1;
     }
 
-    public final Class getBeanClass() {
+    public final Class<?> getBeanClass() {
         return this._beanType.getRawClass();
     }
 
@@ -497,7 +505,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
         return this._beanType;
     }
 
-    public Iterator properties() {
+    public Iterator<SettableBeanProperty> properties() {
         if (this._beanProperties == null) {
             throw new IllegalStateException("Can only call after BeanDeserializer has been resolved");
         } else {
@@ -505,8 +513,10 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
         }
     }
 
-    public Iterator creatorProperties() {
-        return this._propertyBasedCreator == null ? Collections.emptyList().iterator() : this._propertyBasedCreator.properties().iterator();
+    public Iterator<SettableBeanProperty> creatorProperties() {
+        return this._propertyBasedCreator == null
+            ? Collections.<SettableBeanProperty>emptyList().iterator()
+            : this._propertyBasedCreator.properties().iterator();
     }
 
     public SettableBeanProperty findProperty(String var1) {
@@ -519,7 +529,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
     }
 
     public SettableBeanProperty findBackReference(String var1) {
-        return this._backRefs == null ? null : (SettableBeanProperty)this._backRefs.get(var1);
+        return this._backRefs == null ? null : this._backRefs.get(var1);
     }
 
     public ValueInstantiator getValueInstantiator() {
@@ -577,10 +587,10 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
         return var2;
     }
 
-    protected JsonDeserializer _findSubclassDeserializer(DeserializationContext var1, Object var2, TokenBuffer var3) {
+    protected JsonDeserializer<Object> _findSubclassDeserializer(DeserializationContext var1, Object var2, TokenBuffer var3) {
         JsonDeserializer var4;
         synchronized (this) {
-            var4 = this._subDeserializers == null ? null : (JsonDeserializer)this._subDeserializers.get(new ClassKey(var2.getClass()));
+            var4 = this._subDeserializers == null ? null : this._subDeserializers.get(new ClassKey(var2.getClass()));
         }
 
         if (var4 != null) {
@@ -592,7 +602,7 @@ public abstract class BeanDeserializerBase extends StdDeserializer implements Co
         if (var4 != null) {
             synchronized (this) {
                 if (this._subDeserializers == null) {
-                    this._subDeserializers = new HashMap();
+                    this._subDeserializers = new HashMap<>();
                 }
 
                 this._subDeserializers.put(new ClassKey(var2.getClass()), var4);

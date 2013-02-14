@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class SpriteHolder implements Comparable {
+public class SpriteHolder implements Comparable<SpriteHolder> {
     private String f_5925888;
     private final int width;
     private final int height;

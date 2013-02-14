@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class AchievementMap {
     public static AchievementMap INSTANCE = new AchievementMap();
-    private Map uuids = new HashMap();
+    private Map<Integer, String> uuids = new HashMap<>();
 
     private AchievementMap() {
         try {
@@ -27,7 +27,7 @@ public class AchievementMap {
     }
 
     public static String getUuid(int var0) {
-        return (String)INSTANCE.uuids.get(var0);
+        return INSTANCE.uuids.get(var0);
     }
 }
 

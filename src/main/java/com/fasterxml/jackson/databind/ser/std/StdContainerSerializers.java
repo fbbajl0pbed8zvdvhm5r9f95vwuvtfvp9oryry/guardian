@@ -15,23 +15,23 @@ public class StdContainerSerializers {
     protected StdContainerSerializers() {
     }
 
-    public static ContainerSerializer indexedListSerializer(JavaType var0, boolean var1, TypeSerializer var2, BeanProperty var3, JsonSerializer var4) {
+    public static ContainerSerializer<?> indexedListSerializer(JavaType var0, boolean var1, TypeSerializer var2, BeanProperty var3, JsonSerializer<Object> var4) {
         return new IndexedListSerializer(var0, var1, var2, null, var4);
     }
 
-    public static ContainerSerializer collectionSerializer(JavaType var0, boolean var1, TypeSerializer var2, BeanProperty var3, JsonSerializer var4) {
+    public static ContainerSerializer<?> collectionSerializer(JavaType var0, boolean var1, TypeSerializer var2, BeanProperty var3, JsonSerializer<Object> var4) {
         return new CollectionSerializer(var0, var1, var2, null, var4);
     }
 
-    public static ContainerSerializer iteratorSerializer(JavaType var0, boolean var1, TypeSerializer var2) {
+    public static ContainerSerializer<?> iteratorSerializer(JavaType var0, boolean var1, TypeSerializer var2) {
         return new IteratorSerializer(var0, var1, var2, null);
     }
 
-    public static ContainerSerializer iterableSerializer(JavaType var0, boolean var1, TypeSerializer var2) {
+    public static ContainerSerializer<?> iterableSerializer(JavaType var0, boolean var1, TypeSerializer var2) {
         return new IterableSerializer(var0, var1, var2, null);
     }
 
-    public static JsonSerializer enumSetSerializer(JavaType var0) {
+    public static JsonSerializer<?> enumSetSerializer(JavaType var0) {
         return new EnumSetSerializer(var0, null);
     }
 }

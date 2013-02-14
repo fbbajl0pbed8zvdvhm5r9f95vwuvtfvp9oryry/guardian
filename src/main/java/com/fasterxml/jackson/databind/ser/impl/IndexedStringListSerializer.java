@@ -15,15 +15,15 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class IndexedStringListSerializer extends StaticListSerializerBase implements ContextualSerializer {
+public final class IndexedStringListSerializer extends StaticListSerializerBase<List<String>> implements ContextualSerializer {
     public static final IndexedStringListSerializer instance = new IndexedStringListSerializer();
-    protected final JsonSerializer _serializer;
+    protected final JsonSerializer<String> _serializer;
 
     protected IndexedStringListSerializer() {
         this(null);
     }
 
-    public IndexedStringListSerializer(JsonSerializer var1) {
+    public IndexedStringListSerializer(JsonSerializer<?> var1) {
         super(List.class);
         this._serializer = var1;
     }
@@ -34,7 +34,7 @@ public final class IndexedStringListSerializer extends StaticListSerializerBase 
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         JsonSerializer var3 = this._serializer;
         if (var3 == null) {
             var3 = var1.findValueSerializer(String.class, var2);
@@ -49,7 +49,7 @@ public final class IndexedStringListSerializer extends StaticListSerializerBase 
         return var3 == this._serializer ? this : new IndexedStringListSerializer(var3);
     }
 
-    public void serialize(List var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serialize(List<String> var1, JsonGenerator var2, SerializerProvider var3) {
         var2.writeStartArray();
         if (this._serializer == null) {
             this.serializeContents(var1, var2, var3);
@@ -60,7 +60,7 @@ public final class IndexedStringListSerializer extends StaticListSerializerBase 
         var2.writeEndArray();
     }
 
-    public void serializeWithType(List var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+    public void serializeWithType(List<String> var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
         var4.writeTypePrefixForArray(var1, var2);
         if (this._serializer == null) {
             this.serializeContents(var1, var2, var3);
@@ -71,7 +71,7 @@ public final class IndexedStringListSerializer extends StaticListSerializerBase 
         var4.writeTypeSuffixForArray(var1, var2);
     }
 
-    private final void serializeContents(List var1, JsonGenerator var2, SerializerProvider var3) {
+    private final void serializeContents(List<String> var1, JsonGenerator var2, SerializerProvider var3) {
         int var4 = 0;
 
         try {
@@ -88,7 +88,7 @@ public final class IndexedStringListSerializer extends StaticListSerializerBase 
         }
     }
 
-    private final void serializeUsingCustom(List var1, JsonGenerator var2, SerializerProvider var3) {
+    private final void serializeUsingCustom(List<String> var1, JsonGenerator var2, SerializerProvider var3) {
         int var4 = 0;
 
         try {

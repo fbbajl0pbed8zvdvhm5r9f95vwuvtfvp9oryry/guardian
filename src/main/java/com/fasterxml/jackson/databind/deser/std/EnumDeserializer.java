@@ -13,16 +13,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class EnumDeserializer extends StdScalarDeserializer {
-    protected final EnumResolver _resolver;
+public class EnumDeserializer extends StdScalarDeserializer<Enum<?>> {
+    protected final EnumResolver<?> _resolver;
 
-    public EnumDeserializer(EnumResolver var1) {
+    public EnumDeserializer(EnumResolver<?> var1) {
         super(Enum.class);
         this._resolver = var1;
     }
 
-    public static JsonDeserializer deserializerForCreator(DeserializationConfig var0, Class var1, AnnotatedMethod var2) {
-        Class<Integer> var3 = var2.getRawParameterType(0);
+    public static JsonDeserializer<?> deserializerForCreator(DeserializationConfig var0, Class<?> var1, AnnotatedMethod var2) {
+        Class<Integer> var3 = (Class<Integer>)var2.getRawParameterType(0);
         if (var3 == String.class) {
             var3 = null;
         } else if (var3 != int.class && var3 != Integer.class) {
@@ -49,7 +49,7 @@ public class EnumDeserializer extends StdScalarDeserializer {
         return true;
     }
 
-    public Enum deserialize(JsonParser var1, DeserializationContext var2) {
+    public Enum<?> deserialize(JsonParser var1, DeserializationContext var2) {
         JsonToken var3 = var1.getCurrentToken();
         if (var3 == JsonToken.VALUE_STRING || var3 == JsonToken.FIELD_NAME) {
             String var6 = var1.getText();

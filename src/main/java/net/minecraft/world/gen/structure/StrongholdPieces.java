@@ -18,13 +18,13 @@ public class StrongholdPieces {
         new StrongholdPieces__8455444(StrongholdPieces__Library.class, 10, 2),
         new StrongholdPieces__9971267(StrongholdPieces__EndPortalRoom.class, 20, 1)
     };
-    private static List currentWeights;
-    private static Class forcedPiece;
+    private static List<StrongholdPieces__StrongholdPieceWeight> currentWeights;
+    private static Class<? extends StrongholdPieces__StrongholdPiece> forcedPiece;
     static int totalWeight = 0;
     private static final StrongholdPieces__StoneBrickPicker STONE_BRICK_PICKER = new StrongholdPieces__StoneBrickPicker(null);
 
     public static void resetWeights() {
-        currentWeights = new ArrayList();
+        currentWeights = new ArrayList<>();
 
         for (StrongholdPieces__StrongholdPieceWeight var3 : PIECE_WEIGHTS) {
             var3.amountGenerated = 0;
@@ -49,7 +49,9 @@ public class StrongholdPieces {
         return var0;
     }
 
-    private static StrongholdPieces__StrongholdPiece createPiece(Class var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StrongholdPieces__StrongholdPiece createPiece(
+        Class<? extends StrongholdPieces__StrongholdPiece> var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
+    ) {
         StrongholdPieces__StrongholdPiece var8 = null;
         if (var0 == StrongholdPieces__StraightCorridor.class) {
             var8 = StrongholdPieces__StraightCorridor.of(var1, var2, var3, var4, var5, var6, var7);
@@ -79,7 +81,7 @@ public class StrongholdPieces {
     }
 
     private static StrongholdPieces__StrongholdPiece generateNextPiece(
-        StrongholdPieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7
+        StrongholdPieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
     ) {
         if (!updateTotalWeight()) {
             return null;
@@ -124,7 +126,9 @@ public class StrongholdPieces {
         return var14 != null && var14.minY > 1 ? new StrongholdPieces__PlainCorridor(var7, var2, var14, var6) : null;
     }
 
-    private static StructurePiece tryGenerateNextPiece(StrongholdPieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece tryGenerateNextPiece(
+        StrongholdPieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
+    ) {
         if (var7 > 50) {
             return null;
         }

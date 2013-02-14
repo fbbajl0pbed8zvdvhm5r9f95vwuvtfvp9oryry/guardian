@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface ExceptionMapper {
-    Response toResponse(Throwable throwable);
+public interface ExceptionMapper<E extends Throwable> {
+    Response toResponse(E throwable);
 }
 

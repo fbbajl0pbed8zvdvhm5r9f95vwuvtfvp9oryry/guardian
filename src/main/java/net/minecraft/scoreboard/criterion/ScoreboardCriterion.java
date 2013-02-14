@@ -3,9 +3,10 @@ package net.minecraft.scoreboard.criterion;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.entity.mob.player.PlayerEntity;
 
 public interface ScoreboardCriterion {
-    Map BY_NAME = new HashMap();
+    Map<String, ScoreboardCriterion> BY_NAME = new HashMap<>();
     ScoreboardCriterion DUMMY = new GenericCriterion("dummy");
     ScoreboardCriterion DEATH_COUNT = new GenericCriterion("deathCount");
     ScoreboardCriterion PLAYER_KILL_COUNT = new GenericCriterion("playerKillCount");
@@ -14,7 +15,7 @@ public interface ScoreboardCriterion {
 
     String getName();
 
-    int countScore(List list);
+    int countScore(List<PlayerEntity> list);
 
     boolean isReadOnly();
 }

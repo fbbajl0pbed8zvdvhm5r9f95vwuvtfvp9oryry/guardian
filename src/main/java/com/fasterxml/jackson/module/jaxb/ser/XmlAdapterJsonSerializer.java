@@ -19,16 +19,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class XmlAdapterJsonSerializer extends StdSerializer implements SchemaAware, ContextualSerializer {
-    protected final XmlAdapter _xmlAdapter;
+public class XmlAdapterJsonSerializer extends StdSerializer<Object> implements SchemaAware, ContextualSerializer {
+    protected final XmlAdapter<?, Object> _xmlAdapter;
     protected final JavaType _valueType;
-    protected final JsonSerializer _serializer;
+    protected final JsonSerializer<Object> _serializer;
 
-    public XmlAdapterJsonSerializer(XmlAdapter var1) {
+    public XmlAdapterJsonSerializer(XmlAdapter<?, ?> var1) {
         this(var1, null, null);
     }
 
-    protected XmlAdapterJsonSerializer(XmlAdapter var1, JavaType var2, JsonSerializer var3) {
+    protected XmlAdapterJsonSerializer(XmlAdapter<?, Object> var1, JavaType var2, JsonSerializer<Object> var3) {
         super(Object.class);
         this._xmlAdapter = var1;
         this._valueType = var2;
@@ -36,7 +36,7 @@ public class XmlAdapterJsonSerializer extends StdSerializer implements SchemaAwa
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<Object> createContextual(SerializerProvider var1, BeanProperty var2) {
         TypeFactory var3 = var1.getConfig().getTypeFactory();
         JavaType var4 = var3.constructType(this._xmlAdapter.getClass());
         JavaType[] var5 = var3.findTypeParameters(var4, XmlAdapter.class);

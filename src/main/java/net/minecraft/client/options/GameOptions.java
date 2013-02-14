@@ -315,6 +315,8 @@ public class GameOptions {
         }
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public boolean getBoolean(GameOptions__Option var1) {
         switch (var1) {
             case INVERT_MOUSE:
@@ -599,14 +601,14 @@ public class GameOptions {
                         }
                     }
                 } catch (Exception var5) {
-                    System.out.println("Skipping bad option: " + var2);
+                    this.minecraft.getLogger().warning("Skipping bad option: " + var2);
                 }
             }
 
             KeyBinding.resetMapping();
             var1.close();
         } catch (Exception var6) {
-            System.out.println("Failed to load options");
+            this.minecraft.getLogger().warning("Failed to load options");
             var6.printStackTrace();
         }
     }
@@ -670,7 +672,7 @@ public class GameOptions {
 
             var1.close();
         } catch (Exception var3) {
-            System.out.println("Failed to save options");
+            this.minecraft.getLogger().warning("Failed to save options");
             var3.printStackTrace();
         }
 

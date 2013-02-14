@@ -13,9 +13,9 @@ import net.fabricmc.api.Environment;
 public class MediaType {
     private String type;
     private String subtype;
-    private Map parameters;
-    private static final Map emptyMap = Collections.emptyMap();
-    private static final RuntimeDelegate$HeaderDelegate delegate = RuntimeDelegate.getInstance().createHeaderDelegate(MediaType.class);
+    private Map<String, String> parameters;
+    private static final Map<String, String> emptyMap = Collections.emptyMap();
+    private static final RuntimeDelegate$HeaderDelegate<MediaType> delegate = RuntimeDelegate.getInstance().createHeaderDelegate(MediaType.class);
     public static final String MEDIA_TYPE_WILDCARD = "*";
     public static final String WILDCARD = "*/*";
     public static final MediaType WILDCARD_TYPE = new MediaType();
@@ -43,16 +43,16 @@ public class MediaType {
     public static final MediaType TEXT_HTML_TYPE = new MediaType("text", "html");
 
     public static MediaType valueOf(String var0) {
-        return (MediaType)delegate.fromString(var0);
+        return delegate.fromString(var0);
     }
 
-    public MediaType(String var1, String var2, Map var3) {
+    public MediaType(String var1, String var2, Map<String, String> var3) {
         this.type = var1 == null ? "*" : var1;
         this.subtype = var2 == null ? "*" : var2;
         if (var3 == null) {
             this.parameters = emptyMap;
         } else {
-            TreeMap var4 = new TreeMap(new MediaType$1(this));
+            TreeMap var4 = new TreeMap<>(new MediaType$1(this));
 
             for (Entry var6 : var3.entrySet()) {
                 var4.put(((String)var6.getKey()).toLowerCase(), var6.getValue());
@@ -86,7 +86,7 @@ public class MediaType {
         return this.getSubtype().equals("*");
     }
 
-    public Map getParameters() {
+    public Map<String, String> getParameters() {
         return this.parameters;
     }
 

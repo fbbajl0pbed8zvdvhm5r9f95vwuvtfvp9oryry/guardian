@@ -7,6 +7,6 @@ import net.fabricmc.api.Environment;
 public interface PathSegment {
     String getPath();
 
-    MultivaluedMap getMatrixParameters();
+    MultivaluedMap<String, String> getMatrixParameters();
 }
 

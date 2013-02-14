@@ -10,13 +10,28 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.logging.Logger;
 import javax.swing.JPanel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__1;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__10;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__11;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__12;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__13;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__14;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__15;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__1MinecraftAppletStub;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__2;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__3;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__4;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__5;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__6;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__8;
+import net.minecraft.client.Minecraft$net.minecraft.client.Minecraft__9;
 import net.minecraft.client.entity.mob.player.KeyboardInput;
 import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
@@ -77,7 +92,9 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.FileLogger;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.util.Logger;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -106,7 +123,7 @@ import org.lwjgl.util.glu.GLU;
 @Environment(EnvType.CLIENT)
 public abstract class Minecraft implements Runnable, SnooperPopulator {
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
-    private static Logger f_3529755 = Logger.getLogger("Minecraft");
+    private final Logger logger;
     private ServerListEntry currentServerEntry;
     private static Minecraft INSTANCE;
     public ClientPlayerInteractionManager interactionManager;
@@ -174,6 +191,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     private String openProfilerSection = "root";
 
     public Minecraft(Canvas var1, MinecraftApplet var2, int var3, int var4, boolean var5) {
+        this.logger = new FileLogger("Minecraft-Client", " [CLIENT]", new File(getWorkingDirectory(), "output-client.log").getAbsolutePath());
         Stats.init();
         this.initHeight = var4;
         this.fullscreen = var5;
@@ -189,7 +207,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     }
 
     private void initTimerHackThread() {
-        Minecraft__3987516 var1 = new Minecraft__3987516(this, "Timer hack thread");
+        Minecraft__1 var1 = new Minecraft__1(this, "Timer hack thread");
         var1.setDaemon(true);
         var1.start();
     }
@@ -236,8 +254,8 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w06a");
-        System.out.println("LWJGL Version: " + Sys.getVersion());
+        Display.setTitle("Minecraft Minecraft 13w07a");
+        this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -273,7 +291,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         this.gameRenderer = new GameRenderer(this);
         EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
         this.stats = new PlayerStats(this.session, this.gameDir);
-        Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__8814675(this));
+        Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__8(this));
         this.renderLoadingScreen();
         org.lwjgl.input.Mouse.create();
         this.mouse = new Mouse(this.canvas, this.options);
@@ -305,7 +323,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         this.logGlError("Post startup");
         this.gui = new GameGui(this);
         if (this.startupServerAddress != null) {
-            this.openScreen(new ConnectScreen(this, this.startupServerAddress, this.startupServerPort));
+            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
         } else {
             this.openScreen(new TitleScreen());
         }
@@ -460,9 +478,9 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         int var2 = GL11.glGetError();
         if (var2 != 0) {
             String var3 = GLU.gluErrorString(var2);
-            System.out.println("########## GL ERROR ##########");
-            System.out.println("@ " + var1);
-            System.out.println(var2 + ": " + var3);
+            this.getLogger().severe("########## GL ERROR ##########");
+            this.getLogger().severe("@ " + var1);
+            this.getLogger().severe(var2 + ": " + var3);
         }
     }
 
@@ -477,7 +495,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             } catch (Exception var9) {
             }
 
-            System.out.println("Stopping!");
+            this.getLogger().info("Stopping!");
 
             try {
                 this.setWorld(null);
@@ -1058,7 +1076,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             } catch (Throwable var6) {
                 CrashReport var2 = CrashReport.of(var6, "Updating screen events");
                 CrashReportCategory var3 = var2.addCategory("Affected screen");
-                var3.add("Screen name", new Minecraft__2873216(this));
+                var3.add("Screen name", new Minecraft__9(this));
                 throw new CrashException(var2);
             }
 
@@ -1068,7 +1086,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                 } catch (Throwable var5) {
                     CrashReport var12 = CrashReport.of(var5, "Ticking screen particles");
                     CrashReportCategory var15 = var12.addCategory("Affected screen");
-                    var15.add("Screen name", new Minecraft__6054370(this));
+                    var15.add("Screen name", new Minecraft__10(this));
                     throw new CrashException(var12);
                 }
 
@@ -1077,7 +1095,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
                 } catch (Throwable var4) {
                     CrashReport var13 = CrashReport.of(var4, "Ticking screen");
                     CrashReportCategory var16 = var13.addCategory("Affected screen");
-                    var16.add("Screen name", new Minecraft__6173633(this));
+                    var16.add("Screen name", new Minecraft__11(this));
                     throw new CrashException(var13);
                 }
             }
@@ -1346,7 +1364,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     }
 
     private void forceReload() {
-        System.out.println("FORCING RELOAD!");
+        this.getLogger().info("FORCING RELOAD!");
         if (this.soundEngine != null) {
             this.soundEngine.stop();
         }
@@ -1553,29 +1571,31 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             var6 = var0[1];
         }
 
-        for (int var7 = 2; var7 < var0.length; var7++) {
-            String var8 = var0[var7];
-            String var9 = var7 == var0.length - 1 ? null : var0[var7 + 1];
-            boolean var10 = false;
-            if (var8.equals("-demo") || var8.equals("--demo")) {
+        ArrayList var7 = new ArrayList();
+
+        for (int var8 = 2; var8 < var0.length; var8++) {
+            String var9 = var0[var8];
+            String var10 = var8 == var0.length - 1 ? null : var0[var8 + 1];
+            boolean var11 = false;
+            if (var9.equals("-demo") || var9.equals("--demo")) {
                 var2 = true;
-            } else if (var8.equals("--applet")) {
+            } else if (var9.equals("--applet")) {
                 var3 = false;
-            } else if (var8.equals("--password") && var9 != null) {
-                String[] var11 = HttpUtil.checkLogin(var5, var9);
-                if (var11 != null) {
-                    var5 = var11[0];
-                    var6 = var11[1];
-                    System.out.println("Logged in insecurely as " + var5 + " - sessionId is " + var6);
+            } else if (var9.equals("--password") && var10 != null) {
+                String[] var12 = HttpUtil.checkLogin(null, var5, var10);
+                if (var12 != null) {
+                    var5 = var12[0];
+                    var6 = var12[1];
+                    var7.add("Logged in insecurely as " + var5);
                 } else {
-                    System.out.println("Could not log in as " + var5 + " with given password");
+                    var7.add("Could not log in as " + var5 + " with given password");
                 }
 
-                var10 = true;
+                var11 = true;
             }
 
-            if (var10) {
-                var7++;
+            if (var11) {
+                var8++;
             }
         }
 
@@ -1584,30 +1604,35 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         var1.put("username", var5);
         var1.put("fullscreen", "" + var4);
         var1.put("sessionid", var6);
-        Frame var12 = new Frame();
-        var12.setTitle("Minecraft");
-        var12.setBackground(Color.BLACK);
-        JPanel var13 = new JPanel();
-        var12.setLayout(new BorderLayout());
-        var13.setPreferredSize(new Dimension(854, 480));
-        var12.add(var13, "Center");
-        var12.pack();
-        var12.setLocationRelativeTo(null);
-        var12.setVisible(true);
-        var12.addWindowListener(new Minecraft__3478045());
-        Minecraft__1MinecraftAppletStub var14 = new Minecraft__1MinecraftAppletStub(var1);
-        MinecraftApplet var15 = new MinecraftApplet();
-        var15.setStub(var14);
+        Frame var14 = new Frame();
+        var14.setTitle("Minecraft");
+        var14.setBackground(Color.BLACK);
+        JPanel var15 = new JPanel();
         var14.setLayout(new BorderLayout());
+        var15.setPreferredSize(new Dimension(854, 480));
         var14.add(var15, "Center");
+        var14.pack();
+        var14.setLocationRelativeTo(null);
+        var14.setVisible(true);
+        var14.addWindowListener(new Minecraft__12());
+        Minecraft__1MinecraftAppletStub var16 = new Minecraft__1MinecraftAppletStub(var1);
+        MinecraftApplet var17 = new MinecraftApplet();
+        var17.setStub(var16);
+        var16.setLayout(new BorderLayout());
+        var16.add(var17, "Center");
+        var16.validate();
+        var14.removeAll();
+        var14.setLayout(new BorderLayout());
+        var14.add(var16, "Center");
         var14.validate();
-        var12.removeAll();
-        var12.setLayout(new BorderLayout());
-        var12.add(var14, "Center");
-        var12.validate();
-        var15.init();
-        var15.start();
-        Runtime.getRuntime().addShutdownHook(new Minecraft__0115339());
+        var17.init();
+
+        for (String var13 : var7) {
+            getInstance().getLogger().info(var13);
+        }
+
+        var17.start();
+        Runtime.getRuntime().addShutdownHook(new Minecraft__13());
     }
 
     public static boolean isDisplayGui() {
@@ -1699,13 +1724,13 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     }
 
     public CrashReport populateCrashReport(CrashReport var1) {
-        var1.getSystemDetails().add("LWJGL", new Minecraft__1693666(this));
-        var1.getSystemDetails().add("OpenGL", new Minecraft__7197155(this));
-        var1.getSystemDetails().add("Is Modded", new Minecraft__6617078(this));
-        var1.getSystemDetails().add("Type", new Minecraft__5969519(this));
-        var1.getSystemDetails().add("Texture Pack", new Minecraft__6607485(this));
-        var1.getSystemDetails().add("Profiler Position", new Minecraft__4024061(this));
-        var1.getSystemDetails().add("Vec3 Pool Size", new Minecraft__3903200(this));
+        var1.getSystemDetails().add("LWJGL", new Minecraft__14(this));
+        var1.getSystemDetails().add("OpenGL", new Minecraft__15(this));
+        var1.getSystemDetails().add("Is Modded", new Minecraft__2(this));
+        var1.getSystemDetails().add("Type", new Minecraft__3(this));
+        var1.getSystemDetails().add("Texture Pack", new Minecraft__4(this));
+        var1.getSystemDetails().add("Profiler Position", new Minecraft__5(this));
+        var1.getSystemDetails().add("Vec3 Pool Size", new Minecraft__6(this));
         if (this.world != null) {
             this.world.populateCrashReport(var1);
         }
@@ -1819,8 +1844,9 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         return this.fullscreen;
     }
 
-    public static Logger getLogger() {
-        return f_3529755;
+    @Override
+    public Logger getLogger() {
+        return this.logger;
     }
 }
 

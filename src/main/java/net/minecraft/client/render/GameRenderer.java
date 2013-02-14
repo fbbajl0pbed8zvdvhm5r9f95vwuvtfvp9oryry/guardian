@@ -15,6 +15,9 @@ import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.gui.BossBar;
+import net.minecraft.client.render.GameRenderer$net.minecraft.client.render.GameRenderer__1;
+import net.minecraft.client.render.GameRenderer$net.minecraft.client.render.GameRenderer__2;
+import net.minecraft.client.render.GameRenderer$net.minecraft.client.render.GameRenderer__3;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
@@ -729,9 +732,9 @@ public class GameRenderer {
                 } catch (Throwable var12) {
                     CrashReport var10 = CrashReport.of(var12, "Rendering screen");
                     CrashReportCategory var11 = var10.addCategory("Screen render details");
-                    var11.add("Screen name", new GameRenderer__2718498(this));
-                    var11.add("Mouse location", new GameRenderer__5995231(this, var18, var19));
-                    var11.add("Screen size", new GameRenderer__0251248(this, var13));
+                    var11.add("Screen name", new GameRenderer__1(this));
+                    var11.add("Mouse location", new GameRenderer__2(this, var18, var19));
+                    var11.add("Screen size", new GameRenderer__3(this, var13));
                     throw new CrashException(var10);
                 }
 

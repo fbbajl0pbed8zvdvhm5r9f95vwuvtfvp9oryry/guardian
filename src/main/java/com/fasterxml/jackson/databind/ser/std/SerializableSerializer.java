@@ -19,9 +19,9 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class SerializableSerializer extends StdSerializer {
+public class SerializableSerializer extends StdSerializer<JsonSerializable> {
     public static final SerializableSerializer instance = new SerializableSerializer();
-    private static final AtomicReference _mapperReference = new AtomicReference();
+    private static final AtomicReference<ObjectMapper> _mapperReference = new AtomicReference<>();
 
     protected SerializableSerializer() {
         super(JsonSerializable.class);
@@ -77,7 +77,7 @@ public class SerializableSerializer extends StdSerializer {
     }
 
     private static final synchronized ObjectMapper _getObjectMapper() {
-        ObjectMapper var0 = (ObjectMapper)_mapperReference.get();
+        ObjectMapper var0 = _mapperReference.get();
         if (var0 == null) {
             var0 = new ObjectMapper();
             _mapperReference.set(var0);

@@ -14,20 +14,21 @@ public class RealmsServer extends ValueObject {
     public String motd;
     public String state;
     public String owner;
-    public List invites;
+    public List<String> invited;
     public String ip;
+    public boolean expired;
     @JsonIgnore
-    public int serverId;
+    public int protocol;
     @JsonIgnore
-    public int f_2395336;
+    public int nrOfPlayers;
     @JsonIgnore
-    public String f_0788338 = "";
+    public String version = "";
     @JsonIgnore
-    public String serverName = "";
+    public String status = "";
     @JsonIgnore
-    public boolean f_8828385;
+    public boolean pinged;
     @JsonIgnore
-    public long f_4012702;
+    public long ping;
     @JsonIgnore
     private String decodedMotd = null;
     @JsonIgnore
@@ -67,13 +68,13 @@ public class RealmsServer extends ValueObject {
         this.decodedMotd = null;
     }
 
-    public void copyFromServer(RealmsServer var1) {
-        this.serverName = var1.serverName;
-        this.f_0788338 = var1.f_0788338;
-        this.f_2395336 = var1.f_2395336;
-        this.f_4012702 = var1.f_4012702;
-        this.f_8828385 = var1.f_8828385;
-        this.serverId = var1.serverId;
+    public void latestStatFrom(RealmsServer var1) {
+        this.status = var1.status;
+        this.version = var1.version;
+        this.nrOfPlayers = var1.nrOfPlayers;
+        this.ping = var1.ping;
+        this.pinged = var1.pinged;
+        this.protocol = var1.protocol;
     }
 }
 

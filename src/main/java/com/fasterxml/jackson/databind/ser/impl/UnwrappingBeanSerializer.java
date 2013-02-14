@@ -29,7 +29,7 @@ public class UnwrappingBeanSerializer extends BeanSerializerBase {
     }
 
     @Override
-    public JsonSerializer unwrappingSerializer(NameTransformer var1) {
+    public JsonSerializer<Object> unwrappingSerializer(NameTransformer var1) {
         return new UnwrappingBeanSerializer(this, var1);
     }
 

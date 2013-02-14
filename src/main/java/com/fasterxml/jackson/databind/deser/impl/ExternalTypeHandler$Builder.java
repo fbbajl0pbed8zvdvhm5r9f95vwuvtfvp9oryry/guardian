@@ -8,8 +8,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ExternalTypeHandler$Builder {
-    private final ArrayList _properties = new ArrayList();
-    private final HashMap _nameToPropertyIndex = new HashMap();
+    private final ArrayList<ExternalTypeHandler$ExtTypedProperty> _properties = new ArrayList<>();
+    private final HashMap<String, Integer> _nameToPropertyIndex = new HashMap<>();
 
     public void addExternal(SettableBeanProperty var1, String var2) {
         Integer var3 = this._properties.size();

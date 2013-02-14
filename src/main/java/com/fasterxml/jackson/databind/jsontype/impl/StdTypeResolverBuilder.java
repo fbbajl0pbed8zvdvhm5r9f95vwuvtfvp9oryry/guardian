@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.cfg.MapperConfig;
+import com.fasterxml.jackson.databind.jsontype.NamedType;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
 import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
 import com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder;
@@ -15,12 +16,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class StdTypeResolverBuilder implements TypeResolverBuilder {
+public class StdTypeResolverBuilder implements TypeResolverBuilder<StdTypeResolverBuilder> {
     protected JsonTypeInfo$Id _idType;
     protected JsonTypeInfo$As _includeAs;
     protected String _typeProperty;
     protected boolean _typeIdVisible = false;
-    protected Class _defaultImpl;
+    protected Class<?> _defaultImpl;
     protected TypeIdResolver _customIdResolver;
 
     public static StdTypeResolverBuilder noTypeInfoBuilder() {
@@ -41,7 +42,7 @@ public class StdTypeResolverBuilder implements TypeResolverBuilder {
     // $VF: Unable to simplify switch on enum
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
-    public TypeSerializer buildTypeSerializer(SerializationConfig var1, JavaType var2, Collection var3) {
+    public TypeSerializer buildTypeSerializer(SerializationConfig var1, JavaType var2, Collection<NamedType> var3) {
         if (this._idType == JsonTypeInfo$Id.NONE) {
             return null;
         }
@@ -64,7 +65,7 @@ public class StdTypeResolverBuilder implements TypeResolverBuilder {
     // $VF: Unable to simplify switch on enum
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
-    public TypeDeserializer buildTypeDeserializer(DeserializationConfig var1, JavaType var2, Collection var3) {
+    public TypeDeserializer buildTypeDeserializer(DeserializationConfig var1, JavaType var2, Collection<NamedType> var3) {
         if (this._idType == JsonTypeInfo$Id.NONE) {
             return null;
         }
@@ -102,7 +103,7 @@ public class StdTypeResolverBuilder implements TypeResolverBuilder {
         return this;
     }
 
-    public StdTypeResolverBuilder defaultImpl(Class var1) {
+    public StdTypeResolverBuilder defaultImpl(Class<?> var1) {
         this._defaultImpl = var1;
         return this;
     }
@@ -117,7 +118,7 @@ public class StdTypeResolverBuilder implements TypeResolverBuilder {
     }
 
     @Override
-    public Class getDefaultImpl() {
+    public Class<?> getDefaultImpl() {
         return this._defaultImpl;
     }
 
@@ -127,7 +128,7 @@ public class StdTypeResolverBuilder implements TypeResolverBuilder {
 
     // $VF: Unable to simplify switch on enum
     // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-    protected TypeIdResolver idResolver(MapperConfig var1, JavaType var2, Collection var3, boolean var4, boolean var5) {
+    protected TypeIdResolver idResolver(MapperConfig<?> var1, JavaType var2, Collection<NamedType> var3, boolean var4, boolean var5) {
         if (this._customIdResolver != null) {
             return this._customIdResolver;
         }

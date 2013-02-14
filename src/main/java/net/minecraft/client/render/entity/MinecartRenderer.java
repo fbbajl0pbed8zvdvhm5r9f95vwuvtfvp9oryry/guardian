@@ -12,7 +12,7 @@ import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class MinecartRenderer extends EntityRenderer {
+public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T> {
     protected Model model;
     protected final BlockRenderer blockRenderer;
 
@@ -22,7 +22,7 @@ public class MinecartRenderer extends EntityRenderer {
         this.blockRenderer = new BlockRenderer();
     }
 
-    public void render(MinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(T var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         long var10 = var1.networkId * 493286711L;
         var10 = var10 * var10 * 4392167121L + var10 * 98761L;
@@ -80,7 +80,7 @@ public class MinecartRenderer extends EntityRenderer {
             float var30 = 0.75F;
             GL11.glScalef(var30, var30, var30);
             GL11.glTranslatef(0.0F, var35 / 16.0F, 0.0F);
-            this.renderBlockInMinecart(var1, var9, var28, var29);
+            this.renderBlockInMinecart((T)var1, var9, var28, var29);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
@@ -91,7 +91,7 @@ public class MinecartRenderer extends EntityRenderer {
         GL11.glPopMatrix();
     }
 
-    protected void renderBlockInMinecart(MinecartEntity var1, float var2, Block var3, int var4) {
+    protected void renderBlockInMinecart(T var1, float var2, Block var3, int var4) {
         float var5 = var1.getBrightness(var2);
         GL11.glPushMatrix();
         this.blockRenderer.renderAsItem(var3, var4, var5);

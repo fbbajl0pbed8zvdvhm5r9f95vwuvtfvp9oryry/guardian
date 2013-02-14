@@ -10,12 +10,12 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class ClassDeserializer extends StdScalarDeserializer {
+public class ClassDeserializer extends StdScalarDeserializer<Class<?>> {
     public ClassDeserializer() {
         super(Class.class);
     }
 
-    public Class deserialize(JsonParser var1, DeserializationContext var2) {
+    public Class<?> deserialize(JsonParser var1, DeserializationContext var2) {
         JsonToken var3 = var1.getCurrentToken();
         if (var3 == JsonToken.VALUE_STRING) {
             String var4 = var1.getText().trim();

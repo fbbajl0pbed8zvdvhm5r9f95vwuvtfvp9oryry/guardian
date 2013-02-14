@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class JdkDeserializers$UUIDDeserializer extends FromStringDeserializer {
+public class JdkDeserializers$UUIDDeserializer extends FromStringDeserializer<UUID> {
     public JdkDeserializers$UUIDDeserializer() {
         super(UUID.class);
     }

@@ -11,9 +11,9 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 final class FilteredBeanPropertyWriter$SingleView extends BeanPropertyWriter {
     protected final BeanPropertyWriter _delegate;
-    protected final Class _view;
+    protected final Class<?> _view;
 
-    protected FilteredBeanPropertyWriter$SingleView(BeanPropertyWriter var1, Class var2) {
+    protected FilteredBeanPropertyWriter$SingleView(BeanPropertyWriter var1, Class<?> var2) {
         super(var1);
         this._delegate = var1;
         this._view = var2;
@@ -24,12 +24,12 @@ final class FilteredBeanPropertyWriter$SingleView extends BeanPropertyWriter {
     }
 
     @Override
-    public void assignSerializer(JsonSerializer var1) {
+    public void assignSerializer(JsonSerializer<Object> var1) {
         this._delegate.assignSerializer(var1);
     }
 
     @Override
-    public void assignNullSerializer(JsonSerializer var1) {
+    public void assignNullSerializer(JsonSerializer<Object> var1) {
         this._delegate.assignNullSerializer(var1);
     }
 

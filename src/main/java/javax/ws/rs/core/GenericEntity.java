@@ -7,24 +7,24 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class GenericEntity {
-    final Class rawType;
+public class GenericEntity<T> {
+    final Class<?> rawType;
     final Type type;
-    final Object entity;
+    final T entity;
 
-    protected GenericEntity(Object var1) {
+    protected GenericEntity(T var1) {
         if (var1 == null) {
             throw new IllegalArgumentException("The entity must not be null");
         }
 
-        this.entity = var1;
+        this.entity = (T)var1;
         this.type = getSuperclassTypeParameter(this.getClass());
         this.rawType = var1.getClass();
     }
 
-    public GenericEntity(Object var1, Type var2) {
+    public GenericEntity(T var1, Type var2) {
         if (var1 != null && var2 != null) {
-            this.entity = var1;
+            this.entity = (T)var1;
             this.rawType = var1.getClass();
             this.checkTypeCompatibility(this.rawType, var2);
             this.type = var2;
@@ -33,7 +33,7 @@ public class GenericEntity {
         }
     }
 
-    private void checkTypeCompatibility(Class var1, Type var2) {
+    private void checkTypeCompatibility(Class<?> var1, Type var2) {
         if (var2 instanceof Class) {
             Class var3 = (Class)var2;
             if (var3.isAssignableFrom(var1)) {
@@ -58,7 +58,7 @@ public class GenericEntity {
         throw new IllegalArgumentException("The type is incompatible with the class of the entity");
     }
 
-    private static Type getSuperclassTypeParameter(Class var0) {
+    private static Type getSuperclassTypeParameter(Class<?> var0) {
         Type var1 = var0.getGenericSuperclass();
         if (!(var1 instanceof ParameterizedType)) {
             throw new RuntimeException("Missing type parameter.");
@@ -68,7 +68,7 @@ public class GenericEntity {
         return var2.getActualTypeArguments()[0];
     }
 
-    public final Class getRawType() {
+    public final Class<?> getRawType() {
         return this.rawType;
     }
 
@@ -76,7 +76,7 @@ public class GenericEntity {
         return this.type;
     }
 
-    public final Object getEntity() {
+    public final T getEntity() {
         return this.entity;
     }
 }

@@ -11,11 +11,11 @@ public final class SimpleType extends TypeBase {
     protected final JavaType[] _typeParameters;
     protected final String[] _typeNames;
 
-    protected SimpleType(Class var1) {
+    protected SimpleType(Class<?> var1) {
         this(var1, null, null, null, null);
     }
 
-    protected SimpleType(Class var1, String[] var2, JavaType[] var3, Object var4, Object var5) {
+    protected SimpleType(Class<?> var1, String[] var2, JavaType[] var3, Object var4, Object var5) {
         super(var1, 0, var4, var5);
         if (var2 != null && var2.length != 0) {
             this._typeNames = var2;
@@ -26,26 +26,26 @@ public final class SimpleType extends TypeBase {
         }
     }
 
-    public static SimpleType constructUnsafe(Class var0) {
+    public static SimpleType constructUnsafe(Class<?> var0) {
         return new SimpleType(var0, null, null, null, null);
     }
 
     @Override
-    protected JavaType _narrow(Class var1) {
+    protected JavaType _narrow(Class<?> var1) {
         return new SimpleType(var1, this._typeNames, this._typeParameters, this._valueHandler, this._typeHandler);
     }
 
     @Override
-    public JavaType narrowContentsBy(Class var1) {
+    public JavaType narrowContentsBy(Class<?> var1) {
         throw new IllegalArgumentException("Internal error: SimpleType.narrowContentsBy() should never be called");
     }
 
     @Override
-    public JavaType widenContentsBy(Class var1) {
+    public JavaType widenContentsBy(Class<?> var1) {
         throw new IllegalArgumentException("Internal error: SimpleType.widenContentsBy() should never be called");
     }
 
-    public static SimpleType construct(Class var0) {
+    public static SimpleType construct(Class<?> var0) {
         if (Map.class.isAssignableFrom(var0)) {
             throw new IllegalArgumentException("Can not construct SimpleType for a Map (class: " + var0.getName() + ")");
         } else if (Collection.class.isAssignableFrom(var0)) {

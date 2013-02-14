@@ -15,8 +15,8 @@ import net.minecraft.locale.I18n;
 public class SnooperScreen extends Screen {
     private final Screen parent;
     private final GameOptions options;
-    private final List snooperKeys = new ArrayList();
-    private final List snooperValues = new ArrayList();
+    private final List<String> snooperKeys = new ArrayList<>();
+    private final List<String> snooperValues = new ArrayList<>();
     private String title;
     private String[] description;
     private SnooperScreen__SnooperListWidget snooperList;
@@ -49,13 +49,13 @@ public class SnooperScreen extends Screen {
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")));
         boolean var6 = this.minecraft.getServer() != null && this.minecraft.getServer().getSnooper() != null;
 
-        for (Entry var5 : new TreeMap(this.minecraft.getSnooper().getAll()).entrySet()) {
+        for (Entry var5 : new TreeMap<>(this.minecraft.getSnooper().getAll()).entrySet()) {
             this.snooperKeys.add((var6 ? "C " : "") + (String)var5.getKey());
             this.snooperValues.add(this.textRenderer.trim((String)var5.getValue(), this.width - 220));
         }
 
         if (var6) {
-            for (Entry var9 : new TreeMap(this.minecraft.getServer().getSnooper().getAll()).entrySet()) {
+            for (Entry var9 : new TreeMap<>(this.minecraft.getServer().getSnooper().getAll()).entrySet()) {
                 this.snooperKeys.add("S " + (String)var9.getKey());
                 this.snooperValues.add(this.textRenderer.trim((String)var9.getValue(), this.width - 220));
             }

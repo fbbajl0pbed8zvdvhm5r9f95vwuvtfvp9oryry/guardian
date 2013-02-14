@@ -31,7 +31,7 @@ public class AnyGetterWriter {
                 );
             }
 
-            this._serializer.serializeFields((Map)var4, var2, var3);
+            this._serializer.serializeFields((Map<?, ?>)var4, var2, var3);
         }
     }
 

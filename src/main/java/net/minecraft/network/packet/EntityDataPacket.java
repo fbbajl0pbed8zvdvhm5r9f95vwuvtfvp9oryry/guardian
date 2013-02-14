@@ -6,11 +6,12 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.data.SyncedData__Entry;
 import net.minecraft.network.PacketHandler;
 
 public class EntityDataPacket extends Packet {
     public int id;
-    private List dataEntries;
+    private List<SyncedData__Entry> dataEntries;
 
     public EntityDataPacket() {
     }
@@ -47,7 +48,7 @@ public class EntityDataPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public List getDataEntries() {
+    public List<SyncedData__Entry> getDataEntries() {
         return this.dataEntries;
     }
 }

@@ -24,7 +24,7 @@ public abstract class SettableBeanProperty implements BeanProperty {
     protected final String _propName;
     protected final JavaType _type;
     protected final Annotations _contextAnnotations;
-    protected JsonDeserializer _valueDeserializer;
+    protected JsonDeserializer<Object> _valueDeserializer;
     protected TypeDeserializer _valueTypeDeserializer;
     protected NullProvider _nullProvider;
     protected String _managedReferenceName;
@@ -64,7 +64,7 @@ public abstract class SettableBeanProperty implements BeanProperty {
         this._viewMatcher = var1._viewMatcher;
     }
 
-    public SettableBeanProperty(SettableBeanProperty var1, JsonDeserializer var2) {
+    public SettableBeanProperty(SettableBeanProperty var1, JsonDeserializer<?> var2) {
         this._propName = var1._propName;
         this._type = var1._type;
         this._contextAnnotations = var1._contextAnnotations;
@@ -94,7 +94,7 @@ public abstract class SettableBeanProperty implements BeanProperty {
         this._viewMatcher = var1._viewMatcher;
     }
 
-    public abstract SettableBeanProperty withValueDeserializer(JsonDeserializer jsonDeserializer);
+    public abstract SettableBeanProperty withValueDeserializer(JsonDeserializer<?> jsonDeserializer);
 
     public abstract SettableBeanProperty withName(String string);
 
@@ -102,7 +102,7 @@ public abstract class SettableBeanProperty implements BeanProperty {
         this._managedReferenceName = var1;
     }
 
-    public void setViews(Class[] var1) {
+    public void setViews(Class<?>[] var1) {
         if (var1 == null) {
             this._viewMatcher = null;
         } else {
@@ -129,17 +129,17 @@ public abstract class SettableBeanProperty implements BeanProperty {
     }
 
     @Override
-    public abstract Annotation getAnnotation(Class class_);
+    public abstract <A extends Annotation> A getAnnotation(Class<A> class_);
 
     @Override
     public abstract AnnotatedMember getMember();
 
     @Override
-    public Annotation getContextAnnotation(Class var1) {
+    public <A extends Annotation> A getContextAnnotation(Class<A> var1) {
         return this._contextAnnotations.get(var1);
     }
 
-    protected final Class getDeclaringClass() {
+    protected final Class<?> getDeclaringClass() {
         return this.getMember().getDeclaringClass();
     }
 
@@ -155,7 +155,7 @@ public abstract class SettableBeanProperty implements BeanProperty {
         return this._valueTypeDeserializer != null;
     }
 
-    public JsonDeserializer getValueDeserializer() {
+    public JsonDeserializer<Object> getValueDeserializer() {
         return this._valueDeserializer;
     }
 
@@ -163,7 +163,7 @@ public abstract class SettableBeanProperty implements BeanProperty {
         return this._valueTypeDeserializer;
     }
 
-    public boolean visibleInView(Class var1) {
+    public boolean visibleInView(Class<?> var1) {
         return this._viewMatcher == null || this._viewMatcher.isVisibleForView(var1);
     }
 

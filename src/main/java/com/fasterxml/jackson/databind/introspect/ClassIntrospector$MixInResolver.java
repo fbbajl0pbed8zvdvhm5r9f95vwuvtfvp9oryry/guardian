@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface ClassIntrospector$MixInResolver {
-    Class findMixInClassFor(Class class_);
+    Class<?> findMixInClassFor(Class<?> class_);
 }
 

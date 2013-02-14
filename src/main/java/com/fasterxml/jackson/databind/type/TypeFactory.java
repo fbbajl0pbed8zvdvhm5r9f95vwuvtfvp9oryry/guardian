@@ -25,7 +25,7 @@ public final class TypeFactory {
     protected static final SimpleType CORE_TYPE_BOOL = new SimpleType(boolean.class);
     protected static final SimpleType CORE_TYPE_INT = new SimpleType(int.class);
     protected static final SimpleType CORE_TYPE_LONG = new SimpleType(long.class);
-    protected final LRUMap _typeCache = new LRUMap(16, 100);
+    protected final LRUMap<ClassKey, JavaType> _typeCache = new LRUMap<>(16, 100);
     protected HierarchicType _cachedHashMapType;
     protected HierarchicType _cachedArrayListType;
     protected final TypeModifier[] _modifiers;
@@ -44,7 +44,7 @@ public final class TypeFactory {
     public TypeFactory withModifier(TypeModifier var1) {
         return this._modifiers == null
             ? new TypeFactory(this._parser, new TypeModifier[]{var1})
-            : new TypeFactory(this._parser, (TypeModifier[])ArrayBuilders.insertInListNoDup(this._modifiers, var1));
+            : new TypeFactory(this._parser, ArrayBuilders.insertInListNoDup(this._modifiers, var1));
     }
 
     public static TypeFactory defaultInstance() {
@@ -55,11 +55,11 @@ public final class TypeFactory {
         return defaultInstance()._unknownType();
     }
 
-    public static Class rawClass(Type var0) {
+    public static Class<?> rawClass(Type var0) {
         return var0 instanceof Class ? (Class)var0 : defaultInstance().constructType(var0).getRawClass();
     }
 
-    public JavaType constructSpecializedType(JavaType var1, Class var2) {
+    public JavaType constructSpecializedType(JavaType var1, Class<?> var2) {
         if (var1 instanceof SimpleType && (var2.isArray() || Map.class.isAssignableFrom(var2) || Collection.class.isAssignableFrom(var2))) {
             if (!var1.getRawClass().isAssignableFrom(var2)) {
                 throw new IllegalArgumentException("Class " + var2.getClass().getName() + " not subtype of " + var1);
@@ -86,7 +86,7 @@ public final class TypeFactory {
         return this._parser.parse(var1);
     }
 
-    public JavaType[] findTypeParameters(JavaType var1, Class var2) {
+    public JavaType[] findTypeParameters(JavaType var1, Class<?> var2) {
         Class var3 = var1.getRawClass();
         if (var3 != var2) {
             return this.findTypeParameters(var3, var2, new TypeBindings(this, var1));
@@ -106,11 +106,11 @@ public final class TypeFactory {
         return var5;
     }
 
-    public JavaType[] findTypeParameters(Class var1, Class var2) {
+    public JavaType[] findTypeParameters(Class<?> var1, Class<?> var2) {
         return this.findTypeParameters(var1, var2, new TypeBindings(this, var1));
     }
 
-    public JavaType[] findTypeParameters(Class var1, Class var2, TypeBindings var3) {
+    public JavaType[] findTypeParameters(Class<?> var1, Class<?> var2, TypeBindings var3) {
         HierarchicType var4 = this._findSuperTypeChain(var1, var2);
         if (var4 == null) {
             throw new IllegalArgumentException("Class " + var1.getName() + " is not a subtype of " + var2.getName());
@@ -149,11 +149,11 @@ public final class TypeFactory {
         return this._constructType(var1, var2);
     }
 
-    public JavaType constructType(TypeReference var1) {
+    public JavaType constructType(TypeReference<?> var1) {
         return this._constructType(var1.getType(), null);
     }
 
-    public JavaType constructType(Type var1, Class var2) {
+    public JavaType constructType(Type var1, Class<?> var2) {
         TypeBindings var3 = var2 == null ? null : new TypeBindings(this, var2);
         return this._constructType(var1, var3);
     }
@@ -173,7 +173,7 @@ public final class TypeFactory {
         } else if (var1 instanceof GenericArrayType) {
             var3 = this._fromArrayType((GenericArrayType)var1, var2);
         } else if (var1 instanceof TypeVariable) {
-            var3 = this._fromVariable((TypeVariable)var1, var2);
+            var3 = this._fromVariable((TypeVariable<?>)var1, var2);
         } else {
             if (!(var1 instanceof WildcardType)) {
                 throw new IllegalArgumentException("Unrecognized Type: " + (var1 == null ? "[null]" : var1.toString()));
@@ -191,7 +191,7 @@ public final class TypeFactory {
         return var3;
     }
 
-    public ArrayType constructArrayType(Class var1) {
+    public ArrayType constructArrayType(Class<?> var1) {
         return ArrayType.construct(this._constructType(var1, null), null, null);
     }
 
@@ -199,39 +199,39 @@ public final class TypeFactory {
         return ArrayType.construct(var1, null, null);
     }
 
-    public CollectionType constructCollectionType(Class var1, Class var2) {
+    public CollectionType constructCollectionType(Class<? extends Collection> var1, Class<?> var2) {
         return CollectionType.construct(var1, this.constructType(var2));
     }
 
-    public CollectionType constructCollectionType(Class var1, JavaType var2) {
+    public CollectionType constructCollectionType(Class<? extends Collection> var1, JavaType var2) {
         return CollectionType.construct(var1, var2);
     }
 
-    public CollectionLikeType constructCollectionLikeType(Class var1, Class var2) {
+    public CollectionLikeType constructCollectionLikeType(Class<?> var1, Class<?> var2) {
         return CollectionLikeType.construct(var1, this.constructType(var2));
     }
 
-    public CollectionLikeType constructCollectionLikeType(Class var1, JavaType var2) {
+    public CollectionLikeType constructCollectionLikeType(Class<?> var1, JavaType var2) {
         return CollectionLikeType.construct(var1, var2);
     }
 
-    public MapType constructMapType(Class var1, JavaType var2, JavaType var3) {
+    public MapType constructMapType(Class<? extends Map> var1, JavaType var2, JavaType var3) {
         return MapType.construct(var1, var2, var3);
     }
 
-    public MapType constructMapType(Class var1, Class var2, Class var3) {
+    public MapType constructMapType(Class<? extends Map> var1, Class<?> var2, Class<?> var3) {
         return MapType.construct(var1, this.constructType(var2), this.constructType(var3));
     }
 
-    public MapLikeType constructMapLikeType(Class var1, JavaType var2, JavaType var3) {
+    public MapLikeType constructMapLikeType(Class<?> var1, JavaType var2, JavaType var3) {
         return MapLikeType.construct(var1, var2, var3);
     }
 
-    public MapLikeType constructMapLikeType(Class var1, Class var2, Class var3) {
+    public MapLikeType constructMapLikeType(Class<?> var1, Class<?> var2, Class<?> var3) {
         return MapType.construct(var1, this.constructType(var2), this.constructType(var3));
     }
 
-    public JavaType constructSimpleType(Class var1, JavaType[] var2) {
+    public JavaType constructSimpleType(Class<?> var1, JavaType[] var2) {
         TypeVariable[] var3 = var1.getTypeParameters();
         if (var3.length != var2.length) {
             throw new IllegalArgumentException(
@@ -249,11 +249,11 @@ public final class TypeFactory {
         return new SimpleType(var1, var4, var2, null, null);
     }
 
-    public JavaType uncheckedSimpleType(Class var1) {
+    public JavaType uncheckedSimpleType(Class<?> var1) {
         return new SimpleType(var1);
     }
 
-    public JavaType constructParametricType(Class var1, Class... var2) {
+    public JavaType constructParametricType(Class<?> var1, Class<?>... var2) {
         int var3 = var2.length;
         JavaType[] var4 = new JavaType[var3];
 
@@ -264,7 +264,7 @@ public final class TypeFactory {
         return this.constructParametricType(var1, var4);
     }
 
-    public JavaType constructParametricType(Class var1, JavaType... var2) {
+    public JavaType constructParametricType(Class<?> var1, JavaType... var2) {
         JavaType var3;
         if (var1.isArray()) {
             if (var2.length != 1) {
@@ -291,23 +291,23 @@ public final class TypeFactory {
         return var3;
     }
 
-    public CollectionType constructRawCollectionType(Class var1) {
+    public CollectionType constructRawCollectionType(Class<? extends Collection> var1) {
         return CollectionType.construct(var1, unknownType());
     }
 
-    public CollectionLikeType constructRawCollectionLikeType(Class var1) {
+    public CollectionLikeType constructRawCollectionLikeType(Class<?> var1) {
         return CollectionLikeType.construct(var1, unknownType());
     }
 
-    public MapType constructRawMapType(Class var1) {
+    public MapType constructRawMapType(Class<? extends Map> var1) {
         return MapType.construct(var1, unknownType(), unknownType());
     }
 
-    public MapLikeType constructRawMapLikeType(Class var1) {
+    public MapLikeType constructRawMapLikeType(Class<?> var1) {
         return MapLikeType.construct(var1, unknownType(), unknownType());
     }
 
-    protected JavaType _fromClass(Class var1, TypeBindings var2) {
+    protected JavaType _fromClass(Class<?> var1, TypeBindings var2) {
         if (var1 == String.class) {
             return CORE_TYPE_STRING;
         }
@@ -327,7 +327,7 @@ public final class TypeFactory {
         ClassKey var3 = new ClassKey(var1);
         JavaType var4;
         synchronized (this._typeCache) {
-            var4 = (JavaType)this._typeCache.get(var3);
+            var4 = this._typeCache.get(var3);
         }
 
         if (var4 != null) {
@@ -352,7 +352,7 @@ public final class TypeFactory {
         }
     }
 
-    protected JavaType _fromParameterizedClass(Class var1, List var2) {
+    protected JavaType _fromParameterizedClass(Class<?> var1, List<JavaType> var2) {
         if (var1.isArray()) {
             return ArrayType.construct(this._constructType(var1.getComponentType(), null), null, null);
         }
@@ -424,7 +424,7 @@ public final class TypeFactory {
         return ArrayType.construct(var3, null, null);
     }
 
-    protected JavaType _fromVariable(TypeVariable var1, TypeBindings var2) {
+    protected JavaType _fromVariable(TypeVariable<?> var1, TypeBindings var2) {
         if (var2 == null) {
             return this._unknownType();
         }
@@ -444,7 +444,7 @@ public final class TypeFactory {
         return this._constructType(var1.getUpperBounds()[0], var2);
     }
 
-    private JavaType _mapType(Class var1) {
+    private JavaType _mapType(Class<?> var1) {
         JavaType[] var2 = this.findTypeParameters(var1, Map.class);
         if (var2 == null) {
             return MapType.construct(var1, this._unknownType(), this._unknownType());
@@ -455,7 +455,7 @@ public final class TypeFactory {
         }
     }
 
-    private JavaType _collectionType(Class var1) {
+    private JavaType _collectionType(Class<?> var1) {
         JavaType[] var2 = this.findTypeParameters(var1, Collection.class);
         if (var2 == null) {
             return CollectionType.construct(var1, this._unknownType());
@@ -491,11 +491,11 @@ public final class TypeFactory {
         return new SimpleType(Object.class);
     }
 
-    protected HierarchicType _findSuperTypeChain(Class var1, Class var2) {
+    protected HierarchicType _findSuperTypeChain(Class<?> var1, Class<?> var2) {
         return var2.isInterface() ? this._findSuperInterfaceChain(var1, var2) : this._findSuperClassChain(var1, var2);
     }
 
-    protected HierarchicType _findSuperClassChain(Type var1, Class var2) {
+    protected HierarchicType _findSuperClassChain(Type var1, Class<?> var2) {
         HierarchicType var3 = new HierarchicType(var1);
         Class var4 = var3.getRawClass();
         if (var4 == var2) {
@@ -515,7 +515,7 @@ public final class TypeFactory {
         return null;
     }
 
-    protected HierarchicType _findSuperInterfaceChain(Type var1, Class var2) {
+    protected HierarchicType _findSuperInterfaceChain(Type var1, Class<?> var2) {
         HierarchicType var3 = new HierarchicType(var1);
         Class var4 = var3.getRawClass();
         if (var4 == var2) {
@@ -527,7 +527,7 @@ public final class TypeFactory {
         }
     }
 
-    protected HierarchicType _doFindSuperInterfaceChain(HierarchicType var1, Class var2) {
+    protected HierarchicType _doFindSuperInterfaceChain(HierarchicType var1, Class<?> var2) {
         Class var3 = var1.getRawClass();
         Type[] var4 = var3.getGenericInterfaces();
         if (var4 != null) {

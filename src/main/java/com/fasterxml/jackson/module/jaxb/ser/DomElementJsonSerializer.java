@@ -15,7 +15,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 @Environment(EnvType.CLIENT)
-public class DomElementJsonSerializer extends StdSerializer {
+public class DomElementJsonSerializer extends StdSerializer<Element> {
     public DomElementJsonSerializer() {
         super(Element.class);
     }

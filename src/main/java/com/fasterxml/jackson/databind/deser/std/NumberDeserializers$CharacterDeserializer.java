@@ -9,8 +9,8 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public final class NumberDeserializers$CharacterDeserializer extends NumberDeserializers$PrimitiveOrWrapperDeserializer {
-    public NumberDeserializers$CharacterDeserializer(Class var1, Character var2) {
+public final class NumberDeserializers$CharacterDeserializer extends NumberDeserializers$PrimitiveOrWrapperDeserializer<Character> {
+    public NumberDeserializers$CharacterDeserializer(Class<Character> var1, Character var2) {
         super(var1, var2);
     }
 
@@ -28,7 +28,7 @@ public final class NumberDeserializers$CharacterDeserializer extends NumberDeser
             }
 
             if (var5.length() == 0) {
-                return (Character)this.getEmptyValue();
+                return this.getEmptyValue();
             }
         }
 

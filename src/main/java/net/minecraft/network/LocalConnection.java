@@ -8,19 +8,24 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.Logger;
 
 public class LocalConnection implements Connection {
     private static final SocketAddress LOCAL_ADDRESS = new InetSocketAddress("127.0.0.1", 0);
-    private final List readQueue = Collections.synchronizedList(new ArrayList());
+    private final List<Packet> readQueue = Collections.synchronizedList(new ArrayList<>());
+    private final Logger logger;
     private LocalConnection boundConnection;
     private PacketHandler listener;
     private boolean closed = false;
     private String disconnectReason = "";
     private Object[] disconnectReasonArgs;
+    @Environment(EnvType.CLIENT)
     private boolean paused = false;
 
-    public LocalConnection(PacketHandler var1) {
-        this.listener = var1;
+    @Environment(EnvType.CLIENT)
+    public LocalConnection(Logger var1, PacketHandler var2) {
+        this.listener = var2;
+        this.logger = var1;
     }
 
     @Override
@@ -56,12 +61,12 @@ public class LocalConnection implements Connection {
         int var1 = 2500;
 
         while (var1-- >= 0 && !this.readQueue.isEmpty()) {
-            Packet var2 = (Packet)this.readQueue.remove(0);
+            Packet var2 = this.readQueue.remove(0);
             var2.handle(this.listener);
         }
 
         if (this.readQueue.size() > var1) {
-            System.out.println("Memory connection overburdened; after processing 2500 packets, we still have " + this.readQueue.size() + " to go!");
+            this.logger.warning("Memory connection overburdened; after processing 2500 packets, we still have " + this.readQueue.size() + " to go!");
         }
 
         if (this.closed && this.readQueue.isEmpty()) {
@@ -113,7 +118,6 @@ public class LocalConnection implements Connection {
     }
 
     public void accept(Packet var1) {
-        String var2 = this.listener.isServer() ? ">" : "<";
         if (var1.canBeHandledOffMainThread() && this.listener.canRunOffMainThread()) {
             var1.handle(this.listener);
         } else {

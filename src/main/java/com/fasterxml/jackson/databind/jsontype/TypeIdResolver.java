@@ -11,7 +11,7 @@ public interface TypeIdResolver {
 
     String idFromValue(Object object);
 
-    String idFromValueAndType(Object object, Class class_);
+    String idFromValueAndType(Object object, Class<?> class_);
 
     String idFromBaseType();
 

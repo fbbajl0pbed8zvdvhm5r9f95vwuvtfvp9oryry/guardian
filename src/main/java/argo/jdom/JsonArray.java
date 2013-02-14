@@ -1,5 +1,6 @@
 package argo.jdom;
 
+import argo.jdom.JsonArray$argo.jdom.JsonArray__1;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -8,9 +9,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class JsonArray extends JsonRootNode {
-    private final List elements;
+    private final List<JsonNode> elements;
 
-    JsonArray(Iterable var1) {
+    JsonArray(Iterable<JsonNode> var1) {
         this.elements = asList(var1);
     }
 
@@ -20,8 +21,8 @@ final class JsonArray extends JsonRootNode {
     }
 
     @Override
-    public List getElements() {
-        return new ArrayList(this.elements);
+    public List<JsonNode> getElements() {
+        return new ArrayList<>(this.elements);
     }
 
     @Override
@@ -30,7 +31,7 @@ final class JsonArray extends JsonRootNode {
     }
 
     @Override
-    public Map getFields() {
+    public Map<JsonStringNode, JsonNode> getFields() {
         throw new IllegalStateException("Attempt to get fields on a JsonNode without fields.");
     }
 
@@ -56,8 +57,8 @@ final class JsonArray extends JsonRootNode {
         return "JsonArray elements:[" + this.elements + "]";
     }
 
-    private static List asList(Iterable var0) {
-        return new JsonArray__5870653(var0);
+    private static List<JsonNode> asList(Iterable<JsonNode> var0) {
+        return new JsonArray__1(var0);
     }
 }
 

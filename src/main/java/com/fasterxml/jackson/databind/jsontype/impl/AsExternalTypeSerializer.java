@@ -36,7 +36,7 @@ public class AsExternalTypeSerializer extends TypeSerializerBase {
     }
 
     @Override
-    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class<?> var3) {
         this._writePrefix(var1, var2, var3);
     }
 
@@ -46,7 +46,7 @@ public class AsExternalTypeSerializer extends TypeSerializerBase {
     }
 
     @Override
-    public void writeTypePrefixForArray(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForArray(Object var1, JsonGenerator var2, Class<?> var3) {
         this._writePrefix(var1, var2, var3);
     }
 
@@ -56,7 +56,7 @@ public class AsExternalTypeSerializer extends TypeSerializerBase {
     }
 
     @Override
-    public void writeTypePrefixForScalar(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForScalar(Object var1, JsonGenerator var2, Class<?> var3) {
         this._writePrefix(var1, var2, var3);
     }
 
@@ -109,7 +109,7 @@ public class AsExternalTypeSerializer extends TypeSerializerBase {
         var2.writeStartObject();
     }
 
-    protected final void _writePrefix(Object var1, JsonGenerator var2, Class var3) {
+    protected final void _writePrefix(Object var1, JsonGenerator var2, Class<?> var3) {
         var2.writeStartObject();
     }
 

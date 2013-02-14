@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class BeanPropertyMap$IteratorImpl implements Iterator {
+final class BeanPropertyMap$IteratorImpl implements Iterator<SettableBeanProperty> {
     private final BeanPropertyMap$Bucket[] _buckets;
     private BeanPropertyMap$Bucket _currentBucket;
     private int _nextBucketIndex;

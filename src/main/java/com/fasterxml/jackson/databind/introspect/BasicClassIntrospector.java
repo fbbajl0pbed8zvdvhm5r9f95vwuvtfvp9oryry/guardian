@@ -49,26 +49,26 @@ public class BasicClassIntrospector extends ClassIntrospector {
         return var4;
     }
 
-    public BasicBeanDescription forClassAnnotations(MapperConfig var1, JavaType var2, ClassIntrospector$MixInResolver var3) {
+    public BasicBeanDescription forClassAnnotations(MapperConfig<?> var1, JavaType var2, ClassIntrospector$MixInResolver var3) {
         boolean var4 = var1.isAnnotationProcessingEnabled();
         AnnotatedClass var5 = AnnotatedClass.construct(var2.getRawClass(), var4 ? var1.getAnnotationIntrospector() : null, var3);
         return BasicBeanDescription.forOtherUse(var1, var2, var5);
     }
 
-    public BasicBeanDescription forDirectClassAnnotations(MapperConfig var1, JavaType var2, ClassIntrospector$MixInResolver var3) {
+    public BasicBeanDescription forDirectClassAnnotations(MapperConfig<?> var1, JavaType var2, ClassIntrospector$MixInResolver var3) {
         boolean var4 = var1.isAnnotationProcessingEnabled();
         AnnotationIntrospector var5 = var1.getAnnotationIntrospector();
         AnnotatedClass var6 = AnnotatedClass.constructWithoutSuperTypes(var2.getRawClass(), var4 ? var5 : null, var3);
         return BasicBeanDescription.forOtherUse(var1, var2, var6);
     }
 
-    protected POJOPropertiesCollector collectProperties(MapperConfig var1, JavaType var2, ClassIntrospector$MixInResolver var3, boolean var4, String var5) {
+    protected POJOPropertiesCollector collectProperties(MapperConfig<?> var1, JavaType var2, ClassIntrospector$MixInResolver var3, boolean var4, String var5) {
         boolean var6 = var1.isAnnotationProcessingEnabled();
         AnnotatedClass var7 = AnnotatedClass.construct(var2.getRawClass(), var6 ? var1.getAnnotationIntrospector() : null, var3);
         return this.constructPropertyCollector(var1, var7, var2, var4, var5).collect();
     }
 
-    protected POJOPropertiesCollector collectPropertiesWithBuilder(MapperConfig var1, JavaType var2, ClassIntrospector$MixInResolver var3, boolean var4) {
+    protected POJOPropertiesCollector collectPropertiesWithBuilder(MapperConfig<?> var1, JavaType var2, ClassIntrospector$MixInResolver var3, boolean var4) {
         boolean var5 = var1.isAnnotationProcessingEnabled();
         AnnotationIntrospector var6 = var5 ? var1.getAnnotationIntrospector() : null;
         AnnotatedClass var7 = AnnotatedClass.construct(var2.getRawClass(), var6, var3);
@@ -77,7 +77,7 @@ public class BasicClassIntrospector extends ClassIntrospector {
         return this.constructPropertyCollector(var1, var7, var2, var4, var9).collect();
     }
 
-    protected POJOPropertiesCollector constructPropertyCollector(MapperConfig var1, AnnotatedClass var2, JavaType var3, boolean var4, String var5) {
+    protected POJOPropertiesCollector constructPropertyCollector(MapperConfig<?> var1, AnnotatedClass var2, JavaType var3, boolean var4, String var5) {
         return new POJOPropertiesCollector(var1, var4, var3, var2, var5);
     }
 

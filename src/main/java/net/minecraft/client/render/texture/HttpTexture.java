@@ -3,6 +3,7 @@ package net.minecraft.client.render.texture;
 import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.HttpTexture$net.minecraft.client.render.texture.HttpTexture__1;
 
 @Environment(EnvType.CLIENT)
 public class HttpTexture {
@@ -12,7 +13,7 @@ public class HttpTexture {
     public boolean uploaded = false;
 
     public HttpTexture(String var1, HttpImageProcessor var2) {
-        new HttpTexture__7605319(this, var1, var2).start();
+        new HttpTexture__1(this, var1, var2).start();
     }
 }
 

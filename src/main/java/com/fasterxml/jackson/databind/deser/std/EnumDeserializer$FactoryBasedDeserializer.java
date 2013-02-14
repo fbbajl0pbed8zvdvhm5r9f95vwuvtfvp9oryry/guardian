@@ -10,12 +10,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class EnumDeserializer$FactoryBasedDeserializer extends StdScalarDeserializer {
-    protected final Class _enumClass;
-    protected final Class _inputType;
+public class EnumDeserializer$FactoryBasedDeserializer extends StdScalarDeserializer<Object> {
+    protected final Class<?> _enumClass;
+    protected final Class<?> _inputType;
     protected final Method _factory;
 
-    public EnumDeserializer$FactoryBasedDeserializer(Class var1, AnnotatedMethod var2, Class var3) {
+    public EnumDeserializer$FactoryBasedDeserializer(Class<?> var1, AnnotatedMethod var2, Class<?> var3) {
         super(Enum.class);
         this._enumClass = var1;
         this._factory = var2.getAnnotated();

@@ -7,7 +7,7 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WitherSkullRenderer extends EntityRenderer {
+public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
     SkullModel model = new SkullModel();
 
     private float getYaw(float var1, float var2, float var3) {

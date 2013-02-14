@@ -26,19 +26,21 @@ import net.fabricmc.api.Environment;
 
 @JacksonStdImpl
 @Environment(EnvType.CLIENT)
-public class MapSerializer extends ContainerSerializer implements ContextualSerializer {
+public class MapSerializer extends ContainerSerializer<Map<?, ?>> implements ContextualSerializer {
     protected static final JavaType UNSPECIFIED_TYPE = TypeFactory.unknownType();
     protected final BeanProperty _property;
-    protected final HashSet _ignoredEntries;
+    protected final HashSet<String> _ignoredEntries;
     protected final boolean _valueTypeIsStatic;
     protected final JavaType _keyType;
     protected final JavaType _valueType;
-    protected JsonSerializer _keySerializer;
-    protected JsonSerializer _valueSerializer;
+    protected JsonSerializer<Object> _keySerializer;
+    protected JsonSerializer<Object> _valueSerializer;
     protected final TypeSerializer _valueTypeSerializer;
     protected PropertySerializerMap _dynamicValueSerializers;
 
-    protected MapSerializer(HashSet var1, JavaType var2, JavaType var3, boolean var4, TypeSerializer var5, JsonSerializer var6, JsonSerializer var7) {
+    protected MapSerializer(
+        HashSet<String> var1, JavaType var2, JavaType var3, boolean var4, TypeSerializer var5, JsonSerializer<?> var6, JsonSerializer<?> var7
+    ) {
         super(Map.class, false);
         this._ignoredEntries = var1;
         this._keyType = var2;
@@ -51,7 +53,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         this._property = null;
     }
 
-    protected MapSerializer(MapSerializer var1, BeanProperty var2, JsonSerializer var3, JsonSerializer var4, HashSet var5) {
+    protected MapSerializer(MapSerializer var1, BeanProperty var2, JsonSerializer<?> var3, JsonSerializer<?> var4, HashSet<String> var5) {
         super(Map.class, false);
         this._ignoredEntries = var5;
         this._keyType = var1._keyType;
@@ -81,11 +83,13 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         return new MapSerializer(this, var1);
     }
 
-    public MapSerializer withResolved(BeanProperty var1, JsonSerializer var2, JsonSerializer var3, HashSet var4) {
+    public MapSerializer withResolved(BeanProperty var1, JsonSerializer<?> var2, JsonSerializer<?> var3, HashSet<String> var4) {
         return new MapSerializer(this, var1, var2, var3, var4);
     }
 
-    public static MapSerializer construct(String[] var0, JavaType var1, boolean var2, TypeSerializer var3, JsonSerializer var4, JsonSerializer var5) {
+    public static MapSerializer construct(
+        String[] var0, JavaType var1, boolean var2, TypeSerializer var3, JsonSerializer<Object> var4, JsonSerializer<Object> var5
+    ) {
         HashSet var6 = toSet(var0);
         JavaType var7;
         JavaType var8;
@@ -104,7 +108,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         return new MapSerializer(var6, var7, var8, var2, var3, var4, var5);
     }
 
-    private static HashSet toSet(String[] var0) {
+    private static HashSet<String> toSet(String[] var0) {
         if (var0 != null && var0.length != 0) {
             HashSet var1 = new HashSet(var0.length);
 
@@ -119,7 +123,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
     }
 
     @Override
-    public JsonSerializer createContextual(SerializerProvider var1, BeanProperty var2) {
+    public JsonSerializer<?> createContextual(SerializerProvider var1, BeanProperty var2) {
         JsonSerializer var3 = this._valueSerializer;
         if (var3 == null) {
             if (this._valueTypeIsStatic) {
@@ -158,23 +162,23 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
     }
 
     @Override
-    public JsonSerializer getContentSerializer() {
+    public JsonSerializer<?> getContentSerializer() {
         return this._valueSerializer;
     }
 
-    public boolean isEmpty(Map var1) {
+    public boolean isEmpty(Map<?, ?> var1) {
         return var1 == null || var1.isEmpty();
     }
 
-    public boolean hasSingleElement(Map var1) {
+    public boolean hasSingleElement(Map<?, ?> var1) {
         return var1.size() == 1;
     }
 
-    public JsonSerializer getKeySerializer() {
+    public JsonSerializer<?> getKeySerializer() {
         return this._keySerializer;
     }
 
-    public void serialize(Map var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serialize(Map<?, ?> var1, JsonGenerator var2, SerializerProvider var3) {
         var2.writeStartObject();
         if (!var1.isEmpty()) {
             if (var3.isEnabled(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)) {
@@ -191,7 +195,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         var2.writeEndObject();
     }
 
-    public void serializeWithType(Map var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
+    public void serializeWithType(Map<?, ?> var1, JsonGenerator var2, SerializerProvider var3, TypeSerializer var4) {
         var4.writeTypePrefixForObject(var1, var2);
         if (!var1.isEmpty()) {
             if (var3.isEnabled(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)) {
@@ -208,7 +212,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         var4.writeTypeSuffixForObject(var1, var2);
     }
 
-    public void serializeFields(Map var1, JsonGenerator var2, SerializerProvider var3) {
+    public void serializeFields(Map<?, ?> var1, JsonGenerator var2, SerializerProvider var3) {
         if (this._valueTypeSerializer != null) {
             this.serializeTypedFields(var1, var2, var3);
         } else {
@@ -256,7 +260,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         }
     }
 
-    protected void serializeFieldsUsing(Map var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer var4) {
+    protected void serializeFieldsUsing(Map<?, ?> var1, JsonGenerator var2, SerializerProvider var3, JsonSerializer<Object> var4) {
         JsonSerializer var5 = this._keySerializer;
         HashSet var6 = this._ignoredEntries;
         TypeSerializer var7 = this._valueTypeSerializer;
@@ -292,7 +296,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         }
     }
 
-    protected void serializeTypedFields(Map var1, JsonGenerator var2, SerializerProvider var3) {
+    protected void serializeTypedFields(Map<?, ?> var1, JsonGenerator var2, SerializerProvider var3) {
         JsonSerializer var4 = this._keySerializer;
         JsonSerializer var5 = null;
         Class var6 = null;
@@ -340,7 +344,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         return this.createSchemaNode("object", true);
     }
 
-    protected final JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, Class var2, SerializerProvider var3) {
+    protected final JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, Class<?> var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4 = var1.findAndAddSerializer(var2, var3, this._property);
         if (var1 != var4.map) {
             this._dynamicValueSerializers = var4.map;
@@ -349,7 +353,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         return var4.serializer;
     }
 
-    protected final JsonSerializer _findAndAddDynamic(PropertySerializerMap var1, JavaType var2, SerializerProvider var3) {
+    protected final JsonSerializer<Object> _findAndAddDynamic(PropertySerializerMap var1, JavaType var2, SerializerProvider var3) {
         PropertySerializerMap$SerializerAndMapResult var4 = var1.findAndAddSerializer(var2, var3, this._property);
         if (var1 != var4.map) {
             this._dynamicValueSerializers = var4.map;
@@ -358,7 +362,7 @@ public class MapSerializer extends ContainerSerializer implements ContextualSeri
         return var4.serializer;
     }
 
-    protected Map _orderEntries(Map var1) {
+    protected Map<?, ?> _orderEntries(Map<?, ?> var1) {
         return var1 instanceof SortedMap ? var1 : new TreeMap(var1);
     }
 }

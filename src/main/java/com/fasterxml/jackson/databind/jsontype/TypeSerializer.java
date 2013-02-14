@@ -28,15 +28,15 @@ public abstract class TypeSerializer {
 
     public abstract void writeTypeSuffixForArray(Object object, JsonGenerator jsonGenerator);
 
-    public void writeTypePrefixForScalar(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForScalar(Object var1, JsonGenerator var2, Class<?> var3) {
         this.writeTypePrefixForScalar(var1, var2);
     }
 
-    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForObject(Object var1, JsonGenerator var2, Class<?> var3) {
         this.writeTypePrefixForObject(var1, var2);
     }
 
-    public void writeTypePrefixForArray(Object var1, JsonGenerator var2, Class var3) {
+    public void writeTypePrefixForArray(Object var1, JsonGenerator var2, Class<?> var3) {
         this.writeTypePrefixForArray(var1, var2);
     }
 

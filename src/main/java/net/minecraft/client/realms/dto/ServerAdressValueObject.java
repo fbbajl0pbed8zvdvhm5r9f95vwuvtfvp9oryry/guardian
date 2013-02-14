@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ServerAdressValueObject extends ValueObject {
-    public String serverAddress;
+    public String address;
 }
 

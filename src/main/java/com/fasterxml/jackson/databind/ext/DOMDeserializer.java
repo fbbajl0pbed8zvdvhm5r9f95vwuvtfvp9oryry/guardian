@@ -10,15 +10,15 @@ import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
 @Environment(EnvType.CLIENT)
-public abstract class DOMDeserializer extends FromStringDeserializer {
+public abstract class DOMDeserializer<T> extends FromStringDeserializer<T> {
     static final DocumentBuilderFactory _parserFactory = DocumentBuilderFactory.newInstance();
 
-    protected DOMDeserializer(Class var1) {
+    protected DOMDeserializer(Class<T> var1) {
         super(var1);
     }
 
     @Override
-    public abstract Object _deserialize(String string, DeserializationContext deserializationContext);
+    public abstract T _deserialize(String string, DeserializationContext deserializationContext);
 
     protected final Document parse(String var1) {
         try {

@@ -1,6 +1,7 @@
 package com.fasterxml.jackson.databind.annotation;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotation;
+import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.JsonSerializer$None;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -14,17 +15,17 @@ import net.fabricmc.api.Environment;
 @JacksonAnnotation
 @Environment(EnvType.CLIENT)
 public @interface JsonSerialize {
-    Class using() default JsonSerializer$None.class;
+    Class<? extends JsonSerializer<?>> using() default JsonSerializer$None.class;
 
-    Class contentUsing() default JsonSerializer$None.class;
+    Class<? extends JsonSerializer<?>> contentUsing() default JsonSerializer$None.class;
 
-    Class keyUsing() default JsonSerializer$None.class;
+    Class<? extends JsonSerializer<?>> keyUsing() default JsonSerializer$None.class;
 
-    Class as() default NoClass.class;
+    Class<?> as() default NoClass.class;
 
-    Class keyAs() default NoClass.class;
+    Class<?> keyAs() default NoClass.class;
 
-    Class contentAs() default NoClass.class;
+    Class<?> contentAs() default NoClass.class;
 
     JsonSerialize$Typing typing() default JsonSerialize$Typing.DYNAMIC;
 

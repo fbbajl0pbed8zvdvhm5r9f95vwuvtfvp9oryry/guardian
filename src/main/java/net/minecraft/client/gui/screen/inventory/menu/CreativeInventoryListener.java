@@ -17,7 +17,7 @@ public class CreativeInventoryListener implements InventoryMenuListener {
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu var1, List var2) {
+    public void onMenuChanged(InventoryMenu var1, List<ItemStack> var2) {
     }
 
     @Override

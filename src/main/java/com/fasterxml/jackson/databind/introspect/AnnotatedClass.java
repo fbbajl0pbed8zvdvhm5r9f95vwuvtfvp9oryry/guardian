@@ -21,20 +21,20 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public final class AnnotatedClass extends Annotated {
     private static final AnnotationMap[] NO_ANNOTATION_MAPS = new AnnotationMap[0];
-    protected final Class _class;
-    protected final List _superTypes;
+    protected final Class<?> _class;
+    protected final List<Class<?>> _superTypes;
     protected final AnnotationIntrospector _annotationIntrospector;
     protected final ClassIntrospector$MixInResolver _mixInResolver;
-    protected final Class _primaryMixIn;
+    protected final Class<?> _primaryMixIn;
     protected AnnotationMap _classAnnotations;
     protected boolean _creatorsResolved = false;
     protected AnnotatedConstructor _defaultConstructor;
-    protected List _constructors;
-    protected List _creatorMethods;
+    protected List<AnnotatedConstructor> _constructors;
+    protected List<AnnotatedMethod> _creatorMethods;
     protected AnnotatedMethodMap _memberMethods;
-    protected List _fields;
+    protected List<AnnotatedField> _fields;
 
-    private AnnotatedClass(Class var1, List var2, AnnotationIntrospector var3, ClassIntrospector$MixInResolver var4, AnnotationMap var5) {
+    private AnnotatedClass(Class<?> var1, List<Class<?>> var2, AnnotationIntrospector var3, ClassIntrospector$MixInResolver var4, AnnotationMap var5) {
         this._class = var1;
         this._superTypes = var2;
         this._annotationIntrospector = var3;
@@ -47,15 +47,15 @@ public final class AnnotatedClass extends Annotated {
         return new AnnotatedClass(this._class, this._superTypes, this._annotationIntrospector, this._mixInResolver, var1);
     }
 
-    public static AnnotatedClass construct(Class var0, AnnotationIntrospector var1, ClassIntrospector$MixInResolver var2) {
+    public static AnnotatedClass construct(Class<?> var0, AnnotationIntrospector var1, ClassIntrospector$MixInResolver var2) {
         return new AnnotatedClass(var0, ClassUtil.findSuperTypes(var0, null), var1, var2, null);
     }
 
-    public static AnnotatedClass constructWithoutSuperTypes(Class var0, AnnotationIntrospector var1, ClassIntrospector$MixInResolver var2) {
+    public static AnnotatedClass constructWithoutSuperTypes(Class<?> var0, AnnotationIntrospector var1, ClassIntrospector$MixInResolver var2) {
         return new AnnotatedClass(var0, Collections.emptyList(), var1, var2, null);
     }
 
-    public Class getAnnotated() {
+    public Class<?> getAnnotated() {
         return this._class;
     }
 
@@ -70,7 +70,7 @@ public final class AnnotatedClass extends Annotated {
     }
 
     @Override
-    public Annotation getAnnotation(Class var1) {
+    public <A extends Annotation> A getAnnotation(Class<A> var1) {
         if (this._classAnnotations == null) {
             this.resolveClassAnnotations();
         }
@@ -84,7 +84,7 @@ public final class AnnotatedClass extends Annotated {
     }
 
     @Override
-    public Class getRawType() {
+    public Class<?> getRawType() {
         return this._class;
     }
 
@@ -121,7 +121,7 @@ public final class AnnotatedClass extends Annotated {
         return this._defaultConstructor;
     }
 
-    public List getConstructors() {
+    public List<AnnotatedConstructor> getConstructors() {
         if (!this._creatorsResolved) {
             this.resolveCreators();
         }
@@ -129,7 +129,7 @@ public final class AnnotatedClass extends Annotated {
         return this._constructors;
     }
 
-    public List getStaticMethods() {
+    public List<AnnotatedMethod> getStaticMethods() {
         if (!this._creatorsResolved) {
             this.resolveCreators();
         }
@@ -137,7 +137,7 @@ public final class AnnotatedClass extends Annotated {
         return this._creatorMethods;
     }
 
-    public Iterable memberMethods() {
+    public Iterable<AnnotatedMethod> memberMethods() {
         if (this._memberMethods == null) {
             this.resolveMemberMethods();
         }
@@ -153,7 +153,7 @@ public final class AnnotatedClass extends Annotated {
         return this._memberMethods.size();
     }
 
-    public AnnotatedMethod findMethod(String var1, Class[] var2) {
+    public AnnotatedMethod findMethod(String var1, Class<?>[] var2) {
         if (this._memberMethods == null) {
             this.resolveMemberMethods();
         }
@@ -169,7 +169,7 @@ public final class AnnotatedClass extends Annotated {
         return this._fields.size();
     }
 
-    public Iterable fields() {
+    public Iterable<AnnotatedField> fields() {
         if (this._fields == null) {
             this.resolveFields();
         }
@@ -230,7 +230,7 @@ public final class AnnotatedClass extends Annotated {
                 int var9 = this._constructors.size();
 
                 while (--var9 >= 0) {
-                    if (this._annotationIntrospector.hasIgnoreMarker((AnnotatedMember)this._constructors.get(var9))) {
+                    if (this._annotationIntrospector.hasIgnoreMarker(this._constructors.get(var9))) {
                         this._constructors.remove(var9);
                     }
                 }
@@ -264,7 +264,7 @@ public final class AnnotatedClass extends Annotated {
                 int var12 = this._creatorMethods.size();
 
                 while (--var12 >= 0) {
-                    if (this._annotationIntrospector.hasIgnoreMarker((AnnotatedMember)this._creatorMethods.get(var12))) {
+                    if (this._annotationIntrospector.hasIgnoreMarker(this._creatorMethods.get(var12))) {
                         this._creatorMethods.remove(var12);
                     }
                 }
@@ -309,20 +309,20 @@ public final class AnnotatedClass extends Annotated {
     private void resolveFields() {
         Map var1 = this._findFields(this._class, null);
         if (var1 != null && var1.size() != 0) {
-            this._fields = new ArrayList(var1.size());
+            this._fields = new ArrayList<>(var1.size());
             this._fields.addAll(var1.values());
         } else {
             this._fields = Collections.emptyList();
         }
     }
 
-    protected void _addClassMixIns(AnnotationMap var1, Class var2) {
+    protected void _addClassMixIns(AnnotationMap var1, Class<?> var2) {
         if (this._mixInResolver != null) {
             this._addClassMixIns(var1, var2, this._mixInResolver.findMixInClassFor(var2));
         }
     }
 
-    protected void _addClassMixIns(AnnotationMap var1, Class var2, Class var3) {
+    protected void _addClassMixIns(AnnotationMap var1, Class<?> var2, Class<?> var3) {
         if (var3 != null) {
             this._addAnnotationsIfNotPresent(var1, var3.getDeclaredAnnotations());
 
@@ -332,7 +332,7 @@ public final class AnnotatedClass extends Annotated {
         }
     }
 
-    protected void _addConstructorMixIns(Class var1) {
+    protected void _addConstructorMixIns(Class<?> var1) {
         MemberKey[] var2 = null;
         int var3 = this._constructors == null ? 0 : this._constructors.size();
 
@@ -346,7 +346,7 @@ public final class AnnotatedClass extends Annotated {
                     var2 = new MemberKey[var3];
 
                     for (int var8 = 0; var8 < var3; var8++) {
-                        var2[var8] = new MemberKey(((AnnotatedConstructor)this._constructors.get(var8)).getAnnotated());
+                        var2[var8] = new MemberKey(this._constructors.get(var8).getAnnotated());
                     }
                 }
 
@@ -354,7 +354,7 @@ public final class AnnotatedClass extends Annotated {
 
                 for (int var9 = 0; var9 < var3; var9++) {
                     if (var10.equals(var2[var9])) {
-                        this._addMixOvers(var7, (AnnotatedConstructor)this._constructors.get(var9), true);
+                        this._addMixOvers(var7, this._constructors.get(var9), true);
                         break;
                     }
                 }
@@ -362,7 +362,7 @@ public final class AnnotatedClass extends Annotated {
         }
     }
 
-    protected void _addFactoryMixIns(Class var1) {
+    protected void _addFactoryMixIns(Class<?> var1) {
         MemberKey[] var2 = null;
         int var3 = this._creatorMethods.size();
 
@@ -372,7 +372,7 @@ public final class AnnotatedClass extends Annotated {
                     var2 = new MemberKey[var3];
 
                     for (int var8 = 0; var8 < var3; var8++) {
-                        var2[var8] = new MemberKey(((AnnotatedMethod)this._creatorMethods.get(var8)).getAnnotated());
+                        var2[var8] = new MemberKey(this._creatorMethods.get(var8).getAnnotated());
                     }
                 }
 
@@ -380,7 +380,7 @@ public final class AnnotatedClass extends Annotated {
 
                 for (int var9 = 0; var9 < var3; var9++) {
                     if (var10.equals(var2[var9])) {
-                        this._addMixOvers(var7, (AnnotatedMethod)this._creatorMethods.get(var9), true);
+                        this._addMixOvers(var7, this._creatorMethods.get(var9), true);
                         break;
                     }
                 }
@@ -388,7 +388,7 @@ public final class AnnotatedClass extends Annotated {
         }
     }
 
-    protected void _addMemberMethods(Class var1, AnnotatedMethodMap var2, Class var3, AnnotatedMethodMap var4) {
+    protected void _addMemberMethods(Class<?> var1, AnnotatedMethodMap var2, Class<?> var3, AnnotatedMethodMap var4) {
         if (var3 != null) {
             this._addMethodMixIns(var1, var2, var3, var4);
         }
@@ -415,7 +415,7 @@ public final class AnnotatedClass extends Annotated {
         }
     }
 
-    protected void _addMethodMixIns(Class var1, AnnotatedMethodMap var2, Class var3, AnnotatedMethodMap var4) {
+    protected void _addMethodMixIns(Class<?> var1, AnnotatedMethodMap var2, Class<?> var3, AnnotatedMethodMap var4) {
         ArrayList var5 = new ArrayList();
         var5.add(var3);
         ClassUtil.findSuperTypes(var3, var1, var5);
@@ -434,7 +434,7 @@ public final class AnnotatedClass extends Annotated {
         }
     }
 
-    protected Map _findFields(Class var1, Map var2) {
+    protected Map<String, AnnotatedField> _findFields(Class<?> var1, Map<String, AnnotatedField> var2) {
         Class var3 = var1.getSuperclass();
         if (var3 != null) {
             var2 = this._findFields(var3, var2);
@@ -460,7 +460,7 @@ public final class AnnotatedClass extends Annotated {
         return var2;
     }
 
-    protected void _addFieldMixIns(Class var1, Class var2, Map var3) {
+    protected void _addFieldMixIns(Class<?> var1, Class<?> var2, Map<String, AnnotatedField> var3) {
         ArrayList var4 = new ArrayList();
         var4.add(var2);
         ClassUtil.findSuperTypes(var2, var1, var4);
@@ -484,7 +484,7 @@ public final class AnnotatedClass extends Annotated {
             : new AnnotatedMethod(var1, this._collectRelevantAnnotations(var1.getDeclaredAnnotations()), null);
     }
 
-    protected AnnotatedConstructor _constructConstructor(Constructor var1, boolean var2) {
+    protected AnnotatedConstructor _constructConstructor(Constructor<?> var1, boolean var2) {
         if (this._annotationIntrospector == null) {
             return new AnnotatedConstructor(var1, this._emptyAnnotationMap(), this._emptyAnnotationMaps(var1.getParameterTypes().length));
         }
@@ -669,7 +669,7 @@ public final class AnnotatedClass extends Annotated {
         }
     }
 
-    protected void _addMixOvers(Constructor var1, AnnotatedConstructor var2, boolean var3) {
+    protected void _addMixOvers(Constructor<?> var1, AnnotatedConstructor var2, boolean var3) {
         this._addOrOverrideAnnotations(var2, var1.getDeclaredAnnotations());
         if (var3) {
             Annotation[][] var4 = var1.getParameterAnnotations();

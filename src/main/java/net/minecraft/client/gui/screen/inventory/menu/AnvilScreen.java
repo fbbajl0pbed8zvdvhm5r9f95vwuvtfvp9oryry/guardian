@@ -125,7 +125,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu var1, List var2) {
+    public void onMenuChanged(InventoryMenu var1, List<ItemStack> var2) {
         this.onSlotChanged(var1, 0, var1.getSlot(0).getItem());
     }
 
