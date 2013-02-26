@@ -11,7 +11,7 @@ public class TextureRegion {
     private final int originY;
     private final int width;
     private final int height;
-    private List<TextureRegion> subSlots;
+    private List subSlots;
     private SpriteHolder sprite;
 
     public TextureRegion(int var1, int var2, int var3, int var4) {
@@ -19,23 +19,6 @@ public class TextureRegion {
         this.originY = var2;
         this.width = var3;
         this.height = var4;
-    }
-
-    @Override
-    public String toString() {
-        return "Slot{originX="
-            + this.originX
-            + ", originY="
-            + this.originY
-            + ", width="
-            + this.width
-            + ", height="
-            + this.height
-            + ", texture="
-            + this.sprite
-            + ", subSlots="
-            + this.subSlots
-            + '}';
     }
 
     public SpriteHolder getSprite() {
@@ -64,7 +47,7 @@ public class TextureRegion {
             }
 
             if (this.subSlots == null) {
-                this.subSlots = new ArrayList<>(1);
+                this.subSlots = new ArrayList(1);
                 this.subSlots.add(new TextureRegion(this.originX, this.originY, var2, var3));
                 int var4 = this.width - var2;
                 int var5 = this.height - var3;
@@ -97,7 +80,7 @@ public class TextureRegion {
         }
     }
 
-    public void collectRegions(List<TextureRegion> var1) {
+    public void collectRegions(List var1) {
         if (this.sprite != null) {
             var1.add(this);
         } else if (this.subSlots != null) {
@@ -105,6 +88,23 @@ public class TextureRegion {
                 var3.collectRegions(var1);
             }
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Slot{originX="
+            + this.originX
+            + ", originY="
+            + this.originY
+            + ", width="
+            + this.width
+            + ", height="
+            + this.height
+            + ", texture="
+            + this.sprite
+            + ", subSlots="
+            + this.subSlots
+            + '}';
     }
 }
 

@@ -51,7 +51,7 @@ public class MultiplayerScreen extends Screen {
     private LanServerDetector lanServerDetector;
     private int ticks;
     private boolean initialized;
-    private List<LanServer> lanServers = Collections.emptyList();
+    private List lanServers = Collections.emptyList();
 
     public MultiplayerScreen(Screen var1) {
         this.parent = var1;
@@ -220,7 +220,7 @@ public class MultiplayerScreen extends Screen {
                     }
                 }
             } else if (var1 == '\r') {
-                this.buttonClicked(this.buttons.get(2));
+                this.buttonClicked((ButtonWidget)this.buttons.get(2));
             } else {
                 super.keyPressed(var1, var2);
             }
@@ -246,7 +246,7 @@ public class MultiplayerScreen extends Screen {
         } else {
             var1 -= this.servers.size();
             if (var1 < this.lanServers.size()) {
-                LanServer var2 = this.lanServers.get(var1);
+                LanServer var2 = (LanServer)this.lanServers.get(var1);
                 this.connect(new ServerListEntry(var2.getMotd(), var2.getPort()));
             }
         }
@@ -302,7 +302,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 59;
+                    var0.protocol = 60;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -325,7 +325,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 57;
+                var0.protocol = 58;
             }
         } finally {
             try {

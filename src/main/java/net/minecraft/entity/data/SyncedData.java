@@ -19,13 +19,13 @@ import net.minecraft.util.math.Vec3i;
 
 public class SyncedData {
     private boolean empty = true;
-    private static final HashMap<Class<?>, Integer> DATA_TYPES = new HashMap<>();
-    private final Map<Integer, SyncedData__Entry> entries = new HashMap<>();
+    private static final HashMap DATA_TYPES = new HashMap();
+    private final Map entries = new HashMap();
     private boolean dirty;
     private ReadWriteLock lock = new ReentrantReadWriteLock();
 
-    public <T> void register(int var1, T var2) {
-        Integer var3 = DATA_TYPES.get(var2.getClass());
+    public void register(int var1, Object var2) {
+        Integer var3 = (Integer)DATA_TYPES.get(var2.getClass());
         if (var3 == null) {
             throw new IllegalArgumentException("Unknown data type: " + var2.getClass());
         }
@@ -78,7 +78,7 @@ public class SyncedData {
 
         SyncedData__Entry var2;
         try {
-            var2 = this.entries.get(var1);
+            var2 = (SyncedData__Entry)this.entries.get(var1);
         } catch (Throwable var6) {
             CrashReport var4 = CrashReport.of(var6, "Getting synched entity data");
             CrashReportCategory var5 = var4.addCategory("Synched entity data");
@@ -90,7 +90,7 @@ public class SyncedData {
         return var2;
     }
 
-    public <T> void update(int var1, T var2) {
+    public void update(int var1, Object var2) {
         SyncedData__Entry var3 = this.getEntry(var1);
         if (!var2.equals(var3.getValue())) {
             var3.setValue(var2);
@@ -108,7 +108,7 @@ public class SyncedData {
         return this.dirty;
     }
 
-    public static void writeEntries(List<SyncedData__Entry> var0, DataOutputStream var1) {
+    public static void writeEntries(List var0, DataOutputStream var1) {
         if (var0 != null) {
             for (SyncedData__Entry var3 : var0) {
                 writeEntry(var1, var3);
@@ -118,7 +118,7 @@ public class SyncedData {
         var1.writeByte(127);
     }
 
-    public List<SyncedData__Entry> collectDirty() {
+    public List collectDirty() {
         ArrayList var1 = null;
         if (this.dirty) {
             this.lock.readLock().lock();
@@ -152,7 +152,7 @@ public class SyncedData {
         var1.writeByte(127);
     }
 
-    public List<SyncedData__Entry> getAll() {
+    public List getAll() {
         ArrayList var1 = null;
         this.lock.readLock().lock();
 
@@ -199,7 +199,7 @@ public class SyncedData {
         }
     }
 
-    public static List<SyncedData__Entry> readEntries(DataInputStream var0) {
+    public static List readEntries(DataInputStream var0) {
         ArrayList var1 = null;
 
         for (byte var2 = var0.readByte(); var2 != 127; var2 = var0.readByte()) {
@@ -243,11 +243,11 @@ public class SyncedData {
     }
 
     @Environment(EnvType.CLIENT)
-    public void update(List<SyncedData__Entry> var1) {
+    public void update(List var1) {
         this.lock.writeLock().lock();
 
         for (SyncedData__Entry var3 : var1) {
-            SyncedData__Entry var4 = this.entries.get(var3.getId());
+            SyncedData__Entry var4 = (SyncedData__Entry)this.entries.get(var3.getId());
             if (var4 != null) {
                 var4.setValue(var3.getValue());
             }

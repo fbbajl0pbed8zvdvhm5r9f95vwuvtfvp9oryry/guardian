@@ -6,7 +6,7 @@ import java.util.Random;
 import net.minecraft.world.World;
 
 public abstract class StructureStart {
-    protected LinkedList<StructurePiece> pieces = new LinkedList<>();
+    protected LinkedList pieces = new LinkedList();
     protected StructureBox bounds;
 
     protected StructureStart() {
@@ -16,7 +16,7 @@ public abstract class StructureStart {
         return this.bounds;
     }
 
-    public LinkedList<StructurePiece> getPieces() {
+    public LinkedList getPieces() {
         return this.pieces;
     }
 

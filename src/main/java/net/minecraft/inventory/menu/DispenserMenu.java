@@ -37,7 +37,7 @@ public class DispenserMenu extends InventoryMenu {
     @Override
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
         ItemStack var3 = null;
-        InventorySlot var4 = this.slots.get(var2);
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
         if (var4 != null && var4.hasItem()) {
             ItemStack var5 = var4.getItem();
             var3 = var5.copy();

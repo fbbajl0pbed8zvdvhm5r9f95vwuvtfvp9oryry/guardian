@@ -29,7 +29,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
-    private final List<PendingCommand> pendingCommands = Collections.synchronizedList(new ArrayList<>());
+    private final List pendingCommands = Collections.synchronizedList(new ArrayList());
     private final Logger logger;
     private QueryResponseHandler queryResponseHandler;
     private RconServer rconServer;
@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 13w07a");
+        this.getLogger().info("Starting minecraft server version 13w09a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -242,7 +242,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     public void runPendingCommands() {
         while (!this.pendingCommands.isEmpty()) {
-            PendingCommand var1 = this.pendingCommands.remove(0);
+            PendingCommand var1 = (PendingCommand)this.pendingCommands.remove(0);
             this.getCommandHandler().run(var1.source, var1.command);
         }
     }

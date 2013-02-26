@@ -19,25 +19,24 @@ import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public abstract class EntityRenderer<T extends Entity> {
+public abstract class EntityRenderer {
     protected EntityRenderDispatcher dispatcher;
     private Model model = new HumanoidModel();
     protected BlockRenderer blockRenderer = new BlockRenderer();
     protected float shadowSize = 0.0F;
     protected float shadowDarkness = 1.0F;
 
-    public abstract void render(T entity, double d, double e, double f, float g, float h);
+    public abstract void render(Entity entity, double d, double e, double f, float g, float h);
 
     protected void bindTexture(String var1) {
-        TextureManager var2 = this.dispatcher.textureManager;
-        var2.bind(var2.load(var1));
+        this.dispatcher.textureManager.bind(var1);
     }
 
     protected boolean bindHttpTexture(String var1, String var2) {
         TextureManager var3 = this.dispatcher.textureManager;
         int var4 = var3.loadHttpTexture(var1, var2);
         if (var4 >= 0) {
-            var3.bind(var4);
+            GL11.glBindTexture(3553, var4);
             return true;
         } else {
             return false;
@@ -102,59 +101,58 @@ public abstract class EntityRenderer<T extends Entity> {
     private void renderShadow(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
-        TextureManager var10 = this.dispatcher.textureManager;
-        var10.bind(var10.load("%clamp%/misc/shadow.png"));
-        World var11 = this.getWorld();
+        this.dispatcher.textureManager.bind("%clamp%/misc/shadow.png");
+        World var10 = this.getWorld();
         GL11.glDepthMask(false);
-        float var12 = this.shadowSize;
+        float var11 = this.shadowSize;
         if (var1 instanceof MobEntity) {
-            MobEntity var13 = (MobEntity)var1;
-            var12 *= var13.getShadowSizeModifier();
-            if (var13.isBaby()) {
-                var12 *= 0.5F;
+            MobEntity var12 = (MobEntity)var1;
+            var11 *= var12.getShadowSizeModifier();
+            if (var12.isBaby()) {
+                var11 *= 0.5F;
             }
         }
 
-        double var36 = var1.prevX + (var1.x - var1.prevX) * var9;
-        double var15 = var1.prevY + (var1.y - var1.prevY) * var9 + var1.getShadowHeightOffset();
-        double var17 = var1.prevZ + (var1.z - var1.prevZ) * var9;
-        int var19 = MathHelper.floor(var36 - var12);
-        int var20 = MathHelper.floor(var36 + var12);
-        int var21 = MathHelper.floor(var15 - var12);
-        int var22 = MathHelper.floor(var15);
-        int var23 = MathHelper.floor(var17 - var12);
-        int var24 = MathHelper.floor(var17 + var12);
-        double var25 = var2 - var36;
-        double var27 = var4 - var15;
-        double var29 = var6 - var17;
-        Tesselator var31 = Tesselator.INSTANCE;
-        var31.begin();
+        double var35 = var1.prevX + (var1.x - var1.prevX) * var9;
+        double var14 = var1.prevY + (var1.y - var1.prevY) * var9 + var1.getShadowHeightOffset();
+        double var16 = var1.prevZ + (var1.z - var1.prevZ) * var9;
+        int var18 = MathHelper.floor(var35 - var11);
+        int var19 = MathHelper.floor(var35 + var11);
+        int var20 = MathHelper.floor(var14 - var11);
+        int var21 = MathHelper.floor(var14);
+        int var22 = MathHelper.floor(var16 - var11);
+        int var23 = MathHelper.floor(var16 + var11);
+        double var24 = var2 - var35;
+        double var26 = var4 - var14;
+        double var28 = var6 - var16;
+        Tesselator var30 = Tesselator.INSTANCE;
+        var30.begin();
 
-        for (int var32 = var19; var32 <= var20; var32++) {
-            for (int var33 = var21; var33 <= var22; var33++) {
-                for (int var34 = var23; var34 <= var24; var34++) {
-                    int var35 = var11.getBlock(var32, var33 - 1, var34);
-                    if (var35 > 0 && var11.getRawBrightness(var32, var33, var34) > 3) {
+        for (int var31 = var18; var31 <= var19; var31++) {
+            for (int var32 = var20; var32 <= var21; var32++) {
+                for (int var33 = var22; var33 <= var23; var33++) {
+                    int var34 = var10.getBlock(var31, var32 - 1, var33);
+                    if (var34 > 0 && var10.getRawBrightness(var31, var32, var33) > 3) {
                         this.renderShadowOnBlock(
-                            Block.BY_ID[var35],
+                            Block.BY_ID[var34],
                             var2,
                             var4 + var1.getShadowHeightOffset(),
                             var6,
+                            var31,
                             var32,
                             var33,
-                            var34,
                             var8,
-                            var12,
-                            var25,
-                            var27 + var1.getShadowHeightOffset(),
-                            var29
+                            var11,
+                            var24,
+                            var26 + var1.getShadowHeightOffset(),
+                            var28
                         );
                     }
                 }
             }
         }
 
-        var31.end();
+        var30.end();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(3042);
         GL11.glDepthMask(true);

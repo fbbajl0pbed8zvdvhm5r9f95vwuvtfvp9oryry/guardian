@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class CreditsScreen extends Screen {
     private int ticksOpen = 0;
-    private List<String> creditTextLines;
+    private List creditTextLines;
     private int creditsHeight = 0;
     private float speed = 0.5F;
 
@@ -50,7 +50,7 @@ public class CreditsScreen extends Screen {
     @Override
     public void init() {
         if (this.creditTextLines == null) {
-            this.creditTextLines = new ArrayList<>();
+            this.creditTextLines = new ArrayList();
 
             try {
                 String var1 = "";
@@ -97,7 +97,7 @@ public class CreditsScreen extends Screen {
 
     private void renderBackground(int var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
-        GL11.glBindTexture(3553, this.minecraft.textureManager.load("%blur%/gui/background.png"));
+        this.minecraft.textureManager.bind("%blur%/gui/background.png");
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var5 = this.width;
@@ -135,7 +135,7 @@ public class CreditsScreen extends Screen {
         float var8 = -(this.ticksOpen + var3) * this.speed;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var8, 0.0F);
-        GL11.glBindTexture(3553, this.minecraft.textureManager.load("/title/mclogo.png"));
+        this.minecraft.textureManager.bind("/title/mclogo.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.drawTexture(var6, var7, 0, 0, 155, 44);
         this.drawTexture(var6 + 155, var7, 0, 45, 155, 44);
@@ -151,7 +151,7 @@ public class CreditsScreen extends Screen {
             }
 
             if (var9 + var8 + 12.0F + 8.0F > 0.0F && var9 + var8 < this.height) {
-                String var13 = this.creditTextLines.get(var10);
+                String var13 = (String)this.creditTextLines.get(var10);
                 if (var13.startsWith("[C]")) {
                     this.textRenderer.drawWithShadow(var13.substring(3), var6 + (var5 - this.textRenderer.getWidth(var13.substring(3))) / 2, var9, 16777215);
                 } else {
@@ -164,7 +164,7 @@ public class CreditsScreen extends Screen {
         }
 
         GL11.glPopMatrix();
-        GL11.glBindTexture(3553, this.minecraft.textureManager.load("%blur%/misc/vignette.png"));
+        this.minecraft.textureManager.bind("%blur%/misc/vignette.png");
         GL11.glEnable(3042);
         GL11.glBlendFunc(0, 769);
         var4.begin();

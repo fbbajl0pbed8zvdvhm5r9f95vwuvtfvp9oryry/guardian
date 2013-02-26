@@ -79,7 +79,7 @@ public class MapRenderer {
         var17.end();
         GL11.glEnable(3008);
         GL11.glDisable(3042);
-        var2.bind(var2.load("/misc/mapicons.png"));
+        var2.bind("/misc/mapicons.png");
         int var19 = 0;
 
         for (SavedMapData__Decoration var21 : var3.decorations.values()) {

@@ -87,7 +87,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
-    private Map<Class<? extends Entity>, EntityRenderer<? extends Entity>> renderers = new HashMap<>();
+    private Map renderers = new HashMap();
     public static EntityRenderDispatcher INSTANCE = new EntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double offsetX;
@@ -167,8 +167,8 @@ public class EntityRenderDispatcher {
         }
     }
 
-    public <T extends Entity> EntityRenderer<T> getRenderer(Class<? extends Entity> var1) {
-        EntityRenderer var2 = this.renderers.get(var1);
+    public EntityRenderer getRenderer(Class var1) {
+        EntityRenderer var2 = (EntityRenderer)this.renderers.get(var1);
         if (var2 == null && var1 != Entity.class) {
             var2 = this.getRenderer(var1.getSuperclass());
             this.renderers.put(var1, var2);
@@ -177,8 +177,8 @@ public class EntityRenderDispatcher {
         return var2;
     }
 
-    public <T extends Entity> EntityRenderer<T> getRenderer(Entity var1) {
-        return this.getRenderer((Class<? extends Entity>)var1.getClass());
+    public EntityRenderer getRenderer(Entity var1) {
+        return this.getRenderer(var1.getClass());
     }
 
     public void prepare(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, MobEntity var5, GameOptions var6, float var7) {

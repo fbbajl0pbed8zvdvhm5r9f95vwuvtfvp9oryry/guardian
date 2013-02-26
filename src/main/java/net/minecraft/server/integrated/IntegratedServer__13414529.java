@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class IntegratedServer__13414529 implements Callable<String> {
+class IntegratedServer__13414529 implements Callable {
     IntegratedServer__13414529(IntegratedServer var1) {
         this.f_07142909 = var1;
     }

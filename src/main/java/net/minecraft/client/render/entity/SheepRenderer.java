@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.passive.animal.SheepEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SheepRenderer extends MobRenderer<SheepEntity> {
+public class SheepRenderer extends MobRenderer {
     public SheepRenderer(Model var1, Model var2, float var3) {
         super(var1, var3);
         this.setDecorationModel(var2);

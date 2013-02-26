@@ -71,8 +71,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public float lastBob;
     public float bob;
     public String name;
-    @Environment(EnvType.CLIENT)
-    public String cape;
     public int xpCooldown = 0;
     public double lastCapeX;
     public double lastCapeY;
@@ -84,9 +82,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public Vec3i sleepingPos;
     private int sleepingTime;
     public float sleepingCameraOffsetX;
-    public float sleepingCameraOffsetZ;
     @Environment(EnvType.CLIENT)
     public float sleepingCameraOffsetY;
+    public float sleepingCameraOffsetZ;
     private Vec3i spawnPoint;
     private boolean respawnForced;
     private Vec3i minecartTravelStartPos;
@@ -334,6 +332,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     @Override
+    public void startRiding(Entity var1) {
+        if (this.vehicle == var1) {
+            this.dismount(var1);
+            this.vehicle.rider = null;
+            this.vehicle = null;
+        } else {
+            super.startRiding(var1);
+        }
+    }
+
+    @Override
     public void rideTick() {
         double var1 = this.x;
         double var3 = this.y;
@@ -351,11 +360,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    @Override
-    protected void aiTick() {
-        this.updateArmSwing();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void resetPos() {
@@ -364,6 +368,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.resetPos();
         this.setHealth(this.getMaxHealth());
         this.deathTicks = 0;
+    }
+
+    @Override
+    protected void aiTick() {
+        this.updateArmSwing();
     }
 
     @Override
@@ -591,7 +600,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.put("Inventory", this.inventory.writeNbt(new NbtList<>()));
+        var1.put("Inventory", this.inventory.writeNbt(new NbtList()));
         var1.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         var1.putBoolean("Sleeping", this.sleeping);
         var1.putShort("SleepTimer", (short)this.sleepingTime);
@@ -923,10 +932,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void addEnchantedCritParticles(Entity var1) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public void remove() {
         super.remove();
@@ -934,6 +939,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         if (this.menu != null) {
             this.menu.close(this);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
     }
 
     @Override
@@ -1080,6 +1089,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return var2 && var6 && var7 ? var1 : null;
     }
 
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1100,13 +1114,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return 0.0F;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     public boolean isSleepingLongEnough() {
         return this.sleeping && this.sleepingTime >= 100;
+    }
+
+    protected void setHidesCape(int var1, boolean var2) {
+        byte var3 = this.syncedData.getByte(16);
+        if (var2) {
+            this.syncedData.update(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1117,15 +1135,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Environment(EnvType.CLIENT)
     protected boolean hidesCape(int var1) {
         return (this.syncedData.getByte(16) & 1 << var1) != 0;
-    }
-
-    protected void setHidesCape(int var1, boolean var2) {
-        byte var3 = this.syncedData.getByte(16);
-        if (var2) {
-            this.syncedData.update(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
-        }
     }
 
     public void addMessage(String var1) {
@@ -1269,6 +1278,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
+    @Override
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getItemSprite(ItemStack var1, int var2) {
@@ -1297,11 +1311,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         return var3;
-    }
-
-    @Override
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
     }
 
     @Override
@@ -1436,6 +1445,12 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return super.customNameVisible();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean renderCustomName() {
+        return true;
+    }
+
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1455,12 +1470,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
 
         this.enderchest = var1.enderchest;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean renderCustomName() {
-        return true;
     }
 
     @Override
@@ -1512,14 +1521,25 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.inventory.armor;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasLiquidCollision() {
-        return !this.abilities.flying;
+    public boolean isInvisibleTo(PlayerEntity var1) {
+        if (!this.isInvisible()) {
+            return false;
+        }
+
+        Team var2 = this.getScoreboardTeam();
+        return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hidesCape() {
         return this.hidesCape(1);
+    }
+
+    @Override
+    public boolean hasLiquidCollision() {
+        return !this.abilities.flying;
     }
 
     public Scoreboard getScoreboard() {

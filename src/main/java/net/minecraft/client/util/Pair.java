@@ -4,17 +4,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Pair<A, B> {
-    private final A left;
-    private final B right;
+public class Pair {
+    private final Object left;
+    private final Object right;
 
-    protected Pair(A var1, B var2) {
-        this.left = (A)var1;
-        this.right = (B)var2;
+    protected Pair(Object var1, Object var2) {
+        this.left = var1;
+        this.right = var2;
     }
 
-    public static <A, B> Pair<A, B> of(A var0, B var1) {
-        return new Pair<>((A)var0, (B)var1);
+    public static Pair of(Object var0, Object var1) {
+        return new Pair(var0, var1);
     }
 
     public String m_98728723(String var1) {

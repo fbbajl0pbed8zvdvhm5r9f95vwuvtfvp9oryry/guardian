@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class PlayerRenderer extends MobRenderer<PlayerEntity> {
+public class PlayerRenderer extends MobRenderer {
     private HumanoidModel player = (HumanoidModel)this.model;
     private HumanoidModel armor1 = new HumanoidModel(1.0F);
     private HumanoidModel armor2 = new HumanoidModel(0.5F);
@@ -28,6 +28,10 @@ public class PlayerRenderer extends MobRenderer<PlayerEntity> {
 
     public PlayerRenderer() {
         super(new HumanoidModel(0.0F), 0.5F);
+    }
+
+    protected void bindTexture(PlayerEntity var1) {
+        this.bindHttpTexture(var1.skin, var1.getTexture());
     }
 
     protected int bindTexture(PlayerEntity var1, int var2, float var3) {

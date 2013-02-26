@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class JsonObjectNodeBuilder__28308777 extends HashMap<JsonStringNode, JsonNode> {
+class JsonObjectNodeBuilder__28308777 extends HashMap {
     JsonObjectNodeBuilder__28308777(JsonObjectNodeBuilder var1) {
         this.f_02936450 = var1;
 

@@ -33,7 +33,7 @@ public class FireworksItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.hasNbt()) {
             NbtCompound var5 = var1.getNbt().getCompound("Fireworks");
             if (var5 != null) {

@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class GameRenderer__04606502 implements Callable<String> {
+class GameRenderer__04606502 implements Callable {
     GameRenderer__04606502(GameRenderer var1, Window var2) {
         this.f_52948850 = var1;
         this.f_94097268 = var2;

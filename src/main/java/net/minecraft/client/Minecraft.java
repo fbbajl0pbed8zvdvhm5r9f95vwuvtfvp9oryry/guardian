@@ -57,7 +57,6 @@ import net.minecraft.client.sound.SoundEngine;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
-import net.minecraft.client.world.color.WaterColors;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -239,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w07a");
+        Display.setTitle("Minecraft Minecraft 13w09a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -270,7 +269,6 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             this.textRenderer.setBidirectional(Language.isRightToLeft(this.options.language));
         }
 
-        WaterColors.set(this.textureManager.getColors("/misc/watercolor.png"));
         GrassColors.set(this.textureManager.getColors("/misc/grasscolor.png"));
         FoliageColors.set(this.textureManager.getColors("/misc/foliagecolor.png"));
         this.gameRenderer = new GameRenderer(this);
@@ -334,7 +332,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         GL11.glEnable(3553);
         GL11.glDisable(2912);
         Tesselator var2 = Tesselator.INSTANCE;
-        GL11.glBindTexture(3553, this.textureManager.load("/title/mojang.png"));
+        this.textureManager.bind("/title/mojang.png");
         var2.begin();
         var2.color(16777215);
         var2.vertex(0.0, this.height, 0.0, 0.0, 0.0);
@@ -1035,7 +1033,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             this.interactionManager.tick();
         }
 
-        GL11.glBindTexture(3553, this.textureManager.load("/terrain.png"));
+        this.textureManager.bind("/terrain.png");
         this.profiler.swap("textures");
         if (!this.paused) {
             this.textureManager.tick();
@@ -1547,76 +1545,81 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         boolean var3 = true;
         boolean var4 = false;
         String var5 = "Player" + getTime() % 1000L;
+        String var6 = var5;
         if (var0.length > 0) {
-            var5 = var0[0];
+            var6 = var0[0];
         }
 
-        String var6 = "-";
+        String var7 = "-";
         if (var0.length > 1) {
-            var6 = var0[1];
+            var7 = var0[1];
         }
 
-        ArrayList var7 = new ArrayList();
+        ArrayList var8 = new ArrayList();
 
-        for (int var8 = 2; var8 < var0.length; var8++) {
-            String var9 = var0[var8];
-            String var10 = var8 == var0.length - 1 ? null : var0[var8 + 1];
-            boolean var11 = false;
-            if (var9.equals("-demo") || var9.equals("--demo")) {
+        for (int var9 = 2; var9 < var0.length; var9++) {
+            String var10 = var0[var9];
+            String var11 = var9 == var0.length - 1 ? null : var0[var9 + 1];
+            boolean var12 = false;
+            if (var10.equals("-demo") || var10.equals("--demo")) {
                 var2 = true;
-            } else if (var9.equals("--applet")) {
+            } else if (var10.equals("--applet")) {
                 var3 = false;
-            } else if (var9.equals("--password") && var10 != null) {
-                String[] var12 = HttpUtil.checkLogin(null, var5, var10);
-                if (var12 != null) {
-                    var5 = var12[0];
-                    var6 = var12[1];
-                    var7.add("Logged in insecurely as " + var5);
+            } else if (var10.equals("--password") && var11 != null) {
+                String[] var13 = HttpUtil.checkLogin(null, var6, var11);
+                if (var13 != null) {
+                    var6 = var13[0];
+                    var7 = var13[1];
+                    var8.add("Logged in insecurely as " + var6);
                 } else {
-                    var7.add("Could not log in as " + var5 + " with given password");
+                    var8.add("Could not log in as " + var6 + " with given password");
                 }
 
-                var11 = true;
+                var12 = true;
             }
 
-            if (var11) {
-                var8++;
+            if (var12) {
+                var9++;
             }
+        }
+
+        if (var6.contains("@") && var7.length() <= 1) {
+            var6 = var5;
         }
 
         var1.put("demo", "" + var2);
         var1.put("stand-alone", "" + var3);
-        var1.put("username", var5);
+        var1.put("username", var6);
         var1.put("fullscreen", "" + var4);
-        var1.put("sessionid", var6);
-        Frame var14 = new Frame();
-        var14.setTitle("Minecraft");
-        var14.setBackground(Color.BLACK);
-        JPanel var15 = new JPanel();
-        var14.setLayout(new BorderLayout());
-        var15.setPreferredSize(new Dimension(854, 480));
-        var14.add(var15, "Center");
-        var14.pack();
-        var14.setLocationRelativeTo(null);
-        var14.setVisible(true);
-        var14.addWindowListener(new Minecraft__35989700());
-        Minecraft__1MinecraftAppletStub var16 = new Minecraft__1MinecraftAppletStub(var1);
-        MinecraftApplet var17 = new MinecraftApplet();
-        var17.setStub(var16);
-        var16.setLayout(new BorderLayout());
-        var16.add(var17, "Center");
-        var16.validate();
-        var14.removeAll();
-        var14.setLayout(new BorderLayout());
-        var14.add(var16, "Center");
-        var14.validate();
-        var17.init();
+        var1.put("sessionid", var7);
+        Frame var15 = new Frame();
+        var15.setTitle("Minecraft");
+        var15.setBackground(Color.BLACK);
+        JPanel var16 = new JPanel();
+        var15.setLayout(new BorderLayout());
+        var16.setPreferredSize(new Dimension(854, 480));
+        var15.add(var16, "Center");
+        var15.pack();
+        var15.setLocationRelativeTo(null);
+        var15.setVisible(true);
+        var15.addWindowListener(new Minecraft__35989700());
+        Minecraft__1MinecraftAppletStub var17 = new Minecraft__1MinecraftAppletStub(var1);
+        MinecraftApplet var18 = new MinecraftApplet();
+        var18.setStub(var17);
+        var17.setLayout(new BorderLayout());
+        var17.add(var18, "Center");
+        var17.validate();
+        var15.removeAll();
+        var15.setLayout(new BorderLayout());
+        var15.add(var17, "Center");
+        var15.validate();
+        var18.init();
 
-        for (String var13 : var7) {
-            getInstance().getLogger().info(var13);
+        for (String var14 : var8) {
+            getInstance().getLogger().info(var14);
         }
 
-        var17.start();
+        var18.start();
         Runtime.getRuntime().addShutdownHook(new Minecraft__57888779());
     }
 
@@ -1629,7 +1632,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     }
 
     public static boolean isAmbientOcclusionEnabled() {
-        return INSTANCE != null && INSTANCE.options.ambientOcclusion;
+        return INSTANCE != null && INSTANCE.options.ambientOcclusion != 0;
     }
 
     public boolean isIllegalChatMessage(String var1) {

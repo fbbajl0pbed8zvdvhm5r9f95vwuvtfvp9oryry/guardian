@@ -10,7 +10,7 @@ import net.minecraft.server.integrated.LanServerPinger;
 
 @Environment(EnvType.CLIENT)
 public class LanServerList {
-    private ArrayList<LanServer> servers = new ArrayList<>();
+    private ArrayList servers = new ArrayList();
     boolean hasServers;
 
     public synchronized boolean hasServers() {
@@ -21,7 +21,7 @@ public class LanServerList {
         this.hasServers = false;
     }
 
-    public synchronized List<LanServer> getServers() {
+    public synchronized List getServers() {
         return Collections.unmodifiableList(this.servers);
     }
 

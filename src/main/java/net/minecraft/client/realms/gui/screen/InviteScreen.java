@@ -91,7 +91,7 @@ public class InviteScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
 

@@ -1,8 +1,11 @@
 package net.minecraft.client.realms.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import argo.jdom.JdomParser;
+import argo.jdom.JsonNode;
+import argo.saj.InvalidSyntaxException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,24 +17,16 @@ public class RealmsServer extends ValueObject {
     public String motd;
     public String state;
     public String owner;
-    public List<String> invites;
+    public List invites;
     public String ip;
     public boolean expired;
-    @JsonIgnore
     public int serverId;
-    @JsonIgnore
     public int f_38118438;
-    @JsonIgnore
     public String f_66795962 = "";
-    @JsonIgnore
     public String serverName = "";
-    @JsonIgnore
     public boolean f_59827928;
-    @JsonIgnore
     public long f_87219316;
-    @JsonIgnore
     private String decodedMotd = null;
-    @JsonIgnore
     private String decodedName = null;
 
     public String getMotd() {
@@ -75,6 +70,50 @@ public class RealmsServer extends ValueObject {
         this.f_87219316 = var1.f_87219316;
         this.f_59827928 = var1.f_59827928;
         this.serverId = var1.serverId;
+    }
+
+    public static RealmsServer parse(JsonNode var0) {
+        RealmsServer var1 = new RealmsServer();
+
+        try {
+            var1.id = Long.parseLong(var0.getNumberValue("id"));
+            var1.name = var0.getStringValue("name");
+            var1.motd = var0.getStringValue("motd");
+            var1.state = var0.getStringValue("state");
+            var1.owner = var0.getStringValue("owner");
+            if (var0.isArrayNode("invited")) {
+                var1.invites = getListFromJsonArray(var0.getArrayNode("invited"));
+            } else {
+                var1.invites = new ArrayList();
+            }
+
+            var1.ip = var0.getStringValue("ip");
+            var1.expired = var0.getBooleanValue("expired");
+        } catch (IllegalArgumentException var3) {
+        }
+
+        return var1;
+    }
+
+    private static List getListFromJsonArray(List var0) {
+        ArrayList var1 = new ArrayList();
+
+        for (JsonNode var3 : var0) {
+            var1.add(var3.getStringValue());
+        }
+
+        return var1;
+    }
+
+    public static RealmsServer createServer(String var0) {
+        RealmsServer var1 = new RealmsServer();
+
+        try {
+            var1 = parse(new JdomParser().parse(var0));
+        } catch (InvalidSyntaxException var3) {
+        }
+
+        return var1;
     }
 }
 

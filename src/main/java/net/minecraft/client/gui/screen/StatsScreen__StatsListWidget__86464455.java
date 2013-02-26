@@ -8,7 +8,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 
 @Environment(EnvType.CLIENT)
-class StatsScreen__StatsListWidget__86464455 implements Comparator<ItemStat> {
+class StatsScreen__StatsListWidget__86464455 implements Comparator {
     StatsScreen__StatsListWidget__86464455(StatsScreen__StatsListWidget var1, StatsScreen var2) {
         this.f_84099826 = var1;
         this.f_00974238 = var2;

@@ -32,11 +32,11 @@ public class LibraryLWJGLOpenAL extends Library {
     private FloatBuffer listenerPositionAL = null;
     private FloatBuffer listenerOrientation = null;
     private FloatBuffer listenerVelocity = null;
-    private HashMap<String, IntBuffer> ALBufferMap = null;
+    private HashMap ALBufferMap = null;
     private static boolean alPitchSupported = true;
 
     public LibraryLWJGLOpenAL() {
-        this.ALBufferMap = new HashMap<>();
+        this.ALBufferMap = new HashMap();
         this.reverseByteOrder = true;
     }
 
@@ -141,7 +141,7 @@ public class LibraryLWJGLOpenAL extends Library {
         super.cleanup();
 
         for (String var3 : this.bufferMap.keySet()) {
-            IntBuffer var4 = this.ALBufferMap.get(var3);
+            IntBuffer var4 = (IntBuffer)this.ALBufferMap.get(var3);
             if (var4 != null) {
                 AL10.alDeleteBuffers(var4);
                 this.checkALError();
@@ -160,12 +160,12 @@ public class LibraryLWJGLOpenAL extends Library {
     @Override
     public boolean loadSound(FilenameURL var1) {
         if (this.bufferMap == null) {
-            this.bufferMap = new HashMap<>();
+            this.bufferMap = new HashMap();
             this.importantMessage("Buffer Map was null in method 'loadSound'");
         }
 
         if (this.ALBufferMap == null) {
-            this.ALBufferMap = new HashMap<>();
+            this.ALBufferMap = new HashMap();
             this.importantMessage("Open AL Buffer Map was null in method'loadSound'");
         }
 
@@ -249,12 +249,12 @@ public class LibraryLWJGLOpenAL extends Library {
     @Override
     public boolean loadSound(SoundBuffer var1, String var2) {
         if (this.bufferMap == null) {
-            this.bufferMap = new HashMap<>();
+            this.bufferMap = new HashMap();
             this.importantMessage("Buffer Map was null in method 'loadSound'");
         }
 
         if (this.ALBufferMap == null) {
-            this.ALBufferMap = new HashMap<>();
+            this.ALBufferMap = new HashMap();
             this.importantMessage("Open AL Buffer Map was null in method'loadSound'");
         }
 
@@ -337,13 +337,13 @@ public class LibraryLWJGLOpenAL extends Library {
     public void newSource(boolean var1, boolean var2, boolean var3, String var4, FilenameURL var5, float var6, float var7, float var8, int var9, float var10) {
         IntBuffer var11 = null;
         if (!var2) {
-            var11 = this.ALBufferMap.get(var5.getFilename());
+            var11 = (IntBuffer)this.ALBufferMap.get(var5.getFilename());
             if (var11 == null && !this.loadSound(var5)) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because an error occurred while loading " + var5.getFilename());
                 return;
             }
 
-            var11 = this.ALBufferMap.get(var5.getFilename());
+            var11 = (IntBuffer)this.ALBufferMap.get(var5.getFilename());
             if (var11 == null) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because a sound buffer was not found for " + var5.getFilename());
                 return;
@@ -352,13 +352,13 @@ public class LibraryLWJGLOpenAL extends Library {
 
         SoundBuffer var12 = null;
         if (!var2) {
-            var12 = this.bufferMap.get(var5.getFilename());
+            var12 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var12 == null && !this.loadSound(var5)) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because an error occurred while loading " + var5.getFilename());
                 return;
             }
 
-            var12 = this.bufferMap.get(var5.getFilename());
+            var12 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var12 == null) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because audio data was not found for " + var5.getFilename());
                 return;
@@ -380,12 +380,12 @@ public class LibraryLWJGLOpenAL extends Library {
     ) {
         IntBuffer var12 = null;
         if (!var2) {
-            var12 = this.ALBufferMap.get(var5.getFilename());
+            var12 = (IntBuffer)this.ALBufferMap.get(var5.getFilename());
             if (var12 == null) {
                 this.loadSound(var5);
             }
 
-            var12 = this.ALBufferMap.get(var5.getFilename());
+            var12 = (IntBuffer)this.ALBufferMap.get(var5.getFilename());
             if (var12 == null) {
                 this.errorMessage("Sound buffer was not created for " + var5.getFilename());
                 return;
@@ -394,13 +394,13 @@ public class LibraryLWJGLOpenAL extends Library {
 
         SoundBuffer var13 = null;
         if (!var2) {
-            var13 = this.bufferMap.get(var5.getFilename());
+            var13 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var13 == null && !this.loadSound(var5)) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because an error occurred while loading " + var5.getFilename());
                 return;
             }
 
-            var13 = this.bufferMap.get(var5.getFilename());
+            var13 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var13 == null) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because audio data was not found for " + var5.getFilename());
                 return;
@@ -418,17 +418,17 @@ public class LibraryLWJGLOpenAL extends Library {
     }
 
     @Override
-    public void copySources(HashMap<String, Source> var1) {
+    public void copySources(HashMap var1) {
         if (var1 != null) {
             Set var2 = var1.keySet();
             Iterator var3 = var2.iterator();
             if (this.bufferMap == null) {
-                this.bufferMap = new HashMap<>();
+                this.bufferMap = new HashMap();
                 this.importantMessage("Buffer Map was null in method 'copySources'");
             }
 
             if (this.ALBufferMap == null) {
-                this.ALBufferMap = new HashMap<>();
+                this.ALBufferMap = new HashMap();
                 this.importantMessage("Open AL Buffer Map was null in method'copySources'");
             }
 
@@ -441,12 +441,15 @@ public class LibraryLWJGLOpenAL extends Library {
                     SoundBuffer var6 = null;
                     if (!var5.toStream) {
                         this.loadSound(var5.filenameURL);
-                        var6 = this.bufferMap.get(var5.filenameURL.getFilename());
+                        var6 = (SoundBuffer)this.bufferMap.get(var5.filenameURL.getFilename());
                     }
 
                     if (var5.toStream || var6 != null) {
                         this.sourceMap
-                            .put(var4, new SourceLWJGLOpenAL(this.listenerPositionAL, this.ALBufferMap.get(var5.filenameURL.getFilename()), var5, var6));
+                            .put(
+                                var4,
+                                new SourceLWJGLOpenAL(this.listenerPositionAL, (IntBuffer)this.ALBufferMap.get(var5.filenameURL.getFilename()), var5, var6)
+                            );
                     }
                 }
             }

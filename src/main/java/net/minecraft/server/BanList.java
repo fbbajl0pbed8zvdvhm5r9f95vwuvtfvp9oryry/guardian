@@ -14,7 +14,7 @@ import java.util.Map;
 import net.minecraft.util.LowercaseMap;
 
 public class BanList {
-    private final LowercaseMap<BanEntry> bans = new LowercaseMap<>();
+    private final LowercaseMap bans = new LowercaseMap();
     private final File file;
     private boolean enabled = true;
 
@@ -30,7 +30,7 @@ public class BanList {
         this.enabled = var1;
     }
 
-    public Map<String, BanEntry> getBans() {
+    public Map getBans() {
         this.removeExpiredBans();
         return this.bans;
     }
@@ -100,7 +100,7 @@ public class BanList {
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.file, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w07a");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w09a");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }

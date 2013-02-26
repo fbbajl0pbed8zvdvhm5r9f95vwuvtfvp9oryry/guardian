@@ -10,9 +10,9 @@ public class LookAtEntityGoal extends Goal {
     private float range;
     private int lookTime;
     private float chance;
-    private Class<? extends Entity> tagetType;
+    private Class tagetType;
 
-    public LookAtEntityGoal(MobEntity var1, Class<? extends Entity> var2, float var3) {
+    public LookAtEntityGoal(MobEntity var1, Class var2, float var3) {
         this.mob = var1;
         this.tagetType = var2;
         this.range = var3;
@@ -20,7 +20,7 @@ public class LookAtEntityGoal extends Goal {
         this.setControls(2);
     }
 
-    public LookAtEntityGoal(MobEntity var1, Class<? extends Entity> var2, float var3, float var4) {
+    public LookAtEntityGoal(MobEntity var1, Class var2, float var3, float var4) {
         this.mob = var1;
         this.tagetType = var2;
         this.range = var3;

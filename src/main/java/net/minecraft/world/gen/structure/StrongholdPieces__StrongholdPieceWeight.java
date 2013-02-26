@@ -1,12 +1,12 @@
 package net.minecraft.world.gen.structure;
 
 class StrongholdPieces__StrongholdPieceWeight {
-    public Class<? extends StrongholdPieces__StrongholdPiece> type;
+    public Class type;
     public final int weight;
     public int amountGenerated;
     public int maxAmount;
 
-    public StrongholdPieces__StrongholdPieceWeight(Class<? extends StrongholdPieces__StrongholdPiece> var1, int var2, int var3) {
+    public StrongholdPieces__StrongholdPieceWeight(Class var1, int var2, int var3) {
         this.type = var1;
         this.weight = var2;
         this.maxAmount = var3;

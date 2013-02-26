@@ -52,7 +52,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this);
     private final File gameDirectory;
-    private final List<Tickable> tickables = new ArrayList<>();
+    private final List tickables = new ArrayList();
     private final CommandHandler commandHandler;
     public final Profiler profiler = new Profiler();
     private String serverIp;
@@ -458,7 +458,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.profiler.swap("tickables");
 
         for (int var9 = 0; var9 < this.tickables.size(); var9++) {
-            this.tickables.get(var9).tick();
+            ((Tickable)this.tickables.get(var9)).tick();
         }
 
         this.profiler.pop();
@@ -594,7 +594,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w07a";
+        return "13w09a";
     }
 
     public int getPlayerCount() {
@@ -650,7 +650,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return var1;
     }
 
-    public List<String> getCommandSuggestions(CommandSource var1, String var2) {
+    public List getCommandSuggestions(CommandSource var1, String var2) {
         ArrayList var3 = new ArrayList();
         if (var2.startsWith("/")) {
             var2 = var2.substring(1);

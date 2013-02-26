@@ -332,7 +332,7 @@ public final class ItemStack {
         return this.nbt;
     }
 
-    public NbtList<NbtCompound> getEnchantments() {
+    public NbtList getEnchantments() {
         return this.nbt == null ? null : (NbtList)this.nbt.get("ench");
     }
 
@@ -373,7 +373,7 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<String> getTooltip(PlayerEntity var1, boolean var2) {
+    public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = new ArrayList();
         Item var4 = Item.BY_ID[this.id];
         Serializable var5 = this.getHoverName();

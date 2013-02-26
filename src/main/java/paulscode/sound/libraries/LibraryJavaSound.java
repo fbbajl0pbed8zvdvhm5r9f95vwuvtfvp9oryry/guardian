@@ -123,7 +123,7 @@ public class LibraryJavaSound extends Library {
     @Override
     public boolean loadSound(FilenameURL var1) {
         if (this.bufferMap == null) {
-            this.bufferMap = new HashMap<>();
+            this.bufferMap = new HashMap();
             this.importantMessage("Buffer Map was null in method 'loadSound'");
         }
 
@@ -161,7 +161,7 @@ public class LibraryJavaSound extends Library {
     @Override
     public boolean loadSound(SoundBuffer var1, String var2) {
         if (this.bufferMap == null) {
-            this.bufferMap = new HashMap<>();
+            this.bufferMap = new HashMap();
             this.importantMessage("Buffer Map was null in method 'loadSound'");
         }
 
@@ -187,7 +187,7 @@ public class LibraryJavaSound extends Library {
         super.setMasterVolume(var1);
 
         for (String var4 : this.sourceMap.keySet()) {
-            Source var5 = this.sourceMap.get(var4);
+            Source var5 = (Source)this.sourceMap.get(var4);
             if (var5 != null) {
                 var5.positionChanged();
             }
@@ -198,13 +198,13 @@ public class LibraryJavaSound extends Library {
     public void newSource(boolean var1, boolean var2, boolean var3, String var4, FilenameURL var5, float var6, float var7, float var8, int var9, float var10) {
         SoundBuffer var11 = null;
         if (!var2) {
-            var11 = this.bufferMap.get(var5.getFilename());
+            var11 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var11 == null && !this.loadSound(var5)) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because an error occurred while loading " + var5.getFilename());
                 return;
             }
 
-            var11 = this.bufferMap.get(var5.getFilename());
+            var11 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var11 == null) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because audio data was not found for " + var5.getFilename());
                 return;
@@ -229,13 +229,13 @@ public class LibraryJavaSound extends Library {
     ) {
         SoundBuffer var12 = null;
         if (!var2) {
-            var12 = this.bufferMap.get(var5.getFilename());
+            var12 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var12 == null && !this.loadSound(var5)) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because an error occurred while loading " + var5.getFilename());
                 return;
             }
 
-            var12 = this.bufferMap.get(var5.getFilename());
+            var12 = (SoundBuffer)this.bufferMap.get(var5.getFilename());
             if (var12 == null) {
                 this.errorMessage("Source '" + var4 + "' was not created " + "because audio data was not found for " + var5.getFilename());
                 return;
@@ -250,12 +250,12 @@ public class LibraryJavaSound extends Library {
     }
 
     @Override
-    public void copySources(HashMap<String, Source> var1) {
+    public void copySources(HashMap var1) {
         if (var1 != null) {
             Set var2 = var1.keySet();
             Iterator var3 = var2.iterator();
             if (this.bufferMap == null) {
-                this.bufferMap = new HashMap<>();
+                this.bufferMap = new HashMap();
                 this.importantMessage("Buffer Map was null in method 'copySources'");
             }
 
@@ -268,7 +268,7 @@ public class LibraryJavaSound extends Library {
                     SoundBuffer var6 = null;
                     if (!var5.toStream) {
                         this.loadSound(var5.filenameURL);
-                        var6 = this.bufferMap.get(var5.filenameURL.getFilename());
+                        var6 = (SoundBuffer)this.bufferMap.get(var5.filenameURL.getFilename());
                     }
 
                     if (!var5.toStream && var6 != null) {

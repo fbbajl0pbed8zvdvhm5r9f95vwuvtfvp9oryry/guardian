@@ -19,9 +19,9 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class ChatGui extends GuiElement {
     private final Minecraft minecraft;
-    private final List<String> recentMessages = new ArrayList<>();
-    private final List<ChatMessage> messages = new ArrayList<>();
-    private final List<ChatMessage> trimmedMessages = new ArrayList<>();
+    private final List recentMessages = new ArrayList();
+    private final List messages = new ArrayList();
+    private final List trimmedMessages = new ArrayList();
     private int scroll = 0;
     private boolean hasNewMessagesSinceScroll = false;
 
@@ -48,7 +48,7 @@ public class ChatGui extends GuiElement {
                 GL11.glScalef(var7, var7, 1.0F);
 
                 for (int var9 = 0; var9 + this.scroll < this.trimmedMessages.size() && var9 < var2; var9++) {
-                    ChatMessage var10 = this.trimmedMessages.get(var9 + this.scroll);
+                    ChatMessage var10 = (ChatMessage)this.trimmedMessages.get(var9 + this.scroll);
                     if (var10 != null) {
                         int var11 = var1 - var10.getTimeOfCreation();
                         if (var11 < 200 || var3) {
@@ -161,17 +161,17 @@ public class ChatGui extends GuiElement {
         this.resetScroll();
 
         for (int var1 = this.messages.size() - 1; var1 >= 0; var1--) {
-            ChatMessage var2 = this.messages.get(var1);
+            ChatMessage var2 = (ChatMessage)this.messages.get(var1);
             this.addMessage(var2.getText(), var2.getId(), var2.getTimeOfCreation(), true);
         }
     }
 
-    public List<String> getRecentMessages() {
+    public List getRecentMessages() {
         return this.recentMessages;
     }
 
     public void addRecentMessage(String var1) {
-        if (this.recentMessages.isEmpty() || !this.recentMessages.get(this.recentMessages.size() - 1).equals(var1)) {
+        if (this.recentMessages.isEmpty() || !((String)this.recentMessages.get(this.recentMessages.size() - 1)).equals(var1)) {
             this.recentMessages.add(var1);
         }
     }
@@ -212,7 +212,7 @@ public class ChatGui extends GuiElement {
                 int var9 = var7 / (this.minecraft.textRenderer.fontHeight + 1) + this.scroll;
                 return new ChatMessageUri(
                     this.minecraft.textRenderer,
-                    this.trimmedMessages.get(var9),
+                    (ChatMessage)this.trimmedMessages.get(var9),
                     var6,
                     var7 - (var9 - this.scroll) * this.minecraft.textRenderer.fontHeight + var9
                 );

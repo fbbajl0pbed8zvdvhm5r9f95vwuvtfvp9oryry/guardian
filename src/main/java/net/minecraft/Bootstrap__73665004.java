@@ -36,7 +36,7 @@ final class Bootstrap__73665004 extends DispenseItemBehavior {
         if (--var2.size == 0) {
             var2.id = var10.id;
             var2.size = 1;
-        } else if (var1.<DispenserBlockEntity>getBlockEntity().insertItem(new ItemStack(var10)) < 0) {
+        } else if (((DispenserBlockEntity)var1.getBlockEntity()).insertItem(new ItemStack(var10)) < 0) {
             this.fallback.dispense(var1, new ItemStack(var10));
         }
 

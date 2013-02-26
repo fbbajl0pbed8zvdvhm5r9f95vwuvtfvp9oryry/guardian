@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.data.SyncedData__Entry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.util.math.MathHelper;
@@ -25,7 +24,7 @@ public class AddMobPacket extends Packet {
     public byte pitch;
     public byte headYaw;
     private SyncedData syncedData;
-    private List<SyncedData__Entry> dataEntries;
+    private List dataEntries;
 
     public AddMobPacket() {
     }
@@ -116,7 +115,7 @@ public class AddMobPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<SyncedData__Entry> getDataEntries() {
+    public List getDataEntries() {
         if (this.dataEntries == null) {
             this.dataEntries = this.syncedData.getAll();
         }

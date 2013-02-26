@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ArrowRenderer extends EntityRenderer<ArrowEntity> {
+public class ArrowRenderer extends EntityRenderer {
     public void render(ArrowEntity var1, double var2, double var4, double var6, float var8, float var9) {
         this.bindTexture("/item/arrows.png");
         GL11.glPushMatrix();

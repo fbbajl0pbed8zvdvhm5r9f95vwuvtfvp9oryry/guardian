@@ -5,19 +5,19 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class JsonNodeBuilders {
-    public static JsonNodeBuilder<JsonNode> aNullBuilder() {
+    public static JsonNodeBuilder aNullBuilder() {
         return new JsonNodeBuilders__87562732();
     }
 
-    public static JsonNodeBuilder<JsonNode> aTrueBuilder() {
+    public static JsonNodeBuilder aTrueBuilder() {
         return new JsonNodeBuilders__70104989();
     }
 
-    public static JsonNodeBuilder<JsonNode> aFalseBuilder() {
+    public static JsonNodeBuilder aFalseBuilder() {
         return new JsonNodeBuilders__20232373();
     }
 
-    public static JsonNodeBuilder<JsonNode> aNumberBuilder(String var0) {
+    public static JsonNodeBuilder aNumberBuilder(String var0) {
         return new JsonNumberNodeBuilder(var0);
     }
 

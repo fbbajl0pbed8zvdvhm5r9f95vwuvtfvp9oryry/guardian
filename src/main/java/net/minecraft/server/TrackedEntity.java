@@ -78,7 +78,7 @@ public class TrackedEntity {
     private Entity vehicle;
     private boolean riding = false;
     public boolean moved = false;
-    public Set<ServerPlayerEntity> players = new HashSet<>();
+    public Set players = new HashSet();
 
     public TrackedEntity(Entity var1, int var2, int var3, boolean var4) {
         this.entity = var1;
@@ -103,7 +103,7 @@ public class TrackedEntity {
         return this.entity.networkId;
     }
 
-    public void tick(List<PlayerEntity> var1) {
+    public void tick(List var1) {
         this.moved = false;
         if (!this.initialized || this.entity.squaredDistanceTo(this.x, this.y, this.z) > 16.0) {
             this.x = this.entity.x;
@@ -114,7 +114,7 @@ public class TrackedEntity {
             this.updatePlayers(var1);
         }
 
-        if (this.vehicle != this.entity.vehicle) {
+        if (this.vehicle != this.entity.vehicle || this.entity.vehicle != null && this.ticks % 60 == 0) {
             this.vehicle = this.entity.vehicle;
             this.sendPacket(new RideEntityPacket(this.entity, this.entity.vehicle));
         }
@@ -141,7 +141,7 @@ public class TrackedEntity {
             if (var30.isDirty()) {
                 this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var30, false));
             }
-        } else if (this.ticks++ % this.updateInterval == 0 || this.entity.velocityDirty) {
+        } else if (this.ticks++ % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
             if (this.entity.vehicle == null) {
                 this.ticksWithoutVehicle++;
                 int var23 = this.entity.size.roundCoordinate(this.entity.x);
@@ -268,7 +268,7 @@ public class TrackedEntity {
             double var2 = var1.x - this.lastX / 32;
             double var4 = var1.z - this.lastZ / 32;
             if (var2 >= -this.trackingRange && var2 <= this.trackingRange && var4 >= -this.trackingRange && var4 <= this.trackingRange) {
-                if (!this.players.contains(var1) && this.isInViewOfPlayer(var1)) {
+                if (!this.players.contains(var1) && (this.isInViewOfPlayer(var1) || this.entity.teleporting)) {
                     this.players.add(var1);
                     Packet var6 = this.createAddEntityPacket();
                     var1.networkHandler.sendPacket(var6);
@@ -328,7 +328,7 @@ public class TrackedEntity {
         return var1.getServerWorld().getChunkMap().isChunkWithinView(var1, this.entity.chunkX, this.entity.chunkZ);
     }
 
-    public void updatePlayers(List<PlayerEntity> var1) {
+    public void updatePlayers(List var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             this.updatePlayer((ServerPlayerEntity)var1.get(var2));
         }

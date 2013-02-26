@@ -2,7 +2,7 @@ package net.minecraft.util.crash;
 
 import java.util.concurrent.Callable;
 
-final class CrashReportCategory__76938331 implements Callable<String> {
+final class CrashReportCategory__76938331 implements Callable {
     CrashReportCategory__76938331(int var1, int var2, int var3) {
         this.f_45120129 = var1;
         this.f_43303734 = var2;

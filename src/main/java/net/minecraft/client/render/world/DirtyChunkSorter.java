@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.MobEntity;
 
 @Environment(EnvType.CLIENT)
-public class DirtyChunkSorter implements Comparator<RenderChunk> {
+public class DirtyChunkSorter implements Comparator {
     private MobEntity camera;
 
     public DirtyChunkSorter(MobEntity var1) {

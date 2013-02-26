@@ -28,8 +28,8 @@ public class SoundEngine {
     private Sounds music = new Sounds();
     private int nextSoundEventIndex = 0;
     private GameOptions options;
-    private Set<String> movingEvents = new HashSet<>();
-    private List<SoundEngine__DelayedEvent> delayedEvents = new ArrayList<>();
+    private Set movingEvents = new HashSet();
+    private List delayedEvents = new ArrayList();
     private static boolean started = false;
     private Random random = new Random();
     private int musicCooldown = this.random.nextInt(12000);

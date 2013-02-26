@@ -68,12 +68,12 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public BlockPos findBiome(int var1, int var2, int var3, List<Biome> var4, Random var5) {
+    public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {
         return var4.contains(this.biome) ? new BlockPos(var1 - var3 + var5.nextInt(var3 * 2 + 1), 0, var2 - var3 + var5.nextInt(var3 * 2 + 1)) : null;
     }
 
     @Override
-    public boolean isBiomeWithin(int var1, int var2, int var3, List<Biome> var4) {
+    public boolean isBiomeWithin(int var1, int var2, int var3, List var4) {
         return var4.contains(this.biome);
     }
 }

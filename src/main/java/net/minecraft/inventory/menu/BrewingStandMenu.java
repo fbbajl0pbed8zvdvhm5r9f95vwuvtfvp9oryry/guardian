@@ -42,7 +42,7 @@ public class BrewingStandMenu extends InventoryMenu {
         super.updateListeners();
 
         for (int var1 = 0; var1 < this.listeners.size(); var1++) {
-            InventoryMenuListener var2 = this.listeners.get(var1);
+            InventoryMenuListener var2 = (InventoryMenuListener)this.listeners.get(var1);
             if (this.timer != this.brewingStand.getTimer()) {
                 var2.onDataChanged(this, 0, this.brewingStand.getTimer());
             }
@@ -67,7 +67,7 @@ public class BrewingStandMenu extends InventoryMenu {
     @Override
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
         ItemStack var3 = null;
-        InventorySlot var4 = this.slots.get(var2);
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
         if (var4 != null && var4.hasItem()) {
             ItemStack var5 = var4.getItem();
             var3 = var5.copy();

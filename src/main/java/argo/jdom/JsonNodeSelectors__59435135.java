@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class JsonNodeSelectors__59435135 extends LeafFunctor<JsonNode, List<JsonNode>> {
+final class JsonNodeSelectors__59435135 extends LeafFunctor {
     public boolean matchesNode(JsonNode var1) {
         return JsonNodeType.ARRAY == var1.getType();
     }
@@ -15,7 +15,7 @@ final class JsonNodeSelectors__59435135 extends LeafFunctor<JsonNode, List<JsonN
         return "A short form array";
     }
 
-    public List<JsonNode> typeSafeApplyTo(JsonNode var1) {
+    public List typeSafeApplyTo(JsonNode var1) {
         return var1.getElements();
     }
 

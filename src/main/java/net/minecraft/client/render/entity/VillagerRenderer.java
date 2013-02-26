@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.passive.VillagerEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class VillagerRenderer extends MobRenderer<VillagerEntity> {
+public class VillagerRenderer extends MobRenderer {
     protected VillagerModel model = (VillagerModel)this.model;
 
     public VillagerRenderer() {

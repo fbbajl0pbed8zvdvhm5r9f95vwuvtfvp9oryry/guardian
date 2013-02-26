@@ -7,7 +7,7 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
+public class WitherSkullRenderer extends EntityRenderer {
     SkullModel model = new SkullModel();
 
     private float getYaw(float var1, float var2, float var3) {
@@ -35,9 +35,9 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkullEntity> {
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
         if (var1.isCharged()) {
-            this.bindHttpTexture(null, "/mob/wither_invul.png");
+            this.bindTexture("/mob/wither_invul.png");
         } else {
-            this.bindHttpTexture(null, "/mob/wither.png");
+            this.bindTexture("/mob/wither.png");
         }
 
         this.model.render(var1, 0.0F, 0.0F, 0.0F, var10, var11, var12);

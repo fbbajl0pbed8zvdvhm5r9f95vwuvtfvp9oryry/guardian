@@ -14,9 +14,7 @@ public class VillagePieces__LargeHouse extends VillagePieces__VillagePiece {
         this.bounds = var4;
     }
 
-    public static VillagePieces__LargeHouse of(
-        VillagePieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
-    ) {
+    public static VillagePieces__LargeHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
         StructureBox var8 = StructureBox.orient(var3, var4, var5, 0, 0, 0, 9, 7, 12, var6);
         return isValidBounds(var8) && StructurePiece.getIntersectingPiece(var1, var8) == null
             ? new VillagePieces__LargeHouse(var0, var7, var2, var8, var6)

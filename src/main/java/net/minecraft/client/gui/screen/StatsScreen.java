@@ -97,16 +97,15 @@ public class StatsScreen extends Screen {
     }
 
     private void renderSlot(int var1, int var2, int var3, int var4) {
-        int var5 = this.minecraft.textureManager.load("/gui/slot.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var5);
-        Tesselator var10 = Tesselator.INSTANCE;
-        var10.begin();
-        var10.vertex(var1 + 0, var2 + 18, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var10.vertex(var1 + 18, var2 + 18, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var10.vertex(var1 + 18, var2 + 0, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var10.vertex(var1 + 0, var2 + 0, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var10.end();
+        this.minecraft.textureManager.bind("/gui/slot.png");
+        Tesselator var9 = Tesselator.INSTANCE;
+        var9.begin();
+        var9.vertex(var1 + 0, var2 + 18, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 18, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 0, this.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 0, this.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.end();
     }
 }
 

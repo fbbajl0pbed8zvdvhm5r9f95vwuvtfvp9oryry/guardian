@@ -47,12 +47,11 @@ public class DemoScreen extends Screen {
     @Override
     public void renderBackground() {
         super.renderBackground();
-        int var1 = this.minecraft.textureManager.load("/gui/demo_bg.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var1);
-        int var2 = (this.width - 248) / 2;
-        int var3 = (this.height - 166) / 2;
-        this.drawTexture(var2, var3, 0, 0, 248, 166);
+        this.minecraft.textureManager.bind("/gui/demo_bg.png");
+        int var1 = (this.width - 248) / 2;
+        int var2 = (this.height - 166) / 2;
+        this.drawTexture(var1, var2, 0, 0, 248, 166);
     }
 
     @Override

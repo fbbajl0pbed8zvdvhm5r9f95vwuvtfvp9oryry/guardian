@@ -49,7 +49,7 @@ public class SandstoneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

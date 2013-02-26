@@ -10,7 +10,7 @@ import net.minecraft.world.WorldView;
 public class PathFinder {
     private WorldView world;
     private BinaryHeap heap = new BinaryHeap();
-    private Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
+    private Int2ObjectHashMap nodes = new Int2ObjectHashMap();
     private PathNode[] neighbors = new PathNode[32];
     private boolean canWalkThroughDoors;
     private boolean canOpenDoors;
@@ -180,7 +180,7 @@ public class PathFinder {
 
     private final PathNode getOrAddNode(int var1, int var2, int var3) {
         int var4 = PathNode.hash(var1, var2, var3);
-        PathNode var5 = this.nodes.get(var4);
+        PathNode var5 = (PathNode)this.nodes.get(var4);
         if (var5 == null) {
             var5 = new PathNode(var1, var2, var3);
             this.nodes.put(var4, var5);

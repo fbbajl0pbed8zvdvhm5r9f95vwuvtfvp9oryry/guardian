@@ -6,8 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class JsonObjectNodeBuilder implements JsonNodeBuilder<JsonRootNode> {
-    private final List<JsonFieldBuilder> fieldBuilders = new LinkedList<>();
+public final class JsonObjectNodeBuilder implements JsonNodeBuilder {
+    private final List fieldBuilders = new LinkedList();
 
     JsonObjectNodeBuilder() {
     }

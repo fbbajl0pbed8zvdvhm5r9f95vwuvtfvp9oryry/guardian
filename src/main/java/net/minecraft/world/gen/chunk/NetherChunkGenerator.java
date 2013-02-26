@@ -9,7 +9,6 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
@@ -423,7 +422,7 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List<Biome__SpawnEntry> getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         if (var1 == MobCategory.MONSTER && this.fortress.isInside(var2, var3, var4)) {
             return this.fortress.getMonsterSpawnEntries();
         }

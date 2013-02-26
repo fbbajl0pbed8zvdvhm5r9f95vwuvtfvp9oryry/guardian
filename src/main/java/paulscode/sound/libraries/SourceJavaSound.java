@@ -186,7 +186,7 @@ public class SourceJavaSound extends Source {
             this.nextCodec = null;
             synchronized (this.soundSequenceLock) {
                 while (!this.nextBuffers.isEmpty()) {
-                    this.soundBuffer = this.nextBuffers.remove(0);
+                    this.soundBuffer = (SoundBuffer)this.nextBuffers.remove(0);
                     if (this.soundBuffer != null && this.soundBuffer.audioData != null) {
                         var7.add(this.soundBuffer.audioData);
                     }

@@ -10,7 +10,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 
 public class NbtCompound extends NbtElement {
-    private Map<String, NbtElement> elements = new HashMap<>();
+    private Map elements = new HashMap();
 
     public NbtCompound() {
         super("");
@@ -39,7 +39,7 @@ public class NbtCompound extends NbtElement {
         }
     }
 
-    public Collection<NbtElement> getValues() {
+    public Collection getValues() {
         return this.elements.values();
     }
 
@@ -97,7 +97,7 @@ public class NbtCompound extends NbtElement {
     }
 
     public NbtElement get(String var1) {
-        return this.elements.get(var1);
+        return (NbtElement)this.elements.get(var1);
     }
 
     public boolean contains(String var1) {
@@ -184,9 +184,9 @@ public class NbtCompound extends NbtElement {
         }
     }
 
-    public NbtList<? extends NbtElement> getList(String var1) {
+    public NbtList getList(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new NbtList<>(var1) : (NbtList)this.elements.get(var1);
+            return !this.elements.containsKey(var1) ? new NbtList(var1) : (NbtList)this.elements.get(var1);
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 9, var3));
         }
@@ -227,7 +227,7 @@ public class NbtCompound extends NbtElement {
         NbtCompound var1 = new NbtCompound(this.getName());
 
         for (String var3 : this.elements.keySet()) {
-            var1.put(var3, this.elements.get(var3).copy());
+            var1.put(var3, ((NbtElement)this.elements.get(var3)).copy());
         }
 
         return var1;

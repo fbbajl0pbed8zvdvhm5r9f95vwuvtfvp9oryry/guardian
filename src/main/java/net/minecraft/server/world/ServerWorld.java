@@ -40,6 +40,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.NaturalSpawner;
@@ -62,8 +63,8 @@ public class ServerWorld extends World {
     private final MinecraftServer server;
     private final EntityMap entityMap;
     private final ChunkMap chunkMap;
-    private Set<ScheduledTick> scheduledTicks;
-    private TreeSet<ScheduledTick> scheduledTicksInOrder;
+    private Set scheduledTicks;
+    private TreeSet scheduledTicksInOrder;
     public ServerChunkCache chunkCache;
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
@@ -84,8 +85,8 @@ public class ServerWorld extends World {
         new LootEntry(Item.APPLE.id, 0, 2, 3, 5),
         new LootEntry(Item.BREAD.id, 0, 2, 3, 3)
     };
-    private ArrayList<ScheduledTick> scheduledTicksThisTick = new ArrayList<>();
-    private Int2ObjectHashMap<Entity> entitiesById;
+    private ArrayList scheduledTicksThisTick = new ArrayList();
+    private Int2ObjectHashMap entitiesById;
 
     public ServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, WorldSettings var5, Profiler var6, Logger var7) {
         super(var2, var3, var5, Dimension.fromId(var4), var6, var7);
@@ -93,15 +94,15 @@ public class ServerWorld extends World {
         this.entityMap = new EntityMap(this);
         this.chunkMap = new ChunkMap(this, var1.getPlayerManager().getChunkViewDistance());
         if (this.entitiesById == null) {
-            this.entitiesById = new Int2ObjectHashMap<>();
+            this.entitiesById = new Int2ObjectHashMap();
         }
 
         if (this.scheduledTicks == null) {
-            this.scheduledTicks = new HashSet<>();
+            this.scheduledTicks = new HashSet();
         }
 
         if (this.scheduledTicksInOrder == null) {
-            this.scheduledTicksInOrder = new TreeSet<>();
+            this.scheduledTicksInOrder = new TreeSet();
         }
 
         this.portalForcer = new PortalForcer(this);
@@ -168,7 +169,7 @@ public class ServerWorld extends World {
 
     public Biome__SpawnEntry pickSpawnEntry(MobCategory var1, int var2, int var3, int var4) {
         List var5 = this.getChunkSource().getSpawnEntries(var1, var2, var3, var4);
-        return var5 != null && !var5.isEmpty() ? WeightedPicker.pick(this.random, var5) : null;
+        return var5 != null && !var5.isEmpty() ? (Biome__SpawnEntry)WeightedPicker.pick(this.random, var5) : null;
     }
 
     @Override
@@ -403,7 +404,7 @@ public class ServerWorld extends World {
         this.profiler.push("cleaning");
 
         for (int var3 = 0; var3 < var2; var3++) {
-            ScheduledTick var4 = this.scheduledTicksInOrder.first();
+            ScheduledTick var4 = (ScheduledTick)this.scheduledTicksInOrder.first();
             if (!var1 && var4.time > this.data.getTime()) {
                 break;
             }
@@ -450,7 +451,7 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public List<ScheduledTick> getScheduledTicks(WorldChunk var1, boolean var2) {
+    public List getScheduledTicks(WorldChunk var1, boolean var2) {
         ArrayList var3 = null;
         ChunkPos var4 = var1.getPos();
         int var5 = var4.x << 4;
@@ -504,11 +505,11 @@ public class ServerWorld extends World {
         return this.chunkCache;
     }
 
-    public List<BlockEntity> getBlockEntities(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public List getBlockEntities(int var1, int var2, int var3, int var4, int var5, int var6) {
         ArrayList var7 = new ArrayList();
 
         for (int var8 = 0; var8 < this.blockEntities.size(); var8++) {
-            BlockEntity var9 = this.blockEntities.get(var8);
+            BlockEntity var9 = (BlockEntity)this.blockEntities.get(var8);
             if (var9.x >= var1 && var9.y >= var2 && var9.z >= var3 && var9.x < var4 && var9.y < var5 && var9.z < var6) {
                 var7.add(var9);
             }
@@ -525,15 +526,15 @@ public class ServerWorld extends World {
     @Override
     protected void init(WorldSettings var1) {
         if (this.entitiesById == null) {
-            this.entitiesById = new Int2ObjectHashMap<>();
+            this.entitiesById = new Int2ObjectHashMap();
         }
 
         if (this.scheduledTicks == null) {
-            this.scheduledTicks = new HashSet<>();
+            this.scheduledTicks = new HashSet();
         }
 
         if (this.scheduledTicksInOrder == null) {
-            this.scheduledTicksInOrder = new TreeSet<>();
+            this.scheduledTicksInOrder = new TreeSet();
         }
 
         this.initSpawnPoint(var1);
@@ -641,7 +642,7 @@ public class ServerWorld extends World {
 
     @Override
     public Entity getEntity(int var1) {
-        return this.entitiesById.get(var1);
+        return (Entity)this.entitiesById.get(var1);
     }
 
     @Override
@@ -675,7 +676,7 @@ public class ServerWorld extends World {
             if (var13.squaredDistanceTo(var2, var4, var6) < 4096.0) {
                 ((ServerPlayerEntity)var13)
                     .networkHandler
-                    .sendPacket(new ExplosionPacket(var2, var4, var6, var8, var11.damagedBlocks, var11.getDamagedPlayers().get(var13)));
+                    .sendPacket(new ExplosionPacket(var2, var4, var6, var8, var11.damagedBlocks, (Vec3d)var11.getDamagedPlayers().get(var13)));
             }
         }
 

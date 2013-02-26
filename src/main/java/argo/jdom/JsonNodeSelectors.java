@@ -1,46 +1,52 @@
 package argo.jdom;
 
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public final class JsonNodeSelectors {
-    public static JsonNodeSelector<JsonNode, String> aStringNode(Object... var0) {
-        return chainOn(var0, new JsonNodeSelector<>(new JsonNodeSelectors__64509670()));
+    public static JsonNodeSelector aStringNode(Object... var0) {
+        return chainOn(var0, new JsonNodeSelector(new JsonNodeSelectors__64509670()));
     }
 
-    public static JsonNodeSelector<JsonNode, List<JsonNode>> anArrayNode(Object... var0) {
-        return chainOn(var0, new JsonNodeSelector<>(new JsonNodeSelectors__59435135()));
+    public static JsonNodeSelector aNullableNumber(Object... var0) {
+        return chainOn(var0, new JsonNodeSelector(new JsonNodeSelectors__90389572()));
     }
 
-    public static JsonNodeSelector<JsonNode, Map<JsonStringNode, JsonNode>> anObjectNode(Object... var0) {
-        return chainOn(var0, new JsonNodeSelector<>(new JsonNodeSelectors__13412947()));
+    public static JsonNodeSelector aBooleanNode(Object... var0) {
+        return chainOn(var0, new JsonNodeSelector(new JsonNodeSelectors__47159364()));
     }
 
-    public static JsonNodeSelector<Map<JsonStringNode, JsonNode>, JsonNode> aField(String var0) {
+    public static JsonNodeSelector anArrayNode(Object... var0) {
+        return chainOn(var0, new JsonNodeSelector(new JsonNodeSelectors__59435135()));
+    }
+
+    public static JsonNodeSelector anObjectNode(Object... var0) {
+        return chainOn(var0, new JsonNodeSelector(new JsonNodeSelectors__13412947()));
+    }
+
+    public static JsonNodeSelector aField(String var0) {
         return aField(JsonNodeFactories.string(var0));
     }
 
-    public static JsonNodeSelector<Map<JsonStringNode, JsonNode>, JsonNode> aField(JsonStringNode var0) {
-        return new JsonNodeSelector<>(new JsonNodeSelectors__64730384(var0));
+    public static JsonNodeSelector aField(JsonStringNode var0) {
+        return new JsonNodeSelector(new JsonNodeSelectors__64730384(var0));
     }
 
-    public static JsonNodeSelector<JsonNode, JsonNode> anObjectNodeWithField(String var0) {
+    public static JsonNodeSelector anObjectNodeWithField(String var0) {
         return anObjectNode().with(aField(var0));
     }
 
-    public static JsonNodeSelector<List<JsonNode>, JsonNode> anElement(int var0) {
-        return new JsonNodeSelector<>(new JsonNodeSelectors__00522450(var0));
+    public static JsonNodeSelector anElement(int var0) {
+        return new JsonNodeSelector(new JsonNodeSelectors__00522450(var0));
     }
 
-    public static JsonNodeSelector<JsonNode, JsonNode> anArrayNodeWithElement(int var0) {
+    public static JsonNodeSelector anArrayNodeWithElement(int var0) {
         return anArrayNode().with(anElement(var0));
     }
 
-    private static <T> JsonNodeSelector<JsonNode, T> chainOn(Object[] var0, JsonNodeSelector<JsonNode, T> var1) {
+    private static JsonNodeSelector chainOn(Object[] var0, JsonNodeSelector var1) {
         JsonNodeSelector var2 = var1;
 
         for (int var3 = var0.length - 1; var3 >= 0; var3--) {
@@ -67,8 +73,8 @@ public final class JsonNodeSelectors {
         return var2;
     }
 
-    private static <T, U, V> JsonNodeSelector<T, V> chainedJsonNodeSelector(JsonNodeSelector<T, U> var0, JsonNodeSelector<U, V> var1) {
-        return new JsonNodeSelector<>(new ChainedFunctor<>(var0, var1));
+    private static JsonNodeSelector chainedJsonNodeSelector(JsonNodeSelector var0, JsonNodeSelector var1) {
+        return new JsonNodeSelector(new ChainedFunctor(var0, var1));
     }
 }
 

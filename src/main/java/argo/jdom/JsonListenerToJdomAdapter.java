@@ -7,11 +7,11 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 final class JsonListenerToJdomAdapter implements JsonListener {
-    private final Stack<NodeContainer> stack = new Stack<>();
-    private JsonNodeBuilder<JsonRootNode> root;
+    private final Stack stack = new Stack();
+    private JsonNodeBuilder root;
 
     JsonRootNode getDocument() {
-        return this.root.build();
+        return (JsonRootNode)this.root.build();
     }
 
     @Override
@@ -49,7 +49,7 @@ final class JsonListenerToJdomAdapter implements JsonListener {
     @Override
     public void startField(String var1) {
         JsonFieldBuilder var2 = JsonFieldBuilder.aJsonFieldBuilder().withKey(JsonNodeBuilders.aStringBuilder(var1));
-        this.stack.peek().addField(var2);
+        ((NodeContainer)this.stack.peek()).addField(var2);
         this.stack.push(new JsonListenerToJdomAdapter__35499707(this, var2));
     }
 
@@ -83,7 +83,7 @@ final class JsonListenerToJdomAdapter implements JsonListener {
         this.addValue(JsonNodeBuilders.aNullBuilder());
     }
 
-    private void addRootNode(JsonNodeBuilder<JsonRootNode> var1) {
+    private void addRootNode(JsonNodeBuilder var1) {
         if (this.root == null) {
             this.root = var1;
         } else {
@@ -92,7 +92,7 @@ final class JsonListenerToJdomAdapter implements JsonListener {
     }
 
     private void addValue(JsonNodeBuilder var1) {
-        this.stack.peek().addNode(var1);
+        ((NodeContainer)this.stack.peek()).addNode(var1);
     }
 }
 

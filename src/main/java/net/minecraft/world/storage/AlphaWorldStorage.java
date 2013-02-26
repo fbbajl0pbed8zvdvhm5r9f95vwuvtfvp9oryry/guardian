@@ -183,11 +183,13 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public void loadPlayerData(PlayerEntity var1) {
+    public NbtCompound loadPlayerData(PlayerEntity var1) {
         NbtCompound var2 = this.loadPlayerData(var1.name);
         if (var2 != null) {
             var1.readNbt(var2);
         }
+
+        return var2;
     }
 
     public NbtCompound loadPlayerData(String var1) {

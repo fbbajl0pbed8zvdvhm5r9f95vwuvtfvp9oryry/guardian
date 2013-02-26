@@ -21,7 +21,7 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         boolean var8 = this.shouldConnectTo(var1, var2, var3, var4 - 1);
         boolean var9 = this.shouldConnectTo(var1, var2, var3, var4 + 1);
         boolean var10 = this.shouldConnectTo(var1, var2 - 1, var3, var4);

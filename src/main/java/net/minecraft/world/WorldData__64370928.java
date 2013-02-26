@@ -3,7 +3,7 @@ package net.minecraft.world;
 import java.util.concurrent.Callable;
 import net.minecraft.util.crash.CrashReportCategory;
 
-class WorldData__64370928 implements Callable<String> {
+class WorldData__64370928 implements Callable {
     WorldData__64370928(WorldData var1) {
         this.f_38834393 = var1;
     }

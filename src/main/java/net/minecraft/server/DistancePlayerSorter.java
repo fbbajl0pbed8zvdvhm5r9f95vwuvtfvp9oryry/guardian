@@ -4,7 +4,7 @@ import java.util.Comparator;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3i;
 
-public class DistancePlayerSorter implements Comparator<ServerPlayerEntity> {
+public class DistancePlayerSorter implements Comparator {
     private final Vec3i pos;
 
     public DistancePlayerSorter(Vec3i var1) {

@@ -3805,7 +3805,7 @@ public class BlockRenderer {
                     var4++;
                 }
 
-                if (this.maxAmbientOcclusion) {
+                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
                     float var27 = (
                             this.northWestEdgeAmbientOcclusionLight
                                 + this.topNorthWestVertexAmbientOcclusionLight
@@ -4042,7 +4042,7 @@ public class BlockRenderer {
                     var4--;
                 }
 
-                if (this.maxAmbientOcclusion) {
+                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
                     float var60 = (
                             this.southWestEdgeAmbientOcclusionLight
                                 + this.topSouthWestVertexAmbientOcclusionLight
@@ -4279,7 +4279,7 @@ public class BlockRenderer {
                     var2++;
                 }
 
-                if (this.maxAmbientOcclusion) {
+                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
                     float var62 = (
                             this.bottomWestEdgeAmbientOcclusionLight
                                 + this.bottomSouthWestVertexAmbientOcclusionLight
@@ -4516,7 +4516,7 @@ public class BlockRenderer {
                     var2--;
                 }
 
-                if (this.maxAmbientOcclusion) {
+                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
                     float var64 = (
                             this.bottomEastEdgeAmbientOcclusionLight
                                 + this.bottomSouthEastVertexAmbientOcclusionLight

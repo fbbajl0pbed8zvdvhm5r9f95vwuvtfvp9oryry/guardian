@@ -36,7 +36,7 @@ public class MidiChannel implements MetaEventListener {
     private boolean toLoop = true;
     private float gain = 1.0F;
     private boolean loading = true;
-    private LinkedList<FilenameURL> sequenceQueue = null;
+    private LinkedList sequenceQueue = null;
     private final Object sequenceQueueLock = new Object();
     protected float fadeOutGain = -1.0F;
     protected float fadeInGain = 1.0F;
@@ -141,7 +141,7 @@ public class MidiChannel implements MetaEventListener {
         } else {
             synchronized (this.sequenceQueueLock) {
                 if (this.sequenceQueue == null) {
-                    this.sequenceQueue = new LinkedList<>();
+                    this.sequenceQueue = new LinkedList();
                 }
 
                 this.sequenceQueue.add(var1);
@@ -183,7 +183,7 @@ public class MidiChannel implements MetaEventListener {
 
                 if (var1 != null) {
                     if (this.sequenceQueue == null) {
-                        this.sequenceQueue = new LinkedList<>();
+                        this.sequenceQueue = new LinkedList();
                     }
 
                     this.sequenceQueue.add(var1);
@@ -209,7 +209,7 @@ public class MidiChannel implements MetaEventListener {
             this.lastFadeCheck = System.currentTimeMillis();
             synchronized (this.sequenceQueueLock) {
                 if (this.sequenceQueue == null) {
-                    this.sequenceQueue = new LinkedList<>();
+                    this.sequenceQueue = new LinkedList();
                 }
 
                 this.sequenceQueue.clear();
@@ -289,7 +289,7 @@ public class MidiChannel implements MetaEventListener {
     private boolean incrementSequence() {
         synchronized (this.sequenceQueueLock) {
             if (this.sequenceQueue != null && this.sequenceQueue.size() > 0) {
-                this.filenameURL(true, this.sequenceQueue.remove(0));
+                this.filenameURL(true, (FilenameURL)this.sequenceQueue.remove(0));
                 this.loading(true, true);
                 if (this.sequencer == null) {
                     this.getSequencer();

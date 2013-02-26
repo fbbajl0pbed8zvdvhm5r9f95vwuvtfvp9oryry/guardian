@@ -7,7 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Room extends StructurePiece {
-    private List<StructureBox> entrances = new LinkedList<>();
+    private List entrances = new LinkedList();
 
     public MineshaftPieces__Room(int var1, Random var2, int var3, int var4) {
         super(var1);
@@ -15,7 +15,7 @@ public class MineshaftPieces__Room extends StructurePiece {
     }
 
     @Override
-    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
+    public void addChildren(StructurePiece var1, List var2, Random var3) {
         int var4 = this.getGenerationDepth();
         int var6 = this.bounds.getSpanY() - 3 - 1;
         if (var6 <= 0) {

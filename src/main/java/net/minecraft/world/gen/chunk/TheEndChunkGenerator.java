@@ -10,7 +10,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.noise.PerlinNoise;
@@ -303,7 +302,7 @@ public class TheEndChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List<Biome__SpawnEntry> getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
         return var5 == null ? null : var5.getSpawnEntries(var1);
     }

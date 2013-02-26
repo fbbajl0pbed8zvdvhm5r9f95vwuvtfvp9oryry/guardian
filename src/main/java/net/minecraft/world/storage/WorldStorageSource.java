@@ -10,7 +10,7 @@ public interface WorldStorageSource {
     WorldStorage get(String string, boolean bl);
 
     @Environment(EnvType.CLIENT)
-    List<WorldSaveInfo> getAll();
+    List getAll();
 
     void flush();
 

@@ -8,8 +8,8 @@ import net.minecraft.item.ItemStack;
 
 public class SmeltingManager {
     private static final SmeltingManager INSTANCE = new SmeltingManager();
-    private Map<Integer, ItemStack> recipes = new HashMap<>();
-    private Map<Integer, Float> xpResults = new HashMap<>();
+    private Map recipes = new HashMap();
+    private Map xpResults = new HashMap();
 
     public static final SmeltingManager getInstance() {
         return INSTANCE;
@@ -43,15 +43,15 @@ public class SmeltingManager {
     }
 
     public ItemStack getResult(int var1) {
-        return this.recipes.get(var1);
+        return (ItemStack)this.recipes.get(var1);
     }
 
-    public Map<Integer, ItemStack> getRecipes() {
+    public Map getRecipes() {
         return this.recipes;
     }
 
     public float getXp(int var1) {
-        return this.xpResults.containsKey(var1) ? this.xpResults.get(var1) : 0.0F;
+        return this.xpResults.containsKey(var1) ? (Float)this.xpResults.get(var1) : 0.0F;
     }
 }
 

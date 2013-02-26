@@ -18,8 +18,8 @@ public class SoundSystem {
     private static final boolean XXX = false;
     protected SoundSystemLogger logger;
     protected Library soundLibrary;
-    protected List<CommandObject> commandQueue;
-    private List<CommandObject> sourcePlayList;
+    protected List commandQueue;
+    private List sourcePlayList;
     protected CommandThread commandThread;
     public Random randomNumberGenerator;
     protected String className = "SoundSystem";
@@ -72,8 +72,8 @@ public class SoundSystem {
         this.message("", 0);
         this.message("Starting up " + this.className + "...", 0);
         this.randomNumberGenerator = new Random();
-        this.commandQueue = new LinkedList<>();
-        this.sourcePlayList = new LinkedList<>();
+        this.commandQueue = new LinkedList();
+        this.sourcePlayList = new LinkedList();
         this.commandThread = new CommandThread(this);
         this.commandThread.start();
         snooze(200L);
@@ -951,7 +951,7 @@ public class SoundSystem {
                 boolean var3 = false;
 
                 while (this.commandQueue != null && this.commandQueue.size() > 0) {
-                    CommandObject var4 = this.commandQueue.remove(0);
+                    CommandObject var4 = (CommandObject)this.commandQueue.remove(0);
                     if (var4 != null) {
                         switch (var4.Command) {
                             case 1:
@@ -1117,7 +1117,7 @@ public class SoundSystem {
                 }
 
                 while (this.sourcePlayList != null && this.sourcePlayList.size() > 0) {
-                    CommandObject var7 = this.sourcePlayList.remove(0);
+                    CommandObject var7 = (CommandObject)this.sourcePlayList.remove(0);
                     if (var7 != null) {
                         switch (var7.Command) {
                             case 24:
@@ -1148,7 +1148,7 @@ public class SoundSystem {
                 return false;
             }
 
-            Source var3 = this.soundLibrary.getSources().get(var1);
+            Source var3 = (Source)this.soundLibrary.getSources().get(var1);
             return var3 == null ? false : var3.playing();
         }
     }
@@ -1175,7 +1175,7 @@ public class SoundSystem {
         }
     }
 
-    private HashMap<String, Source> copySources(HashMap<String, Source> var1) {
+    private HashMap copySources(HashMap var1) {
         Set var2 = var1.keySet();
         Iterator var3 = var2.iterator();
         HashMap var6 = new HashMap();

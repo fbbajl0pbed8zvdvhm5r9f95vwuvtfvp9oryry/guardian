@@ -7,7 +7,7 @@ import net.minecraft.client.render.block.entity.MobSpawnerRenderer;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 
 @Environment(EnvType.CLIENT)
-public class SpawnerMinecartRenderer extends MinecartRenderer<SpawnerMinecartEntity> {
+public class SpawnerMinecartRenderer extends MinecartRenderer {
     protected void renderBlockInMinecart(SpawnerMinecartEntity var1, float var2, Block var3, int var4) {
         super.renderBlockInMinecart(var1, var2, var3, var4);
         if (var3 == Block.MOB_SPAWNER) {

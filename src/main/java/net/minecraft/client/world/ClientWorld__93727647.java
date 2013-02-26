@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class ClientWorld__93727647 implements Callable<String> {
+class ClientWorld__93727647 implements Callable {
     ClientWorld__93727647(ClientWorld var1) {
         this.f_65273226 = var1;
     }

@@ -13,9 +13,9 @@ import net.minecraft.world.saveddata.SavedData;
 
 public class SavedVillageData extends SavedData {
     private World world;
-    private final List<Vec3i> pendingUpdates = new ArrayList<>();
-    private final List<VillageDoor> pendingDoors = new ArrayList<>();
-    private final List<Village> villages = new ArrayList<>();
+    private final List pendingUpdates = new ArrayList();
+    private final List pendingDoors = new ArrayList();
+    private final List villages = new ArrayList();
     private int ticks = 0;
 
     public SavedVillageData(String var1) {
@@ -71,7 +71,7 @@ public class SavedVillageData extends SavedData {
         }
     }
 
-    public List<Village> getVillages() {
+    public List getVillages() {
         return this.villages;
     }
 
@@ -95,13 +95,13 @@ public class SavedVillageData extends SavedData {
 
     private void runPendingUpdate() {
         if (!this.pendingUpdates.isEmpty()) {
-            this.addOrUpdateDoorsAround(this.pendingUpdates.remove(0));
+            this.addOrUpdateDoorsAround((Vec3i)this.pendingUpdates.remove(0));
         }
     }
 
     private void addPendingDoors() {
         for (int var1 = 0; var1 < this.pendingDoors.size(); var1++) {
-            VillageDoor var2 = this.pendingDoors.get(var1);
+            VillageDoor var2 = (VillageDoor)this.pendingDoors.get(var1);
             boolean var3 = false;
 
             for (Village var5 : this.villages) {

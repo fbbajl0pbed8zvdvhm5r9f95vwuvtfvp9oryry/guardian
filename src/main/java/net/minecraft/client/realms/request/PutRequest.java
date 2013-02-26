@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class PutRequest extends RealmsRequest<PutRequest> {
+public class PutRequest extends RealmsRequest {
     private byte[] data;
 
     public PutRequest(String var1, byte[] var2, int var3, int var4) {

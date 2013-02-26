@@ -14,7 +14,7 @@ class TexturePacks__09992332 implements DownloadCallback {
     @Override
     public void fileAvailable(File var1) {
         if (TexturePacks.m_20491492(this.f_73010149)) {
-            TexturePacks.m_95066216(this.f_73010149, new ZippedTexturePack(TexturePacks.m_11827043(this.f_73010149, var1), var1));
+            TexturePacks.m_95066216(this.f_73010149, new ZippedTexturePack(TexturePacks.m_11827043(this.f_73010149, var1), var1, TexturePacks.m_26592537()));
             TexturePacks.m_86026876(this.f_73010149).markTexturesDirty();
         }
     }

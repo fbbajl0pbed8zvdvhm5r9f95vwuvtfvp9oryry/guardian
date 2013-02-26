@@ -22,13 +22,13 @@ public class CreateRealmsServerScreen extends Screen {
     private static int createWorldButtonId = 0;
     private static int cancelButtonId = 1;
     private static int chooseWorldButtonId = 2;
-    private volatile List<RealmsWorldLocationValueObject> f_37915560;
+    private volatile List f_37915560;
     private volatile RealmsWorldLocationValueObject location = null;
     private boolean nameIsEmpty = false;
     private String emptyNameError = "You must enter a name!";
 
     public CreateRealmsServerScreen(Screen var1) {
-        super.buttons = Collections.synchronizedList(new ArrayList<>());
+        super.buttons = Collections.synchronizedList(new ArrayList());
         this.parent = var1;
     }
 
@@ -125,7 +125,7 @@ public class CreateRealmsServerScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
 

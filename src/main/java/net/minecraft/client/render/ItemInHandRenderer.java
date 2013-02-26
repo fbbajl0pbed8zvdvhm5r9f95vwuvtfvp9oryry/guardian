@@ -41,7 +41,7 @@ public class ItemInHandRenderer {
     public void render(MobEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
         if (var2.getAtlasType() == 0 && Block.BY_ID[var2.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
-            GL11.glBindTexture(3553, this.minecraft.textureManager.load("/terrain.png"));
+            this.minecraft.textureManager.bind("/terrain.png");
             this.blockRenderer.renderAsItem(Block.BY_ID[var2.id], var2.getMetadata(), 1.0F);
         } else {
             Sprite var4 = var1.getItemSprite(var2, var3);
@@ -51,9 +51,9 @@ public class ItemInHandRenderer {
             }
 
             if (var2.getAtlasType() == 0) {
-                GL11.glBindTexture(3553, this.minecraft.textureManager.load("/terrain.png"));
+                this.minecraft.textureManager.bind("/terrain.png");
             } else {
-                GL11.glBindTexture(3553, this.minecraft.textureManager.load("/gui/items.png"));
+                this.minecraft.textureManager.bind("/gui/items.png");
             }
 
             Tesselator var5 = Tesselator.INSTANCE;
@@ -74,7 +74,7 @@ public class ItemInHandRenderer {
             if (var2 != null && var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
-                this.minecraft.textureManager.bind(this.minecraft.textureManager.load("%blur%/misc/glint.png"));
+                this.minecraft.textureManager.bind("%blur%/misc/glint.png");
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(768, 1);
                 float var13 = 0.76F;
@@ -269,7 +269,7 @@ public class ItemInHandRenderer {
             GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
             float var66 = 0.015625F;
             GL11.glScalef(var66, var66, var66);
-            this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/misc/mapbg.png"));
+            this.minecraft.textureManager.bind("/misc/mapbg.png");
             Tesselator var69 = Tesselator.INSTANCE;
             GL11.glNormal3f(0.0F, 0.0F, -1.0F);
             var69.begin();
@@ -411,42 +411,39 @@ public class ItemInHandRenderer {
     public void renderScreenEffects(float var1) {
         GL11.glDisable(3008);
         if (this.minecraft.player.isOnFire()) {
-            int var2 = this.minecraft.textureManager.load("/terrain.png");
-            GL11.glBindTexture(3553, var2);
+            this.minecraft.textureManager.bind("/terrain.png");
             this.renderOnFireEffect(var1);
         }
 
         if (this.minecraft.player.isInWall()) {
-            int var14 = MathHelper.floor(this.minecraft.player.x);
+            int var2 = MathHelper.floor(this.minecraft.player.x);
             int var3 = MathHelper.floor(this.minecraft.player.y);
             int var4 = MathHelper.floor(this.minecraft.player.z);
-            int var5 = this.minecraft.textureManager.load("/terrain.png");
-            GL11.glBindTexture(3553, var5);
-            int var6 = this.minecraft.world.getBlock(var14, var3, var4);
-            if (this.minecraft.world.isSolidBlock(var14, var3, var4)) {
-                this.renderInWallEffect(var1, Block.BY_ID[var6].getSprite(2));
+            this.minecraft.textureManager.bind("/terrain.png");
+            int var5 = this.minecraft.world.getBlock(var2, var3, var4);
+            if (this.minecraft.world.isSolidBlock(var2, var3, var4)) {
+                this.renderInWallEffect(var1, Block.BY_ID[var5].getSprite(2));
             } else {
-                for (int var7 = 0; var7 < 8; var7++) {
-                    float var8 = ((var7 >> 0) % 2 - 0.5F) * this.minecraft.player.width * 0.9F;
-                    float var9 = ((var7 >> 1) % 2 - 0.5F) * this.minecraft.player.height * 0.2F;
-                    float var10 = ((var7 >> 2) % 2 - 0.5F) * this.minecraft.player.width * 0.9F;
-                    int var11 = MathHelper.floor(var14 + var8);
-                    int var12 = MathHelper.floor(var3 + var9);
-                    int var13 = MathHelper.floor(var4 + var10);
-                    if (this.minecraft.world.isSolidBlock(var11, var12, var13)) {
-                        var6 = this.minecraft.world.getBlock(var11, var12, var13);
+                for (int var6 = 0; var6 < 8; var6++) {
+                    float var7 = ((var6 >> 0) % 2 - 0.5F) * this.minecraft.player.width * 0.9F;
+                    float var8 = ((var6 >> 1) % 2 - 0.5F) * this.minecraft.player.height * 0.2F;
+                    float var9 = ((var6 >> 2) % 2 - 0.5F) * this.minecraft.player.width * 0.9F;
+                    int var10 = MathHelper.floor(var2 + var7);
+                    int var11 = MathHelper.floor(var3 + var8);
+                    int var12 = MathHelper.floor(var4 + var9);
+                    if (this.minecraft.world.isSolidBlock(var10, var11, var12)) {
+                        var5 = this.minecraft.world.getBlock(var10, var11, var12);
                     }
                 }
             }
 
-            if (Block.BY_ID[var6] != null) {
-                this.renderInWallEffect(var1, Block.BY_ID[var6].getSprite(2));
+            if (Block.BY_ID[var5] != null) {
+                this.renderInWallEffect(var1, Block.BY_ID[var5].getSprite(2));
             }
         }
 
         if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
-            int var15 = this.minecraft.textureManager.load("/misc/water.png");
-            GL11.glBindTexture(3553, var15);
+            this.minecraft.textureManager.bind("/misc/water.png");
             this.renderInWaterEffect(var1);
         }
 

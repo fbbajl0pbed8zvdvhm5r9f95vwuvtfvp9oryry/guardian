@@ -183,7 +183,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     private void uninvite() {
         if (this.id >= 0 && this.id < this.server.invites.size()) {
-            this.playerName = this.server.invites.get(this.id);
+            this.playerName = (String)this.server.invites.get(this.id);
             Language var1 = Language.getInstance();
             ConfirmScreen var2 = new ConfirmScreen(this, "Warning!", var1.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
             this.minecraft.openScreen(var2);

@@ -44,7 +44,7 @@ public class DropperBlock extends DispenserBlock {
     @Override
     protected void dispense(World var1, int var2, int var3, int var4) {
         BlockSource var5 = new BlockSource(var1, var2, var3, var4);
-        DispenserBlockEntity var6 = var5.getBlockEntity();
+        DispenserBlockEntity var6 = (DispenserBlockEntity)var5.getBlockEntity();
         if (var6 != null) {
             int var7 = var6.pickNonEmptySlot();
             if (var7 < 0) {

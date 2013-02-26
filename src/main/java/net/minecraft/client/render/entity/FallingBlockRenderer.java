@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
+public class FallingBlockRenderer extends EntityRenderer {
     private BlockRenderer blockRenderer = new BlockRenderer();
 
     public FallingBlockRenderer() {

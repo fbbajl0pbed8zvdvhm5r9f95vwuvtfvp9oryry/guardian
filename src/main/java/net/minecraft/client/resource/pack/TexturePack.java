@@ -11,6 +11,8 @@ public interface TexturePack {
 
     void bindIcon(TextureManager textureManager);
 
+    InputStream getResource(String string, boolean bl);
+
     InputStream getResource(String string);
 
     String getKey();
@@ -20,6 +22,8 @@ public interface TexturePack {
     String getDescriptionLine1();
 
     String getDescriptionLine2();
+
+    boolean hasResource(String string, boolean bl);
 
     int getResolution();
 

@@ -507,7 +507,7 @@ public class GameRenderer {
         GL11.glScalef(var3, var3, var3);
         GL11.glTranslatef(8.0F, 8.0F, 8.0F);
         GL11.glMatrixMode(5888);
-        this.minecraft.textureManager.bind(this.lightMapTexture);
+        GL11.glBindTexture(3553, this.lightMapTexture);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10241, 9729);
@@ -792,7 +792,7 @@ public class GameRenderer {
 
             GL11.glEnable(2912);
             this.setupFog(1, var1);
-            if (this.minecraft.options.ambientOcclusion) {
+            if (this.minecraft.options.ambientOcclusion != 0) {
                 GL11.glShadeModel(7425);
             }
 
@@ -813,7 +813,7 @@ public class GameRenderer {
 
             this.setupFog(0, var1);
             GL11.glEnable(2912);
-            GL11.glBindTexture(3553, this.minecraft.textureManager.load("/terrain.png"));
+            this.minecraft.textureManager.bind("/terrain.png");
             Lighting.turnOff();
             this.minecraft.profiler.swap("terrain");
             var5.render(var4, 0, var1);
@@ -850,10 +850,10 @@ public class GameRenderer {
             this.setupFog(0, var1);
             GL11.glEnable(3042);
             GL11.glDisable(2884);
-            GL11.glBindTexture(3553, this.minecraft.textureManager.load("/terrain.png"));
+            this.minecraft.textureManager.bind("/terrain.png");
             if (this.minecraft.options.fancyGraphics) {
                 this.minecraft.profiler.swap("water");
-                if (this.minecraft.options.ambientOcclusion) {
+                if (this.minecraft.options.ambientOcclusion != 0) {
                     GL11.glShadeModel(7425);
                 }
 
@@ -1028,7 +1028,7 @@ public class GameRenderer {
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 771);
             GL11.glAlphaFunc(516, 0.01F);
-            GL11.glBindTexture(3553, this.minecraft.textureManager.load("/environment/snow.png"));
+            this.minecraft.textureManager.bind("/environment/snow.png");
             double var9 = var40.prevX + (var40.x - var40.prevX) * var1;
             double var11 = var40.prevY + (var40.y - var40.prevY) * var1;
             double var13 = var40.prevZ + (var40.z - var40.prevZ) * var1;
@@ -1080,7 +1080,7 @@ public class GameRenderer {
                                     }
 
                                     var17 = 0;
-                                    GL11.glBindTexture(3553, this.minecraft.textureManager.load("/environment/rain.png"));
+                                    this.minecraft.textureManager.bind("/environment/rain.png");
                                     var8.begin();
                                 }
 
@@ -1106,7 +1106,7 @@ public class GameRenderer {
                                     }
 
                                     var17 = 1;
-                                    GL11.glBindTexture(3553, this.minecraft.textureManager.load("/environment/snow.png"));
+                                    this.minecraft.textureManager.bind("/environment/snow.png");
                                     var8.begin();
                                 }
 

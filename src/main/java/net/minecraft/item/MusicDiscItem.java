@@ -13,7 +13,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
-    private static final Map<String, MusicDiscItem> RECORD_TYPES = new HashMap<>();
+    private static final Map RECORD_TYPES = new HashMap();
     public final String record;
 
     protected MusicDiscItem(int var1, String var2) {
@@ -48,7 +48,7 @@ public class MusicDiscItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List<String> var3, boolean var4) {
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         var3.add(this.getDescription());
     }
 
@@ -65,7 +65,7 @@ public class MusicDiscItem extends Item {
 
     @Environment(EnvType.CLIENT)
     public static MusicDiscItem getByName(String var0) {
-        return RECORD_TYPES.get(var0);
+        return (MusicDiscItem)RECORD_TYPES.get(var0);
     }
 
     @Environment(EnvType.CLIENT)

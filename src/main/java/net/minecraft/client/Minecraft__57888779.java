@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class Minecraft__57888779 extends Thread {
+public final class Minecraft__57888779 extends Thread {
     @Override
     public void run() {
         Minecraft.stopServer();

@@ -8,22 +8,22 @@ import net.minecraft.util.Int2ObjectHashMap;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding {
-    public static List<KeyBinding> ALL = new ArrayList<>();
-    public static Int2ObjectHashMap<KeyBinding> BY_KEY_CODE = new Int2ObjectHashMap<>();
+    public static List ALL = new ArrayList();
+    public static Int2ObjectHashMap BY_KEY_CODE = new Int2ObjectHashMap();
     public String name;
     public int keyCode;
     public boolean pressed;
     public int clickCount = 0;
 
     public static void click(int var0) {
-        KeyBinding var1 = BY_KEY_CODE.get(var0);
+        KeyBinding var1 = (KeyBinding)BY_KEY_CODE.get(var0);
         if (var1 != null) {
             var1.clickCount++;
         }
     }
 
     public static void set(int var0, boolean var1) {
-        KeyBinding var2 = BY_KEY_CODE.get(var0);
+        KeyBinding var2 = (KeyBinding)BY_KEY_CODE.get(var0);
         if (var2 != null) {
             var2.pressed = var1;
         }

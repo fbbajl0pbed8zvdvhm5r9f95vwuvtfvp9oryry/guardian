@@ -5,7 +5,7 @@ import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.crafting.recipe.ShapelessRecipe;
 
-class CraftingManager__57536588 implements Comparator<Recipe> {
+class CraftingManager__57536588 implements Comparator {
     CraftingManager__57536588(CraftingManager var1) {
         this.f_17833278 = var1;
     }

@@ -18,7 +18,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ItemRenderer extends EntityRenderer<ItemEntity> {
+public class ItemRenderer extends EntityRenderer {
     private BlockRenderer blockRenderer = new BlockRenderer();
     private Random random = new Random();
     public boolean useCustomDisplayColor = true;
@@ -195,7 +195,7 @@ public class ItemRenderer extends EntityRenderer<ItemEntity> {
                 if (var18 != null && var18.hasEnchantmentGlint()) {
                     GL11.glDepthFunc(514);
                     GL11.glDisable(2896);
-                    this.dispatcher.textureManager.bind(this.dispatcher.textureManager.load("%blur%/misc/glint.png"));
+                    this.dispatcher.textureManager.bind("%blur%/misc/glint.png");
                     GL11.glEnable(3042);
                     GL11.glBlendFunc(768, 1);
                     float var21 = 0.76F;
@@ -256,7 +256,7 @@ public class ItemRenderer extends EntityRenderer<ItemEntity> {
         int var7 = var3.getMetadata();
         Sprite var8 = var3.getSprite();
         if (var3.getAtlasType() == 0 && BlockRenderer.isItem3d(Block.BY_ID[var6].getRenderType())) {
-            var2.bind(var2.load("/terrain.png"));
+            var2.bind("/terrain.png");
             Block var16 = Block.BY_ID[var6];
             GL11.glPushMatrix();
             GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
@@ -280,7 +280,7 @@ public class ItemRenderer extends EntityRenderer<ItemEntity> {
             GL11.glPopMatrix();
         } else if (Item.BY_ID[var6].isLayered()) {
             GL11.glDisable(2896);
-            var2.bind(var2.load("/gui/items.png"));
+            var2.bind("/gui/items.png");
 
             for (int var9 = 0; var9 <= 1; var9++) {
                 Sprite var10 = Item.BY_ID[var6].getSprite(var7, var9);
@@ -299,9 +299,9 @@ public class ItemRenderer extends EntityRenderer<ItemEntity> {
         } else {
             GL11.glDisable(2896);
             if (var3.getAtlasType() == 0) {
-                var2.bind(var2.load("/terrain.png"));
+                var2.bind("/terrain.png");
             } else {
-                var2.bind(var2.load("/gui/items.png"));
+                var2.bind("/gui/items.png");
             }
 
             if (var8 == null) {
@@ -330,7 +330,7 @@ public class ItemRenderer extends EntityRenderer<ItemEntity> {
                 GL11.glDepthFunc(516);
                 GL11.glDisable(2896);
                 GL11.glDepthMask(false);
-                var2.bind(var2.load("%blur%/misc/glint.png"));
+                var2.bind("%blur%/misc/glint.png");
                 this.zOffset -= 50.0F;
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(774, 774);

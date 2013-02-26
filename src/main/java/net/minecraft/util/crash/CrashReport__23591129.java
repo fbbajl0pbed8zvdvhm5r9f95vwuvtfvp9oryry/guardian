@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Vector;
 import java.util.concurrent.Callable;
 
-class CrashReport__23591129 implements Callable<String> {
+class CrashReport__23591129 implements Callable {
     CrashReport__23591129(CrashReport var1) {
         this.f_21732323 = var1;
     }

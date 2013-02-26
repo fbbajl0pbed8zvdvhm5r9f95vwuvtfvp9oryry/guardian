@@ -141,7 +141,7 @@ public class FallingBlockEntity extends Entity {
         if (this.hurtingEntities) {
             int var2 = MathHelper.ceil(var1 - 1.0F);
             if (var2 > 0) {
-                ArrayList var3 = new ArrayList<>(this.world.getEntities(this, this.shape));
+                ArrayList var3 = new ArrayList(this.world.getEntities(this, this.shape));
                 DamageSource var4 = this.block == Block.ANVIL.id ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
                 for (Entity var6 : var3) {

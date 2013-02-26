@@ -1,20 +1,20 @@
 package net.minecraft.world.gen.structure;
 
 class FortressPieces__FortressPieceWeight {
-    public Class<? extends FortressPieces__FortressPiece> type;
+    public Class type;
     public final int weight;
     public int amountGenerated;
     public int maxAmount;
     public boolean isConnectorPiece;
 
-    public FortressPieces__FortressPieceWeight(Class<? extends FortressPieces__FortressPiece> var1, int var2, int var3, boolean var4) {
+    public FortressPieces__FortressPieceWeight(Class var1, int var2, int var3, boolean var4) {
         this.type = var1;
         this.weight = var2;
         this.maxAmount = var3;
         this.isConnectorPiece = var4;
     }
 
-    public FortressPieces__FortressPieceWeight(Class<? extends FortressPieces__FortressPiece> var1, int var2, int var3) {
+    public FortressPieces__FortressPieceWeight(Class var1, int var2, int var3) {
         this(var1, var2, var3, false);
     }
 

@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class DistanceChunkSorter implements Comparator<RenderChunk> {
+public class DistanceChunkSorter implements Comparator {
     private double cameraX;
     private double cameraY;
     private double cameraZ;

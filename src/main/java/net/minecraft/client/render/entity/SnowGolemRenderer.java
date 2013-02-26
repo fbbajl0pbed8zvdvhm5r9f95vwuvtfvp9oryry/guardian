@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class SnowGolemRenderer extends MobRenderer<SnowGolemEntity> {
+public class SnowGolemRenderer extends MobRenderer {
     private SnowGolemModel model = (SnowGolemModel)this.model;
 
     public SnowGolemRenderer() {

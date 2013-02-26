@@ -19,19 +19,15 @@ public abstract class AbstractTexturePack implements TexturePack {
     protected final File file;
     protected String descriptionLine1;
     protected String descriptionLine2;
+    private final TexturePack defaultTextures;
     protected BufferedImage icon;
     private int iconGlId = -1;
-    private boolean compatible;
 
-    protected AbstractTexturePack(String var1, String var2) {
-        this(var1, null, var2);
-        this.compatible = true;
-    }
-
-    protected AbstractTexturePack(String var1, File var2, String var3) {
+    protected AbstractTexturePack(String var1, File var2, String var3, TexturePack var4) {
         this.key = var1;
         this.name = var3;
         this.file = var2;
+        this.defaultTextures = var4;
         this.loadIcon();
         this.loadDescription();
     }
@@ -48,12 +44,14 @@ public abstract class AbstractTexturePack implements TexturePack {
         InputStream var1 = null;
 
         try {
-            var1 = this.getResource("/pack.png");
+            var1 = this.getResource("/pack.png", false);
             this.icon = ImageIO.read(var1);
         } catch (IOException var11) {
         } finally {
             try {
-                var1.close();
+                if (var1 != null) {
+                    var1.close();
+                }
             } catch (IOException var10) {
             }
         }
@@ -64,21 +62,44 @@ public abstract class AbstractTexturePack implements TexturePack {
         BufferedReader var2 = null;
 
         try {
-            var1 = this.getResource("/pack.txt");
+            var1 = this.openResource("/pack.txt");
             var2 = new BufferedReader(new InputStreamReader(var1));
             this.descriptionLine1 = trimDescriptionLine(var2.readLine());
             this.descriptionLine2 = trimDescriptionLine(var2.readLine());
         } catch (IOException var12) {
         } finally {
             try {
-                var2.close();
-                var1.close();
+                if (var2 != null) {
+                    var2.close();
+                }
+
+                if (var1 != null) {
+                    var1.close();
+                }
             } catch (IOException var11) {
             }
         }
-
-        this.compatible = this.checkCompatibility();
     }
+
+    @Override
+    public InputStream getResource(String var1, boolean var2) {
+        try {
+            return this.openResource(var1);
+        } catch (IOException var4) {
+            if (this.defaultTextures != null && var2) {
+                return this.defaultTextures.getResource(var1, true);
+            } else {
+                throw var4;
+            }
+        }
+    }
+
+    @Override
+    public InputStream getResource(String var1) {
+        return this.getResource(var1, true);
+    }
+
+    protected abstract InputStream openResource(String string);
 
     @Override
     public void unload(TextureManager var1) {
@@ -94,16 +115,19 @@ public abstract class AbstractTexturePack implements TexturePack {
                 this.iconGlId = var1.load(this.icon);
             }
 
-            var1.bind(this.iconGlId);
+            GL11.glBindTexture(3553, this.iconGlId);
         } else {
-            GL11.glBindTexture(3553, var1.load("/gui/unknown_pack.png"));
+            var1.bind("/gui/unknown_pack.png");
         }
     }
 
     @Override
-    public InputStream getResource(String var1) {
-        return TexturePack.class.getResourceAsStream(var1);
+    public boolean hasResource(String var1, boolean var2) {
+        boolean var3 = this.hasResource(var1);
+        return !var3 && var2 && this.defaultTextures != null ? this.defaultTextures.hasResource(var1, var2) : var3;
     }
+
+    public abstract boolean hasResource(String string);
 
     @Override
     public String getKey() {
@@ -129,12 +153,5 @@ public abstract class AbstractTexturePack implements TexturePack {
     public int getResolution() {
         return 16;
     }
-
-    @Override
-    public boolean isCompatible() {
-        return this.compatible;
-    }
-
-    protected abstract boolean checkCompatibility();
 }
 

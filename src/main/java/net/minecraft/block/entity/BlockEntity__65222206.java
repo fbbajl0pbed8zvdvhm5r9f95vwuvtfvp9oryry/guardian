@@ -3,7 +3,7 @@ package net.minecraft.block.entity;
 import java.util.concurrent.Callable;
 import net.minecraft.block.Block;
 
-class BlockEntity__65222206 implements Callable<String> {
+class BlockEntity__65222206 implements Callable {
     BlockEntity__65222206(BlockEntity var1) {
         this.anonBlockEntity = var1;
     }

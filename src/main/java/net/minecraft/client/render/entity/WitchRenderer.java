@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class WitchRenderer extends MobRenderer<WitchEntity> {
+public class WitchRenderer extends MobRenderer {
     private WitchModel model = (WitchModel)this.model;
     private int version = this.model.getVersion();
 

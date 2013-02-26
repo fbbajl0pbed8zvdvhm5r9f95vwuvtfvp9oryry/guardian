@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.Generator;
 
 public abstract class StructureFeature extends Generator {
-    protected Map<Long, StructureStart> structures = new HashMap<>();
+    protected Map structures = new HashMap();
 
     @Override
     protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
@@ -80,7 +80,7 @@ public abstract class StructureFeature extends Generator {
 
         for (StructureStart var17 : this.structures.values()) {
             if (var17.isValid()) {
-                StructurePiece var18 = var17.getPieces().get(0);
+                StructurePiece var18 = (StructurePiece)var17.getPieces().get(0);
                 BlockPos var19 = var18.getCenterPos();
                 int var20 = var19.x - var2;
                 int var21 = var19.y - var3;
@@ -118,7 +118,7 @@ public abstract class StructureFeature extends Generator {
         }
     }
 
-    protected List<BlockPos> getPotentialPositions() {
+    protected List getPotentialPositions() {
         return null;
     }
 

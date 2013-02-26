@@ -12,9 +12,9 @@ public class TeamPacket extends Packet {
     public String displayName = "";
     public String prefix = "";
     public String suffix = "";
-    public Collection<String> members = new ArrayList<>();
+    public Collection members = new ArrayList();
     public int action = 0;
-    public boolean f_55588520 = false;
+    public int flags;
 
     public TeamPacket() {
     }
@@ -26,7 +26,7 @@ public class TeamPacket extends Packet {
             this.displayName = var1.getDisplayName();
             this.prefix = var1.getPrefix();
             this.suffix = var1.getSuffix();
-            this.f_55588520 = var1.allowFriendlyFire();
+            this.flags = var1.packFriendlyFlags();
         }
 
         if (var2 == 0) {
@@ -34,7 +34,7 @@ public class TeamPacket extends Packet {
         }
     }
 
-    public TeamPacket(Team var1, Collection<String> var2, int var3) {
+    public TeamPacket(Team var1, Collection var2, int var3) {
         if (var3 != 3 && var3 != 4) {
             throw new IllegalArgumentException("Method must be join or leave for player constructor");
         }
@@ -56,7 +56,7 @@ public class TeamPacket extends Packet {
             this.displayName = readString(var1, 32);
             this.prefix = readString(var1, 16);
             this.suffix = readString(var1, 16);
-            this.f_55588520 = var1.readBoolean();
+            this.flags = var1.readByte();
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -76,7 +76,7 @@ public class TeamPacket extends Packet {
             writeString(this.displayName, var1);
             writeString(this.prefix, var1);
             writeString(this.suffix, var1);
-            var1.writeBoolean(this.f_55588520);
+            var1.writeByte(this.flags);
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {

@@ -335,7 +335,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
         }
     }
 
-    private void flingMobs(List<Entity> var1) {
+    private void flingMobs(List var1) {
         double var2 = (this.body.shape.minX + this.body.shape.maxX) / 2.0;
         double var4 = (this.body.shape.minZ + this.body.shape.maxZ) / 2.0;
 
@@ -349,7 +349,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
         }
     }
 
-    private void damageMobs(List<Entity> var1) {
+    private void damageMobs(List var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             Entity var3 = (Entity)var1.get(var2);
             if (var3 instanceof MobEntity) {
@@ -361,7 +361,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
     private void chooseTarget() {
         this.needsNewTarget = false;
         if (this.random.nextInt(2) == 0 && !this.world.players.isEmpty()) {
-            this.target = this.world.players.get(this.random.nextInt(this.world.players.size()));
+            this.target = (Entity)this.world.players.get(this.random.nextInt(this.world.players.size()));
         } else {
             boolean var1 = false;
 

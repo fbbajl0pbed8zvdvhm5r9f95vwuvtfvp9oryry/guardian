@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
+public class BeaconRenderer extends BlockEntityRenderer {
     public void render(BeaconBlockEntity var1, double var2, double var4, double var6, float var8) {
         float var9 = var1.getBeamAngle();
         if (var9 > 0.0F) {

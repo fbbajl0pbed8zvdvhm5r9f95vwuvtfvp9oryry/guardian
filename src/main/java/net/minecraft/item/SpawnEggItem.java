@@ -40,7 +40,7 @@ public class SpawnEggItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        Entities__SpawnEggData var3 = Entities.SPAWN_EGG_DATA.get(var1.getMetadata());
+        Entities__SpawnEggData var3 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var1.getMetadata());
         if (var3 != null) {
             return var2 == 0 ? var3.baseColor : var3.spotsColor;
         } else {
@@ -114,7 +114,7 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         for (Entities__SpawnEggData var5 : Entities.SPAWN_EGG_DATA.values()) {
             var3.add(new ItemStack(var1, 1, var5.id));
         }

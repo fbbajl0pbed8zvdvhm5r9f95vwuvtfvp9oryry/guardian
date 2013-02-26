@@ -3,18 +3,18 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.server.command.source.CommandSource;
 
-public interface Command extends Comparable<Command> {
+public interface Command extends Comparable {
     String getName();
 
     String getUsage(CommandSource commandSource);
 
-    List<String> getAliases();
+    List getAliases();
 
     void run(CommandSource commandSource, String[] strings);
 
     boolean canUse(CommandSource commandSource);
 
-    List<String> getSuggestions(CommandSource commandSource, String[] strings);
+    List getSuggestions(CommandSource commandSource, String[] strings);
 
     boolean hasTargetSelectorAt(String[] strings, int i);
 }

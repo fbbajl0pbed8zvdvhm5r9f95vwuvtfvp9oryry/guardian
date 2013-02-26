@@ -33,7 +33,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private boolean hasScrollBar = false;
     private boolean isMouseButtonDown;
     private TextFieldWidget searchField;
-    private List<InventorySlot> slots;
+    private List slots;
     private InventorySlot slot = null;
     private boolean scrolling = false;
     private CreativeInventoryListener listener;
@@ -325,10 +325,12 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.slots = var3.slots;
             }
 
-            var3.slots = new ArrayList<>();
+            var3.slots = new ArrayList();
 
             for (int var5 = 0; var5 < var4.slots.size(); var5++) {
-                CreativeInventoryScreen__CreativeInventorySlot var6 = new CreativeInventoryScreen__CreativeInventorySlot(this, var4.slots.get(var5), var5);
+                CreativeInventoryScreen__CreativeInventorySlot var6 = new CreativeInventoryScreen__CreativeInventorySlot(
+                    this, (InventorySlot)var4.slots.get(var5), var5
+                );
                 var3.slots.add(var6);
                 if (var5 >= 5 && var5 < 9) {
                     int var10 = var5 - 5;
@@ -455,31 +457,29 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     protected void renderMenuBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         Lighting.turnOnGui();
-        int var4 = this.minecraft.textureManager.load("/gui/allitems.png");
-        CreativeModeTab var5 = CreativeModeTab.ALL[selectedTab];
-        int var6 = this.minecraft.textureManager.load("/gui/creative_inv/" + var5.getTexture());
+        CreativeModeTab var4 = CreativeModeTab.ALL[selectedTab];
 
-        for (CreativeModeTab var10 : CreativeModeTab.ALL) {
-            this.minecraft.textureManager.bind(var4);
-            if (var10.getId() != selectedTab) {
-                this.renderTabIcon(var10);
+        for (CreativeModeTab var8 : CreativeModeTab.ALL) {
+            this.minecraft.textureManager.bind("/gui/allitems.png");
+            if (var8.getId() != selectedTab) {
+                this.renderTabIcon(var8);
             }
         }
 
-        this.minecraft.textureManager.bind(var6);
+        this.minecraft.textureManager.bind("/gui/creative_inv/" + var4.getTexture());
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int var11 = this.x + 175;
-        int var12 = this.y + 18;
-        int var13 = var12 + 112;
-        this.minecraft.textureManager.bind(var4);
-        if (var5.hasScrollbar()) {
-            this.drawTexture(var11, var12 + (int)((var13 - var12 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+        int var9 = this.x + 175;
+        int var10 = this.y + 18;
+        int var11 = var10 + 112;
+        this.minecraft.textureManager.bind("/gui/allitems.png");
+        if (var4.hasScrollbar()) {
+            this.drawTexture(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
 
-        this.renderTabIcon(var5);
-        if (var5 == CreativeModeTab.INVENTORY) {
+        this.renderTabIcon(var4);
+        if (var4 == CreativeModeTab.INVENTORY) {
             SurvivalInventoryScreen.renderEntity(this.minecraft, this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3);
         }
     }

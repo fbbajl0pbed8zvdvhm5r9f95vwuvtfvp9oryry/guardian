@@ -6,7 +6,7 @@ import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class DefaultRenderer extends EntityRenderer<Entity> {
+public class DefaultRenderer extends EntityRenderer {
     @Override
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();

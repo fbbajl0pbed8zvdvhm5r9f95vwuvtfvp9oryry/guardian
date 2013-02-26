@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 
 public class CraftingManager {
     private static final CraftingManager INSTANCE = new CraftingManager();
-    private List<Recipe> recipes = new ArrayList<>();
+    private List recipes = new ArrayList();
 
     public static final CraftingManager getInstance() {
         return INSTANCE;
@@ -260,7 +260,7 @@ public class CraftingManager {
             return new ItemStack(var4.id, 1, var10);
         } else {
             for (int var11 = 0; var11 < this.recipes.size(); var11++) {
-                Recipe var13 = this.recipes.get(var11);
+                Recipe var13 = (Recipe)this.recipes.get(var11);
                 if (var13.matches(var1, var2)) {
                     return var13.getResult(var1);
                 }
@@ -270,7 +270,7 @@ public class CraftingManager {
         }
     }
 
-    public List<Recipe> getRecipes() {
+    public List getRecipes() {
         return this.recipes;
     }
 }

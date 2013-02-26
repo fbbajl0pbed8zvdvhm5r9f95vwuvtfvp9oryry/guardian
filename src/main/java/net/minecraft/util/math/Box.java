@@ -3,7 +3,7 @@ package net.minecraft.util.math;
 import net.minecraft.world.HitResult;
 
 public class Box {
-    private static final ThreadLocal<BoxPool> POOL = new Box__86248960();
+    private static final ThreadLocal POOL = new Box__86248960();
     public double minX;
     public double minY;
     public double minZ;
@@ -16,7 +16,7 @@ public class Box {
     }
 
     public static BoxPool getPool() {
-        return POOL.get();
+        return (BoxPool)POOL.get();
     }
 
     protected Box(double var1, double var3, double var5, double var7, double var9, double var11) {

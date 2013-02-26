@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-class MinecraftApplet__72207753 extends Canvas {
-    MinecraftApplet__72207753(MinecraftApplet var1) {
+public class MinecraftApplet__72207753 extends Canvas {
+    public MinecraftApplet__72207753(MinecraftApplet var1) {
         this.f_75896559 = var1;
     }
 

@@ -6,8 +6,8 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.stat.achievement.AchievementStatFormatter;
 
 @Environment(EnvType.CLIENT)
-class Minecraft__59268710 implements AchievementStatFormatter {
-    Minecraft__59268710(Minecraft var1) {
+public class Minecraft__59268710 implements AchievementStatFormatter {
+    public Minecraft__59268710(Minecraft var1) {
         this.f_98000419 = var1;
     }
 

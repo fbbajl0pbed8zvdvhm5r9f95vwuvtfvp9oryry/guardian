@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.crash.CrashReportCategory;
 
 @Environment(EnvType.CLIENT)
-class WorldRenderer__01582041 implements Callable<String> {
+class WorldRenderer__01582041 implements Callable {
     WorldRenderer__01582041(WorldRenderer var1, double var2, double var4, double var6) {
         this.f_23015942 = var1;
         this.f_12361223 = var2;

@@ -2,7 +2,7 @@ package net.minecraft.util.crash;
 
 import java.util.concurrent.Callable;
 
-class CrashReport__51057851 implements Callable<String> {
+class CrashReport__51057851 implements Callable {
     CrashReport__51057851(CrashReport var1) {
         this.f_83656778 = var1;
     }

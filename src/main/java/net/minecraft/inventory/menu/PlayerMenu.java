@@ -73,7 +73,7 @@ public class PlayerMenu extends InventoryMenu {
     @Override
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
         ItemStack var3 = null;
-        InventorySlot var4 = this.slots.get(var2);
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
         if (var4 != null && var4.hasItem()) {
             ItemStack var5 = var4.getItem();
             var3 = var5.copy();
@@ -91,7 +91,7 @@ public class PlayerMenu extends InventoryMenu {
                 if (!this.moveItem(var5, 9, 45, false)) {
                     return null;
                 }
-            } else if (var3.getItem() instanceof ArmorItem && !this.slots.get(5 + ((ArmorItem)var3.getItem()).slot).hasItem()) {
+            } else if (var3.getItem() instanceof ArmorItem && !((InventorySlot)this.slots.get(5 + ((ArmorItem)var3.getItem()).slot)).hasItem()) {
                 int var6 = 5 + ((ArmorItem)var3.getItem()).slot;
                 if (!this.moveItem(var5, var6, var6 + 1, false)) {
                     return null;

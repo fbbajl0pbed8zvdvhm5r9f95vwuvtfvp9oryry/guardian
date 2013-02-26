@@ -35,8 +35,8 @@ public class WorldChunk {
     public final int chunkX;
     public final int chunkZ;
     private boolean recheckGaps = false;
-    public Map<BlockPos, BlockEntity> blockEntities = new HashMap<>();
-    public List<Entity>[] entities;
+    public Map blockEntities = new HashMap();
+    public List[] entities;
     public boolean terrainPopulated = false;
     public boolean dirty = false;
     public boolean lastSaveHadEntities = false;
@@ -54,7 +54,7 @@ public class WorldChunk {
         this.heightMap = new int[256];
 
         for (int var4 = 0; var4 < this.entities.length; var4++) {
-            this.entities[var4] = new ArrayList<>();
+            this.entities[var4] = new ArrayList();
         }
 
         Arrays.fill(this.precipitationHeight, -999);
@@ -546,7 +546,7 @@ public class WorldChunk {
 
     public BlockEntity getBlockEntityAt(int var1, int var2, int var3) {
         BlockPos var4 = new BlockPos(var1, var2, var3);
-        BlockEntity var5 = this.blockEntities.get(var4);
+        BlockEntity var5 = (BlockEntity)this.blockEntities.get(var4);
         if (var5 == null) {
             int var6 = this.getBlockAt(var1, var2, var3);
             if (var6 <= 0 || !Block.BY_ID[var6].hasBlockEntity()) {
@@ -558,7 +558,7 @@ public class WorldChunk {
                 this.world.setBlockEntity(this.chunkX * 16 + var1, var2, this.chunkZ * 16 + var3, var5);
             }
 
-            var5 = this.blockEntities.get(var4);
+            var5 = (BlockEntity)this.blockEntities.get(var4);
         }
 
         if (var5 != null && var5.isRemoved()) {
@@ -594,7 +594,7 @@ public class WorldChunk {
     public void removeBlockEntityAt(int var1, int var2, int var3) {
         BlockPos var4 = new BlockPos(var1, var2, var3);
         if (this.loaded) {
-            BlockEntity var5 = this.blockEntities.remove(var4);
+            BlockEntity var5 = (BlockEntity)this.blockEntities.remove(var4);
             if (var5 != null) {
                 var5.markRemoved();
             }
@@ -626,15 +626,17 @@ public class WorldChunk {
         this.dirty = true;
     }
 
-    public void getEntities(Entity var1, Box var2, List<Entity> var3, EntityFilter var4) {
+    public void getEntities(Entity var1, Box var2, List var3, EntityFilter var4) {
         int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
         if (var5 < 0) {
             var5 = 0;
+            var6 = Math.max(var5, var6);
         }
 
         if (var6 >= this.entities.length) {
             var6 = this.entities.length - 1;
+            var5 = Math.min(var5, var6);
         }
 
         for (int var7 = var5; var7 <= var6; var7++) {
@@ -658,7 +660,7 @@ public class WorldChunk {
         }
     }
 
-    public <T extends Entity> void getEntitiesOfType(Class<? extends T> var1, Box var2, List<T> var3, EntityFilter var4) {
+    public void getEntitiesOfType(Class var1, Box var2, List var3, EntityFilter var4) {
         int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
         int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
         if (var5 < 0) {

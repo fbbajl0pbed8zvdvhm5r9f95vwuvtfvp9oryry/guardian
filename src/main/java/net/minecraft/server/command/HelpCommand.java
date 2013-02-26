@@ -29,7 +29,7 @@ public class HelpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getAliases() {
+    public List getAliases() {
         return Arrays.asList("?");
     }
 
@@ -65,13 +65,13 @@ public class HelpCommand extends AbstractCommand {
         }
     }
 
-    protected List<Command> getAvailableCommands(CommandSource var1) {
+    protected List getAvailableCommands(CommandSource var1) {
         List var2 = MinecraftServer.getInstance().getCommandHandler().getAvailableCommands(var1);
         Collections.sort(var2);
         return var2;
     }
 
-    protected Map<String, Command> getCommands() {
+    protected Map getCommands() {
         return MinecraftServer.getInstance().getCommandHandler().getCommands();
     }
 }

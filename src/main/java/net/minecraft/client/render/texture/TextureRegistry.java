@@ -4,22 +4,21 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resource.pack.TexturePack;
 
 @Environment(EnvType.CLIENT)
 public class TextureRegistry {
     private static TextureRegistry INSTANCE;
     private int idCounter = 0;
-    private final HashMap<Integer, Texture> textures = new HashMap<>();
-    private final HashMap<String, Integer> atlases = new HashMap<>();
+    private final HashMap textures = new HashMap();
+    private final HashMap atlases = new HashMap();
 
     public static void init() {
         INSTANCE = new TextureRegistry();
@@ -55,57 +54,63 @@ public class TextureRegistry {
         return new Stitcher(var1, 4096, 4096, true);
     }
 
-    public List<Texture> create(String var1) {
+    public List create(String var1) {
+        ArrayList var2 = new ArrayList();
+        TexturePack var3 = Minecraft.getInstance().texturePacks.getSelected();
+
         try {
-            File var2 = new File(var1);
-            InputStream var3 = Minecraft.getInstance().texturePacks.getSelected().getResource("/" + var1);
-            if (var3 == null) {
-                throw new FileNotFoundException();
-            }
+            BufferedImage var9 = ImageIO.read(var3.getResource("/" + var1));
+            int var10 = var9.getHeight();
+            int var11 = var9.getWidth();
+            String var12 = this.stripFileExtension(var1);
+            if (this.hasTexture(var1, var3)) {
+                int var13 = var11;
+                int var14 = var11;
+                int var15 = var10 / var13;
 
-            BufferedImage var4 = ImageIO.read(var3);
-            byte var5 = 2;
-            short var6 = 10496;
-            short var7 = 6408;
-            short var8 = 9728;
-            short var9 = 9728;
-            int var10 = var4.getHeight() / var4.getWidth();
-            String var11 = var2.getName().substring(0, var2.getName().lastIndexOf(46));
-            if (var10 != 1 && var4.getHeight() % var4.getWidth() == 0) {
-                ArrayList var18 = new ArrayList();
-                int var13 = var4.getWidth();
-
-                for (int var14 = 0; var14 < var10; var14++) {
-                    Texture var15 = this.register(var5, var13, var13, var6, var7, var8, var9, false, var4.getSubimage(0, var13 * var14, var13, var13));
-                    var15.setPath(var11);
-                    var18.add(var15);
+                for (int var16 = 0; var16 < var15; var16++) {
+                    Texture var17 = this.register(var12, 2, var13, var14, 10496, 6408, 9728, 9728, false, var9.getSubimage(0, var14 * var16, var13, var14));
+                    var2.add(var17);
                 }
-
-                return var18;
+            } else if (var11 == var10) {
+                var2.add(this.register(var12, 2, var11, var10, 10496, 6408, 9728, 9728, false, var9));
+            } else {
+                Minecraft.getInstance()
+                    .getLogger()
+                    .warning("TextureManager.createTexture: Skipping " + var1 + " because of broken aspect ratio and not animation");
             }
 
-            Texture var12 = this.register(var5, var4.getWidth(), var4.getHeight(), var6, var7, var8, var9, false, var4);
-            var12.setPath(var11);
-            return Arrays.asList(var12);
-        } catch (FileNotFoundException var16) {
+            return var2;
+        } catch (FileNotFoundException var18) {
             Minecraft.getInstance().getLogger().warning("TextureManager.createTexture called for file " + var1 + ", but that file does not exist. Ignoring.");
-        } catch (IOException var17) {
+        } catch (IOException var19) {
             Minecraft.getInstance()
                 .getLogger()
                 .warning("TextureManager.createTexture encountered an IOException when trying to read file " + var1 + ". Ignoring.");
         }
 
-        return null;
+        return var2;
     }
 
-    public Texture register(int var1, int var2, int var3, int var4) {
-        return this.register(var1, var2, var3, 10496, var4, 9728, 9728, false, (BufferedImage)null);
+    private String stripFileExtension(String var1) {
+        File var2 = new File(var1);
+        return var2.getName().substring(0, var2.getName().lastIndexOf(46));
     }
 
-    public Texture register(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8, BufferedImage var9) {
-        Texture var10 = new Texture(var1, var2, var3, var4, var5, var6, var7, var9);
-        this.register(var10);
-        return var10;
+    private boolean hasTexture(String var1, TexturePack var2) {
+        String var3 = "/" + var1.substring(0, var1.lastIndexOf(46)) + ".txt";
+        boolean var4 = var2.hasResource("/" + var1, false);
+        return Minecraft.getInstance().texturePacks.getSelected().hasResource(var3, !var4);
+    }
+
+    public Texture register(String var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, boolean var9, BufferedImage var10) {
+        Texture var11 = new Texture(var1, var2, var3, var4, var5, var6, var7, var8, var10);
+        this.register(var11);
+        return var11;
+    }
+
+    public Texture register(String var1, int var2, int var3, int var4, int var5) {
+        return this.register(var1, var2, var3, var4, 10496, var5, 9728, 9728, false, null);
     }
 }
 

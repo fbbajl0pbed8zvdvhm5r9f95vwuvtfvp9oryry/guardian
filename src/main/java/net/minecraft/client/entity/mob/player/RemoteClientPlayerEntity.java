@@ -59,7 +59,6 @@ public class RemoteClientPlayerEntity extends PlayerEntity {
     @Override
     public void prepareCape() {
         this.cape = "http://skins.minecraft.net/MinecraftCloaks/" + StringUtils.stripFormatting(this.name) + ".png";
-        this.cape = this.cape;
     }
 
     @Override

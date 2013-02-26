@@ -182,8 +182,8 @@ public class ClientNetworkHandler extends PacketHandler {
     private ClientWorld world;
     private boolean started = false;
     public SavedDataStorage savedDataStorage = new SavedDataStorage(null);
-    private Map<String, PlayerInfo> onlinePlayersByName = new HashMap<>();
-    public List<PlayerInfo> onlinePlayers = new ArrayList<>();
+    private Map onlinePlayersByName = new HashMap();
+    public List onlinePlayers = new ArrayList();
     public int maxPlayerCount = 20;
     Random random = new Random();
 
@@ -1093,7 +1093,7 @@ public class ClientNetworkHandler extends PacketHandler {
                 this.minecraft.gui.getChat().addTranslatableMessage("demo.help.inventory", Keyboard.getKeyName(var5.inventoryKey.keyCode));
             }
         } else if (var3 == 6) {
-            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.15F, 0.45F, false);
+            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false);
         }
     }
 
@@ -1143,7 +1143,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handlePlayerInfo(PlayerInfoPacket var1) {
-        PlayerInfo var2 = this.onlinePlayersByName.get(var1.playerName);
+        PlayerInfo var2 = (PlayerInfo)this.onlinePlayersByName.get(var1.playerName);
         if (var2 == null && var1.online) {
             var2 = new PlayerInfo(var1.playerName);
             this.onlinePlayersByName.put(var1.playerName, var2);
@@ -1280,7 +1280,7 @@ public class ClientNetworkHandler extends PacketHandler {
             var3.setDisplayName(var1.displayName);
             var3.setPrefix(var1.prefix);
             var3.setSuffix(var1.suffix);
-            var3.setAllowFriendlyFire(var1.f_55588520);
+            var3.unpackFriendlyFlags(var1.flags);
         }
 
         if (var1.action == 0 || var1.action == 3) {

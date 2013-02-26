@@ -55,7 +55,7 @@ class TexturePacksScreen__TexturePackList extends ListWidget {
 
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        TexturePack var6 = TexturePacksScreen.m_00821060(this.f_57127443).texturePacks.getAvailable().get(var1);
+        TexturePack var6 = (TexturePack)TexturePacksScreen.m_00821060(this.f_57127443).texturePacks.getAvailable().get(var1);
         var6.bindIcon(TexturePacksScreen.m_34239277(this.f_57127443).textureManager);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         var5.begin();

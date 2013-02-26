@@ -33,7 +33,7 @@ public class BookEditScreen extends Screen {
     private int horizontalMargin = 192;
     private int verticalMargin = 1;
     private int currentPage;
-    private NbtList<NbtString> pagesNbt;
+    private NbtList pagesNbt;
     private String title = "";
     private BookEditScreen__BookButton nextPageButton;
     private BookEditScreen__BookButton previousPageButton;
@@ -50,7 +50,7 @@ public class BookEditScreen extends Screen {
             NbtCompound var4 = var2.getNbt();
             this.pagesNbt = var4.getList("pages");
             if (this.pagesNbt != null) {
-                this.pagesNbt = (NbtList<NbtString>)this.pagesNbt.copy();
+                this.pagesNbt = (NbtList)this.pagesNbt.copy();
                 this.verticalMargin = this.pagesNbt.size();
                 if (this.verticalMargin < 1) {
                     this.verticalMargin = 1;
@@ -59,7 +59,7 @@ public class BookEditScreen extends Screen {
         }
 
         if (this.pagesNbt == null && var3) {
-            this.pagesNbt = new NbtList<>("pages");
+            this.pagesNbt = new NbtList("pages");
             this.pagesNbt.addElement(new NbtString("1", ""));
             this.verticalMargin = 1;
         }
@@ -113,7 +113,7 @@ public class BookEditScreen extends Screen {
         if (this.unsigned && this.dirty) {
             if (this.pagesNbt != null) {
                 while (this.pagesNbt.size() > 1) {
-                    NbtString var2 = this.pagesNbt.get(this.pagesNbt.size() - 1);
+                    NbtString var2 = (NbtString)this.pagesNbt.get(this.pagesNbt.size() - 1);
                     if (var2.value != null && var2.value.length() != 0) {
                         break;
                     }
@@ -253,7 +253,7 @@ public class BookEditScreen extends Screen {
 
     private String getCurrentPageContent() {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            NbtString var1 = this.pagesNbt.get(this.currentPage);
+            NbtString var1 = (NbtString)this.pagesNbt.get(this.currentPage);
             return var1.toString();
         } else {
             return "";
@@ -262,7 +262,7 @@ public class BookEditScreen extends Screen {
 
     private void setPageContent(String var1) {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            NbtString var2 = this.pagesNbt.get(this.currentPage);
+            NbtString var2 = (NbtString)this.pagesNbt.get(this.currentPage);
             var2.value = var1;
             this.dirty = true;
         }
@@ -279,53 +279,52 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        int var4 = this.minecraft.textureManager.load("/gui/book.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
-        int var5 = (this.width - this.widthOffset) / 2;
-        byte var6 = 2;
-        this.drawTexture(var5, var6, 0, 0, this.widthOffset, this.horizontalMargin);
+        this.minecraft.textureManager.bind("/gui/book.png");
+        int var4 = (this.width - this.widthOffset) / 2;
+        byte var5 = 2;
+        this.drawTexture(var4, var5, 0, 0, this.widthOffset, this.horizontalMargin);
         if (this.signing) {
-            String var7 = this.title;
+            String var6 = this.title;
             if (this.unsigned) {
                 if (this.tickCounter / 6 % 2 == 0) {
-                    var7 = var7 + "" + Formatting.BLACK + "_";
+                    var6 = var6 + "" + Formatting.BLACK + "_";
                 } else {
-                    var7 = var7 + "" + Formatting.GRAY + "_";
+                    var6 = var6 + "" + Formatting.GRAY + "_";
                 }
             }
 
-            String var8 = I18n.translate("book.editTitle");
-            int var9 = this.textRenderer.getWidth(var8);
-            this.textRenderer.draw(var8, var5 + 36 + (116 - var9) / 2, var6 + 16 + 16, 0);
-            int var10 = this.textRenderer.getWidth(var7);
-            this.textRenderer.draw(var7, var5 + 36 + (116 - var10) / 2, var6 + 48, 0);
-            Serializable var11 = String.format(I18n.translate("book.byAuthor"), this.reader.name);
-            int var12 = this.textRenderer.getWidth(var11);
-            this.textRenderer.draw(Formatting.DARK_GRAY + var11, var5 + 36 + (116 - var12) / 2, var6 + 48 + 10, 0);
-            String var13 = I18n.translate("book.finalizeWarning");
-            this.textRenderer.splitAndDraw(var13, var5 + 36, var6 + 80, 116, 0);
+            String var7 = I18n.translate("book.editTitle");
+            int var8 = this.textRenderer.getWidth(var7);
+            this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
+            int var9 = this.textRenderer.getWidth(var6);
+            this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
+            Serializable var10 = String.format(I18n.translate("book.byAuthor"), this.reader.name);
+            int var11 = this.textRenderer.getWidth(var10);
+            this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
+            String var12 = I18n.translate("book.finalizeWarning");
+            this.textRenderer.splitAndDraw(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
-            String var14 = String.format(I18n.translate("book.pageIndicator"), this.currentPage + 1, this.verticalMargin);
-            String var15 = "";
+            String var13 = String.format(I18n.translate("book.pageIndicator"), this.currentPage + 1, this.verticalMargin);
+            String var14 = "";
             if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-                NbtString var16 = this.pagesNbt.get(this.currentPage);
-                var15 = var16.toString();
+                NbtString var15 = (NbtString)this.pagesNbt.get(this.currentPage);
+                var14 = var15.toString();
             }
 
             if (this.unsigned) {
                 if (this.textRenderer.isBidirectional()) {
-                    var15 = var15 + "_";
+                    var14 = var14 + "_";
                 } else if (this.tickCounter / 6 % 2 == 0) {
-                    var15 = var15 + "" + Formatting.BLACK + "_";
+                    var14 = var14 + "" + Formatting.BLACK + "_";
                 } else {
-                    var15 = var15 + "" + Formatting.GRAY + "_";
+                    var14 = var14 + "" + Formatting.GRAY + "_";
                 }
             }
 
-            int var17 = this.textRenderer.getWidth(var14);
-            this.textRenderer.draw(var14, var5 - var17 + this.widthOffset - 44, var6 + 16, 0);
-            this.textRenderer.splitAndDraw(var15, var5 + 36, var6 + 16 + 16, 116, 0);
+            int var16 = this.textRenderer.getWidth(var13);
+            this.textRenderer.draw(var13, var4 - var16 + this.widthOffset - 44, var5 + 16, 0);
+            this.textRenderer.splitAndDraw(var14, var4 + 36, var5 + 16 + 16, 116, 0);
         }
 
         super.render(var1, var2, var3);

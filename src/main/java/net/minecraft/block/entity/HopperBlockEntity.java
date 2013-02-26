@@ -1,8 +1,6 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
@@ -30,6 +28,9 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         super.readNbt(var1);
         NbtList var2 = var1.getList("Items");
         this.inventory = new ItemStack[this.getSize()];
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
+        }
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
             NbtCompound var4 = (NbtCompound)var2.get(var3);
@@ -55,6 +56,9 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override
@@ -116,7 +120,6 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         return this.customName != null && this.customName.length() > 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setCustomName(String var1) {
         this.customName = var1;
     }

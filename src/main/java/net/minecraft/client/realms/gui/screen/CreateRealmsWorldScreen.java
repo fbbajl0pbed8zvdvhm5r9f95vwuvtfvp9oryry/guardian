@@ -16,13 +16,11 @@ public class CreateRealmsWorldScreen extends Screen {
     private CreateRealmsWorldScreen__WorldList worlds;
     private OptionButtonWidget optionButton;
     private RealmsWorldLocationValueObject location;
-    private List<RealmsWorldLocationValueObject> f_95182673;
+    private List f_95182673;
     private String name;
     private String f_41389304;
 
-    public CreateRealmsWorldScreen(
-        CreateRealmsServerScreen var1, List<RealmsWorldLocationValueObject> var2, RealmsWorldLocationValueObject var3, String var4, String var5
-    ) {
+    public CreateRealmsWorldScreen(CreateRealmsServerScreen var1, List var2, RealmsWorldLocationValueObject var3, String var4, String var5) {
         this.parent = var1;
         this.f_95182673 = var2;
         this.location = var3;

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-final class JsonNodeSelectors__64509670 extends LeafFunctor<JsonNode, String> {
+final class JsonNodeSelectors__64509670 extends LeafFunctor {
     public boolean matchesNode(JsonNode var1) {
         return JsonNodeType.STRING == var1.getType();
     }

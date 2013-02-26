@@ -12,7 +12,7 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
     public StatsScreen__ItemStatsListWidget(StatsScreen var1) {
         super(var1);
         this.f_51360214 = var1;
-        this.entries = new ArrayList<>();
+        this.entries = new ArrayList();
 
         for (ItemStat var3 : Stats.USED) {
             boolean var4 = false;

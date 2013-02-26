@@ -20,8 +20,8 @@ public class TexturePacks {
     private final Minecraft minecraft;
     private final File dir;
     private final File multiplayerDir;
-    private List<TexturePack> availablePacks = new ArrayList<>();
-    private Map<String, TexturePack> availablePacksByKey = new HashMap<>();
+    private List availablePacks = new ArrayList();
+    private Map availablePacksByKey = new HashMap();
     private TexturePack selected;
     private boolean hasServerTextures;
 
@@ -73,7 +73,7 @@ public class TexturePacks {
         HashMap var3 = new HashMap();
         ServerTexturePackScreen var4 = new ServerTexturePackScreen();
         var3.put("X-Minecraft-Username", this.minecraft.session.username);
-        var3.put("X-Minecraft-Version", "13w07a");
+        var3.put("X-Minecraft-Version", "13w09a");
         var3.put("X-Minecraft-Supported-Resolutions", "16");
         this.hasServerTextures = true;
         this.minecraft.openScreen(var4);
@@ -98,9 +98,9 @@ public class TexturePacks {
         for (File var3 : this.getAvailableFiles()) {
             String var4 = this.getKey(var3);
             if (var4 != null) {
-                TexturePack var5 = this.availablePacksByKey.get(var4);
+                TexturePack var5 = (TexturePack)this.availablePacksByKey.get(var4);
                 if (var5 == null) {
-                    var5 = var3.isDirectory() ? new DirectoryTexturePack(var4, var3) : new ZippedTexturePack(var4, var3);
+                    var5 = var3.isDirectory() ? new DirectoryTexturePack(var4, var3, DEFAULT_PACK) : new ZippedTexturePack(var4, var3, DEFAULT_PACK);
                     this.availablePacksByKey.put(var4, var5);
                 }
 
@@ -130,11 +130,11 @@ public class TexturePacks {
         }
     }
 
-    private List<File> getAvailableFiles() {
+    private List getAvailableFiles() {
         return this.dir.exists() && this.dir.isDirectory() ? Arrays.asList(this.dir.listFiles()) : Collections.emptyList();
     }
 
-    public List<TexturePack> getAvailable() {
+    public List getAvailable() {
         return Collections.unmodifiableList(this.availablePacks);
     }
 

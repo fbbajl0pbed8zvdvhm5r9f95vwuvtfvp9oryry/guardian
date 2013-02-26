@@ -17,10 +17,10 @@ import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Logger;
 
 public abstract class Packet {
-    public static Int2ObjectHashMap<Class<? extends Packet>> ID_TO_TYPE = new Int2ObjectHashMap<>();
-    private static Map<Class<? extends Packet>, Integer> TYPE_TO_ID = new HashMap<>();
-    private static Set<Integer> S2C = new HashSet<>();
-    private static Set<Integer> C2S = new HashSet<>();
+    public static Int2ObjectHashMap ID_TO_TYPE = new Int2ObjectHashMap();
+    private static Map TYPE_TO_ID = new HashMap();
+    private static Set S2C = new HashSet();
+    private static Set C2S = new HashSet();
     protected Logger logger;
     public final long creationTime = System.currentTimeMillis();
     public static long deserialized;
@@ -29,7 +29,7 @@ public abstract class Packet {
     public static long serializedSize;
     public boolean shouldDelay = false;
 
-    static void register(int var0, boolean var1, boolean var2, Class<? extends Packet> var3) {
+    static void register(int var0, boolean var1, boolean var2, Class var3) {
         if (ID_TO_TYPE.containsKey(var0)) {
             throw new IllegalArgumentException("Duplicate packet id:" + var0);
         }
@@ -51,7 +51,7 @@ public abstract class Packet {
 
     public static Packet create(Logger var0, int var1) {
         try {
-            Class var2 = ID_TO_TYPE.get(var1);
+            Class var2 = (Class)ID_TO_TYPE.get(var1);
             return var2 == null ? null : (Packet)var2.newInstance();
         } catch (Exception var3) {
             var3.printStackTrace();
@@ -77,7 +77,7 @@ public abstract class Packet {
     }
 
     public final int getId() {
-        return TYPE_TO_ID.get(this.getClass());
+        return (Integer)TYPE_TO_ID.get(this.getClass());
     }
 
     public static Packet deserialize(Logger var0, DataInputStream var1, boolean var2, Socket var3) {

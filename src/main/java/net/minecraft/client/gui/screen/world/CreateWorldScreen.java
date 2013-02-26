@@ -317,10 +317,10 @@ public class CreateWorldScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
 
-        this.buttons.get(0).active = this.displayNameField.getText().length() > 0;
+        ((ButtonWidget)this.buttons.get(0)).active = this.displayNameField.getText().length() > 0;
         this.getSaveDirectoryName();
     }
 

@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 public class StrongholdPieces__RightTurn extends StrongholdPieces__LeftTurn {
     @Override
-    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
+    public void addChildren(StructurePiece var1, List var2, Random var3) {
         if (this.facing != 2 && this.facing != 3) {
             this.generatePieceLeft((StrongholdPieces__Start)var1, var2, var3, 1, 1);
         } else {

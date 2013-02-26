@@ -34,7 +34,7 @@ public class StrongholdStructure extends StructureFeature {
     public StrongholdStructure() {
     }
 
-    public StrongholdStructure(Map<String, String> var1) {
+    public StrongholdStructure(Map var1) {
         for (Entry var3 : var1.entrySet()) {
             if (((String)var3.getKey()).equals("distance")) {
                 this.distance = MathHelper.parseDouble((String)var3.getValue(), this.distance, 1.0);
@@ -87,7 +87,7 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
-    protected List<BlockPos> getPotentialPositions() {
+    protected List getPotentialPositions() {
         ArrayList var1 = new ArrayList();
 
         for (ChunkPos var5 : this.positions) {

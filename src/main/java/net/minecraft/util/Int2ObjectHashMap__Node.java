@@ -1,13 +1,13 @@
 package net.minecraft.util;
 
-class Int2ObjectHashMap__Node<V> {
+class Int2ObjectHashMap__Node {
     final int key;
-    V value;
-    Int2ObjectHashMap__Node<V> next;
+    Object value;
+    Int2ObjectHashMap__Node next;
     final int hash;
 
-    Int2ObjectHashMap__Node(int var1, int var2, V var3, Int2ObjectHashMap__Node<V> var4) {
-        this.value = (V)var3;
+    Int2ObjectHashMap__Node(int var1, int var2, Object var3, Int2ObjectHashMap__Node var4) {
+        this.value = var3;
         this.next = var4;
         this.key = var2;
         this.hash = var1;
@@ -17,7 +17,7 @@ class Int2ObjectHashMap__Node<V> {
         return this.key;
     }
 
-    public final V getValue() {
+    public final Object getValue() {
         return this.value;
     }
 

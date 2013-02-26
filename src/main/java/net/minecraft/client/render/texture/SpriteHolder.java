@@ -4,18 +4,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class SpriteHolder implements Comparable<SpriteHolder> {
-    private String f_45879834;
+public class SpriteHolder implements Comparable {
+    private final Texture texture;
     private final int width;
     private final int height;
     private boolean rotated;
-    public float size = 1.0F;
+    private float size = 1.0F;
 
-    public SpriteHolder(String var1, int var2, int var3) {
-        this.f_45879834 = var1;
-        this.rotated = this.smallestFittingMinTexel(var3) > this.smallestFittingMinTexel(var2);
-        this.width = var2;
-        this.height = var3;
+    public SpriteHolder(Texture var1) {
+        this.texture = var1;
+        this.width = var1.getWidth();
+        this.height = var1.getHeight();
+        this.rotated = this.smallestFittingMinTexel(this.height) > this.smallestFittingMinTexel(this.width);
+    }
+
+    public Texture getTexture() {
+        return this.texture;
     }
 
     public int getWidth() {
@@ -24,10 +28,6 @@ public class SpriteHolder implements Comparable<SpriteHolder> {
 
     public int getHeight() {
         return this.rotated ? this.smallestFittingMinTexel((int)(this.width * this.size)) : this.smallestFittingMinTexel((int)(this.height * this.size));
-    }
-
-    public String m_58685381() {
-        return this.f_45879834;
     }
 
     public void toggleRotated() {
@@ -50,22 +50,18 @@ public class SpriteHolder implements Comparable<SpriteHolder> {
 
     @Override
     public String toString() {
-        return "TextureHolder{name='" + this.f_45879834 + '\'' + ", width=" + this.width + ", height=" + this.height + '}';
+        return "TextureHolder{width=" + this.width + ", height=" + this.height + '}';
     }
 
     public int compareTo(SpriteHolder var1) {
         int var2;
         if (this.getHeight() == var1.getHeight()) {
             if (this.getWidth() == var1.getWidth()) {
-                if (this.f_45879834 == null && var1.f_45879834 != null) {
-                    return -1;
+                if (this.texture.getPath() == null) {
+                    return var1.texture.getPath() == null ? 0 : -1;
                 }
 
-                if (this.f_45879834 == null && var1.f_45879834 == null) {
-                    return 0;
-                }
-
-                return this.f_45879834.compareTo(var1.f_45879834);
+                return this.texture.getPath().compareTo(var1.texture.getPath());
             }
 
             var2 = this.getWidth() < var1.getWidth() ? 1 : -1;

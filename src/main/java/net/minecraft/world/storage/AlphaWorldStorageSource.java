@@ -25,7 +25,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<WorldSaveInfo> getAll() {
+    public List getAll() {
         ArrayList var1 = new ArrayList();
 
         for (int var2 = 0; var2 < 5; var2++) {
