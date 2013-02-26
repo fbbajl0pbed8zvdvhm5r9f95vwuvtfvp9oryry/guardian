@@ -18,7 +18,7 @@ public class ChatScreen extends Screen {
     private boolean reset = false;
     private boolean completed = false;
     private int currentMessageId = 0;
-    private List<String> messageHistory = new ArrayList<>();
+    private List messageHistory = new ArrayList();
     private URI uri = null;
     protected TextFieldWidget chatField;
     private String initialChatText = "";
@@ -188,7 +188,7 @@ public class ChatScreen extends Screen {
             this.minecraft.gui.getChat().addMessage(var4.toString(), 1);
         }
 
-        this.chatField.write(this.messageHistory.get(this.currentMessageId++));
+        this.chatField.write((String)this.messageHistory.get(this.currentMessageId++));
     }
 
     private void goThroughHistory(String var1, String var2) {
@@ -218,7 +218,7 @@ public class ChatScreen extends Screen {
                     this.lastChatMessage = this.chatField.getText();
                 }
 
-                this.chatField.setText(this.minecraft.gui.getChat().getRecentMessages().get(var2));
+                this.chatField.setText((String)this.minecraft.gui.getChat().getRecentMessages().get(var2));
                 this.messageHistorySize = var2;
             }
         }

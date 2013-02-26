@@ -76,8 +76,6 @@ public class TexturePacksScreen extends Screen {
                     Sys.openURL("file://" + this.texturePacksDir);
                 }
             } else if (var1.id == 6) {
-                this.minecraft.textureManager.reload();
-                this.options.save();
                 this.minecraft.openScreen(this.parent);
             } else {
                 this.texturePacks.buttonClicked(var1);

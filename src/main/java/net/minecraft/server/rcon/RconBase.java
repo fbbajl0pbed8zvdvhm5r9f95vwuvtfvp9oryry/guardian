@@ -12,8 +12,8 @@ public abstract class RconBase implements Runnable {
     protected DedicatedServerAccess server;
     protected Thread thread;
     protected int f_8753444 = 5;
-    protected List<DatagramSocket> sockets = new ArrayList<>();
-    protected List<ServerSocket> closeableSockets = new ArrayList<>();
+    protected List sockets = new ArrayList();
+    protected List closeableSockets = new ArrayList();
 
     RconBase(DedicatedServerAccess var1) {
         this.server = var1;

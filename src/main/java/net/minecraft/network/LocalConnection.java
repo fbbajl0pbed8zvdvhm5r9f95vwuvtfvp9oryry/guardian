@@ -12,7 +12,7 @@ import net.minecraft.util.Logger;
 
 public class LocalConnection implements Connection {
     private static final SocketAddress LOCAL_ADDRESS = new InetSocketAddress("127.0.0.1", 0);
-    private final List<Packet> readQueue = Collections.synchronizedList(new ArrayList<>());
+    private final List readQueue = Collections.synchronizedList(new ArrayList());
     private final Logger logger;
     private LocalConnection boundConnection;
     private PacketHandler listener;
@@ -61,7 +61,7 @@ public class LocalConnection implements Connection {
         int var1 = 2500;
 
         while (var1-- >= 0 && !this.readQueue.isEmpty()) {
-            Packet var2 = this.readQueue.remove(0);
+            Packet var2 = (Packet)this.readQueue.remove(0);
             var2.handle(this.listener);
         }
 

@@ -13,7 +13,7 @@ import net.minecraft.nbt.NbtList;
 @Environment(EnvType.CLIENT)
 public class ServerList {
     private final Minecraft minecraft;
-    private final List<ServerListEntry> entries = new ArrayList<>();
+    private final List entries = new ArrayList();
 
     public ServerList(Minecraft var1) {
         this.minecraft = var1;
@@ -51,7 +51,7 @@ public class ServerList {
     }
 
     public ServerListEntry get(int var1) {
-        return this.entries.get(var1);
+        return (ServerListEntry)this.entries.get(var1);
     }
 
     public void remove(int var1) {

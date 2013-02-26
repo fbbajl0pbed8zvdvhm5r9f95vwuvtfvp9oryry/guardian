@@ -115,7 +115,7 @@ public class TargetSelector {
         }
     }
 
-    public static Map<String, Integer> parseScoreboardScores(Map<String, String> var0) {
+    public static Map parseScoreboardScores(Map var0) {
         HashMap var1 = new HashMap();
 
         for (String var3 : var0.keySet()) {
@@ -178,7 +178,7 @@ public class TargetSelector {
         return var0.equals("a") ? 0 : 1;
     }
 
-    private static Map<String, String> parseArgs(String var0) {
+    private static Map parseArgs(String var0) {
         HashMap var1 = new HashMap();
         if (var0 == null) {
             return var1;

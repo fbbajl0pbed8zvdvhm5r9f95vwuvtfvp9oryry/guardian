@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.dto.RealmsWorldLocationValueObject;
-import net.minecraft.client.realms.gui.screen.CreateRealmsServerScreen$net.minecraft.client.realms.gui.screen.CreateRealmsServerScreen__1;
 import net.minecraft.locale.Language;
 import org.lwjgl.input.Keyboard;
 
@@ -23,13 +22,13 @@ public class CreateRealmsServerScreen extends Screen {
     private static int createWorldButtonId = 0;
     private static int cancelButtonId = 1;
     private static int chooseWorldButtonId = 2;
-    private volatile List<RealmsWorldLocationValueObject> f_8908747;
+    private volatile List f_8908747;
     private volatile RealmsWorldLocationValueObject location = null;
     private boolean nameIsEmpty = false;
     private String emptyNameError = "You must enter a name!";
 
     public CreateRealmsServerScreen(Screen var1) {
-        super.buttons = Collections.synchronizedList(new ArrayList<>());
+        super.buttons = Collections.synchronizedList(new ArrayList());
         this.parent = var1;
     }
 
@@ -65,9 +64,9 @@ public class CreateRealmsServerScreen extends Screen {
 
     private void m_7323841() {
         if (this.location == null) {
-            new CreateRealmsServerScreen__1(this).start();
+            new CreateRealmsServerScreen__0843507(this).start();
         } else {
-            this.buttons.add(new ButtonWidget(chooseWorldButtonId, this.width / 2 - 100, 135, this.location.locationName));
+            this.buttons.add(new ButtonWidget(chooseWorldButtonId, this.width / 2 - 100, 135, this.location.name));
         }
     }
 
@@ -98,7 +97,7 @@ public class CreateRealmsServerScreen extends Screen {
                 ? this.f_5831416.getText()
                 : "Minecraft Realms Server";
             CreateRealmsServerScreen__CreateWorldTask var2 = new CreateRealmsServerScreen__CreateWorldTask(
-                this, this.nameField.getText(), var1, this.location == null ? "NO_LOCATION" : this.location.locationId
+                this, this.nameField.getText(), var1, this.location == null ? "NO_LOCATION" : this.location.id
             );
             RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
             var3.start();
@@ -126,7 +125,7 @@ public class CreateRealmsServerScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
 

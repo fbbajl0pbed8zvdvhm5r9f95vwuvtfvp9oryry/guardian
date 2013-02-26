@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketAddress;
 import java.net.SocketTimeoutException;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -18,7 +17,7 @@ public class RconServer extends RconBase {
     private String serverIp;
     private ServerSocket listener = null;
     private String password;
-    private Map<SocketAddress, RconClient> clients;
+    private Map clients;
 
     public RconServer(DedicatedServerAccess var1) {
         super(var1);
@@ -46,7 +45,7 @@ public class RconServer extends RconBase {
     }
 
     private void clearClients() {
-        this.clients = new HashMap<>();
+        this.clients = new HashMap();
     }
 
     private void removeStoppedClients() {

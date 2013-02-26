@@ -56,13 +56,12 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        int var4 = this.minecraft.textureManager.load("/gui/inventory.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
-        int var5 = this.x;
-        int var6 = this.y;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        renderEntity(this.minecraft, var5 + 51, var6 + 75, 30, var5 + 51 - this.mouseX, var6 + 75 - 50 - this.mouseY);
+        this.minecraft.textureManager.bind("/gui/inventory.png");
+        int var4 = this.x;
+        int var5 = this.y;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        renderEntity(this.minecraft, var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY);
     }
 
     public static void renderEntity(Minecraft var0, int var1, int var2, int var3, float var4, float var5) {

@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.monster.GhastEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class GhastRenderer extends MobRenderer<GhastEntity> {
+public class GhastRenderer extends MobRenderer {
     public GhastRenderer() {
         super(new GhastModel(), 0.5F);
     }

@@ -40,6 +40,7 @@ public abstract class Entity {
     public boolean blocksBuilding = false;
     public Entity rider;
     public Entity vehicle;
+    public boolean teleporting;
     public World world;
     public double lastX;
     public double lastY;
@@ -969,6 +970,17 @@ public abstract class Entity {
         return null;
     }
 
+    public boolean writeNbtIfNotMount(NbtCompound var1) {
+        String var2 = this.getTypeId();
+        if (!this.removed && var2 != null && this.rider == null) {
+            var1.putString("id", var2);
+            this.writeNbtWithoutId(var1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public void writeNbtWithoutId(NbtCompound var1) {
         try {
             var1.put("Pos", this.toNbtList(this.x, this.y + this.eyeHeightSneakOffset, this.z));
@@ -984,6 +996,12 @@ public abstract class Entity {
             var1.putLong("UUIDMost", this.uuid.getMostSignificantBits());
             var1.putLong("UUIDLeast", this.uuid.getLeastSignificantBits());
             this.writeCustomNbt(var1);
+            if (this.vehicle != null) {
+                NbtCompound var2 = new NbtCompound("Riding");
+                if (this.vehicle.writeNbt(var2)) {
+                    var1.put("Riding", var2);
+                }
+            }
         } catch (Throwable var5) {
             CrashReport var3 = CrashReport.of(var5, "Saving entity NBT");
             CrashReportCategory var4 = var3.addCategory("Entity being saved");
@@ -1047,7 +1065,7 @@ public abstract class Entity {
 
     protected abstract void writeCustomNbt(NbtCompound nbtCompound);
 
-    protected NbtList<NbtDouble> toNbtList(double... var1) {
+    protected NbtList toNbtList(double... var1) {
         NbtList var2 = new NbtList();
 
         for (double var6 : var1) {
@@ -1057,7 +1075,7 @@ public abstract class Entity {
         return var2;
     }
 
-    protected NbtList<NbtFloat> toNbtList(float... var1) {
+    protected NbtList toNbtList(float... var1) {
         NbtList var2 = new NbtList();
 
         for (float var6 : var1) {
@@ -1067,13 +1085,13 @@ public abstract class Entity {
         return var2;
     }
 
-    public ItemEntity dropItem(int var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
+    }
+
+    public ItemEntity dropItem(int var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(int var1, int var2, float var3) {
@@ -1199,19 +1217,7 @@ public abstract class Entity {
             }
 
             this.vehicle = null;
-        } else if (this.vehicle == var1) {
-            this.dismount(var1);
-            this.vehicle.rider = null;
-            this.vehicle = null;
         } else {
-            if (this.vehicle != null) {
-                this.vehicle.rider = null;
-            }
-
-            if (var1.rider != null) {
-                var1.rider.vehicle = null;
-            }
-
             this.vehicle = var1;
             var1.rider = this;
         }
@@ -1247,6 +1253,10 @@ public abstract class Entity {
         this.setPositionAndAngles(var3, var5, var7, this.yaw, this.pitch);
     }
 
+    public float getPickRadius() {
+        return 0.1F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
         this.setPosition(var1, var3, var5);
@@ -1265,10 +1275,6 @@ public abstract class Entity {
             var3 += var11 - this.shape.minY;
             this.setPosition(var1, var3, var5);
         }
-    }
-
-    public float getPickRadius() {
-        return 0.1F;
     }
 
     public Vec3d getLookVector() {
@@ -1293,6 +1299,10 @@ public abstract class Entity {
         return 900;
     }
 
+    public ItemStack[] getEquipment() {
+        return null;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double var1, double var3, double var5) {
         this.velocityX = var1;
@@ -1310,10 +1320,6 @@ public abstract class Entity {
 
     @Environment(EnvType.CLIENT)
     public void prepareCape() {
-    }
-
-    public ItemStack[] getEquipment() {
-        return null;
     }
 
     public void setEquipment(int var1, ItemStack var2) {
@@ -1347,17 +1353,22 @@ public abstract class Entity {
         return this.getFlag(5);
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isInvisibleTo(PlayerEntity var1) {
+        return this.isInvisible();
+    }
+
     public void setInvisible(boolean var1) {
         this.setFlag(5, var1);
+    }
+
+    public void setUsingItem(boolean var1) {
+        this.setFlag(4, var1);
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isUsingItem() {
         return this.getFlag(4);
-    }
-
-    public void setUsingItem(boolean var1) {
-        this.setFlag(4, var1);
     }
 
     protected boolean getFlag(int var1) {
@@ -1491,12 +1502,12 @@ public abstract class Entity {
         return 0.0F;
     }
 
-    public boolean canBePunched() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setHeadYaw(float var1) {
+    }
+
+    public boolean canBePunched() {
+        return true;
     }
 
     public boolean onPunched(Entity var1) {
@@ -1589,13 +1600,13 @@ public abstract class Entity {
         var1.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
     }
 
+    public boolean hasLiquidCollision() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
-    }
-
-    public boolean hasLiquidCollision() {
-        return true;
     }
 
     public String getDisplayName() {

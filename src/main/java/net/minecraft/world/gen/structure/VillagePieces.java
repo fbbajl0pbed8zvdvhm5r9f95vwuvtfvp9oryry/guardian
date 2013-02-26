@@ -7,7 +7,7 @@ import java.util.Random;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
-    public static ArrayList<VillagePieces__VillagePieceWeight> getPieceWeights(Random var0, int var1) {
+    public static ArrayList getPieceWeights(Random var0, int var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__SmallHouse.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__PriestHouse.class, 20, MathHelper.nextInt(var0, 0 + var1, 1 + var1)));
@@ -29,7 +29,7 @@ public class VillagePieces {
         return var2;
     }
 
-    private static int updateTotalWeight(List<VillagePieces__VillagePieceWeight> var0) {
+    private static int updateTotalWeight(List var0) {
         boolean var1 = false;
         int var2 = 0;
 
@@ -45,15 +45,7 @@ public class VillagePieces {
     }
 
     private static VillagePieces__VillagePiece createBuildingPiece(
-        VillagePieces__Start var0,
-        VillagePieces__VillagePieceWeight var1,
-        List<StructurePiece> var2,
-        Random var3,
-        int var4,
-        int var5,
-        int var6,
-        int var7,
-        int var8
+        VillagePieces__Start var0, VillagePieces__VillagePieceWeight var1, List var2, Random var3, int var4, int var5, int var6, int var7, int var8
     ) {
         Class var9 = var1.type;
         VillagePieces__VillagePiece var10 = null;
@@ -81,7 +73,7 @@ public class VillagePieces {
     }
 
     private static VillagePieces__VillagePiece generateNextBuildingPiece(
-        VillagePieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
+        VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7
     ) {
         int var8 = updateTotalWeight(var0.weights);
         if (var8 <= 0) {
@@ -119,9 +111,7 @@ public class VillagePieces {
         return var14 != null ? new VillagePieces__LampPost(var0, var7, var2, var14, var6) : null;
     }
 
-    private static StructurePiece generateBuildingPiece(
-        VillagePieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
-    ) {
+    private static StructurePiece generateBuildingPiece(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
         if (var7 > 50) {
             return null;
         }
@@ -147,9 +137,7 @@ public class VillagePieces {
         }
     }
 
-    private static StructurePiece generateRoadPiece(
-        VillagePieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6, int var7
-    ) {
+    private static StructurePiece generateRoadPiece(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
         if (var7 > 3 + var0.size) {
             return null;
         }

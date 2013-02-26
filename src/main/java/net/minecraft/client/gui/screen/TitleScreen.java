@@ -13,7 +13,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.TitleScreen$net.minecraft.client.gui.screen.TitleScreen__1;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
@@ -152,7 +151,7 @@ public class TitleScreen extends Screen {
         this.warningTextWidth = this.textRenderer.getWidth(MORE_INFO);
         int var7 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
         this.x1 = (this.width - var7) / 2;
-        this.y1 = this.buttons.get(0).y - 24;
+        this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
         this.x2 = this.x1 + var7;
         this.y2 = this.y1 + 24;
     }
@@ -161,7 +160,7 @@ public class TitleScreen extends Screen {
         if (this.realmsEnabled) {
             if (!isRealmsChecked) {
                 isRealmsChecked = true;
-                new TitleScreen__1(this, var1, var2, var3).start();
+                new TitleScreen__0660843(this, var1, var2, var3).start();
             } else if (isRealmsAvailable) {
                 this.initRealmsButton(var1, var2, var3);
             }
@@ -298,7 +297,7 @@ public class TitleScreen extends Screen {
                     GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                GL11.glBindTexture(3553, this.minecraft.textureManager.load(PANORAMA_LOCATIONS[var10]));
+                this.minecraft.textureManager.bind(PANORAMA_LOCATIONS[var10]);
                 var4.begin();
                 var4.color(16777215, 255 / (var6 + 1));
                 float var11 = 0.0F;
@@ -391,7 +390,7 @@ public class TitleScreen extends Screen {
         byte var7 = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
-        GL11.glBindTexture(3553, this.minecraft.textureManager.load("/title/mclogo.png"));
+        this.minecraft.textureManager.bind("/title/mclogo.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
             this.drawTexture(var6 + 0, var7 + 0, 0, 0, 99, 44);
@@ -413,7 +412,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w07a";
+        String var9 = "Minecraft 13w09a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }
@@ -424,7 +423,7 @@ public class TitleScreen extends Screen {
         if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, 16777215);
-            this.drawString(this.textRenderer, MORE_INFO, (this.width - this.warningTextWidth) / 2, this.buttons.get(0).y - 12, 16777215);
+            this.drawString(this.textRenderer, MORE_INFO, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, 16777215);
         }
 
         super.render(var1, var2, var3);

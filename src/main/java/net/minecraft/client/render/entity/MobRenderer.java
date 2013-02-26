@@ -17,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
+public class MobRenderer extends EntityRenderer {
     protected Model model;
     protected Model decorationModel;
 
@@ -44,10 +44,10 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
         return var1 + var3 * var4;
     }
 
-    public void render(T var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glDisable(2884);
-        this.model.attackAnimationProgress = this.getAttackAnimationProgress((T)var1, var9);
+        this.model.attackAnimationProgress = this.getAttackAnimationProgress(var1, var9);
         if (this.decorationModel != null) {
             this.decorationModel.attackAnimationProgress = this.model.attackAnimationProgress;
         }
@@ -66,13 +66,13 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
             float var10 = this.getRotatedAngle(var1.lastBodyYaw, var1.bodyYaw, var9);
             float var11 = this.getRotatedAngle(var1.lastHeadYaw, var1.headYaw, var9);
             float var12 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
-            this.applyTranslation((T)var1, var2, var4, var6);
-            float var13 = this.getBob((T)var1, var9);
-            this.applyRotation((T)var1, var13, var10, var9);
+            this.applyTranslation(var1, var2, var4, var6);
+            float var13 = this.getBob(var1, var9);
+            this.applyRotation(var1, var13, var10, var9);
             float var14 = 0.0625F;
             GL11.glEnable(32826);
             GL11.glScalef(-1.0F, -1.0F, 1.0F);
-            this.applyScale((T)var1, var9);
+            this.applyScale(var1, var9);
             GL11.glTranslatef(0.0F, -24.0F * var14 - 0.0078125F, 0.0F);
             float var15 = var1.lastWalkAnimationSpeed + (var1.walkAnimationSpeed - var1.lastWalkAnimationSpeed) * var9;
             float var16 = var1.walkAnimationProgress - var1.walkAnimationSpeed * (1.0F - var9);
@@ -86,15 +86,15 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
 
             GL11.glEnable(3008);
             this.model.prepare(var1, var16, var15, var9);
-            this.renderModel((T)var1, var16, var15, var13, var11 - var10, var12, var14);
+            this.renderModel(var1, var16, var15, var13, var11 - var10, var12, var14);
 
             for (int var17 = 0; var17 < 4; var17++) {
-                int var18 = this.bindTexture((T)var1, var17, var9);
+                int var18 = this.bindTexture(var1, var17, var9);
                 if (var18 > 0) {
                     this.decorationModel.prepare(var1, var16, var15, var9);
                     this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
                     if ((var18 & 240) == 16) {
-                        this.renderArmorPiece((T)var1, var17, var9);
+                        this.renderArmorPiece(var1, var17, var9);
                         this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
                     }
 
@@ -139,9 +139,9 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
             }
 
             GL11.glDepthMask(true);
-            this.renderMore((T)var1, var9);
+            this.renderMore(var1, var9);
             float var26 = var1.getBrightness(var9);
-            int var27 = this.getOverlayColor((T)var1, var26, var9);
+            int var27 = this.getOverlayColor(var1, var26, var9);
             GLX.activeTexture(GLX.GL_TEXTURE1);
             GL11.glDisable(3553);
             GLX.activeTexture(GLX.GL_TEXTURE0);
@@ -156,7 +156,7 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
                     this.model.render(var1, var16, var15, var13, var11 - var10, var12, var14);
 
                     for (int var28 = 0; var28 < 4; var28++) {
-                        if (this.bindDecorationTexture((T)var1, var28, var9) >= 0) {
+                        if (this.bindDecorationTexture(var1, var28, var9) >= 0) {
                             GL11.glColor4f(var26, 0.0F, 0.0F, 0.4F);
                             this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
                         }
@@ -172,7 +172,7 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
                     this.model.render(var1, var16, var15, var13, var11 - var10, var12, var14);
 
                     for (int var33 = 0; var33 < 4; var33++) {
-                        if (this.bindDecorationTexture((T)var1, var33, var9) >= 0) {
+                        if (this.bindDecorationTexture(var1, var33, var9) >= 0) {
                             GL11.glColor4f(var29, var30, var31, var32);
                             this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
                         }
@@ -195,23 +195,39 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
         GLX.activeTexture(GLX.GL_TEXTURE0);
         GL11.glEnable(2884);
         GL11.glPopMatrix();
-        this.renderNameTag((T)var1, var2, var4, var6);
+        this.renderNameTag(var1, var2, var4, var6);
     }
 
-    protected void renderModel(T var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    protected void renderModel(MobEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        this.bindTexture(var1);
         if (!var1.isInvisible()) {
-            this.bindHttpTexture(var1.skin, var1.getTexture());
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
+        } else if (!var1.isInvisibleTo(Minecraft.getInstance().player)) {
+            GL11.glPushMatrix();
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
+            GL11.glDepthMask(false);
+            GL11.glEnable(3042);
+            GL11.glBlendFunc(770, 771);
+            GL11.glAlphaFunc(516, 0.003921569F);
+            this.model.render(var1, var2, var3, var4, var5, var6, var7);
+            GL11.glDisable(3042);
+            GL11.glAlphaFunc(516, 0.1F);
+            GL11.glPopMatrix();
+            GL11.glDepthMask(true);
         } else {
             this.model.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         }
     }
 
-    protected void applyTranslation(T var1, double var2, double var4, double var6) {
+    protected void bindTexture(MobEntity var1) {
+        this.bindTexture(var1.getTexture());
+    }
+
+    protected void applyTranslation(MobEntity var1, double var2, double var4, double var6) {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
     }
 
-    protected void applyRotation(T var1, float var2, float var3, float var4) {
+    protected void applyRotation(MobEntity var1, float var2, float var3, float var4) {
         GL11.glRotatef(180.0F - var3, 0.0F, 1.0F, 0.0F);
         if (var1.deathTicks > 0) {
             float var5 = (var1.deathTicks + var4 - 1.0F) / 20.0F * 1.6F;
@@ -220,22 +236,22 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
                 var5 = 1.0F;
             }
 
-            GL11.glRotatef(var5 * this.getDeathYaw((T)var1), 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
         }
     }
 
-    protected float getAttackAnimationProgress(T var1, float var2) {
+    protected float getAttackAnimationProgress(MobEntity var1, float var2) {
         return var1.getAttackAnimationProgress(var2);
     }
 
-    protected float getBob(T var1, float var2) {
+    protected float getBob(MobEntity var1, float var2) {
         return var1.ticks + var2;
     }
 
-    protected void renderMore(T var1, float var2) {
+    protected void renderMore(MobEntity var1, float var2) {
     }
 
-    protected void renderStuckArrows(T var1, float var2) {
+    protected void renderStuckArrows(MobEntity var1, float var2) {
         int var3 = var1.getStuckArrows();
         if (var3 > 0) {
             ArrowEntity var4 = new ArrowEntity(var1.world, var1.x, var1.y, var1.z);
@@ -245,7 +261,7 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
             for (int var6 = 0; var6 < var3; var6++) {
                 GL11.glPushMatrix();
                 ModelPart var7 = this.model.pickPart(var5);
-                Box var8 = var7.boxes.get(var5.nextInt(var7.boxes.size()));
+                Box var8 = (Box)var7.boxes.get(var5.nextInt(var7.boxes.size()));
                 var7.transform(0.0625F);
                 float var9 = var5.nextFloat();
                 float var10 = var5.nextFloat();
@@ -275,32 +291,32 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
         }
     }
 
-    protected int bindDecorationTexture(T var1, int var2, float var3) {
-        return this.bindTexture((T)var1, var2, var3);
+    protected int bindDecorationTexture(MobEntity var1, int var2, float var3) {
+        return this.bindTexture(var1, var2, var3);
     }
 
-    protected int bindTexture(T var1, int var2, float var3) {
+    protected int bindTexture(MobEntity var1, int var2, float var3) {
         return -1;
     }
 
-    protected void renderArmorPiece(T var1, int var2, float var3) {
+    protected void renderArmorPiece(MobEntity var1, int var2, float var3) {
     }
 
-    protected float getDeathYaw(T var1) {
+    protected float getDeathYaw(MobEntity var1) {
         return 90.0F;
     }
 
-    protected int getOverlayColor(T var1, float var2, float var3) {
+    protected int getOverlayColor(MobEntity var1, float var2, float var3) {
         return 0;
     }
 
-    protected void applyScale(T var1, float var2) {
+    protected void applyScale(MobEntity var1, float var2) {
     }
 
-    protected void renderNameTag(T var1, double var2, double var4, double var6) {
+    protected void renderNameTag(MobEntity var1, double var2, double var4, double var6) {
         if (Minecraft.isDisplayGui()
             && var1 != this.dispatcher.camera
-            && !var1.isInvisible()
+            && !var1.isInvisibleTo(Minecraft.getInstance().player)
             && (var1.renderCustomName() || var1.hasCustomName() && var1 == this.dispatcher.targetEntity)) {
             float var8 = 1.6F;
             float var9 = 0.016666668F * var8;
@@ -339,21 +355,21 @@ public class MobRenderer<T extends MobEntity> extends EntityRenderer<T> {
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     GL11.glPopMatrix();
                 } else {
-                    this.renderNameTag((T)var1, var2, var4, var6, var13, var9, var10);
+                    this.renderNameTag(var1, var2, var4, var6, var13, var9, var10);
                 }
             }
         }
     }
 
-    protected void renderNameTag(T var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+    protected void renderNameTag(MobEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
         if (var1.isSleeping()) {
-            this.renderNameTag((T)var1, var8, var2, var4 - 1.5, var6, 64);
+            this.renderNameTag(var1, var8, var2, var4 - 1.5, var6, 64);
         } else {
-            this.renderNameTag((T)var1, var8, var2, var4, var6, 64);
+            this.renderNameTag(var1, var8, var2, var4, var6, 64);
         }
     }
 
-    protected void renderNameTag(T var1, String var2, double var3, double var5, double var7, int var9) {
+    protected void renderNameTag(MobEntity var1, String var2, double var3, double var5, double var7, int var9) {
         double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
         if (!(var10 > var9 * var9)) {
             TextRenderer var12 = this.getTextRenderer();

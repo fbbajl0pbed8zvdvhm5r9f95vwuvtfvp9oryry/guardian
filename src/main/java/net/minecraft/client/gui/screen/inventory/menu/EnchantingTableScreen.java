@@ -65,59 +65,58 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        int var4 = this.minecraft.textureManager.load("/gui/enchant.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.minecraft.textureManager.bind("/gui/enchant.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         GL11.glPushMatrix();
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
-        Window var7 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+        Window var6 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
         GL11.glViewport(
-            (var7.getWidth() - 320) / 2 * var7.getScale(), (var7.getHeight() - 240) / 2 * var7.getScale(), 320 * var7.getScale(), 240 * var7.getScale()
+            (var6.getWidth() - 320) / 2 * var6.getScale(), (var6.getHeight() - 240) / 2 * var6.getScale(), 320 * var6.getScale(), 240 * var6.getScale()
         );
         GL11.glTranslatef(-0.34F, 0.23F, 0.0F);
         GLU.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
-        float var8 = 1.0F;
+        float var7 = 1.0F;
         GL11.glMatrixMode(5888);
         GL11.glLoadIdentity();
         Lighting.turnOn();
         GL11.glTranslatef(0.0F, 3.3F, -16.0F);
+        GL11.glScalef(var7, var7, var7);
+        float var8 = 5.0F;
         GL11.glScalef(var8, var8, var8);
-        float var9 = 5.0F;
-        GL11.glScalef(var9, var9, var9);
         GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-        this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/item/book.png"));
+        this.minecraft.textureManager.bind("/item/book.png");
         GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
-        float var10 = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * var1;
-        GL11.glTranslatef((1.0F - var10) * 0.2F, (1.0F - var10) * 0.1F, (1.0F - var10) * 0.25F);
-        GL11.glRotatef(-(1.0F - var10) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
+        float var9 = this.turningSpeed + (this.nextTurningSpeed - this.turningSpeed) * var1;
+        GL11.glTranslatef((1.0F - var9) * 0.2F, (1.0F - var9) * 0.1F, (1.0F - var9) * 0.25F);
+        GL11.glRotatef(-(1.0F - var9) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        float var11 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.25F;
-        float var12 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.75F;
+        float var10 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.25F;
+        float var11 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.75F;
+        var10 = (var10 - MathHelper.fastFloor(var10)) * 1.6F - 0.3F;
         var11 = (var11 - MathHelper.fastFloor(var11)) * 1.6F - 0.3F;
-        var12 = (var12 - MathHelper.fastFloor(var12)) * 1.6F - 0.3F;
+        if (var10 < 0.0F) {
+            var10 = 0.0F;
+        }
+
         if (var11 < 0.0F) {
             var11 = 0.0F;
         }
 
-        if (var12 < 0.0F) {
-            var12 = 0.0F;
+        if (var10 > 1.0F) {
+            var10 = 1.0F;
         }
 
         if (var11 > 1.0F) {
             var11 = 1.0F;
         }
 
-        if (var12 > 1.0F) {
-            var12 = 1.0F;
-        }
-
         GL11.glEnable(32826);
-        BOOK_MODEL.render(null, 0.0F, var11, var12, var10, 0.0F, 0.0625F);
+        BOOK_MODEL.render(null, 0.0F, var10, var11, var9, 0.0F, 0.0625F);
         GL11.glDisable(32826);
         Lighting.turnOff();
         GL11.glMatrixMode(5889);
@@ -127,41 +126,41 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GL11.glPopMatrix();
         Lighting.turnOff();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
+        this.minecraft.textureManager.bind("/gui/enchant.png");
         EnchantingPhrases.INSTANCE.setSeed(this.menu.seed);
 
-        for (int var13 = 0; var13 < 3; var13++) {
-            String var14 = EnchantingPhrases.INSTANCE.getRandomPhrase();
+        for (int var12 = 0; var12 < 3; var12++) {
+            String var13 = EnchantingPhrases.INSTANCE.getRandomPhrase();
             this.drawOffset = 0.0F;
-            this.minecraft.textureManager.bind(var4);
-            int var15 = this.menu.enchantingCosts[var13];
+            this.minecraft.textureManager.bind("/gui/enchant.png");
+            int var14 = this.menu.enchantingCosts[var12];
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (var15 == 0) {
-                this.drawTexture(var5 + 60, var6 + 14 + 19 * var13, 0, 185, 108, 19);
+            if (var14 == 0) {
+                this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
             } else {
-                String var16 = "" + var15;
-                TextRenderer var17 = this.minecraft.enchantingPhraseRenderer;
-                int var18 = 6839882;
-                if (this.minecraft.player.xpLevel < var15 && !this.minecraft.player.abilities.creativeMode) {
-                    this.drawTexture(var5 + 60, var6 + 14 + 19 * var13, 0, 185, 108, 19);
-                    var17.splitAndDraw(var14, var5 + 62, var6 + 16 + 19 * var13, 104, (var18 & 16711422) >> 1);
-                    var17 = this.minecraft.textRenderer;
-                    var18 = 4226832;
-                    var17.drawWithShadow(var16, var5 + 62 + 104 - var17.getWidth(var16), var6 + 16 + 19 * var13 + 7, var18);
+                String var15 = "" + var14;
+                TextRenderer var16 = this.minecraft.enchantingPhraseRenderer;
+                int var17 = 6839882;
+                if (this.minecraft.player.xpLevel < var14 && !this.minecraft.player.abilities.creativeMode) {
+                    this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
+                    var16.splitAndDraw(var13, var4 + 62, var5 + 16 + 19 * var12, 104, (var17 & 16711422) >> 1);
+                    var16 = this.minecraft.textRenderer;
+                    var17 = 4226832;
+                    var16.drawWithShadow(var15, var4 + 62 + 104 - var16.getWidth(var15), var5 + 16 + 19 * var12 + 7, var17);
                 } else {
-                    int var19 = var2 - (var5 + 60);
-                    int var20 = var3 - (var6 + 14 + 19 * var13);
-                    if (var19 >= 0 && var20 >= 0 && var19 < 108 && var20 < 19) {
-                        this.drawTexture(var5 + 60, var6 + 14 + 19 * var13, 0, 204, 108, 19);
-                        var18 = 16777088;
+                    int var18 = var2 - (var4 + 60);
+                    int var19 = var3 - (var5 + 14 + 19 * var12);
+                    if (var18 >= 0 && var19 >= 0 && var18 < 108 && var19 < 19) {
+                        this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 204, 108, 19);
+                        var17 = 16777088;
                     } else {
-                        this.drawTexture(var5 + 60, var6 + 14 + 19 * var13, 0, 166, 108, 19);
+                        this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 166, 108, 19);
                     }
 
-                    var17.splitAndDraw(var14, var5 + 62, var6 + 16 + 19 * var13, 104, var18);
-                    var17 = this.minecraft.textRenderer;
-                    var18 = 8453920;
-                    var17.drawWithShadow(var16, var5 + 62 + 104 - var17.getWidth(var16), var6 + 16 + 19 * var13 + 7, var18);
+                    var16.splitAndDraw(var13, var4 + 62, var5 + 16 + 19 * var12, 104, var17);
+                    var16 = this.minecraft.textRenderer;
+                    var17 = 8453920;
+                    var16.drawWithShadow(var15, var4 + 62 + 104 - var16.getWidth(var15), var5 + 16 + 19 * var12 + 7, var17);
                 }
             }
         }

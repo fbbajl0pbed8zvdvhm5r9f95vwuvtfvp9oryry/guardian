@@ -28,8 +28,8 @@ class CreateRealmsWorldScreen__WorldList extends ListWidget {
     @Override
     protected boolean isEntrySelected(int var1) {
         return ((RealmsWorldLocationValueObject)CreateRealmsWorldScreen.m_0159315(this.f_6945176).get(var1))
-            .locationName
-            .equals(CreateRealmsWorldScreen.m_7174301(this.f_6945176).locationName);
+            .name
+            .equals(CreateRealmsWorldScreen.m_7174301(this.f_6945176).name);
     }
 
     @Override
@@ -49,7 +49,7 @@ class CreateRealmsWorldScreen__WorldList extends ListWidget {
         this.f_6945176
             .drawCenteredString(
                 CreateRealmsWorldScreen.m_6165954(this.f_6945176),
-                ((RealmsWorldLocationValueObject)CreateRealmsWorldScreen.m_0159315(this.f_6945176).get(var1)).locationName,
+                ((RealmsWorldLocationValueObject)CreateRealmsWorldScreen.m_0159315(this.f_6945176).get(var1)).name,
                 var10003,
                 var3 + 1,
                 16777215

@@ -17,7 +17,7 @@ public class CrashReport {
     private final String description;
     private final Throwable exception;
     private final CrashReportCategory systemDetails = new CrashReportCategory(this, "System Details");
-    private final List<CrashReportCategory> details = new ArrayList<>();
+    private final List details = new ArrayList();
     private File file = null;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
@@ -176,7 +176,7 @@ public class CrashReport {
 
             this.hasStackTrace = var3.validateStackTrace(var6, var7);
             if (var4 > 0 && !this.details.isEmpty()) {
-                CrashReportCategory var8 = this.details.get(this.details.size() - 1);
+                CrashReportCategory var8 = (CrashReportCategory)this.details.get(this.details.size() - 1);
                 var8.trimStackTrace(var4);
             } else if (var5 != null && var5.length >= var4) {
                 this.stackTrace = new StackTraceElement[var5.length - var4];

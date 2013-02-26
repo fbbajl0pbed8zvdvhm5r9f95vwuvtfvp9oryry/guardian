@@ -6,7 +6,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.data.SyncedData__Entry;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketHandler;
@@ -22,7 +21,7 @@ public class AddPlayerPacket extends Packet {
     public byte pitch;
     public int itemInHand;
     private SyncedData syncedData;
-    private List<SyncedData__Entry> dataEntries;
+    private List dataEntries;
 
     public AddPlayerPacket() {
     }
@@ -77,7 +76,7 @@ public class AddPlayerPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<SyncedData__Entry> getDataEntries() {
+    public List getDataEntries() {
         if (this.dataEntries == null) {
             this.dataEntries = this.syncedData.getAll();
         }

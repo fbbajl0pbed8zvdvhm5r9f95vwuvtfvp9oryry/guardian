@@ -10,8 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.sound.MinecartSoundInstance;
-import net.minecraft.client.world.ClientWorld$net.minecraft.client.world.ClientWorld__1;
-import net.minecraft.client.world.ClientWorld$net.minecraft.client.world.ClientWorld__2;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -36,11 +34,11 @@ import net.minecraft.world.storage.EmptyWorldStorage;
 public class ClientWorld extends World {
     private ClientNetworkHandler networkHandler;
     private ClientChunkCache chunkCache;
-    private Int2ObjectHashMap<Entity> entitiesByNetworkId = new Int2ObjectHashMap<>();
-    private Set<Entity> forcedEntities = new HashSet<>();
-    private Set<Entity> pendingEntities = new HashSet<>();
+    private Int2ObjectHashMap entitiesByNetworkId = new Int2ObjectHashMap();
+    private Set forcedEntities = new HashSet();
+    private Set pendingEntities = new HashSet();
     private final Minecraft minecraft = Minecraft.getInstance();
-    private final Set<ChunkPos> lastTickingChunks = new HashSet<>();
+    private final Set lastTickingChunks = new HashSet();
 
     public ClientWorld(ClientNetworkHandler var1, WorldSettings var2, int var3, int var4, Profiler var5, Logger var6) {
         super(new EmptyWorldStorage(), "MpServer", Dimension.fromId(var3), var2, var5, var6);
@@ -58,7 +56,7 @@ public class ClientWorld extends World {
         this.profiler.push("reEntryProcessing");
 
         for (int var1 = 0; var1 < 10 && !this.pendingEntities.isEmpty(); var1++) {
-            Entity var2 = this.pendingEntities.iterator().next();
+            Entity var2 = (Entity)this.pendingEntities.iterator().next();
             this.pendingEntities.remove(var2);
             if (!this.entities.contains(var2)) {
                 this.addEntity(var2);
@@ -175,11 +173,11 @@ public class ClientWorld extends World {
 
     @Override
     public Entity getEntity(int var1) {
-        return var1 == this.minecraft.player.networkId ? this.minecraft.player : this.entitiesByNetworkId.get(var1);
+        return var1 == this.minecraft.player.networkId ? this.minecraft.player : (Entity)this.entitiesByNetworkId.get(var1);
     }
 
     public Entity removeEntity(int var1) {
-        Entity var2 = this.entitiesByNetworkId.remove(var1);
+        Entity var2 = (Entity)this.entitiesByNetworkId.remove(var1);
         if (var2 != null) {
             this.forcedEntities.remove(var2);
             this.removeEntity(var2);
@@ -259,7 +257,7 @@ public class ClientWorld extends World {
         this.entities.removeAll(this.entitiesToRemove);
 
         for (int var1 = 0; var1 < this.entitiesToRemove.size(); var1++) {
-            Entity var2 = this.entitiesToRemove.get(var1);
+            Entity var2 = (Entity)this.entitiesToRemove.get(var1);
             int var3 = var2.chunkX;
             int var4 = var2.chunkZ;
             if (var2.inChunk && this.isChunkLoadedAt(var3, var4)) {
@@ -268,13 +266,13 @@ public class ClientWorld extends World {
         }
 
         for (int var5 = 0; var5 < this.entitiesToRemove.size(); var5++) {
-            this.notifyEntityRemoved(this.entitiesToRemove.get(var5));
+            this.notifyEntityRemoved((Entity)this.entitiesToRemove.get(var5));
         }
 
         this.entitiesToRemove.clear();
 
         for (int var6 = 0; var6 < this.entities.size(); var6++) {
-            Entity var7 = this.entities.get(var6);
+            Entity var7 = (Entity)this.entities.get(var6);
             if (var7.vehicle != null) {
                 if (!var7.vehicle.removed && var7.vehicle.rider == var7) {
                     continue;
@@ -300,8 +298,8 @@ public class ClientWorld extends World {
     @Override
     public CrashReportCategory populateCrashReport(CrashReport var1) {
         CrashReportCategory var2 = super.populateCrashReport(var1);
-        var2.add("Forced entities", new ClientWorld__1(this));
-        var2.add("Retry entities", new ClientWorld__2(this));
+        var2.add("Forced entities", new ClientWorld__0366929(this));
+        var2.add("Retry entities", new ClientWorld__9901323(this));
         return var2;
     }
 

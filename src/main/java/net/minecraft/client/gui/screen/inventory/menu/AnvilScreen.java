@@ -112,20 +112,19 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        int var4 = this.minecraft.textureManager.load("/gui/repair.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        this.drawTexture(var5 + 59, var6 + 20, 0, this.backgroundHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+        this.minecraft.textureManager.bind("/gui/repair.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(var4 + 59, var5 + 20, 0, this.backgroundHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(2).hasItem()) {
-            this.drawTexture(var5 + 99, var6 + 45, this.backgroundWidth, 0, 28, 21);
+            this.drawTexture(var4 + 99, var5 + 45, this.backgroundWidth, 0, 28, 21);
         }
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu var1, List<ItemStack> var2) {
+    public void onMenuChanged(InventoryMenu var1, List var2) {
         this.onSlotChanged(var1, 0, var1.getSlot(0).getItem());
     }
 

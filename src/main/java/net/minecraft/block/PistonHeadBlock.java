@@ -100,7 +100,7 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         int var8 = var1.getBlockMetadata(var2, var3, var4);
         switch (getFacing(var8)) {
             case 0:

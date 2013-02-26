@@ -1,6 +1,7 @@
 package net.minecraft.client.resource.pack;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Enumeration;
@@ -14,8 +15,8 @@ import net.minecraft.client.render.texture.TextureManager;
 public class ZippedTexturePack extends AbstractTexturePack {
     private ZipFile zip;
 
-    public ZippedTexturePack(String var1, File var2) {
-        super(var1, var2, var2.getName());
+    public ZippedTexturePack(String var1, File var2, TexturePack var3) {
+        super(var1, var2, var2.getName(), var3);
     }
 
     @Override
@@ -33,34 +34,36 @@ public class ZippedTexturePack extends AbstractTexturePack {
     }
 
     @Override
-    public InputStream getResource(String var1) {
+    protected InputStream openResource(String var1) {
         this.open();
-
-        try {
-            ZipEntry var2 = this.zip.getEntry(var1.substring(1));
-            if (var2 != null) {
-                return this.zip.getInputStream(var2);
-            }
-        } catch (Exception var3) {
-        }
-
-        return super.getResource(var1);
-    }
-
-    private void open() {
-        if (this.zip == null) {
-            try {
-                this.zip = new ZipFile(this.file);
-            } catch (IOException var2) {
-            }
+        ZipEntry var2 = this.zip.getEntry(var1.substring(1));
+        if (var2 == null) {
+            throw new FileNotFoundException(var1);
+        } else {
+            return this.zip.getInputStream(var2);
         }
     }
 
     @Override
-    public boolean checkCompatibility() {
-        this.open();
-
+    public boolean hasResource(String var1) {
         try {
+            this.open();
+            return this.zip.getEntry(var1) != null;
+        } catch (Exception var3) {
+            return false;
+        }
+    }
+
+    private void open() {
+        if (this.zip == null) {
+            this.zip = new ZipFile(this.file);
+        }
+    }
+
+    @Override
+    public boolean isCompatible() {
+        try {
+            this.open();
             Enumeration var1 = this.zip.entries();
 
             while (var1.hasMoreElements()) {

@@ -6,8 +6,8 @@ import java.util.List;
 import net.minecraft.util.profiler.Profiler;
 
 public class GoalSelector {
-    private List<GoalSelector__Entry> goals = new ArrayList<>();
-    private List<GoalSelector__Entry> activeGoals = new ArrayList<>();
+    private List goals = new ArrayList();
+    private List activeGoals = new ArrayList();
     private final Profiler profiler;
     private int ticks = 0;
     private int constantThree = 3;

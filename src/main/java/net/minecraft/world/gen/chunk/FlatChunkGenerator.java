@@ -10,7 +10,6 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
@@ -28,7 +27,7 @@ public class FlatChunkGenerator implements ChunkSource {
     private final byte[] blocks = new byte[256];
     private final byte[] blockMetadata = new byte[256];
     private final FlatWorldGeneratorSettings settings;
-    private final List<StructureFeature> structures = new ArrayList<>();
+    private final List structures = new ArrayList();
     private final boolean hasDecoration;
     private final boolean hasDungeons;
     private LakeFeature waterLake;
@@ -50,15 +49,15 @@ public class FlatChunkGenerator implements ChunkSource {
             }
 
             if (var6.containsKey("biome_1")) {
-                this.structures.add(new TempleStructure((Map<String, String>)var6.get("biome_1")));
+                this.structures.add(new TempleStructure((Map)var6.get("biome_1")));
             }
 
             if (var6.containsKey("mineshaft")) {
-                this.structures.add(new MineshaftStructure((Map<String, String>)var6.get("mineshaft")));
+                this.structures.add(new MineshaftStructure((Map)var6.get("mineshaft")));
             }
 
             if (var6.containsKey("stronghold")) {
-                this.structures.add(new StrongholdStructure((Map<String, String>)var6.get("stronghold")));
+                this.structures.add(new StrongholdStructure((Map)var6.get("stronghold")));
             }
         }
 
@@ -196,7 +195,7 @@ public class FlatChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List<Biome__SpawnEntry> getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
         return var5 == null ? null : var5.getSpawnEntries(var1);
     }

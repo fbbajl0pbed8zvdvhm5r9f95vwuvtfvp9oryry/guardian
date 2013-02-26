@@ -6,7 +6,6 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
-import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,15 +21,12 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextureManager {
-    private HashMap<String, Integer> textureIds = new HashMap<>();
-    private HashMap<String, int[]> colors = new HashMap<>();
-    private Int2ObjectHashMap<BufferedImage> textureImages = new Int2ObjectHashMap<>();
-    private IntBuffer idBuffer = MemoryTracker.createIntBuffer(1);
-    private ByteBuffer imageBuffer = MemoryTracker.createByteBuffer(16777216);
-    private Map<String, HttpTexture> httpTextures = new HashMap<>();
+    private HashMap textureIds = new HashMap();
+    private HashMap colors = new HashMap();
+    private Int2ObjectHashMap textureImages = new Int2ObjectHashMap();
+    private IntBuffer imageBuffer = MemoryTracker.createIntBuffer(4194304);
+    private Map httpTextures = new HashMap();
     private GameOptions options;
-    public boolean clamp = false;
-    public boolean blur = false;
     private TexturePacks texturePacks;
     private BufferedImage image = new BufferedImage(64, 64, 2);
     private final TextureAtlas blocksAtlas;
@@ -63,32 +59,18 @@ public class TextureManager {
 
     public int[] getColors(String var1) {
         TexturePack var2 = this.texturePacks.getSelected();
-        int[] var3 = this.colors.get(var1);
+        int[] var3 = (int[])this.colors.get(var1);
         if (var3 != null) {
             return var3;
         }
 
         try {
+            InputStream var7 = var2.getResource(var1);
             int[] var4;
-            if (var1.startsWith("##")) {
-                var4 = this.readColors(this.rescale(this.readImage(var2.getResource(var1.substring(2)))));
-            } else if (var1.startsWith("%clamp%")) {
-                this.clamp = true;
-                var4 = this.readColors(this.readImage(var2.getResource(var1.substring(7))));
-                this.clamp = false;
-            } else if (var1.startsWith("%blur%")) {
-                this.blur = true;
-                this.clamp = true;
-                var4 = this.readColors(this.readImage(var2.getResource(var1.substring(6))));
-                this.clamp = false;
-                this.blur = false;
+            if (var7 == null) {
+                var4 = this.readColors(this.image);
             } else {
-                InputStream var7 = var2.getResource(var1);
-                if (var7 == null) {
-                    var4 = this.readColors(this.image);
-                } else {
-                    var4 = this.readColors(this.readImage(var7));
-                }
+                var4 = this.readColors(this.readImage(var7));
             }
 
             this.colors.put(var1, var4);
@@ -102,11 +84,7 @@ public class TextureManager {
     }
 
     private int[] readColors(BufferedImage var1) {
-        int var2 = var1.getWidth();
-        int var3 = var1.getHeight();
-        int[] var4 = new int[var2 * var3];
-        var1.getRGB(0, 0, var2, var3, var4, 0, var2);
-        return var4;
+        return this.readColors(var1, new int[var1.getWidth() * var1.getHeight()]);
     }
 
     private int[] readColors(BufferedImage var1, int[] var2) {
@@ -116,7 +94,18 @@ public class TextureManager {
         return var2;
     }
 
-    public int load(String var1) {
+    public void bind(String var1) {
+        this.bind(this.load(var1));
+    }
+
+    private void bind(int var1) {
+        if (var1 != this.lastBoundTexture) {
+            GL11.glBindTexture(3553, var1);
+            this.lastBoundTexture = var1;
+        }
+    }
+
+    private int load(String var1) {
         if (var1.equals("/terrain.png")) {
             this.blocksAtlas.getTexture().load(0);
             return this.blocksAtlas.getTexture().getGlId();
@@ -127,86 +116,64 @@ public class TextureManager {
             return this.itemsAtlas.getTexture().getGlId();
         }
 
-        Integer var2 = this.textureIds.get(var1);
+        Integer var2 = (Integer)this.textureIds.get(var1);
         if (var2 != null) {
             return var2;
         }
 
-        TexturePack var6 = this.texturePacks.getSelected();
+        String var8 = var1;
 
         try {
-            ((Buffer)this.idBuffer).clear();
-            MemoryTracker.genTextures(this.idBuffer);
-            int var3 = this.idBuffer.get(0);
-            if (var1.startsWith("##")) {
-                this.load(this.rescale(this.readImage(var6.getResource(var1.substring(2)))), var3);
-            } else if (var1.startsWith("%clamp%")) {
-                this.clamp = true;
-                this.load(this.readImage(var6.getResource(var1.substring(7))), var3);
-                this.clamp = false;
-            } else if (var1.startsWith("%blur%")) {
-                this.blur = true;
-                this.load(this.readImage(var6.getResource(var1.substring(6))), var3);
-                this.blur = false;
-            } else if (var1.startsWith("%blurclamp%")) {
-                this.blur = true;
-                this.clamp = true;
-                this.load(this.readImage(var6.getResource(var1.substring(11))), var3);
-                this.blur = false;
-                this.clamp = false;
-            } else {
-                InputStream var7 = var6.getResource(var1);
-                if (var7 == null) {
-                    this.load(this.image, var3);
-                } else {
-                    this.load(this.readImage(var7), var3);
-                }
+            int var3 = MemoryTracker.genTextures();
+            boolean var9 = var1.startsWith("%blur%");
+            if (var9) {
+                var1 = var1.substring(6);
             }
 
-            this.textureIds.put(var1, var3);
+            boolean var5 = var1.startsWith("%clamp%");
+            if (var5) {
+                var1 = var1.substring(7);
+            }
+
+            InputStream var6 = this.texturePacks.getSelected().getResource(var1);
+            if (var6 == null) {
+                this.load(this.image, var3, var9, var5);
+            } else {
+                this.load(this.readImage(var6), var3, var9, var5);
+            }
+
+            this.textureIds.put(var8, var3);
             return var3;
-        } catch (Exception var5) {
-            var5.printStackTrace();
-            MemoryTracker.genTextures(this.idBuffer);
-            int var4 = this.idBuffer.get(0);
+        } catch (Exception var7) {
+            var7.printStackTrace();
+            int var4 = MemoryTracker.genTextures();
             this.load(this.image, var4);
             this.textureIds.put(var1, var4);
             return var4;
         }
     }
 
-    private BufferedImage rescale(BufferedImage var1) {
-        int var2 = var1.getWidth() / 16;
-        BufferedImage var3 = new BufferedImage(16, var1.getHeight() * var2, 2);
-        Graphics var4 = var3.getGraphics();
-
-        for (int var5 = 0; var5 < var2; var5++) {
-            var4.drawImage(var1, -var5 * 16, var5 * var1.getHeight(), null);
-        }
-
-        var4.dispose();
-        return var3;
-    }
-
     public int load(BufferedImage var1) {
-        ((Buffer)this.idBuffer).clear();
-        MemoryTracker.genTextures(this.idBuffer);
-        int var2 = this.idBuffer.get(0);
+        int var2 = MemoryTracker.genTextures();
         this.load(var1, var2);
         this.textureImages.put(var2, var1);
         return var2;
     }
 
     public void load(BufferedImage var1, int var2) {
-        GL11.glBindTexture(3553, var2);
+        this.load(var1, var2, false, false);
+    }
+
+    public void load(BufferedImage var1, int var2, boolean var3, boolean var4) {
+        this.bind(var2);
         GL11.glTexParameteri(3553, 10241, 9728);
         GL11.glTexParameteri(3553, 10240, 9728);
-        if (this.blur) {
+        if (var3) {
             GL11.glTexParameteri(3553, 10241, 9729);
             GL11.glTexParameteri(3553, 10240, 9729);
         }
 
-        if (this.clamp) {
+        if (var4) {
             GL11.glTexParameteri(3553, 10242, 10496);
             GL11.glTexParameteri(3553, 10243, 10496);
         } else {
@@ -214,93 +181,60 @@ public class TextureManager {
             GL11.glTexParameteri(3553, 10243, 10497);
         }
 
-        int var3 = var1.getWidth();
-        int var4 = var1.getHeight();
-        int[] var5 = new int[var3 * var4];
-        byte[] var6 = new byte[var3 * var4 * 4];
-        var1.getRGB(0, 0, var3, var4, var5, 0, var3);
-
-        for (int var7 = 0; var7 < var5.length; var7++) {
-            int var8 = var5[var7] >> 24 & 0xFF;
-            int var9 = var5[var7] >> 16 & 0xFF;
-            int var10 = var5[var7] >> 8 & 0xFF;
-            int var11 = var5[var7] & 0xFF;
-            if (this.options != null && this.options.anaglyph) {
-                int var12 = (var9 * 30 + var10 * 59 + var11 * 11) / 100;
-                int var13 = (var9 * 30 + var10 * 70) / 100;
-                int var14 = (var9 * 30 + var11 * 70) / 100;
-                var9 = var12;
-                var10 = var13;
-                var11 = var14;
-            }
-
-            var6[var7 * 4 + 0] = (byte)var9;
-            var6[var7 * 4 + 1] = (byte)var10;
-            var6[var7 * 4 + 2] = (byte)var11;
-            var6[var7 * 4 + 3] = (byte)var8;
+        int var5 = var1.getWidth();
+        int var6 = var1.getHeight();
+        int[] var7 = new int[var5 * var6];
+        var1.getRGB(0, 0, var5, var6, var7, 0, var5);
+        if (this.options != null && this.options.anaglyph) {
+            var7 = this.applyAnaglyphFilter(var7);
         }
 
         ((Buffer)this.imageBuffer).clear();
-        this.imageBuffer.put(var6);
-        ((Buffer)this.imageBuffer).position(0).limit(var6.length);
-        GL11.glTexImage2D(3553, 0, 6408, var3, var4, 0, 6408, 5121, this.imageBuffer);
+        this.imageBuffer.put(var7);
+        ((Buffer)this.imageBuffer).position(0).limit(var7.length);
+        GL11.glTexImage2D(3553, 0, 6408, var5, var6, 0, 32993, 33639, this.imageBuffer);
+    }
+
+    private int[] applyAnaglyphFilter(int[] var1) {
+        int[] var2 = new int[var1.length];
+
+        for (int var3 = 0; var3 < var1.length; var3++) {
+            int var4 = var1[var3] >> 24 & 0xFF;
+            int var5 = var1[var3] >> 16 & 0xFF;
+            int var6 = var1[var3] >> 8 & 0xFF;
+            int var7 = var1[var3] & 0xFF;
+            int var8 = (var5 * 30 + var6 * 59 + var7 * 11) / 100;
+            int var9 = (var5 * 30 + var6 * 70) / 100;
+            int var10 = (var5 * 30 + var7 * 70) / 100;
+            var2[var3] = var4 << 24 | var8 << 16 | var9 << 8 | var10;
+        }
+
+        return var2;
     }
 
     public void bind(int[] var1, int var2, int var3, int var4) {
-        GL11.glBindTexture(3553, var4);
+        this.bind(var4);
         GL11.glTexParameteri(3553, 10241, 9728);
         GL11.glTexParameteri(3553, 10240, 9728);
-        if (this.blur) {
-            GL11.glTexParameteri(3553, 10241, 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
-        }
-
-        if (this.clamp) {
-            GL11.glTexParameteri(3553, 10242, 10496);
-            GL11.glTexParameteri(3553, 10243, 10496);
-        } else {
-            GL11.glTexParameteri(3553, 10242, 10497);
-            GL11.glTexParameteri(3553, 10243, 10497);
-        }
-
-        byte[] var5 = new byte[var2 * var3 * 4];
-
-        for (int var6 = 0; var6 < var1.length; var6++) {
-            int var7 = var1[var6] >> 24 & 0xFF;
-            int var8 = var1[var6] >> 16 & 0xFF;
-            int var9 = var1[var6] >> 8 & 0xFF;
-            int var10 = var1[var6] & 0xFF;
-            if (this.options != null && this.options.anaglyph) {
-                int var11 = (var8 * 30 + var9 * 59 + var10 * 11) / 100;
-                int var12 = (var8 * 30 + var9 * 70) / 100;
-                int var13 = (var8 * 30 + var10 * 70) / 100;
-                var8 = var11;
-                var9 = var12;
-                var10 = var13;
-            }
-
-            var5[var6 * 4 + 0] = (byte)var8;
-            var5[var6 * 4 + 1] = (byte)var9;
-            var5[var6 * 4 + 2] = (byte)var10;
-            var5[var6 * 4 + 3] = (byte)var7;
+        GL11.glTexParameteri(3553, 10242, 10497);
+        GL11.glTexParameteri(3553, 10243, 10497);
+        if (this.options != null && this.options.anaglyph) {
+            var1 = this.applyAnaglyphFilter(var1);
         }
 
         ((Buffer)this.imageBuffer).clear();
-        this.imageBuffer.put(var5);
-        ((Buffer)this.imageBuffer).position(0).limit(var5.length);
-        GL11.glTexSubImage2D(3553, 0, 0, 0, var2, var3, 6408, 5121, this.imageBuffer);
+        this.imageBuffer.put(var1);
+        ((Buffer)this.imageBuffer).position(0).limit(var1.length);
+        GL11.glTexSubImage2D(3553, 0, 0, 0, var2, var3, 32993, 33639, this.imageBuffer);
     }
 
     public void release(int var1) {
         this.textureImages.remove(var1);
-        ((Buffer)this.idBuffer).clear();
-        this.idBuffer.put(var1);
-        ((Buffer)this.idBuffer).flip();
-        GL11.glDeleteTextures(this.idBuffer);
+        GL11.glDeleteTextures(var1);
     }
 
     public int loadHttpTexture(String var1, String var2) {
-        HttpTexture var3 = this.httpTextures.get(var1);
+        HttpTexture var3 = (HttpTexture)this.httpTextures.get(var1);
         if (var3 != null && var3.image != null && !var3.uploaded) {
             if (var3.id < 0) {
                 var3.id = this.load(var3.image);
@@ -323,7 +257,7 @@ public class TextureManager {
     }
 
     public HttpTexture addHttpTexture(String var1, HttpImageProcessor var2) {
-        HttpTexture var3 = this.httpTextures.get(var1);
+        HttpTexture var3 = (HttpTexture)this.httpTextures.get(var1);
         if (var3 == null) {
             this.httpTextures.put(var1, new HttpTexture(var1, var2));
         } else {
@@ -334,7 +268,7 @@ public class TextureManager {
     }
 
     public void removeHttpTexture(String var1) {
-        HttpTexture var2 = this.httpTextures.get(var1);
+        HttpTexture var2 = (HttpTexture)this.httpTextures.get(var1);
         if (var2 != null) {
             var2.count--;
             if (var2.count == 0) {
@@ -348,73 +282,50 @@ public class TextureManager {
     }
 
     public void tick() {
-        if ((this.lastBoundTexture & 1) == 0) {
-            this.blocksAtlas.tick();
-            this.itemsAtlas.tick();
-        }
+        this.blocksAtlas.tick();
+        this.itemsAtlas.tick();
     }
 
     public void reload() {
+        MemoryTracker.deleteTextures();
         TexturePack var1 = this.texturePacks.getSelected();
         this.init();
 
         for (int var3 : this.textureImages.getIds()) {
-            BufferedImage var4 = this.textureImages.get(var3);
+            BufferedImage var4 = (BufferedImage)this.textureImages.get(var3);
             this.load(var4, var3);
         }
 
-        for (HttpTexture var11 : this.httpTextures.values()) {
-            var11.uploaded = false;
+        for (HttpTexture var13 : this.httpTextures.values()) {
+            var13.uploaded = false;
         }
 
-        for (String var12 : this.textureIds.keySet()) {
+        for (String var14 : this.textureIds.keySet()) {
             try {
-                BufferedImage var14;
-                if (var12.startsWith("##")) {
-                    var14 = this.rescale(this.readImage(var1.getResource(var12.substring(2))));
-                } else if (var12.startsWith("%clamp%")) {
-                    this.clamp = true;
-                    var14 = this.readImage(var1.getResource(var12.substring(7)));
-                } else if (var12.startsWith("%blur%")) {
-                    this.blur = true;
-                    var14 = this.readImage(var1.getResource(var12.substring(6)));
-                } else if (var12.startsWith("%blurclamp%")) {
-                    this.blur = true;
-                    this.clamp = true;
-                    var14 = this.readImage(var1.getResource(var12.substring(11)));
-                } else {
-                    var14 = this.readImage(var1.getResource(var12));
+                int var16 = (Integer)this.textureIds.get(var14);
+                boolean var6 = var14.startsWith("%blur%");
+                if (var6) {
+                    var14 = var14.substring(6);
                 }
 
-                int var5 = this.textureIds.get(var12);
-                this.load(var14, var5);
-                this.blur = false;
-                this.clamp = false;
-            } catch (IOException var7) {
-                var7.printStackTrace();
+                boolean var7 = var14.startsWith("%clamp%");
+                if (var7) {
+                    var14 = var14.substring(7);
+                }
+
+                BufferedImage var5 = this.readImage(var1.getResource(var14));
+                this.load(var5, var16, var6, var7);
+            } catch (IOException var9) {
+                var9.printStackTrace();
             }
         }
 
-        for (String var13 : this.colors.keySet()) {
+        for (String var15 : this.colors.keySet()) {
             try {
-                BufferedImage var15;
-                if (var13.startsWith("##")) {
-                    var15 = this.rescale(this.readImage(var1.getResource(var13.substring(2))));
-                } else if (var13.startsWith("%clamp%")) {
-                    this.clamp = true;
-                    var15 = this.readImage(var1.getResource(var13.substring(7)));
-                } else if (var13.startsWith("%blur%")) {
-                    this.blur = true;
-                    var15 = this.readImage(var1.getResource(var13.substring(6)));
-                } else {
-                    var15 = this.readImage(var1.getResource(var13));
-                }
-
-                this.readColors(var15, this.colors.get(var13));
-                this.blur = false;
-                this.clamp = false;
-            } catch (IOException var6) {
-                var6.printStackTrace();
+                BufferedImage var17 = this.readImage(var1.getResource(var15));
+                this.readColors(var17, (int[])this.colors.get(var15));
+            } catch (IOException var8) {
+                var8.printStackTrace();
             }
         }
     }
@@ -423,12 +334,6 @@ public class TextureManager {
         BufferedImage var2 = ImageIO.read(var1);
         var1.close();
         return var2;
-    }
-
-    public void bind(int var1) {
-        if (var1 >= 0) {
-            GL11.glBindTexture(3553, var1);
-        }
     }
 
     public void init() {

@@ -7,8 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.integrated.IntegratedServer$net.minecraft.server.integrated.IntegratedServer__1;
-import net.minecraft.server.integrated.IntegratedServer$net.minecraft.server.integrated.IntegratedServer__2;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
@@ -89,7 +87,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        this.logger.info("Starting integrated minecraft server version 13w07a");
+        this.logger.info("Starting integrated minecraft server version 13w09a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -161,8 +159,8 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.getSystemDetails().add("Type", new IntegratedServer__1(this));
-        var1.getSystemDetails().add("Is Modded", new IntegratedServer__2(this));
+        var1.getSystemDetails().add("Type", new IntegratedServer__2058493(this));
+        var1.getSystemDetails().add("Is Modded", new IntegratedServer__9629216(this));
         return var1;
     }
 

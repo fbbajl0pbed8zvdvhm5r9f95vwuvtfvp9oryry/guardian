@@ -13,14 +13,14 @@ import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
     private boolean lit = false;
-    private static Map<World, List<RedstoneTorchBlock__ToggleEntry>> RECENT_TOGGLES = new HashMap<>();
+    private static Map RECENT_TOGGLES = new HashMap();
 
     private boolean shouldBurnOut(World var1, int var2, int var3, int var4, boolean var5) {
         if (!RECENT_TOGGLES.containsKey(var1)) {
-            RECENT_TOGGLES.put(var1, new ArrayList<>());
+            RECENT_TOGGLES.put(var1, new ArrayList());
         }
 
-        List var6 = RECENT_TOGGLES.get(var1);
+        List var6 = (List)RECENT_TOGGLES.get(var1);
         if (var5) {
             var6.add(new RedstoneTorchBlock__ToggleEntry(var2, var3, var4, var1.getTime()));
         }
@@ -113,7 +113,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         boolean var6 = this.hasNeighborSignal(var1, var2, var3, var4);
-        List var7 = RECENT_TOGGLES.get(var1);
+        List var7 = (List)RECENT_TOGGLES.get(var1);
 
         while (var7 != null && !var7.isEmpty() && var1.getTime() - ((RedstoneTorchBlock__ToggleEntry)var7.get(0)).time > 60L) {
             var7.remove(0);

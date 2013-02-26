@@ -7,7 +7,7 @@ import net.minecraft.client.render.model.block.entity.ChestModel;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EnderChestRenderer extends BlockEntityRenderer<EnderChestBlockEntity> {
+public class EnderChestRenderer extends BlockEntityRenderer {
     private ChestModel model = new ChestModel();
 
     public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8) {

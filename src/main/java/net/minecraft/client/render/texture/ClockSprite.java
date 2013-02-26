@@ -54,7 +54,7 @@ public class ClockSprite extends TextureAtlasSprite {
 
         if (var6 != this.activeFrame) {
             this.activeFrame = var6;
-            this.meta.transferFromTexture(this.x, this.y, this.frames.get(this.activeFrame), this.rotated);
+            this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(this.activeFrame), this.rotated);
         }
     }
 }

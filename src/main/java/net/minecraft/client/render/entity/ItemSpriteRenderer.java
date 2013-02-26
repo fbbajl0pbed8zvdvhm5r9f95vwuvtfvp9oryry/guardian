@@ -12,7 +12,7 @@ import net.minecraft.item.PotionItem;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ItemSpriteRenderer extends EntityRenderer<Entity> {
+public class ItemSpriteRenderer extends EntityRenderer {
     private Item item;
     private int sprite;
     private Sprite cachedSprite;

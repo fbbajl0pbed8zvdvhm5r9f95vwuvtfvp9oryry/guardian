@@ -20,9 +20,9 @@ public class PotionHelper {
     public static final String GLOWSTONE = "+5-6-7";
     public static final String GUNPOWDER = "+14&13-13";
     public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
-    private static final HashMap<Integer, String> DURATION_RECIPES = new HashMap<>();
-    private static final HashMap<Integer, String> AMPLIFIER_RECIPES = new HashMap<>();
-    private static final HashMap<Integer, Integer> COLOR_CACHE = new HashMap<>();
+    private static final HashMap DURATION_RECIPES = new HashMap();
+    private static final HashMap AMPLIFIER_RECIPES = new HashMap();
+    private static final HashMap COLOR_CACHE = new HashMap();
     private static final String[] PREFIXES = new String[]{
         "potion.prefix.mundane",
         "potion.prefix.uninteresting",
@@ -74,7 +74,7 @@ public class PotionHelper {
         return buildPotionId(var0, 5, 4, 3, 2, 1);
     }
 
-    public static int getColor(Collection<StatusEffectInstance> var0) {
+    public static int getColor(Collection var0) {
         int var1 = 3694022;
         if (var0 != null && !var0.isEmpty()) {
             float var2 = 0.0F;
@@ -102,7 +102,7 @@ public class PotionHelper {
         }
     }
 
-    public static boolean isAllAmbient(Collection<StatusEffectInstance> var0) {
+    public static boolean isAllAmbient(Collection var0) {
         for (StatusEffectInstance var2 : var0) {
             if (!var2.isAmbient()) {
                 return false;
@@ -116,7 +116,7 @@ public class PotionHelper {
     public static int getColor(int var0, boolean var1) {
         if (!var1) {
             if (COLOR_CACHE.containsKey(var0)) {
-                return COLOR_CACHE.get(var0);
+                return (Integer)COLOR_CACHE.get(var0);
             }
 
             int var2 = getColor(getStatusEffects(var0, false));
@@ -292,17 +292,17 @@ public class PotionHelper {
         }
     }
 
-    public static List<StatusEffectInstance> getStatusEffects(int var0, boolean var1) {
+    public static List getStatusEffects(int var0, boolean var1) {
         ArrayList var2 = null;
 
         for (StatusEffect var6 : StatusEffect.BY_ID) {
             if (var6 != null && (!var6.isUsable() || var1)) {
-                String var7 = DURATION_RECIPES.get(var6.getId());
+                String var7 = (String)DURATION_RECIPES.get(var6.getId());
                 if (var7 != null) {
                     int var8 = parseRecipe(var7, 0, var7.length(), var0);
                     if (var8 > 0) {
                         int var9 = 0;
-                        String var10 = AMPLIFIER_RECIPES.get(var6.getId());
+                        String var10 = (String)AMPLIFIER_RECIPES.get(var6.getId());
                         if (var10 != null) {
                             var9 = parseRecipe(var10, 0, var10.length(), var0);
                             if (var9 < 0) {

@@ -10,7 +10,7 @@ public class Achievements {
     public static int minRow;
     public static int maxColumn;
     public static int maxRow;
-    public static List<AchievementStat> ALL = new ArrayList<>();
+    public static List ALL = new ArrayList();
     public static AchievementStat OPEN_INVENTORY = new AchievementStat(0, "openInventory", 0, 0, Item.BOOK, null).setLocal().register();
     public static AchievementStat GET_LOG = new AchievementStat(1, "mineWood", 2, 1, Block.LOG, OPEN_INVENTORY).register();
     public static AchievementStat CRAFT_CRAFTING_TABLE = new AchievementStat(2, "buildWorkBench", 4, -1, Block.CRAFTING_TABLE, GET_LOG).register();

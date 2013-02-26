@@ -17,7 +17,6 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 
 public class ScoreboardCommand extends AbstractCommand {
@@ -202,7 +201,7 @@ public class ScoreboardCommand extends AbstractCommand {
         String var4 = var2[var3++];
         String var5 = var2[var3++];
         Scoreboard var6 = this.getScoreboard();
-        ScoreboardCriterion var7 = ScoreboardCriterion.BY_NAME.get(var5);
+        ScoreboardCriterion var7 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var5);
         if (var7 == null) {
             String[] var12 = ScoreboardCriterion.BY_NAME.keySet().toArray(new String[0]);
             throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", listArgs(var12));
@@ -260,17 +259,17 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void updateTeam(CommandSource var1, String[] var2, int var3) {
         Team var4 = this.getTeam(var2[var3++]);
         String var5 = var2[var3++].toLowerCase();
-        if (!var5.equalsIgnoreCase("color") && !var5.equalsIgnoreCase("friendlyfire")) {
+        if (!var5.equalsIgnoreCase("color") && !var5.equalsIgnoreCase("friendlyfire") && !var5.equalsIgnoreCase("seeFriendlyInvisibles")) {
             throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
         }
 
         if (var2.length == 4) {
             if (var5.equalsIgnoreCase("color")) {
                 throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Formatting.getNames(true, false)));
-            } else if (var5.equalsIgnoreCase("friendlyfire")) {
-                throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Arrays.asList("true", "false")));
-            } else {
+            } else if (!var5.equalsIgnoreCase("friendlyfire") && !var5.equalsIgnoreCase("seeFriendlyInvisibles")) {
                 throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
+            } else {
+                throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Arrays.asList("true", "false")));
             }
         } else {
             String var6 = var2[var3++];
@@ -288,6 +287,12 @@ public class ScoreboardCommand extends AbstractCommand {
                 }
 
                 var4.setAllowFriendlyFire(var6.equalsIgnoreCase("true"));
+            } else if (var5.equalsIgnoreCase("seeFriendlyInvisibles")) {
+                if (!var6.equalsIgnoreCase("true") && !var6.equalsIgnoreCase("false")) {
+                    throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", var5, listArgs(Arrays.asList("true", "false")));
+                }
+
+                var4.setShowFriendlyInvisibles(var6.equalsIgnoreCase("true"));
             }
 
             sendSuccess(var1, "commands.scoreboard.teams.option.success", var5, var4.getName(), var6);
@@ -381,7 +386,7 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void emptyTeam(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         Team var5 = this.getTeam(var2[var3++]);
-        ArrayList var6 = new ArrayList<>(var5.getMembers());
+        ArrayList var6 = new ArrayList(var5.getMembers());
         if (var6.isEmpty()) {
             throw new CommandException("commands.scoreboard.teams.empty.alreadyEmpty");
         }
@@ -468,11 +473,11 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected void setScore(CommandSource var1, String[] var2, int var3) {
         String var4 = var2[var3 - 1];
-        ServerPlayerEntity var5 = parsePlayer(var1, var2[var3++]);
+        String var5 = parsePlayerName(var1, var2[var3++]);
         ScoreboardObjective var6 = this.getObjective(var2[var3++], true);
         int var7 = var4.equalsIgnoreCase("set") ? parseInt(var1, var2[var3++]) : parseInt(var1, var2[var3++], 1);
         Scoreboard var8 = this.getScoreboard();
-        ScoreboardScore var9 = var8.getScore(var5.getSourceName(), var6);
+        ScoreboardScore var9 = var8.getScore(var5, var6);
         if (var4.equalsIgnoreCase("set")) {
             var9.set(var7);
         } else if (var4.equalsIgnoreCase("add")) {
@@ -481,7 +486,7 @@ public class ScoreboardCommand extends AbstractCommand {
             var9.decrease(var7);
         }
 
-        sendSuccess(var1, "commands.scoreboard.players.set.success", var6.getName(), var5.getSourceName(), var9.get());
+        sendSuccess(var1, "commands.scoreboard.players.set.success", var6.getName(), var5, var9.get());
     }
 
     protected void resetScore(CommandSource var1, String[] var2, int var3) {
@@ -492,7 +497,7 @@ public class ScoreboardCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             return suggestMatching(var2, "objectives", "players", "teams");
         }
@@ -562,7 +567,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         if (var2.length == 4) {
-                            return suggestMatching(var2, "color", "friendlyfire");
+                            return suggestMatching(var2, "color", "friendlyfire", "seeFriendlyInvisibles");
                         }
 
                         if (var2.length == 5) {
@@ -570,7 +575,7 @@ public class ScoreboardCommand extends AbstractCommand {
                                 return suggestMatching(var2, Formatting.getNames(true, false));
                             }
 
-                            if (var2[3].equalsIgnoreCase("friendlyfire")) {
+                            if (var2[3].equalsIgnoreCase("friendlyfire") || var2[3].equalsIgnoreCase("seeFriendlyInvisibles")) {
                                 return suggestMatching(var2, "true", "false");
                             }
                         }
@@ -584,7 +589,7 @@ public class ScoreboardCommand extends AbstractCommand {
         return null;
     }
 
-    protected List<String> getObjectives(boolean var1) {
+    protected List getObjectives(boolean var1) {
         Collection var2 = this.getScoreboard().getObjectives();
         ArrayList var3 = new ArrayList();
 

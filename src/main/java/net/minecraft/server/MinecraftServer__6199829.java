@@ -2,7 +2,7 @@ package net.minecraft.server;
 
 import java.util.concurrent.Callable;
 
-public class MinecraftServer__6199829 implements Callable<String> {
+public class MinecraftServer__6199829 implements Callable {
     public MinecraftServer__6199829(MinecraftServer var1) {
         this.f_0657502 = var1;
     }

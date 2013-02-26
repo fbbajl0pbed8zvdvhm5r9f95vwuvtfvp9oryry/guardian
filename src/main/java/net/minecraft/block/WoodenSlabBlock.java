@@ -45,7 +45,7 @@ public class WoodenSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         if (var1 != Block.DOUBLE_WOODEN_SLAB.id) {
             for (int var4 = 0; var4 < 4; var4++) {
                 var3.add(new ItemStack(var1, 1, var4));

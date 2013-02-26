@@ -11,7 +11,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.util.math.MathHelper;
 
 public class DamageTracker {
-    private final List<DamageRecord> records = new ArrayList<>();
+    private final List records = new ArrayList();
     private final MobEntity entity;
     private int lastDamageTime = 0;
     private boolean inCombatWithMob = false;
@@ -52,7 +52,7 @@ public class DamageTracker {
         }
 
         DamageRecord var1 = this.getDamageBeforeLargestFall();
-        DamageRecord var2 = this.records.get(this.records.size() - 1);
+        DamageRecord var2 = (DamageRecord)this.records.get(this.records.size() - 1);
         String var3 = "";
         String var4 = var2.getAttackerName();
         Entity var5 = var2.getSource().getAttacker();
@@ -113,8 +113,8 @@ public class DamageTracker {
         float var4 = 0.0F;
 
         for (int var5 = 0; var5 < this.records.size(); var5++) {
-            DamageRecord var6 = this.records.get(var5);
-            DamageRecord var7 = var5 > 0 ? this.records.get(var5 - 1) : null;
+            DamageRecord var6 = (DamageRecord)this.records.get(var5);
+            DamageRecord var7 = var5 > 0 ? (DamageRecord)this.records.get(var5 - 1) : null;
             if ((var6.getSource() == DamageSource.FALL || var6.getSource() == DamageSource.OUT_OF_WORLD)
                 && var6.getFallDistance() > 0.0F
                 && (var1 == null || var6.getFallDistance() > var4)) {

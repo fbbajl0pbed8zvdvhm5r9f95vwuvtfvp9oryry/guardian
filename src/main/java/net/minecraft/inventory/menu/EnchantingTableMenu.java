@@ -56,7 +56,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         super.updateListeners();
 
         for (int var1 = 0; var1 < this.listeners.size(); var1++) {
-            InventoryMenuListener var2 = this.listeners.get(var1);
+            InventoryMenuListener var2 = (InventoryMenuListener)this.listeners.get(var1);
             var2.onDataChanged(this, 0, this.enchantingCosts[0]);
             var2.onDataChanged(this, 1, this.enchantingCosts[1]);
             var2.onDataChanged(this, 2, this.enchantingCosts[2]);
@@ -187,7 +187,7 @@ public class EnchantingTableMenu extends InventoryMenu {
     @Override
     public ItemStack quickMoveItem(PlayerEntity var1, int var2) {
         ItemStack var3 = null;
-        InventorySlot var4 = this.slots.get(var2);
+        InventorySlot var4 = (InventorySlot)this.slots.get(var2);
         if (var4 != null && var4.hasItem()) {
             ItemStack var5 = var4.getItem();
             var3 = var5.copy();
@@ -196,15 +196,15 @@ public class EnchantingTableMenu extends InventoryMenu {
                     return null;
                 }
             } else {
-                if (this.slots.get(0).hasItem() || !this.slots.get(0).isItemAllowed(var5)) {
+                if (((InventorySlot)this.slots.get(0)).hasItem() || !((InventorySlot)this.slots.get(0)).isItemAllowed(var5)) {
                     return null;
                 }
 
                 if (var5.hasNbt() && var5.size == 1) {
-                    this.slots.get(0).setItem(var5.copy());
+                    ((InventorySlot)this.slots.get(0)).setItem(var5.copy());
                     var5.size = 0;
                 } else if (var5.size >= 1) {
-                    this.slots.get(0).setItem(new ItemStack(var5.id, 1, var5.getMetadata()));
+                    ((InventorySlot)this.slots.get(0)).setItem(new ItemStack(var5.id, 1, var5.getMetadata()));
                     var5.size--;
                 }
             }

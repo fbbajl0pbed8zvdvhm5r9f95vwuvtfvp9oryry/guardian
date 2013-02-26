@@ -31,6 +31,7 @@ public class GameOptions {
     };
     private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] FPS_LIMIT_SETTINGS = new String[]{"performance.max", "performance.balanced", "performance.powersaver"};
+    private static final String[] AMBIENT_OCCLUSION_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     public float musicVolume = 1.0F;
     public float soundVolume = 1.0F;
     public float mouseSensitivity = 0.5F;
@@ -41,7 +42,7 @@ public class GameOptions {
     public boolean advancedOpengl = false;
     public int fpsLimit = 1;
     public boolean fancyGraphics = true;
-    public boolean ambientOcclusion = true;
+    public int ambientOcclusion = 2;
     public boolean renderClouds = true;
     public String skin = "Default";
     public int chatVisibility = 0;
@@ -240,7 +241,7 @@ public class GameOptions {
         }
 
         if (var1 == GameOptions__Option.AMBIENT_OCCLUSION) {
-            this.ambientOcclusion = !this.ambientOcclusion;
+            this.ambientOcclusion = (this.ambientOcclusion + var2) % 3;
             this.minecraft.worldRenderer.reload();
         }
 
@@ -315,8 +316,6 @@ public class GameOptions {
         }
     }
 
-    // $VF: Unable to simplify switch on enum
-    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public boolean getBoolean(GameOptions__Option var1) {
         switch (var1) {
             case INVERT_MOUSE:
@@ -327,8 +326,6 @@ public class GameOptions {
                 return this.anaglyph;
             case ADVANCED_OPENGL:
                 return this.advancedOpengl;
-            case AMBIENT_OCCLUSION:
-                return this.ambientOcclusion;
             case RENDER_CLOUDS:
                 return this.renderClouds;
             case CHAT_COLOR:
@@ -412,6 +409,8 @@ public class GameOptions {
             return var3 + translateIntegerValue(PARTICLE_SETTINGS, this.particles);
         } else if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
             return var3 + translateIntegerValue(FPS_LIMIT_SETTINGS, this.fpsLimit);
+        } else if (var1 == GameOptions__Option.AMBIENT_OCCLUSION) {
+            return var3 + translateIntegerValue(AMBIENT_OCCLUSION_SETTINGS, this.ambientOcclusion);
         } else if (var1 == GameOptions__Option.GRAPHICS) {
             return this.fancyGraphics ? var3 + var2.translate("options.graphics.fancy") : var3 + var2.translate("options.graphics.fast");
         } else {
@@ -492,7 +491,13 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("ao")) {
-                        this.ambientOcclusion = var3[1].equals("true");
+                        if (var3[1].equals("true")) {
+                            this.ambientOcclusion = 2;
+                        } else if (var3[1].equals("false")) {
+                            this.ambientOcclusion = 0;
+                        } else {
+                            this.ambientOcclusion = Integer.parseInt(var3[1]);
+                        }
                     }
 
                     if (var3[0].equals("clouds")) {

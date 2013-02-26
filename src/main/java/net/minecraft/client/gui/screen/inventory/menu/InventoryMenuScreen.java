@@ -39,7 +39,7 @@ public abstract class InventoryMenuScreen extends Screen {
     private ItemStack touchDropReturningItem = null;
     private InventorySlot draggedInvSlot = null;
     private long touchDropTimer = 0L;
-    protected final Set<InventorySlot> draggedInvSlots = new HashSet<>();
+    protected final Set draggedInvSlots = new HashSet();
     protected boolean isDraggingItem;
     private int clickDragMode = 0;
     private int clickDragButton = 0;
@@ -87,7 +87,7 @@ public abstract class InventoryMenuScreen extends Screen {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int var13 = 0; var13 < this.menu.slots.size(); var13++) {
-            InventorySlot var15 = this.menu.slots.get(var13);
+            InventorySlot var15 = (InventorySlot)this.menu.slots.get(var13);
             this.renderSlot(var15);
             if (this.isMouseOverSlot(var15, var1, var2)) {
                 this.hoveredSlot = var15;
@@ -300,7 +300,7 @@ public abstract class InventoryMenuScreen extends Screen {
             Sprite var9 = var1.getTexture();
             if (var9 != null) {
                 GL11.glDisable(2896);
-                this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/gui/items.png"));
+                this.minecraft.textureManager.bind("/gui/items.png");
                 this.drawSprite(var2, var3, var9, 16, 16);
                 GL11.glEnable(2896);
                 var6 = true;
@@ -345,7 +345,7 @@ public abstract class InventoryMenuScreen extends Screen {
 
     private InventorySlot getSlot(int var1, int var2) {
         for (int var3 = 0; var3 < this.menu.slots.size(); var3++) {
-            InventorySlot var4 = this.menu.slots.get(var3);
+            InventorySlot var4 = (InventorySlot)this.menu.slots.get(var3);
             if (this.isMouseOverSlot(var4, var1, var2)) {
                 return var4;
             }

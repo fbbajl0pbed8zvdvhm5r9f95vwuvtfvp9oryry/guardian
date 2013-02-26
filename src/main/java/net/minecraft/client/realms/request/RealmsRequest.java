@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.util.Pair;
 
 @Environment(EnvType.CLIENT)
-public abstract class RealmsRequest<T extends RealmsRequest> {
+public abstract class RealmsRequest {
     protected HttpURLConnection connection;
     private boolean connected;
     protected String url;
@@ -25,9 +25,9 @@ public abstract class RealmsRequest<T extends RealmsRequest> {
         }
     }
 
-    public T setCookie(String var1, String var2) {
+    public RealmsRequest setCookie(String var1, String var2) {
         this.connection.addRequestProperty(var1, var2);
-        return (T)this;
+        return this;
     }
 
     public int tryConnect() {
@@ -39,7 +39,7 @@ public abstract class RealmsRequest<T extends RealmsRequest> {
         }
     }
 
-    public Cookie<Pair<String, String>> getCookie() {
+    public Cookie getCookie() {
         String var1 = this.connection.getHeaderField("Set-Cookie");
         if (var1 != null) {
             String var2 = var1.substring(0, var1.indexOf("="));
@@ -100,35 +100,35 @@ public abstract class RealmsRequest<T extends RealmsRequest> {
         }
     }
 
-    protected T connect() {
+    protected RealmsRequest connect() {
         if (!this.connected) {
             RealmsRequest var1 = this.init();
             this.connected = true;
-            return (T)var1;
+            return var1;
         } else {
-            return (T)this;
+            return this;
         }
     }
 
-    protected abstract T init();
+    protected abstract RealmsRequest init();
 
-    public static RealmsRequest<?> get(String var0) {
+    public static RealmsRequest get(String var0) {
         return new GetRequest(var0, 5000, 5000);
     }
 
-    public static RealmsRequest<?> post(String var0, String var1) {
+    public static RealmsRequest post(String var0, String var1) {
         return new PostRequest(var0, var1.getBytes(), 5000, 5000);
     }
 
-    public static RealmsRequest<?> delete(String var0) {
+    public static RealmsRequest delete(String var0) {
         return new DeleteRequest(var0, 5000, 5000);
     }
 
-    public static RealmsRequest<?> put(String var0, String var1) {
+    public static RealmsRequest put(String var0, String var1) {
         return new PutRequest(var0, var1.getBytes(), 5000, 5000);
     }
 
-    public static RealmsRequest<?> put(String var0, String var1, int var2, int var3) {
+    public static RealmsRequest put(String var0, String var1, int var2, int var3) {
         return new PutRequest(var0, var1.getBytes(), var2, var3);
     }
 }

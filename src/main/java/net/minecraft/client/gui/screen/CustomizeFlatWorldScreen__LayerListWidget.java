@@ -38,16 +38,15 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
     }
 
     private void renderIcon(int var1, int var2, int var3, int var4) {
-        int var5 = this.parent.minecraft.textureManager.load("/gui/slot.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.parent.minecraft.textureManager.bind(var5);
-        Tesselator var10 = Tesselator.INSTANCE;
-        var10.begin();
-        var10.vertex(var1 + 0, var2 + 18, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var10.vertex(var1 + 18, var2 + 18, this.parent.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var10.vertex(var1 + 18, var2 + 0, this.parent.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var10.vertex(var1 + 0, var2 + 0, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var10.end();
+        this.parent.minecraft.textureManager.bind("/gui/slot.png");
+        Tesselator var9 = Tesselator.INSTANCE;
+        var9.begin();
+        var9.vertex(var1 + 0, var2 + 18, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 18, this.parent.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 0, this.parent.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 0, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.end();
     }
 
     @Override
@@ -72,7 +71,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
 
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        FlatWorldLayer var6 = CustomizeFlatWorldScreen.getHelper(this.parent)
+        FlatWorldLayer var6 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
         ItemStack var7 = var6.getBlock() == 0 ? null : new ItemStack(var6.getBlock(), 1, var6.getBlockMetadata());

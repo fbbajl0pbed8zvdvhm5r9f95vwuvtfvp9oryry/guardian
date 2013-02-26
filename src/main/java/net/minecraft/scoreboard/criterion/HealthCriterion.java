@@ -10,7 +10,7 @@ public class HealthCriterion extends GenericCriterion {
     }
 
     @Override
-    public int countScore(List<PlayerEntity> var1) {
+    public int countScore(List var1) {
         float var2 = 0.0F;
 
         for (PlayerEntity var4 : var1) {

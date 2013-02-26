@@ -26,10 +26,10 @@ public class QueryResponseHandler extends RconBase {
     private DatagramSocket socket = null;
     private byte[] packetBuffer = new byte[1460];
     private DatagramPacket currentPacket = null;
-    private Map<SocketAddress, String> f_2928450;
+    private Map f_2928450;
     private String hostIp;
     private String ip;
-    private Map<SocketAddress, QueryResponseHandler__Query> queries;
+    private Map queries;
     private long f_2861636;
     private DataStreamHelper dataStreamHelper;
     private long lastResponseTime;
@@ -65,9 +65,9 @@ public class QueryResponseHandler extends RconBase {
             var1.saveProperties();
         }
 
-        this.f_2928450 = new HashMap<>();
+        this.f_2928450 = new HashMap();
         this.dataStreamHelper = new DataStreamHelper(1460);
-        this.queries = new HashMap<>();
+        this.queries = new HashMap();
         this.f_2861636 = new Date().getTime();
     }
 
@@ -172,7 +172,7 @@ public class QueryResponseHandler extends RconBase {
     }
 
     private byte[] getMessageBytes(SocketAddress var1) {
-        return this.queries.get(var1).getMessageBytes();
+        return ((QueryResponseHandler__Query)this.queries.get(var1)).getMessageBytes();
     }
 
     private Boolean isValidQuery(DatagramPacket var1) {
@@ -182,7 +182,7 @@ public class QueryResponseHandler extends RconBase {
         }
 
         byte[] var3 = var1.getData();
-        return this.queries.get(var2).getId() != BufferHelper.getIntBE(var3, 7, var1.getLength()) ? false : true;
+        return ((QueryResponseHandler__Query)this.queries.get(var2)).getId() != BufferHelper.getIntBE(var3, 7, var1.getLength()) ? false : true;
     }
 
     private void createQuery(DatagramPacket var1) {

@@ -26,7 +26,7 @@ public class WorldChunksPacket extends Packet {
     public WorldChunksPacket() {
     }
 
-    public WorldChunksPacket(List<WorldChunk> var1) {
+    public WorldChunksPacket(List var1) {
         int var2 = var1.size();
         this.chunkX = new int[var2];
         this.chunkZ = new int[var2];

@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.ConnectScreen$net.minecraft.client.gui.screen.ConnectScreen__1;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
@@ -34,7 +33,7 @@ public class ConnectScreen extends Screen {
 
     private void connect(String var1, int var2) {
         this.minecraft.getLogger().info("Connecting to " + var1 + ", " + var2);
-        new ConnectScreen__1(this, var1, var2).start();
+        new ConnectScreen__8187103(this, var1, var2).start();
     }
 
     @Override

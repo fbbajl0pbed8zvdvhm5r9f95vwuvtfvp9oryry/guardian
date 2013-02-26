@@ -11,7 +11,6 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
-import net.minecraft.client.realms.task.RealmsServerLoginTask$net.minecraft.client.realms.task.RealmsServerLoginTask__1;
 import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
@@ -57,7 +56,7 @@ public class RealmsServerLoginTask extends RealmsTask {
 
         if (!this.isCancelled() && !var3) {
             if (var2) {
-                ServerAddress var11 = ServerAddress.parse(var4.address);
+                ServerAddress var11 = ServerAddress.parse(var4.serverAddress);
                 this.login(var11.getAddress(), var11.getPort());
             } else {
                 this.getMinecraft().openScreen(this.screen);
@@ -74,7 +73,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     }
 
     private void login(String var1, int var2) {
-        new RealmsServerLoginTask__1(this, var1, var2).start();
+        new RealmsServerLoginTask__9169988(this, var1, var2).start();
     }
 
     @Override

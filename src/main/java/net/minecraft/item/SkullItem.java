@@ -89,7 +89,7 @@ public class SkullItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < SKULL_TYPES.length; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }

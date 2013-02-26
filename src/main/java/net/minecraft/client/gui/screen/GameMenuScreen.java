@@ -20,7 +20,7 @@ public class GameMenuScreen extends Screen {
         byte var1 = -16;
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + var1, I18n.translate("menu.returnToMenu")));
         if (!this.minecraft.isIntegratedServerRunning()) {
-            this.buttons.get(0).message = I18n.translate("menu.disconnect");
+            ((ButtonWidget)this.buttons.get(0)).message = I18n.translate("menu.disconnect");
         }
 
         this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + var1, I18n.translate("menu.returnToGame")));

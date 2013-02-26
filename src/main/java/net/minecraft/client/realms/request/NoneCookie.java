@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class NoneCookie<A> extends Cookie<A> {
+public final class NoneCookie extends Cookie {
     @Override
-    public A getValue() {
+    public Object getValue() {
         throw new RuntimeException("None has no value");
     }
 }

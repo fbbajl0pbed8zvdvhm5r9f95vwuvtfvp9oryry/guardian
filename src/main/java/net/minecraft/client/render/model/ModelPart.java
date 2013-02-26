@@ -25,8 +25,8 @@ public class ModelPart {
     public boolean flipped = false;
     public boolean visible = true;
     public boolean invisible = false;
-    public List<Box> boxes = new ArrayList<>();
-    public List<ModelPart> children;
+    public List boxes = new ArrayList();
+    public List children;
     public final String id;
     private Model model;
     public float translateX;
@@ -51,7 +51,7 @@ public class ModelPart {
 
     public void addChild(ModelPart var1) {
         if (this.children == null) {
-            this.children = new ArrayList<>();
+            this.children = new ArrayList();
         }
 
         this.children.add(var1);
@@ -112,7 +112,7 @@ public class ModelPart {
                     GL11.glCallList(this.glList);
                     if (this.children != null) {
                         for (int var4 = 0; var4 < this.children.size(); var4++) {
-                            this.children.get(var4).render(var1);
+                            ((ModelPart)this.children.get(var4)).render(var1);
                         }
                     }
 
@@ -121,7 +121,7 @@ public class ModelPart {
                     GL11.glCallList(this.glList);
                     if (this.children != null) {
                         for (int var3 = 0; var3 < this.children.size(); var3++) {
-                            this.children.get(var3).render(var1);
+                            ((ModelPart)this.children.get(var3)).render(var1);
                         }
                     }
                 } else {
@@ -129,7 +129,7 @@ public class ModelPart {
                     GL11.glCallList(this.glList);
                     if (this.children != null) {
                         for (int var2 = 0; var2 < this.children.size(); var2++) {
-                            this.children.get(var2).render(var1);
+                            ((ModelPart)this.children.get(var2)).render(var1);
                         }
                     }
 
@@ -201,7 +201,7 @@ public class ModelPart {
         Tesselator var2 = Tesselator.INSTANCE;
 
         for (int var3 = 0; var3 < this.boxes.size(); var3++) {
-            this.boxes.get(var3).compile(var2, var1);
+            ((Box)this.boxes.get(var3)).compile(var2, var1);
         }
 
         GL11.glEndList();

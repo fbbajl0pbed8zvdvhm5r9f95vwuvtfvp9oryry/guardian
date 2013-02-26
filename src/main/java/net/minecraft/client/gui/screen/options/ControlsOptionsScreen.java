@@ -43,7 +43,7 @@ public class ControlsOptionsScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         for (int var2 = 0; var2 < this.options.keyBindings.length; var2++) {
-            this.buttons.get(var2).message = this.options.getBoundKeyName(var2);
+            ((ButtonWidget)this.buttons.get(var2)).message = this.options.getBoundKeyName(var2);
         }
 
         if (var1.id == 200) {
@@ -58,7 +58,7 @@ public class ControlsOptionsScreen extends Screen {
     protected void mouseClicked(int var1, int var2, int var3) {
         if (this.selectedKeyBinding >= 0) {
             this.options.bindKey(this.selectedKeyBinding, -100 + var3);
-            this.buttons.get(this.selectedKeyBinding).message = this.options.getBoundKeyName(this.selectedKeyBinding);
+            ((ButtonWidget)this.buttons.get(this.selectedKeyBinding)).message = this.options.getBoundKeyName(this.selectedKeyBinding);
             this.selectedKeyBinding = -1;
             KeyBinding.resetMapping();
         } else {
@@ -70,7 +70,7 @@ public class ControlsOptionsScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         if (this.selectedKeyBinding >= 0) {
             this.options.bindKey(this.selectedKeyBinding, var2);
-            this.buttons.get(this.selectedKeyBinding).message = this.options.getBoundKeyName(this.selectedKeyBinding);
+            ((ButtonWidget)this.buttons.get(this.selectedKeyBinding)).message = this.options.getBoundKeyName(this.selectedKeyBinding);
             this.selectedKeyBinding = -1;
             KeyBinding.resetMapping();
         } else {
@@ -95,11 +95,11 @@ public class ControlsOptionsScreen extends Screen {
             }
 
             if (this.selectedKeyBinding == var5) {
-                this.buttons.get(var5).message = "" + Formatting.WHITE + "> " + Formatting.YELLOW + "??? " + Formatting.WHITE + "<";
+                ((ButtonWidget)this.buttons.get(var5)).message = "" + Formatting.WHITE + "> " + Formatting.YELLOW + "??? " + Formatting.WHITE + "<";
             } else if (var6) {
-                this.buttons.get(var5).message = Formatting.RED + this.options.getBoundKeyName(var5);
+                ((ButtonWidget)this.buttons.get(var5)).message = Formatting.RED + this.options.getBoundKeyName(var5);
             } else {
-                this.buttons.get(var5).message = this.options.getBoundKeyName(var5);
+                ((ButtonWidget)this.buttons.get(var5)).message = this.options.getBoundKeyName(var5);
             }
 
             this.drawString(this.textRenderer, this.options.getKeyBindingName(var5), var4 + var5 % 2 * 160 + 70 + 6, this.height / 6 + 24 * (var5 >> 1) + 7, -1);

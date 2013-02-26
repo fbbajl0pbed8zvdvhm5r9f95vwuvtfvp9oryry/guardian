@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 public abstract class MobSpawner {
     public int delay = 20;
     private String type = "Pig";
-    private List<MobSpawner__Entry> spawnPotentials = null;
+    private List spawnPotentials = null;
     private MobSpawner__Entry nextEntry = null;
     public double rotation;
     public double lastRotation = 0.0;
@@ -101,7 +101,6 @@ public abstract class MobSpawner {
                     var13.setPositionAndAngles(var15, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (var11 == null || var11.canSpawn()) {
                         var13 = this.prepareEntityForSpawning(var13);
-                        this.getWorld().addEntity(var13);
                         this.getWorld().doEvent(2004, this.getX(), this.getY(), this.getZ(), 0);
                         if (var11 != null) {
                             var11.animateSpawn();
@@ -121,15 +120,39 @@ public abstract class MobSpawner {
     public Entity prepareEntityForSpawning(Entity var1) {
         if (this.getNextEntry() != null) {
             NbtCompound var2 = new NbtCompound();
-            var1.writeNbt(var2);
+            var1.writeNbtIfNotMount(var2);
 
             for (NbtElement var4 : this.getNextEntry().properties.getValues()) {
                 var2.put(var4.getName(), var4.copy());
             }
 
             var1.readNbt(var2);
+            this.getWorld().addEntity(var1);
+            Entity var9 = var1;
+
+            while (var2.contains("Riding")) {
+                NbtCompound var10 = var2.getCompound("Riding");
+                Entity var5 = Entities.createSilently(var10.getString("id"), this.getWorld());
+                if (var5 != null) {
+                    NbtCompound var6 = new NbtCompound();
+                    var5.writeNbtIfNotMount(var6);
+
+                    for (NbtElement var8 : var10.getValues()) {
+                        var6.put(var8.getName(), var8.copy());
+                    }
+
+                    var5.readNbt(var6);
+                    var5.setPositionAndAngles(var9.x, var9.y, var9.z, var9.yaw, var9.pitch);
+                    this.getWorld().addEntity(var5);
+                    var9.startRiding(var5);
+                }
+
+                var9 = var5;
+                var2 = var10;
+            }
         } else if (var1 instanceof MobEntity && var1.world != null) {
             ((MobEntity)var1).setEntityVariety();
+            this.getWorld().addEntity(var1);
         }
 
         return var1;
@@ -143,7 +166,7 @@ public abstract class MobSpawner {
         }
 
         if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
-            this.setNextEntry(WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
+            this.setNextEntry((MobSpawner__Entry)WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
         }
 
         this.broacastEvent(1);
@@ -153,7 +176,7 @@ public abstract class MobSpawner {
         this.type = var1.getString("EntityId");
         this.delay = var1.getShort("Delay");
         if (var1.contains("SpawnPotentials")) {
-            this.spawnPotentials = new ArrayList<>();
+            this.spawnPotentials = new ArrayList();
             NbtList var2 = var1.getList("SpawnPotentials");
 
             for (int var3 = 0; var3 < var2.size(); var3++) {

@@ -23,7 +23,7 @@ class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
     @Override
     public void render(Minecraft var1, int var2, int var3) {
         if (this.visible) {
-            GL11.glBindTexture(3553, var1.textureManager.load("/gui/beacon.png"));
+            var1.textureManager.bind("/gui/beacon.png");
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             short var4 = 219;
@@ -38,7 +38,7 @@ class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
 
             this.drawTexture(this.x, this.y, var5, var4, this.width, this.height);
             if (!"/gui/beacon.png".equals(this.textureLocation)) {
-                GL11.glBindTexture(3553, var1.textureManager.load(this.textureLocation));
+                var1.textureManager.bind(this.textureLocation);
             }
 
             this.drawTexture(this.x + 2, this.y + 2, this.u, this.v, 18, 18);

@@ -1,12 +1,12 @@
 package net.minecraft.world.gen.structure;
 
 public class VillagePieces__VillagePieceWeight {
-    public Class<? extends VillagePieces__VillagePiece> type;
+    public Class type;
     public final int weight;
     public int amountGenerated;
     public int maxAmount;
 
-    public VillagePieces__VillagePieceWeight(Class<? extends VillagePieces__VillagePiece> var1, int var2, int var3) {
+    public VillagePieces__VillagePieceWeight(Class var1, int var2, int var3) {
         this.type = var1;
         this.weight = var2;
         this.maxAmount = var3;

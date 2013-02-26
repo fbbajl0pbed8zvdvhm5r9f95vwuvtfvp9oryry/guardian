@@ -19,13 +19,11 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
     private int[] characterWidths = new int[256];
-    public int boundTexture = 0;
     public int fontHeight = 9;
     public Random random = new Random();
     private byte[] glyphSizes = new byte[65536];
-    private final int[] pages = new int[256];
     private int[] colors = new int[32];
-    private int boundPage;
+    private final String fontPath;
     private final TextureManager textureManager;
     private float x;
     private float y;
@@ -44,9 +42,11 @@ public class TextRenderer {
 
     TextRenderer() {
         this.textureManager = null;
+        this.fontPath = null;
     }
 
     public TextRenderer(GameOptions var1, String var2, TextureManager var3, boolean var4) {
+        this.fontPath = var2;
         this.textureManager = var3;
         this.unicode = var4;
 
@@ -93,7 +93,7 @@ public class TextRenderer {
             this.characterWidths[var9] = var12 + 2;
         }
 
-        this.boundTexture = var3.load(var5);
+        var3.bind(var2);
 
         for (int var20 = 0; var20 < 32; var20++) {
             int var21 = (var20 >> 3 & 1) * 85;
@@ -135,11 +135,7 @@ public class TextRenderer {
         float var3 = var1 % 16 * 8;
         float var4 = var1 / 16 * 8;
         float var5 = var2 ? 1.0F : 0.0F;
-        if (this.boundPage != this.boundTexture) {
-            GL11.glBindTexture(3553, this.boundTexture);
-            this.boundPage = this.boundTexture;
-        }
-
+        this.textureManager.bind(this.fontPath);
         float var6 = this.characterWidths[var1] - 0.01F;
         GL11.glBegin(5);
         GL11.glTexCoord2f(var3 / 128.0F, var4 / 128.0F);
@@ -155,17 +151,8 @@ public class TextRenderer {
     }
 
     private void bindFontPageTexture(int var1) {
-        String var3 = String.format("/font/glyph_%02X.png", var1);
-
-        BufferedImage var2;
-        try {
-            var2 = ImageIO.read(TextureManager.class.getResourceAsStream(var3));
-        } catch (IOException var5) {
-            throw new RuntimeException(var5);
-        }
-
-        this.pages[var1] = this.textureManager.load(var2);
-        this.boundPage = this.pages[var1];
+        String var2 = String.format("/font/glyph_%02X.png", var1);
+        this.textureManager.bind(var2);
     }
 
     private float drawUnicodeGlyph(char var1, boolean var2) {
@@ -174,15 +161,7 @@ public class TextRenderer {
         }
 
         int var3 = var1 / 256;
-        if (this.pages[var3] == 0) {
-            this.bindFontPageTexture(var3);
-        }
-
-        if (this.boundPage != this.pages[var3]) {
-            GL11.glBindTexture(3553, this.pages[var3]);
-            this.boundPage = this.pages[var3];
-        }
-
+        this.bindFontPageTexture(var3);
         int var4 = this.glyphSizes[var1] >>> 4;
         int var5 = this.glyphSizes[var1] & 15;
         float var6 = var4;
@@ -394,7 +373,6 @@ public class TextRenderer {
             return 0;
         }
 
-        this.boundPage = 0;
         if ((var4 & -67108864) == 0) {
             var4 |= -16777216;
         }
@@ -557,7 +535,7 @@ public class TextRenderer {
         this.bidirectional = var1;
     }
 
-    public List<String> split(String var1, int var2) {
+    public List split(String var1, int var2) {
         return Arrays.asList(this.insertLineBreaks(var1, var2).split("\n"));
     }
 

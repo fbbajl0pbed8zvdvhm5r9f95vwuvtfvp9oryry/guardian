@@ -18,7 +18,7 @@ public class RegionFile {
     private RandomAccessFile randomAccessFile;
     private final int[] chunkBlockInfo;
     private final int[] chunkSaveTimes;
-    private ArrayList<Boolean> blockEmptyFlags;
+    private ArrayList blockEmptyFlags;
     private int bytesWritten;
     private long lastModifiedTime = 0L;
 
@@ -53,7 +53,7 @@ public class RegionFile {
             }
 
             int var9 = (int)this.randomAccessFile.length() / 4096;
-            this.blockEmptyFlags = new ArrayList<>(var9);
+            this.blockEmptyFlags = new ArrayList(var9);
 
             for (int var3 = 0; var3 < var9; var3++) {
                 this.blockEmptyFlags.add(true);
@@ -150,12 +150,12 @@ public class RegionFile {
                 if (var15 != -1) {
                     for (int var11 = var15; var11 < this.blockEmptyFlags.size(); var11++) {
                         if (var10 != 0) {
-                            if (this.blockEmptyFlags.get(var11)) {
+                            if ((Boolean)this.blockEmptyFlags.get(var11)) {
                                 var10++;
                             } else {
                                 var10 = 0;
                             }
-                        } else if (this.blockEmptyFlags.get(var11)) {
+                        } else if ((Boolean)this.blockEmptyFlags.get(var11)) {
                             var15 = var11;
                             var10 = 1;
                         }

@@ -8,8 +8,8 @@ import net.minecraft.world.biome.source.BiomeSource;
 public class BiomeCache {
     private final BiomeSource source;
     private long timeOfLastCleanUp = 0L;
-    private Long2ObjectHashMap<BiomeCache__Entry> entriesByChunkPos = new Long2ObjectHashMap<>();
-    private List<BiomeCache__Entry> entries = new ArrayList<>();
+    private Long2ObjectHashMap entriesByChunkPos = new Long2ObjectHashMap();
+    private List entries = new ArrayList();
 
     public BiomeCache(BiomeSource var1) {
         this.source = var1;
@@ -19,7 +19,7 @@ public class BiomeCache {
         var1 >>= 4;
         var2 >>= 4;
         long var3 = var1 & 4294967295L | (var2 & 4294967295L) << 32;
-        BiomeCache__Entry var5 = this.entriesByChunkPos.get(var3);
+        BiomeCache__Entry var5 = (BiomeCache__Entry)this.entriesByChunkPos.get(var3);
         if (var5 == null) {
             var5 = new BiomeCache__Entry(this, var1, var2);
             this.entriesByChunkPos.put(var3, var5);
@@ -41,7 +41,7 @@ public class BiomeCache {
             this.timeOfLastCleanUp = var1;
 
             for (int var5 = 0; var5 < this.entries.size(); var5++) {
-                BiomeCache__Entry var6 = this.entries.get(var5);
+                BiomeCache__Entry var6 = (BiomeCache__Entry)this.entries.get(var5);
                 long var7 = var1 - var6.timeOfCreation;
                 if (var7 > 30000L || var7 < 0L) {
                     this.entries.remove(var5--);

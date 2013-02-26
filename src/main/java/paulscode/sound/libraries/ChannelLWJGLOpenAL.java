@@ -101,7 +101,7 @@ public class ChannelLWJGLOpenAL extends Channel {
     }
 
     @Override
-    public boolean preLoadBuffers(LinkedList<byte[]> var1) {
+    public boolean preLoadBuffers(LinkedList var1) {
         if (this.errorCheck(this.channelType != 1, "Buffers may only be queued for streaming sources.")) {
             return false;
         }

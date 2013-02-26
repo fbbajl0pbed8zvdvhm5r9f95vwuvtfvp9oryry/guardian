@@ -8,9 +8,9 @@ import net.minecraft.world.World;
 
 public class ShapelessRecipe implements Recipe {
     private final ItemStack result;
-    private final List<ItemStack> ingredients;
+    private final List ingredients;
 
-    public ShapelessRecipe(ItemStack var1, List<ItemStack> var2) {
+    public ShapelessRecipe(ItemStack var1, List var2) {
         this.result = var1;
         this.ingredients = var2;
     }
@@ -22,7 +22,7 @@ public class ShapelessRecipe implements Recipe {
 
     @Override
     public boolean matches(CraftingInventory var1, World var2) {
-        ArrayList var3 = new ArrayList<>(this.ingredients);
+        ArrayList var3 = new ArrayList(this.ingredients);
 
         for (int var4 = 0; var4 < 3; var4++) {
             for (int var5 = 0; var5 < 3; var5++) {

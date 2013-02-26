@@ -24,7 +24,7 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
         this.tall = var3.getSpanY() > 6;
     }
 
-    public static StrongholdPieces__Library of(List<StructurePiece> var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__Library of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -4, -1, 0, 14, 11, 15, var5);
         if (!isValidBounds(var7) || StructurePiece.getIntersectingPiece(var0, var7) != null) {
             var7 = StructureBox.orient(var2, var3, var4, -4, -1, 0, 14, 6, 15, var5);

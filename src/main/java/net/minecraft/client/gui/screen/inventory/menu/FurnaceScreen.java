@@ -26,19 +26,18 @@ public class FurnaceScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        int var4 = this.minecraft.textureManager.load("/gui/furnace.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.minecraft.textureManager.bind("/gui/furnace.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.furnace.hasFuel()) {
-            int var7 = this.furnace.getLitProgress(12);
-            this.drawTexture(var5 + 56, var6 + 36 + 12 - var7, 176, 12 - var7, 14, var7 + 2);
+            int var6 = this.furnace.getLitProgress(12);
+            this.drawTexture(var4 + 56, var5 + 36 + 12 - var6, 176, 12 - var6, 14, var6 + 2);
         }
 
-        int var8 = this.furnace.getCookProgress(24);
-        this.drawTexture(var5 + 79, var6 + 34, 176, 14, var8 + 1, 16);
+        int var7 = this.furnace.getCookProgress(24);
+        this.drawTexture(var4 + 79, var5 + 34, 176, 14, var7 + 1, 16);
     }
 }
 

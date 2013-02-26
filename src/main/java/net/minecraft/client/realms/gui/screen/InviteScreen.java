@@ -61,7 +61,7 @@ public class InviteScreen extends Screen {
                 try {
                     RealmsServer var3 = var2.executeInvite(this.server.id, this.textField.getText());
                     if (var3 != null) {
-                        this.server.invited = var3.invited;
+                        this.server.invites = var3.invites;
                         this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.parent, this.server));
                     } else {
                         this.setError();
@@ -91,7 +91,7 @@ public class InviteScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
 

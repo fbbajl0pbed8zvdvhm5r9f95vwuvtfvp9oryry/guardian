@@ -4,10 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-interface Functor<T, V> {
-    boolean matchesNode(T object);
+interface Functor {
+    boolean matchesNode(Object object);
 
-    V applyTo(T object);
+    Object applyTo(Object object);
 
     String shortForm();
 }

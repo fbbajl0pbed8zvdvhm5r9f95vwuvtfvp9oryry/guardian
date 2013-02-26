@@ -6,24 +6,25 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.world.World;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public abstract class BlockEntityRenderer<T extends BlockEntity> {
+public abstract class BlockEntityRenderer {
     protected BlockEntityRenderDispatcher dispatcher;
 
-    public abstract void render(T blockEntity, double d, double e, double f, float g);
+    public abstract void render(BlockEntity blockEntity, double d, double e, double f, float g);
 
     protected void bindTexture(String var1) {
         TextureManager var2 = this.dispatcher.textureManager;
         if (var2 != null) {
-            var2.bind(var2.load(var1));
+            var2.bind(var1);
         }
     }
 
     protected void bindHttpTexture(String var1, String var2) {
         TextureManager var3 = this.dispatcher.textureManager;
         if (var3 != null) {
-            var3.bind(var3.loadHttpTexture(var1, var2));
+            GL11.glBindTexture(3553, var3.loadHttpTexture(var1, var2));
         }
     }
 

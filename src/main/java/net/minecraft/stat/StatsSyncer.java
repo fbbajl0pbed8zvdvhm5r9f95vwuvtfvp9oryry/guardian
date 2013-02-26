@@ -9,14 +9,12 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Session;
-import net.minecraft.stat.StatsSyncer$net.minecraft.stat.StatsSyncer__1;
-import net.minecraft.stat.StatsSyncer$net.minecraft.stat.StatsSyncer__2;
 
 @Environment(EnvType.CLIENT)
 public class StatsSyncer {
     private volatile boolean busy = false;
-    private volatile Map<Stat, Integer> stats = null;
-    private volatile Map<Stat, Integer> unsentStats = null;
+    private volatile Map stats = null;
+    private volatile Map unsentStats = null;
     private PlayerStats statHandler;
     private File unsentStatsFile;
     private File statsFile;
@@ -60,7 +58,7 @@ public class StatsSyncer {
         }
     }
 
-    private Map<Stat, Integer> loadStats(File var1, File var2, File var3) {
+    private Map loadStats(File var1, File var2, File var3) {
         if (var1.exists()) {
             return this.loadStats(var1);
         } else if (var3.exists()) {
@@ -70,7 +68,7 @@ public class StatsSyncer {
         }
     }
 
-    private Map<Stat, Integer> loadStats(File var1) {
+    private Map loadStats(File var1) {
         BufferedReader var2 = null;
 
         try {
@@ -98,7 +96,7 @@ public class StatsSyncer {
         return null;
     }
 
-    private void save(Map<Stat, Integer> var1, File var2, File var3, File var4) {
+    private void save(Map var1, File var2, File var3, File var4) {
         PrintWriter var5 = new PrintWriter(new FileWriter(var3, false));
 
         try {
@@ -125,20 +123,20 @@ public class StatsSyncer {
 
         this.saveCooldown = 100;
         this.busy = true;
-        new StatsSyncer__1(this).start();
+        new StatsSyncer__2514722(this).start();
     }
 
-    public void save(Map<Stat, Integer> var1) {
+    public void save(Map var1) {
         if (this.busy) {
             throw new IllegalStateException("Can't save stats while StatsSyncher is busy!");
         }
 
         this.saveCooldown = 100;
         this.busy = true;
-        new StatsSyncer__2(this, var1).start();
+        new StatsSyncer__1089322(this, var1).start();
     }
 
-    public void saveUnsent(Map<Stat, Integer> var1) {
+    public void saveUnsent(Map var1) {
         int var2 = 30;
 
         while (this.busy && --var2 > 0) {

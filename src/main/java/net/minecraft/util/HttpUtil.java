@@ -19,7 +19,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class HttpUtil {
-    public static String buildString(Map<String, Object> var0) {
+    public static String buildString(Map var0) {
         StringBuilder var1 = new StringBuilder();
 
         for (Entry var3 : var0.entrySet()) {
@@ -47,7 +47,7 @@ public class HttpUtil {
         return var1.toString();
     }
 
-    public static String post(Logger var0, URL var1, Map<String, Object> var2, boolean var3) {
+    public static String post(Logger var0, URL var1, Map var2, boolean var3) {
         return post(var0, var1, buildString(var2), var3);
     }
 
@@ -90,7 +90,7 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void downloadTexturePack(File var0, String var1, DownloadCallback var2, Map<String, String> var3, int var4, ProgressListener var5) {
+    public static void downloadTexturePack(File var0, String var1, DownloadCallback var2, Map var3, int var4, ProgressListener var5) {
         Thread var6 = new Thread(new HttpUtil__7458415(var5, var1, var3, var0, var2, var4));
         var6.setDaemon(true);
         var6.start();
@@ -131,26 +131,27 @@ public class HttpUtil {
             return null;
         }
 
-        if (var4 == null || var4.length() == 0) {
-            var0.warning("Can't connect to minecraft.net");
-            return null;
-        }
+        if (var4 != null && var4.length() != 0) {
+            if (!var4.contains(":")) {
+                if (var0 == null) {
+                    System.out.println("Failed to authenticate: " + var4);
+                } else {
+                    var0.warning("Failed to authenticae: " + var4);
+                }
 
-        if (!var4.contains(":")) {
-            if (var4.trim().equals("Bad login")) {
-                var0.warning("Login failed");
-            } else if (var4.trim().equals("Old version")) {
-                var0.warning("Outdated launcher");
-            } else if (var4.trim().equals("User not premium")) {
-                var0.warning(var4);
+                return null;
             } else {
-                var0.warning(var4);
+                String[] var5 = var4.split(":");
+                return new String[]{var5[2], var5[3]};
+            }
+        } else {
+            if (var0 == null) {
+                System.out.println("Failed to authenticate: Can't connect to minecraft.net");
+            } else {
+                var0.warning("Failed to authenticate: Can't connect to minecraft.net");
             }
 
             return null;
-        } else {
-            String[] var5 = var4.split(":");
-            return new String[]{var5[2], var5[3]};
         }
     }
 }

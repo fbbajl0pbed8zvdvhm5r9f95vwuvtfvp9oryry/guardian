@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 public class Profiler {
-    private final List<String> locations = new ArrayList<>();
-    private final List<Long> times = new ArrayList<>();
+    private final List locations = new ArrayList();
+    private final List times = new ArrayList();
     public boolean profiling = false;
     private String currentLocation = "";
-    private final Map<String, Long> timesByLocation = new HashMap<>();
+    private final Map timesByLocation = new HashMap();
 
     public void reset() {
         this.timesByLocation.clear();
@@ -34,11 +34,11 @@ public class Profiler {
     public void pop() {
         if (this.profiling) {
             long var1 = System.nanoTime();
-            long var3 = this.times.remove(this.times.size() - 1);
+            long var3 = (Long)this.times.remove(this.times.size() - 1);
             this.locations.remove(this.locations.size() - 1);
             long var5 = var1 - var3;
             if (this.timesByLocation.containsKey(this.currentLocation)) {
-                this.timesByLocation.put(this.currentLocation, this.timesByLocation.get(this.currentLocation) + var5);
+                this.timesByLocation.put(this.currentLocation, (Long)this.timesByLocation.get(this.currentLocation) + var5);
             } else {
                 this.timesByLocation.put(this.currentLocation, var5);
             }
@@ -47,18 +47,18 @@ public class Profiler {
                 System.out.println("Something's taking too long! '" + this.currentLocation + "' took aprox " + var5 / 1000000.0 + " ms");
             }
 
-            this.currentLocation = !this.locations.isEmpty() ? this.locations.get(this.locations.size() - 1) : "";
+            this.currentLocation = !this.locations.isEmpty() ? (String)this.locations.get(this.locations.size() - 1) : "";
         }
     }
 
-    public List<Profiler__Result> getResults(String var1) {
+    public List getResults(String var1) {
         if (!this.profiling) {
             return null;
         }
 
         String var2 = var1;
-        long var3 = this.timesByLocation.containsKey("root") ? this.timesByLocation.get("root") : 0L;
-        long var5 = this.timesByLocation.containsKey(var1) ? this.timesByLocation.get(var1) : -1L;
+        long var3 = this.timesByLocation.containsKey("root") ? (Long)this.timesByLocation.get("root") : 0L;
+        long var5 = this.timesByLocation.containsKey(var1) ? (Long)this.timesByLocation.get(var1) : -1L;
         ArrayList var7 = new ArrayList();
         if (var1.length() > 0) {
             var1 = var1 + ".";
@@ -83,7 +83,7 @@ public class Profiler {
 
         for (String var12 : this.timesByLocation.keySet()) {
             if (var12.length() > var1.length() && var12.startsWith(var1) && var12.indexOf(".", var1.length() + 1) < 0) {
-                long var13 = this.timesByLocation.get(var12);
+                long var13 = (Long)this.timesByLocation.get(var12);
                 double var15 = var13 * 100.0 / var8;
                 double var17 = var13 * 100.0 / var3;
                 String var19 = var12.substring(var1.length());
@@ -92,7 +92,7 @@ public class Profiler {
         }
 
         for (String var23 : this.timesByLocation.keySet()) {
-            this.timesByLocation.put(var23, this.timesByLocation.get(var23) * 999L / 1000L);
+            this.timesByLocation.put(var23, (Long)this.timesByLocation.get(var23) * 999L / 1000L);
         }
 
         if ((float)var8 > var20) {
@@ -110,7 +110,7 @@ public class Profiler {
     }
 
     public String getCurrentLocation() {
-        return this.locations.size() == 0 ? "[UNKNOWN]" : this.locations.get(this.locations.size() - 1);
+        return this.locations.size() == 0 ? "[UNKNOWN]" : (String)this.locations.get(this.locations.size() - 1);
     }
 }
 

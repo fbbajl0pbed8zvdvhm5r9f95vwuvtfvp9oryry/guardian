@@ -1,0 +1,27 @@
+package argo.jdom;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+final class JsonNodeSelectors__2815576 extends LeafFunctor {
+    public boolean matchesNode(JsonNode var1) {
+        return JsonNodeType.ARRAY == var1.getType();
+    }
+
+    @Override
+    public String shortForm() {
+        return "A short form array";
+    }
+
+    public List typeSafeApplyTo(JsonNode var1) {
+        return var1.getElements();
+    }
+
+    @Override
+    public String toString() {
+        return "an array";
+    }
+}
+

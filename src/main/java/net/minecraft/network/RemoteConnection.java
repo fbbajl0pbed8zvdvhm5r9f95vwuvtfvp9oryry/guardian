@@ -31,9 +31,9 @@ public class RemoteConnection implements Connection {
     private volatile DataOutputStream output;
     private volatile boolean open = true;
     private volatile boolean disconnected = false;
-    private List<Packet> readQueue = Collections.synchronizedList(new ArrayList<>());
-    private List<Packet> sendQueue = Collections.synchronizedList(new ArrayList<>());
-    private List<Packet> delayedSendQueue = Collections.synchronizedList(new ArrayList<>());
+    private List readQueue = Collections.synchronizedList(new ArrayList());
+    private List sendQueue = Collections.synchronizedList(new ArrayList());
+    private List delayedSendQueue = Collections.synchronizedList(new ArrayList());
     private PacketHandler listener;
     private boolean closed = false;
     private Thread writer;
@@ -105,7 +105,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - this.sendQueue.get(0).creationTime >= this.lag) {
+            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
                 Packet var2 = this.pollSendQueue(false);
                 if (var2 != null) {
                     Packet.serialize(var2, this.output);
@@ -123,7 +123,10 @@ public class RemoteConnection implements Connection {
             }
 
             if (this.delay-- <= 0
-                && (this.lag == 0 || !this.delayedSendQueue.isEmpty() && System.currentTimeMillis() - this.delayedSendQueue.get(0).creationTime >= this.lag)) {
+                && (
+                    this.lag == 0
+                        || !this.delayedSendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
+                )) {
                 Packet var4 = this.pollSendQueue(true);
                 if (var4 != null) {
                     Packet.serialize(var4, this.output);
@@ -275,7 +278,7 @@ public class RemoteConnection implements Connection {
         int var1 = 1000;
 
         while (!this.readQueue.isEmpty() && var1-- >= 0) {
-            Packet var2 = this.readQueue.remove(0);
+            Packet var2 = (Packet)this.readQueue.remove(0);
             var2.handle(this.listener);
         }
 

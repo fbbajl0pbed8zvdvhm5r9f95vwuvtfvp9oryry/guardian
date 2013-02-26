@@ -39,37 +39,36 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
         int var2 = this.y;
         Collection var4 = this.minecraft.player.getStatusEffects();
         if (!var4.isEmpty()) {
-            int var5 = this.minecraft.textureManager.load("/gui/inventory.png");
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(2896);
-            int var6 = 33;
+            int var5 = 33;
             if (var4.size() > 5) {
-                var6 = 132 / (var4.size() - 1);
+                var5 = 132 / (var4.size() - 1);
             }
 
-            for (StatusEffectInstance var8 : this.minecraft.player.getStatusEffects()) {
-                StatusEffect var9 = StatusEffect.BY_ID[var8.getId()];
+            for (StatusEffectInstance var7 : this.minecraft.player.getStatusEffects()) {
+                StatusEffect var8 = StatusEffect.BY_ID[var7.getId()];
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                this.minecraft.textureManager.bind(var5);
+                this.minecraft.textureManager.bind("/gui/inventory.png");
                 this.drawTexture(var1, var2, 0, 166, 140, 32);
-                if (var9.hasIcon()) {
-                    int var10 = var9.getIconIndex();
-                    this.drawTexture(var1 + 6, var2 + 7, 0 + var10 % 8 * 18, 198 + var10 / 8 * 18, 18, 18);
+                if (var8.hasIcon()) {
+                    int var9 = var8.getIconIndex();
+                    this.drawTexture(var1 + 6, var2 + 7, 0 + var9 % 8 * 18, 198 + var9 / 8 * 18, 18, 18);
                 }
 
-                String var12 = I18n.translate(var9.getTranslationKey());
-                if (var8.getAmplifier() == 1) {
-                    var12 = var12 + " II";
-                } else if (var8.getAmplifier() == 2) {
-                    var12 = var12 + " III";
-                } else if (var8.getAmplifier() == 3) {
-                    var12 = var12 + " IV";
+                String var11 = I18n.translate(var8.getTranslationKey());
+                if (var7.getAmplifier() == 1) {
+                    var11 = var11 + " II";
+                } else if (var7.getAmplifier() == 2) {
+                    var11 = var11 + " III";
+                } else if (var7.getAmplifier() == 3) {
+                    var11 = var11 + " IV";
                 }
 
-                this.textRenderer.drawWithShadow(var12, var1 + 10 + 18, var2 + 6, 16777215);
-                String var11 = StatusEffect.getDurationString(var8);
-                this.textRenderer.drawWithShadow(var11, var1 + 10 + 18, var2 + 6 + 10, 8355711);
-                var2 += var6;
+                this.textRenderer.drawWithShadow(var11, var1 + 10 + 18, var2 + 6, 16777215);
+                String var10 = StatusEffect.getDurationString(var7);
+                this.textRenderer.drawWithShadow(var10, var1 + 10 + 18, var2 + 6 + 10, 8355711);
+                var2 += var5;
             }
         }
     }

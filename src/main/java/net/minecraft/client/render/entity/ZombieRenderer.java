@@ -8,7 +8,7 @@ import net.minecraft.client.render.model.entity.ZombieVillagerModel;
 import net.minecraft.entity.mob.monster.ZombieEntity;
 
 @Environment(EnvType.CLIENT)
-public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
+public class ZombieRenderer extends UndeadMobRenderer {
     private HumanoidModel zombieModel;
     private ZombieVillagerModel zombieVillagerModel;
     protected HumanoidModel zombieModel1;

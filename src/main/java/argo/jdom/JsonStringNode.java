@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class JsonStringNode extends JsonNode implements Comparable<JsonStringNode> {
+public final class JsonStringNode extends JsonNode implements Comparable {
     private final String value;
 
     JsonStringNode(String var1) {
@@ -28,12 +28,12 @@ public final class JsonStringNode extends JsonNode implements Comparable<JsonStr
     }
 
     @Override
-    public Map<JsonStringNode, JsonNode> getFields() {
+    public Map getFields() {
         throw new IllegalStateException("Attempt to get fields on a JsonNode without fields.");
     }
 
     @Override
-    public List<JsonNode> getElements() {
+    public List getElements() {
         throw new IllegalStateException("Attempt to get elements on a JsonNode without elements.");
     }
 

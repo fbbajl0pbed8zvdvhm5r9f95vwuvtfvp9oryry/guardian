@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class BatRenderer extends MobRenderer<BatEntity> {
+public class BatRenderer extends MobRenderer {
     private int handModel = ((BatModel)this.model).maxHands();
 
     public BatRenderer() {

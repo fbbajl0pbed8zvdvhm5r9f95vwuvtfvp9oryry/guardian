@@ -2,7 +2,7 @@ package net.minecraft.nbt;
 
 import java.util.concurrent.Callable;
 
-class NbtCompound__2912937 implements Callable<String> {
+class NbtCompound__2912937 implements Callable {
     NbtCompound__2912937(NbtCompound var1, String var2) {
         this.f_6687972 = var1;
         this.f_7057697 = var2;

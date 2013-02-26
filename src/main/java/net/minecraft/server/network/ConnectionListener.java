@@ -11,7 +11,7 @@ import net.minecraft.util.crash.CrashReport;
 
 public abstract class ConnectionListener {
     private final MinecraftServer server;
-    private final List<ServerPlayNetworkHandler> connections = Collections.synchronizedList(new ArrayList<>());
+    private final List connections = Collections.synchronizedList(new ArrayList());
     public volatile boolean open = false;
 
     public ConnectionListener(MinecraftServer var1) {
@@ -29,7 +29,7 @@ public abstract class ConnectionListener {
 
     public void tick() {
         for (int var1 = 0; var1 < this.connections.size(); var1++) {
-            ServerPlayNetworkHandler var2 = this.connections.get(var1);
+            ServerPlayNetworkHandler var2 = (ServerPlayNetworkHandler)this.connections.get(var1);
 
             try {
                 var2.tick();

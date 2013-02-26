@@ -37,7 +37,7 @@ public class Stat {
 
     public Stat register() {
         if (Stats.BY_ID.containsKey(this.id)) {
-            throw new RuntimeException("Duplicate stat id: \"" + Stats.BY_ID.get(this.id).key + "\" and \"" + this.key + "\" at id " + this.id);
+            throw new RuntimeException("Duplicate stat id: \"" + ((Stat)Stats.BY_ID.get(this.id)).key + "\" and \"" + this.key + "\" at id " + this.id);
         }
 
         Stats.ALL.add(this);

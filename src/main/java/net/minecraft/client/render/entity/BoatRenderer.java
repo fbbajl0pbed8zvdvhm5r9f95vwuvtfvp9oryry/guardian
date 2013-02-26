@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class BoatRenderer extends EntityRenderer<BoatEntity> {
+public class BoatRenderer extends EntityRenderer {
     protected Model model;
 
     public BoatRenderer() {

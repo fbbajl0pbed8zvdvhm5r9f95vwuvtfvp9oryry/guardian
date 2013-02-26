@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
@@ -14,10 +13,10 @@ public class MeleeAttackGoal extends Goal {
     float speed;
     boolean pauseWhenMobIdle;
     Path path;
-    Class<? extends Entity> targetType;
+    Class targetType;
     private int updateCountdownTicks;
 
-    public MeleeAttackGoal(MobEntity var1, Class<? extends Entity> var2, float var3, boolean var4) {
+    public MeleeAttackGoal(MobEntity var1, Class var2, float var3, boolean var4) {
         this(var1, var3, var4);
         this.targetType = var2;
     }

@@ -9,7 +9,7 @@ import net.minecraft.entity.mob.IronGolemEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemRenderer extends MobRenderer<IronGolemEntity> {
+public class IronGolemRenderer extends MobRenderer {
     private IronGolemModel model = (IronGolemModel)this.model;
 
     public IronGolemRenderer() {

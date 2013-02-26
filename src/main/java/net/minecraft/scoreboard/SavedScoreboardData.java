@@ -44,7 +44,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected void readTeamsFromNbt(NbtList<NbtCompound> var1) {
+    protected void readTeamsFromNbt(NbtList var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = (NbtCompound)var1.get(var2);
             Team var4 = this.scoreboard.addTeam(var3.getString("Name"));
@@ -55,11 +55,15 @@ public class SavedScoreboardData extends SavedData {
                 var4.setAllowFriendlyFire(var3.getBoolean("AllowFriendlyFire"));
             }
 
+            if (var3.contains("SeeFriendlyInvisibles")) {
+                var4.setShowFriendlyInvisibles(var3.getBoolean("SeeFriendlyInvisibles"));
+            }
+
             this.readTeamMembersFromNbt(var4, var3.getList("Players"));
         }
     }
 
-    protected void readTeamMembersFromNbt(Team var1, NbtList<NbtString> var2) {
+    protected void readTeamMembersFromNbt(Team var1, NbtList var2) {
         for (int var3 = 0; var3 < var2.size(); var3++) {
             this.scoreboard.addMemberToTeam(((NbtString)var2.get(var3)).value, var1);
         }
@@ -75,16 +79,16 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected void readObjectivesFromNbt(NbtList<NbtCompound> var1) {
+    protected void readObjectivesFromNbt(NbtList var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = (NbtCompound)var1.get(var2);
-            ScoreboardCriterion var4 = ScoreboardCriterion.BY_NAME.get(var3.getString("CriteriaName"));
+            ScoreboardCriterion var4 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var3.getString("CriteriaName"));
             ScoreboardObjective var5 = this.scoreboard.createObjective(var3.getString("Name"), var4);
             var5.setDisplayName(var3.getString("DisplayName"));
         }
     }
 
-    protected void readScoresFromNbt(NbtList<NbtCompound> var1) {
+    protected void readScoresFromNbt(NbtList var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             NbtCompound var3 = (NbtCompound)var1.get(var2);
             ScoreboardObjective var4 = this.scoreboard.getObjective(var3.getString("Objective"));
@@ -105,7 +109,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected NbtList<NbtCompound> teamsToNbt() {
+    protected NbtList teamsToNbt() {
         NbtList var1 = new NbtList();
 
         for (Team var4 : this.scoreboard.getTeams()) {
@@ -115,6 +119,7 @@ public class SavedScoreboardData extends SavedData {
             var5.putString("Prefix", var4.getPrefix());
             var5.putString("Suffix", var4.getSuffix());
             var5.putBoolean("AllowFriendlyFire", var4.allowFriendlyFire());
+            var5.putBoolean("SeeFriendlyInvisibles", var4.showFriendlyInvisibles());
             NbtList var6 = new NbtList();
 
             for (String var8 : var4.getMembers()) {
@@ -145,7 +150,7 @@ public class SavedScoreboardData extends SavedData {
         }
     }
 
-    protected NbtList<NbtCompound> objectivesToNbt() {
+    protected NbtList objectivesToNbt() {
         NbtList var1 = new NbtList();
 
         for (ScoreboardObjective var4 : this.scoreboard.getObjectives()) {
@@ -159,7 +164,7 @@ public class SavedScoreboardData extends SavedData {
         return var1;
     }
 
-    protected NbtList<NbtCompound> scoresToNbt() {
+    protected NbtList scoresToNbt() {
         NbtList var1 = new NbtList();
 
         for (ScoreboardScore var4 : this.scoreboard.getScores()) {

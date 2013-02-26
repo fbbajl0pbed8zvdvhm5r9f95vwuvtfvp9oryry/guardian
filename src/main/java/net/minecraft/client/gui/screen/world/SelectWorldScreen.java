@@ -24,7 +24,7 @@ public class SelectWorldScreen extends Screen {
     protected String title = "Select world";
     private boolean selected = false;
     private int selectedWorldId;
-    private List<WorldSaveInfo> saves;
+    private List saves;
     private SelectWorldScreen__WorldListWidget worldList;
     private String worldText;
     private String conversionText;
@@ -62,11 +62,11 @@ public class SelectWorldScreen extends Screen {
     }
 
     protected String getSaveFileName(int var1) {
-        return this.saves.get(var1).getSaveName();
+        return ((WorldSaveInfo)this.saves.get(var1)).getSaveName();
     }
 
     protected String getWorldName(int var1) {
-        String var2 = this.saves.get(var1).getName();
+        String var2 = ((WorldSaveInfo)this.saves.get(var1)).getName();
         if (var2 == null || MathHelper.isEmpty(var2)) {
             Language var3 = Language.getInstance();
             var2 = var3.translate("selectWorld.world") + " " + (var1 + 1);

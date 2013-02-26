@@ -23,7 +23,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List<String> getAliases() {
+    public List getAliases() {
         return null;
     }
 
@@ -33,7 +33,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2) {
         return null;
     }
 
@@ -92,7 +92,13 @@ public abstract class AbstractCommand implements Command {
 
     public static String parsePlayerName(CommandSource var0, String var1) {
         ServerPlayerEntity var2 = TargetSelector.selectFirstPlayer(var0, var1);
-        return var2 != null ? var2.getName() : var1;
+        if (var2 != null) {
+            return var2.getName();
+        } else if (TargetSelector.isValid(var1)) {
+            throw new PlayerNotFoundException();
+        } else {
+            return var1;
+        }
     }
 
     public static String parseText(CommandSource var0, String[] var1, int var2) {
@@ -142,7 +148,7 @@ public abstract class AbstractCommand implements Command {
         return var1.toString();
     }
 
-    public static String listArgs(Collection<String> var0) {
+    public static String listArgs(Collection var0) {
         return listArgs(var0.toArray(new String[0]));
     }
 
@@ -150,7 +156,7 @@ public abstract class AbstractCommand implements Command {
         return var1.regionMatches(true, 0, var0, 0, var0.length());
     }
 
-    public static List<String> suggestMatching(String[] var0, String... var1) {
+    public static List suggestMatching(String[] var0, String... var1) {
         String var2 = var0[var0.length - 1];
         ArrayList var3 = new ArrayList();
 
@@ -163,7 +169,7 @@ public abstract class AbstractCommand implements Command {
         return var3;
     }
 
-    public static List<String> suggestMatching(String[] var0, Iterable<String> var1) {
+    public static List suggestMatching(String[] var0, Iterable var1) {
         String var2 = var0[var0.length - 1];
         ArrayList var3 = new ArrayList();
 

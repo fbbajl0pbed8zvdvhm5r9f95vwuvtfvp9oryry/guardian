@@ -2,10 +2,9 @@ package net.minecraft.scoreboard;
 
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.entity.mob.player.PlayerEntity;
 
 public class ScoreboardScore {
-    public static final Comparator<ScoreboardScore> COMPARATOR = new ScoreboardScore__0934552();
+    public static final Comparator COMPARATOR = new ScoreboardScore__0934552();
     private final Scoreboard scoreboard;
     private final ScoreboardObjective objective;
     private final String owner;
@@ -65,7 +64,7 @@ public class ScoreboardScore {
         return this.scoreboard;
     }
 
-    public void setToTotalOf(List<PlayerEntity> var1) {
+    public void setToTotalOf(List var1) {
         this.set(this.objective.getCriterion().countScore(var1));
     }
 }

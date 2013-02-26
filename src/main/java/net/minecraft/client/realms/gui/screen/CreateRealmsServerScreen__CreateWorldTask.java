@@ -32,7 +32,7 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
             var2.getWorldByTemplate(this.worldName, this.motd, this.location);
             CreateRealmsServerScreen.m_2678188(this.f_8854603).openScreen(CreateRealmsServerScreen.m_0034303(this.f_8854603));
         } catch (RealmsException var4) {
-            this.setMessage(var4.httpResponseContent);
+            this.setMessage(var4.error);
         } catch (UnsupportedEncodingException var5) {
         } catch (IOException var6) {
         } catch (Exception var7) {

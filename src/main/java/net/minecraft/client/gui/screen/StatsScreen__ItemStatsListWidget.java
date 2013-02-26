@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.StatsScreen__ItemStatsListWidget$net.minecraft.client.gui.screen.StatsScreen__ItemStatsListWidget__1;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.Stats;
@@ -13,7 +12,7 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
     public StatsScreen__ItemStatsListWidget(StatsScreen var1) {
         super(var1);
         this.f_2839217 = var1;
-        this.entries = new ArrayList<>();
+        this.entries = new ArrayList();
 
         for (ItemStat var3 : Stats.USED) {
             boolean var4 = false;
@@ -31,7 +30,7 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
             }
         }
 
-        this.statComparator = new StatsScreen__ItemStatsListWidget__1(this, var1);
+        this.statComparator = new StatsScreen__ItemStatsListWidget__9097840(this, var1);
     }
 
     @Override

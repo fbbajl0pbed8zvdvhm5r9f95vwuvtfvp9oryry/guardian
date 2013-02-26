@@ -18,52 +18,49 @@ public class Texture {
     private int glId;
     private int id;
     private int type;
-    private int width;
-    private int height;
-    private int glWrapMode;
-    private int glTexFormat;
-    private int glTarget;
-    private int glMinFilter;
-    private int glMagFilter;
-    private int glPixelFormat;
-    private boolean filter;
-    private String path;
+    private final int width;
+    private final int height;
+    private final int glWrapMode;
+    private final int glTexFormat;
+    private final int glTarget;
+    private final int glMinFilter;
+    private final int glMagFilter;
+    private final int glPixelFormat;
+    private final boolean filter;
+    private final String path;
     private TextureCoordinates coordinates;
     private boolean isFromImage;
     private boolean reload;
     private boolean uploaded;
     private ByteBuffer pixels;
 
-    public Texture(int var1, int var2, int var3, int var4, int var5, int var6, int var7, BufferedImage var8) {
-        this(var1, var2, var3, 1, var4, var5, var6, var7, var8);
-    }
-
-    private void bind(int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
-        this.type = var1;
-        this.width = var2;
-        this.height = var3;
-        this.glWrapMode = var4;
-        this.glTexFormat = var6;
-        this.glMinFilter = var7;
-        this.glMagFilter = var8;
-        this.glPixelFormat = var5;
-        this.coordinates = new TextureCoordinates(0, 0, var2, var3);
-        if (var3 == 1 && var4 == 1) {
+    private Texture(String var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, int var9) {
+        this.path = var1;
+        this.type = var2;
+        this.width = var3;
+        this.height = var4;
+        this.glWrapMode = var5;
+        this.glTexFormat = var7;
+        this.glMinFilter = var8;
+        this.glMagFilter = var9;
+        this.glPixelFormat = var6;
+        this.coordinates = new TextureCoordinates(0, 0, var3, var4);
+        if (var4 == 1 && var5 == 1) {
             this.glTarget = 3552;
-        } else if (var4 == 1) {
+        } else if (var5 == 1) {
             this.glTarget = 3553;
         } else {
             this.glTarget = 32879;
         }
 
-        this.filter = var7 != 9728 && var7 != 9729 || var8 != 9728 && var8 != 9729;
-        if (var1 != 2) {
+        this.filter = var8 != 9728 && var8 != 9729 || var9 != 9728 && var9 != 9729;
+        if (var2 != 2) {
             this.glId = GL11.glGenTextures();
             GL11.glBindTexture(this.glTarget, this.glId);
-            GL11.glTexParameteri(this.glTarget, 10241, var7);
-            GL11.glTexParameteri(this.glTarget, 10240, var8);
-            GL11.glTexParameteri(this.glTarget, 10242, var5);
-            GL11.glTexParameteri(this.glTarget, 10243, var5);
+            GL11.glTexParameteri(this.glTarget, 10241, var8);
+            GL11.glTexParameteri(this.glTarget, 10240, var9);
+            GL11.glTexParameteri(this.glTarget, 10242, var6);
+            GL11.glTexParameteri(this.glTarget, 10243, var6);
         } else {
             this.glId = -1;
         }
@@ -71,20 +68,24 @@ public class Texture {
         this.id = TextureRegistry.getInstance().nextId();
     }
 
-    public Texture(int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, BufferedImage var9) {
-        this.bind(var1, var2, var3, var4, var5, var6, var7, var8);
-        if (var9 == null) {
-            if (var2 != -1 && var3 != -1) {
-                byte[] var10 = new byte[var2 * var3 * var4 * 4];
+    public Texture(String var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, BufferedImage var9) {
+        this(var1, var2, var3, var4, 1, var5, var6, var7, var8, var9);
+    }
 
-                for (int var11 = 0; var11 < var10.length; var11++) {
-                    var10[var11] = 0;
+    public Texture(String var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, int var9, BufferedImage var10) {
+        this(var1, var2, var3, var4, var5, var6, var7, var8, var9);
+        if (var10 == null) {
+            if (var3 != -1 && var4 != -1) {
+                byte[] var11 = new byte[var3 * var4 * var5 * 4];
+
+                for (int var12 = 0; var12 < var11.length; var12++) {
+                    var11[var12] = 0;
                 }
 
-                this.pixels = ByteBuffer.allocateDirect(var10.length);
+                this.pixels = ByteBuffer.allocateDirect(var11.length);
                 ((Buffer)this.pixels).clear();
-                this.pixels.put(var10);
-                ((Buffer)this.pixels).position(0).limit(var10.length);
+                this.pixels.put(var11);
+                ((Buffer)this.pixels).position(0).limit(var11.length);
                 if (this.reload) {
                     this.upload();
                 } else {
@@ -95,8 +96,8 @@ public class Texture {
             }
         } else {
             this.isFromImage = true;
-            this.transferFromImage(var9);
-            if (var1 != 2) {
+            this.transferFromImage(var10);
+            if (var2 != 2) {
                 this.upload();
                 this.reload = false;
             }
@@ -262,10 +263,6 @@ public class Texture {
 
     public int getHeight() {
         return this.height;
-    }
-
-    public void setPath(String var1) {
-        this.path = var1;
     }
 
     public String getPath() {

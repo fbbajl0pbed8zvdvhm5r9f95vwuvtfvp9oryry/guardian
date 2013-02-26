@@ -13,8 +13,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.server.network.handler.ServerLoginNetworkHandler;
 
 public class ListenThread extends Thread {
-    private final List<ServerLoginNetworkHandler> pendingConnections = Collections.synchronizedList(new ArrayList<>());
-    private final HashMap<InetAddress, Long> addresses = new HashMap<>();
+    private final List pendingConnections = Collections.synchronizedList(new ArrayList());
+    private final HashMap addresses = new HashMap();
     private int connectionCounter = 0;
     private final ServerSocket socket;
     private ConnectionListener listener;
@@ -33,7 +33,7 @@ public class ListenThread extends Thread {
     public void tick() {
         synchronized (this.pendingConnections) {
             for (int var2 = 0; var2 < this.pendingConnections.size(); var2++) {
-                ServerLoginNetworkHandler var3 = this.pendingConnections.get(var2);
+                ServerLoginNetworkHandler var3 = (ServerLoginNetworkHandler)this.pendingConnections.get(var2);
 
                 try {
                     var3.tick();
@@ -59,7 +59,7 @@ public class ListenThread extends Thread {
                 InetAddress var2 = var1.getInetAddress();
                 long var3 = System.currentTimeMillis();
                 synchronized (this.addresses) {
-                    if (this.addresses.containsKey(var2) && !isLocal(var2) && var3 - this.addresses.get(var2) < 4000L) {
+                    if (this.addresses.containsKey(var2) && !isLocal(var2) && var3 - (Long)this.addresses.get(var2) < 4000L) {
                         this.addresses.put(var2, var3);
                         var1.close();
                         continue;

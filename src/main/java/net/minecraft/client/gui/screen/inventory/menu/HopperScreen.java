@@ -36,12 +36,11 @@ public class HopperScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
-        int var4 = this.minecraft.textureManager.load("/gui/hopper.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.minecraft.textureManager.bind("/gui/hopper.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

@@ -8,7 +8,7 @@ public class SimpleInventory implements Inventory {
     private String name;
     private int size;
     private ItemStack[] items;
-    private List<InventoryListener> listeners;
+    private List listeners;
     private boolean hasCustomName;
 
     public SimpleInventory(String var1, boolean var2, int var3) {
@@ -90,7 +90,7 @@ public class SimpleInventory implements Inventory {
     public void markDirty() {
         if (this.listeners != null) {
             for (int var1 = 0; var1 < this.listeners.size(); var1++) {
-                this.listeners.get(var1).onInventoryChanged(this);
+                ((InventoryListener)this.listeners.get(var1)).onInventoryChanged(this);
             }
         }
     }

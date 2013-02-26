@@ -13,7 +13,7 @@ public class InventoryMenuContentPacket extends Packet {
     public InventoryMenuContentPacket() {
     }
 
-    public InventoryMenuContentPacket(int var1, List<ItemStack> var2) {
+    public InventoryMenuContentPacket(int var1, List var2) {
         this.menuId = var1;
         this.items = new ItemStack[var2.size()];
 

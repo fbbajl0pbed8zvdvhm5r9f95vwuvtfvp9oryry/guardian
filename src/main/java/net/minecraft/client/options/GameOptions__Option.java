@@ -18,7 +18,7 @@ public enum GameOptions__Option {
     FRAMERATE_LIMIT("options.framerateLimit", false, false),
     DIFFICULTY("options.difficulty", false, false),
     GRAPHICS("options.graphics", false, false),
-    AMBIENT_OCCLUSION("options.ao", false, true),
+    AMBIENT_OCCLUSION("options.ao", false, false),
     GUI_SCALE("options.guiScale", false, false),
     RENDER_CLOUDS("options.renderClouds", false, true),
     PARTICLES("options.particles", false, false),

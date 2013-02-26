@@ -1,8 +1,8 @@
 package net.minecraft.util.registry;
 
-public interface Registry<K, V> {
-    V get(K object);
+public interface Registry {
+    Object get(Object object);
 
-    void put(K object, V object2);
+    void put(Object object, Object object2);
 }
 

@@ -2,7 +2,7 @@ package net.minecraft.server.dedicated;
 
 import java.util.concurrent.Callable;
 
-class DedicatedServer__0695783 implements Callable<String> {
+class DedicatedServer__0695783 implements Callable {
     DedicatedServer__0695783(DedicatedServer var1) {
         this.f_9792703 = var1;
     }

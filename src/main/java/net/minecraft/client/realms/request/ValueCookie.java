@@ -4,15 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public final class ValueCookie<A> extends Cookie<A> {
-    private final A value;
+public final class ValueCookie extends Cookie {
+    private final Object value;
 
-    public ValueCookie(A var1) {
-        this.value = (A)var1;
+    public ValueCookie(Object var1) {
+        this.value = var1;
     }
 
     @Override
-    public A getValue() {
+    public Object getValue() {
         return this.value;
     }
 }

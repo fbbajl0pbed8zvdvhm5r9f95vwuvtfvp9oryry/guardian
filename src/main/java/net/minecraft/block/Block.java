@@ -547,7 +547,7 @@ public class Block {
         return var1.getMaterial(var2, var3, var4).isSolid();
     }
 
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         Box var8 = this.getCollisionShape(var1, var2, var3, var4);
         if (var8 != null && var5.intersects(var8)) {
             var6.add(var8);
@@ -974,7 +974,7 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List<ItemStack> var3) {
+    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
     }
 

@@ -11,7 +11,7 @@ public class DisconnectedScreen extends Screen {
     private String title;
     private String reason;
     private Object[] reasonArgs;
-    private List<String> textLines;
+    private List textLines;
     private final Screen parent;
 
     public DisconnectedScreen(Screen var1, String var2, String var3, Object... var4) {

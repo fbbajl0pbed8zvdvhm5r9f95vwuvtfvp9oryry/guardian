@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.List;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
@@ -11,6 +12,7 @@ import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal extends Goal {
+    public final EntityFilter entityFilter = new FleeEntityGoal__8513396(this);
     private PathFinderMobEntity mob;
     private float speedWhenFar;
     private float speedWhenClose;
@@ -18,9 +20,9 @@ public class FleeEntityGoal extends Goal {
     private float range;
     private Path path;
     private PathNavigation navigation;
-    private Class<? extends Entity> targetType;
+    private Class targetType;
 
-    public FleeEntityGoal(PathFinderMobEntity var1, Class<? extends Entity> var2, float var3, float var4, float var5) {
+    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, float var3, float var4, float var5) {
         this.mob = var1;
         this.targetType = var2;
         this.range = var3;
@@ -42,16 +44,12 @@ public class FleeEntityGoal extends Goal {
                 return false;
             }
         } else {
-            List var1 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(this.range, 3.0, this.range));
+            List var1 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(this.range, 3.0, this.range), this.entityFilter);
             if (var1.isEmpty()) {
                 return false;
             }
 
             this.target = (Entity)var1.get(0);
-        }
-
-        if (!this.mob.getVisibilityCache().canSee(this.target)) {
-            return false;
         }
 
         Vec3d var2 = TargetFinder.getTargetAwayFromEntity(this.mob, 16, 7, this.mob.world.getVec3dPool().create(this.target.x, this.target.y, this.target.z));

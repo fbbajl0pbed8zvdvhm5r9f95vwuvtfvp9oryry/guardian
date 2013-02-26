@@ -24,7 +24,7 @@ public class DeathScreen extends Screen {
             this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
             this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
             if (this.minecraft.session == null) {
-                this.buttons.get(1).active = false;
+                ((ButtonWidget)this.buttons.get(1)).active = false;
             }
         }
 

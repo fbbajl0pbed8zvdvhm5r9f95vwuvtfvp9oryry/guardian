@@ -11,6 +11,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -43,7 +44,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List<Box> var6, Entity var7) {
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
         super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
         float var8 = 0.125F;
@@ -71,6 +72,15 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public BlockEntity createBlockEntity(World var1) {
         return new HopperBlockEntity();
+    }
+
+    @Override
+    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        super.onPlaced(var1, var2, var3, var4, var5, var6);
+        if (var6.hasCustomHoverName()) {
+            HopperBlockEntity var7 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
+            var7.setCustomName(var6.getHoverName());
+        }
     }
 
     @Override
@@ -149,7 +159,9 @@ public class HopperBlock extends BlockWithBlockEntity {
         if (var5.isAlive() && !var1.isMultiplayer && isEnabled(var1.getBlockMetadata(var2, var3, var4))) {
             if (var5 instanceof ItemEntity) {
                 HopperBlockEntity var6 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
-                HopperBlockEntity.pickUpItem(var6, (ItemEntity)var5);
+                if (HopperBlockEntity.pickUpItem(var6, (ItemEntity)var5)) {
+                    var1.updateNeighbors(var2, var3, var4, this.id);
+                }
             }
         }
     }

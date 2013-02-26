@@ -9,7 +9,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ParticlesGui extends GuiElement {
-    private List<GuiParticle> particles = new ArrayList<>();
+    private List particles = new ArrayList();
     private Minecraft minecraft;
 
     public ParticlesGui(Minecraft var1) {
@@ -18,7 +18,7 @@ public class ParticlesGui extends GuiElement {
 
     public void tick() {
         for (int var1 = 0; var1 < this.particles.size(); var1++) {
-            GuiParticle var2 = this.particles.get(var1);
+            GuiParticle var2 = (GuiParticle)this.particles.get(var1);
             var2.tickColor();
             var2.tickPosition(this);
             if (var2.removed) {
@@ -28,10 +28,10 @@ public class ParticlesGui extends GuiElement {
     }
 
     public void render(float var1) {
-        this.minecraft.textureManager.bind(this.minecraft.textureManager.load("/gui/particles.png"));
+        this.minecraft.textureManager.bind("/gui/particles.png");
 
         for (int var2 = 0; var2 < this.particles.size(); var2++) {
-            GuiParticle var3 = this.particles.get(var2);
+            GuiParticle var3 = (GuiParticle)this.particles.get(var2);
             int var4 = (int)(var3.lastX + (var3.x - var3.lastX) * var1 - 4.0);
             int var5 = (int)(var3.lastY + (var3.y - var3.lastY) * var1 - 4.0);
             float var6 = (float)(var3.lastA + (var3.a - var3.lastA) * var1);

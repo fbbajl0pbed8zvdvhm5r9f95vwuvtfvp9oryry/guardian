@@ -49,7 +49,7 @@ public class AddServerScreen extends Screen {
         this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.ip);
-        this.buttons.get(0).active = this.addressField.getText().length() > 0
+        ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
     }
@@ -71,7 +71,7 @@ public class AddServerScreen extends Screen {
             } else if (var1.id == 2) {
                 Language var2 = Language.getInstance();
                 this.server.setHideAdress(!this.server.hideAddress());
-                this.buttons.get(2).message = var2.translate("addServer.hideAddress")
+                ((ButtonWidget)this.buttons.get(2)).message = var2.translate("addServer.hideAddress")
                     + ": "
                     + (this.server.hideAddress() ? var2.translate("gui.yes") : var2.translate("gui.no"));
             }
@@ -93,10 +93,10 @@ public class AddServerScreen extends Screen {
         }
 
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
 
-        this.buttons.get(0).active = this.addressField.getText().length() > 0
+        ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
     }

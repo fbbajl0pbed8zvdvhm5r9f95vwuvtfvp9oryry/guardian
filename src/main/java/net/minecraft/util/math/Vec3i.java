@@ -1,6 +1,6 @@
 package net.minecraft.util.math;
 
-public class Vec3i implements Comparable<Vec3i> {
+public class Vec3i implements Comparable {
     public int x;
     public int y;
     public int z;

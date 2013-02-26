@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk.storage;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class RegionChunkConverter__RegionChunk {
@@ -11,9 +10,9 @@ public class RegionChunkConverter__RegionChunk {
     public AlphaChunkDataArray skyLight;
     public AlphaChunkDataArray data;
     public byte[] blocks;
-    public NbtList<NbtCompound> entities;
-    public NbtList<NbtCompound> blockEntities;
-    public NbtList<NbtCompound> scheduledTicks;
+    public NbtList entities;
+    public NbtList blockEntities;
+    public NbtList scheduledTicks;
     public final int chunkX;
     public final int chunkZ;
 

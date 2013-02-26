@@ -45,7 +45,7 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2) {
         return var2.length == 1 ? suggestMatching(var2, MinecraftServer.getInstance().getPlayerManager().getIpBans().getBans().keySet()) : null;
     }
 }

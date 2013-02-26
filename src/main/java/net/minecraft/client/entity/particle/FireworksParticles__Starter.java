@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 public class FireworksParticles__Starter extends Particle {
     private int life = 0;
     private final ParticleManager manager;
-    private NbtList<NbtCompound> explosions;
+    private NbtList explosions;
     boolean twinkleDelay;
 
     public FireworksParticles__Starter(
@@ -34,7 +34,7 @@ public class FireworksParticles__Starter extends Particle {
                 this.lifetime = this.explosions.size() * 2 - 1;
 
                 for (int var16 = 0; var16 < this.explosions.size(); var16++) {
-                    NbtCompound var17 = this.explosions.get(var16);
+                    NbtCompound var17 = (NbtCompound)this.explosions.get(var16);
                     if (var17.getBoolean("Flicker")) {
                         this.twinkleDelay = true;
                         this.lifetime += 15;
@@ -58,7 +58,7 @@ public class FireworksParticles__Starter extends Particle {
                 var2 = true;
             } else {
                 for (int var3 = 0; var3 < this.explosions.size(); var3++) {
-                    NbtCompound var4 = this.explosions.get(var3);
+                    NbtCompound var4 = (NbtCompound)this.explosions.get(var3);
                     if (var4.getByte("Type") == 1) {
                         var2 = true;
                         break;
@@ -72,7 +72,7 @@ public class FireworksParticles__Starter extends Particle {
 
         if (this.life % 2 == 0 && this.explosions != null && this.life / 2 < this.explosions.size()) {
             int var13 = this.life / 2;
-            NbtCompound var15 = this.explosions.get(var13);
+            NbtCompound var15 = (NbtCompound)this.explosions.get(var13);
             byte var18 = var15.getByte("Type");
             boolean var19 = var15.getBoolean("Trail");
             boolean var5 = var15.getBoolean("Flicker");

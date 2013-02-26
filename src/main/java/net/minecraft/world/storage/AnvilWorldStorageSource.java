@@ -32,7 +32,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public List<WorldSaveInfo> getAll() {
+    public List getAll() {
         ArrayList var1 = new ArrayList();
         File[] var2 = this.dir.listFiles();
 
@@ -138,7 +138,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
     }
 
-    private void convertRegionsToAnvil(File var1, Iterable<File> var2, BiomeSource var3, int var4, int var5, ProgressListener var6) {
+    private void convertRegionsToAnvil(File var1, Iterable var2, BiomeSource var3, int var4, int var5, ProgressListener var6) {
         for (File var8 : var2) {
             this.convertRegionToAnvil(var1, var8, var3, var4, var5, var6);
             var4++;
@@ -189,7 +189,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
     }
 
-    private void collectRegionFiles(File var1, Collection<File> var2) {
+    private void collectRegionFiles(File var1, Collection var2) {
         File var3 = new File(var1, "region");
         File[] var4 = var3.listFiles(new AnvilWorldStorageSource__7079515(this));
         if (var4 != null) {

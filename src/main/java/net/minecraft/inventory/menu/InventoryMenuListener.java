@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 
 public interface InventoryMenuListener {
-    void onMenuChanged(InventoryMenu inventoryMenu, List<ItemStack> list);
+    void onMenuChanged(InventoryMenu inventoryMenu, List list);
 
     void onSlotChanged(InventoryMenu inventoryMenu, int i, ItemStack itemStack);
 

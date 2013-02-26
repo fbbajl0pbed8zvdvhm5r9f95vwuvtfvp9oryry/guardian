@@ -77,7 +77,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     private double teleportTargetY;
     private double teleportTargetZ;
     private boolean teleported = true;
-    private Int2ObjectHashMap<Short> transactions = new Int2ObjectHashMap<>();
+    private Int2ObjectHashMap transactions = new Int2ObjectHashMap();
 
     public ServerPlayNetworkHandler(MinecraftServer var1, Connection var2, ServerPlayerEntity var3) {
         this.server = var1;
@@ -638,7 +638,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 ArrayList var3 = new ArrayList();
 
                 for (int var4 = 0; var4 < this.player.menu.slots.size(); var4++) {
-                    var3.add(this.player.menu.slots.get(var4).getItem());
+                    var3.add(((InventorySlot)this.player.menu.slots.get(var4)).getItem());
                 }
 
                 this.player.onMenuChanged(this.player.menu, var3);
@@ -682,7 +682,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handleInventoryMenuConfirm(InventoryMenuConfirmPacket var1) {
-        Short var2 = this.transactions.get(this.player.menu.networkId);
+        Short var2 = (Short)this.transactions.get(this.player.menu.networkId);
         if (var2 != null && var1.interactionId == var2 && this.player.menu.networkId == var1.menuId && !this.player.menu.isSynced(this.player)) {
             this.player.menu.setSynced(this.player, true);
         }

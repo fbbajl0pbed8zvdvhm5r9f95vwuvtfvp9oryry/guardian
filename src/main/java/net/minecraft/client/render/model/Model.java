@@ -14,9 +14,9 @@ import net.minecraft.entity.mob.MobEntity;
 public abstract class Model {
     public float attackAnimationProgress;
     public boolean riding = false;
-    public List<ModelPart> parts = new ArrayList<>();
+    public List parts = new ArrayList();
     public boolean isBaby = true;
-    private Map<String, TexturePos> texturePositions = new HashMap<>();
+    private Map texturePositions = new HashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
 
@@ -30,7 +30,7 @@ public abstract class Model {
     }
 
     public ModelPart pickPart(Random var1) {
-        return this.parts.get(var1.nextInt(this.parts.size()));
+        return (ModelPart)this.parts.get(var1.nextInt(this.parts.size()));
     }
 
     protected void setTexturePos(String var1, int var2, int var3) {
@@ -38,7 +38,7 @@ public abstract class Model {
     }
 
     public TexturePos getTexturePos(String var1) {
-        return this.texturePositions.get(var1);
+        return (TexturePos)this.texturePositions.get(var1);
     }
 }
 

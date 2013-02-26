@@ -2,7 +2,7 @@ package net.minecraft.entity;
 
 import java.util.concurrent.Callable;
 
-class Entity__3192569 implements Callable<String> {
+class Entity__3192569 implements Callable {
     Entity__3192569(Entity var1) {
         this.f_0685430 = var1;
     }

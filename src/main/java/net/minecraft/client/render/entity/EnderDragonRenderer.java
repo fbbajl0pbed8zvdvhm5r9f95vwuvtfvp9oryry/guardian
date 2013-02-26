@@ -13,7 +13,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
+public class EnderDragonRenderer extends MobRenderer {
     private static int version = 0;
     protected EnderDragonModel model = (EnderDragonModel)this.model;
 
@@ -45,13 +45,13 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
             GL11.glDepthFunc(515);
             GL11.glEnable(3008);
             GL11.glAlphaFunc(516, var8);
-            this.bindHttpTexture(var1.skin, "/mob/enderdragon/shuffle.png");
+            this.bindTexture("/mob/enderdragon/shuffle.png");
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
             GL11.glAlphaFunc(516, 0.1F);
             GL11.glDepthFunc(514);
         }
 
-        this.bindHttpTexture(var1.skin, var1.getTexture());
+        this.bindTexture(var1.getTexture());
         this.model.render(var1, var2, var3, var4, var5, var6, var7);
         if (var1.damagedTimer > 0) {
             GL11.glDepthFunc(514);

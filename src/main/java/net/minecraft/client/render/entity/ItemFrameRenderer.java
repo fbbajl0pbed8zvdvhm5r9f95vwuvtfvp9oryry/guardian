@@ -18,7 +18,7 @@ import net.minecraft.world.map.SavedMapData;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
+public class ItemFrameRenderer extends EntityRenderer {
     private final BlockRenderer blockRenderer = new BlockRenderer();
     private Sprite backgroundSprite;
 
@@ -43,7 +43,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
 
     private void renderItemFrame(ItemFrameEntity var1) {
         GL11.glPushMatrix();
-        GL11.glBindTexture(3553, this.dispatcher.textureManager.load("/terrain.png"));
+        this.dispatcher.textureManager.bind("/terrain.png");
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
         Block var2 = Block.PLANKS;
         float var3 = 0.0625F;
@@ -100,7 +100,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
             }
 
             if (var3.getItem().getItem() == Item.FILLED_MAP) {
-                this.dispatcher.textureManager.bind(this.dispatcher.textureManager.load("/misc/mapbg.png"));
+                this.dispatcher.textureManager.bind("/misc/mapbg.png");
                 Tesselator var4 = Tesselator.INSTANCE;
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);

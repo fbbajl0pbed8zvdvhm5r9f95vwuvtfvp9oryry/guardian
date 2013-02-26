@@ -22,7 +22,7 @@ import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.WorldChunk;
 
 public final class NaturalSpawner {
-    private static HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<>();
+    private static HashMap mobSpawningChunks = new HashMap();
     protected static final Class[] MONSTER_TYPES = new Class[]{SpiderEntity.class, ZombieEntity.class, SkeletonEntity.class};
 
     protected static BlockPos getRandomPosInChunk(World var0, int var1, int var2) {
@@ -41,7 +41,7 @@ public final class NaturalSpawner {
         mobSpawningChunks.clear();
 
         for (int var4 = 0; var4 < var0.players.size(); var4++) {
-            PlayerEntity var5 = var0.players.get(var4);
+            PlayerEntity var5 = (PlayerEntity)var0.players.get(var4);
             int var6 = MathHelper.floor(var5.x / 16.0);
             int var7 = MathHelper.floor(var5.z / 16.0);
             byte var8 = 8;
@@ -69,7 +69,7 @@ public final class NaturalSpawner {
                 && var0.getEntityCount(var37.getType()) <= var37.getCap() * mobSpawningChunks.size() / 256) {
                 label128:
                 for (ChunkPos var39 : mobSpawningChunks.keySet()) {
-                    if (!mobSpawningChunks.get(var39)) {
+                    if (!(Boolean)mobSpawningChunks.get(var39)) {
                         BlockPos var40 = getRandomPosInChunk(var0, var39.x, var39.z);
                         int var13 = var40.x;
                         int var14 = var40.y;
@@ -106,7 +106,7 @@ public final class NaturalSpawner {
                                                 }
 
                                                 try {
-                                                    var41 = var22.type.getConstructor(World.class).newInstance(var0);
+                                                    var41 = (MobEntity)var22.type.getConstructor(World.class).newInstance(var0);
                                                 } catch (Exception var31) {
                                                     var31.printStackTrace();
                                                     return var32;
@@ -163,7 +163,7 @@ public final class NaturalSpawner {
         List var7 = var1.getSpawnEntries(MobCategory.CREATURE);
         if (!var7.isEmpty()) {
             while (var6.nextFloat() < var1.getAnimalSpawnChance()) {
-                Biome__SpawnEntry var8 = WeightedPicker.pick(var0.random, var7);
+                Biome__SpawnEntry var8 = (Biome__SpawnEntry)WeightedPicker.pick(var0.random, var7);
                 int var9 = var8.minGroupSize + var6.nextInt(1 + var8.maxGroupSize - var8.minGroupSize);
                 int var10 = var2 + var6.nextInt(var4);
                 int var11 = var3 + var6.nextInt(var5);
@@ -182,7 +182,7 @@ public final class NaturalSpawner {
 
                             MobEntity var21;
                             try {
-                                var21 = var8.type.getConstructor(World.class).newInstance(var0);
+                                var21 = (MobEntity)var8.type.getConstructor(World.class).newInstance(var0);
                             } catch (Exception var23) {
                                 var23.printStackTrace();
                                 continue;

@@ -16,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
@@ -24,13 +23,13 @@ import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 public class ServerChunkCache implements ChunkSource {
-    private Set<Long> chunksToUnload = new HashSet<>();
+    private Set chunksToUnload = new HashSet();
     private WorldChunk empty;
     private ChunkSource generator;
     private ChunkStorage storage;
     public boolean forceLoad = true;
-    private Long2ObjectHashMap<WorldChunk> chunksByPos = new Long2ObjectHashMap<>();
-    private List<WorldChunk> chunks = new ArrayList<>();
+    private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
+    private List chunks = new ArrayList();
     private ServerWorld world;
 
     public ServerChunkCache(ServerWorld var1, ChunkStorage var2, ChunkSource var3) {
@@ -69,7 +68,7 @@ public class ServerChunkCache implements ChunkSource {
     public WorldChunk loadChunk(int var1, int var2) {
         long var3 = ChunkPos.toLong(var1, var2);
         this.chunksToUnload.remove(var3);
-        WorldChunk var5 = this.chunksByPos.get(var3);
+        WorldChunk var5 = (WorldChunk)this.chunksByPos.get(var3);
         if (var5 == null) {
             var5 = this.loadChunkFromStorage(var1, var2);
             if (var5 == null) {
@@ -103,7 +102,7 @@ public class ServerChunkCache implements ChunkSource {
 
     @Override
     public WorldChunk getChunk(int var1, int var2) {
-        WorldChunk var3 = this.chunksByPos.get(ChunkPos.toLong(var1, var2));
+        WorldChunk var3 = (WorldChunk)this.chunksByPos.get(ChunkPos.toLong(var1, var2));
         if (var3 == null) {
             return !this.world.searchingSpawnPoint && !this.forceLoad ? this.empty : this.loadChunk(var1, var2);
         } else {
@@ -172,7 +171,7 @@ public class ServerChunkCache implements ChunkSource {
         int var3 = 0;
 
         for (int var4 = 0; var4 < this.chunks.size(); var4++) {
-            WorldChunk var5 = this.chunks.get(var4);
+            WorldChunk var5 = (WorldChunk)this.chunks.get(var4);
             if (var1) {
                 this.saveEntities(var5);
             }
@@ -202,8 +201,8 @@ public class ServerChunkCache implements ChunkSource {
         if (!this.world.savingDisabled) {
             for (int var1 = 0; var1 < 100; var1++) {
                 if (!this.chunksToUnload.isEmpty()) {
-                    Long var2 = this.chunksToUnload.iterator().next();
-                    WorldChunk var3 = this.chunksByPos.get(var2);
+                    Long var2 = (Long)this.chunksToUnload.iterator().next();
+                    WorldChunk var3 = (WorldChunk)this.chunksByPos.get(var2);
                     var3.unload();
                     this.saveChunk(var3);
                     this.saveEntities(var3);
@@ -232,7 +231,7 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Override
-    public List<Biome__SpawnEntry> getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         return this.generator.getSpawnEntries(var1, var2, var3, var4);
     }
 

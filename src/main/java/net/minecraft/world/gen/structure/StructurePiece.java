@@ -22,7 +22,7 @@ public abstract class StructurePiece {
         this.facing = -1;
     }
 
-    public void addChildren(StructurePiece var1, List<StructurePiece> var2, Random var3) {
+    public void addChildren(StructurePiece var1, List var2, Random var3) {
     }
 
     public abstract boolean postProcess(World world, Random random, StructureBox structureBox);
@@ -35,7 +35,7 @@ public abstract class StructurePiece {
         return this.generationDepth;
     }
 
-    public static StructurePiece getIntersectingPiece(List<StructurePiece> var0, StructureBox var1) {
+    public static StructurePiece getIntersectingPiece(List var0, StructureBox var1) {
         for (StructurePiece var3 : var0) {
             if (var3.getBounds() != null && var3.getBounds().intersects(var1)) {
                 return var3;

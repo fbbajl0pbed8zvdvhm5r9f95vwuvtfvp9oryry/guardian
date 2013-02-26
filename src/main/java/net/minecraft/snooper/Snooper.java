@@ -15,7 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Snooper {
-    private Map<String, Object> data = new HashMap<>();
+    private Map data = new HashMap();
     private final String token = UUID.randomUUID().toString();
     private final URL url;
     private final SnooperPopulator populator;
@@ -50,7 +50,7 @@ public class Snooper {
         this.put("os_version", System.getProperty("os.version"));
         this.put("os_architecture", System.getProperty("os.arch"));
         this.put("java_version", System.getProperty("java.version"));
-        this.put("version", "13w07a");
+        this.put("version", "13w09a");
         this.populator.initSnooper(this);
     }
 
@@ -84,7 +84,7 @@ public class Snooper {
     }
 
     @Environment(EnvType.CLIENT)
-    public Map<String, String> getAll() {
+    public Map getAll() {
         LinkedHashMap var1 = new LinkedHashMap();
         synchronized (this.lock) {
             this.populate();

@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.monster.GiantEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class GiantRenderer extends MobRenderer<GiantEntity> {
+public class GiantRenderer extends MobRenderer {
     private float scale;
 
     public GiantRenderer(Model var1, float var2, float var3) {

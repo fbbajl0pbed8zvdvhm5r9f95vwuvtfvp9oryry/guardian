@@ -72,9 +72,9 @@ public class CommandBlockScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.input.keyPressed(var1, var2);
-        this.buttons.get(0).active = this.input.getText().trim().length() > 0;
+        ((ButtonWidget)this.buttons.get(0)).active = this.input.getText().trim().length() > 0;
         if (var1 == '\r') {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
 

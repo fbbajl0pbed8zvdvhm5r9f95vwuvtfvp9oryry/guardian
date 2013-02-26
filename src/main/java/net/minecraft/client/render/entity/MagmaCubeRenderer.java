@@ -8,7 +8,7 @@ import net.minecraft.entity.mob.monster.MagmaCubeEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class MagmaCubeRenderer extends MobRenderer<MagmaCubeEntity> {
+public class MagmaCubeRenderer extends MobRenderer {
     private int type = ((MagmaCubeModel)this.model).getVersion();
 
     public MagmaCubeRenderer() {

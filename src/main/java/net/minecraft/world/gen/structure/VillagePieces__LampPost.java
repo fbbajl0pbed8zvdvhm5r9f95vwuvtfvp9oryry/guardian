@@ -14,7 +14,7 @@ public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
         this.bounds = var4;
     }
 
-    public static StructureBox findSize(VillagePieces__Start var0, List<StructurePiece> var1, Random var2, int var3, int var4, int var5, int var6) {
+    public static StructureBox findSize(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6) {
         StructureBox var7 = StructureBox.orient(var3, var4, var5, 0, 0, 0, 3, 4, 2, var6);
         return StructurePiece.getIntersectingPiece(var1, var7) != null ? null : var7;
     }

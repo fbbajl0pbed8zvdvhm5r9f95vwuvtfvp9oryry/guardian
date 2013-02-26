@@ -44,7 +44,7 @@ public class RealmsLoadingScreen extends Screen {
     };
 
     public RealmsLoadingScreen(Minecraft var1, Screen var2, RealmsTask var3) {
-        super.buttons = Collections.synchronizedList(new ArrayList<>());
+        super.buttons = Collections.synchronizedList(new ArrayList());
         this.minecraft = var1;
         this.parent = var2;
         this.task = var3;

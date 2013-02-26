@@ -95,8 +95,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public ServerPlayerInteractionManager interactionManager;
     public double trackedX;
     public double trackedZ;
-    public final List<ChunkPos> pendingChunks = new LinkedList<>();
-    public final List<Integer> removedEntities = new LinkedList<>();
+    public final List pendingChunks = new LinkedList();
+    public final List removedEntities = new LinkedList();
     private int lastHealth = -99999999;
     private int lastHungerLevel = -99999999;
     private boolean wasHungry = true;
@@ -536,7 +536,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void onMenuChanged(InventoryMenu var1, List<ItemStack> var2) {
+    public void onMenuChanged(InventoryMenu var1, List var2) {
         this.networkHandler.sendPacket(new InventoryMenuContentPacket(var1.networkId, var2));
         this.networkHandler.sendPacket(new InventoryMenuSlotContentPacket(-1, -1, this.inventory.getCursorItem()));
     }
@@ -578,10 +578,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void onDisconnect() {
-        if (this.vehicle != null) {
-            this.startRiding(this.vehicle);
-        }
-
         if (this.rider != null) {
             this.rider.startRiding(this);
         }

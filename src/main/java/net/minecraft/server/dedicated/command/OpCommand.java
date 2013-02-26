@@ -34,7 +34,7 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource var1, String[] var2) {
+    public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             String var3 = var2[var2.length - 1];
             ArrayList var4 = new ArrayList();
