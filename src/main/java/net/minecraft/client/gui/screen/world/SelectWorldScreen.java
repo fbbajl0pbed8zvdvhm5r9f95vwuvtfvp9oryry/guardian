@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.locale.Language;
@@ -16,6 +17,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
+import net.minecraft.world.storage.exception.WorldStorageException;
 
 @Environment(EnvType.CLIENT)
 public class SelectWorldScreen extends Screen {
@@ -43,12 +45,20 @@ public class SelectWorldScreen extends Screen {
     public void init() {
         Language var1 = Language.getInstance();
         this.title = var1.translate("selectWorld.title");
+
+        try {
+            this.getSaves();
+        } catch (WorldStorageException var3) {
+            var3.printStackTrace();
+            this.minecraft.openScreen(new FatalErrorScreen("Unable to load words", var3.getMessage()));
+            return;
+        }
+
         this.worldText = var1.translate("selectWorld.world");
         this.conversionText = var1.translate("selectWorld.conversion");
         this.gameModeTexts[WorldSettings__GameMode.SURVIVAL.getId()] = var1.translate("gameMode.survival");
         this.gameModeTexts[WorldSettings__GameMode.CREATIVE.getId()] = var1.translate("gameMode.creative");
         this.gameModeTexts[WorldSettings__GameMode.ADVENTURE.getId()] = var1.translate("gameMode.adventure");
-        this.getSaves();
         this.worldList = new SelectWorldScreen__WorldListWidget(this);
         this.worldList.setScrollButtonIds(this.buttons, 4, 5);
         this.addButtons();
@@ -149,7 +159,12 @@ public class SelectWorldScreen extends Screen {
                 WorldStorageSource var3 = this.minecraft.getWorldStorageSource();
                 var3.flush();
                 var3.delete(this.getSaveFileName(var2));
-                this.getSaves();
+
+                try {
+                    this.getSaves();
+                } catch (WorldStorageException var5) {
+                    var5.printStackTrace();
+                }
             }
 
             this.minecraft.openScreen(this);

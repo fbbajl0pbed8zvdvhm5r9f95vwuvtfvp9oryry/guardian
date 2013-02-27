@@ -239,6 +239,7 @@ public class ItemInHandRenderer {
             GL11.glRotatef(var33 * -85.0F, 0.0F, 0.0F, 1.0F);
             GL11.glEnable(32826);
             GL11.glBindTexture(3553, this.minecraft.textureManager.loadHttpTexture(this.minecraft.player.skin, this.minecraft.player.getTexture()));
+            this.minecraft.textureManager.clear();
 
             for (int var41 = 0; var41 < 2; var41++) {
                 int var49 = var41 * 2 - 1;
@@ -390,6 +391,7 @@ public class ItemInHandRenderer {
             GL11.glRotatef(var46 * 70.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-var39 * 20.0F, 0.0F, 0.0F, 1.0F);
             GL11.glBindTexture(3553, this.minecraft.textureManager.loadHttpTexture(this.minecraft.player.skin, this.minecraft.player.getTexture()));
+            this.minecraft.textureManager.clear();
             GL11.glTranslatef(-1.0F, 3.6F, 3.5F);
             GL11.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
             GL11.glRotatef(200.0F, 1.0F, 0.0F, 0.0F);

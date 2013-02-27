@@ -31,7 +31,7 @@ public class TallPlantBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        if (var2 > this.sprites.length) {
+        if (var2 >= this.sprites.length) {
             var2 = 0;
         }
 

@@ -531,36 +531,38 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.world.addEntity(var1);
     }
 
-    public float getMiningSpeed(Block var1) {
-        float var2 = this.inventory.getMiningSpeed(var1);
-        int var3 = EnchantmentHelper.getEfficiencyLevel(this);
-        ItemStack var4 = this.inventory.getSelectedItem();
-        if (var3 > 0 && var4 != null) {
-            float var5 = var3 * var3 + 1;
-            if (!var4.canMineBlock(var1) && !(var2 > 1.0F)) {
-                var2 += var5 * 0.08F;
-            } else {
-                var2 += var5;
+    public float getMiningSpeed(Block var1, boolean var2) {
+        float var3 = this.inventory.getMiningSpeed(var1);
+        if (var3 > 1.0F) {
+            int var4 = EnchantmentHelper.getEfficiencyLevel(this);
+            ItemStack var5 = this.inventory.getSelectedItem();
+            if (var4 > 0 && var5 != null) {
+                float var6 = var4 * var4 + 1;
+                if (!var5.canMineBlock(var1) && !(var3 > 1.0F)) {
+                    var3 += var6 * 0.08F;
+                } else {
+                    var3 += var6;
+                }
             }
         }
 
         if (this.hasStatusEffect(StatusEffect.HASTE)) {
-            var2 *= 1.0F + (this.getEffectInstance(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
+            var3 *= 1.0F + (this.getEffectInstance(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
         }
 
         if (this.hasStatusEffect(StatusEffect.MINING_FATIGUE)) {
-            var2 *= 1.0F - (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
+            var3 *= 1.0F - (this.getEffectInstance(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
         }
 
         if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
-            var2 /= 5.0F;
+            var3 /= 5.0F;
         }
 
         if (!this.onGround) {
-            var2 /= 5.0F;
+            var3 /= 5.0F;
         }
 
-        return var2;
+        return var3;
     }
 
     public boolean canMineBlock(Block var1) {

@@ -24,6 +24,7 @@ import net.minecraft.world.chunk.storage.RegionChunkConverter__RegionChunk;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.storage.exception.WorldStorageException;
 
 public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     public AnvilWorldStorageSource(File var1) {
@@ -33,29 +34,35 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     @Environment(EnvType.CLIENT)
     @Override
     public List getAll() {
-        ArrayList var1 = new ArrayList();
-        File[] var2 = this.dir.listFiles();
+        if (this.dir != null && this.dir.exists() && this.dir.isDirectory()) {
+            ArrayList var1 = new ArrayList();
+            File[] var2 = this.dir.listFiles();
 
-        for (File var6 : var2) {
-            if (var6.isDirectory()) {
-                String var7 = var6.getName();
-                WorldData var8 = this.getData(var7);
-                if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
-                    boolean var9 = var8.getVersion() != this.getVersion();
-                    String var10 = var8.getName();
-                    if (var10 == null || MathHelper.isEmpty(var10)) {
-                        var10 = var7;
+            for (File var6 : var2) {
+                if (var6.isDirectory()) {
+                    String var7 = var6.getName();
+                    WorldData var8 = this.getData(var7);
+                    if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
+                        boolean var9 = var8.getVersion() != this.getVersion();
+                        String var10 = var8.getName();
+                        if (var10 == null || MathHelper.isEmpty(var10)) {
+                            var10 = var7;
+                        }
+
+                        long var11 = 0L;
+                        var1.add(
+                            new WorldSaveInfo(
+                                var7, var10, var8.getLastPlayed(), var11, var8.getDefaultGamemode(), var9, var8.isHardcore(), var8.allowCommands()
+                            )
+                        );
                     }
-
-                    long var11 = 0L;
-                    var1.add(
-                        new WorldSaveInfo(var7, var10, var8.getLastPlayed(), var11, var8.getDefaultGamemode(), var9, var8.isHardcore(), var8.allowCommands())
-                    );
                 }
             }
-        }
 
-        return var1;
+            return var1;
+        } else {
+            throw new WorldStorageException("Unable to read or access folder where game worlds are saved!");
+        }
     }
 
     protected int getVersion() {

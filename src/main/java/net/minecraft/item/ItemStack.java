@@ -60,6 +60,9 @@ public final class ItemStack {
         this.id = var1;
         this.size = var2;
         this.metadata = var3;
+        if (this.metadata < 0) {
+            this.metadata = 0;
+        }
     }
 
     public static ItemStack fromNbt(NbtCompound var0) {
@@ -131,6 +134,10 @@ public final class ItemStack {
         this.id = var1.getShort("id");
         this.size = var1.getByte("Count");
         this.metadata = var1.getShort("Damage");
+        if (this.metadata < 0) {
+            this.metadata = 0;
+        }
+
         if (var1.contains("tag")) {
             this.nbt = var1.getCompound("tag");
         }
@@ -166,6 +173,9 @@ public final class ItemStack {
 
     public void setDamage(int var1) {
         this.metadata = var1;
+        if (this.metadata < 0) {
+            this.metadata = 0;
+        }
     }
 
     public int getMaxDamage() {
@@ -354,7 +364,7 @@ public final class ItemStack {
 
     public void setName(String var1) {
         if (this.nbt == null) {
-            this.nbt = new NbtCompound();
+            this.nbt = new NbtCompound("tag");
         }
 
         if (!this.nbt.contains("display")) {
@@ -503,7 +513,7 @@ public final class ItemStack {
 
     public void setRepairCost(int var1) {
         if (!this.hasNbt()) {
-            this.nbt = new NbtCompound();
+            this.nbt = new NbtCompound("tag");
         }
 
         this.nbt.putInt("RepairCost", var1);

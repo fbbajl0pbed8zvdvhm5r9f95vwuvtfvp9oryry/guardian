@@ -4,7 +4,7 @@ import java.net.ConnectException;
 import java.net.UnknownHostException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.DisconnectedScreen;
+import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.HandshakePacket;
@@ -21,7 +21,10 @@ class RealmsServerLoginTask__9169988 extends Thread {
     public void run() {
         try {
             RealmsServerLoginTask.setConnection(
-                this.realmsServerLoginTask, new ClientNetworkHandler(this.realmsServerLoginTask.getMinecraft(), this.serverAddress, this.serverPort)
+                this.realmsServerLoginTask,
+                new ClientNetworkHandler(
+                    this.realmsServerLoginTask.getMinecraft(), this.serverAddress, this.serverPort, RealmsServerLoginTask.getScreen(this.realmsServerLoginTask)
+                )
             );
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
@@ -38,7 +41,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
             this.realmsServerLoginTask
                 .getMinecraft()
                 .openScreen(
-                    new DisconnectedScreen(
+                    new ServerDisconnectedScreen(
                         RealmsServerLoginTask.getScreen(this.realmsServerLoginTask),
                         "connect.failed",
                         "disconnect.genericReason",
@@ -53,7 +56,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
             this.realmsServerLoginTask
                 .getMinecraft()
                 .openScreen(
-                    new DisconnectedScreen(
+                    new ServerDisconnectedScreen(
                         RealmsServerLoginTask.getScreen(this.realmsServerLoginTask), "connect.failed", "disconnect.genericReason", var3.getMessage()
                     )
                 );
@@ -66,7 +69,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
             this.realmsServerLoginTask
                 .getMinecraft()
                 .openScreen(
-                    new DisconnectedScreen(
+                    new ServerDisconnectedScreen(
                         RealmsServerLoginTask.getScreen(this.realmsServerLoginTask), "connect.failed", "disconnect.genericReason", var4.toString()
                     )
                 );

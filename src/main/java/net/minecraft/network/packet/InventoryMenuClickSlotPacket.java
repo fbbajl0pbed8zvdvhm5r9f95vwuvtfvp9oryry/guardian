@@ -23,7 +23,7 @@ public class InventoryMenuClickSlotPacket extends Packet {
         this.menuId = var1;
         this.slot = var2;
         this.clickData = var3;
-        this.item = var5;
+        this.item = var5 != null ? var5.copy() : null;
         this.interactionId = var6;
         this.action = var4;
     }

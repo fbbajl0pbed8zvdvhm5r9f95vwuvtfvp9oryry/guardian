@@ -516,6 +516,7 @@ public class GameRenderer {
         GL11.glTexParameteri(3553, 10243, 10496);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(3553);
+        this.minecraft.textureManager.clear();
         GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 

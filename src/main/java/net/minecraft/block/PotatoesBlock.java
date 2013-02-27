@@ -42,7 +42,7 @@ public class PotatoesBlock extends WheatBlock {
 
     @Override
     public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, 0);
+        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
         if (!var1.isMultiplayer) {
             if (var5 >= 7 && var1.random.nextInt(50) == 0) {
                 this.dropItem(var1, var2, var3, var4, new ItemStack(Item.POISONOUS_POTATO));

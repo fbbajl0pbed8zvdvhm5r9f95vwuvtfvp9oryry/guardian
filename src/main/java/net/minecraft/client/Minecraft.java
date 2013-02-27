@@ -24,7 +24,6 @@ import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -238,7 +237,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w09a");
+        Display.setTitle("Minecraft Minecraft 13w09b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -426,34 +425,32 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     }
 
     public void openScreen(Screen var1) {
-        if (!(this.screen instanceof FatalErrorScreen)) {
-            if (this.screen != null) {
-                this.screen.removed();
-            }
+        if (this.screen != null) {
+            this.screen.removed();
+        }
 
-            this.stats.save();
-            if (var1 == null && this.world == null) {
-                var1 = new TitleScreen();
-            } else if (var1 == null && this.player.getHealth() <= 0) {
-                var1 = new DeathScreen();
-            }
+        this.stats.save();
+        if (var1 == null && this.world == null) {
+            var1 = new TitleScreen();
+        } else if (var1 == null && this.player.getHealth() <= 0) {
+            var1 = new DeathScreen();
+        }
 
-            if (var1 instanceof TitleScreen) {
-                this.options.debugEnabled = false;
-                this.gui.getChat().clear();
-            }
+        if (var1 instanceof TitleScreen) {
+            this.options.debugEnabled = false;
+            this.gui.getChat().clear();
+        }
 
-            this.screen = var1;
-            if (var1 != null) {
-                this.unlockMouse();
-                Window var2 = new Window(this.options, this.width, this.height);
-                int var3 = var2.getWidth();
-                int var4 = var2.getHeight();
-                var1.init(this, var3, var4);
-                this.skipGameRender = false;
-            } else {
-                this.lockMouse();
-            }
+        this.screen = var1;
+        if (var1 != null) {
+            this.unlockMouse();
+            Window var2 = new Window(this.options, this.width, this.height);
+            int var3 = var2.getWidth();
+            int var4 = var2.getHeight();
+            var1.init(this, var3, var4);
+            this.skipGameRender = false;
+        } else {
+            this.lockMouse();
         }
     }
 
@@ -1774,7 +1771,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         var1.put("gl_max_texture_size", getMaxTextureSize());
     }
 
-    private static int getMaxTextureSize() {
+    public static int getMaxTextureSize() {
         for (short var0 = 16384; var0 > 0; var0 >>= 1) {
             GL11.glTexImage2D(32868, 0, 6408, var0, var0, 0, 6408, 5121, (ByteBuffer)null);
             int var1 = GL11.glGetTexLevelParameteri(32868, 0, 4096);

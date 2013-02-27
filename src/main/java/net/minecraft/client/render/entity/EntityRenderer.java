@@ -37,6 +37,7 @@ public abstract class EntityRenderer {
         int var4 = var3.loadHttpTexture(var1, var2);
         if (var4 >= 0) {
             GL11.glBindTexture(3553, var4);
+            var3.clear();
             return true;
         } else {
             return false;

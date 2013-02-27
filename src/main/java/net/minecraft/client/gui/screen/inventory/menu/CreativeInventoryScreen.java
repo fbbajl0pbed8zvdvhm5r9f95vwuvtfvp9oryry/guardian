@@ -58,27 +58,28 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     protected void clickSlot(InventorySlot var1, int var2, int var3, int var4) {
         this.scrolling = true;
         boolean var5 = var4 == 1;
+        var4 = var2 == -999 && var4 == 0 ? 4 : var4;
         if (var1 == null && selectedTab != CreativeModeTab.INVENTORY.getId() && var4 != 5) {
-            PlayerInventory var14 = this.minecraft.player.inventory;
-            if (var14.getCursorItem() != null) {
+            PlayerInventory var15 = this.minecraft.player.inventory;
+            if (var15.getCursorItem() != null) {
                 if (var3 == 0) {
-                    this.minecraft.player.dropItem(var14.getCursorItem());
-                    this.minecraft.interactionManager.dropItemFromCreativeMenu(var14.getCursorItem());
-                    var14.setCursorItem(null);
+                    this.minecraft.player.dropItem(var15.getCursorItem());
+                    this.minecraft.interactionManager.dropItemFromCreativeMenu(var15.getCursorItem());
+                    var15.setCursorItem(null);
                 }
 
                 if (var3 == 1) {
-                    ItemStack var16 = var14.getCursorItem().split(1);
-                    this.minecraft.player.dropItem(var16);
-                    this.minecraft.interactionManager.dropItemFromCreativeMenu(var16);
-                    if (var14.getCursorItem().size == 0) {
-                        var14.setCursorItem(null);
+                    ItemStack var17 = var15.getCursorItem().split(1);
+                    this.minecraft.player.dropItem(var17);
+                    this.minecraft.interactionManager.dropItemFromCreativeMenu(var17);
+                    if (var15.getCursorItem().size == 0) {
+                        var15.setCursorItem(null);
                     }
                 }
             }
         } else if (var1 == this.slot && var5) {
-            for (int var13 = 0; var13 < this.minecraft.player.playerMenu.getItems().size(); var13++) {
-                this.minecraft.interactionManager.addItemToCreativeMenu(null, var13);
+            for (int var14 = 0; var14 < this.minecraft.player.playerMenu.getItems().size(); var14++) {
+                this.minecraft.interactionManager.addItemToCreativeMenu(null, var14);
             }
         } else if (selectedTab == CreativeModeTab.INVENTORY.getId()) {
             if (var1 == this.slot) {
@@ -87,6 +88,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 ItemStack var6 = var1.removeItem(var3 == 0 ? 1 : var1.getItem().getMaxSize());
                 this.minecraft.player.dropItem(var6);
                 this.minecraft.interactionManager.dropItemFromCreativeMenu(var6);
+            } else if (var4 == 4 && this.minecraft.player.inventory.getCursorItem() != null) {
+                this.minecraft.player.dropItem(this.minecraft.player.inventory.getCursorItem());
+                this.minecraft.interactionManager.dropItemFromCreativeMenu(this.minecraft.player.inventory.getCursorItem());
+                this.minecraft.player.inventory.setCursorItem(null);
             } else {
                 this.minecraft
                     .player
@@ -102,14 +107,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.minecraft.player.playerMenu.updateListeners();
             }
         } else if (var4 != 5 && var1.inventory == INVENTORY) {
-            PlayerInventory var12 = this.minecraft.player.inventory;
-            ItemStack var7 = var12.getCursorItem();
+            PlayerInventory var13 = this.minecraft.player.inventory;
+            ItemStack var7 = var13.getCursorItem();
             ItemStack var8 = var1.getItem();
             if (var4 == 2) {
                 if (var8 != null && var3 >= 0 && var3 < 9) {
-                    ItemStack var18 = var8.copy();
-                    var18.size = var18.getMaxSize();
-                    this.minecraft.player.inventory.setItem(var3, var18);
+                    ItemStack var19 = var8.copy();
+                    var19.size = var19.getMaxSize();
+                    this.minecraft.player.inventory.setItem(var3, var19);
                     this.minecraft.player.playerMenu.updateListeners();
                 }
 
@@ -117,10 +122,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             if (var4 == 3) {
-                if (var12.getCursorItem() == null && var1.hasItem()) {
-                    ItemStack var17 = var1.getItem().copy();
-                    var17.size = var17.getMaxSize();
-                    var12.setCursorItem(var17);
+                if (var13.getCursorItem() == null && var1.hasItem()) {
+                    ItemStack var18 = var1.getItem().copy();
+                    var18.size = var18.getMaxSize();
+                    var13.setCursorItem(var18);
                 }
 
                 return;
@@ -145,28 +150,28 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                         var7.size++;
                     }
                 } else if (var7.size <= 1) {
-                    var12.setCursorItem(null);
+                    var13.setCursorItem(null);
                 } else {
                     var7.size--;
                 }
             } else if (var8 != null && var7 == null) {
-                var12.setCursorItem(ItemStack.copyOf(var8));
-                var7 = var12.getCursorItem();
+                var13.setCursorItem(ItemStack.copyOf(var8));
+                var7 = var13.getCursorItem();
                 if (var5) {
                     var7.size = var7.getMaxSize();
                 }
             } else {
-                var12.setCursorItem(null);
+                var13.setCursorItem(null);
             }
         } else {
             this.menu.onClickSlot(var1 == null ? var2 : var1.index, var3, var4, this.minecraft.player);
             if (InventoryMenu.unpackClickDragStage(var3) == 2) {
-                for (int var10 = 0; var10 < 9; var10++) {
-                    this.minecraft.interactionManager.addItemToCreativeMenu(this.menu.getSlot(45 + var10).getItem(), 36 + var10);
+                for (int var11 = 0; var11 < 9; var11++) {
+                    this.minecraft.interactionManager.addItemToCreativeMenu(this.menu.getSlot(45 + var11).getItem(), 36 + var11);
                 }
             } else if (var1 != null) {
-                ItemStack var11 = this.menu.getSlot(var1.index).getItem();
-                this.minecraft.interactionManager.addItemToCreativeMenu(var11, var1.index - this.menu.slots.size() + 9 + 36);
+                ItemStack var12 = this.menu.getSlot(var1.index).getItem();
+                this.minecraft.interactionManager.addItemToCreativeMenu(var12, var1.index - this.menu.slots.size() + 9 + 36);
             }
         }
     }

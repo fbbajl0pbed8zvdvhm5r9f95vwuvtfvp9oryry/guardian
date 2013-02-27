@@ -26,6 +26,8 @@ public abstract class BlockEntityRenderer {
         if (var3 != null) {
             GL11.glBindTexture(3553, var3.loadHttpTexture(var1, var2));
         }
+
+        var3.clear();
     }
 
     public void init(BlockEntityRenderDispatcher var1) {

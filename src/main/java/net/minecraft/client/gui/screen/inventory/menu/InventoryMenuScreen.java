@@ -395,11 +395,15 @@ public abstract class InventoryMenuScreen extends Screen {
                             this.clickSlot(var5, var11, var3, 3);
                         } else {
                             boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                            byte var13 = 0;
                             if (var12) {
                                 this.shiftClickedItem = var5 != null && var5.hasItem() ? var5.getItem() : null;
+                                var13 = 1;
+                            } else if (var11 == -999) {
+                                var13 = 4;
                             }
 
-                            this.clickSlot(var5, var11, var3, var12 ? 1 : 0);
+                            this.clickSlot(var5, var11, var3, var13);
                         }
 
                         this.cancelNextMouseRelease = true;

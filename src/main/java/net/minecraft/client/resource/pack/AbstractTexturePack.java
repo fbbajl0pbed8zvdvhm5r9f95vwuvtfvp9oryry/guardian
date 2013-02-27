@@ -116,6 +116,7 @@ public abstract class AbstractTexturePack implements TexturePack {
             }
 
             GL11.glBindTexture(3553, this.iconGlId);
+            var1.clear();
         } else {
             var1.bind("/gui/unknown_pack.png");
         }

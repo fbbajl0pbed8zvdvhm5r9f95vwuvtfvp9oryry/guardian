@@ -26,7 +26,7 @@ public class PlayerUsePacket extends Packet {
         this.y = var2;
         this.z = var3;
         this.face = var4;
-        this.itemInHand = var5;
+        this.itemInHand = var5 != null ? var5.copy() : null;
         this.faceX = var6;
         this.faceY = var7;
         this.faceZ = var8;

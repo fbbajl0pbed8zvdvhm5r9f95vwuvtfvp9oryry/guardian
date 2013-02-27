@@ -72,11 +72,11 @@ public class ZippedTexturePack extends AbstractTexturePack {
                     return true;
                 }
             }
-
-            return false;
         } catch (Exception var3) {
-            return false;
         }
+
+        boolean var4 = this.hasResource("terrain.png") || this.hasResource("gui/items.png");
+        return !var4;
     }
 }
 
