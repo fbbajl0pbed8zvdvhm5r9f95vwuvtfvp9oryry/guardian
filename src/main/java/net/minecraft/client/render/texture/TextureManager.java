@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.resource.pack.TexturePack;
@@ -103,6 +104,10 @@ public class TextureManager {
             GL11.glBindTexture(3553, var1);
             this.lastBoundTexture = var1;
         }
+    }
+
+    public void clear() {
+        this.lastBoundTexture = -1;
     }
 
     private int load(String var1) {
@@ -287,7 +292,6 @@ public class TextureManager {
     }
 
     public void reload() {
-        MemoryTracker.deleteTextures();
         TexturePack var1 = this.texturePacks.getSelected();
         this.init();
 
@@ -328,6 +332,9 @@ public class TextureManager {
                 var8.printStackTrace();
             }
         }
+
+        Minecraft.getInstance().textRenderer.reload();
+        Minecraft.getInstance().enchantingPhraseRenderer.reload();
     }
 
     private BufferedImage readImage(InputStream var1) {

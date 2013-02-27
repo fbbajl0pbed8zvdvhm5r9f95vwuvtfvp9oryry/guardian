@@ -327,6 +327,7 @@ public class TitleScreen extends Screen {
 
     private void drawBackgroundImage(float var1) {
         GL11.glBindTexture(3553, this.backgroundTexture);
+        this.minecraft.textureManager.clear();
         GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
@@ -348,6 +349,7 @@ public class TitleScreen extends Screen {
 
         var2.end();
         GL11.glColorMask(true, true, true, true);
+        this.minecraft.textureManager.clear();
     }
 
     private void drawBackground(int var1, int var2, float var3) {
@@ -412,7 +414,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w09a";
+        String var9 = "Minecraft 13w09b";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

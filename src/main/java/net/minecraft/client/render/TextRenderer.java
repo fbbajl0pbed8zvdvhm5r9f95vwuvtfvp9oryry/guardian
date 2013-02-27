@@ -49,77 +49,91 @@ public class TextRenderer {
         this.fontPath = var2;
         this.textureManager = var3;
         this.unicode = var4;
+        this.reload();
+        var3.bind(var2);
 
-        BufferedImage var5;
+        for (int var5 = 0; var5 < 32; var5++) {
+            int var6 = (var5 >> 3 & 1) * 85;
+            int var7 = (var5 >> 2 & 1) * 170 + var6;
+            int var8 = (var5 >> 1 & 1) * 170 + var6;
+            int var9 = (var5 >> 0 & 1) * 170 + var6;
+            if (var5 == 6) {
+                var7 += 85;
+            }
+
+            if (var1.anaglyph) {
+                int var10 = (var7 * 30 + var8 * 59 + var9 * 11) / 100;
+                int var11 = (var7 * 30 + var8 * 70) / 100;
+                int var12 = (var7 * 30 + var9 * 70) / 100;
+                var7 = var10;
+                var8 = var11;
+                var9 = var12;
+            }
+
+            if (var5 >= 16) {
+                var7 /= 4;
+                var8 /= 4;
+                var9 /= 4;
+            }
+
+            this.colors[var5] = (var7 & 0xFF) << 16 | (var8 & 0xFF) << 8 | var9 & 0xFF;
+        }
+    }
+
+    public void reload() {
+        this.initGlyphSizes();
+        this.init(this.fontPath);
+    }
+
+    private void init(String var1) {
+        BufferedImage var2;
         try {
-            var5 = ImageIO.read(TextureManager.class.getResourceAsStream(var2));
-            InputStream var6 = TextureManager.class.getResourceAsStream("/font/glyph_sizes.bin");
-            var6.read(this.glyphSizes);
-        } catch (IOException var18) {
-            throw new RuntimeException(var18);
+            var2 = ImageIO.read(TextureManager.class.getResourceAsStream(var1));
+        } catch (IOException var15) {
+            throw new RuntimeException(var15);
         }
 
-        int var19 = var5.getWidth();
-        int var7 = var5.getHeight();
-        int[] var8 = new int[var19 * var7];
-        var5.getRGB(0, 0, var19, var7, var8, 0, var19);
+        int var3 = var2.getWidth();
+        int var4 = var2.getHeight();
+        int[] var5 = new int[var3 * var4];
+        var2.getRGB(0, 0, var3, var4, var5, 0, var3);
 
-        for (int var9 = 0; var9 < 256; var9++) {
-            int var10 = var9 % 16;
-            int var11 = var9 / 16;
+        for (int var6 = 0; var6 < 256; var6++) {
+            int var7 = var6 % 16;
+            int var8 = var6 / 16;
 
-            int var12;
-            for (var12 = 7; var12 >= 0; var12--) {
-                int var13 = var10 * 8 + var12;
-                boolean var14 = true;
+            int var9;
+            for (var9 = 7; var9 >= 0; var9--) {
+                int var10 = var7 * 8 + var9;
+                boolean var11 = true;
 
-                for (int var15 = 0; var15 < 8 && var14; var15++) {
-                    int var16 = (var11 * 8 + var15) * var19;
-                    int var17 = var8[var13 + var16] & 0xFF;
-                    if (var17 > 0) {
-                        var14 = false;
+                for (int var12 = 0; var12 < 8 && var11; var12++) {
+                    int var13 = (var8 * 8 + var12) * var3;
+                    int var14 = var5[var10 + var13] & 0xFF;
+                    if (var14 > 0) {
+                        var11 = false;
                     }
                 }
 
-                if (!var14) {
+                if (!var11) {
                     break;
                 }
             }
 
-            if (var9 == 32) {
-                var12 = 2;
+            if (var6 == 32) {
+                var9 = 2;
             }
 
-            this.characterWidths[var9] = var12 + 2;
+            this.characterWidths[var6] = var9 + 2;
         }
+    }
 
-        var3.bind(var2);
-
-        for (int var20 = 0; var20 < 32; var20++) {
-            int var21 = (var20 >> 3 & 1) * 85;
-            int var22 = (var20 >> 2 & 1) * 170 + var21;
-            int var23 = (var20 >> 1 & 1) * 170 + var21;
-            int var24 = (var20 >> 0 & 1) * 170 + var21;
-            if (var20 == 6) {
-                var22 += 85;
-            }
-
-            if (var1.anaglyph) {
-                int var25 = (var22 * 30 + var23 * 59 + var24 * 11) / 100;
-                int var26 = (var22 * 30 + var23 * 70) / 100;
-                int var27 = (var22 * 30 + var24 * 70) / 100;
-                var22 = var25;
-                var23 = var26;
-                var24 = var27;
-            }
-
-            if (var20 >= 16) {
-                var22 /= 4;
-                var23 /= 4;
-                var24 /= 4;
-            }
-
-            this.colors[var20] = (var22 & 0xFF) << 16 | (var23 & 0xFF) << 8 | var24 & 0xFF;
+    private void initGlyphSizes() {
+        try {
+            InputStream var1 = TextureManager.class.getResourceAsStream("/font/glyph_sizes.bin");
+            var1.read(this.glyphSizes);
+        } catch (IOException var2) {
+            throw new RuntimeException(var2);
         }
     }
 

@@ -17,7 +17,7 @@ public class CreativeMenuSlotPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public CreativeMenuSlotPacket(int var1, ItemStack var2) {
         this.slot = var1;
-        this.item = var2;
+        this.item = var2 != null ? var2.copy() : null;
     }
 
     @Override

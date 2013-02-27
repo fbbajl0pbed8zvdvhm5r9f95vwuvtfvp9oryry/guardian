@@ -626,7 +626,7 @@ public class Block {
         if (var6 < 0.0F) {
             return 0.0F;
         } else {
-            return !var1.canMineBlock(this) ? 1.0F / var6 / 100.0F : var1.getMiningSpeed(this) / var6 / 30.0F;
+            return !var1.canMineBlock(this) ? var1.getMiningSpeed(this, false) / var6 / 100.0F : var1.getMiningSpeed(this, true) / var6 / 30.0F;
         }
     }
 

@@ -336,8 +336,12 @@ public class PistonBaseBlock extends Block {
                 return false;
             }
 
-            if (!var5 && Block.BY_ID[var0].getPistonMoveBehavior() == 1) {
-                return false;
+            if (Block.BY_ID[var0].getPistonMoveBehavior() == 1) {
+                if (!var5) {
+                    return false;
+                }
+
+                return true;
             }
         } else if (isExtended(var1.getBlockMetadata(var2, var3, var4))) {
             return false;
@@ -415,25 +419,47 @@ public class PistonBaseBlock extends Block {
             }
         }
 
+        var9 = var6;
+        int var23 = var7;
+        int var11 = var8;
+        int var12 = 0;
+        int[] var13 = new int[13];
+
         while (var6 != var2 || var7 != var3 || var8 != var4) {
-            var9 = var6 - Directions.X_OFFSET[var5];
+            int var14 = var6 - Directions.X_OFFSET[var5];
             int var15 = var7 - Directions.Y_OFFSET[var5];
-            int var11 = var8 - Directions.Z_OFFSET[var5];
-            int var12 = var1.getBlock(var9, var15, var11);
-            int var13 = var1.getBlockMetadata(var9, var15, var11);
-            if (var12 == this.id && var9 == var2 && var15 == var3 && var11 == var4) {
-                var1.setBlockWithMetadata(var6, var7, var8, Block.MOVING_BLOCK.id, var5 | (this.sticky ? 8 : 0), 1);
+            int var16 = var8 - Directions.Z_OFFSET[var5];
+            int var17 = var1.getBlock(var14, var15, var16);
+            int var18 = var1.getBlockMetadata(var14, var15, var16);
+            if (var17 == this.id && var14 == var2 && var15 == var3 && var16 == var4) {
+                var1.setBlockWithMetadata(var6, var7, var8, Block.MOVING_BLOCK.id, var5 | (this.sticky ? 8 : 0), 4);
                 var1.setBlockEntity(
                     var6, var7, var8, MovingBlock.createMovingBlockEntity(Block.PISTON_HEAD.id, var5 | (this.sticky ? 8 : 0), var5, true, false)
                 );
             } else {
-                var1.setBlockWithMetadata(var6, var7, var8, Block.MOVING_BLOCK.id, var13, 1);
-                var1.setBlockEntity(var6, var7, var8, MovingBlock.createMovingBlockEntity(var12, var13, var5, true, false));
+                var1.setBlockWithMetadata(var6, var7, var8, Block.MOVING_BLOCK.id, var18, 4);
+                var1.setBlockEntity(var6, var7, var8, MovingBlock.createMovingBlockEntity(var17, var18, var5, true, false));
             }
 
-            var6 = var9;
+            var13[var12++] = var17;
+            var6 = var14;
             var7 = var15;
-            var8 = var11;
+            var8 = var16;
+        }
+
+        var6 = var9;
+        var7 = var23;
+        var8 = var11;
+        var12 = 0;
+
+        while (var6 != var2 || var7 != var3 || var8 != var4) {
+            int var25 = var6 - Directions.X_OFFSET[var5];
+            int var26 = var7 - Directions.Y_OFFSET[var5];
+            int var27 = var8 - Directions.Z_OFFSET[var5];
+            var1.updateNeighbors(var25, var26, var27, var13[var12++]);
+            var6 = var25;
+            var7 = var26;
+            var8 = var27;
         }
 
         return true;

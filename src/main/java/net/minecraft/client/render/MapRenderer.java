@@ -79,6 +79,7 @@ public class MapRenderer {
         var17.end();
         GL11.glEnable(3008);
         GL11.glDisable(3042);
+        var2.clear();
         var2.bind("/misc/mapicons.png");
         int var19 = 0;
 

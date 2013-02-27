@@ -1,0 +1,72 @@
+package net.minecraft.server.command;
+
+import java.util.List;
+import net.minecraft.entity.mob.effect.StatusEffect;
+import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.locale.I18n;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.IncorrectUsageException;
+import net.minecraft.server.command.exception.InvalidNumberException;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+
+public class EffectCommand extends AbstractCommand {
+    @Override
+    public String getName() {
+        return "effect";
+    }
+
+    @Override
+    public int getRequiredPermissionLevel() {
+        return 2;
+    }
+
+    @Override
+    public String getUsage(CommandSource var1) {
+        return var1.sendMessage("commands.effect.usage");
+    }
+
+    @Override
+    public void run(CommandSource var1, String[] var2) {
+        if (var2.length >= 2) {
+            ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
+            int var4 = parseInt(var1, var2[1], 1);
+            int var5 = 600;
+            int var6 = 30;
+            int var7 = 0;
+            if (StatusEffect.BY_ID[var4] == null) {
+                throw new InvalidNumberException("commands.effect.notFound", var4);
+            }
+
+            if (var2.length >= 3) {
+                var6 = parseInt(var1, var2[2], 1, 1000000);
+                var5 = var6 * 20;
+            }
+
+            if (var2.length >= 4) {
+                var7 = parseInt(var1, var2[3], 0, 4);
+            }
+
+            StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
+            var3.addStatusEffect(var8);
+            sendSuccess(var1, "commands.effect.success", I18n.translate(var8.getName()), var4, var7, var3.getName(), var6);
+        } else {
+            throw new IncorrectUsageException("commands.effect.usage");
+        }
+    }
+
+    @Override
+    public List getSuggestions(CommandSource var1, String[] var2) {
+        return var2.length == 1 ? suggestMatching(var2, this.getPlayerNames()) : null;
+    }
+
+    protected String[] getPlayerNames() {
+        return MinecraftServer.getInstance().getPlayerNames();
+    }
+
+    @Override
+    public boolean hasTargetSelectorAt(String[] var1, int var2) {
+        return var2 == 0;
+    }
+}
+

@@ -1224,9 +1224,14 @@ public abstract class Entity {
     }
 
     public void dismount(Entity var1) {
-        double var3 = var1.x;
-        double var5 = var1.shape.minY + var1.height;
-        double var7 = var1.z;
+        double var3 = this.x;
+        double var5 = this.y;
+        double var7 = this.z;
+        if (var1 != null) {
+            var3 = var1.x;
+            var5 = var1.shape.minY + var1.height;
+            var7 = var1.z;
+        }
 
         for (double var9 = -1.5; var9 < 2.0; var9 += 1.5) {
             for (double var11 = -1.5; var11 < 2.0; var11 += 1.5) {

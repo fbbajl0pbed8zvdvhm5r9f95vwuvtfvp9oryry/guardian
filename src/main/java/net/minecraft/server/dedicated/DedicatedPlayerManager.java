@@ -30,7 +30,9 @@ public class DedicatedPlayerManager extends PlayerManager {
         this.loadOps();
         this.loadWhitelist();
         this.saveOps();
-        this.saveWhitelist();
+        if (!this.whitelistFile.exists()) {
+            this.saveWhitelist();
+        }
     }
 
     @Override

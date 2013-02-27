@@ -51,7 +51,8 @@ public class TextureRegistry {
     }
 
     public Stitcher createStitcher(String var1) {
-        return new Stitcher(var1, 4096, 4096, true);
+        int var2 = Minecraft.getMaxTextureSize();
+        return new Stitcher(var1, var2, var2, true);
     }
 
     public List create(String var1) {

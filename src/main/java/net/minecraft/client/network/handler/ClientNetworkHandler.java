@@ -46,6 +46,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
@@ -185,12 +186,20 @@ public class ClientNetworkHandler extends PacketHandler {
     private Map onlinePlayersByName = new HashMap();
     public List onlinePlayers = new ArrayList();
     public int maxPlayerCount = 20;
+    private Screen callbackScreen = null;
     Random random = new Random();
 
     public ClientNetworkHandler(Minecraft var1, String var2, int var3) {
         this.minecraft = var1;
         Socket var4 = new Socket(InetAddress.getByName(var2), var3);
         this.connection = new RemoteConnection(var1.getLogger(), var4, "Client", this);
+    }
+
+    public ClientNetworkHandler(Minecraft var1, String var2, int var3, Screen var4) {
+        this.minecraft = var1;
+        this.callbackScreen = var4;
+        Socket var5 = new Socket(InetAddress.getByName(var2), var3);
+        this.connection = new RemoteConnection(var1.getLogger(), var5, "Client", this);
     }
 
     public ClientNetworkHandler(Minecraft var1, IntegratedServer var2) {
@@ -606,8 +615,14 @@ public class ClientNetworkHandler extends PacketHandler {
         this.connection.disconnect("disconnect.kicked");
         this.disconnected = true;
         this.minecraft.setWorld(null);
-        this.minecraft
-            .openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.disconnected", "disconnect.genericReason", var1.reason));
+        if (this.callbackScreen != null) {
+            this.minecraft.openScreen(new ServerDisconnectedScreen(this.callbackScreen, "disconnect.disconnected", "disconnect.genericReason", var1.reason));
+        } else {
+            this.minecraft
+                .openScreen(
+                    new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.disconnected", "disconnect.genericReason", var1.reason)
+                );
+        }
     }
 
     @Override
@@ -615,7 +630,11 @@ public class ClientNetworkHandler extends PacketHandler {
         if (!this.disconnected) {
             this.disconnected = true;
             this.minecraft.setWorld(null);
-            this.minecraft.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1, var2));
+            if (this.callbackScreen != null) {
+                this.minecraft.openScreen(new ServerDisconnectedScreen(this.callbackScreen, "disconnect.lost", var1, var2));
+            } else {
+                this.minecraft.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1, var2));
+            }
         }
     }
 

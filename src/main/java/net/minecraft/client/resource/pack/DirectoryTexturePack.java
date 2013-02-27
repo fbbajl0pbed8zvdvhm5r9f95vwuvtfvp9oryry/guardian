@@ -33,7 +33,9 @@ public class DirectoryTexturePack extends AbstractTexturePack {
     @Override
     public boolean isCompatible() {
         File var1 = new File(this.file, "textures/");
-        return var1.exists() && var1.isDirectory();
+        boolean var2 = var1.exists() && var1.isDirectory();
+        boolean var3 = this.hasResource("terrain.png") || this.hasResource("gui/items.png");
+        return var2 || !var3;
     }
 }
 

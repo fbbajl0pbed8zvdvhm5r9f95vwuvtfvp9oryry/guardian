@@ -201,9 +201,16 @@ public class LeavesBlock extends TranslucentBlock {
     @Override
     public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         if (!var1.isMultiplayer) {
-            byte var8 = 20;
+            int var8 = 20;
             if ((var5 & 3) == 3) {
                 var8 = 40;
+            }
+
+            if (var7 > 0) {
+                var8 -= 2 << var7;
+                if (var8 < 10) {
+                    var8 = 10;
+                }
             }
 
             if (var1.random.nextInt(var8) == 0) {
@@ -211,7 +218,15 @@ public class LeavesBlock extends TranslucentBlock {
                 this.dropItem(var1, var2, var3, var4, new ItemStack(var9, 1, this.getDropItemMetadata(var5)));
             }
 
-            if ((var5 & 3) == 0 && var1.random.nextInt(200) == 0) {
+            var8 = 200;
+            if (var7 > 0) {
+                var8 -= 10 << var7;
+                if (var8 < 40) {
+                    var8 = 40;
+                }
+            }
+
+            if ((var5 & 3) == 0 && var1.random.nextInt(var8) == 0) {
                 this.dropItem(var1, var2, var3, var4, new ItemStack(Item.APPLE, 1, 0));
             }
         }
