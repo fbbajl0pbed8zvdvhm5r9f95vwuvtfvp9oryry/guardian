@@ -182,7 +182,7 @@ public class CraftingManager {
             if (var2[var4 + 1] instanceof Item) {
                 var15 = new ItemStack((Item)var2[var4 + 1]);
             } else if (var2[var4 + 1] instanceof Block) {
-                var15 = new ItemStack((Block)var2[var4 + 1], 1, -1);
+                var15 = new ItemStack((Block)var2[var4 + 1], 1, 32767);
             } else if (var2[var4 + 1] instanceof ItemStack) {
                 var15 = (ItemStack)var2[var4 + 1];
             }

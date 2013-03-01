@@ -17,7 +17,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),
-                new ItemStack(Item.FILLED_MAP, 0, -1),
+                new ItemStack(Item.FILLED_MAP, 0, 32767),
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),

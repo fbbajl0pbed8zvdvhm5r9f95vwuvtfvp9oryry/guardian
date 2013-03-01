@@ -57,6 +57,9 @@ import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
 
 public class ServerPlayNetworkHandler extends PacketHandler {
@@ -474,7 +477,15 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             }
         }
 
-        this.connection.send(var1);
+        try {
+            this.connection.send(var1);
+        } catch (Throwable var5) {
+            CrashReport var6 = CrashReport.of(var5, "Sending packet");
+            CrashReportCategory var4 = var6.addCategory("Packet being sent");
+            var4.add("Packet ID", new ServerPlayNetworkHandler__6799394(this, var1));
+            var4.add("Packet class", new ServerPlayNetworkHandler__9222712(this, var1));
+            throw new CrashException(var6);
+        }
     }
 
     @Override

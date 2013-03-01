@@ -50,5 +50,10 @@ public class BlockEvent {
         BlockEvent var2 = (BlockEvent)var1;
         return this.x == var2.x && this.y == var2.y && this.z == var2.z && this.type == var2.type && this.data == var2.data && this.block == var2.block;
     }
+
+    @Override
+    public String toString() {
+        return "TE(" + this.x + "," + this.y + "," + this.z + ")," + this.type + "," + this.data + "," + this.block;
+    }
 }
 

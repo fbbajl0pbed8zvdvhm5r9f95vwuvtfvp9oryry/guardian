@@ -96,7 +96,7 @@ public class WheatBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        if (var2 < 0) {
+        if (var2 < 0 || var2 > 7) {
             var2 = 7;
         }
 

@@ -1218,6 +1218,10 @@ public abstract class Entity {
 
             this.vehicle = null;
         } else {
+            if (this.vehicle != null) {
+                this.vehicle.rider = null;
+            }
+
             this.vehicle = var1;
             var1.rider = this;
         }

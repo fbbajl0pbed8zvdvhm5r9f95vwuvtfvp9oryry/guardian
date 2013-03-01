@@ -67,7 +67,7 @@ public class ShapedRecipe implements Recipe {
                         return false;
                     }
 
-                    if (var9.getMetadata() != -1 && var9.getMetadata() != var10.getMetadata()) {
+                    if (var9.getMetadata() != 32767 && var9.getMetadata() != var10.getMetadata()) {
                         return false;
                     }
                 }

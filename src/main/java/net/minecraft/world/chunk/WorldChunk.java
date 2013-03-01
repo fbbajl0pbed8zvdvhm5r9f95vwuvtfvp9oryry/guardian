@@ -689,7 +689,7 @@ public class WorldChunk {
 
     public boolean shouldSave(boolean var1) {
         if (var1) {
-            if (this.lastSaveHadEntities && this.world.getTime() != this.lastSaveTime) {
+            if (this.lastSaveHadEntities && this.world.getTime() != this.lastSaveTime || this.dirty) {
                 return true;
             }
         } else if (this.lastSaveHadEntities && this.world.getTime() >= this.lastSaveTime + 600L) {

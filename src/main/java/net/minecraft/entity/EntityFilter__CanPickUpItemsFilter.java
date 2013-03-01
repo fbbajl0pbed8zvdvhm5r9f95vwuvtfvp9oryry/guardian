@@ -22,7 +22,7 @@ public class EntityFilter__CanPickUpItemsFilter implements EntityFilter {
         }
 
         MobEntity var2 = (MobEntity)var1;
-        return var2.getEquipment(MobEntity.getEquipmentSlot(this.item)) != null ? false : var2.capPickUpLoot || var2 instanceof PlayerEntity;
+        return var2.getEquipment(MobEntity.getEquipmentSlot(this.item)) != null ? false : var2.canPickUpLoot() || var2 instanceof PlayerEntity;
     }
 }
 

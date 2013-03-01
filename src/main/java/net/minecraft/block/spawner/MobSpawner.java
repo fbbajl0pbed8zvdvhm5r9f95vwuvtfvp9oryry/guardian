@@ -127,7 +127,10 @@ public abstract class MobSpawner {
             }
 
             var1.readNbt(var2);
-            this.getWorld().addEntity(var1);
+            if (var1.world != null) {
+                var1.world.addEntity(var1);
+            }
+
             Entity var9 = var1;
 
             while (var2.contains("Riding")) {

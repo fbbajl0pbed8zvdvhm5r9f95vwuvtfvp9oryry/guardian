@@ -396,6 +396,10 @@ public abstract class MinecartEntity extends Entity {
         }
 
         double var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        if (var22 > 2.0) {
+            var22 = 2.0;
+        }
+
         this.velocityX = var22 * var14 / var18;
         this.velocityZ = var22 * var16 / var18;
         if (this.rider != null) {

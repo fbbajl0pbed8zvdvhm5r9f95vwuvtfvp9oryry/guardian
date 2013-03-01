@@ -1278,7 +1278,7 @@ public abstract class World implements WorldView {
     public void scheduleTick(int var1, int var2, int var3, int var4, int var5, int var6) {
     }
 
-    public void loadScheduledTick(int var1, int var2, int var3, int var4, int var5) {
+    public void loadScheduledTick(int var1, int var2, int var3, int var4, int var5, int var6) {
     }
 
     public void tickEntities() {

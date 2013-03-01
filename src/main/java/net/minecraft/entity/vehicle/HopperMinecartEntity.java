@@ -3,14 +3,17 @@ package net.minecraft.entity.vehicle;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.player.PlayerEntity;
 import net.minecraft.inventory.Hopper;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
     private boolean enabled = true;
+    private int transferCooldown = -1;
 
     public HopperMinecartEntity(World var1) {
         super(var1);
@@ -88,8 +91,16 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer && this.isAlive() && this.ticks % 4 == 0 && this.isEnabled() && this.transferItems()) {
-            this.markDirty();
+        if (!this.world.isMultiplayer && this.isAlive() && this.isEnabled()) {
+            if (this.hasTransferCooldown()) {
+                this.transferCooldown--;
+            } else {
+                this.setTransferCooldown(0);
+                if (this.transferItems()) {
+                    this.setTransferCooldown(4);
+                    this.markDirty();
+                }
+            }
         }
     }
 
@@ -98,7 +109,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
             return true;
         }
 
-        List var1 = this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.25, 0.0, 0.25));
+        List var1 = this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
         if (var1.size() > 0) {
             HopperBlockEntity.pickUpItem(this, (ItemEntity)var1.get(0));
         }
@@ -110,6 +121,26 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
         this.dropItem(Block.HOPPER.id, 1, 0.0F);
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound var1) {
+        super.writeCustomNbt(var1);
+        var1.putInt("TransferCooldown", this.transferCooldown);
+    }
+
+    @Override
+    protected void readCustomNbt(NbtCompound var1) {
+        super.readCustomNbt(var1);
+        this.transferCooldown = var1.getInt("TransferCooldown");
+    }
+
+    public void setTransferCooldown(int var1) {
+        this.transferCooldown = var1;
+    }
+
+    public boolean hasTransferCooldown() {
+        return this.transferCooldown > 0;
     }
 }
 

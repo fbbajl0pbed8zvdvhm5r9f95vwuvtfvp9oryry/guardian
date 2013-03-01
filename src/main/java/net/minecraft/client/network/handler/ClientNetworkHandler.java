@@ -133,6 +133,7 @@ import net.minecraft.network.packet.LoginPacket;
 import net.minecraft.network.packet.MapDataPacket;
 import net.minecraft.network.packet.OpenInventoryMenuPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.ParticlePacket;
 import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerHealthPacket;
 import net.minecraft.network.packet.PlayerInfoPacket;
@@ -1316,6 +1317,19 @@ public class ClientNetworkHandler extends PacketHandler {
 
         if (var1.action == 1) {
             var2.removeTeam(var3);
+        }
+    }
+
+    @Override
+    public void handleParticle(ParticlePacket var1) {
+        for (int var2 = 0; var2 < var1.getCount(); var2++) {
+            double var3 = this.random.nextGaussian() * var1.getVelocityX();
+            double var5 = this.random.nextGaussian() * var1.getVelocityY();
+            double var7 = this.random.nextGaussian() * var1.getVelocityZ();
+            double var9 = this.random.nextGaussian() * var1.getVelocityScale();
+            double var11 = this.random.nextGaussian() * var1.getVelocityScale();
+            double var13 = this.random.nextGaussian() * var1.getVelocityScale();
+            this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
         }
     }
 
