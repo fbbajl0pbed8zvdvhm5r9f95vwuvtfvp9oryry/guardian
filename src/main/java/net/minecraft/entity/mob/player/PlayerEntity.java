@@ -26,6 +26,8 @@ import net.minecraft.entity.mob.monster.CreeperEntity;
 import net.minecraft.entity.mob.monster.GhastEntity;
 import net.minecraft.entity.mob.monster.Monster;
 import net.minecraft.entity.mob.monster.MonsterEntity;
+import net.minecraft.entity.mob.monster.boss.EnderDragon;
+import net.minecraft.entity.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.mob.passive.animal.PigEntity;
 import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -335,7 +337,10 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void startRiding(Entity var1) {
         if (this.vehicle == var1) {
             this.dismount(var1);
-            this.vehicle.rider = null;
+            if (this.vehicle != null) {
+                this.vehicle.rider = null;
+            }
+
             this.vehicle = null;
         } else {
             super.startRiding(var1);
@@ -858,7 +863,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                         && !this.hasStatusEffect(StatusEffect.BLINDNESS)
                         && this.vehicle == null
                         && var1 instanceof MobEntity;
-                    if (var5) {
+                    if (var5 && var2 > 0) {
                         var2 += this.random.nextInt(var2 / 2 + 2);
                     }
 
@@ -902,8 +907,16 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                     }
 
                     ItemStack var9 = this.getItemInHand();
-                    if (var9 != null && var1 instanceof MobEntity) {
-                        var9.attack((MobEntity)var1, this);
+                    Entity var10 = var1;
+                    if (var1 instanceof EnderDragonPart) {
+                        EnderDragon var11 = ((EnderDragonPart)var1).dragon;
+                        if (var11 != null && var11 instanceof MobEntity) {
+                            var10 = (MobEntity)var11;
+                        }
+                    }
+
+                    if (var9 != null && var10 instanceof MobEntity) {
+                        var9.attack((MobEntity)var10, this);
                         if (var9.size <= 0) {
                             this.clearItemInHand();
                         }
@@ -1453,6 +1466,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return true;
     }
 
+    @Override
+    public boolean canPickUpLoot() {
+        return false;
+    }
+
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1518,11 +1536,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.inventory.armor[var1] = var2;
     }
 
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1534,14 +1547,19 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hidesCape() {
-        return this.hidesCape(1);
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
     }
 
     @Override
     public boolean hasLiquidCollision() {
         return !this.abilities.flying;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hidesCape() {
+        return this.hidesCape(1);
     }
 
     public Scoreboard getScoreboard() {

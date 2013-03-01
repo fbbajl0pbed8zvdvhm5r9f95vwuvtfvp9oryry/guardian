@@ -135,7 +135,6 @@ public class PistonBaseBlock extends Block {
             boolean var7 = this.shouldExtend(var1, var2, var3, var4, var6);
             if (var7 && !isExtended(var5)) {
                 if (canExtend(var1, var2, var3, var4, var6)) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
                     var1.addBlockEvent(var2, var3, var4, this.id, 0, var6);
                 }
             } else if (!var7 && isExtended(var5)) {
@@ -173,24 +172,35 @@ public class PistonBaseBlock extends Block {
 
     @Override
     public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
+        if (!var1.isMultiplayer) {
+            boolean var7 = this.shouldExtend(var1, var2, var3, var4, var6);
+            if (var7 && var5 == 1) {
+                var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
+                return false;
+            }
+
+            if (!var7 && var5 == 0) {
+                return false;
+            }
+        }
+
         if (var5 == 0) {
             var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
         } else {
-            var1.setBlockMetadata(var2, var3, var4, var6, 4);
+            var1.setBlockMetadata(var2, var3, var4, var6, 2);
         }
 
         if (var5 == 0) {
             if (!this.push(var1, var2, var3, var4, var6)) {
-                var1.setBlockMetadata(var2, var3, var4, var6, 2);
                 return false;
             }
 
-            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
+            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F);
         } else if (var5 == 1) {
-            BlockEntity var7 = var1.getBlockEntity(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
-            if (var7 instanceof MovingBlockEntity) {
-                ((MovingBlockEntity)var7).finish();
+            BlockEntity var16 = var1.getBlockEntity(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
+            if (var16 instanceof MovingBlockEntity) {
+                ((MovingBlockEntity)var16).finish();
             }
 
             var1.setBlockWithMetadata(var2, var3, var4, Block.MOVING_BLOCK.id, var6, 3);

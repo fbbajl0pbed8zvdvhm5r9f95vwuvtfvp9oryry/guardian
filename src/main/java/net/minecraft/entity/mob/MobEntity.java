@@ -122,7 +122,7 @@ public abstract class MobEntity extends Entity {
     private ItemStack[] lastEquipment = new ItemStack[5];
     public boolean armSwinging = false;
     public int armSwingingTicks = 0;
-    protected boolean capPickUpLoot = false;
+    private boolean capPickUpLoot = false;
     private boolean persistenceRequired = false;
     protected final DamageTracker damageTracker = new DamageTracker(this);
     protected int lerpSteps;
@@ -1110,7 +1110,7 @@ public abstract class MobEntity extends Entity {
         var1.putShort("HurtTime", (short)this.damagedTimer);
         var1.putShort("DeathTime", (short)this.deathTicks);
         var1.putShort("AttackTime", (short)this.attackTimer);
-        var1.putBoolean("CanPickUpLoot", this.capPickUpLoot);
+        var1.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         var1.putBoolean("PersistenceRequired", this.persistenceRequired);
         NbtList var2 = new NbtList();
 
@@ -1155,7 +1155,7 @@ public abstract class MobEntity extends Entity {
         this.damagedTimer = var1.getShort("HurtTime");
         this.deathTicks = var1.getShort("DeathTime");
         this.attackTimer = var1.getShort("AttackTime");
-        this.capPickUpLoot = var1.getBoolean("CanPickUpLoot");
+        this.setPickUpLoot(var1.getBoolean("CanPickUpLoot"));
         this.persistenceRequired = var1.getBoolean("PersistenceRequired");
         if (var1.contains("CustomName") && var1.getString("CustomName").length() > 0) {
             this.setCustomName(var1.getString("CustomName"));
@@ -1288,7 +1288,7 @@ public abstract class MobEntity extends Entity {
 
         this.world.profiler.pop();
         this.world.profiler.push("looting");
-        if (!this.world.isMultiplayer && this.capPickUpLoot && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
+        if (!this.world.isMultiplayer && this.canPickUpLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity var4 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(1.0, 0.0, 1.0))) {
                 if (!var4.removed && var4.getItem() != null) {
                     ItemStack var13 = var4.getItem();
@@ -1513,7 +1513,7 @@ public abstract class MobEntity extends Entity {
         double var6;
         if (var1 instanceof MobEntity) {
             MobEntity var10 = (MobEntity)var1;
-            var6 = this.y + this.getEyeHeight() - (var10.y + var10.getEyeHeight());
+            var6 = var10.y + var10.getEyeHeight() - (this.y + this.getEyeHeight());
         } else {
             var6 = (var1.shape.minY + var1.shape.maxY) / 2.0 - (this.y + this.getEyeHeight());
         }
@@ -2096,6 +2096,14 @@ public abstract class MobEntity extends Entity {
 
     public void setDropChance(int var1, float var2) {
         this.equipmentDropChance[var1] = var2;
+    }
+
+    public boolean canPickUpLoot() {
+        return this.capPickUpLoot;
+    }
+
+    public void setPickUpLoot(boolean var1) {
+        this.capPickUpLoot = var1;
     }
 }
 

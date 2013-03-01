@@ -20,8 +20,8 @@ import net.minecraft.world.World;
 
 public class HopperBlockEntity extends BlockEntity implements Hopper {
     private ItemStack[] inventory = new ItemStack[5];
-    private int transferCooldown = -1;
     private String customName;
+    private int transferCooldown = -1;
 
     @Override
     public void readNbt(NbtCompound var1) {
@@ -31,6 +31,8 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         if (var1.contains("CustomName")) {
             this.customName = var1.getString("CustomName");
         }
+
+        this.transferCooldown = var1.getInt("TransferCooldown");
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
             NbtCompound var4 = (NbtCompound)var2.get(var3);
@@ -56,9 +58,15 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         }
 
         var1.put("Items", var2);
+        var1.putInt("TransferCooldown", this.transferCooldown);
         if (this.hasCustomName()) {
             var1.putString("CustomName", this.customName);
         }
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
     }
 
     @Override
@@ -150,18 +158,29 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     @Override
     public void tick() {
         if (this.world != null && !this.world.isMultiplayer) {
-            if (this.transferCooldown == -1) {
-                this.transferCooldown = this.x + this.z << 8 + this.y << 16;
+            if (this.isOnCooldown()) {
+                this.transferCooldown--;
+            } else {
+                this.setCooldown(0);
+                this.transferItems();
             }
+        }
+    }
 
-            if (this.transferCooldown++ % 8 == 0) {
-                if (HopperBlock.isEnabled(this.getBlockMetadata())) {
-                    boolean var1 = this.pushItem() | pullItem(this);
-                    if (var1) {
-                        this.markDirty();
-                    }
+    public boolean transferItems() {
+        if (this.world != null && !this.world.isMultiplayer) {
+            if (!this.isOnCooldown() && HopperBlock.isEnabled(this.getBlockMetadata())) {
+                boolean var1 = this.pushItem() | pullItem(this);
+                if (var1) {
+                    this.setCooldown(8);
+                    this.markDirty();
+                    return true;
                 }
             }
+
+            return false;
+        } else {
+            return false;
         }
     }
 
@@ -354,6 +373,14 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     @Override
     public double getZ() {
         return this.z;
+    }
+
+    public void setCooldown(int var1) {
+        this.transferCooldown = var1;
+    }
+
+    public boolean isOnCooldown() {
+        return this.transferCooldown > 0;
     }
 }
 

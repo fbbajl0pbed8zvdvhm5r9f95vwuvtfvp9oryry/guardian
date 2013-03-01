@@ -224,6 +224,9 @@ public class GameRenderer {
         this.fov = var1.getAdjustedMovementSpeed();
         this.lastFov = this.movementFovMultiplier;
         this.movementFovMultiplier = this.movementFovMultiplier + (this.fov - this.movementFovMultiplier) * 0.5F;
+        if (this.movementFovMultiplier > 1.5F) {
+            this.movementFovMultiplier = 1.5F;
+        }
     }
 
     private float getFov(float var1, boolean var2) {

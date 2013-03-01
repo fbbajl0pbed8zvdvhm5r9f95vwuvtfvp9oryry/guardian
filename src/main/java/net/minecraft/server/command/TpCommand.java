@@ -52,6 +52,7 @@ public class TpCommand extends AbstractCommand {
                     return;
                 }
 
+                var3.startRiding(null);
                 var3.networkHandler.teleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
                 sendSuccess(var1, "commands.tp.success", var3.getName(), var14.getName());
             }
@@ -60,6 +61,7 @@ public class TpCommand extends AbstractCommand {
             double var5 = this.parseCoordinate(var1, var3.x, var2[var4++]);
             double var7 = this.parseCoordinate(var1, var3.y, var2[var4++], 0, 0);
             double var9 = this.parseCoordinate(var1, var3.z, var2[var4++]);
+            var3.startRiding(null);
             var3.teleport(var5, var7, var9);
             sendSuccess(var1, "commands.tp.success.coordinates", var3.getName(), var5, var7, var9);
         }

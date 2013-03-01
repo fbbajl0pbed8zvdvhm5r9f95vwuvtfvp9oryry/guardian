@@ -57,8 +57,10 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         boolean var3 = this.powered || (var2 & 8) != 0;
         if (var1 == 0) {
             return var3 ? Block.REDSTONE_TORCH.getSprite(var1) : Block.UNLIT_REDSTONE_TORCH.getSprite(var1);
+        } else if (var1 == 1) {
+            return var3 ? Block.POWERED_COMPARATOR.sprite : this.sprite;
         } else {
-            return var1 == 1 ? this.sprite : Block.DOUBLE_STONE_SLAB.getSprite(1);
+            return Block.DOUBLE_STONE_SLAB.getSprite(1);
         }
     }
 

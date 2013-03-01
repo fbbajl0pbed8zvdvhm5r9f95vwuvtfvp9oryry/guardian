@@ -39,7 +39,7 @@ public class SpriteHolder implements Comparable {
     }
 
     private int smallestFittingMinTexel(int var1) {
-        return (var1 >> 4) + ((var1 & 15) == 0 ? 0 : 1) << 4;
+        return (var1 >> 0) + ((var1 & 0) == 0 ? 0 : 1) << 0;
     }
 
     public void setSize(int var1) {

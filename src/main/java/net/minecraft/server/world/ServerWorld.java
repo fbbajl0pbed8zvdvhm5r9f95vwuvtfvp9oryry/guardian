@@ -149,7 +149,6 @@ public class ServerWorld extends World {
             this.ambientDarkness = var4;
         }
 
-        this.doBlockEvents();
         this.data.setTime(this.data.getTime() + 1L);
         this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
         this.profiler.swap("tickPending");
@@ -361,15 +360,16 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public void loadScheduledTick(int var1, int var2, int var3, int var4, int var5) {
-        ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
+    public void loadScheduledTick(int var1, int var2, int var3, int var4, int var5, int var6) {
+        ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
+        var7.setPriority(var6);
         if (var4 > 0) {
-            var6.setTime(var5 + this.data.getTime());
+            var7.setTime(var5 + this.data.getTime());
         }
 
-        if (!this.scheduledTicks.contains(var6)) {
-            this.scheduledTicks.add(var6);
-            this.scheduledTicksInOrder.add(var6);
+        if (!this.scheduledTicks.contains(var7)) {
+            this.scheduledTicks.add(var7);
+            this.scheduledTicksInOrder.add(var7);
         }
     }
 
@@ -454,25 +454,36 @@ public class ServerWorld extends World {
     public List getScheduledTicks(WorldChunk var1, boolean var2) {
         ArrayList var3 = null;
         ChunkPos var4 = var1.getPos();
-        int var5 = var4.x << 4;
-        int var6 = var5 + 16;
-        int var7 = var4.z << 4;
-        int var8 = var7 + 16;
-        Iterator var9 = this.scheduledTicksInOrder.iterator();
+        int var5 = (var4.x << 4) - 2;
+        int var6 = var5 + 16 + 2;
+        int var7 = (var4.z << 4) - 2;
+        int var8 = var7 + 16 + 2;
 
-        while (var9.hasNext()) {
-            ScheduledTick var10 = (ScheduledTick)var9.next();
-            if (var10.x >= var5 && var10.x < var6 && var10.z >= var7 && var10.z < var8) {
-                if (var2) {
-                    this.scheduledTicks.remove(var10);
-                    var9.remove();
+        for (int var9 = 0; var9 < 2; var9++) {
+            Iterator var10;
+            if (var9 == 0) {
+                var10 = this.scheduledTicksInOrder.iterator();
+            } else {
+                var10 = this.scheduledTicksThisTick.iterator();
+                if (!this.scheduledTicksThisTick.isEmpty()) {
+                    System.out.println(this.scheduledTicksThisTick.size());
                 }
+            }
 
-                if (var3 == null) {
-                    var3 = new ArrayList();
+            while (var10.hasNext()) {
+                ScheduledTick var11 = (ScheduledTick)var10.next();
+                if (var11.x >= var5 && var11.x < var6 && var11.z >= var7 && var11.z < var8) {
+                    if (var2) {
+                        this.scheduledTicks.remove(var11);
+                        var10.remove();
+                    }
+
+                    if (var3 == null) {
+                        var3 = new ArrayList();
+                    }
+
+                    var3.add(var11);
                 }
-
-                var3.add(var10);
             }
         }
 

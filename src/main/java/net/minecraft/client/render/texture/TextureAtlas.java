@@ -101,7 +101,7 @@ public class TextureAtlas implements SpriteRegistry {
                 }
             }
 
-            var11.set(this.texture, var10, var29.getX(), var29.getY(), var31.getWidth(), var31.getHeight(), var31.isRotated());
+            var11.set(this.texture, var10, var29.getX(), var29.getY(), var31.getTexture().getWidth(), var31.getTexture().getHeight(), var31.isRotated());
             this.stitchedSprites.put(var33, var11);
             if (!var12) {
                 this.sourcedSprites.remove(var33);

@@ -48,7 +48,7 @@ public class ZippedTexturePack extends AbstractTexturePack {
     public boolean hasResource(String var1) {
         try {
             this.open();
-            return this.zip.getEntry(var1) != null;
+            return this.zip.getEntry(var1.substring(1)) != null;
         } catch (Exception var3) {
             return false;
         }

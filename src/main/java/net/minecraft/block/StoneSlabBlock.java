@@ -43,7 +43,7 @@ public class StoneSlabBlock extends SlabBlock {
         } else if (var3 == 6) {
             return Block.NETHER_BRICKS.getSprite(1);
         } else {
-            return var3 == 7 ? Block.QUARTZ_BLOCK.getSprite(1) : this.sprite;
+            return var3 == 7 ? Block.QUARTZ_BLOCK.getSprite(var1) : this.sprite;
         }
     }
 

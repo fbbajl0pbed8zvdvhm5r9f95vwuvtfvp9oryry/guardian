@@ -237,6 +237,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 var15.putInt("y", var14.y);
                 var15.putInt("z", var14.z);
                 var15.putInt("t", (int)(var14.time - var24));
+                var15.putInt("p", var14.priority);
                 var12.addElement(var15);
             }
 
@@ -318,7 +319,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             if (var22 != null) {
                 for (int var25 = 0; var25 < var22.size(); var25++) {
                     NbtCompound var27 = (NbtCompound)var22.get(var25);
-                    var1.loadScheduledTick(var27.getInt("x"), var27.getInt("y"), var27.getInt("z"), var27.getInt("i"), var27.getInt("t"));
+                    var1.loadScheduledTick(var27.getInt("x"), var27.getInt("y"), var27.getInt("z"), var27.getInt("i"), var27.getInt("t"), var27.getInt("p"));
                 }
             }
         }

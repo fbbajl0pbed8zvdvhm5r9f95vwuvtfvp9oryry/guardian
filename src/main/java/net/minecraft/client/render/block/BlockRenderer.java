@@ -930,42 +930,43 @@ public class BlockRenderer {
         Tesselator var6 = Tesselator.INSTANCE;
         var6.brightness(var1.getLightColor(this.world, var2, var3, var4));
         var6.color(1.0F, 1.0F, 1.0F);
-        Sprite var7 = this.getSprite(var1, 1);
-        double var8 = var7.getUMin();
-        double var10 = var7.getUMax();
-        double var12 = var7.getVMin();
-        double var14 = var7.getVMax();
-        double var16 = 0.125;
-        double var18 = var2 + 1;
-        double var20 = var2 + 1;
-        double var22 = var2 + 0;
-        double var24 = var2 + 0;
-        double var26 = var4 + 0;
-        double var28 = var4 + 1;
-        double var30 = var4 + 1;
-        double var32 = var4 + 0;
-        double var34 = var3 + var16;
+        int var7 = this.world.getBlockMetadata(var2, var3, var4);
+        Sprite var8 = this.getSprite(var1, 1, var7);
+        double var9 = var8.getUMin();
+        double var11 = var8.getUMax();
+        double var13 = var8.getVMin();
+        double var15 = var8.getVMax();
+        double var17 = 0.125;
+        double var19 = var2 + 1;
+        double var21 = var2 + 1;
+        double var23 = var2 + 0;
+        double var25 = var2 + 0;
+        double var27 = var4 + 0;
+        double var29 = var4 + 1;
+        double var31 = var4 + 1;
+        double var33 = var4 + 0;
+        double var35 = var3 + var17;
         if (var5 == 2) {
-            var18 = var20 = var2 + 0;
-            var22 = var24 = var2 + 1;
-            var26 = var32 = var4 + 1;
-            var28 = var30 = var4 + 0;
+            var19 = var21 = var2 + 0;
+            var23 = var25 = var2 + 1;
+            var27 = var33 = var4 + 1;
+            var29 = var31 = var4 + 0;
         } else if (var5 == 3) {
-            var18 = var24 = var2 + 0;
-            var20 = var22 = var2 + 1;
-            var26 = var28 = var4 + 0;
-            var30 = var32 = var4 + 1;
+            var19 = var25 = var2 + 0;
+            var21 = var23 = var2 + 1;
+            var27 = var29 = var4 + 0;
+            var31 = var33 = var4 + 1;
         } else if (var5 == 1) {
-            var18 = var24 = var2 + 1;
-            var20 = var22 = var2 + 0;
-            var26 = var28 = var4 + 1;
-            var30 = var32 = var4 + 0;
+            var19 = var25 = var2 + 1;
+            var21 = var23 = var2 + 0;
+            var27 = var29 = var4 + 1;
+            var31 = var33 = var4 + 0;
         }
 
-        var6.vertex(var24, var34, var32, var8, var12);
-        var6.vertex(var22, var34, var30, var8, var14);
-        var6.vertex(var20, var34, var28, var10, var14);
-        var6.vertex(var18, var34, var26, var10, var12);
+        var6.vertex(var25, var35, var33, var9, var13);
+        var6.vertex(var23, var35, var31, var9, var15);
+        var6.vertex(var21, var35, var29, var11, var15);
+        var6.vertex(var19, var35, var27, var11, var13);
     }
 
     public void renderExtendedPistonBase(Block var1, int var2, int var3, int var4) {
@@ -5592,45 +5593,54 @@ public class BlockRenderer {
 
     public boolean tesselateDoor(Block var1, int var2, int var3, int var4) {
         Tesselator var5 = Tesselator.INSTANCE;
-        boolean var6 = false;
-        float var7 = 0.5F;
-        float var8 = 1.0F;
-        float var9 = 0.8F;
-        float var10 = 0.6F;
-        int var11 = var1.getLightColor(this.world, var2, var3, var4);
-        var5.brightness(this.minY > 0.0 ? var11 : var1.getLightColor(this.world, var2, var3 - 1, var4));
-        var5.color(var7, var7, var7);
-        this.tesselateBottomFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 0));
-        var6 = true;
-        var5.brightness(this.maxY < 1.0 ? var11 : var1.getLightColor(this.world, var2, var3 + 1, var4));
+        int var6 = this.world.getBlockMetadata(var2, var3, var4);
+        if ((var6 & 8) != 0) {
+            if (this.world.getBlock(var2, var3 - 1, var4) != var1.id) {
+                return false;
+            }
+        } else if (this.world.getBlock(var2, var3 + 1, var4) != var1.id) {
+            return false;
+        }
+
+        boolean var7 = false;
+        float var8 = 0.5F;
+        float var9 = 1.0F;
+        float var10 = 0.8F;
+        float var11 = 0.6F;
+        int var12 = var1.getLightColor(this.world, var2, var3, var4);
+        var5.brightness(this.minY > 0.0 ? var12 : var1.getLightColor(this.world, var2, var3 - 1, var4));
         var5.color(var8, var8, var8);
+        this.tesselateBottomFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 0));
+        var7 = true;
+        var5.brightness(this.maxY < 1.0 ? var12 : var1.getLightColor(this.world, var2, var3 + 1, var4));
+        var5.color(var9, var9, var9);
         this.tesselateTopFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 1));
-        var6 = true;
-        var5.brightness(this.minZ > 0.0 ? var11 : var1.getLightColor(this.world, var2, var3, var4 - 1));
-        var5.color(var9, var9, var9);
-        Sprite var13 = this.getSprite(var1, this.world, var2, var3, var4, 2);
-        this.tesselateNorthFace(var1, var2, var3, var4, var13);
-        var6 = true;
-        this.renderFlipped = false;
-        var5.brightness(this.maxZ < 1.0 ? var11 : var1.getLightColor(this.world, var2, var3, var4 + 1));
-        var5.color(var9, var9, var9);
-        var13 = this.getSprite(var1, this.world, var2, var3, var4, 3);
-        this.tesselateSouthFace(var1, var2, var3, var4, var13);
-        var6 = true;
-        this.renderFlipped = false;
-        var5.brightness(this.minX > 0.0 ? var11 : var1.getLightColor(this.world, var2 - 1, var3, var4));
+        var7 = true;
+        var5.brightness(this.minZ > 0.0 ? var12 : var1.getLightColor(this.world, var2, var3, var4 - 1));
         var5.color(var10, var10, var10);
-        var13 = this.getSprite(var1, this.world, var2, var3, var4, 4);
-        this.tesselateWestFace(var1, var2, var3, var4, var13);
-        var6 = true;
+        Sprite var14 = this.getSprite(var1, this.world, var2, var3, var4, 2);
+        this.tesselateNorthFace(var1, var2, var3, var4, var14);
+        var7 = true;
         this.renderFlipped = false;
-        var5.brightness(this.maxX < 1.0 ? var11 : var1.getLightColor(this.world, var2 + 1, var3, var4));
+        var5.brightness(this.maxZ < 1.0 ? var12 : var1.getLightColor(this.world, var2, var3, var4 + 1));
         var5.color(var10, var10, var10);
-        var13 = this.getSprite(var1, this.world, var2, var3, var4, 5);
-        this.tesselateEastFace(var1, var2, var3, var4, var13);
-        var6 = true;
+        var14 = this.getSprite(var1, this.world, var2, var3, var4, 3);
+        this.tesselateSouthFace(var1, var2, var3, var4, var14);
+        var7 = true;
         this.renderFlipped = false;
-        return var6;
+        var5.brightness(this.minX > 0.0 ? var12 : var1.getLightColor(this.world, var2 - 1, var3, var4));
+        var5.color(var11, var11, var11);
+        var14 = this.getSprite(var1, this.world, var2, var3, var4, 4);
+        this.tesselateWestFace(var1, var2, var3, var4, var14);
+        var7 = true;
+        this.renderFlipped = false;
+        var5.brightness(this.maxX < 1.0 ? var12 : var1.getLightColor(this.world, var2 + 1, var3, var4));
+        var5.color(var11, var11, var11);
+        var14 = this.getSprite(var1, this.world, var2, var3, var4, 5);
+        this.tesselateEastFace(var1, var2, var3, var4, var14);
+        var7 = true;
+        this.renderFlipped = false;
+        return var7;
     }
 
     public void tesselateBottomFace(Block var1, double var2, double var4, double var6, Sprite var8) {

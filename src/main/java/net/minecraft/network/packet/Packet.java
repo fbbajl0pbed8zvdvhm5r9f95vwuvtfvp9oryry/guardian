@@ -280,6 +280,7 @@ public abstract class Packet {
         register(60, true, false, ExplosionPacket.class);
         register(61, true, false, WorldEventPacket.class);
         register(62, true, false, SoundEventPacket.class);
+        register(63, true, false, ParticlePacket.class);
         register(70, true, false, GameEventPacket.class);
         register(71, true, false, AddGlobalEntityPacket.class);
         register(100, true, false, OpenInventoryMenuPacket.class);

@@ -244,16 +244,36 @@ public class PotionItem extends Item {
     public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
         super.addToCreativeMenu(var1, var2, var3);
         if (ITEM_STACKS.isEmpty()) {
-            for (int var4 = 0; var4 <= 32767; var4++) {
-                List var5 = PotionHelper.getStatusEffects(var4, false);
-                if (var5 != null && !var5.isEmpty()) {
-                    ITEM_STACKS.put(var5, var4);
+            for (int var4 = 0; var4 <= 15; var4++) {
+                for (int var5 = 0; var5 <= 1; var5++) {
+                    int var6 = var4;
+                    if (var5 == 0) {
+                        var6 |= 8192;
+                    } else {
+                        var6 |= 16384;
+                    }
+
+                    for (int var7 = 0; var7 <= 2; var7++) {
+                        int var8 = var6;
+                        if (var7 != 0) {
+                            if (var7 == 1) {
+                                var8 |= 32;
+                            } else if (var7 == 2) {
+                                var8 |= 64;
+                            }
+                        }
+
+                        List var9 = PotionHelper.getStatusEffects(var8, false);
+                        if (var9 != null && !var9.isEmpty()) {
+                            ITEM_STACKS.put(var9, var8);
+                        }
+                    }
                 }
             }
         }
 
-        for (int var7 : ITEM_STACKS.values()) {
-            var3.add(new ItemStack(var1, 1, var7));
+        for (int var11 : ITEM_STACKS.values()) {
+            var3.add(new ItemStack(var1, 1, var11));
         }
     }
 

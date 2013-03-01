@@ -286,7 +286,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void setEntityVariety() {
-        this.capPickUpLoot = this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty];
+        this.setPickUpLoot(this.random.nextFloat() < INVENTORY_DROP_CHANCE[this.world.difficulty]);
         if (this.world.random.nextFloat() < 0.05F) {
             this.setType(true);
         }

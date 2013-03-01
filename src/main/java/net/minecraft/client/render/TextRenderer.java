@@ -11,6 +11,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -130,7 +131,7 @@ public class TextRenderer {
 
     private void initGlyphSizes() {
         try {
-            InputStream var1 = TextureManager.class.getResourceAsStream("/font/glyph_sizes.bin");
+            InputStream var1 = Minecraft.getInstance().texturePacks.getSelected().getResource("/font/glyph_sizes.bin");
             var1.read(this.glyphSizes);
         } catch (IOException var2) {
             throw new RuntimeException(var2);

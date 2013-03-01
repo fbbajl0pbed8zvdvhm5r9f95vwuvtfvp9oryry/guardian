@@ -13,7 +13,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
@@ -78,7 +77,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
         super.onPlaced(var1, var2, var3, var4, var5, var6);
         if (var6.hasCustomHoverName()) {
-            HopperBlockEntity var7 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
+            HopperBlockEntity var7 = getHopperBlockEntity(var1, var2, var3, var4);
             var7.setCustomName(var6.getHoverName());
         }
     }
@@ -95,7 +94,7 @@ public class HopperBlock extends BlockWithBlockEntity {
             return true;
         }
 
-        HopperBlockEntity var10 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        HopperBlockEntity var10 = getHopperBlockEntity(var1, var2, var3, var4);
         if (var10 != null) {
             var5.openHopperMenu(var10);
         }
@@ -155,18 +154,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (var5.isAlive() && !var1.isMultiplayer && isEnabled(var1.getBlockMetadata(var2, var3, var4))) {
-            if (var5 instanceof ItemEntity) {
-                HopperBlockEntity var6 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
-                if (HopperBlockEntity.pickUpItem(var6, (ItemEntity)var5)) {
-                    var1.updateNeighbors(var2, var3, var4, this.id);
-                }
-            }
-        }
-    }
-
-    @Override
     public int getRenderType() {
         return 38;
     }
@@ -208,7 +195,7 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+        return InventoryMenu.getAnalogSignal(getHopperBlockEntity(var1, var2, var3, var4));
     }
 
     @Environment(EnvType.CLIENT)
@@ -232,6 +219,10 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public String getItemSpriteName() {
         return "hopper";
+    }
+
+    public static HopperBlockEntity getHopperBlockEntity(WorldView var0, int var1, int var2, int var3) {
+        return (HopperBlockEntity)var0.getBlockEntity(var1, var2, var3);
     }
 }
 

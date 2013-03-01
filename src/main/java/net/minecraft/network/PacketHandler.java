@@ -46,6 +46,7 @@ import net.minecraft.network.packet.MapDataPacket;
 import net.minecraft.network.packet.MenuClickButtonPacket;
 import net.minecraft.network.packet.OpenInventoryMenuPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.ParticlePacket;
 import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerHandActionPacket;
@@ -368,6 +369,10 @@ public abstract class PacketHandler {
     }
 
     public void handleTeam(TeamPacket var1) {
+        this.handleUnknownPacket(var1);
+    }
+
+    public void handleParticle(ParticlePacket var1) {
         this.handleUnknownPacket(var1);
     }
 }
