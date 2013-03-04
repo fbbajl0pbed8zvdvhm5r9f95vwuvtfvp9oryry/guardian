@@ -140,11 +140,9 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 > 0 && Block.BY_ID[var5].isSignalSource()) {
-            boolean var6 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
-            if (var6) {
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
-            }
+        boolean var6 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
+        if (var6) {
+            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 

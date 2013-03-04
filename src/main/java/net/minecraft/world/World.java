@@ -1180,18 +1180,13 @@ public abstract class World implements WorldView {
         return this.getVec3dPool().create(var10, var11, var12);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getMoonPhase(float var1) {
-        return this.dimension.getMoonPhase(this.data.getTimeOfDay(), var1);
+    public int getMoonPhase() {
+        return this.dimension.getMoonPhase(this.data.getTimeOfDay());
     }
 
     public float getSunAngle(float var1) {
         float var2 = this.getTimeOfDay(var1);
         return var2 * (float) Math.PI * 2.0F;
-    }
-
-    public int getPrecipitationHeight(int var1, int var2) {
-        return this.getChunk(var1, var2).getPrecipitationHeightAt(var1 & 15, var2 & 15);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1239,6 +1234,10 @@ public abstract class World implements WorldView {
         return this.dimension.getFogColor(var2, var1);
     }
 
+    public int getPrecipitationHeight(int var1, int var2) {
+        return this.getChunk(var1, var2).getPrecipitationHeightAt(var1 & 15, var2 & 15);
+    }
+
     public int getSurfaceHeight(int var1, int var2) {
         WorldChunk var3 = this.getChunk(var1, var2);
         int var4 = var3.getHighestSectionOffset() + 15;
@@ -1257,9 +1256,6 @@ public abstract class World implements WorldView {
         return -1;
     }
 
-    public void scheduleTick(int var1, int var2, int var3, int var4, int var5) {
-    }
-
     @Environment(EnvType.CLIENT)
     public float getStarBrightness(float var1) {
         float var2 = this.getTimeOfDay(var1);
@@ -1273,6 +1269,9 @@ public abstract class World implements WorldView {
         }
 
         return var3 * var3 * 0.5F;
+    }
+
+    public void scheduleTick(int var1, int var2, int var3, int var4, int var5) {
     }
 
     public void scheduleTick(int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -1777,16 +1776,6 @@ public abstract class World implements WorldView {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getDebugInfo() {
-        return "All: " + this.entities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
-    }
-
     @Override
     public BlockEntity getBlockEntity(int var1, int var2, int var3) {
         if (var2 >= 0 && var2 < 256) {
@@ -1812,18 +1801,38 @@ public abstract class World implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public String getDebugInfo() {
+        return "All: " + this.entities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
+    }
+
     public void setBlockEntity(int var1, int var2, int var3, BlockEntity var4) {
         if (var4 != null && !var4.isRemoved()) {
             if (this.isTickingBlockEntities) {
                 var4.x = var1;
                 var4.y = var2;
                 var4.z = var3;
+                Iterator var5 = this.pendingBlockEntities.iterator();
+
+                while (var5.hasNext()) {
+                    BlockEntity var6 = (BlockEntity)var5.next();
+                    if (var6.x == var1 && var6.y == var2 && var6.z == var3) {
+                        var6.markRemoved();
+                        var5.remove();
+                    }
+                }
+
                 this.pendingBlockEntities.add(var4);
             } else {
                 this.blockEntities.add(var4);
-                WorldChunk var5 = this.getChunkAt(var1 >> 4, var3 >> 4);
-                if (var5 != null) {
-                    var5.setBlockEntityAt(var1 & 15, var2, var3 & 15, var4);
+                WorldChunk var7 = this.getChunkAt(var1 >> 4, var3 >> 4);
+                if (var7 != null) {
+                    var7.setBlockEntityAt(var1 & 15, var2, var3 & 15, var4);
                 }
             }
         }
@@ -2347,15 +2356,15 @@ public abstract class World implements WorldView {
 
     public abstract Entity getEntity(int i);
 
+    @Environment(EnvType.CLIENT)
+    public List getEntities() {
+        return this.entities;
+    }
+
     public void notifyBlockEntityChanged(int var1, int var2, int var3, BlockEntity var4) {
         if (this.isChunkLoaded(var1, var2, var3)) {
             this.getChunk(var1, var3).markDirty();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public List getEntities() {
-        return this.entities;
     }
 
     public int getEntityCount(Class var1) {
@@ -2596,21 +2605,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void checkSessionLock() {
         this.storage.checkSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long var1) {
         this.data.setTime(var1);
-    }
-
-    public long getSeed() {
-        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2627,10 +2636,6 @@ public abstract class World implements WorldView {
 
     public Vec3i getSpawnPoint() {
         return new Vec3i(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
-    }
-
-    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2653,6 +2658,10 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(var1)) {
             this.entities.add(var1);
         }
+    }
+
+    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
+        return true;
     }
 
     public void doEntityEvent(Entity var1, byte var2) {
@@ -2691,14 +2700,14 @@ public abstract class World implements WorldView {
         return this.prevRain + (this.rain - this.prevRain) * var1;
     }
 
-    public boolean isThundering() {
-        return this.getThunder(1.0F) > 0.9;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRain(float var1) {
         this.prevRain = var1;
         this.rain = var1;
+    }
+
+    public boolean isThundering() {
+        return this.getThunder(1.0F) > 0.9;
     }
 
     public boolean isRaining() {
@@ -2788,17 +2797,6 @@ public abstract class World implements WorldView {
         return this.getChunkSource().findNearestStructure(this, var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory populateCrashReport(CrashReport var1) {
         CrashReportCategory var2 = var1.addCategory("Affected level", 1);
         var2.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -2812,6 +2810,17 @@ public abstract class World implements WorldView {
         }
 
         return var2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
     public void updateBlockMiningProgress(int var1, int var2, int var3, int var4, int var5) {
@@ -2834,12 +2843,12 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
-    }
-
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addFireworksParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
     }
 
     public void updateNeighborComparators(int var1, int var2, int var3, int var4) {

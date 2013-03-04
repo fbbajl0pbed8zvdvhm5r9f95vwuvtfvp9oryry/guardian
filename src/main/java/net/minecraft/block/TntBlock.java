@@ -48,7 +48,7 @@ public class TntBlock extends Block {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 > 0 && Block.BY_ID[var5].isSignalSource() && var1.hasNeighborSignal(var2, var3, var4)) {
+        if (var1.hasNeighborSignal(var2, var3, var4)) {
             this.onBroken(var1, var2, var3, var4, 1);
             var1.removeBlock(var2, var3, var4);
         }

@@ -388,7 +388,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Team var5 = this.getTeam(var2[var3++]);
         ArrayList var6 = new ArrayList(var5.getMembers());
         if (var6.isEmpty()) {
-            throw new CommandException("commands.scoreboard.teams.empty.alreadyEmpty");
+            throw new CommandException("commands.scoreboard.teams.empty.alreadyEmpty", var5.getName());
         }
 
         for (String var8 : var6) {

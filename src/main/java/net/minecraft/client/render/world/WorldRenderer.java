@@ -845,7 +845,7 @@ public class WorldRenderer implements WorldEventListener {
             var23.end();
             var35 = 20.0F;
             this.textureManager.bind("/environment/moon_phases.png");
-            int var39 = this.world.getMoonPhase(var1);
+            int var39 = this.world.getMoonPhase();
             int var41 = var39 % 4;
             int var42 = var39 / 4 % 2;
             float var16 = (var41 + 0) / 4.0F;

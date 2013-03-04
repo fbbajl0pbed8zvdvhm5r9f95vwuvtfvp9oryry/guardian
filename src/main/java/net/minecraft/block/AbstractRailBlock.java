@@ -81,7 +81,7 @@ public abstract class AbstractRailBlock extends Block {
     public void onAdded(World var1, int var2, int var3, int var4) {
         if (!var1.isMultiplayer) {
             this.updateShape(var1, var2, var3, var4, true);
-            if (this.id == Block.POWERED_RAIL.id || this.id == Block.ACTIVATOR_RAIL.id) {
+            if (this.alwaysStraight) {
                 this.neighborChanged(var1, var2, var3, var4, this.id);
             }
         }
@@ -150,6 +150,11 @@ public abstract class AbstractRailBlock extends Block {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         if (var7 == 2 || var7 == 3 || var7 == 4 || var7 == 5) {
             var1.updateNeighbors(var2, var3 + 1, var4, var5);
+        }
+
+        if (this.alwaysStraight) {
+            var1.updateNeighbors(var2, var3, var4, var5);
+            var1.updateNeighbors(var2, var3 - 1, var4, var5);
         }
     }
 }

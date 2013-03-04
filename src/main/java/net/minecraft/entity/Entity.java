@@ -165,8 +165,14 @@ public abstract class Entity {
     }
 
     protected void setSize(float var1, float var2) {
-        this.width = var1;
-        this.height = var2;
+        if (var1 != this.width || var2 != this.height) {
+            this.width = var1;
+            this.height = var2;
+            this.shape.maxX = this.shape.minX + this.width;
+            this.shape.maxZ = this.shape.minZ + this.width;
+            this.shape.maxY = this.shape.minY + this.height;
+        }
+
         float var3 = var1 % 2.0F;
         if (var3 < 0.375) {
             this.size = Entity__Size.SIZE_1;

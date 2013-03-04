@@ -15,16 +15,14 @@ public class NoteBlock extends BlockWithBlockEntity {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 > 0) {
-            boolean var6 = var1.hasNeighborSignal(var2, var3, var4);
-            NoteBlockBlockEntity var7 = (NoteBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
-            if (var7 != null && var7.powered != var6) {
-                if (var6) {
-                    var7.playNote(var1, var2, var3, var4);
-                }
-
-                var7.powered = var6;
+        boolean var6 = var1.hasNeighborSignal(var2, var3, var4);
+        NoteBlockBlockEntity var7 = (NoteBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        if (var7 != null && var7.powered != var6) {
+            if (var6) {
+                var7.playNote(var1, var2, var3, var4);
             }
+
+            var7.powered = var6;
         }
     }
 

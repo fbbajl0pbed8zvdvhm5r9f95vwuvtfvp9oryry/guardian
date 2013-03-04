@@ -146,12 +146,12 @@ public class TargetSelector {
 
     public static boolean matchesRawTarget(String var0, String var1) {
         Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var0);
-        if (!var2.matches()) {
+        if (var2.matches()) {
+            String var3 = var2.group(1);
+            return var1 == null || var1.equals(var3);
+        } else {
             return false;
         }
-
-        String var3 = var2.group(1);
-        return var1 == null || var1.equals(var3);
     }
 
     public static boolean isValid(String var0) {

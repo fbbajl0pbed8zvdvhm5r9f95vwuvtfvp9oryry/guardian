@@ -185,12 +185,6 @@ public class PistonBaseBlock extends Block {
         }
 
         if (var5 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 4);
-        } else {
-            var1.setBlockMetadata(var2, var3, var4, var6, 2);
-        }
-
-        if (var5 == 0) {
             if (!this.push(var1, var2, var3, var4, var6)) {
                 return false;
             }

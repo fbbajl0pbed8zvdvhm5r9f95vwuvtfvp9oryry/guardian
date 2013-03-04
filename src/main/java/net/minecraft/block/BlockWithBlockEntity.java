@@ -14,7 +14,6 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         super.onAdded(var1, var2, var3, var4);
-        var1.setBlockEntity(var2, var3, var4, this.createBlockEntity(var1));
     }
 
     @Override

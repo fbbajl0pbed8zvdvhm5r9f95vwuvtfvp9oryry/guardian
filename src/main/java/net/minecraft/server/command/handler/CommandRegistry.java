@@ -13,7 +13,6 @@ import net.minecraft.server.command.TargetSelector;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
@@ -51,7 +50,7 @@ public class CommandRegistry implements CommandHandler {
                         try {
                             var5.run(var1, var3);
                             var7++;
-                        } catch (PlayerNotFoundException var15) {
+                        } catch (CommandException var15) {
                             var1.sendMessage(Formatting.RED + var1.sendMessage(var15.getMessage(), var15.getArgs()));
                         }
                     }

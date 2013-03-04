@@ -20,6 +20,7 @@ public class SignEditScreen extends Screen {
     private SignBlockEntity sign;
     private int ticks;
     private int row = 0;
+    private ButtonWidget doneButton;
 
     public SignEditScreen(SignBlockEntity var1) {
         this.sign = var1;
@@ -29,7 +30,7 @@ public class SignEditScreen extends Screen {
     public void init() {
         this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, "Done"));
+        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, "Done"));
         this.sign.setEditable(false);
     }
 
@@ -75,6 +76,10 @@ public class SignEditScreen extends Screen {
 
         if (VALID_CHARACTERS.indexOf(var1) >= 0 && this.sign.lines[this.row].length() < 15) {
             this.sign.lines[this.row] = this.sign.lines[this.row] + var1;
+        }
+
+        if (var2 == 1) {
+            this.buttonClicked(this.doneButton);
         }
     }
 

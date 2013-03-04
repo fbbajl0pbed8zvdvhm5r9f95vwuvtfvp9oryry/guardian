@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.mob.player.PlayerEntity;
@@ -210,7 +211,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void keyPressed(char var1, int var2) {
         if (selectedTab != CreativeModeTab.SEARCH.getId()) {
-            if (Keyboard.isKeyDown(this.minecraft.options.chatKey.keyCode)) {
+            if (GameOptions.isPressed(this.minecraft.options.chatKey)) {
                 this.setSelectedTab(CreativeModeTab.SEARCH);
             } else {
                 super.keyPressed(var1, var2);
