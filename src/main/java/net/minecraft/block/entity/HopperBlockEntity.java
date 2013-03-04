@@ -158,9 +158,8 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     @Override
     public void tick() {
         if (this.world != null && !this.world.isMultiplayer) {
-            if (this.isOnCooldown()) {
-                this.transferCooldown--;
-            } else {
+            this.transferCooldown--;
+            if (!this.isOnCooldown()) {
                 this.setCooldown(0);
                 this.transferItems();
             }
@@ -296,6 +295,11 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
                     int var8 = Math.min(var1.size, var7);
                     var1.size -= var8;
                     var6.size += var8;
+                }
+
+                if (var0 instanceof HopperBlockEntity) {
+                    ((HopperBlockEntity)var0).setCooldown(8);
+                    var0.markDirty();
                 }
             }
         }

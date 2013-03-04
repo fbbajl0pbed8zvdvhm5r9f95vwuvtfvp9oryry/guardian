@@ -33,6 +33,10 @@ public class CocoaBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     public Sprite setSprite(int var1) {
+        if (var1 < 0 || var1 >= this.cocoaSprite.length) {
+            var1 = this.cocoaSprite.length - 1;
+        }
+
         return this.cocoaSprite[var1];
     }
 

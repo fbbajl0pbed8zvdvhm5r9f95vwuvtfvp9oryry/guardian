@@ -2,6 +2,10 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -12,6 +16,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DetectorRailBlock extends AbstractRailBlock {
+    @Environment(EnvType.CLIENT)
+    private Sprite[] sprites;
+
     public DetectorRailBlock(int var1) {
         super(var1, true);
         this.setTicksRandomly(true);
@@ -94,6 +101,12 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
+    public void onAdded(World var1, int var2, int var3, int var4) {
+        super.onAdded(var1, var2, var3, var4);
+        this.updateOutputState(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4));
+    }
+
+    @Override
     public boolean isAnalogSignalSource() {
         return true;
     }
@@ -113,6 +126,20 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerSprites(SpriteRegistry var1) {
+        this.sprites = new Sprite[2];
+        this.sprites[0] = var1.registerSprite("detectorRail");
+        this.sprites[1] = var1.registerSprite("detectorRail_on");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Sprite getSprite(int var1, int var2) {
+        return (var2 & 8) != 0 ? this.sprites[1] : this.sprites[0];
     }
 }
 

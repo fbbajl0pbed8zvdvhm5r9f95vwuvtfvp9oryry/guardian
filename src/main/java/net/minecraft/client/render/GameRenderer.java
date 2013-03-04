@@ -227,6 +227,10 @@ public class GameRenderer {
         if (this.movementFovMultiplier > 1.5F) {
             this.movementFovMultiplier = 1.5F;
         }
+
+        if (this.movementFovMultiplier < 0.1F) {
+            this.movementFovMultiplier = 0.1F;
+        }
     }
 
     private float getFov(float var1, boolean var2) {

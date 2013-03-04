@@ -286,35 +286,35 @@ public class TextRenderer {
         for (int var3 = 0; var3 < var1.length(); var3++) {
             char var4 = var1.charAt(var3);
             if (var4 == 167 && var3 + 1 < var1.length()) {
-                int var9 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
-                if (var9 < 16) {
+                int var11 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
+                if (var11 < 16) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
                     this.underlined = false;
                     this.italic = false;
-                    if (var9 < 0 || var9 > 15) {
-                        var9 = 15;
+                    if (var11 < 0 || var11 > 15) {
+                        var11 = 15;
                     }
 
                     if (var2) {
-                        var9 += 16;
+                        var11 += 16;
                     }
 
-                    int var11 = this.colors[var9];
-                    this.color = var11;
-                    GL11.glColor4f((var11 >> 16) / 255.0F, (var11 >> 8 & 0xFF) / 255.0F, (var11 & 0xFF) / 255.0F, this.a);
-                } else if (var9 == 16) {
+                    int var13 = this.colors[var11];
+                    this.color = var13;
+                    GL11.glColor4f((var13 >> 16) / 255.0F, (var13 >> 8 & 0xFF) / 255.0F, (var13 & 0xFF) / 255.0F, this.a);
+                } else if (var11 == 16) {
                     this.obfuscated = true;
-                } else if (var9 == 17) {
+                } else if (var11 == 17) {
                     this.bold = true;
-                } else if (var9 == 18) {
+                } else if (var11 == 18) {
                     this.strikethrough = true;
-                } else if (var9 == 19) {
+                } else if (var11 == 19) {
                     this.underlined = true;
-                } else if (var9 == 20) {
+                } else if (var11 == 20) {
                     this.italic = true;
-                } else if (var9 == 21) {
+                } else if (var11 == 21) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
@@ -335,40 +335,62 @@ public class TextRenderer {
                     var5 = var6;
                 }
 
-                float var10 = this.drawGlyph(var5, var4, this.italic);
+                float var12 = this.unicode ? 0.5F : 1.0F;
+                boolean var7 = (var5 <= 0 || this.unicode) && var2;
+                if (var7) {
+                    this.x -= var12;
+                    this.y -= var12;
+                }
+
+                float var8 = this.drawGlyph(var5, var4, this.italic);
+                if (var7) {
+                    this.x += var12;
+                    this.y += var12;
+                }
+
                 if (this.bold) {
-                    this.x++;
+                    this.x += var12;
+                    if (var7) {
+                        this.x -= var12;
+                        this.y -= var12;
+                    }
+
                     this.drawGlyph(var5, var4, this.italic);
-                    this.x--;
-                    var10++;
+                    this.x -= var12;
+                    if (var7) {
+                        this.x += var12;
+                        this.y += var12;
+                    }
+
+                    var8++;
                 }
 
                 if (this.strikethrough) {
-                    Tesselator var7 = Tesselator.INSTANCE;
+                    Tesselator var9 = Tesselator.INSTANCE;
                     GL11.glDisable(3553);
-                    var7.begin();
-                    var7.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
-                    var7.vertex(this.x + var10, this.y + this.fontHeight / 2, 0.0);
-                    var7.vertex(this.x + var10, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var7.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var7.end();
+                    var9.begin();
+                    var9.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
+                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2, 0.0);
+                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var9.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var9.end();
                     GL11.glEnable(3553);
                 }
 
                 if (this.underlined) {
-                    Tesselator var12 = Tesselator.INSTANCE;
+                    Tesselator var14 = Tesselator.INSTANCE;
                     GL11.glDisable(3553);
-                    var12.begin();
-                    int var8 = this.underlined ? -1 : 0;
-                    var12.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
-                    var12.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
-                    var12.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
-                    var12.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
-                    var12.end();
+                    var14.begin();
+                    int var10 = this.underlined ? -1 : 0;
+                    var14.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
+                    var14.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
+                    var14.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
+                    var14.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
+                    var14.end();
                     GL11.glEnable(3553);
                 }
 
-                this.x += (int)var10;
+                this.x += (int)var8;
             }
         }
     }

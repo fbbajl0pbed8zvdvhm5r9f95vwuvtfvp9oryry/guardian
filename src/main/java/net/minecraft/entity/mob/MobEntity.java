@@ -1792,6 +1792,10 @@ public abstract class MobEntity extends Entity {
             var1 *= 1.0F - 0.15F * (this.getEffectInstance(StatusEffect.SLOWNESS).getAmplifier() + 1);
         }
 
+        if (var1 < 0.0F) {
+            var1 = 0.0F;
+        }
+
         return var1;
     }
 

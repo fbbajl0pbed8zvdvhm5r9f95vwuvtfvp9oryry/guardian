@@ -92,9 +92,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     public void tick() {
         super.tick();
         if (!this.world.isMultiplayer && this.isAlive() && this.isEnabled()) {
-            if (this.hasTransferCooldown()) {
-                this.transferCooldown--;
-            } else {
+            this.transferCooldown--;
+            if (!this.hasTransferCooldown()) {
                 this.setTransferCooldown(0);
                 if (this.transferItems()) {
                     this.setTransferCooldown(4);

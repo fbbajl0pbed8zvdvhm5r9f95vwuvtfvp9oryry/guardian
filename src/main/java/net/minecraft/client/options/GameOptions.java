@@ -13,6 +13,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.ClientSettingsPacket;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
 @Environment(EnvType.CLIENT)
@@ -136,6 +137,10 @@ public class GameOptions {
 
     public static String getKeyName(int var0) {
         return var0 < 0 ? I18n.translate("key.mouseButton", var0 + 101) : Keyboard.getKeyName(var0);
+    }
+
+    public static boolean isPressed(KeyBinding var0) {
+        return var0.keyCode < 0 ? Mouse.isButtonDown(var0.keyCode + 100) : Keyboard.isKeyDown(var0.keyCode);
     }
 
     public void bindKey(int var1, int var2) {

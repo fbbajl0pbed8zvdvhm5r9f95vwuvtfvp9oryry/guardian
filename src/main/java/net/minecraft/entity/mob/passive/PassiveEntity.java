@@ -72,11 +72,15 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public void mobTick() {
         super.mobTick();
-        int var1 = this.getBreedingAge();
-        if (var1 < 0) {
-            this.setBreedingAge(++var1);
-        } else if (var1 > 0) {
-            this.setBreedingAge(--var1);
+        if (this.world.isMultiplayer) {
+            this.setAgeSize(this.isBaby());
+        } else {
+            int var1 = this.getBreedingAge();
+            if (var1 < 0) {
+                this.setBreedingAge(++var1);
+            } else if (var1 > 0) {
+                this.setBreedingAge(--var1);
+            }
         }
     }
 
