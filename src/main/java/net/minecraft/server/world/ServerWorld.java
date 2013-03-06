@@ -330,7 +330,7 @@ public class ServerWorld extends World {
     @Override
     public void scheduleTick(int var1, int var2, int var3, int var4, int var5, int var6) {
         ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
-        byte var8 = 8;
+        byte var8 = 0;
         if (this.doTicksImmediately && var4 > 0) {
             if (Block.BY_ID[var4].acceptsImmediateTicks()) {
                 if (this.isAreaLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
@@ -421,7 +421,7 @@ public class ServerWorld extends World {
         while (var14.hasNext()) {
             ScheduledTick var15 = (ScheduledTick)var14.next();
             var14.remove();
-            byte var5 = 8;
+            byte var5 = 0;
             if (this.isAreaLoaded(var15.x - var5, var15.y - var5, var15.z - var5, var15.x + var5, var15.y + var5, var15.z + var5)) {
                 int var6 = this.getBlock(var15.x, var15.y, var15.z);
                 if (var6 > 0 && Block.areEqual(var6, var15.block)) {
@@ -442,6 +442,8 @@ public class ServerWorld extends World {
                         throw new CrashException(var8);
                     }
                 }
+            } else {
+                this.scheduleTick(var15.x, var15.y, var15.z, var15.block, 0);
             }
         }
 

@@ -2,6 +2,8 @@ package net.minecraft.network.packet;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.effect.StatusEffectInstance;
 import net.minecraft.network.PacketHandler;
 
@@ -18,7 +20,11 @@ public class EntityStatusEffectPacket extends Packet {
         this.id = var1;
         this.effect = (byte)(var2.getId() & 0xFF);
         this.amplifier = (byte)(var2.getAmplifier() & 0xFF);
-        this.duration = (short)var2.getDuration();
+        if (var2.getDuration() > 32767) {
+            this.duration = 32767;
+        } else {
+            this.duration = (short)var2.getDuration();
+        }
     }
 
     @Override
@@ -35,6 +41,11 @@ public class EntityStatusEffectPacket extends Packet {
         var1.writeByte(this.effect);
         var1.writeByte(this.amplifier);
         var1.writeShort(this.duration);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isPermanent() {
+        return this.duration == 32767;
     }
 
     @Override

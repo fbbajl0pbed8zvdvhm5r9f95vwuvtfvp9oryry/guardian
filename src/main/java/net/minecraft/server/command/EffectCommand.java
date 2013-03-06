@@ -48,7 +48,7 @@ public class EffectCommand extends AbstractCommand {
                 }
 
                 if (var2.length >= 4) {
-                    var7 = parseInt(var1, var2[3], 0);
+                    var7 = parseInt(var1, var2[3], 0, 255);
                 }
 
                 if (var6 == 0) {

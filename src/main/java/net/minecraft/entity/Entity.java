@@ -1196,13 +1196,15 @@ public abstract class Entity {
     }
 
     public void updateRiderPositon() {
-        if (!(this.rider instanceof PlayerEntity) || !((PlayerEntity)this.rider).isClientPlayer()) {
-            this.rider.prevX = this.prevX;
-            this.rider.prevY = this.prevY + this.getMountHeight() + this.rider.getRideHeight();
-            this.rider.prevZ = this.prevZ;
-        }
+        if (this.rider != null) {
+            if (!(this.rider instanceof PlayerEntity) || !((PlayerEntity)this.rider).isClientPlayer()) {
+                this.rider.prevX = this.prevX;
+                this.rider.prevY = this.prevY + this.getMountHeight() + this.rider.getRideHeight();
+                this.rider.prevZ = this.prevZ;
+            }
 
-        this.rider.setPosition(this.x, this.y + this.getMountHeight() + this.rider.getRideHeight(), this.z);
+            this.rider.setPosition(this.x, this.y + this.getMountHeight() + this.rider.getRideHeight(), this.z);
+        }
     }
 
     public double getRideHeight() {

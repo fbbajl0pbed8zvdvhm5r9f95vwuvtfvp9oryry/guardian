@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 final class Bootstrap__4999413 extends DispenseItemBehavior {
     @Override
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        Direction var3 = Direction.byId(var1.getBlockMetadata());
+        Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         IPosition var4 = DispenserBlock.getDispensePos(var1);
         double var5 = var4.getX() + var3.getOffsetX() * 0.3F;
         double var7 = var4.getY() + var3.getOffsetX() * 0.3F;

@@ -1144,7 +1144,9 @@ public class ClientNetworkHandler extends PacketHandler {
     public void handleEntityStatusEffect(EntityStatusEffectPacket var1) {
         Entity var2 = this.getEntity(var1.id);
         if (var2 instanceof MobEntity) {
-            ((MobEntity)var2).addStatusEffect(new StatusEffectInstance(var1.effect, var1.duration, var1.amplifier));
+            StatusEffectInstance var3 = new StatusEffectInstance(var1.effect, var1.duration, var1.amplifier);
+            var3.setPermanent(var1.isPermanent());
+            ((MobEntity)var2).addStatusEffect(var3);
         }
     }
 

@@ -23,6 +23,7 @@ public class CommandRegistry implements CommandHandler {
 
     @Override
     public int run(CommandSource var1, String var2) {
+        var2 = var2.trim();
         if (var2.startsWith("/")) {
             var2 = var2.substring(1);
         }

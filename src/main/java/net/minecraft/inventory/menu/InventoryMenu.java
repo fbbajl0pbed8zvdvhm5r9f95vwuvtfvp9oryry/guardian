@@ -335,8 +335,9 @@ public abstract class InventoryMenu {
                             var23.size += var14;
                             if (var15.size <= 0) {
                                 var44.setItem(null);
-                                var44.onItemRemoved(var4, var15);
                             }
+
+                            var44.onItemRemoved(var4, var15);
                         }
                     }
                 }

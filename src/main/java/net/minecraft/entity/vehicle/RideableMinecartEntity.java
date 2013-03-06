@@ -18,6 +18,10 @@ public class RideableMinecartEntity extends MinecartEntity {
             return true;
         }
 
+        if (this.rider != null && this.rider != var1) {
+            return false;
+        }
+
         if (!this.world.isMultiplayer) {
             var1.startRiding(this);
         }

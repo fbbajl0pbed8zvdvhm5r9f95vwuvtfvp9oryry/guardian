@@ -1,5 +1,6 @@
 package net.minecraft;
 
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -13,7 +14,7 @@ final class Bootstrap__5994497 extends DispenseItemBehavior {
 
     @Override
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        Direction var3 = Direction.byId(var1.getBlockMetadata());
+        Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         World var4 = var1.getWorld();
         double var5 = var1.getX() + var3.getOffsetX() * 1.125F;
         double var7 = var1.getY() + var3.getOffsetY() * 1.125F;

@@ -284,21 +284,27 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
             var4 = Math.min(var4, var3 + var5.getSlotCount(var2));
         }
 
-        for (int var9 = var3; var9 < var4 && var1 != null && var1.size > 0; var9++) {
-            ItemStack var6 = var0.getItem(var9);
-            if (var0.isItemAllowed(var9, var1)) {
+        for (int var10 = var3; var10 < var4 && var1 != null && var1.size > 0; var10++) {
+            ItemStack var6 = var0.getItem(var10);
+            if (var0.isItemAllowed(var10, var1)) {
+                boolean var7 = false;
                 if (var6 == null) {
-                    var0.setItem(var9, var1);
+                    var0.setItem(var10, var1);
                     var1 = null;
+                    var7 = true;
                 } else if (canMergeItems(var6, var1)) {
-                    int var7 = var1.getMaxSize() - var6.size;
-                    int var8 = Math.min(var1.size, var7);
-                    var1.size -= var8;
-                    var6.size += var8;
+                    int var8 = var1.getMaxSize() - var6.size;
+                    int var9 = Math.min(var1.size, var8);
+                    var1.size -= var9;
+                    var6.size += var9;
+                    var7 = var9 > 0;
                 }
 
-                if (var0 instanceof HopperBlockEntity) {
-                    ((HopperBlockEntity)var0).setCooldown(8);
+                if (var7) {
+                    if (var0 instanceof HopperBlockEntity) {
+                        ((HopperBlockEntity)var0).setCooldown(8);
+                    }
+
                     var0.markDirty();
                 }
             }

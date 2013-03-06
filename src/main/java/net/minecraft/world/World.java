@@ -1779,23 +1779,35 @@ public abstract class World implements WorldView {
     @Override
     public BlockEntity getBlockEntity(int var1, int var2, int var3) {
         if (var2 >= 0 && var2 < 256) {
-            WorldChunk var4 = this.getChunkAt(var1 >> 4, var3 >> 4);
-            if (var4 == null) {
-                return null;
-            }
-
-            BlockEntity var5 = var4.getBlockEntityAt(var1 & 15, var2, var3 & 15);
-            if (var5 == null) {
-                for (int var6 = 0; var6 < this.pendingBlockEntities.size(); var6++) {
-                    BlockEntity var7 = (BlockEntity)this.pendingBlockEntities.get(var6);
-                    if (!var7.isRemoved() && var7.x == var1 && var7.y == var2 && var7.z == var3) {
-                        var5 = var7;
+            BlockEntity var4 = null;
+            if (this.isTickingBlockEntities) {
+                for (int var5 = 0; var5 < this.pendingBlockEntities.size(); var5++) {
+                    BlockEntity var6 = (BlockEntity)this.pendingBlockEntities.get(var5);
+                    if (!var6.isRemoved() && var6.x == var1 && var6.y == var2 && var6.z == var3) {
+                        var4 = var6;
                         break;
                     }
                 }
             }
 
-            return var5;
+            if (var4 == null) {
+                WorldChunk var7 = this.getChunkAt(var1 >> 4, var3 >> 4);
+                if (var7 != null) {
+                    var4 = var7.getBlockEntityAt(var1 & 15, var2, var3 & 15);
+                }
+            }
+
+            if (var4 == null) {
+                for (int var8 = 0; var8 < this.pendingBlockEntities.size(); var8++) {
+                    BlockEntity var9 = (BlockEntity)this.pendingBlockEntities.get(var8);
+                    if (!var9.isRemoved() && var9.x == var1 && var9.y == var2 && var9.z == var3) {
+                        var4 = var9;
+                        break;
+                    }
+                }
+            }
+
+            return var4;
         } else {
             return null;
         }
