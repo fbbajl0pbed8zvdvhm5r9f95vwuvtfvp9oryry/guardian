@@ -83,7 +83,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        int var3 = var2;
+        int var3 = var2 & 7;
         if (var1 == var3) {
             return var3 != 1 && var3 != 0 ? this.horizontalSprite : this.verticalSprite;
         } else if (var3 == 1 || var3 == 0) {
@@ -141,14 +141,19 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         boolean var6 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
-        if (var6) {
+        int var7 = var1.getBlockMetadata(var2, var3, var4);
+        boolean var8 = (var7 & 8) != 0;
+        if (var6 && !var8) {
             var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.setBlockMetadata(var2, var3, var4, var7 | 8, 4);
+        } else if (!var6 && var8) {
+            var1.setBlockMetadata(var2, var3, var4, var7 & -9, 4);
         }
     }
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isMultiplayer && (var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4))) {
+        if (!var1.isMultiplayer) {
             this.dispense(var1, var2, var3, var4);
         }
     }
@@ -204,11 +209,15 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     public static IPosition getDispensePos(IBlockSource var0) {
-        Direction var1 = Direction.byId(var0.getBlockMetadata());
+        Direction var1 = getDirection(var0.getBlockMetadata());
         double var2 = var0.getX() + 0.7 * var1.getOffsetX();
         double var4 = var0.getY() + 0.7 * var1.getOffsetY();
         double var6 = var0.getZ() + 0.7 * var1.getOffsetZ();
         return new Position(var2, var4, var6);
+    }
+
+    public static Direction getDirection(int var0) {
+        return Direction.byId(var0 & 7);
     }
 
     @Override

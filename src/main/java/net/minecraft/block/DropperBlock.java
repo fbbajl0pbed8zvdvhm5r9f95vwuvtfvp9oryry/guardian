@@ -51,27 +51,29 @@ public class DropperBlock extends DispenserBlock {
                 var1.doEvent(1001, var2, var3, var4, 0);
             } else {
                 ItemStack var8 = var6.getItem(var7);
-                int var9 = var1.getBlockMetadata(var2, var3, var4);
+                int var9 = var1.getBlockMetadata(var2, var3, var4) & 7;
                 Inventory var10 = HopperBlockEntity.getInventoryAt(
                     var1, var2 + Directions.X_OFFSET[var9], var3 + Directions.Y_OFFSET[var9], var4 + Directions.Z_OFFSET[var9]
                 );
-                ItemStack var11;
+                ItemStack var12;
                 if (var10 != null) {
-                    var11 = HopperBlockEntity.pushItem(var10, var8.copy().split(1), Directions.OPPOSITE[var9]);
-                    if (var11 == null) {
-                        var11 = var8.copy();
-                        if (--var11.size == 0) {
-                            var11 = null;
+                    var12 = HopperBlockEntity.pushItem(var10, var8.copy().split(1), Directions.OPPOSITE[var9]);
+                    if (var12 == null) {
+                        var12 = var8.copy();
+                        if (--var12.size == 0) {
+                            var12 = null;
                         }
+                    } else {
+                        var12 = var8.copy();
                     }
                 } else {
-                    var11 = this.dispenseBehavior.dispense(var5, var8);
-                    if (var11 != null && var11.size == 0) {
-                        var11 = null;
+                    var12 = this.dispenseBehavior.dispense(var5, var8);
+                    if (var12 != null && var12.size == 0) {
+                        var12 = null;
                     }
                 }
 
-                var6.setItem(var7, var11);
+                var6.setItem(var7, var12);
             }
         }
     }

@@ -588,7 +588,6 @@ public class WorldChunk {
         if (this.getBlockAt(var1, var2, var3) != 0 && Block.BY_ID[this.getBlockAt(var1, var2, var3)] instanceof BlockEntityProvider) {
             if (this.blockEntities.containsKey(var5)) {
                 ((BlockEntity)this.blockEntities.get(var5)).markRemoved();
-                System.out.println("THIS TOO");
             }
 
             var4.cancelRemoval();

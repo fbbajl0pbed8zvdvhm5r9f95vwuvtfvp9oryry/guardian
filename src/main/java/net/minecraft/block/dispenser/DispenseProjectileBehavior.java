@@ -14,7 +14,7 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         World var3 = var1.getWorld();
         IPosition var4 = DispenserBlock.getDispensePos(var1);
-        Direction var5 = Direction.byId(var1.getBlockMetadata());
+        Direction var5 = DispenserBlock.getDirection(var1.getBlockMetadata());
         Dispensable var6 = this.createProjectile(var3, var4);
         var6.dispense(var5.getOffsetX(), var5.getOffsetY() + 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
         var3.addEntity((Entity)var6);

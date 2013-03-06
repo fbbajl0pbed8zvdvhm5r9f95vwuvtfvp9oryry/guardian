@@ -819,6 +819,11 @@ public class GameRenderer {
                 }
             }
 
+            if (var4.y < 128.0) {
+                this.renderClouds(var5, var1);
+            }
+
+            this.minecraft.profiler.swap("prepareterrain");
             this.setupFog(0, var1);
             GL11.glEnable(2912);
             this.minecraft.textureManager.bind("/terrain.png");
@@ -911,7 +916,10 @@ public class GameRenderer {
             this.minecraft.profiler.swap("weather");
             this.renderSnowAndRain(var1);
             GL11.glDisable(2912);
-            this.renderClouds(var5, var1);
+            if (var4.y >= 128.0) {
+                this.renderClouds(var5, var1);
+            }
+
             this.minecraft.profiler.swap("hand");
             if (this.zoom == 1.0) {
                 GL11.glClear(256);
@@ -1025,11 +1033,11 @@ public class GameRenderer {
                 }
             }
 
-            MobEntity var40 = this.minecraft.camera;
-            ClientWorld var41 = this.minecraft.world;
-            int var42 = MathHelper.floor(var40.x);
-            int var43 = MathHelper.floor(var40.y);
-            int var44 = MathHelper.floor(var40.z);
+            MobEntity var41 = this.minecraft.camera;
+            ClientWorld var42 = this.minecraft.world;
+            int var43 = MathHelper.floor(var41.x);
+            int var44 = MathHelper.floor(var41.y);
+            int var45 = MathHelper.floor(var41.z);
             Tesselator var8 = Tesselator.INSTANCE;
             GL11.glDisable(2884);
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
@@ -1037,101 +1045,103 @@ public class GameRenderer {
             GL11.glBlendFunc(770, 771);
             GL11.glAlphaFunc(516, 0.01F);
             this.minecraft.textureManager.bind("/environment/snow.png");
-            double var9 = var40.prevX + (var40.x - var40.prevX) * var1;
-            double var11 = var40.prevY + (var40.y - var40.prevY) * var1;
-            double var13 = var40.prevZ + (var40.z - var40.prevZ) * var1;
+            double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
+            double var11 = var41.prevY + (var41.y - var41.prevY) * var1;
+            double var13 = var41.prevZ + (var41.z - var41.prevZ) * var1;
             int var15 = MathHelper.floor(var11);
             byte var16 = 5;
             if (this.minecraft.options.fancyGraphics) {
                 var16 = 10;
             }
 
-            byte var17 = -1;
-            float var18 = this.ticks + var1;
+            boolean var17 = false;
+            byte var18 = -1;
+            float var19 = this.ticks + var1;
             if (this.minecraft.options.fancyGraphics) {
                 var16 = 10;
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            var17 = false;
 
-            for (int var19 = var44 - var16; var19 <= var44 + var16; var19++) {
-                for (int var20 = var42 - var16; var20 <= var42 + var16; var20++) {
-                    int var21 = (var19 - var44 + 16) * 32 + var20 - var42 + 16;
-                    float var22 = this.rainSizeX[var21] * 0.5F;
-                    float var23 = this.rainSizeZ[var21] * 0.5F;
-                    Biome var24 = var41.getBiome(var20, var19);
-                    if (var24.isRainy() || var24.isSnowy()) {
-                        int var25 = var41.getPrecipitationHeight(var20, var19);
-                        int var26 = var43 - var16;
-                        int var27 = var43 + var16;
-                        if (var26 < var25) {
-                            var26 = var25;
+            for (int var20 = var45 - var16; var20 <= var45 + var16; var20++) {
+                for (int var21 = var43 - var16; var21 <= var43 + var16; var21++) {
+                    int var22 = (var20 - var45 + 16) * 32 + var21 - var43 + 16;
+                    float var23 = this.rainSizeX[var22] * 0.5F;
+                    float var24 = this.rainSizeZ[var22] * 0.5F;
+                    Biome var25 = var42.getBiome(var21, var20);
+                    if (var25.isRainy() || var25.isSnowy()) {
+                        int var26 = var42.getPrecipitationHeight(var21, var20);
+                        int var27 = var44 - var16;
+                        int var28 = var44 + var16;
+                        if (var27 < var26) {
+                            var27 = var26;
                         }
 
-                        if (var27 < var25) {
-                            var27 = var25;
+                        if (var28 < var26) {
+                            var28 = var26;
                         }
 
-                        float var28 = 1.0F;
-                        int var29 = var25;
-                        if (var29 < var15) {
-                            var29 = var15;
+                        float var29 = 1.0F;
+                        int var30 = var26;
+                        if (var30 < var15) {
+                            var30 = var15;
                         }
 
-                        if (var26 != var27) {
-                            this.random.setSeed(var20 * var20 * 3121 + var20 * 45238971 ^ var19 * var19 * 418711 + var19 * 13761);
-                            float var30 = var24.getTemperature();
-                            if (var41.getBiomeSource().adjustTemperatureForHeight(var30, var25) >= 0.15F) {
-                                if (var17 != 0) {
-                                    if (var17 >= 0) {
+                        if (var27 != var28) {
+                            this.random.setSeed(var21 * var21 * 3121 + var21 * 45238971 ^ var20 * var20 * 418711 + var20 * 13761);
+                            float var31 = var25.getTemperature();
+                            if (var42.getBiomeSource().adjustTemperatureForHeight(var31, var26) >= 0.15F) {
+                                if (var18 != 0) {
+                                    if (var18 >= 0) {
                                         var8.end();
                                     }
 
-                                    var17 = 0;
+                                    var18 = 0;
                                     this.minecraft.textureManager.bind("/environment/rain.png");
                                     var8.begin();
                                 }
 
-                                float var31 = ((this.ticks + var20 * var20 * 3121 + var20 * 45238971 + var19 * var19 * 418711 + var19 * 13761 & 31) + var1)
+                                float var32 = ((this.ticks + var21 * var21 * 3121 + var21 * 45238971 + var20 * var20 * 418711 + var20 * 13761 & 31) + var1)
                                     / 32.0F
                                     * (3.0F + this.random.nextFloat());
-                                double var32 = var20 + 0.5F - var40.x;
-                                double var34 = var19 + 0.5F - var40.z;
-                                float var36 = MathHelper.sqrt(var32 * var32 + var34 * var34) / var16;
-                                float var37 = 1.0F;
-                                var8.brightness(var41.getLightColor(var20, var29, var19, 0));
-                                var8.color(var37, var37, var37, ((1.0F - var36 * var36) * 0.5F + 0.5F) * var2);
+                                double var33 = var21 + 0.5F - var41.x;
+                                double var35 = var20 + 0.5F - var41.z;
+                                float var37 = MathHelper.sqrt(var33 * var33 + var35 * var35) / var16;
+                                float var38 = 1.0F;
+                                var8.brightness(var42.getLightColor(var21, var30, var20, 0));
+                                var8.color(var38, var38, var38, ((1.0F - var37 * var37) * 0.5F + 0.5F) * var2);
                                 var8.offset(-var9 * 1.0, -var11 * 1.0, -var13 * 1.0);
-                                var8.vertex(var20 - var22 + 0.5, var26, var19 - var23 + 0.5, 0.0F * var28, var26 * var28 / 4.0F + var31 * var28);
-                                var8.vertex(var20 + var22 + 0.5, var26, var19 + var23 + 0.5, 1.0F * var28, var26 * var28 / 4.0F + var31 * var28);
-                                var8.vertex(var20 + var22 + 0.5, var27, var19 + var23 + 0.5, 1.0F * var28, var27 * var28 / 4.0F + var31 * var28);
-                                var8.vertex(var20 - var22 + 0.5, var27, var19 - var23 + 0.5, 0.0F * var28, var27 * var28 / 4.0F + var31 * var28);
+                                var8.vertex(var21 - var23 + 0.5, var27, var20 - var24 + 0.5, 0.0F * var29, var27 * var29 / 4.0F + var32 * var29);
+                                var8.vertex(var21 + var23 + 0.5, var27, var20 + var24 + 0.5, 1.0F * var29, var27 * var29 / 4.0F + var32 * var29);
+                                var8.vertex(var21 + var23 + 0.5, var28, var20 + var24 + 0.5, 1.0F * var29, var28 * var29 / 4.0F + var32 * var29);
+                                var8.vertex(var21 - var23 + 0.5, var28, var20 - var24 + 0.5, 0.0F * var29, var28 * var29 / 4.0F + var32 * var29);
                                 var8.offset(0.0, 0.0, 0.0);
                             } else {
-                                if (var17 != 1) {
-                                    if (var17 >= 0) {
+                                if (var18 != 1) {
+                                    if (var18 >= 0) {
                                         var8.end();
                                     }
 
-                                    var17 = 1;
+                                    var18 = 1;
                                     this.minecraft.textureManager.bind("/environment/snow.png");
                                     var8.begin();
                                 }
 
-                                float var45 = ((this.ticks & 511) + var1) / 512.0F;
-                                float var46 = this.random.nextFloat() + var18 * 0.01F * (float)this.random.nextGaussian();
-                                float var33 = this.random.nextFloat() + var18 * (float)this.random.nextGaussian() * 0.001F;
-                                double var47 = var20 + 0.5F - var40.x;
-                                double var48 = var19 + 0.5F - var40.z;
-                                float var38 = MathHelper.sqrt(var47 * var47 + var48 * var48) / var16;
-                                float var39 = 1.0F;
-                                var8.brightness((var41.getLightColor(var20, var29, var19, 0) * 3 + 15728880) / 4);
-                                var8.color(var39, var39, var39, ((1.0F - var38 * var38) * 0.3F + 0.5F) * var2);
+                                float var47 = ((this.ticks & 511) + var1) / 512.0F;
+                                float var48 = this.random.nextFloat() + var19 * 0.01F * (float)this.random.nextGaussian();
+                                float var34 = this.random.nextFloat() + var19 * (float)this.random.nextGaussian() * 0.001F;
+                                double var49 = var21 + 0.5F - var41.x;
+                                double var50 = var20 + 0.5F - var41.z;
+                                float var39 = MathHelper.sqrt(var49 * var49 + var50 * var50) / var16;
+                                float var40 = 1.0F;
+                                var8.brightness((var42.getLightColor(var21, var30, var20, 0) * 3 + 15728880) / 4);
+                                var8.color(var40, var40, var40, ((1.0F - var39 * var39) * 0.3F + 0.5F) * var2);
                                 var8.offset(-var9 * 1.0, -var11 * 1.0, -var13 * 1.0);
-                                var8.vertex(var20 - var22 + 0.5, var26, var19 - var23 + 0.5, 0.0F * var28 + var46, var26 * var28 / 4.0F + var45 * var28 + var33);
-                                var8.vertex(var20 + var22 + 0.5, var26, var19 + var23 + 0.5, 1.0F * var28 + var46, var26 * var28 / 4.0F + var45 * var28 + var33);
-                                var8.vertex(var20 + var22 + 0.5, var27, var19 + var23 + 0.5, 1.0F * var28 + var46, var27 * var28 / 4.0F + var45 * var28 + var33);
-                                var8.vertex(var20 - var22 + 0.5, var27, var19 - var23 + 0.5, 0.0F * var28 + var46, var27 * var28 / 4.0F + var45 * var28 + var33);
+                                var8.vertex(var21 - var23 + 0.5, var27, var20 - var24 + 0.5, 0.0F * var29 + var48, var27 * var29 / 4.0F + var47 * var29 + var34);
+                                var8.vertex(var21 + var23 + 0.5, var27, var20 + var24 + 0.5, 1.0F * var29 + var48, var27 * var29 / 4.0F + var47 * var29 + var34);
+                                var8.vertex(var21 + var23 + 0.5, var28, var20 + var24 + 0.5, 1.0F * var29 + var48, var28 * var29 / 4.0F + var47 * var29 + var34);
+                                var8.vertex(var21 - var23 + 0.5, var28, var20 - var24 + 0.5, 0.0F * var29 + var48, var28 * var29 / 4.0F + var47 * var29 + var34);
                                 var8.offset(0.0, 0.0, 0.0);
                             }
                         }
@@ -1139,7 +1149,7 @@ public class GameRenderer {
                 }
             }
 
-            if (var17 >= 0) {
+            if (var18 >= 0) {
                 var8.end();
             }
 

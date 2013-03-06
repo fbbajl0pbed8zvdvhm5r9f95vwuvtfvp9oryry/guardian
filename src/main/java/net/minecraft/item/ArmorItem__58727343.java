@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import java.util.List;
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.entity.EntityFilter__CanPickUpItemsFilter;
 import net.minecraft.entity.mob.MobEntity;
@@ -12,7 +13,7 @@ import net.minecraft.world.IBlockSource;
 final class ArmorItem__58727343 extends DispenseItemBehavior {
     @Override
     protected ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        Direction var3 = Direction.byId(var1.getBlockMetadata());
+        Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         int var4 = var1.getBlockX() + var3.getOffsetX();
         int var5 = var1.getBlockY() + var3.getOffsetY();
         int var6 = var1.getBlockZ() + var3.getOffsetZ();

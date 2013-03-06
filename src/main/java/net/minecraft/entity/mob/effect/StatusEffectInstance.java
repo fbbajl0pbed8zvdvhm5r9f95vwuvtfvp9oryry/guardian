@@ -1,5 +1,7 @@
 package net.minecraft.entity.mob.effect;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 
@@ -9,6 +11,8 @@ public class StatusEffectInstance {
     private int amplifier;
     private boolean splash;
     private boolean ambient;
+    @Environment(EnvType.CLIENT)
+    private boolean permanent;
 
     public StatusEffectInstance(int var1, int var2) {
         this(var1, var2, 0);
@@ -141,6 +145,16 @@ public class StatusEffectInstance {
         int var3 = var0.getInt("Duration");
         boolean var4 = var0.getBoolean("Ambient");
         return new StatusEffectInstance(var1, var3, var2, var4);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setPermanent(boolean var1) {
+        this.permanent = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isPermanent() {
+        return this.permanent;
     }
 }
 

@@ -13,12 +13,12 @@ public class DispenseItemBehavior implements DispenseBehavior {
     public final ItemStack dispense(IBlockSource var1, ItemStack var2) {
         ItemStack var3 = this.dispenseItem(var1, var2);
         this.playSound(var1);
-        this.doWorldEvent(var1, Direction.byId(var1.getBlockMetadata()));
+        this.doWorldEvent(var1, DispenserBlock.getDirection(var1.getBlockMetadata()));
         return var3;
     }
 
     protected ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        Direction var3 = Direction.byId(var1.getBlockMetadata());
+        Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         IPosition var4 = DispenserBlock.getDispensePos(var1);
         ItemStack var5 = var2.split(1);
         spawnItem(var1.getWorld(), var5, 6, var3, var4);
