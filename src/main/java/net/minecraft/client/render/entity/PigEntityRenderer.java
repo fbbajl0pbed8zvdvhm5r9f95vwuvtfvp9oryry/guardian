@@ -13,8 +13,12 @@ public class PigEntityRenderer extends MobEntityRenderer {
     }
 
     protected int method_1579(PigEntity var1, int var2, float var3) {
-        this.method_1529("/mob/saddle.png");
-        return var2 == 0 && var1.isSaddled() ? 1 : -1;
+        if (var2 == 0 && var1.isSaddled()) {
+            this.method_1529("/mob/saddle.png");
+            return 1;
+        } else {
+            return -1;
+        }
     }
 
     public void render(PigEntity var1, double var2, double var4, double var6, float var8, float var9) {

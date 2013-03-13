@@ -10,6 +10,7 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.TextureManager;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Tessellator;
@@ -19,13 +20,11 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
     private int[] characterWidths = new int[256];
-    public int field_1140 = 0;
     public int fontHeight = 9;
     public Random random = new Random();
     private byte[] glyphWidths = new byte[65536];
-    private final int[] field_1145 = new int[256];
     private int[] colorCodes = new int[32];
-    private int field_1147;
+    private final String field_5714;
     private final TextureManager field_1148;
     private float x;
     private float y;
@@ -44,82 +43,98 @@ public class TextRenderer {
 
     TextRenderer() {
         this.field_1148 = null;
+        this.field_5714 = null;
     }
 
     public TextRenderer(GameOptions var1, String var2, TextureManager var3, boolean var4) {
+        this.field_5714 = var2;
         this.field_1148 = var3;
         this.unicode = var4;
+        this.method_4940();
+        var3.method_5146(var2);
 
-        BufferedImage var5;
+        for (int var5 = 0; var5 < 32; var5++) {
+            int var6 = (var5 >> 3 & 1) * 85;
+            int var7 = (var5 >> 2 & 1) * 170 + var6;
+            int var8 = (var5 >> 1 & 1) * 170 + var6;
+            int var9 = (var5 >> 0 & 1) * 170 + var6;
+            if (var5 == 6) {
+                var7 += 85;
+            }
+
+            if (var1.anaglyph3d) {
+                int var10 = (var7 * 30 + var8 * 59 + var9 * 11) / 100;
+                int var11 = (var7 * 30 + var8 * 70) / 100;
+                int var12 = (var7 * 30 + var9 * 70) / 100;
+                var7 = var10;
+                var8 = var11;
+                var9 = var12;
+            }
+
+            if (var5 >= 16) {
+                var7 /= 4;
+                var8 /= 4;
+                var9 /= 4;
+            }
+
+            this.colorCodes[var5] = (var7 & 0xFF) << 16 | (var8 & 0xFF) << 8 | var9 & 0xFF;
+        }
+    }
+
+    public void method_4940() {
+        this.readGlyphSizes();
+        this.method_4941(this.field_5714);
+    }
+
+    private void method_4941(String var1) {
+        BufferedImage var2;
         try {
-            var5 = ImageIO.read(TextureManager.class.getResourceAsStream(var2));
-            InputStream var6 = TextureManager.class.getResourceAsStream("/font/glyph_sizes.bin");
-            var6.read(this.glyphWidths);
-        } catch (IOException var18) {
-            throw new RuntimeException(var18);
+            var2 = ImageIO.read(TextureManager.class.getResourceAsStream(var1));
+        } catch (IOException var15) {
+            throw new RuntimeException(var15);
         }
 
-        int var19 = var5.getWidth();
-        int var7 = var5.getHeight();
-        int[] var8 = new int[var19 * var7];
-        var5.getRGB(0, 0, var19, var7, var8, 0, var19);
+        int var3 = var2.getWidth();
+        int var4 = var2.getHeight();
+        int[] var5 = new int[var3 * var4];
+        var2.getRGB(0, 0, var3, var4, var5, 0, var3);
 
-        for (int var9 = 0; var9 < 256; var9++) {
-            int var10 = var9 % 16;
-            int var11 = var9 / 16;
+        for (int var6 = 0; var6 < 256; var6++) {
+            int var7 = var6 % 16;
+            int var8 = var6 / 16;
 
-            int var12;
-            for (var12 = 7; var12 >= 0; var12--) {
-                int var13 = var10 * 8 + var12;
-                boolean var14 = true;
+            int var9;
+            for (var9 = 7; var9 >= 0; var9--) {
+                int var10 = var7 * 8 + var9;
+                boolean var11 = true;
 
-                for (int var15 = 0; var15 < 8 && var14; var15++) {
-                    int var16 = (var11 * 8 + var15) * var19;
-                    int var17 = var8[var13 + var16] & 0xFF;
-                    if (var17 > 0) {
-                        var14 = false;
+                for (int var12 = 0; var12 < 8 && var11; var12++) {
+                    int var13 = (var8 * 8 + var12) * var3;
+                    int var14 = var5[var10 + var13] & 0xFF;
+                    if (var14 > 0) {
+                        var11 = false;
                     }
                 }
 
-                if (!var14) {
+                if (!var11) {
                     break;
                 }
             }
 
-            if (var9 == 32) {
-                var12 = 2;
+            if (var6 == 32) {
+                var9 = 2;
             }
 
-            this.characterWidths[var9] = var12 + 2;
+            this.characterWidths[var6] = var9 + 2;
         }
+    }
 
-        this.field_1140 = var3.bind(var5);
-
-        for (int var20 = 0; var20 < 32; var20++) {
-            int var21 = (var20 >> 3 & 1) * 85;
-            int var22 = (var20 >> 2 & 1) * 170 + var21;
-            int var23 = (var20 >> 1 & 1) * 170 + var21;
-            int var24 = (var20 >> 0 & 1) * 170 + var21;
-            if (var20 == 6) {
-                var22 += 85;
-            }
-
-            if (var1.anaglyph3d) {
-                int var25 = (var22 * 30 + var23 * 59 + var24 * 11) / 100;
-                int var26 = (var22 * 30 + var23 * 70) / 100;
-                int var27 = (var22 * 30 + var24 * 70) / 100;
-                var22 = var25;
-                var23 = var26;
-                var24 = var27;
-            }
-
-            if (var20 >= 16) {
-                var22 /= 4;
-                var23 /= 4;
-                var24 /= 4;
-            }
-
-            this.colorCodes[var20] = (var22 & 0xFF) << 16 | (var23 & 0xFF) << 8 | var24 & 0xFF;
+    private void readGlyphSizes() {
+        try {
+            InputStream var1 = Minecraft.getMinecraft().texturePackManager.getCurrentTexturePack().openStream("/font/glyph_sizes.bin");
+            var1.read(this.glyphWidths);
+        } catch (IOException var2) {
+            throw new RuntimeException(var2);
         }
     }
 
@@ -135,11 +150,7 @@ public class TextRenderer {
         float var3 = var1 % 16 * 8;
         float var4 = var1 / 16 * 8;
         float var5 = var2 ? 1.0F : 0.0F;
-        if (this.field_1147 != this.field_1140) {
-            GL11.glBindTexture(3553, this.field_1140);
-            this.field_1147 = this.field_1140;
-        }
-
+        this.field_1148.method_5146(this.field_5714);
         float var6 = this.characterWidths[var1] - 0.01F;
         GL11.glBegin(5);
         GL11.glTexCoord2f(var3 / 128.0F, var4 / 128.0F);
@@ -155,17 +166,8 @@ public class TextRenderer {
     }
 
     private void bindPageTexture(int var1) {
-        String var3 = String.format("/font/glyph_%02X.png", var1);
-
-        BufferedImage var2;
-        try {
-            var2 = ImageIO.read(TextureManager.class.getResourceAsStream(var3));
-        } catch (IOException var5) {
-            throw new RuntimeException(var5);
-        }
-
-        this.field_1145[var1] = this.field_1148.bind(var2);
-        this.field_1147 = this.field_1145[var1];
+        String var2 = String.format("/font/glyph_%02X.png", var1);
+        this.field_1148.method_5146(var2);
     }
 
     private float drawLayerUnicode(char var1, boolean var2) {
@@ -174,15 +176,7 @@ public class TextRenderer {
         }
 
         int var3 = var1 / 256;
-        if (this.field_1145[var3] == 0) {
-            this.bindPageTexture(var3);
-        }
-
-        if (this.field_1147 != this.field_1145[var3]) {
-            GL11.glBindTexture(3553, this.field_1145[var3]);
-            this.field_1147 = this.field_1145[var3];
-        }
-
+        this.bindPageTexture(var3);
         int var4 = this.glyphWidths[var1] >>> 4;
         int var5 = this.glyphWidths[var1] & 15;
         float var6 = var4;
@@ -292,35 +286,35 @@ public class TextRenderer {
         for (int var3 = 0; var3 < var1.length(); var3++) {
             char var4 = var1.charAt(var3);
             if (var4 == 167 && var3 + 1 < var1.length()) {
-                int var9 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
-                if (var9 < 16) {
+                int var11 = "0123456789abcdefklmnor".indexOf(var1.toLowerCase().charAt(var3 + 1));
+                if (var11 < 16) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
                     this.underline = false;
                     this.italic = false;
-                    if (var9 < 0 || var9 > 15) {
-                        var9 = 15;
+                    if (var11 < 0 || var11 > 15) {
+                        var11 = 15;
                     }
 
                     if (var2) {
-                        var9 += 16;
+                        var11 += 16;
                     }
 
-                    int var11 = this.colorCodes[var9];
-                    this.color = var11;
-                    GL11.glColor4f((var11 >> 16) / 255.0F, (var11 >> 8 & 0xFF) / 255.0F, (var11 & 0xFF) / 255.0F, this.alpha);
-                } else if (var9 == 16) {
+                    int var13 = this.colorCodes[var11];
+                    this.color = var13;
+                    GL11.glColor4f((var13 >> 16) / 255.0F, (var13 >> 8 & 0xFF) / 255.0F, (var13 & 0xFF) / 255.0F, this.alpha);
+                } else if (var11 == 16) {
                     this.obfuscated = true;
-                } else if (var9 == 17) {
+                } else if (var11 == 17) {
                     this.bold = true;
-                } else if (var9 == 18) {
+                } else if (var11 == 18) {
                     this.strikethrough = true;
-                } else if (var9 == 19) {
+                } else if (var11 == 19) {
                     this.underline = true;
-                } else if (var9 == 20) {
+                } else if (var11 == 20) {
                     this.italic = true;
-                } else if (var9 == 21) {
+                } else if (var11 == 21) {
                     this.obfuscated = false;
                     this.bold = false;
                     this.strikethrough = false;
@@ -341,40 +335,62 @@ public class TextRenderer {
                     var5 = var6;
                 }
 
-                float var10 = this.method_952(var5, var4, this.italic);
+                float var12 = this.unicode ? 0.5F : 1.0F;
+                boolean var7 = (var5 <= 0 || this.unicode) && var2;
+                if (var7) {
+                    this.x -= var12;
+                    this.y -= var12;
+                }
+
+                float var8 = this.method_952(var5, var4, this.italic);
+                if (var7) {
+                    this.x += var12;
+                    this.y += var12;
+                }
+
                 if (this.bold) {
-                    this.x++;
+                    this.x += var12;
+                    if (var7) {
+                        this.x -= var12;
+                        this.y -= var12;
+                    }
+
                     this.method_952(var5, var4, this.italic);
-                    this.x--;
-                    var10++;
+                    this.x -= var12;
+                    if (var7) {
+                        this.x += var12;
+                        this.y += var12;
+                    }
+
+                    var8++;
                 }
 
                 if (this.strikethrough) {
-                    Tessellator var7 = Tessellator.INSTANCE;
+                    Tessellator var9 = Tessellator.INSTANCE;
                     GL11.glDisable(3553);
-                    var7.begin();
-                    var7.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
-                    var7.vertex(this.x + var10, this.y + this.fontHeight / 2, 0.0);
-                    var7.vertex(this.x + var10, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var7.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
-                    var7.end();
+                    var9.begin();
+                    var9.vertex(this.x, this.y + this.fontHeight / 2, 0.0);
+                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2, 0.0);
+                    var9.vertex(this.x + var8, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var9.vertex(this.x, this.y + this.fontHeight / 2 - 1.0F, 0.0);
+                    var9.end();
                     GL11.glEnable(3553);
                 }
 
                 if (this.underline) {
-                    Tessellator var12 = Tessellator.INSTANCE;
+                    Tessellator var14 = Tessellator.INSTANCE;
                     GL11.glDisable(3553);
-                    var12.begin();
-                    int var8 = this.underline ? -1 : 0;
-                    var12.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
-                    var12.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
-                    var12.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
-                    var12.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
-                    var12.end();
+                    var14.begin();
+                    int var10 = this.underline ? -1 : 0;
+                    var14.vertex(this.x + var10, this.y + this.fontHeight, 0.0);
+                    var14.vertex(this.x + var8, this.y + this.fontHeight, 0.0);
+                    var14.vertex(this.x + var8, this.y + this.fontHeight - 1.0F, 0.0);
+                    var14.vertex(this.x + var10, this.y + this.fontHeight - 1.0F, 0.0);
+                    var14.end();
                     GL11.glEnable(3553);
                 }
 
-                this.x += (int)var10;
+                this.x += (int)var8;
             }
         }
     }
@@ -394,7 +410,6 @@ public class TextRenderer {
             return 0;
         }
 
-        this.field_1147 = 0;
         if ((var4 & -67108864) == 0) {
             var4 |= -16777216;
         }

@@ -11,8 +11,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.minecraft.util.collection.LowercaseMap;
 
 public class BannedIpList {
@@ -87,7 +85,7 @@ public class BannedIpList {
                     }
                 }
             } catch (IOException var5) {
-                Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not load ban list", var5);
+                MinecraftServer.getServer().getLogManager().severe("Could not load ban list", var5);
             }
         }
     }
@@ -102,7 +100,7 @@ public class BannedIpList {
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.file, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "1.4.7");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "1.5");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }
@@ -113,7 +111,7 @@ public class BannedIpList {
 
             var2.close();
         } catch (IOException var5) {
-            Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not save ban list", var5);
+            MinecraftServer.getServer().getLogManager().severe("Could not save ban list", var5);
         }
     }
 }

@@ -391,11 +391,11 @@ public class SurfaceChunkGenerator implements ChunkProvider {
             for (int var23 = 0; var23 < 16; var23++) {
                 int var26 = this.world.getSurfaceY(var4 + var20, var5 + var23);
                 if (this.world.method_3730(var20 + var4, var26 - 1, var23 + var5)) {
-                    this.world.method_3690(var20 + var4, var26 - 1, var23 + var5, Block.ICE.id);
+                    this.world.method_4721(var20 + var4, var26 - 1, var23 + var5, Block.ICE.id, 0, 2);
                 }
 
                 if (this.world.canSnowLand(var20 + var4, var26, var23 + var5)) {
-                    this.world.method_3690(var20 + var4, var26, var23 + var5, Block.SNOW_LAYER.id);
+                    this.world.method_4721(var20 + var4, var26, var23 + var5, Block.SNOW_LAYER.id, 0, 2);
                 }
             }
         }

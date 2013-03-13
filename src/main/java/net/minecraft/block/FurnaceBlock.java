@@ -6,24 +6,30 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FurnaceBlock extends BlockWithEntity {
-    private Random field_280 = new Random();
+    private final Random field_280 = new Random();
     private final boolean isLit;
     private static boolean keepInventory = false;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5553;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5554;
 
     protected FurnaceBlock(int var1, boolean var2) {
         super(var1, Material.STONE);
         this.isLit = var2;
-        this.field_439 = 45;
     }
 
     @Override
@@ -60,25 +66,28 @@ public class FurnaceBlock extends BlockWithEntity {
                 var9 = 4;
             }
 
-            var1.method_3672(var2, var3, var4, var9);
+            var1.method_4718(var2, var3, var4, var9, 2);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_439(BlockView var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 1) {
-            return this.field_439 + 17;
-        } else if (var5 == 0) {
-            return this.field_439 + 17;
+    public Texture getTexture(int var1, int var2) {
+        if (var1 == 1) {
+            return this.field_5553;
+        } else if (var1 == 0) {
+            return this.field_5553;
         } else {
-            int var6 = var1.getBlockData(var2, var3, var4);
-            if (var5 != var6) {
-                return this.field_439;
-            } else {
-                return this.isLit ? this.field_439 + 16 : this.field_439 - 1;
-            }
+            return var1 != var2 ? this.side : this.field_5554;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("furnace_side");
+        this.field_5554 = var1.registerTexture(this.isLit ? "furnace_front_lit" : "furnace_front");
+        this.field_5553 = var1.registerTexture("furnace_top");
     }
 
     @Environment(EnvType.CLIENT)
@@ -108,17 +117,6 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public int method_395(int var1) {
-        if (var1 == 1) {
-            return this.field_439 + 17;
-        } else if (var1 == 0) {
-            return this.field_439 + 17;
-        } else {
-            return var1 == 3 ? this.field_439 - 1 : this.field_439;
-        }
-    }
-
-    @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var1.isClient) {
             return true;
@@ -137,13 +135,13 @@ public class FurnaceBlock extends BlockWithEntity {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         keepInventory = true;
         if (var0) {
-            var1.method_3690(var2, var3, var4, Block.LIT_FURNACE.id);
+            var1.method_4719(var2, var3, var4, Block.LIT_FURNACE.id);
         } else {
-            var1.method_3690(var2, var3, var4, Block.FURNACE.id);
+            var1.method_4719(var2, var3, var4, Block.FURNACE.id);
         }
 
         keepInventory = false;
-        var1.method_3672(var2, var3, var4, var5);
+        var1.method_4718(var2, var3, var4, var5, 2);
         if (var6 != null) {
             var6.cancelRemoval();
             var1.method_3603(var2, var3, var4, var6);
@@ -151,27 +149,31 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return new FurnaceBlockEntity();
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var6 == 0) {
-            var1.method_3672(var2, var3, var4, 2);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        if (var7 == 0) {
+            var1.method_4718(var2, var3, var4, 2, 2);
         }
 
-        if (var6 == 1) {
-            var1.method_3672(var2, var3, var4, 5);
+        if (var7 == 1) {
+            var1.method_4718(var2, var3, var4, 5, 2);
         }
 
-        if (var6 == 2) {
-            var1.method_3672(var2, var3, var4, 3);
+        if (var7 == 2) {
+            var1.method_4718(var2, var3, var4, 3, 2);
         }
 
-        if (var6 == 3) {
-            var1.method_3672(var2, var3, var4, 4);
+        if (var7 == 3) {
+            var1.method_4718(var2, var3, var4, 4, 2);
+        }
+
+        if (var6.hasCustomName()) {
+            ((FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getCustomName());
         }
     }
 
@@ -211,6 +213,16 @@ public class FurnaceBlock extends BlockWithEntity {
         }
 
         super.method_411(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
+    }
+
+    @Override
+    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
+        return ScreenHandler.calculateComparatorOutput((Inventory)var1.getBlockEntity(var2, var3, var4));
     }
 }
 

@@ -9,6 +9,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathAwareEntity {
+    private float field_6114 = -1.0F;
+    private float field_6115;
+
     public PassiveEntity(World var1) {
         super(var1);
     }
@@ -26,6 +29,10 @@ public abstract class PassiveEntity extends PathAwareEntity {
                     var4.setAge(-24000);
                     var4.refreshPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
                     this.world.spawnEntity(var4);
+                    if (var2.hasCustomName()) {
+                        var4.method_5397(var2.getCustomName());
+                    }
+
                     if (!var1.abilities.creativeMode) {
                         var2.count--;
                         if (var2.count <= 0) {
@@ -51,6 +58,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
 
     public void setAge(int var1) {
         this.dataTracker.setProperty(12, var1);
+        this.method_5377(this.method_2662());
     }
 
     @Override
@@ -68,17 +76,39 @@ public abstract class PassiveEntity extends PathAwareEntity {
     @Override
     public void method_2651() {
         super.method_2651();
-        int var1 = this.age();
-        if (var1 < 0) {
-            this.setAge(++var1);
-        } else if (var1 > 0) {
-            this.setAge(--var1);
+        if (this.world.isClient) {
+            this.method_5377(this.method_2662());
+        } else {
+            int var1 = this.age();
+            if (var1 < 0) {
+                this.setAge(++var1);
+            } else if (var1 > 0) {
+                this.setAge(--var1);
+            }
         }
     }
 
     @Override
     public boolean method_2662() {
         return this.age() < 0;
+    }
+
+    public void method_5377(boolean var1) {
+        this.method_5378(var1 ? 0.5F : 1.0F);
+    }
+
+    @Override
+    protected final void setBounds(float var1, float var2) {
+        boolean var3 = this.field_6114 > 0.0F;
+        this.field_6114 = var1;
+        this.field_6115 = var2;
+        if (!var3) {
+            this.method_5378(1.0F);
+        }
+    }
+
+    private void method_5378(float var1) {
+        super.setBounds(this.field_6114 * var1, this.field_6115 * var1);
     }
 }
 

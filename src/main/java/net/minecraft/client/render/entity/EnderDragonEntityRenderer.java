@@ -45,13 +45,13 @@ public class EnderDragonEntityRenderer extends MobEntityRenderer {
             GL11.glDepthFunc(515);
             GL11.glEnable(3008);
             GL11.glAlphaFunc(516, var8);
-            this.method_1530(var1.skinUrl, "/mob/enderdragon/shuffle.png");
+            this.method_1529("/mob/enderdragon/shuffle.png");
             this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
             GL11.glAlphaFunc(516, 0.1F);
             GL11.glDepthFunc(514);
         }
 
-        this.method_1530(var1.skinUrl, var1.getTexture());
+        this.method_1529(var1.getTexture());
         this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
         if (var1.hurtTime > 0) {
             GL11.glDepthFunc(514);

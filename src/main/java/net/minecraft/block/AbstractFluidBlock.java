@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -11,8 +13,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class AbstractFluidBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture[] textures;
+
     protected AbstractFluidBlock(int var1, Material var2) {
-        super(var1, (var2 == Material.LAVA ? 14 : 12) * 16 + 13, var2);
+        super(var1, var2);
         float var3 = 0.0F;
         float var4 = 0.0F;
         this.setBoundingBox(0.0F + var4, 0.0F + var3, 0.0F + var4, 1.0F + var4, 1.0F + var3, 1.0F + var4);
@@ -61,13 +66,14 @@ public abstract class AbstractFluidBlock extends Block {
         return (var0 + 1) / 9.0F;
     }
 
-    @Override
-    public int method_395(int var1) {
-        return var1 != 0 && var1 != 1 ? this.field_439 + 1 : this.field_439;
-    }
-
     protected int method_332(World var1, int var2, int var3, int var4) {
         return var1.getMaterial(var2, var3, var4) == this.material ? var1.getBlockData(var2, var3, var4) : -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return var1 != 0 && var1 != 1 ? this.textures[1] : this.textures[0];
     }
 
     protected int method_331(BlockView var1, int var2, int var3, int var4) {
@@ -110,6 +116,11 @@ public abstract class AbstractFluidBlock extends Block {
         }
     }
 
+    @Override
+    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+        return null;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
@@ -121,11 +132,6 @@ public abstract class AbstractFluidBlock extends Block {
         } else {
             return var6 == Material.ICE ? false : super.shouldRenderSide(var1, var2, var3, var4, var5);
         }
-    }
-
-    @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        return null;
     }
 
     @Override
@@ -233,17 +239,14 @@ public abstract class AbstractFluidBlock extends Block {
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         if (this.material == Material.WATER) {
             return 5;
+        } else if (this.material == Material.LAVA) {
+            return var1.dimension.hasNoSkylight ? 10 : 30;
         } else {
-            return this.material == Material.LAVA ? 30 : 0;
+            return 0;
         }
-    }
-
-    @Override
-    public void breakNaturally(World var1, int var2, int var3, int var4) {
-        this.method_335(var1, var2, var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -385,14 +388,19 @@ public abstract class AbstractFluidBlock extends Block {
     public static double method_329(BlockView var0, int var1, int var2, int var3, Material var4) {
         Vec3d var5 = null;
         if (var4 == Material.WATER) {
-            var5 = ((AbstractFluidBlock)Block.field_334).method_333(var0, var1, var2, var3);
+            var5 = Block.FLOWING_WATER.method_333(var0, var1, var2, var3);
         }
 
         if (var4 == Material.LAVA) {
-            var5 = ((AbstractFluidBlock)Block.field_336).method_333(var0, var1, var2, var3);
+            var5 = Block.FLOWING_LAVA.method_333(var0, var1, var2, var3);
         }
 
         return var5.x == 0.0 && var5.z == 0.0 ? -1000.0 : Math.atan2(var5.z, var5.x) - (Math.PI / 2);
+    }
+
+    @Override
+    public void breakNaturally(World var1, int var2, int var3, int var4) {
+        this.method_335(var1, var2, var3, var4);
     }
 
     @Override
@@ -427,9 +435,9 @@ public abstract class AbstractFluidBlock extends Block {
                 if (var5) {
                     int var6 = var1.getBlockData(var2, var3, var4);
                     if (var6 == 0) {
-                        var1.method_3690(var2, var3, var4, Block.OBSIDIAN.id);
+                        var1.method_4719(var2, var3, var4, Block.OBSIDIAN.id);
                     } else if (var6 <= 4) {
-                        var1.method_3690(var2, var3, var4, Block.STONE_BRICKS.id);
+                        var1.method_4719(var2, var3, var4, Block.STONE_BRICKS.id);
                     }
 
                     this.method_334(var1, var2, var3, var4);
@@ -443,6 +451,29 @@ public abstract class AbstractFluidBlock extends Block {
 
         for (int var5 = 0; var5 < 8; var5++) {
             var1.spawnParticle("largesmoke", var2 + Math.random(), var3 + 1.2, var4 + Math.random(), 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        if (this.material == Material.LAVA) {
+            this.textures = new Texture[]{var1.registerTexture("lava"), var1.registerTexture("lava_flow")};
+        } else {
+            this.textures = new Texture[]{var1.registerTexture("water"), var1.registerTexture("water_flow")};
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Texture getTexture(String var0) {
+        if (var0 == "water") {
+            return Block.FLOWING_WATER.textures[0];
+        } else if (var0 == "water_flow") {
+            return Block.FLOWING_WATER.textures[1];
+        } else if (var0 == "lava") {
+            return Block.FLOWING_LAVA.textures[0];
+        } else {
+            return var0 == "lava_flow" ? Block.FLOWING_LAVA.textures[1] : null;
         }
     }
 }

@@ -246,7 +246,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && this.isBreedingItem(var2) && this.age() == 0) {
+        if (var2 != null && this.isBreedingItem(var2) && this.age() == 0 && this.loveTicks <= 0) {
             if (!var1.abilities.creativeMode) {
                 var2.count--;
                 if (var2.count <= 0) {

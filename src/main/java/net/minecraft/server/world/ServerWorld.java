@@ -29,6 +29,8 @@ import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
+import net.minecraft.scoreboard.ScoreboardState;
+import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerWorldManager;
 import net.minecraft.util.ProgressListener;
@@ -40,9 +42,9 @@ import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.logging.LogManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
@@ -84,10 +86,11 @@ public class ServerWorld extends World {
         new WeightedRandomChestContent(Item.APPLE.id, 0, 2, 3, 5),
         new WeightedRandomChestContent(Item.BREAD.id, 0, 2, 3, 3)
     };
+    private ArrayList field_6084 = new ArrayList();
     private IntObjectStorage field_2818;
 
-    public ServerWorld(MinecraftServer var1, SaveHandler var2, String var3, int var4, LevelInfo var5, Profiler var6) {
-        super(var2, var3, var5, Dimension.getById(var4), var6);
+    public ServerWorld(MinecraftServer var1, SaveHandler var2, String var3, int var4, LevelInfo var5, Profiler var6, LogManager var7) {
+        super(var2, var3, var5, Dimension.getById(var4), var6, var7);
         this.server = var1;
         this.entityTracker = new EntityTracker(this);
         this.playerWorldManager = new PlayerWorldManager(this, var1.getPlayerManager().getViewDistance());
@@ -104,6 +107,15 @@ public class ServerWorld extends World {
         }
 
         this.portalTeleporter = new PortalTeleporter(this);
+        this.scoreboard = new ServerScoreboard(var1);
+        ScoreboardState var8 = (ScoreboardState)this.persistentStateManager.getOrCreate(ScoreboardState.class, "scoreboard");
+        if (var8 == null) {
+            var8 = new ScoreboardState();
+            this.persistentStateManager.replace("scoreboard", var8);
+        }
+
+        var8.setScoreboard(this.scoreboard);
+        ((ServerScoreboard)this.scoreboard).setScoreboardState(var8);
     }
 
     @Override
@@ -138,7 +150,6 @@ public class ServerWorld extends World {
             this.ambientDarkness = var4;
         }
 
-        this.method_2131();
         this.levelProperties.setTime(this.levelProperties.getTime() + 1L);
         this.levelProperties.setDayTime(this.levelProperties.getTimeOfDay() + 1L);
         this.profiler.swap("tickPending");
@@ -263,11 +274,11 @@ public class ServerWorld extends World {
                 int var23 = var19 >> 8 & 15;
                 int var25 = this.getSurfaceY(var21 + var5, var23 + var6);
                 if (this.method_3732(var21 + var5, var25 - 1, var23 + var6)) {
-                    this.method_3690(var21 + var5, var25 - 1, var23 + var6, Block.ICE.id);
+                    this.method_4719(var21 + var5, var25 - 1, var23 + var6, Block.ICE.id);
                 }
 
                 if (this.isRaining() && this.canSnowLand(var21 + var5, var25, var23 + var6)) {
-                    this.method_3690(var21 + var5, var25, var23 + var6, Block.SNOW_LAYER.id);
+                    this.method_4719(var21 + var5, var25, var23 + var6, Block.SNOW_LAYER.id);
                 }
 
                 if (this.isRaining()) {
@@ -307,6 +318,12 @@ public class ServerWorld extends World {
     }
 
     @Override
+    public boolean method_4713(int var1, int var2, int var3, int var4) {
+        ScheduledTick var5 = new ScheduledTick(var1, var2, var3, var4);
+        return this.field_6084.contains(var5);
+    }
+
+    @Override
     public void method_3599(int var1, int var2, int var3, int var4, int var5) {
         this.method_4682(var1, var2, var3, var4, var5, 0);
     }
@@ -314,7 +331,7 @@ public class ServerWorld extends World {
     @Override
     public void method_4682(int var1, int var2, int var3, int var4, int var5, int var6) {
         ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
-        byte var8 = 8;
+        byte var8 = 0;
         if (this.immediateUpdates && var4 > 0) {
             if (Block.BLOCKS[var4].doImmediateUpdates()) {
                 if (this.isRegionLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
@@ -344,15 +361,16 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public void method_3653(int var1, int var2, int var3, int var4, int var5) {
-        ScheduledTick var6 = new ScheduledTick(var1, var2, var3, var4);
+    public void method_3653(int var1, int var2, int var3, int var4, int var5, int var6) {
+        ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
+        var7.setPriority(var6);
         if (var4 > 0) {
-            var6.setTime(var5 + this.levelProperties.getTime());
+            var7.setTime(var5 + this.levelProperties.getTime());
         }
 
-        if (!this.field_2811.contains(var6)) {
-            this.field_2811.add(var6);
-            this.scheduledTicks.add(var6);
+        if (!this.field_2811.contains(var7)) {
+            this.field_2811.add(var7);
+            this.scheduledTicks.add(var7);
         }
     }
 
@@ -384,6 +402,8 @@ public class ServerWorld extends World {
             var2 = 1000;
         }
 
+        this.profiler.push("cleaning");
+
         for (int var3 = 0; var3 < var2; var3++) {
             ScheduledTick var4 = (ScheduledTick)this.scheduledTicks.first();
             if (!var1 && var4.time > this.levelProperties.getTime()) {
@@ -392,30 +412,44 @@ public class ServerWorld extends World {
 
             this.scheduledTicks.remove(var4);
             this.field_2811.remove(var4);
-            byte var5 = 8;
-            if (this.isRegionLoaded(var4.x - var5, var4.y - var5, var4.z - var5, var4.x + var5, var4.y + var5, var4.z + var5)) {
-                int var6 = this.getBlock(var4.x, var4.y, var4.z);
-                if (var6 == var4.blockId && var6 > 0) {
+            this.field_6084.add(var4);
+        }
+
+        this.profiler.pop();
+        this.profiler.push("ticking");
+        Iterator var14 = this.field_6084.iterator();
+
+        while (var14.hasNext()) {
+            ScheduledTick var15 = (ScheduledTick)var14.next();
+            var14.remove();
+            byte var5 = 0;
+            if (this.isRegionLoaded(var15.x - var5, var15.y - var5, var15.z - var5, var15.x + var5, var15.y + var5, var15.z + var5)) {
+                int var6 = this.getBlock(var15.x, var15.y, var15.z);
+                if (var6 > 0 && Block.isEqual(var6, var15.blockId)) {
                     try {
-                        Block.BLOCKS[var6].onTick(this, var4.x, var4.y, var4.z, this.random);
+                        Block.BLOCKS[var6].onTick(this, var15.x, var15.y, var15.z, this.random);
                     } catch (Throwable var13) {
                         CrashReport var8 = CrashReport.create(var13, "Exception while ticking a block");
                         CrashReportSection var9 = var8.addElement("Block being ticked");
 
                         int var10;
                         try {
-                            var10 = this.getBlockData(var4.x, var4.y, var4.z);
+                            var10 = this.getBlockData(var15.x, var15.y, var15.z);
                         } catch (Throwable var12) {
                             var10 = -1;
                         }
 
-                        CrashReportSection.addBlock(var9, var4.x, var4.y, var4.z, var6, var10);
+                        CrashReportSection.addBlock(var9, var15.x, var15.y, var15.z, var6, var10);
                         throw new CrashException(var8);
                     }
                 }
+            } else {
+                this.method_3599(var15.x, var15.y, var15.z, var15.blockId, 0);
             }
         }
 
+        this.profiler.pop();
+        this.field_6084.clear();
         return !this.scheduledTicks.isEmpty();
     }
 
@@ -423,25 +457,36 @@ public class ServerWorld extends World {
     public List getScheduledTicks(Chunk var1, boolean var2) {
         ArrayList var3 = null;
         ChunkPos var4 = var1.getChunkPos();
-        int var5 = var4.x << 4;
-        int var6 = var5 + 16;
-        int var7 = var4.z << 4;
-        int var8 = var7 + 16;
-        Iterator var9 = this.scheduledTicks.iterator();
+        int var5 = (var4.x << 4) - 2;
+        int var6 = var5 + 16 + 2;
+        int var7 = (var4.z << 4) - 2;
+        int var8 = var7 + 16 + 2;
 
-        while (var9.hasNext()) {
-            ScheduledTick var10 = (ScheduledTick)var9.next();
-            if (var10.x >= var5 && var10.x < var6 && var10.z >= var7 && var10.z < var8) {
-                if (var2) {
-                    this.field_2811.remove(var10);
-                    var9.remove();
+        for (int var9 = 0; var9 < 2; var9++) {
+            Iterator var10;
+            if (var9 == 0) {
+                var10 = this.scheduledTicks.iterator();
+            } else {
+                var10 = this.field_6084.iterator();
+                if (!this.field_6084.isEmpty()) {
+                    System.out.println(this.field_6084.size());
                 }
+            }
 
-                if (var3 == null) {
-                    var3 = new ArrayList();
+            while (var10.hasNext()) {
+                ScheduledTick var11 = (ScheduledTick)var10.next();
+                if (var11.x >= var5 && var11.x < var6 && var11.z >= var7 && var11.z < var8) {
+                    if (var2) {
+                        this.field_2811.remove(var11);
+                        var10.remove();
+                    }
+
+                    if (var3 == null) {
+                        var3 = new ArrayList();
+                    }
+
+                    var3.add(var11);
                 }
-
-                var3.add(var10);
             }
         }
 
@@ -489,13 +534,7 @@ public class ServerWorld extends World {
 
     @Override
     public boolean method_3637(PlayerEntity var1, int var2, int var3, int var4) {
-        int var5 = MathHelper.abs(var2 - this.levelProperties.getSpawnX());
-        int var6 = MathHelper.abs(var4 - this.levelProperties.getSpawnZ());
-        if (var5 > var6) {
-            var6 = var5;
-        }
-
-        return var6 > 16 || this.server.getPlayerManager().canCheat(var1.username) || this.server.isSinglePlayer();
+        return !this.server.method_5385(this, var2, var3, var4, var1);
     }
 
     @Override
@@ -532,7 +571,7 @@ public class ServerWorld extends World {
                 var6 = var5.x;
                 var8 = var5.z;
             } else {
-                System.out.println("Unable to find spawn biome");
+                this.getLogger().warn("Unable to find spawn biome");
             }
 
             int var9 = 0;
@@ -699,12 +738,9 @@ public class ServerWorld extends World {
 
     private boolean method_2137(BlockAction var1) {
         int var2 = this.getBlock(var1.method_3810(), var1.method_3811(), var1.method_3812());
-        if (var2 == var1.method_3815()) {
-            Block.BLOCKS[var2].method_435(this, var1.method_3810(), var1.method_3811(), var1.method_3812(), var1.getType(), var1.getData());
-            return true;
-        } else {
-            return false;
-        }
+        return var2 == var1.method_3815()
+            ? Block.BLOCKS[var2].method_435(this, var1.method_3810(), var1.method_3811(), var1.method_3812(), var1.getType(), var1.getData())
+            : false;
     }
 
     public void close() {

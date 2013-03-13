@@ -24,7 +24,7 @@ public class DeadbushFeature extends Feature {
             int var9 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var10 = var5 + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(var8, var9, var10) && Block.BLOCKS[this.field_4881].canStayPlaced(var1, var8, var9, var10)) {
-                var1.method_3652(var8, var9, var10, this.field_4881);
+                var1.method_4721(var8, var9, var10, this.field_4881, 0, 2);
             }
         }
 

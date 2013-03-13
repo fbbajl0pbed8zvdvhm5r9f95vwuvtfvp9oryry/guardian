@@ -45,7 +45,7 @@ public class BucketItem extends Item {
                 }
 
                 if (var2.getMaterial(var13, var14, var15) == Material.WATER && var2.getBlockData(var13, var14, var15) == 0) {
-                    var2.method_3690(var13, var14, var15, 0);
+                    var2.method_4722(var13, var14, var15);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -62,7 +62,7 @@ public class BucketItem extends Item {
                 }
 
                 if (var2.getMaterial(var13, var14, var15) == Material.LAVA && var2.getBlockData(var13, var14, var15) == 0) {
-                    var2.method_3690(var13, var14, var15, 0);
+                    var2.method_4722(var13, var14, var15);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -130,14 +130,14 @@ public class BucketItem extends Item {
             return false;
         }
 
-        if (var1.dimension.waterVaporizes && this.field_4170 == Block.field_334.id) {
+        if (var1.dimension.waterVaporizes && this.field_4170 == Block.FLOWING_WATER.id) {
             var1.playSound(var2 + 0.5, var4 + 0.5, var6 + 0.5, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
 
             for (int var11 = 0; var11 < 8; var11++) {
                 var1.spawnParticle("largesmoke", var8 + Math.random(), var9 + Math.random(), var10 + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
-            var1.method_3683(var8, var9, var10, this.field_4170, 0);
+            var1.method_4721(var8, var9, var10, this.field_4170, 0, 3);
         }
 
         return true;

@@ -11,22 +11,10 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.DispenserBlock;
-import net.minecraft.block.dispenser.ArrowDispenserBehavior;
-import net.minecraft.block.dispenser.BoatDispenserBehavior;
-import net.minecraft.block.dispenser.BucketDispenserBehavior;
-import net.minecraft.block.dispenser.EggDispenserBehavior;
-import net.minecraft.block.dispenser.FireballDispenserBehavior;
-import net.minecraft.block.dispenser.FireworksDispenserBehavior;
-import net.minecraft.block.dispenser.FluidDispenserBehavior;
-import net.minecraft.block.dispenser.MinecartDispenserBehavior;
-import net.minecraft.block.dispenser.PotionDispenserBehavior;
-import net.minecraft.block.dispenser.SnowballDispenserBehavior;
-import net.minecraft.block.dispenser.SpawnEggDispenserBehavior;
-import net.minecraft.block.dispenser.XPBottleDispenserBehavior;
+import net.minecraft.Bootstrap;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
-import net.minecraft.item.Item;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.server.command.CommandManager;
@@ -46,6 +34,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.server.PlayerCountProvider;
 import net.minecraft.util.crash.provider.server.ProfilerLocationProvider;
 import net.minecraft.util.crash.provider.server.ServerVec3dPoolSizeProvider;
+import net.minecraft.util.logging.LogManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -56,6 +45,7 @@ import net.minecraft.world.DemoServerWorld;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.MultiServerWorld;
 import net.minecraft.world.SaveHandler;
+import net.minecraft.world.World;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
@@ -64,7 +54,6 @@ import net.minecraft.world.level.storage.LevelStorageAccess;
 import net.minecraft.world.level.storage.WorldSaveException;
 
 public abstract class MinecraftServer implements CommandSource, Runnable, Snoopable {
-    public static Logger field_3848 = Logger.getLogger("Minecraft");
     private static MinecraftServer instance = null;
     private final LevelStorageAccess saveStorage;
     private final Snooper snooper = new Snooper("server", this);
@@ -121,30 +110,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     private void method_4501() {
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.ARROW, new ArrowDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.EGG, new EggDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.SNOWBALL, new SnowballDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.XP_BOTTLE, new XPBottleDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.POTION, new PotionDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.SPAWN_EGG, new SpawnEggDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.FIREWORKS, new FireworksDispenserBehavior(this));
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.FIREBALL, new FireballDispenserBehavior(this));
-        MinecartDispenserBehavior var1 = new MinecartDispenserBehavior(this);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART, var1);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART_CHEST, var1);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.MINECART_FURNACE, var1);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.BOAT, new BoatDispenserBehavior(this));
-        FluidDispenserBehavior var2 = new FluidDispenserBehavior(this);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.LAVA_BUCKET, var2);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.WATER_BUCKET, var2);
-        DispenserBlock.BEHAVIOR_REGISTRY.put(Item.BUCKET, new BucketDispenserBehavior(this));
+        Bootstrap.registerDispenserBehaviors();
     }
 
     protected abstract boolean setupServer();
 
     protected void upgradeWorld(String var1) {
         if (this.getSaveStorage().needsConversion(var1)) {
-            field_3848.info("Converting map!");
+            this.getLogManager().info("Converting map!");
             this.setServerOperation("menu.convertingLevel");
             this.getSaveStorage().convert(var1, new class_737(this));
         }
@@ -190,12 +163,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
             if (var10 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var10] = new DemoServerWorld(this, var7, var2, var11, this.profiler);
+                    this.worlds[var10] = new DemoServerWorld(this, var7, var2, var11, this.profiler, this.getLogManager());
                 } else {
-                    this.worlds[var10] = new ServerWorld(this, var7, var2, var11, var8, this.profiler);
+                    this.worlds[var10] = new ServerWorld(this, var7, var2, var11, var8, this.profiler, this.getLogManager());
                 }
             } else {
-                this.worlds[var10] = new MultiServerWorld(this, var7, var2, var11, var8, this.worlds[0], this.profiler);
+                this.worlds[var10] = new MultiServerWorld(this, var7, var2, var11, var8, this.worlds[0], this.profiler, this.getLogManager());
             }
 
             this.worlds[var10].addListener(new ServerWorldManager(this, this.worlds[var10]));
@@ -214,7 +187,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         int var5 = 0;
         this.setServerOperation("menu.generatingTerrain");
         byte var6 = 0;
-        field_3848.info("Preparing start region for level " + var6);
+        this.getLogManager().info("Preparing start region for level " + var6);
         ServerWorld var7 = this.worlds[var6];
         BlockPos var8 = var7.getWorldSpawnPos();
         long var9 = System.currentTimeMillis();
@@ -246,7 +219,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     protected void logProgress(String var1, int var2) {
         this.progressType = var1;
         this.progress = var2;
-        field_3848.info(var1 + ": " + var2 + "%");
+        this.getLogManager().info(var1 + ": " + var2 + "%");
     }
 
     protected void save() {
@@ -259,13 +232,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
             for (ServerWorld var5 : this.worlds) {
                 if (var5 != null) {
                     if (!var1) {
-                        field_3848.info("Saving chunks for level '" + var5.getLevelProperties().getLevelName() + "'/" + var5.dimension.getName());
+                        this.getLogManager().info("Saving chunks for level '" + var5.getLevelProperties().getLevelName() + "'/" + var5.dimension.getName());
                     }
 
                     try {
                         var5.method_2138(true, null);
                     } catch (WorldSaveException var7) {
-                        field_3848.warning(var7.getMessage());
+                        this.getLogManager().warn(var7.getMessage());
                     }
                 }
             }
@@ -274,18 +247,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     public void stopServer() {
         if (!this.shouldResetWorld) {
-            field_3848.info("Stopping server");
+            this.getLogManager().info("Stopping server");
             if (this.getLAN() != null) {
                 this.getLAN().stop();
             }
 
             if (this.playerManager != null) {
-                field_3848.info("Saving players");
+                this.getLogManager().info("Saving players");
                 this.playerManager.saveAllPlayerData();
                 this.playerManager.disconnectAllPlayers();
             }
 
-            field_3848.info("Saving worlds");
+            this.getLogManager().info("Saving worlds");
             this.saveWorlds(false);
 
             for (int var1 = 0; var1 < this.worlds.length; var1++) {
@@ -326,13 +299,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                     long var5 = System.currentTimeMillis();
                     long var7 = var5 - var1;
                     if (var7 > 2000L && var1 - this.lastWarnTime >= 15000L) {
-                        field_3848.warning("Can't keep up! Did the system time change, or is the server overloaded?");
+                        this.getLogManager().warn("Can't keep up! Did the system time change, or is the server overloaded?");
                         var7 = 2000L;
                         this.lastWarnTime = var1;
                     }
 
                     if (var7 < 0L) {
-                        field_3848.warning("Time ran backwards! Did the system time change?");
+                        this.getLogManager().warn("Time ran backwards! Did the system time change?");
                         var7 = 0L;
                     }
 
@@ -356,7 +329,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
             }
         } catch (Throwable var48) {
             var48.printStackTrace();
-            field_3848.log(Level.SEVERE, "Encountered an unexpected exception " + var48.getClass().getSimpleName(), var48);
+            this.getLogManager().severe("Encountered an unexpected exception " + var48.getClass().getSimpleName(), var48);
             CrashReport var2 = null;
             if (var48 instanceof CrashException) {
                 var2 = this.populateCrashReport(((CrashException)var48).getReport());
@@ -367,10 +340,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
             File var3 = new File(
                 new File(this.getRunDirectory(), "crash-reports"), "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
             );
-            if (var2.saveTo(var3)) {
-                field_3848.severe("This crash report has been saved to: " + var3.getAbsolutePath());
+            if (var2.method_5008(var3, this.getLogManager())) {
+                this.getLogManager().severe("This crash report has been saved to: " + var3.getAbsolutePath());
             } else {
-                field_3848.severe("We were unable to save this crash report to disk.");
+                this.getLogManager().severe("We were unable to save this crash report to disk.");
             }
 
             this.setCrashReport(var2);
@@ -510,78 +483,84 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
         Stats.method_2269();
+        LogManager var1 = null;
 
         try {
-            boolean var1 = !GraphicsEnvironment.isHeadless();
-            String var2 = null;
-            String var3 = ".";
-            String var4 = null;
-            boolean var5 = false;
+            boolean var2 = !GraphicsEnvironment.isHeadless();
+            String var3 = null;
+            String var4 = ".";
+            String var5 = null;
             boolean var6 = false;
-            int var7 = -1;
+            boolean var7 = false;
+            int var8 = -1;
 
-            for (int var8 = 0; var8 < var0.length; var8++) {
-                String var9 = var0[var8];
-                String var10 = var8 == var0.length - 1 ? null : var0[var8 + 1];
-                boolean var11 = false;
-                if (var9.equals("nogui") || var9.equals("--nogui")) {
-                    var1 = false;
-                } else if (var9.equals("--port") && var10 != null) {
-                    var11 = true;
+            for (int var9 = 0; var9 < var0.length; var9++) {
+                String var10 = var0[var9];
+                String var11 = var9 == var0.length - 1 ? null : var0[var9 + 1];
+                boolean var12 = false;
+                if (var10.equals("nogui") || var10.equals("--nogui")) {
+                    var2 = false;
+                } else if (var10.equals("--port") && var11 != null) {
+                    var12 = true;
 
                     try {
-                        var7 = Integer.parseInt(var10);
-                    } catch (NumberFormatException var13) {
+                        var8 = Integer.parseInt(var11);
+                    } catch (NumberFormatException var14) {
                     }
-                } else if (var9.equals("--singleplayer") && var10 != null) {
-                    var11 = true;
-                    var2 = var10;
-                } else if (var9.equals("--universe") && var10 != null) {
-                    var11 = true;
-                    var3 = var10;
-                } else if (var9.equals("--world") && var10 != null) {
-                    var11 = true;
-                    var4 = var10;
-                } else if (var9.equals("--demo")) {
-                    var5 = true;
-                } else if (var9.equals("--bonusChest")) {
+                } else if (var10.equals("--singleplayer") && var11 != null) {
+                    var12 = true;
+                    var3 = var11;
+                } else if (var10.equals("--universe") && var11 != null) {
+                    var12 = true;
+                    var4 = var11;
+                } else if (var10.equals("--world") && var11 != null) {
+                    var12 = true;
+                    var5 = var11;
+                } else if (var10.equals("--demo")) {
                     var6 = true;
+                } else if (var10.equals("--bonusChest")) {
+                    var7 = true;
                 }
 
-                if (var11) {
-                    var8++;
+                if (var12) {
+                    var9++;
                 }
             }
 
-            MinecraftDedicatedServer var15 = new MinecraftDedicatedServer(new File(var3));
-            if (var2 != null) {
-                var15.setUserName(var2);
+            MinecraftDedicatedServer var16 = new MinecraftDedicatedServer(new File(var4));
+            var1 = var16.getLogManager();
+            if (var3 != null) {
+                var16.setUserName(var3);
             }
 
-            if (var4 != null) {
-                var15.setLevelName(var4);
+            if (var5 != null) {
+                var16.setLevelName(var5);
             }
 
-            if (var7 >= 0) {
-                var15.setServerPort(var7);
-            }
-
-            if (var5) {
-                var15.setDemo(true);
+            if (var8 >= 0) {
+                var16.setServerPort(var8);
             }
 
             if (var6) {
-                var15.setForceWorldUpgrade(true);
+                var16.setDemo(true);
             }
 
-            if (var1) {
-                var15.createGui();
+            if (var7) {
+                var16.setForceWorldUpgrade(true);
             }
 
-            var15.startServerThread();
-            Runtime.getRuntime().addShutdownHook(new class_738(var15));
-        } catch (Exception var14) {
-            field_3848.log(Level.SEVERE, "Failed to start the minecraft server", var14);
+            if (var2) {
+                var16.createGui();
+            }
+
+            var16.startServerThread();
+            Runtime.getRuntime().addShutdownHook(new class_738(var16));
+        } catch (Exception var15) {
+            if (var1 != null) {
+                var1.severe("Failed to start the minecraft server", var15);
+            } else {
+                Logger.getAnonymousLogger().log(Level.SEVERE, "Failed to start the minecraft server", var15);
+            }
         }
     }
 
@@ -594,11 +573,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public void info(String var1) {
-        field_3848.info(var1);
+        this.getLogManager().info(var1);
     }
 
     public void warn(String var1) {
-        field_3848.warning(var1);
+        this.getLogManager().warn(var1);
     }
 
     public ServerWorld getWorld(int var1) {
@@ -622,7 +601,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "1.4.7";
+        return "1.5";
     }
 
     public int getCurrentPlayerCount() {
@@ -643,7 +622,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     public String method_2036(String var1) {
         Console.INSTANCE.destroy();
-        this.provider.executeCommand(Console.INSTANCE, var1);
+        this.provider.execute(Console.INSTANCE, var1);
         return Console.INSTANCE.getTextAsString();
     }
 
@@ -652,12 +631,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public void logError(String var1) {
-        field_3848.log(Level.SEVERE, var1);
+        this.getLogManager().severe(var1);
     }
 
     public void log(String var1) {
         if (this.isDebuggingEnabled()) {
-            field_3848.log(Level.INFO, var1);
+            this.getLogManager().info(var1);
         }
     }
 
@@ -720,7 +699,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     @Override
     public void method_3331(String var1) {
-        field_3848.info(ChatUtil.stripTextFormat(var1));
+        this.getLogManager().info(ChatUtil.stripTextFormat(var1));
     }
 
     @Override
@@ -1008,5 +987,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     public int getSpawnProtectionRadius() {
         return 16;
     }
+
+    public boolean method_5385(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+        return false;
+    }
+
+    @Override
+    public abstract LogManager getLogManager();
 }
 

@@ -25,7 +25,7 @@ public class class_737 implements ProgressListener {
     public void setProgressPercentage(int var1) {
         if (System.currentTimeMillis() - this.field_2701 >= 1000L) {
             this.field_2701 = System.currentTimeMillis();
-            MinecraftServer.field_3848.info("Converting... " + var1 + "%");
+            this.field_2700.getLogManager().info("Converting... " + var1 + "%");
         }
     }
 

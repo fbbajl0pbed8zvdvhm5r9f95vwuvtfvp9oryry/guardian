@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.client.Texture;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -23,8 +24,8 @@ public class StoneSlabItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3343(int var1) {
-        return Block.BLOCKS[this.id].method_396(2, var1);
+    public Texture getTexture(int var1) {
+        return Block.BLOCKS[this.id].getTexture(2, var1);
     }
 
     @Override
@@ -56,7 +57,7 @@ public class StoneSlabItem extends BlockItem {
         int var13 = var12 & 7;
         boolean var14 = (var12 & 8) != 0;
         if ((var7 == 1 && !var14 || var7 == 0 && var14) && var11 == this.singleSlab.id && var13 == var1.getData()) {
-            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.method_3683(var4, var5, var6, this.doubleSlab.id, var13)) {
+            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.method_4721(var4, var5, var6, this.doubleSlab.id, var13, 3)) {
                 var3.playSound(
                     var4 + 0.5F,
                     var5 + 0.5F,
@@ -105,7 +106,7 @@ public class StoneSlabItem extends BlockItem {
         int var9 = var3.getBlockData(var4, var5, var6);
         int var10 = var9 & 7;
         if (var8 == this.singleSlab.id && var10 == var1.getData()) {
-            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.method_3683(var4, var5, var6, this.doubleSlab.id, var10)) {
+            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.method_4721(var4, var5, var6, this.doubleSlab.id, var10, 3)) {
                 var3.playSound(
                     var4 + 0.5F,
                     var5 + 0.5F,

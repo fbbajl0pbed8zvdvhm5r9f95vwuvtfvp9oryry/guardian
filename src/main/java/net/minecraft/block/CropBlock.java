@@ -3,22 +3,26 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CropBlock extends FlowerBlock {
-    protected CropBlock(int var1, int var2) {
-        super(var1, var2);
-        this.field_439 = var2;
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5536;
+
+    protected CropBlock(int var1) {
+        super(var1);
         this.setTickRandomly(true);
-        float var3 = 0.5F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.25F, 0.5F + var3);
+        float var2 = 0.5F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
         this.setItemGroup(null);
         this.setStrength(0.0F);
         this.setBlockSoundGroup(GRASS_SOUND_GROUP);
         this.disableStats();
-        this.method_472();
     }
 
     @Override
@@ -34,14 +38,19 @@ public class CropBlock extends FlowerBlock {
             if (var6 < 7) {
                 float var7 = this.method_294(var1, var2, var3, var4);
                 if (var5.nextInt((int)(25.0F / var7) + 1) == 0) {
-                    var1.method_3672(var2, var3, var4, ++var6);
+                    var1.method_4718(var2, var3, var4, ++var6, 2);
                 }
             }
         }
     }
 
     public void method_293(World var1, int var2, int var3, int var4) {
-        var1.method_3672(var2, var3, var4, 7);
+        int var5 = var1.getBlockData(var2, var3, var4) + MathHelper.nextInt(var1.random, 2, 5);
+        if (var5 > 7) {
+            var5 = 7;
+        }
+
+        var1.method_4718(var2, var3, var4, var5, 2);
     }
 
     private float method_294(World var1, int var2, int var3, int var4) {
@@ -84,13 +93,14 @@ public class CropBlock extends FlowerBlock {
         return var5;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        if (var2 < 0) {
+    public Texture getTexture(int var1, int var2) {
+        if (var2 < 0 || var2 > 7) {
             var2 = 7;
         }
 
-        return this.field_439 + var2;
+        return this.field_5536[var2];
     }
 
     @Override
@@ -136,6 +146,16 @@ public class CropBlock extends FlowerBlock {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return this.method_4164();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5536 = new Texture[8];
+
+        for (int var2 = 0; var2 < this.field_5536.length; var2++) {
+            this.field_5536[var2] = var1.registerTexture("crops_" + var2);
+        }
     }
 }
 

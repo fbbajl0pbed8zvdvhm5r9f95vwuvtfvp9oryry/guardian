@@ -40,10 +40,10 @@ public class class_21 extends class_31 {
         this.method_64(var1, var3, 2, var4, 14, 8, var4, 14, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 1, 1, 1, 2, 1, 4, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 8, 1, 1, 9, 1, 4, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 1, 1, 1, 1, 1, 3, Block.field_336.id, Block.field_336.id, false);
-        this.method_62(var1, var3, 9, 1, 1, 9, 1, 3, Block.field_336.id, Block.field_336.id, false);
+        this.method_62(var1, var3, 1, 1, 1, 1, 1, 3, Block.FLOWING_LAVA.id, Block.FLOWING_LAVA.id, false);
+        this.method_62(var1, var3, 9, 1, 1, 9, 1, 3, Block.FLOWING_LAVA.id, Block.FLOWING_LAVA.id, false);
         this.method_64(var1, var3, 3, 1, 8, 7, 1, 12, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 4, 1, 9, 6, 1, 11, Block.field_336.id, Block.field_336.id, false);
+        this.method_62(var1, var3, 4, 1, 9, 6, 1, 11, Block.FLOWING_LAVA.id, Block.FLOWING_LAVA.id, false);
 
         for (byte var5 = 3; var5 < 14; var5 += 2) {
             this.method_62(var1, var3, 0, 3, var5, 0, 4, var5, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
@@ -107,10 +107,10 @@ public class class_21 extends class_31 {
             int var11 = this.applyZTransform(5, 6);
             if (var3.intersects(var10, var4, var11)) {
                 this.field_44 = true;
-                var1.method_3690(var10, var4, var11, Block.SPAWNER.id);
+                var1.method_4721(var10, var4, var11, Block.SPAWNER.id, 0, 2);
                 MobSpawnerBlockEntity var12 = (MobSpawnerBlockEntity)var1.getBlockEntity(var10, var4, var11);
                 if (var12 != null) {
-                    var12.method_527("Silverfish");
+                    var12.getLogic().setEntityId("Silverfish");
                 }
             }
         }

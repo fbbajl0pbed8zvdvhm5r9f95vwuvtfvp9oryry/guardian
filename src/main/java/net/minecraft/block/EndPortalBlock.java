@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
@@ -16,12 +17,12 @@ public class EndPortalBlock extends BlockWithEntity {
     public static boolean field_331 = false;
 
     protected EndPortalBlock(int var1, Material var2) {
-        super(var1, 0, var2);
+        super(var1, var2);
         this.method_393(1.0F);
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return new EndPortalBlockEntity();
     }
 
@@ -84,7 +85,7 @@ public class EndPortalBlock extends BlockWithEntity {
     public void breakNaturally(World var1, int var2, int var3, int var4) {
         if (!field_331) {
             if (var1.dimension.dimensionType != 0) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         }
     }
@@ -93,6 +94,12 @@ public class EndPortalBlock extends BlockWithEntity {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("portal");
     }
 }
 

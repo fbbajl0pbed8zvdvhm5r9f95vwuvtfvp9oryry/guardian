@@ -1,6 +1,8 @@
 package net.minecraft.network.listener;
 
 import net.minecraft.network.Packet;
+import net.minecraft.network.class_1536;
+import net.minecraft.network.class_1539;
 import net.minecraft.network.class_640;
 import net.minecraft.network.class_642;
 import net.minecraft.network.class_645;
@@ -62,6 +64,9 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardPlayerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerPropertyUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
@@ -349,6 +354,26 @@ public abstract class PacketListener {
 
     public boolean method_1918() {
         return false;
+    }
+
+    public void onScoreboardObjectiveUpdate(ScoreboardObjectiveUpdateS2CPacket var1) {
+        this.onPacketError(var1);
+    }
+
+    public void onScoreboardPlayerUpdate(ScoreboardPlayerUpdateS2CPacket var1) {
+        this.onPacketError(var1);
+    }
+
+    public void onScoreboardDisplay(ScoreboardDisplayS2CPacket var1) {
+        this.onPacketError(var1);
+    }
+
+    public void onTeam(class_1539 var1) {
+        this.onPacketError(var1);
+    }
+
+    public void onParticle(class_1536 var1) {
+        this.onPacketError(var1);
     }
 }
 

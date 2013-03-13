@@ -105,7 +105,7 @@ public class class_51 extends class_54 {
             for (int var6 = this.boundingBox.minZ; var6 <= this.boundingBox.maxZ; var6++) {
                 if (var3.intersects(var5, 64, var6)) {
                     int var7 = var1.method_3708(var5, var6) - 1;
-                    var1.method_3652(var5, var7, var6, var4);
+                    var1.method_4721(var5, var7, var6, var4, 0, 2);
                 }
             }
         }

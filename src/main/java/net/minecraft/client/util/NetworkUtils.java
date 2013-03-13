@@ -21,6 +21,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.TextureDownloadRunnable;
 import net.minecraft.client.class_831;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.logging.LogManager;
 
 public class NetworkUtils {
     public static String urlEncode(Map var0) {
@@ -51,38 +52,42 @@ public class NetworkUtils {
         return var1.toString();
     }
 
-    public static String post(URL var0, Map var1, boolean var2) {
-        return post(var0, urlEncode(var1), var2);
+    public static String post(LogManager var0, URL var1, Map var2, boolean var3) {
+        return post(var0, var1, urlEncode(var2), var3);
     }
 
-    public static String post(URL var0, String var1, boolean var2) {
+    public static String post(LogManager var0, URL var1, String var2, boolean var3) {
         try {
-            HttpURLConnection var3 = (HttpURLConnection)var0.openConnection();
-            var3.setRequestMethod("POST");
-            var3.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            var3.setRequestProperty("Content-Length", "" + var1.getBytes().length);
-            var3.setRequestProperty("Content-Language", "en-US");
-            var3.setUseCaches(false);
-            var3.setDoInput(true);
-            var3.setDoOutput(true);
-            DataOutputStream var4 = new DataOutputStream(var3.getOutputStream());
-            var4.writeBytes(var1);
-            var4.flush();
-            var4.close();
-            BufferedReader var5 = new BufferedReader(new InputStreamReader(var3.getInputStream()));
-            StringBuffer var7 = new StringBuffer();
+            HttpURLConnection var4 = (HttpURLConnection)var1.openConnection();
+            var4.setRequestMethod("POST");
+            var4.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            var4.setRequestProperty("Content-Length", "" + var2.getBytes().length);
+            var4.setRequestProperty("Content-Language", "en-US");
+            var4.setUseCaches(false);
+            var4.setDoInput(true);
+            var4.setDoOutput(true);
+            DataOutputStream var5 = new DataOutputStream(var4.getOutputStream());
+            var5.writeBytes(var2);
+            var5.flush();
+            var5.close();
+            BufferedReader var6 = new BufferedReader(new InputStreamReader(var4.getInputStream()));
+            StringBuffer var8 = new StringBuffer();
 
-            String var6;
-            while ((var6 = var5.readLine()) != null) {
-                var7.append(var6);
-                var7.append('\r');
+            String var7;
+            while ((var7 = var6.readLine()) != null) {
+                var8.append(var7);
+                var8.append('\r');
             }
 
-            var5.close();
-            return var7.toString();
-        } catch (Exception var8) {
-            if (!var2) {
-                Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not post to " + var0, var8);
+            var6.close();
+            return var8.toString();
+        } catch (Exception var9) {
+            if (!var3) {
+                if (var0 != null) {
+                    var0.severe("Could not post to " + var1, var9);
+                } else {
+                    Logger.getAnonymousLogger().log(Level.SEVERE, "Could not post to " + var1, var9);
+                }
             }
 
             return "";
@@ -117,40 +122,41 @@ public class NetworkUtils {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String[] method_4414(String var0, String var1) {
-        HashMap var2 = new HashMap();
-        var2.put("user", var0);
-        var2.put("password", var1);
-        var2.put("version", 13);
+    public static String[] method_5329(LogManager var0, String var1, String var2) {
+        HashMap var3 = new HashMap();
+        var3.put("user", var1);
+        var3.put("password", var2);
+        var3.put("version", 13);
 
-        String var3;
+        String var4;
         try {
-            var3 = post(new URL("http://login.minecraft.net/"), var2, false);
-        } catch (MalformedURLException var5) {
-            var5.printStackTrace();
+            var4 = post(var0, new URL("http://login.minecraft.net/"), var3, false);
+        } catch (MalformedURLException var6) {
+            var6.printStackTrace();
             return null;
         }
 
-        if (var3 == null || var3.length() == 0) {
-            System.out.println("Can't connect to minecraft.net");
-            return null;
-        }
+        if (var4 != null && var4.length() != 0) {
+            if (!var4.contains(":")) {
+                if (var0 == null) {
+                    System.out.println("Failed to authenticate: " + var4);
+                } else {
+                    var0.warn("Failed to authenticae: " + var4);
+                }
 
-        if (!var3.contains(":")) {
-            if (var3.trim().equals("Bad login")) {
-                System.out.println("Login failed");
-            } else if (var3.trim().equals("Old version")) {
-                System.out.println("Outdated launcher");
-            } else if (var3.trim().equals("User not premium")) {
-                System.out.println(var3);
+                return null;
             } else {
-                System.out.println(var3);
+                String[] var5 = var4.split(":");
+                return new String[]{var5[2], var5[3]};
+            }
+        } else {
+            if (var0 == null) {
+                System.out.println("Failed to authenticate: Can't connect to minecraft.net");
+            } else {
+                var0.warn("Failed to authenticate: Can't connect to minecraft.net");
             }
 
             return null;
-        } else {
-            String[] var4 = var3.split(":");
-            return new String[]{var4[2], var4[3]};
         }
     }
 }

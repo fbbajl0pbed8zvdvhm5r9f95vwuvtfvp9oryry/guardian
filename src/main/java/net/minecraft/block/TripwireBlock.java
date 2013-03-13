@@ -15,13 +15,13 @@ import net.minecraft.world.World;
 
 public class TripwireBlock extends Block {
     public TripwireBlock(int var1) {
-        super(var1, 173, Material.DECORATION);
+        super(var1, Material.DECORATION);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
         this.setTickRandomly(true);
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 10;
     }
 
@@ -69,7 +69,7 @@ public class TripwireBlock extends Block {
         boolean var8 = !var1.isTopSolid(var2, var3 - 1, var4);
         if (var7 != var8) {
             this.canStayPlaced(var1, var2, var3, var4, var6, 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 
@@ -90,7 +90,7 @@ public class TripwireBlock extends Block {
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
         int var5 = var1.isTopSolid(var2, var3 - 1, var4) ? 0 : 2;
-        var1.method_3672(var2, var3, var4, var5);
+        var1.method_4718(var2, var3, var4, var5, 3);
         this.method_501(var1, var2, var3, var4, var5);
     }
 
@@ -103,7 +103,7 @@ public class TripwireBlock extends Block {
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (!var1.isClient) {
             if (var6.getMainHandStack() != null && var6.getMainHandStack().id == Item.SHEARS.id) {
-                var1.method_3672(var2, var3, var4, var5 | 8);
+                var1.method_4718(var2, var3, var4, var5 | 8, 4);
             }
         }
     }
@@ -181,12 +181,12 @@ public class TripwireBlock extends Block {
         }
 
         if (var7 != var6) {
-            var1.method_3672(var2, var3, var4, var5);
+            var1.method_4718(var2, var3, var4, var5, 3);
             this.method_501(var1, var2, var3, var4, var5);
         }
 
         if (var7) {
-            var1.method_3599(var2, var3, var4, this.id, this.method_473());
+            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 

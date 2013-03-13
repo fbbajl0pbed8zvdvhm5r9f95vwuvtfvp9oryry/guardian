@@ -115,7 +115,7 @@ public class class_1361 implements Tickable {
                 this.field_5227.method_4373(this.field_5228);
             }
 
-            if (this.field_5227.method_4371(this.field_5229)) {
+            if (this.field_5230 && this.field_5227.method_4371(this.field_5229)) {
                 this.field_5227.method_4373(this.field_5229);
             }
         }

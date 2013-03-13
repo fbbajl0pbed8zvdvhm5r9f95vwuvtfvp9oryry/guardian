@@ -11,8 +11,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class NetherPortalBlock extends TransparentBlock {
-    public NetherPortalBlock(int var1, int var2) {
-        super(var1, var2, Material.PORTAL, false);
+    public NetherPortalBlock(int var1) {
+        super(var1, "portal", Material.PORTAL, false);
         this.setTickRandomly(true);
     }
 
@@ -99,15 +99,12 @@ public class NetherPortalBlock extends TransparentBlock {
             }
         }
 
-        var1.field_4555 = true;
-
         for (int var11 = 0; var11 < 2; var11++) {
             for (int var12 = 0; var12 < 3; var12++) {
-                var1.method_3690(var2 + var5 * var11, var3 + var12, var4 + var6 * var11, Block.NETHER_PORTAL.id);
+                var1.method_4721(var2 + var5 * var11, var3 + var12, var4 + var6 * var11, Block.NETHER_PORTAL.id, 0, 2);
             }
         }
 
-        var1.field_4555 = false;
         return true;
     }
 
@@ -127,7 +124,7 @@ public class NetherPortalBlock extends TransparentBlock {
         }
 
         if (var1.getBlock(var2, var8 - 1, var4) != Block.OBSIDIAN.id) {
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         } else {
             int var9 = 1;
 
@@ -139,15 +136,15 @@ public class NetherPortalBlock extends TransparentBlock {
                 boolean var10 = var1.getBlock(var2 - 1, var3, var4) == this.id || var1.getBlock(var2 + 1, var3, var4) == this.id;
                 boolean var11 = var1.getBlock(var2, var3, var4 - 1) == this.id || var1.getBlock(var2, var3, var4 + 1) == this.id;
                 if (var10 && var11) {
-                    var1.method_3690(var2, var3, var4, 0);
+                    var1.method_4722(var2, var3, var4);
                 } else {
                     if ((var1.getBlock(var2 + var6, var3, var4 + var7) != Block.OBSIDIAN.id || var1.getBlock(var2 - var6, var3, var4 - var7) != this.id)
                         && (var1.getBlock(var2 - var6, var3, var4 - var7) != Block.OBSIDIAN.id || var1.getBlock(var2 + var6, var3, var4 + var7) != this.id)) {
-                        var1.method_3690(var2, var3, var4, 0);
+                        var1.method_4722(var2, var3, var4);
                     }
                 }
             } else {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         }
     }

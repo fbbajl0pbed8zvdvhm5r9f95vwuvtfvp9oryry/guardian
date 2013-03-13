@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -14,21 +16,40 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CocoaBlock extends FacingBlock {
+    public static final String[] field_5534 = new String[]{"cocoa_0", "cocoa_1", "cocoa_2"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5535;
+
     public CocoaBlock(int var1) {
-        super(var1, 168, Material.PLANT);
+        super(var1, Material.PLANT);
         this.setTickRandomly(true);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return this.field_5535[2];
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture method_4747(int var1) {
+        if (var1 < 0 || var1 >= this.field_5535.length) {
+            var1 = this.field_5535.length - 1;
+        }
+
+        return this.field_5535[var1];
     }
 
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         } else if (var1.random.nextInt(5) == 0) {
             int var6 = var1.getBlockData(var2, var3, var4);
             int var7 = method_292(var6);
             if (var7 < 2) {
-                var1.method_3672(var2, var3, var4, ++var7 << 2 | getRotation(var6));
+                var1.method_4718(var2, var3, var4, ++var7 << 2 | getRotation(var6), 2);
             }
         }
     }
@@ -94,9 +115,9 @@ public class CocoaBlock extends FacingBlock {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 0) % 4;
-        var1.method_3672(var2, var3, var4, var6);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 0) % 4;
+        var1.method_4718(var2, var3, var4, var7, 2);
     }
 
     @Override
@@ -112,7 +133,7 @@ public class CocoaBlock extends FacingBlock {
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 
@@ -142,6 +163,16 @@ public class CocoaBlock extends FacingBlock {
     @Override
     public int method_463(World var1, int var2, int var3, int var4) {
         return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5535 = new Texture[field_5534.length];
+
+        for (int var2 = 0; var2 < this.field_5535.length; var2++) {
+            this.field_5535[var2] = var1.registerTexture(field_5534[var2]);
+        }
     }
 }
 

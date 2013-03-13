@@ -56,13 +56,12 @@ public class SurvivalInventoryScreen extends InventoryScreen {
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/inventory.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = this.x;
-        int var6 = this.y;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        method_1159(this.mc, var5 + 51, var6 + 75, 30, var5 + 51 - this.mouseX, var6 + 75 - 50 - this.mouseY);
+        this.mc.textureManager.method_5146("/gui/inventory.png");
+        int var4 = this.x;
+        int var5 = this.y;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        method_1159(this.mc, var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY);
     }
 
     public static void method_1159(Minecraft var0, int var1, int var2, int var3, float var4, float var5) {

@@ -9,7 +9,9 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -68,12 +70,13 @@ public class Explosion {
                             if (var25 > 0) {
                                 Block var26 = Block.BLOCKS[var25];
                                 float var27 = this.causingEntity != null
-                                    ? this.causingEntity.method_4444(this, var26, var22, var23, var24)
+                                    ? this.causingEntity.method_4444(this, this.world, var22, var23, var24, var26)
                                     : var26.getBlastResistance(this.causingEntity);
                                 var14 -= (var27 + 0.3F) * var21;
                             }
 
-                            if (var14 > 0.0F) {
+                            if (var14 > 0.0F
+                                && (this.causingEntity == null || this.causingEntity.method_5379(this, this.world, var22, var23, var24, var25, var14))) {
                                 var2.add(new Vec3i(var22, var23, var24));
                             }
 
@@ -111,7 +114,7 @@ public class Explosion {
                     var43 /= var45;
                     double var46 = this.world.method_3612(var37, var38.boundingBox);
                     double var47 = (1.0 - var13) * var46;
-                    var38.damage(DamageSource.field_3138, (int)((var47 * var47 + var47) / 2.0 * 8.0 * this.power + 1.0));
+                    var38.damage(DamageSource.explosion(this), (int)((var47 * var47 + var47) / 2.0 * 8.0 * this.power + 1.0));
                     double var48 = ProtectionEnchantment.method_4658(var38, var47);
                     var38.velocityX += var39 * var48;
                     var38.velocityY += var41 * var48;
@@ -165,14 +168,11 @@ public class Explosion {
                 if (var7 > 0) {
                     Block var30 = Block.BLOCKS[var7];
                     if (var30.shouldDropItemsOnExplosion(this)) {
-                        var30.method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 0.3F, 0);
+                        var30.method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 1.0F / this.power, 0);
                     }
 
-                    if (this.world.method_3601(var4, var5, var6, 0, 0, this.world.isClient)) {
-                        this.world.updateNeighbors(var4, var5, var6, 0);
-                    }
-
-                    var30.method_468(this.world, var4, var5, var6);
+                    this.world.method_4721(var4, var5, var6, 0, 0, 3);
+                    var30.method_468(this.world, var4, var5, var6, this);
                 }
             }
         }
@@ -185,7 +185,7 @@ public class Explosion {
                 int var29 = this.world.getBlock(var26, var27, var28);
                 int var31 = this.world.getBlock(var26, var27 - 1, var28);
                 if (var29 == 0 && Block.field_493[var31] && this.random.nextInt(3) == 0) {
-                    this.world.method_3690(var26, var27, var28, Block.FIRE.id);
+                    this.world.method_4719(var26, var27, var28, Block.FIRE.id);
                 }
             }
         }
@@ -193,6 +193,16 @@ public class Explosion {
 
     public Map getAffectedPlayers() {
         return this.affectedPlayers;
+    }
+
+    public MobEntity method_5487() {
+        if (this.causingEntity == null) {
+            return null;
+        } else if (this.causingEntity instanceof TntEntity) {
+            return ((TntEntity)this.causingEntity).method_5440();
+        } else {
+            return this.causingEntity instanceof MobEntity ? (MobEntity)this.causingEntity : null;
+        }
     }
 }
 

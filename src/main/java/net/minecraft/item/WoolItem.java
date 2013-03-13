@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.WoolBlockOld;
+import net.minecraft.client.Texture;
 
 public class WoolItem extends BlockItem {
     public WoolItem(int var1) {
@@ -14,8 +15,8 @@ public class WoolItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3343(int var1) {
-        return Block.WOOL.method_396(2, WoolBlockOld.method_291(var1));
+    public Texture getTexture(int var1) {
+        return Block.WOOL.getTexture(2, WoolBlockOld.method_291(var1));
     }
 
     @Override

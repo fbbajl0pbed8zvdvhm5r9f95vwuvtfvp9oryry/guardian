@@ -2,7 +2,10 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -11,14 +14,14 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class AbstractButtonBlock extends Block {
+public abstract class AbstractButtonBlock extends Block {
     private final boolean wooden;
 
-    protected AbstractButtonBlock(int var1, int var2, boolean var3) {
-        super(var1, var2, Material.DECORATION);
+    protected AbstractButtonBlock(int var1, boolean var2) {
+        super(var1, Material.DECORATION);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.REDSTONE);
-        this.wooden = var3;
+        this.wooden = var2;
     }
 
     @Override
@@ -27,7 +30,7 @@ public class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return this.wooden ? 30 : 20;
     }
 
@@ -118,7 +121,7 @@ public class AbstractButtonBlock extends Block {
 
             if (var7) {
                 this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         }
     }
@@ -126,7 +129,7 @@ public class AbstractButtonBlock extends Block {
     private boolean method_285(World var1, int var2, int var3, int var4) {
         if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -174,11 +177,11 @@ public class AbstractButtonBlock extends Block {
             return true;
         }
 
-        var1.method_3672(var2, var3, var4, var11 + var12);
+        var1.method_4718(var2, var3, var4, var11 + var12, 3);
         var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         this.method_4161(var1, var2, var3, var4, var11);
-        var1.method_3599(var2, var3, var4, this.id, this.method_473());
+        var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
         return true;
     }
 
@@ -193,25 +196,27 @@ public class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public boolean method_426(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) > 0;
+    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockData(var2, var3, var4) & 8) > 0 ? 15 : 0;
     }
 
     @Override
-    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
+    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) == 0) {
-            return false;
+            return 0;
         } else {
             int var7 = var6 & 7;
             if (var7 == 5 && var5 == 1) {
-                return true;
+                return 15;
             } else if (var7 == 4 && var5 == 2) {
-                return true;
+                return 15;
             } else if (var7 == 3 && var5 == 3) {
-                return true;
+                return 15;
+            } else if (var7 == 2 && var5 == 4) {
+                return 15;
             } else {
-                return var7 == 2 && var5 == 4 ? true : var7 == 1 && var5 == 5;
+                return var7 == 1 && var5 == 5 ? 15 : 0;
             }
         }
     }
@@ -229,7 +234,7 @@ public class AbstractButtonBlock extends Block {
                 if (this.wooden) {
                     this.method_4163(var1, var2, var3, var4);
                 } else {
-                    var1.method_3672(var2, var3, var4, var6 & 7);
+                    var1.method_4718(var2, var3, var4, var6 & 7, 3);
                     int var7 = var6 & 7;
                     this.method_4161(var1, var2, var3, var4, var7);
                     var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
@@ -277,21 +282,21 @@ public class AbstractButtonBlock extends Block {
         );
         boolean var8 = !var9.isEmpty();
         if (var8 && !var7) {
-            var1.method_3672(var2, var3, var4, var6 | 8);
+            var1.method_4718(var2, var3, var4, var6 | 8, 3);
             this.method_4161(var1, var2, var3, var4, var6);
             var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         }
 
         if (!var8 && var7) {
-            var1.method_3672(var2, var3, var4, var6);
+            var1.method_4718(var2, var3, var4, var6, 3);
             this.method_4161(var1, var2, var3, var4, var6);
             var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
         }
 
         if (var8) {
-            var1.method_3599(var2, var3, var4, this.id, this.method_473());
+            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 
@@ -308,6 +313,11 @@ public class AbstractButtonBlock extends Block {
         } else {
             var1.updateNeighbors(var2, var3 - 1, var4, this.id);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

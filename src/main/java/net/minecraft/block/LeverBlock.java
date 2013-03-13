@@ -1,15 +1,18 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LeverBlock extends Block {
-    protected LeverBlock(int var1, int var2) {
-        super(var1, var2, Material.DECORATION);
+    protected LeverBlock(int var1) {
+        super(var1, Material.DECORATION);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
@@ -68,32 +71,52 @@ public class LeverBlock extends Block {
         int var10 = var9;
         int var11 = var10 & 8;
         var10 &= 7;
-        var10 = -1;
+        byte var13 = -1;
         if (var5 == 0 && var1.isBlockSolid(var2, var3 + 1, var4)) {
-            var10 = var1.random.nextBoolean() ? 0 : 7;
+            var13 = 0;
         }
 
         if (var5 == 1 && var1.isTopSolid(var2, var3 - 1, var4)) {
-            var10 = 5 + var1.random.nextInt(2);
+            var13 = 5;
         }
 
         if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
-            var10 = 4;
+            var13 = 4;
         }
 
         if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
-            var10 = 3;
+            var13 = 3;
         }
 
         if (var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4)) {
-            var10 = 2;
+            var13 = 2;
         }
 
         if (var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4)) {
-            var10 = 1;
+            var13 = 1;
         }
 
-        return var10 + var11;
+        return var13 + var11;
+    }
+
+    @Override
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = var1.getBlockData(var2, var3, var4);
+        int var8 = var7 & 7;
+        int var9 = var7 & 8;
+        if (var8 == method_327(1)) {
+            if ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 1) == 0) {
+                var1.method_4718(var2, var3, var4, 5 | var9, 2);
+            } else {
+                var1.method_4718(var2, var3, var4, 6 | var9, 2);
+            }
+        } else if (var8 == method_327(0)) {
+            if ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 1) == 0) {
+                var1.method_4718(var2, var3, var4, 7 | var9, 2);
+            } else {
+                var1.method_4718(var2, var3, var4, 0 | var9, 2);
+            }
+        }
     }
 
     public static int method_327(int var0) {
@@ -154,7 +177,7 @@ public class LeverBlock extends Block {
 
             if (var7) {
                 this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         }
     }
@@ -162,7 +185,7 @@ public class LeverBlock extends Block {
     private boolean method_328(World var1, int var2, int var3, int var4) {
         if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -191,10 +214,6 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void onBlockBreakStart(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-    }
-
-    @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var1.isClient) {
             return true;
@@ -203,8 +222,7 @@ public class LeverBlock extends Block {
         int var10 = var1.getBlockData(var2, var3, var4);
         int var11 = var10 & 7;
         int var12 = 8 - (var10 & 8);
-        var1.method_3672(var2, var3, var4, var11 + var12);
-        var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+        var1.method_4718(var2, var3, var4, var11 + var12, 3);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 > 0 ? 0.6F : 0.5F);
         var1.updateNeighbors(var2, var3, var4, this.id);
         if (var11 == 1) {
@@ -248,31 +266,33 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public boolean method_426(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) > 0;
+    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockData(var2, var3, var4) & 8) > 0 ? 15 : 0;
     }
 
     @Override
-    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
+    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) == 0) {
-            return false;
+            return 0;
         } else {
             int var7 = var6 & 7;
             if (var7 == 0 && var5 == 0) {
-                return true;
+                return 15;
             } else if (var7 == 7 && var5 == 0) {
-                return true;
+                return 15;
             } else if (var7 == 6 && var5 == 1) {
-                return true;
+                return 15;
             } else if (var7 == 5 && var5 == 1) {
-                return true;
+                return 15;
             } else if (var7 == 4 && var5 == 2) {
-                return true;
+                return 15;
             } else if (var7 == 3 && var5 == 3) {
-                return true;
+                return 15;
+            } else if (var7 == 2 && var5 == 4) {
+                return 15;
             } else {
-                return var7 == 2 && var5 == 4 ? true : var7 == 1 && var5 == 5;
+                return var7 == 1 && var5 == 5 ? 15 : 0;
             }
         }
     }

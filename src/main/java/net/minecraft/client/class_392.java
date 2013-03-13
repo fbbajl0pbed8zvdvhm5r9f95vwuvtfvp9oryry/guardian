@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.level.storage.LevelSummary;
 
@@ -67,7 +68,7 @@ class class_392 extends ListWidget {
         } else {
             var9 = SelectWorldScreen.method_1086(this.field_1275)[var6.method_261().getGameModeId()];
             if (var6.isHardcore()) {
-                var9 = "§4" + CommonI18n.translate("gameMode.hardcore") + "§r";
+                var9 = Formatting.DARK_RED + CommonI18n.translate("gameMode.hardcore") + Formatting.RESET;
             }
 
             if (var6.cheatsEnabled()) {

@@ -54,7 +54,7 @@ class CreativeSlot extends Slot {
     }
 
     @Override
-    public int method_3297() {
+    public Texture method_3297() {
         return this.slot.method_3297();
     }
 

@@ -5,7 +5,7 @@ import net.minecraft.block.material.Material;
 
 public class AxeItem extends ToolItem {
     private static Block[] field_4207 = new Block[]{
-        Block.PLANKS, Block.BOOKSHELF, Block.LOG, Block.field_407, Block.DOUBLE_STONE_SLAB, Block.STONE_SLAB, Block.PUMPKIN, Block.JACK_O_LANTERN
+        Block.PLANKS, Block.BOOKSHELF, Block.LOG, Block.CHEST, Block.DOUBLE_STONE_SLAB, Block.STONE_SLAB, Block.PUMPKIN, Block.JACK_O_LANTERN
     };
 
     protected AxeItem(int var1, ToolMaterial var2) {

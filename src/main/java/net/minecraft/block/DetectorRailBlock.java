@@ -2,20 +2,30 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class DetectorRailBlock extends RailBlock {
-    public DetectorRailBlock(int var1, int var2) {
-        super(var1, var2, true);
+public class DetectorRailBlock extends AbstractRailBlock {
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5538;
+
+    public DetectorRailBlock(int var1) {
+        super(var1, true);
         this.setTickRandomly(true);
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 20;
     }
 
@@ -45,13 +55,17 @@ public class DetectorRailBlock extends RailBlock {
     }
 
     @Override
-    public boolean method_426(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) != 0;
+    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockData(var2, var3, var4) & 8) != 0 ? 15 : 0;
     }
 
     @Override
-    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) == 0 ? false : var5 == 1;
+    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        if ((var1.getBlockData(var2, var3, var4) & 8) == 0) {
+            return 0;
+        } else {
+            return var5 == 1 ? 15 : 0;
+        }
     }
 
     private void method_295(World var1, int var2, int var3, int var4, int var5) {
@@ -66,22 +80,66 @@ public class DetectorRailBlock extends RailBlock {
         }
 
         if (var7 && !var6) {
-            var1.method_3672(var2, var3, var4, var5 | 8);
+            var1.method_4718(var2, var3, var4, var5 | 8, 3);
             var1.updateNeighbors(var2, var3, var4, this.id);
             var1.updateNeighbors(var2, var3 - 1, var4, this.id);
             var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
         }
 
         if (!var7 && var6) {
-            var1.method_3672(var2, var3, var4, var5 & 7);
+            var1.method_4718(var2, var3, var4, var5 & 7, 3);
             var1.updateNeighbors(var2, var3, var4, this.id);
             var1.updateNeighbors(var2, var3 - 1, var4, this.id);
             var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
         }
 
         if (var7) {
-            var1.method_3599(var2, var3, var4, this.id, this.method_473());
+            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
         }
+
+        var1.method_4725(var2, var3, var4, this.id);
+    }
+
+    @Override
+    public void breakNaturally(World var1, int var2, int var3, int var4) {
+        super.breakNaturally(var1, var2, var3, var4);
+        this.method_295(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4));
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
+    }
+
+    @Override
+    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
+        if ((var1.getBlockData(var2, var3, var4) & 8) > 0) {
+            float var6 = 0.125F;
+            List var7 = var1.getEntitiesInBox(
+                AbstractMinecartEntity.class,
+                Box.getLocalPool().getOrCreate(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6),
+                EntityPredicate.VALID_INVENTORIES
+            );
+            if (var7.size() > 0) {
+                return ScreenHandler.calculateComparatorOutput((Inventory)var7.get(0));
+            }
+        }
+
+        return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5538 = new Texture[2];
+        this.field_5538[0] = var1.registerTexture("detectorRail");
+        this.field_5538[1] = var1.registerTexture("detectorRail_on");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return (var2 & 8) != 0 ? this.field_5538[1] : this.field_5538[0];
     }
 }
 

@@ -2,11 +2,24 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.util.CommonI18n;
 
 @Environment(EnvType.CLIENT)
 public class FatalErrorScreen extends Screen {
     private String title;
     private String message;
+
+    public FatalErrorScreen(String var1, String var2) {
+        this.title = var1;
+        this.message = var2;
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, 140, CommonI18n.translate("gui.cancel")));
+    }
 
     @Override
     public void render(int var1, int var2, float var3) {
@@ -18,6 +31,11 @@ public class FatalErrorScreen extends Screen {
 
     @Override
     protected void keyPressed(char var1, int var2) {
+    }
+
+    @Override
+    protected void buttonClicked(ButtonWidget var1) {
+        this.mc.openScreen(null);
     }
 }
 

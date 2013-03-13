@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.model.MagmaCubeEntityModel;
 import net.minecraft.entity.mob.MagmaCubeEntity;
 import org.lwjgl.opengl.GL11;
@@ -19,7 +20,7 @@ public class MagmaCubeEntityRenderer extends MobEntityRenderer {
         if (var10 != this.field_2128) {
             this.field_2128 = var10;
             this.field_2130 = new MagmaCubeEntityModel();
-            System.out.println("new lava slime model");
+            Minecraft.getMinecraft().getLogManager().info("Loaded new lava slime model");
         }
 
         super.render(var1, var2, var4, var6, var8, var9);

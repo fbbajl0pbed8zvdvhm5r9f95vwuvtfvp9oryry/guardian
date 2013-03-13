@@ -4,15 +4,21 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class FarmlandBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture field_5549;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5550;
+
     protected FarmlandBlock(int var1) {
         super(var1, Material.DIRT);
-        this.field_439 = 87;
         this.setTickRandomly(true);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.9375F, 1.0F);
         this.method_462(255);
@@ -33,12 +39,13 @@ public class FarmlandBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        if (var1 == 1 && var2 > 0) {
-            return this.field_439 - 1;
+    public Texture getTexture(int var1, int var2) {
+        if (var1 == 1) {
+            return var2 > 0 ? this.field_5549 : this.field_5550;
         } else {
-            return var1 == 1 ? this.field_439 : 2;
+            return Block.DIRT.getSideTexture(var1);
         }
     }
 
@@ -47,12 +54,12 @@ public class FarmlandBlock extends Block {
         if (!this.method_311(var1, var2, var3, var4) && !var1.isBeingRainedOn(var2, var3 + 1, var4)) {
             int var6 = var1.getBlockData(var2, var3, var4);
             if (var6 > 0) {
-                var1.method_3672(var2, var3, var4, var6 - 1);
+                var1.method_4718(var2, var3, var4, var6 - 1, 2);
             } else if (!this.method_310(var1, var2, var3, var4)) {
-                var1.method_3690(var2, var3, var4, Block.DIRT.id);
+                var1.method_4719(var2, var3, var4, Block.DIRT.id);
             }
         } else {
-            var1.method_3672(var2, var3, var4, 7);
+            var1.method_4718(var2, var3, var4, 7, 2);
         }
     }
 
@@ -63,7 +70,7 @@ public class FarmlandBlock extends Block {
                 return;
             }
 
-            var1.method_3690(var2, var3, var4, Block.DIRT.id);
+            var1.method_4719(var2, var3, var4, Block.DIRT.id);
         }
     }
 
@@ -105,7 +112,7 @@ public class FarmlandBlock extends Block {
         super.onNeighborUpdate(var1, var2, var3, var4, var5);
         Material var6 = var1.getMaterial(var2, var3 + 1, var4);
         if (var6.isSolid()) {
-            var1.method_3690(var2, var3, var4, Block.DIRT.id);
+            var1.method_4719(var2, var3, var4, Block.DIRT.id);
         }
     }
 
@@ -118,6 +125,13 @@ public class FarmlandBlock extends Block {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Block.DIRT.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5549 = var1.registerTexture("farmland_wet");
+        this.field_5550 = var1.registerTexture("farmland_dry");
     }
 }
 

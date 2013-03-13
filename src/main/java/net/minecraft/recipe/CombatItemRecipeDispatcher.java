@@ -21,7 +21,7 @@ public class CombatItemRecipeDispatcher {
             }
         }
 
-        var1.registerShapedRecipe(new ItemStack(Item.field_4349, 1), " #X", "# X", " #X", 'X', Item.STRING, '#', Item.STICK);
+        var1.registerShapedRecipe(new ItemStack(Item.BOW, 1), " #X", "# X", " #X", 'X', Item.STRING, '#', Item.STICK);
         var1.registerShapedRecipe(new ItemStack(Item.ARROW, 4), "X", "#", "Y", 'Y', Item.FEATHER, 'X', Item.FLINT, '#', Item.STICK);
     }
 }

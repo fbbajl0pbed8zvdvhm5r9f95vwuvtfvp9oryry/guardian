@@ -14,8 +14,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class IceBlock extends TransparentBlock {
-    public IceBlock(int var1, int var2) {
-        super(var1, var2, Material.ICE, false);
+    public IceBlock(int var1) {
+        super(var1, "ice", Material.ICE, false);
         this.slipperiness = 0.98F;
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
@@ -44,7 +44,7 @@ public class IceBlock extends TransparentBlock {
             }
         } else {
             if (var1.dimension.waterVaporizes) {
-                var1.method_3690(var3, var4, var5, 0);
+                var1.method_4722(var3, var4, var5);
                 return;
             }
 
@@ -52,7 +52,7 @@ public class IceBlock extends TransparentBlock {
             this.canStayPlaced(var1, var3, var4, var5, var6, var7);
             Material var8 = var1.getMaterial(var3, var4 - 1, var5);
             if (var8.blocksMovement() || var8.isFluid()) {
-                var1.method_3690(var3, var4, var5, Block.field_334.id);
+                var1.method_4719(var3, var4, var5, Block.FLOWING_WATER.id);
             }
         }
     }
@@ -66,12 +66,12 @@ public class IceBlock extends TransparentBlock {
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.method_3667(LightType.BLOCK, var2, var3, var4) > 11 - Block.field_494[this.id]) {
             if (var1.dimension.waterVaporizes) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
                 return;
             }
 
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, Block.WATER.id);
+            var1.method_4719(var2, var3, var4, Block.WATER.id);
         }
     }
 

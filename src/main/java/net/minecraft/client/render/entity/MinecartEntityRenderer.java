@@ -14,10 +14,12 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class MinecartEntityRenderer extends EntityRenderer {
     protected EntityModel field_2129;
+    protected final BlockRenderer field_5952;
 
     public MinecartEntityRenderer() {
         this.shadowSize = 0.5F;
         this.field_2129 = new MinecartEntityModel();
+        this.field_5952 = new BlockRenderer();
     }
 
     public void render(AbstractMinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -59,40 +61,40 @@ public class MinecartEntityRenderer extends EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-var24, 0.0F, 0.0F, 1.0F);
-        float var29 = var1.getDamageWobbleTicks() - var9;
-        float var30 = var1.method_3065() - var9;
-        if (var30 < 0.0F) {
-            var30 = 0.0F;
+        float var32 = var1.getDamageWobbleTicks() - var9;
+        float var33 = var1.method_3065() - var9;
+        if (var33 < 0.0F) {
+            var33 = 0.0F;
         }
 
-        if (var29 > 0.0F) {
-            GL11.glRotatef(MathHelper.sin(var29) * var29 * var30 / 10.0F * var1.getDamageWobbleSide(), 1.0F, 0.0F, 0.0F);
+        if (var32 > 0.0F) {
+            GL11.glRotatef(MathHelper.sin(var32) * var32 * var33 / 10.0F * var1.getDamageWobbleSide(), 1.0F, 0.0F, 0.0F);
         }
 
-        if (var1.field_3897 != 0) {
+        int var35 = var1.getBlockOffset();
+        Block var28 = var1.method_5419();
+        int var29 = var1.method_5422();
+        if (var28 != null) {
+            GL11.glPushMatrix();
             this.method_1529("/terrain.png");
-            float var32 = 0.75F;
-            GL11.glScalef(var32, var32, var32);
-            if (var1.field_3897 == 1) {
-                GL11.glTranslatef(0.0F, 0.5F, 0.0F);
-                new BlockRenderer().method_1447(Block.field_407, 0, var1.getBrightnessAtEyes(var9));
-                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(0.5F, 0.0F, -0.5F);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            } else if (var1.field_3897 == 2) {
-                GL11.glTranslatef(0.0F, 0.3125F, 0.0F);
-                new BlockRenderer().method_1447(Block.FURNACE, 0, var1.getBrightnessAtEyes(var9));
-                GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glTranslatef(0.0F, -0.3125F, 0.0F);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            }
-
-            GL11.glScalef(1.0F / var32, 1.0F / var32, 1.0F / var32);
+            float var30 = 0.75F;
+            GL11.glScalef(var30, var30, var30);
+            GL11.glTranslatef(0.0F, var35 / 16.0F, 0.0F);
+            this.method_5180(var1, var9, var28, var29);
+            GL11.glPopMatrix();
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         this.method_1529("/item/cart.png");
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         this.field_2129.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
+        GL11.glPopMatrix();
+    }
+
+    protected void method_5180(AbstractMinecartEntity var1, float var2, Block var3, int var4) {
+        float var5 = var1.getBrightnessAtEyes(var2);
+        GL11.glPushMatrix();
+        this.field_5952.method_1447(var3, var4, var5);
         GL11.glPopMatrix();
     }
 }

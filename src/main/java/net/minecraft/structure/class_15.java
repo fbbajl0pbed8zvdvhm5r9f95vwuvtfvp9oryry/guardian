@@ -20,10 +20,10 @@ public class class_15 extends class_31 {
         new WeightedRandomChestContent(Item.APPLE.id, 0, 1, 3, 15),
         new WeightedRandomChestContent(Item.IRON_PICKAXE.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Item.IRON_SWORD.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.CHESTPLATE_IRON.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.HELMET_IRON.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.LEGGINGS_IRON.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.BOOTS_IRON.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_CHESTPLATE.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_HELMET.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_BOOTS.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1)
     };
     private final class_32 field_28;

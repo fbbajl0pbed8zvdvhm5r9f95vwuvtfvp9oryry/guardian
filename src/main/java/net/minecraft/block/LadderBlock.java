@@ -10,8 +10,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LadderBlock extends Block {
-    protected LadderBlock(int var1, int var2) {
-        super(var1, var2, Material.DECORATION);
+    protected LadderBlock(int var1) {
+        super(var1, Material.DECORATION);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -123,7 +123,7 @@ public class LadderBlock extends Block {
 
         if (!var7) {
             this.canStayPlaced(var1, var2, var3, var4, var6, 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
 
         super.onNeighborUpdate(var1, var2, var3, var4, var5);

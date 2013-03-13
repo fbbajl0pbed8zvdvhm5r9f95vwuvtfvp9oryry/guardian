@@ -112,7 +112,8 @@ public class PistonBlockEntity extends BlockEntity {
             this.world.method_3725(this.x, this.y, this.z);
             this.markRemoved();
             if (this.world.getBlock(this.x, this.y, this.z) == Block.PISTON_EXTENSION.id) {
-                this.world.method_3683(this.x, this.y, this.z, this.field_574, this.field_575);
+                this.world.method_4721(this.x, this.y, this.z, this.field_574, this.field_575, 3);
+                this.world.onNeighborUpdate(this.x, this.y, this.z, this.field_574);
             }
         }
     }
@@ -125,7 +126,8 @@ public class PistonBlockEntity extends BlockEntity {
             this.world.method_3725(this.x, this.y, this.z);
             this.markRemoved();
             if (this.world.getBlock(this.x, this.y, this.z) == Block.PISTON_EXTENSION.id) {
-                this.world.method_3683(this.x, this.y, this.z, this.field_574, this.field_575);
+                this.world.method_4721(this.x, this.y, this.z, this.field_574, this.field_575, 3);
+                this.world.onNeighborUpdate(this.x, this.y, this.z, this.field_574);
             }
         } else {
             this.progress += 0.5F;

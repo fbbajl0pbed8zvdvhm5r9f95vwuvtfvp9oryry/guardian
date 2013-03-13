@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Texture;
 
 public class VariantBlockItem extends BlockItem {
     private final Block field_5447;
@@ -18,8 +19,8 @@ public class VariantBlockItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3343(int var1) {
-        return this.field_5447.method_396(2, var1);
+    public Texture getTexture(int var1) {
+        return this.field_5447.getTexture(2, var1);
     }
 
     @Override

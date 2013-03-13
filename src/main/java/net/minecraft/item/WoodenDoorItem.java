@@ -75,10 +75,8 @@ public class WoodenDoorItem extends Item {
             var12 = true;
         }
 
-        var0.field_4555 = true;
-        var0.method_3683(var1, var2, var3, var5.id, var4);
-        var0.method_3683(var1, var2 + 1, var3, var5.id, 8 | (var12 ? 1 : 0));
-        var0.field_4555 = false;
+        var0.method_4721(var1, var2, var3, var5.id, var4, 2);
+        var0.method_4721(var1, var2 + 1, var3, var5.id, 8 | (var12 ? 1 : 0), 2);
         var0.updateNeighbors(var1, var2, var3, var5.id);
         var0.updateNeighbors(var1, var2 + 1, var3, var5.id);
     }

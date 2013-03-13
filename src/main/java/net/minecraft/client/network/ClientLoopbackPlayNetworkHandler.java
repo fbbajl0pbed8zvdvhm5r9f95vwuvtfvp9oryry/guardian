@@ -24,11 +24,14 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.class_1484;
 import net.minecraft.client.class_482;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
@@ -38,8 +41,10 @@ import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.VillagerTradingScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.particle.DamageParticle;
 import net.minecraft.client.particle.ItemPickupParticle;
@@ -86,6 +91,8 @@ import net.minecraft.network.IntegratedConnection;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.network.OutboundConnection;
 import net.minecraft.network.Packet;
+import net.minecraft.network.class_1536;
+import net.minecraft.network.class_1539;
 import net.minecraft.network.class_640;
 import net.minecraft.network.class_642;
 import net.minecraft.network.class_645;
@@ -138,6 +145,9 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardPlayerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerPropertyUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
@@ -145,6 +155,11 @@ import net.minecraft.network.packet.s2c.play.StatisticsS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.class_687;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardCriterion;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
+import net.minecraft.scoreboard.Team;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.Stats;
@@ -175,17 +190,25 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
     private Map playerListEntries = new HashMap();
     public List field_1618 = new ArrayList();
     public int field_1619 = 20;
+    private Screen loginScreen = null;
     Random random = new Random();
 
     public ClientLoopbackPlayNetworkHandler(Minecraft var1, String var2, int var3) {
         this.mc = var1;
         Socket var4 = new Socket(InetAddress.getByName(var2), var3);
-        this.connection = new OutboundConnection(var4, "Client", this);
+        this.connection = new OutboundConnection(var1.getLogManager(), var4, "Client", this);
+    }
+
+    public ClientLoopbackPlayNetworkHandler(Minecraft var1, String var2, int var3, Screen var4) {
+        this.mc = var1;
+        this.loginScreen = var4;
+        Socket var5 = new Socket(InetAddress.getByName(var2), var3);
+        this.connection = new OutboundConnection(var1.getLogManager(), var5, "Client", this);
     }
 
     public ClientLoopbackPlayNetworkHandler(Minecraft var1, IntegratedServer var2) {
         this.mc = var1;
-        this.connection = new IntegratedConnection(this);
+        this.connection = new IntegratedConnection(var1.getLogManager(), this);
         var2.getLAN().setConnectionAndUsername((IntegratedConnection)this.connection, var1.session.username);
     }
 
@@ -253,7 +276,12 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         this.mc.interactionManager = new ClientPlayerInteractionManager(this.mc, this);
         this.mc.statHandler.method_1730(Stats.SERVERS_JOINED, 1);
         this.world = new ClientWorld(
-            this, new LevelInfo(0L, var1.gameMode, false, var1.hardcore, var1.levelType), var1.dimension, var1.difficulty, this.mc.profiler
+            this,
+            new LevelInfo(0L, var1.gameMode, false, var1.hardcore, var1.levelType),
+            var1.dimension,
+            var1.difficulty,
+            this.mc.profiler,
+            this.mc.getLogManager()
         );
         this.world.isClient = true;
         this.mc.connect(this.world);
@@ -272,11 +300,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         double var6 = var1.z / 32.0;
         Entity var8 = null;
         if (var1.type == 10) {
-            var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 0);
-        } else if (var1.type == 11) {
-            var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 1);
-        } else if (var1.type == 12) {
-            var8 = new AbstractMinecartEntity(this.world, var2, var4, var6, 2);
+            var8 = AbstractMinecartEntity.method_5410(this.world, var2, var4, var6, var1.ownerId);
         } else if (var1.type == 90) {
             Entity var9 = this.getEntityById(var1.ownerId);
             if (var9 instanceof PlayerEntity) {
@@ -317,7 +341,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         } else if (var1.type == 1) {
             var8 = new BoatEntity(this.world, var2, var4, var6);
         } else if (var1.type == 50) {
-            var8 = new TntEntity(this.world, var2, var4, var6);
+            var8 = new TntEntity(this.world, var2, var4, var6, null);
         } else if (var1.type == 51) {
             var8 = new EndCrystalEntity(this.world, var2, var4, var6);
         } else if (var1.type == 2) {
@@ -590,7 +614,14 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         this.connection.disconnect("disconnect.kicked");
         this.disconnected = true;
         this.mc.connect(null);
-        this.mc.openScreen(new DisconnectedScreen("disconnect.disconnected", "disconnect.genericReason", var1.reason));
+        if (this.loginScreen != null) {
+            this.mc.openScreen(new class_1484(this.loginScreen, "disconnect.disconnected", "disconnect.genericReason", var1.reason));
+        } else {
+            this.mc
+                .openScreen(
+                    new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.disconnected", "disconnect.genericReason", var1.reason)
+                );
+        }
     }
 
     @Override
@@ -598,7 +629,11 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         if (!this.disconnected) {
             this.disconnected = true;
             this.mc.connect(null);
-            this.mc.openScreen(new DisconnectedScreen("disconnect.lost", var1, var2));
+            if (this.loginScreen != null) {
+                this.mc.openScreen(new class_1484(this.loginScreen, "disconnect.lost", var1, var2));
+            } else {
+                this.mc.openScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", var1, var2));
+            }
         }
     }
 
@@ -777,13 +812,16 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
     public void onPlayerRespawn(PlayerRespawnS2CPacket var1) {
         if (var1.dimension != this.mc.playerEntity.dimension) {
             this.positionLookSetup = false;
+            Scoreboard var2 = this.world.getScoreboard();
             this.world = new ClientWorld(
                 this,
                 new LevelInfo(0L, var1.gameMode, false, this.mc.world.getLevelProperties().isHardcore(), var1.generatorType),
                 var1.dimension,
                 var1.difficulty,
-                this.mc.profiler
+                this.mc.profiler,
+                this.mc.getLogManager()
             );
+            this.world.setScoreboard(var2);
             this.world.isClient = true;
             this.mc.connect(this.world);
             this.mc.playerEntity.dimension = var1.dimension;
@@ -809,7 +847,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         ControllablePlayerEntity var2 = this.mc.playerEntity;
         switch (var1.type) {
             case 0:
-                var2.openInventory(new SimpleInventory(var1.customName, var1.size));
+                var2.openInventory(new SimpleInventory(var1.customName, var1.hasCustomName, var1.size));
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 1:
@@ -817,31 +855,69 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 2:
-                var2.method_3156(new FurnaceBlockEntity());
+                FurnaceBlockEntity var4 = new FurnaceBlockEntity();
+                if (var1.hasCustomName) {
+                    var4.setCustomName(var1.customName);
+                }
+
+                var2.method_3156(var4);
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 3:
-                var2.method_3155(new DispenserBlockEntity());
+                DispenserBlockEntity var7 = new DispenserBlockEntity();
+                if (var1.hasCustomName) {
+                    var7.setCustomName(var1.customName);
+                }
+
+                var2.method_3155(var7);
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 4:
-                var2.method_3198(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.method_3198(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z), var1.hasCustomName ? var1.customName : null);
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 5:
-                var2.method_3154(new BrewingStandBlockEntity());
+                BrewingStandBlockEntity var5 = new BrewingStandBlockEntity();
+                if (var1.hasCustomName) {
+                    var5.setCustomName(var1.customName);
+                }
+
+                var2.method_3154(var5);
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 6:
-                var2.openTradingScreen(new Merchant(var2));
+                var2.method_3168(new Merchant(var2), var1.hasCustomName ? var1.customName : null);
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 7:
-                var2.method_4571(new BeaconBlockEntity());
+                BeaconBlockEntity var8 = new BeaconBlockEntity();
+                var2.method_4571(var8);
+                if (var1.hasCustomName) {
+                    var8.setCustomName(var1.customName);
+                }
+
                 var2.openScreenHandler.syncId = var1.syncId;
                 break;
             case 8:
                 var2.method_4578(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                var2.openScreenHandler.syncId = var1.syncId;
+                break;
+            case 9:
+                HopperBlockEntity var3 = new HopperBlockEntity();
+                if (var1.hasCustomName) {
+                    var3.setCustomName(var1.customName);
+                }
+
+                var2.method_5442(var3);
+                var2.openScreenHandler.syncId = var1.syncId;
+                break;
+            case 10:
+                DropperBlockEntity var6 = new DropperBlockEntity();
+                if (var1.hasCustomName) {
+                    var6.setCustomName(var1.customName);
+                }
+
+                var2.method_3155(var6);
                 var2.openScreenHandler.syncId = var1.syncId;
         }
     }
@@ -1038,7 +1114,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
                 this.mc.inGameHud.getChatHud().method_900("demo.help.inventory", Keyboard.getKeyName(var5.inventoryKey.code));
             }
         } else if (var3 == 6) {
-            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.15F, 0.45F, false);
+            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false);
         }
     }
 
@@ -1047,7 +1123,7 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
         if (var1.item == Item.MAP.id) {
             FilledMapItem.method_3455(var1.id, this.mc.world).method_185(var1.data);
         } else {
-            System.out.println("Unknown itemid: " + var1.id);
+            this.mc.getLogManager().warn("Unknown itemid: " + var1.id);
         }
     }
 
@@ -1069,7 +1145,9 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
     public void onEntityStatusEffect(EntityStatusEffectS2CPacket var1) {
         Entity var2 = this.getEntityById(var1.entityId);
         if (var2 instanceof MobEntity) {
-            ((MobEntity)var2).method_2654(new StatusEffectInstance(var1.effectId, var1.duration, var1.amplifier));
+            StatusEffectInstance var3 = new StatusEffectInstance(var1.effectId, var1.duration, var1.amplifier);
+            var3.setPermanent(var1.isPermanent());
+            ((MobEntity)var2).method_2654(var3);
         }
     }
 
@@ -1169,6 +1247,92 @@ public class ClientLoopbackPlayNetworkHandler extends PacketListener {
             } catch (IOException var7) {
                 var7.printStackTrace();
             }
+        }
+    }
+
+    @Override
+    public void onScoreboardObjectiveUpdate(ScoreboardObjectiveUpdateS2CPacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        if (var1.mode == 0) {
+            ScoreboardObjective var3 = var2.method_4884(var1.name, ScoreboardCriterion.DUMMY);
+            var3.setDisplayName(var1.displayName);
+        } else {
+            ScoreboardObjective var4 = var2.getNullableObjective(var1.name);
+            if (var1.mode == 1) {
+                var2.removeObjective(var4);
+            } else if (var1.mode == 2) {
+                var4.setDisplayName(var1.displayName);
+            }
+        }
+    }
+
+    @Override
+    public void onScoreboardPlayerUpdate(ScoreboardPlayerUpdateS2CPacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        ScoreboardObjective var3 = var2.getNullableObjective(var1.field_6072);
+        if (var1.field_6074 == 0) {
+            ScoreboardPlayerScore var4 = var2.getPlayerScore(var1.field_6071, var3);
+            var4.setScore(var1.field_6073);
+        } else if (var1.field_6074 == 1) {
+            var2.method_4893(var1.field_6071);
+        }
+    }
+
+    @Override
+    public void onScoreboardDisplay(ScoreboardDisplayS2CPacket var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        if (var1.name.length() == 0) {
+            var2.setObjectiveSlot(var1.slot, null);
+        } else {
+            ScoreboardObjective var3 = var2.getNullableObjective(var1.name);
+            var2.setObjectiveSlot(var1.slot, var3);
+        }
+    }
+
+    @Override
+    public void onTeam(class_1539 var1) {
+        Scoreboard var2 = this.world.getScoreboard();
+        Team var3;
+        if (var1.operation == 0) {
+            var3 = var2.addTeam(var1.teamName);
+        } else {
+            var3 = var2.getTeam(var1.teamName);
+        }
+
+        if (var1.operation == 0 || var1.operation == 2) {
+            var3.setDisplayName(var1.displayName);
+            var3.setPrefix(var1.prefix);
+            var3.setSuffix(var1.suffix);
+            var3.setFriendlyFlagsBitwise(var1.friendlyFlagsBitwise);
+        }
+
+        if (var1.operation == 0 || var1.operation == 3) {
+            for (String var5 : var1.playerNames) {
+                var2.method_4883(var5, var3);
+            }
+        }
+
+        if (var1.operation == 4) {
+            for (String var7 : var1.playerNames) {
+                var2.removePlayerFromTeam(var7, var3);
+            }
+        }
+
+        if (var1.operation == 1) {
+            var2.removeTeam(var3);
+        }
+    }
+
+    @Override
+    public void onParticle(class_1536 var1) {
+        for (int var2 = 0; var2 < var1.getCount(); var2++) {
+            double var3 = this.random.nextGaussian() * var1.getOffsetX();
+            double var5 = this.random.nextGaussian() * var1.getOffsetY();
+            double var7 = this.random.nextGaussian() * var1.getOffsetZ();
+            double var9 = this.random.nextGaussian() * var1.getSpeed();
+            double var11 = this.random.nextGaussian() * var1.getSpeed();
+            double var13 = this.random.nextGaussian() * var1.getSpeed();
+            this.world.spawnParticle(var1.getParticle(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
         }
     }
 

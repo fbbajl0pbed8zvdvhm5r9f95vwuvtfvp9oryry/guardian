@@ -4,9 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.BiPedModel;
 import net.minecraft.entity.player.ClientPlayerEntity;
@@ -15,6 +12,9 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -28,6 +28,10 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
 
     public PlayerEntityRenderer() {
         super(new BiPedModel(0.0F), 0.5F);
+    }
+
+    protected void method_5184(PlayerEntity var1) {
+        this.method_1530(var1.skinUrl, var1.getTexture());
     }
 
     protected int method_1584(PlayerEntity var1, int var2, float var3) {
@@ -123,53 +127,6 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
         this.field_2134.rightArmPose = this.field_2135.rightArmPose = this.field_2133.rightArmPose = 0;
     }
 
-    protected void method_1580(PlayerEntity var1, double var2, double var4, double var6) {
-        if (Minecraft.isHudEnabled() && var1 != this.dispatcher.cameraEntity && !var1.isInvisible()) {
-            float var8 = 1.6F;
-            float var9 = 0.016666668F * var8;
-            double var10 = var1.squaredDistanceTo(this.dispatcher.cameraEntity);
-            float var12 = var1.isSneaking() ? 32.0F : 64.0F;
-            if (var10 < var12 * var12) {
-                String var13 = var1.username;
-                if (var1.isSneaking()) {
-                    TextRenderer var14 = this.getFontRenderer();
-                    GL11.glPushMatrix();
-                    GL11.glTranslatef((float)var2 + 0.0F, (float)var4 + 2.3F, (float)var6);
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
-                    GL11.glScalef(-var9, -var9, var9);
-                    GL11.glDisable(2896);
-                    GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
-                    GL11.glDepthMask(false);
-                    GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
-                    Tessellator var15 = Tessellator.INSTANCE;
-                    GL11.glDisable(3553);
-                    var15.begin();
-                    int var16 = var14.getStringWidth(var13) / 2;
-                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-                    var15.vertex(-var16 - 1, -1.0, 0.0);
-                    var15.vertex(-var16 - 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, 8.0, 0.0);
-                    var15.vertex(var16 + 1, -1.0, 0.0);
-                    var15.end();
-                    GL11.glEnable(3553);
-                    GL11.glDepthMask(true);
-                    var14.draw(var13, -var14.getStringWidth(var13) / 2, 0, 553648127);
-                    GL11.glEnable(2896);
-                    GL11.glDisable(3042);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GL11.glPopMatrix();
-                } else if (var1.method_2641()) {
-                    this.method_1565(var1, var13, var2, var4 - 1.5, var6, 64);
-                } else {
-                    this.method_1565(var1, var13, var2, var4, var6, 64);
-                }
-            }
-        }
-    }
-
     protected void method_1582(PlayerEntity var1, float var2) {
         float var3 = 1.0F;
         GL11.glColor3f(var3, var3, var3);
@@ -220,7 +177,7 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
             }
         }
 
-        if (this.method_1530(var1.field_4008, null) && !var1.isInvisible() && !var1.method_4577()) {
+        if (this.method_1530(var1.field_3236, null) && !var1.isInvisible() && !var1.method_4577()) {
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, 0.0F, 0.125F);
             double var22 = var1.capeX + (var1.prevCapeX - var1.capeX) * var2 - (var1.prevX + (var1.x - var1.prevX) * var2);
@@ -279,7 +236,7 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(-var30, -var30, var30);
-            } else if (var23.id == Item.field_4349.id) {
+            } else if (var23.id == Item.BOW.id) {
                 float var27 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
@@ -338,6 +295,25 @@ public class PlayerEntityRenderer extends MobEntityRenderer {
     protected void method_1587(PlayerEntity var1, float var2) {
         float var3 = 0.9375F;
         GL11.glScalef(var3, var3, var3);
+    }
+
+    protected void method_5185(PlayerEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+        if (var10 < 100.0) {
+            Scoreboard var12 = var1.getScoreboard();
+            ScoreboardObjective var13 = var12.getObjectiveForSlot(2);
+            if (var13 != null) {
+                ScoreboardPlayerScore var14 = var12.getPlayerScore(var1.getTranslationKey(), var13);
+                if (var1.method_2641()) {
+                    this.method_1565(var1, var14.getScore() + " " + var13.getDisplayName(), var2, var4 - 1.5, var6, 64);
+                } else {
+                    this.method_1565(var1, var14.getScore() + " " + var13.getDisplayName(), var2, var4, var6, 64);
+                }
+
+                var4 += this.getFontRenderer().fontHeight * 1.15F * var9;
+            }
+        }
+
+        super.method_5183(var1, var2, var4, var6, var8, var9, var10);
     }
 
     public void method_4339(PlayerEntity var1) {

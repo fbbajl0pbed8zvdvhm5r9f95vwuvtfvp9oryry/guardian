@@ -8,19 +8,24 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.listener.PacketListener;
+import net.minecraft.util.logging.LogManager;
 
 public class IntegratedConnection implements Connection {
     private static final SocketAddress LOCALHOST = new InetSocketAddress("127.0.0.1", 0);
     private final List packetQueue = Collections.synchronizedList(new ArrayList());
+    private final LogManager logger;
     private IntegratedConnection oppositeConnection;
     private PacketListener packetListener;
     private boolean disconnected = false;
     private String disconnectReason = "";
     private Object[] field_2310;
+    @Environment(EnvType.CLIENT)
     private boolean paused = false;
 
-    public IntegratedConnection(PacketListener var1) {
-        this.packetListener = var1;
+    @Environment(EnvType.CLIENT)
+    public IntegratedConnection(LogManager var1, PacketListener var2) {
+        this.packetListener = var2;
+        this.logger = var1;
     }
 
     @Override
@@ -61,7 +66,7 @@ public class IntegratedConnection implements Connection {
         }
 
         if (this.packetQueue.size() > var1) {
-            System.out.println("Memory connection overburdened; after processing 2500 packets, we still have " + this.packetQueue.size() + " to go!");
+            this.logger.warn("Memory connection overburdened; after processing 2500 packets, we still have " + this.packetQueue.size() + " to go!");
         }
 
         if (this.disconnected && this.packetQueue.isEmpty()) {
@@ -113,7 +118,6 @@ public class IntegratedConnection implements Connection {
     }
 
     public void receivePacket(Packet var1) {
-        String var2 = this.packetListener.method_1846() ? ">" : "<";
         if (var1.canApplyAsync() && this.packetListener.method_1918()) {
             var1.apply(this.packetListener);
         } else {

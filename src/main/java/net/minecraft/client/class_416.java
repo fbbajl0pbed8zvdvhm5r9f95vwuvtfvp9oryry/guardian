@@ -74,5 +74,15 @@ class class_416 extends ScreenHandler {
 
         return null;
     }
+
+    @Override
+    public boolean canInsertIntoSlot(ItemStack var1, Slot var2) {
+        return var2.y > 90;
+    }
+
+    @Override
+    public boolean canInsertIntoSlot(Slot var1) {
+        return var1.inventory instanceof PlayerInventory || var1.y > 90 && var1.x <= 162;
+    }
 }
 

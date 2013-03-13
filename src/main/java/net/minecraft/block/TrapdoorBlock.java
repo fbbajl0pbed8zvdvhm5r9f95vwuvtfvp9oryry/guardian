@@ -14,11 +14,6 @@ import net.minecraft.world.World;
 public class TrapdoorBlock extends Block {
     protected TrapdoorBlock(int var1, Material var2) {
         super(var1, var2);
-        this.field_439 = 84;
-        if (var2 == Material.IRON) {
-            this.field_439++;
-        }
-
         float var3 = 0.5F;
         float var4 = 1.0F;
         this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
@@ -107,7 +102,7 @@ public class TrapdoorBlock extends Block {
         }
 
         int var10 = var1.getBlockData(var2, var3, var4);
-        var1.method_3672(var2, var3, var4, var10 ^ 4);
+        var1.method_4718(var2, var3, var4, var10 ^ 4, 2);
         var1.dispatchEvent(var5, 1003, var2, var3, var4, 0);
         return true;
     }
@@ -116,7 +111,7 @@ public class TrapdoorBlock extends Block {
         int var6 = var1.getBlockData(var2, var3, var4);
         boolean var7 = (var6 & 4) > 0;
         if (var7 != var5) {
-            var1.method_3672(var2, var3, var4, var6 ^ 4);
+            var1.method_4718(var2, var3, var4, var6 ^ 4, 2);
             var1.dispatchEvent(null, 1003, var2, var3, var4, 0);
         }
     }
@@ -144,7 +139,7 @@ public class TrapdoorBlock extends Block {
             }
 
             if (!method_494(var1.getBlock(var7, var3, var8))) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
                 this.canStayPlaced(var1, var2, var3, var4, var6, 0);
             }
 

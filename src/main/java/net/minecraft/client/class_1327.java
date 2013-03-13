@@ -22,7 +22,7 @@ class class_1327 extends ButtonWidget {
     @Override
     public void method_891(Minecraft var1, int var2, int var3) {
         if (this.visible) {
-            GL11.glBindTexture(3553, var1.textureManager.getTextureFromPath("/gui/beacon.png"));
+            var1.textureManager.method_5146("/gui/beacon.png");
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             short var4 = 219;
@@ -37,7 +37,7 @@ class class_1327 extends ButtonWidget {
 
             this.drawTexture(this.x, this.y, var5, var4, this.width, this.height);
             if (!"/gui/beacon.png".equals(this.field_5114)) {
-                GL11.glBindTexture(3553, var1.textureManager.getTextureFromPath(this.field_5114));
+                var1.textureManager.method_5146(this.field_5114);
             }
 
             this.drawTexture(this.x + 2, this.y + 2, this.field_5115, this.field_5116, 18, 18);

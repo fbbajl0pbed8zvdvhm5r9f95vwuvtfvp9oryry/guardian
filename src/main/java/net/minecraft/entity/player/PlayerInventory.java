@@ -10,6 +10,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.world.ItemStackNameProvider;
 
 public class PlayerInventory implements Inventory {
     public ItemStack[] main = new ItemStack[36];
@@ -243,32 +247,45 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean insertStack(ItemStack var1) {
-        if (var1.isDamaged()) {
-            int var3 = this.getEmptySlot();
-            if (var3 >= 0) {
-                this.main[var3] = ItemStack.copyOf(var1);
-                this.main[var3].pickupTick = 5;
-                var1.count = 0;
-                return true;
-            } else if (this.player.abilities.creativeMode) {
-                var1.count = 0;
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            int var2;
-            do {
-                var2 = var1.count;
-                var1.count = this.method_3140(var1);
-            } while (var1.count > 0 && var1.count < var2);
+        if (var1 == null) {
+            return false;
+        }
 
-            if (var1.count == var2 && this.player.abilities.creativeMode) {
-                var1.count = 0;
-                return true;
+        try {
+            if (var1.isDamaged()) {
+                int var6 = this.getEmptySlot();
+                if (var6 >= 0) {
+                    this.main[var6] = ItemStack.copyOf(var1);
+                    this.main[var6].pickupTick = 5;
+                    var1.count = 0;
+                    return true;
+                } else if (this.player.abilities.creativeMode) {
+                    var1.count = 0;
+                    return true;
+                } else {
+                    return false;
+                }
             } else {
-                return var1.count < var2;
+                int var2;
+                do {
+                    var2 = var1.count;
+                    var1.count = this.method_3140(var1);
+                } while (var1.count > 0 && var1.count < var2);
+
+                if (var1.count == var2 && this.player.abilities.creativeMode) {
+                    var1.count = 0;
+                    return true;
+                } else {
+                    return var1.count < var2;
+                }
             }
+        } catch (Throwable var5) {
+            CrashReport var3 = CrashReport.create(var5, "Adding item to inventory");
+            CrashReportSection var4 = var3.addElement("Item being added");
+            var4.add("Item ID", var1.id);
+            var4.add("Item data", var1.getData());
+            var4.add("Item name", new ItemStackNameProvider(this, var1));
+            throw new CrashException(var3);
         }
     }
 
@@ -399,6 +416,11 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public int getInvMaxStackAmount() {
         return 64;
     }
@@ -506,6 +528,11 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public void method_2387() {
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 
     public void copy(PlayerInventory var1) {

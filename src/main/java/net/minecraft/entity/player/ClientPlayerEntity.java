@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ingame.AnvilScreen;
@@ -22,6 +23,7 @@ import net.minecraft.client.gui.screen.ingame.CraftingTableScreen;
 import net.minecraft.client.gui.screen.ingame.DispenserScreen;
 import net.minecraft.client.gui.screen.ingame.EnchantingScreen;
 import net.minecraft.client.gui.screen.ingame.FurnaceScreen;
+import net.minecraft.client.gui.screen.ingame.HopperScreen;
 import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.screen.ingame.VillagerTradingScreen;
 import net.minecraft.client.input.Input;
@@ -33,6 +35,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -231,7 +234,7 @@ public class ClientPlayerEntity extends PlayerEntity {
         }
 
         var1 *= (this.field_3289 * this.getSpeed() / this.field_4005 + 1.0F) / 2.0F;
-        if (this.isUsingItem() && this.getUsedItem().id == Item.field_4349.id) {
+        if (this.isUsingItem() && this.getUsedItem().id == Item.BOW.id) {
             int var2 = this.getRemainingUseTime();
             float var3 = var2 / 20.0F;
             if (var3 > 1.0F) {
@@ -248,8 +251,7 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     @Override
     public void method_2510() {
-        this.field_4008 = "http://skins.minecraft.net/MinecraftCloaks/" + ChatUtil.stripTextFormat(this.username) + ".png";
-        this.field_3236 = this.field_4008;
+        this.field_3236 = "http://skins.minecraft.net/MinecraftCloaks/" + ChatUtil.stripTextFormat(this.username) + ".png";
     }
 
     @Override
@@ -283,13 +285,23 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
+    public void method_5442(HopperBlockEntity var1) {
+        this.field_1759.openScreen(new HopperScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void method_5443(HopperMinecartEntity var1) {
+        this.field_1759.openScreen(new HopperScreen(this.inventory, var1));
+    }
+
+    @Override
     public void method_3173(int var1, int var2, int var3) {
         this.field_1759.openScreen(new CraftingTableScreen(this.inventory, this.world, var1, var2, var3));
     }
 
     @Override
-    public void method_3198(int var1, int var2, int var3) {
-        this.field_1759.openScreen(new EnchantingScreen(this.inventory, this.world, var1, var2, var3));
+    public void method_3198(int var1, int var2, int var3, String var4) {
+        this.field_1759.openScreen(new EnchantingScreen(this.inventory, this.world, var1, var2, var3, var4));
     }
 
     @Override
@@ -318,8 +330,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void openTradingScreen(Trader var1) {
-        this.field_1759.openScreen(new VillagerTradingScreen(this.inventory, var1, this.world));
+    public void method_3168(Trader var1, String var2) {
+        this.field_1759.openScreen(new VillagerTradingScreen(this.inventory, var1, this.world, var2));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package net.minecraft.entity.player;
 
+import java.util.Collection;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,12 +12,16 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
 import net.minecraft.command.CommandSource;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.MultipartEntityProvider;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffect;
@@ -31,12 +36,18 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardCriterion;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
+import net.minecraft.scoreboard.Team;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.stat.Stat;
@@ -63,8 +74,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public float prevStrideDistance;
     public float strideDistance;
     public String username;
-    @Environment(EnvType.CLIENT)
-    public String field_4008;
     public int experiencePickUpDelay = 0;
     public double capeX;
     public double capeY;
@@ -76,9 +85,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public BlockPos field_3992;
     private int sleepTimer;
     public float field_3993;
-    public float field_3994;
     @Environment(EnvType.CLIENT)
     public float field_4009;
+    public float field_3994;
     private BlockPos field_4001;
     private boolean spawnForced;
     private BlockPos field_4011;
@@ -326,6 +335,20 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     }
 
     @Override
+    public void startRiding(Entity var1) {
+        if (this.vehicle == var1) {
+            this.method_2557(var1);
+            if (this.vehicle != null) {
+                this.vehicle.rider = null;
+            }
+
+            this.vehicle = null;
+        } else {
+            super.startRiding(var1);
+        }
+    }
+
+    @Override
     public void tickRiding() {
         double var1 = this.x;
         double var3 = this.y;
@@ -343,11 +366,6 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         }
     }
 
-    @Override
-    protected void method_2635() {
-        this.method_4479();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void afterSpawn() {
@@ -356,6 +374,11 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         super.afterSpawn();
         this.method_2668(this.method_2599());
         this.deathTime = 0;
+    }
+
+    @Override
+    protected void method_2635() {
+        this.method_4479();
     }
 
     @Override
@@ -452,10 +475,17 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     @Override
     public void updateKilledAdvancementCriterion(Entity var1, int var2) {
         this.addScore(var2);
+        Collection var3 = this.getScoreboard().getObjective(ScoreboardCriterion.TOTAL_KILLED);
         if (var1 instanceof PlayerEntity) {
             this.incrementStat(Stats.PLAYERS_KILLED, 1);
+            var3.addAll(this.getScoreboard().getObjective(ScoreboardCriterion.PLAYERS_KILLED));
         } else {
             this.incrementStat(Stats.MOB_KILLS, 1);
+        }
+
+        for (ScoreboardObjective var5 : var3) {
+            ScoreboardPlayerScore var6 = this.getScoreboard().getPlayerScore(this.getTranslationKey(), var5);
+            var6.incrementScore();
         }
     }
 
@@ -507,36 +537,38 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.world.spawnEntity(var1);
     }
 
-    public float getMiningSpeed(Block var1) {
-        float var2 = this.inventory.getMiningSpeed(var1);
-        int var3 = EnchantmentHelper.method_4652(this);
-        ItemStack var4 = this.inventory.getMainHandStack();
-        if (var3 > 0 && var4 != null) {
-            float var5 = var3 * var3 + 1;
-            if (!var4.isEffectiveOn(var1) && !(var2 > 1.0F)) {
-                var2 += var5 * 0.08F;
-            } else {
-                var2 += var5;
+    public float method_3153(Block var1, boolean var2) {
+        float var3 = this.inventory.getMiningSpeed(var1);
+        if (var3 > 1.0F) {
+            int var4 = EnchantmentHelper.method_4652(this);
+            ItemStack var5 = this.inventory.getMainHandStack();
+            if (var4 > 0 && var5 != null) {
+                float var6 = var4 * var4 + 1;
+                if (!var5.isEffectiveOn(var1) && !(var3 > 1.0F)) {
+                    var3 += var6 * 0.08F;
+                } else {
+                    var3 += var6;
+                }
             }
         }
 
         if (this.hasStatusEffect(StatusEffect.HASTE)) {
-            var2 *= 1.0F + (this.getStatusEffect(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
+            var3 *= 1.0F + (this.getStatusEffect(StatusEffect.HASTE).getAmplifier() + 1) * 0.2F;
         }
 
         if (this.hasStatusEffect(StatusEffect.MINING_FATIGUE)) {
-            var2 *= 1.0F - (this.getStatusEffect(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
+            var3 *= 1.0F - (this.getStatusEffect(StatusEffect.MINING_FATIGUE).getAmplifier() + 1) * 0.2F;
         }
 
         if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.method_4656(this)) {
-            var2 /= 5.0F;
+            var3 /= 5.0F;
         }
 
         if (!this.onGround) {
-            var2 /= 5.0F;
+            var3 /= 5.0F;
         }
 
-        return var2;
+        return var3;
     }
 
     public boolean isUsingEffectiveTool(Block var1) {
@@ -599,7 +631,13 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void openInventory(Inventory var1) {
     }
 
-    public void method_3198(int var1, int var2, int var3) {
+    public void method_5442(HopperBlockEntity var1) {
+    }
+
+    public void method_5443(HopperMinecartEntity var1) {
+    }
+
+    public void method_3198(int var1, int var2, int var3, String var4) {
     }
 
     public void method_4578(int var1, int var2, int var3) {
@@ -667,30 +705,14 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return super.damage(var1, var2);
     }
 
-    @Override
-    protected int method_2648(DamageSource var1, int var2) {
-        int var3 = super.method_2648(var1, var2);
-        if (var3 <= 0) {
-            return 0;
+    public boolean shouldDamagePlayer(PlayerEntity var1) {
+        Team var2 = this.method_5446();
+        Team var3 = var1.method_5446();
+        if (var2 != var3) {
+            return true;
+        } else {
+            return var2 != null ? var2.method_4862() : true;
         }
-
-        int var4 = EnchantmentHelper.method_3524(this.inventory.armor, var1);
-        if (var4 > 20) {
-            var4 = 20;
-        }
-
-        if (var4 > 0 && var4 <= 20) {
-            int var5 = 25 - var4;
-            int var6 = var3 * var5 + this.field_3296;
-            var3 = var6 / 25;
-            this.field_3296 = var6 % 25;
-        }
-
-        return var3;
-    }
-
-    protected boolean method_3206() {
-        return false;
     }
 
     protected void method_3163(MobEntity var1, boolean var2) {
@@ -702,7 +724,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                 }
             }
 
-            if (!(var1 instanceof PlayerEntity) || this.method_3206()) {
+            if (!(var1 instanceof PlayerEntity) || this.shouldDamagePlayer((PlayerEntity)var1)) {
                 for (WolfEntity var5 : this.world
                     .getEntitiesInBox(
                         WolfEntity.class,
@@ -749,7 +771,9 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
             var2 = this.method_2626(var1, var2);
             var2 = this.method_2648(var1, var2);
             this.addExhaustion(var1.getExhaustion());
-            this.health -= var2;
+            int var3 = this.method_2600();
+            this.method_2668(this.method_2600() - var2);
+            this.field_6125.method_5364(var1, var3, var2);
         }
     }
 
@@ -768,7 +792,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
     public void method_4571(BeaconBlockEntity var1) {
     }
 
-    public void openTradingScreen(Trader var1) {
+    public void method_3168(Trader var1, String var2) {
     }
 
     public void openBookEditScreen(ItemStack var1) {
@@ -841,7 +865,7 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                         && !this.hasStatusEffect(StatusEffect.BLINDNESS)
                         && this.vehicle == null
                         && var1 instanceof MobEntity;
-                    if (var5) {
+                    if (var5 && var2 > 0) {
                         var2 += this.random.nextInt(var2 / 2 + 2);
                     }
 
@@ -885,8 +909,16 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
                     }
 
                     ItemStack var9 = this.getMainHandStack();
-                    if (var9 != null && var1 instanceof MobEntity) {
-                        var9.method_3412((MobEntity)var1, this);
+                    Entity var10 = var1;
+                    if (var1 instanceof EnderDragonPart) {
+                        MultipartEntityProvider var11 = ((EnderDragonPart)var1).owner;
+                        if (var11 != null && var11 instanceof MobEntity) {
+                            var10 = (MobEntity)var11;
+                        }
+                    }
+
+                    if (var9 != null && var10 instanceof MobEntity) {
+                        var9.method_3412((MobEntity)var10, this);
                         if (var9.count <= 0) {
                             this.removeSelectedSlotItem();
                         }
@@ -1271,27 +1303,27 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_2630(ItemStack var1, int var2) {
-        int var3 = super.method_2630(var1, var2);
-        if (var1.id == Item.field_4253.id && this.fishHook != null) {
-            var3 = var1.method_3429() + 16;
+    public Texture method_2630(ItemStack var1, int var2) {
+        Texture var3 = super.method_2630(var1, var2);
+        if (var1.id == Item.FISHING_ROD.id && this.fishHook != null) {
+            var3 = Item.FISHING_ROD.getCastTexture();
         } else {
             if (var1.getItem().method_3397()) {
                 return var1.getItem().method_3369(var1.getData(), var2);
             }
 
-            if (this.useItem != null && var1.id == Item.field_4349.id) {
+            if (this.useItem != null && var1.id == Item.BOW.id) {
                 int var4 = var1.getMaxUseTime() - this.itemUseTicks;
                 if (var4 >= 18) {
-                    return 133;
+                    return Item.BOW.method_5458(2);
                 }
 
                 if (var4 > 13) {
-                    return 117;
+                    return Item.BOW.method_5458(1);
                 }
 
                 if (var4 > 0) {
-                    return 101;
+                    return Item.BOW.method_5458(0);
                 }
             }
         }
@@ -1426,6 +1458,22 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         return this.username;
     }
 
+    @Override
+    public boolean hasNoAi() {
+        return super.hasNoAi();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_5394() {
+        return true;
+    }
+
+    @Override
+    public boolean canPickUpLoot() {
+        return false;
+    }
+
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1491,14 +1539,43 @@ public abstract class PlayerEntity extends MobEntity implements CommandSource {
         this.inventory.armor[var1] = var2;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isInvisibleTo(PlayerEntity var1) {
+        if (!this.isInvisible()) {
+            return false;
+        }
+
+        Team var2 = this.method_5446();
+        return var2 == null || var1 == null || var1.method_5446() != var2 || !var2.method_4863();
+    }
+
     @Override
     public ItemStack[] getArmorStacks() {
         return this.inventory.armor;
     }
 
+    @Override
+    public boolean canFly() {
+        return !this.abilities.flying;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean method_4577() {
         return this.method_4583(1);
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.world.getScoreboard();
+    }
+
+    public Team method_5446() {
+        return this.getScoreboard().getPlayerTeam(this.username);
+    }
+
+    @Override
+    public String getLocalizationKey() {
+        return Team.method_4851(this.method_5446(), this.username);
     }
 }
 

@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screen.AchievementsScreen;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,7 +31,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends InventoryScreen {
-    private static SimpleInventory inventory = new SimpleInventory("tmp", 45);
+    private static SimpleInventory inventory = new SimpleInventory("tmp", true, 45);
     private static int selectedTab = ItemGroup.BUILDING_BLOCKS.getIndex();
     private float scrollPosition = 0.0F;
     private boolean hasScrollbar = false;
@@ -61,86 +62,113 @@ public class CreativeInventoryScreen extends InventoryScreen {
     protected void onMouseClick(Slot var1, int var2, int var3, int var4) {
         this.scrolling = true;
         boolean var5 = var4 == 1;
-        if (var1 != null) {
-            if (var1 == this.deleteItemSlot && var5) {
-                for (int var11 = 0; var11 < this.mc.playerEntity.playerScreenHandler.getStacks().size(); var11++) {
-                    this.mc.interactionManager.clickCreativeStack(null, var11);
-                }
-            } else if (selectedTab == ItemGroup.INVENTORY.getIndex()) {
-                if (var1 == this.deleteItemSlot) {
-                    this.mc.playerEntity.inventory.setCursorStack(null);
-                } else {
-                    this.mc.playerEntity.playerScreenHandler.onSlotClick(CreativeSlot.method_1154((CreativeSlot)var1).id, var3, var4, this.mc.playerEntity);
-                    this.mc.playerEntity.playerScreenHandler.sendContentUpdates();
-                }
-            } else if (var1.inventory == inventory) {
-                PlayerInventory var6 = this.mc.playerEntity.inventory;
-                ItemStack var7 = var6.getCursorStack();
-                ItemStack var8 = var1.getStack();
-                if (var4 == 2) {
-                    if (var8 != null && var3 >= 0 && var3 < 9) {
-                        ItemStack var15 = var8.copy();
-                        var15.count = var15.getMaxCount();
-                        this.mc.playerEntity.inventory.setInvStack(var3, var15);
-                        this.mc.playerEntity.playerScreenHandler.sendContentUpdates();
-                    }
-
-                    return;
-                }
-
-                if (var4 == 3) {
-                    if (var6.getCursorStack() == null && var1.hasStack()) {
-                        ItemStack var9 = var1.getStack().copy();
-                        var9.count = var9.getMaxCount();
-                        var6.setCursorStack(var9);
-                    }
-
-                    return;
-                }
-
-                if (var7 != null && var8 != null && var7.equalsIgnoreNbt(var8)) {
-                    if (var3 == 0) {
-                        if (var5) {
-                            var7.count = var7.getMaxCount();
-                        } else if (var7.count < var7.getMaxCount()) {
-                            var7.count++;
-                        }
-                    } else if (var7.count <= 1) {
-                        var6.setCursorStack(null);
-                    } else {
-                        var7.count--;
-                    }
-                } else if (var8 != null && var7 == null) {
-                    var6.setCursorStack(ItemStack.copyOf(var8));
-                    var7 = var6.getCursorStack();
-                    if (var5) {
-                        var7.count = var7.getMaxCount();
-                    }
-                } else {
-                    var6.setCursorStack(null);
-                }
-            } else {
-                this.screenHandler.onSlotClick(var1.id, var3, var4, this.mc.playerEntity);
-                ItemStack var10 = this.screenHandler.getSlot(var1.id).getStack();
-                this.mc.interactionManager.clickCreativeStack(var10, var1.id - this.screenHandler.slots.size() + 9 + 36);
-            }
-        } else {
-            PlayerInventory var12 = this.mc.playerEntity.inventory;
-            if (var12.getCursorStack() != null) {
+        var4 = var2 == -999 && var4 == 0 ? 4 : var4;
+        if (var1 == null && selectedTab != ItemGroup.INVENTORY.getIndex() && var4 != 5) {
+            PlayerInventory var15 = this.mc.playerEntity.inventory;
+            if (var15.getCursorStack() != null) {
                 if (var3 == 0) {
-                    this.mc.playerEntity.dropStack(var12.getCursorStack());
-                    this.mc.interactionManager.dropCreativeStack(var12.getCursorStack());
-                    var12.setCursorStack(null);
+                    this.mc.playerEntity.dropStack(var15.getCursorStack());
+                    this.mc.interactionManager.dropCreativeStack(var15.getCursorStack());
+                    var15.setCursorStack(null);
                 }
 
                 if (var3 == 1) {
-                    ItemStack var14 = var12.getCursorStack().split(1);
-                    this.mc.playerEntity.dropStack(var14);
-                    this.mc.interactionManager.dropCreativeStack(var14);
-                    if (var12.getCursorStack().count == 0) {
-                        var12.setCursorStack(null);
+                    ItemStack var17 = var15.getCursorStack().split(1);
+                    this.mc.playerEntity.dropStack(var17);
+                    this.mc.interactionManager.dropCreativeStack(var17);
+                    if (var15.getCursorStack().count == 0) {
+                        var15.setCursorStack(null);
                     }
                 }
+            }
+        } else if (var1 == this.deleteItemSlot && var5) {
+            for (int var14 = 0; var14 < this.mc.playerEntity.playerScreenHandler.getStacks().size(); var14++) {
+                this.mc.interactionManager.clickCreativeStack(null, var14);
+            }
+        } else if (selectedTab == ItemGroup.INVENTORY.getIndex()) {
+            if (var1 == this.deleteItemSlot) {
+                this.mc.playerEntity.inventory.setCursorStack(null);
+            } else if (var4 == 4 && var1 != null && var1.hasStack()) {
+                ItemStack var6 = var1.takeStack(var3 == 0 ? 1 : var1.getStack().getMaxCount());
+                this.mc.playerEntity.dropStack(var6);
+                this.mc.interactionManager.dropCreativeStack(var6);
+            } else if (var4 == 4 && this.mc.playerEntity.inventory.getCursorStack() != null) {
+                this.mc.playerEntity.dropStack(this.mc.playerEntity.inventory.getCursorStack());
+                this.mc.interactionManager.dropCreativeStack(this.mc.playerEntity.inventory.getCursorStack());
+                this.mc.playerEntity.inventory.setCursorStack(null);
+            } else {
+                this.mc
+                    .playerEntity
+                    .playerScreenHandler
+                    .onSlotClick(var1 == null ? var2 : CreativeSlot.method_1154((CreativeSlot)var1).id, var3, var4, this.mc.playerEntity);
+                this.mc.playerEntity.playerScreenHandler.sendContentUpdates();
+            }
+        } else if (var4 != 5 && var1.inventory == inventory) {
+            PlayerInventory var13 = this.mc.playerEntity.inventory;
+            ItemStack var7 = var13.getCursorStack();
+            ItemStack var8 = var1.getStack();
+            if (var4 == 2) {
+                if (var8 != null && var3 >= 0 && var3 < 9) {
+                    ItemStack var19 = var8.copy();
+                    var19.count = var19.getMaxCount();
+                    this.mc.playerEntity.inventory.setInvStack(var3, var19);
+                    this.mc.playerEntity.playerScreenHandler.sendContentUpdates();
+                }
+
+                return;
+            }
+
+            if (var4 == 3) {
+                if (var13.getCursorStack() == null && var1.hasStack()) {
+                    ItemStack var18 = var1.getStack().copy();
+                    var18.count = var18.getMaxCount();
+                    var13.setCursorStack(var18);
+                }
+
+                return;
+            }
+
+            if (var4 == 4) {
+                if (var8 != null) {
+                    ItemStack var9 = var8.copy();
+                    var9.count = var3 == 0 ? 1 : var9.getMaxCount();
+                    this.mc.playerEntity.dropStack(var9);
+                    this.mc.interactionManager.dropCreativeStack(var9);
+                }
+
+                return;
+            }
+
+            if (var7 != null && var8 != null && var7.equalsIgnoreNbt(var8)) {
+                if (var3 == 0) {
+                    if (var5) {
+                        var7.count = var7.getMaxCount();
+                    } else if (var7.count < var7.getMaxCount()) {
+                        var7.count++;
+                    }
+                } else if (var7.count <= 1) {
+                    var13.setCursorStack(null);
+                } else {
+                    var7.count--;
+                }
+            } else if (var8 != null && var7 == null) {
+                var13.setCursorStack(ItemStack.copyOf(var8));
+                var7 = var13.getCursorStack();
+                if (var5) {
+                    var7.count = var7.getMaxCount();
+                }
+            } else {
+                var13.setCursorStack(null);
+            }
+        } else {
+            this.screenHandler.onSlotClick(var1 == null ? var2 : var1.id, var3, var4, this.mc.playerEntity);
+            if (ScreenHandler.unpackButtonId(var3) == 2) {
+                for (int var11 = 0; var11 < 9; var11++) {
+                    this.mc.interactionManager.clickCreativeStack(this.screenHandler.getSlot(45 + var11).getStack(), 36 + var11);
+                }
+            } else if (var1 != null) {
+                ItemStack var12 = this.screenHandler.getSlot(var1.id).getStack();
+                this.mc.interactionManager.clickCreativeStack(var12, var1.id - this.screenHandler.slots.size() + 9 + 36);
             }
         }
     }
@@ -179,7 +207,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
     @Override
     protected void keyPressed(char var1, int var2) {
         if (selectedTab != ItemGroup.SEARCH.getIndex()) {
-            if (Keyboard.isKeyDown(this.mc.options.chatKey.code)) {
+            if (GameOptions.isPressed(this.mc.options.chatKey)) {
                 this.setSelectedTab(ItemGroup.SEARCH);
             } else {
                 super.keyPressed(var1, var2);
@@ -255,13 +283,29 @@ public class CreativeInventoryScreen extends InventoryScreen {
 
             for (ItemGroup var9 : ItemGroup.itemGroups) {
                 if (this.isClickInTab(var9, var4, var5)) {
-                    this.setSelectedTab(var9);
                     return;
                 }
             }
         }
 
         super.mouseClicked(var1, var2, var3);
+    }
+
+    @Override
+    protected void mouseReleased(int var1, int var2, int var3) {
+        if (var3 == 0) {
+            int var4 = var1 - this.x;
+            int var5 = var2 - this.y;
+
+            for (ItemGroup var9 : ItemGroup.itemGroups) {
+                if (this.isClickInTab(var9, var4, var5)) {
+                    this.setSelectedTab(var9);
+                    return;
+                }
+            }
+        }
+
+        super.mouseReleased(var1, var2, var3);
     }
 
     private boolean hasScrollbar() {
@@ -274,6 +318,7 @@ public class CreativeInventoryScreen extends InventoryScreen {
         int var2 = selectedTab;
         selectedTab = var1.getIndex();
         class_416 var3 = (class_416)this.screenHandler;
+        this.cursorDragSlots.clear();
         var3.field_1384.clear();
         var1.showItems(var3.field_1384);
         if (var1 == ItemGroup.INVENTORY) {
@@ -414,31 +459,29 @@ public class CreativeInventoryScreen extends InventoryScreen {
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         DiffuseLighting.enable();
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/allitems.png");
-        ItemGroup var5 = ItemGroup.itemGroups[selectedTab];
-        int var6 = this.mc.textureManager.getTextureFromPath("/gui/creative_inv/" + var5.getTexture());
+        ItemGroup var4 = ItemGroup.itemGroups[selectedTab];
 
-        for (ItemGroup var10 : ItemGroup.itemGroups) {
-            this.mc.textureManager.bindTexture(var4);
-            if (var10.getIndex() != selectedTab) {
-                this.renderTabIcon(var10);
+        for (ItemGroup var8 : ItemGroup.itemGroups) {
+            this.mc.textureManager.method_5146("/gui/allitems.png");
+            if (var8.getIndex() != selectedTab) {
+                this.renderTabIcon(var8);
             }
         }
 
-        this.mc.textureManager.bindTexture(var6);
+        this.mc.textureManager.method_5146("/gui/creative_inv/" + var4.getTexture());
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int var11 = this.x + 175;
-        int var12 = this.y + 18;
-        int var13 = var12 + 112;
-        this.mc.textureManager.bindTexture(var4);
-        if (var5.hasScrollbar()) {
-            this.drawTexture(var11, var12 + (int)((var13 - var12 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+        int var9 = this.x + 175;
+        int var10 = this.y + 18;
+        int var11 = var10 + 112;
+        this.mc.textureManager.method_5146("/gui/allitems.png");
+        if (var4.hasScrollbar()) {
+            this.drawTexture(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
 
-        this.renderTabIcon(var5);
-        if (var5 == ItemGroup.INVENTORY) {
+        this.renderTabIcon(var4);
+        if (var4 == ItemGroup.INVENTORY) {
             SurvivalInventoryScreen.method_1159(this.mc, this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3);
         }
     }

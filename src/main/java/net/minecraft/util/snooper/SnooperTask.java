@@ -15,10 +15,10 @@ class SnooperTask extends TimerTask {
             HashMap var1;
             synchronized (Snooper.getLock(this.snooper)) {
                 var1 = new HashMap(Snooper.method_2401(this.snooper));
+                var1.put("snooper_count", Snooper.getSnoopedCount(this.snooper));
             }
 
-            var1.put("snooper_count", Snooper.getSnoopedCount(this.snooper));
-            NetworkUtils.post(Snooper.getSnooperUrl(this.snooper), var1, true);
+            NetworkUtils.post(Snooper.isSnooped(this.snooper).getLogManager(), Snooper.getSnooperUrl(this.snooper), var1, true);
         }
     }
 }

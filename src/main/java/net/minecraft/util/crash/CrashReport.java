@@ -9,8 +9,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.crash.provider.BoxPoolSizeProvider;
@@ -22,6 +20,7 @@ import net.minecraft.util.crash.provider.MemoryProvider;
 import net.minecraft.util.crash.provider.MinecraftVersionProvider;
 import net.minecraft.util.crash.provider.OperatingSystemProvider;
 import net.minecraft.util.crash.provider.SuspiciousClassesProvider;
+import net.minecraft.util.logging.LogManager;
 
 public class CrashReport {
     private final String message;
@@ -136,7 +135,7 @@ public class CrashReport {
         return var1.toString();
     }
 
-    public boolean saveTo(File var1) {
+    public boolean method_5008(File var1, LogManager var2) {
         if (this.file != null) {
             return false;
         }
@@ -146,13 +145,13 @@ public class CrashReport {
         }
 
         try {
-            FileWriter var2 = new FileWriter(var1);
-            var2.write(this.asString());
-            var2.close();
+            FileWriter var3 = new FileWriter(var1);
+            var3.write(this.asString());
+            var3.close();
             this.file = var1;
             return true;
-        } catch (Throwable var3) {
-            Logger.getLogger("Minecraft").log(Level.SEVERE, "Could not save crash report to " + var1, var3);
+        } catch (Throwable var4) {
+            var2.severe("Could not save crash report to " + var1, var4);
             return false;
         }
     }

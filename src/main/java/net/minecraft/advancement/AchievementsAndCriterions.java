@@ -78,7 +78,7 @@ public class AchievementsAndCriterions {
     /**
      * Achieved when a skeleton is shot from more than 50 metres away
      */
-    public static Achievement SNIPE_SKELETON = new Achievement(16, "snipeSkeleton", 7, 0, Item.field_4349, KILL_ENEMY).challenge().addStat();
+    public static Achievement SNIPE_SKELETON = new Achievement(16, "snipeSkeleton", 7, 0, Item.BOW, KILL_ENEMY).challenge().addStat();
     /**
      * Achieved when a diamond is acquired
      */

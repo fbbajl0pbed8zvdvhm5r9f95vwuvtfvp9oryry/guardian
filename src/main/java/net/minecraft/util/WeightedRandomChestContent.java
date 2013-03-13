@@ -1,8 +1,8 @@
 package net.minecraft.util;
 
 import java.util.Random;
-import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.Weight;
 import net.minecraft.util.collection.Weighting;
@@ -26,7 +26,7 @@ public class WeightedRandomChestContent extends Weight {
         this.max = var3;
     }
 
-    public static void method_2379(Random var0, WeightedRandomChestContent[] var1, ChestBlockEntity var2, int var3) {
+    public static void generateLoot(Random var0, WeightedRandomChestContent[] var1, Inventory var2, int var3) {
         for (int var4 = 0; var4 < var3; var4++) {
             WeightedRandomChestContent var5 = (WeightedRandomChestContent)Weighting.getRandom(var0, var1);
             int var6 = var5.min + var0.nextInt(var5.max - var5.min + 1);

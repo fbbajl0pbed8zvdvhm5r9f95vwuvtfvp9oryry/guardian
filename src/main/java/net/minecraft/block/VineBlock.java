@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 
 public class VineBlock extends Block {
     public VineBlock(int var1) {
-        super(var1, 143, Material.REPLACEABLE_PLANT);
+        super(var1, Material.REPLACEABLE_PLANT);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -155,7 +155,7 @@ public class VineBlock extends Block {
         }
 
         if (var6 != var5) {
-            var1.method_3672(var2, var3, var4, var6);
+            var1.method_4718(var2, var3, var4, var6, 2);
         }
 
         return true;
@@ -183,7 +183,7 @@ public class VineBlock extends Block {
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.isClient && !this.method_504(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 
@@ -223,7 +223,7 @@ public class VineBlock extends Block {
                     }
 
                     if (var19 > 0) {
-                        var1.method_3683(var2, var3 + 1, var4, this.id, var19);
+                        var1.method_4721(var2, var3 + 1, var4, this.id, var19, 2);
                     }
                 }
             } else if (var16 >= 2 && var16 <= 5 && (var15 & 1 << var17) == 0) {
@@ -239,50 +239,52 @@ public class VineBlock extends Block {
                         && this.method_503(
                             var1.getBlock(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var21])
                         )) {
-                        var1.method_3683(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 1 << var21);
+                        var1.method_4721(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 1 << var21, 2);
                     } else if ((var15 & 1 << var23) != 0
                         && this.method_503(
                             var1.getBlock(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var23])
                         )) {
-                        var1.method_3683(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 1 << var23);
+                        var1.method_4721(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 1 << var23, 2);
                     } else if ((var15 & 1 << var21) != 0
                         && var1.isAir(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var21])
                         && this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var21]))) {
-                        var1.method_3683(
+                        var1.method_4721(
                             var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var21],
                             var3,
                             var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var21],
                             this.id,
-                            1 << (var17 + 2 & 3)
+                            1 << (var17 + 2 & 3),
+                            2
                         );
                     } else if ((var15 & 1 << var23) != 0
                         && var1.isAir(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var23])
                         && this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var23]))) {
-                        var1.method_3683(
+                        var1.method_4721(
                             var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var23],
                             var3,
                             var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var23],
                             this.id,
-                            1 << (var17 + 2 & 3)
+                            1 << (var17 + 2 & 3),
+                            2
                         );
                     } else if (this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var17], var3 + 1, var4 + Axis.OFFSET_Z[var17]))) {
-                        var1.method_3683(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 0);
+                        var1.method_4721(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 0, 2);
                     }
                 } else if (Block.BLOCKS[var18].material.isOpaque() && Block.BLOCKS[var18].renderAsNormalBlock()) {
-                    var1.method_3672(var2, var3, var4, var15 | 1 << var17);
+                    var1.method_4718(var2, var3, var4, var15 | 1 << var17, 2);
                 }
             } else if (var3 > 1) {
                 int var12 = var1.getBlock(var2, var3 - 1, var4);
                 if (var12 == 0) {
                     int var13 = var1.random.nextInt(16) & var15;
                     if (var13 > 0) {
-                        var1.method_3683(var2, var3 - 1, var4, this.id, var13);
+                        var1.method_4721(var2, var3 - 1, var4, this.id, var13, 2);
                     }
                 } else if (var12 == this.id) {
                     int var20 = var1.random.nextInt(16) & var15;
                     int var14 = var1.getBlockData(var2, var3 - 1, var4);
                     if (var14 != (var14 | var20)) {
-                        var1.method_3672(var2, var3 - 1, var4, var14 | var20);
+                        var1.method_4718(var2, var3 - 1, var4, var14 | var20, 2);
                     }
                 }
             }

@@ -5,16 +5,22 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class LogBlock extends Block {
     public static final String[] field_510 = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[] field_5637 = new String[]{"tree_side", "tree_spruce", "tree_birch", "tree_jungle"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5638;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5639;
 
     protected LogBlock(int var1) {
         super(var1, Material.WOOD);
-        this.field_439 = 20;
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -45,7 +51,7 @@ public class LogBlock extends Block {
                         if (var12 == Block.LEAVES.id) {
                             int var13 = var1.getBlockData(var2 + var9, var3 + var10, var4 + var11);
                             if ((var13 & 8) == 0) {
-                                var1.method_3682(var2 + var9, var3 + var10, var4 + var11, var13 | 8);
+                                var1.method_4718(var2 + var9, var3 + var10, var4 + var11, var13 | 8, 4);
                             }
                         }
                     }
@@ -75,28 +81,19 @@ public class LogBlock extends Block {
         return var10 | var11;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         int var3 = var2 & 12;
         int var4 = var2 & 3;
         if (var3 != 0 || var1 != 1 && var1 != 0) {
             if (var3 != 4 || var1 != 5 && var1 != 4) {
-                if (var3 != 8 || var1 != 2 && var1 != 3) {
-                    if (var4 == 1) {
-                        return 116;
-                    } else if (var4 == 2) {
-                        return 117;
-                    } else {
-                        return var4 == 3 ? 153 : 20;
-                    }
-                } else {
-                    return 21;
-                }
+                return var3 != 8 || var1 != 2 && var1 != 3 ? this.field_5638[var4] : this.field_5639;
             } else {
-                return 21;
+                return this.field_5639;
             }
         } else {
-            return 21;
+            return this.field_5639;
         }
     }
 
@@ -121,6 +118,17 @@ public class LogBlock extends Block {
     @Override
     protected ItemStack method_448(int var1) {
         return new ItemStack(this.id, 1, method_495(var1));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5639 = var1.registerTexture("tree_top");
+        this.field_5638 = new Texture[field_5637.length];
+
+        for (int var2 = 0; var2 < this.field_5638.length; var2++) {
+            this.field_5638[var2] = var1.registerTexture(field_5637[var2]);
+        }
     }
 }
 

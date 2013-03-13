@@ -204,7 +204,13 @@ public class NbtCompound extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.data.size() + " entries";
+        String var1 = this.getName() + ":[";
+
+        for (String var3 : this.data.keySet()) {
+            var1 = var1 + var3 + ":" + this.data.get(var3) + ",";
+        }
+
+        return var1 + "]";
     }
 
     public boolean isEmpty() {

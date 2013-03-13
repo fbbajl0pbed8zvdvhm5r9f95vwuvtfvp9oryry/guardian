@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,17 +19,42 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture field_5529;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5530;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5531;
+
     public CauldronBlock(int var1) {
         super(var1, Material.IRON);
-        this.field_439 = 154;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 1) {
-            return 138;
+            return this.field_5530;
         } else {
-            return var1 == 0 ? 155 : 154;
+            return var1 == 0 ? this.field_5531 : this.side;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5529 = var1.registerTexture("cauldron_inner");
+        this.field_5530 = var1.registerTexture("cauldron_top");
+        this.field_5531 = var1.registerTexture("cauldron_bottom");
+        this.side = var1.registerTexture("cauldron_side");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Texture method_4745(String var0) {
+        if (var0 == "cauldron_inner") {
+            return Block.CAULDRON.field_5529;
+        } else {
+            return var0 == "cauldron_bottom" ? Block.CAULDRON.field_5531 : null;
         }
     }
 
@@ -85,7 +112,7 @@ public class CauldronBlock extends Block {
                     var5.inventory.setInvStack(var5.inventory.selectedSlot, new ItemStack(Item.BUCKET));
                 }
 
-                var1.method_3672(var2, var3, var4, 3);
+                var1.method_4718(var2, var3, var4, 3, 2);
             }
 
             return true;
@@ -104,12 +131,12 @@ public class CauldronBlock extends Block {
                         var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
                     }
 
-                    var1.method_3672(var2, var3, var4, var11 - 1);
+                    var1.method_4718(var2, var3, var4, var11 - 1, 2);
                 }
             } else if (var11 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).method_4602() == ArmorMaterial.CLOTH) {
                 ArmorItem var13 = (ArmorItem)var10.getItem();
                 var13.removeColor(var10);
-                var1.method_3672(var2, var3, var4, var11 - 1);
+                var1.method_4718(var2, var3, var4, var11 - 1, 2);
                 return true;
             }
 
@@ -122,7 +149,7 @@ public class CauldronBlock extends Block {
         if (var1.random.nextInt(20) == 1) {
             int var5 = var1.getBlockData(var2, var3, var4);
             if (var5 < 3) {
-                var1.method_3672(var2, var3, var4, var5 + 1);
+                var1.method_4718(var2, var3, var4, var5 + 1, 2);
             }
         }
     }

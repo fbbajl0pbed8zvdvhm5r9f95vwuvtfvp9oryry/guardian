@@ -13,8 +13,8 @@ import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.NotFoundException;
-import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.PlayerSelector;
 
 public class CommandRegistry implements CommandRegistryProvider {
@@ -22,7 +22,8 @@ public class CommandRegistry implements CommandRegistryProvider {
     private final Set commands = new HashSet();
 
     @Override
-    public void executeCommand(CommandSource var1, String var2) {
+    public int execute(CommandSource var1, String var2) {
+        var2 = var2.trim();
         if (var2.startsWith("/")) {
             var2 = var2.substring(1);
         }
@@ -32,6 +33,7 @@ public class CommandRegistry implements CommandRegistryProvider {
         var3 = method_3104(var3);
         Command var5 = (Command)this.commandMap.get(var4);
         int var6 = this.method_4642(var5, var3);
+        int var7 = 0;
 
         try {
             if (var5 == null) {
@@ -40,34 +42,38 @@ public class CommandRegistry implements CommandRegistryProvider {
 
             if (var5.isAccessible(var1)) {
                 if (var6 > -1) {
-                    ServerPlayerEntity[] var7 = PlayerSelector.selectPlayers(var1, var3[var6]);
-                    String var8 = var3[var6];
+                    ServerPlayerEntity[] var8 = PlayerSelector.selectPlayers(var1, var3[var6]);
+                    String var9 = var3[var6];
 
-                    for (ServerPlayerEntity var12 : var7) {
-                        var3[var6] = var12.getTranslationKey();
+                    for (ServerPlayerEntity var13 : var8) {
+                        var3[var6] = var13.getTranslationKey();
 
                         try {
                             var5.execute(var1, var3);
-                        } catch (PlayerNotFoundException var14) {
-                            var1.method_3331("§c" + var1.translate(var14.getMessage(), var14.getArgs()));
+                            var7++;
+                        } catch (CommandException var15) {
+                            var1.method_3331(Formatting.RED + var1.translate(var15.getMessage(), var15.getArgs()));
                         }
                     }
 
-                    var3[var6] = var8;
+                    var3[var6] = var9;
                 } else {
                     var5.execute(var1, var3);
+                    var7++;
                 }
             } else {
-                var1.method_3331("§cYou do not have permission to use this command.");
+                var1.method_3331("" + Formatting.RED + "You do not have permission to use this command.");
             }
-        } catch (IncorrectUsageException var15) {
-            var1.method_3331("§c" + var1.translate("commands.generic.usage", var1.translate(var15.getMessage(), var15.getArgs())));
-        } catch (CommandException var16) {
-            var1.method_3331("§c" + var1.translate(var16.getMessage(), var16.getArgs()));
-        } catch (Throwable var17) {
-            var1.method_3331("§c" + var1.translate("commands.generic.exception"));
-            var17.printStackTrace();
+        } catch (IncorrectUsageException var16) {
+            var1.method_3331(Formatting.RED + var1.translate("commands.generic.usage", var1.translate(var16.getMessage(), var16.getArgs())));
+        } catch (CommandException var17) {
+            var1.method_3331(Formatting.RED + var1.translate(var17.getMessage(), var17.getArgs()));
+        } catch (Throwable var18) {
+            var1.method_3331(Formatting.RED + var1.translate("commands.generic.exception"));
+            var18.printStackTrace();
         }
+
+        return var7;
     }
 
     public Command registerCommand(Command var1) {
@@ -146,7 +152,7 @@ public class CommandRegistry implements CommandRegistryProvider {
         }
 
         for (int var3 = 0; var3 < var2.length; var3++) {
-            if (var1.method_4674(var3) && PlayerSelector.method_4088(var2[var3])) {
+            if (var1.isUsernameAtIndex(var2, var3) && PlayerSelector.method_4088(var2[var3])) {
                 return var3;
             }
         }

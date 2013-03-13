@@ -26,7 +26,7 @@ public class LightningBoltEntity extends WeatherEntity {
             int var9 = MathHelper.floor(var4);
             int var10 = MathHelper.floor(var6);
             if (var1.getBlock(var8, var9, var10) == 0 && Block.FIRE.canPlaceBlockAt(var1, var8, var9, var10)) {
-                var1.method_3690(var8, var9, var10, Block.FIRE.id);
+                var1.method_4719(var8, var9, var10, Block.FIRE.id);
             }
 
             for (int var12 = 0; var12 < 4; var12++) {
@@ -34,7 +34,7 @@ public class LightningBoltEntity extends WeatherEntity {
                 var10 = MathHelper.floor(var4) + this.random.nextInt(3) - 1;
                 int var11 = MathHelper.floor(var6) + this.random.nextInt(3) - 1;
                 if (var1.getBlock(var9, var10, var11) == 0 && Block.FIRE.canPlaceBlockAt(var1, var9, var10, var11)) {
-                    var1.method_3690(var9, var10, var11, Block.FIRE.id);
+                    var1.method_4719(var9, var10, var11, Block.FIRE.id);
                 }
             }
         }
@@ -61,7 +61,7 @@ public class LightningBoltEntity extends WeatherEntity {
                     int var2 = MathHelper.floor(this.y);
                     int var3 = MathHelper.floor(this.z);
                     if (this.world.getBlock(var1, var2, var3) == 0 && Block.FIRE.canPlaceBlockAt(this.world, var1, var2, var3)) {
-                        this.world.method_3690(var1, var2, var3, Block.FIRE.id);
+                        this.world.method_4719(var1, var2, var3, Block.FIRE.id);
                     }
                 }
             }

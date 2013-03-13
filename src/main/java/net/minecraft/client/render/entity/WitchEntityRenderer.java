@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.model.WitchEntityModel;
 import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.item.Item;
@@ -22,7 +23,7 @@ public class WitchEntityRenderer extends MobEntityRenderer {
     public void render(WitchEntity var1, double var2, double var4, double var6, float var8, float var9) {
         ItemStack var10 = var1.method_2640();
         if (this.field_5198.method_4275() != this.field_5199) {
-            System.out.println("Updating witch model");
+            Minecraft.getMinecraft().getLogManager().info("Loaded new witch model");
             this.field_2130 = this.field_5198 = new WitchEntityModel(0.0F);
             this.field_5199 = this.field_5198.method_4275();
         }
@@ -54,7 +55,7 @@ public class WitchEntityRenderer extends MobEntityRenderer {
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(var9, -var9, var9);
-            } else if (var4.id == Item.field_4349.id) {
+            } else if (var4.id == Item.BOW.id) {
                 float var6 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);

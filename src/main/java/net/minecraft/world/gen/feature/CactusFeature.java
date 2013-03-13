@@ -16,7 +16,7 @@ public class CactusFeature extends Feature {
 
                 for (int var11 = 0; var11 < var10; var11++) {
                     if (Block.CACTUS.canStayPlaced(var1, var7, var8 + var11, var9)) {
-                        var1.method_3652(var7, var8 + var11, var9, Block.CACTUS.id);
+                        var1.method_4721(var7, var8 + var11, var9, Block.CACTUS.id, 0, 2);
                     }
                 }
             }

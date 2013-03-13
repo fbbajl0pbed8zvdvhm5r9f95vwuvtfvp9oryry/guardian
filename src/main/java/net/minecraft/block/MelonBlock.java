@@ -1,25 +1,27 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class MelonBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture field_5571;
+
     protected MelonBlock(int var1) {
         super(var1, Material.PUMPKIN);
-        this.field_439 = 136;
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        return var1 != 1 && var1 != 0 ? 136 : 137;
-    }
-
-    @Override
-    public int method_395(int var1) {
-        return var1 != 1 && var1 != 0 ? 136 : 137;
+    public Texture getTexture(int var1, int var2) {
+        return var1 != 1 && var1 != 0 ? this.side : this.field_5571;
     }
 
     @Override
@@ -40,6 +42,13 @@ public class MelonBlock extends Block {
         }
 
         return var3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("melon_side");
+        this.field_5571 = var1.registerTexture("melon_top");
     }
 }
 

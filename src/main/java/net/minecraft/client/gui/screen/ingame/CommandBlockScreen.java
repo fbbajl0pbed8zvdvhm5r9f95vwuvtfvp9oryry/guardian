@@ -17,6 +17,8 @@ import org.lwjgl.input.Keyboard;
 public class CommandBlockScreen extends Screen {
     private TextFieldWidget input;
     private final CommandBlockBlockEntity field_5119;
+    private ButtonWidget doneButton;
+    private ButtonWidget cancelButton;
 
     public CommandBlockScreen(CommandBlockBlockEntity var1) {
         this.field_5119 = var1;
@@ -32,12 +34,13 @@ public class CommandBlockScreen extends Screen {
         Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("gui.done")));
+        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
         this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 60, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.field_5119.method_4208());
+        this.doneButton.active = this.input.getText().trim().length() > 0;
     }
 
     @Override
@@ -73,9 +76,11 @@ public class CommandBlockScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.input.keyPressed(var1, var2);
-        ((ButtonWidget)this.buttons.get(0)).active = this.input.getText().trim().length() > 0;
-        if (var1 == '\r') {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+        this.doneButton.active = this.input.getText().trim().length() > 0;
+        if (var2 == 28 || var1 == '\r') {
+            this.buttonClicked(this.doneButton);
+        } else if (var2 == 1) {
+            this.buttonClicked(this.cancelButton);
         }
     }
 

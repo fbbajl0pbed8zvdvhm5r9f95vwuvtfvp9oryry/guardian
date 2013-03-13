@@ -2,6 +2,7 @@ package net.minecraft.client.gui;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Tessellator;
 import org.lwjgl.opengl.GL11;
@@ -109,6 +110,16 @@ public class DrawableHelper {
         var9.vertex(var1 + var5, var2 + 0, this.zOffset, (var3 + var5) * var7, (var4 + 0) * var8);
         var9.vertex(var1 + 0, var2 + 0, this.zOffset, (var3 + 0) * var7, (var4 + 0) * var8);
         var9.end();
+    }
+
+    public void method_4944(int var1, int var2, Texture var3, int var4, int var5) {
+        Tessellator var6 = Tessellator.INSTANCE;
+        var6.begin();
+        var6.vertex(var1 + 0, var2 + var5, this.zOffset, var3.getMinU(), var3.getMaxV());
+        var6.vertex(var1 + var4, var2 + var5, this.zOffset, var3.getMaxU(), var3.getMaxV());
+        var6.vertex(var1 + var4, var2 + 0, this.zOffset, var3.getMaxU(), var3.getMinV());
+        var6.vertex(var1 + 0, var2 + 0, this.zOffset, var3.getMinU(), var3.getMinV());
+        var6.end();
     }
 }
 

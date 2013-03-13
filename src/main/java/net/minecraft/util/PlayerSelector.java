@@ -15,9 +15,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
 public class PlayerSelector {
-    private static final Pattern field_4946 = Pattern.compile("^@([parf])(?:\\[([\\w=,-]*)\\])?$");
-    private static final Pattern field_4947 = Pattern.compile("\\G(-?\\w*)(?:$|,)");
-    private static final Pattern field_4948 = Pattern.compile("\\G(\\w{1,2})=(-?\\w+)(?:$|,)");
+    private static final Pattern field_4946 = Pattern.compile("^@([parf])(?:\\[([\\w=,!-]*)\\])?$");
+    private static final Pattern field_4947 = Pattern.compile("\\G([-!]?\\w*)(?:$|,)");
+    private static final Pattern field_4948 = Pattern.compile("\\G(\\w+)=([-!]?\\w*)(?:$|,)");
 
     public static ServerPlayerEntity selectPlayer(CommandSource var0, String var1) {
         ServerPlayerEntity[] var2 = selectPlayers(var0, var1);
@@ -30,7 +30,7 @@ public class PlayerSelector {
             String[] var3 = new String[var2.length];
 
             for (int var4 = 0; var4 < var3.length; var4++) {
-                var3[var4] = var2[var4].getTranslationKey();
+                var3[var4] = var2[var4].getLocalizationKey();
             }
 
             return AbstractCommand.concat(var3);
@@ -51,6 +51,9 @@ public class PlayerSelector {
             int var9 = method_4097(var4);
             int var10 = GameMode.NOT_SET.getGameModeId();
             BlockPos var11 = var0.getPosition();
+            Map var12 = method_4728(var3);
+            String var13 = null;
+            String var14 = null;
             if (var3.containsKey("rm")) {
                 var5 = MathHelper.parseInt((String)var3.get("rm"), var5);
             }
@@ -87,22 +90,43 @@ public class PlayerSelector {
                 var9 = MathHelper.parseInt((String)var3.get("c"), var9);
             }
 
+            if (var3.containsKey("team")) {
+                var14 = (String)var3.get("team");
+            }
+
+            if (var3.containsKey("name")) {
+                var13 = (String)var3.get("name");
+            }
+
             if (var4.equals("p") || var4.equals("a")) {
-                List var14 = MinecraftServer.getServer().getPlayerManager().method_4400(var11, var5, var6, var9, var10, var7, var8);
-                return var14 != null && !var14.isEmpty() ? var14.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+                List var17 = MinecraftServer.getServer().getPlayerManager().method_5296(var11, var5, var6, var9, var10, var7, var8, var12, var13, var14);
+                return var17 != null && !var17.isEmpty() ? var17.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
             }
 
             if (!var4.equals("r")) {
                 return null;
             }
 
-            List var12 = MinecraftServer.getServer().getPlayerManager().method_4400(var11, var5, var6, 0, var10, var7, var8);
-            Collections.shuffle(var12);
-            var12 = var12.subList(0, Math.min(var9, var12.size()));
-            return var12 != null && !var12.isEmpty() ? var12.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+            List var15 = MinecraftServer.getServer().getPlayerManager().method_5296(var11, var5, var6, 0, var10, var7, var8, var12, var13, var14);
+            Collections.shuffle(var15);
+            var15 = var15.subList(0, Math.min(var9, var15.size()));
+            return var15 != null && !var15.isEmpty() ? var15.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
         } else {
             return null;
         }
+    }
+
+    public static Map method_4728(Map var0) {
+        HashMap var1 = new HashMap();
+
+        for (String var3 : var0.keySet()) {
+            if (var3.startsWith("score_") && var3.length() > "score_".length()) {
+                String var4 = var3.substring("score_".length());
+                var1.put(var4, MathHelper.parseInt((String)var0.get(var3), 1));
+            }
+        }
+
+        return var1;
     }
 
     public static boolean method_4088(String var0) {
@@ -123,12 +147,12 @@ public class PlayerSelector {
 
     public static boolean method_4089(String var0, String var1) {
         Matcher var2 = field_4946.matcher(var0);
-        if (!var2.matches()) {
+        if (var2.matches()) {
+            String var3 = var2.group(1);
+            return var1 == null || var1.equals(var3);
+        } else {
             return false;
         }
-
-        String var3 = var2.group(1);
-        return var1 == null || var1.equals(var3);
     }
 
     public static boolean method_4091(String var0) {

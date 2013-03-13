@@ -70,6 +70,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         this.setProfession(var2);
         this.texture = "/mob/villager/villager.png";
         this.field_3352 = 0.5F;
+        this.setBounds(0.6F, 1.8F);
         this.getNavigation().method_2782(true);
         this.getNavigation().method_2780(true);
         this.goals.add(0, new SwimGoal(this));
@@ -146,7 +147,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         if (!var3 && this.isAlive() && !this.hasCustomer() && !this.method_2662()) {
             if (!this.world.isClient) {
                 this.setCurrentCustomer(var1);
-                var1.openTradingScreen(this);
+                var1.method_3168(this, this.method_5391());
             }
 
             return true;
@@ -390,8 +391,8 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                 int[] var3 = new int[]{
                     Item.IRON_SWORD.id,
                     Item.DIAMOND_SWORD.id,
-                    Item.CHESTPLATE_IRON.id,
-                    Item.CHESTPLATE_DIAMOND.id,
+                    Item.IRON_CHESTPLATE.id,
+                    Item.DIAMOND_CHESTPLATE.id,
                     Item.IRON_AXE.id,
                     Item.DIAMOND_AXE.id,
                     Item.IRON_PICKAXE.id,
@@ -425,28 +426,28 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                 method_3110(var2, Item.DIAMOND_SHOVEL.id, this.random, this.method_4566(0.2F));
                 method_3110(var2, Item.IRON_HOE.id, this.random, this.method_4566(0.2F));
                 method_3110(var2, Item.DIAMOND_HOE.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.BOOTS_IRON.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.BOOTS_DIAMOND.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.HELMET_IRON.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.HELMET_DIAMOND.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.CHESTPLATE_IRON.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.CHESTPLATE_DIAMOND.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.LEGGINGS_IRON.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.LEGGINGS_DIAMOND.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.BOOTS_CHAIN.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.HELMET_CHAIN.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.CHESTPLATE_CHAIN.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.LEGGINGS_CHAIN.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.IRON_BOOTS.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.DIAMOND_BOOTS.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.IRON_HELMET.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.DIAMOND_HELMET.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.IRON_CHESTPLATE.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.DIAMOND_CHESTPLATE.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.IRON_LEGGINGS.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.DIAMOND_LEGGINGS.id, this.random, this.method_4566(0.2F));
+                method_3110(var2, Item.CHAIN_BOOTS.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.CHAIN_HELMET.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.CHAIN_CHESTPLATE.id, this.random, this.method_4566(0.1F));
+                method_3110(var2, Item.CHAIN_LEGGINGS.id, this.random, this.method_4566(0.1F));
                 break;
             case 4:
                 method_3107(var2, Item.COAL.id, this.random, this.method_4566(0.7F));
                 method_3107(var2, Item.PORKCHOP.id, this.random, this.method_4566(0.5F));
                 method_3107(var2, Item.MEAT.id, this.random, this.method_4566(0.5F));
                 method_3110(var2, Item.SADDLE.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.CHESTPLATE_CLOTH.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.BOOTS_CLOTH.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.HELMET_CLOTH.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.LEGGINGS_CLOTH.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.LEATHER_CHESTPLATE.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.LEATHER_BOOTS.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.LEATHER_HELMET.id, this.random, this.method_4566(0.3F));
+                method_3110(var2, Item.LEATHER_LEGGINGS.id, this.random, this.method_4566(0.3F));
                 method_3110(var2, Item.COOKED_PORKCHOP.id, this.random, this.method_4566(0.3F));
                 method_3110(var2, Item.STEAK.id, this.random, this.method_4566(0.3F));
         }
@@ -599,28 +600,28 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         field_3947.put(Item.DIAMOND_SHOVEL.id, new Pair(7, 8));
         field_3947.put(Item.IRON_HOE.id, new Pair(4, 6));
         field_3947.put(Item.DIAMOND_HOE.id, new Pair(7, 8));
-        field_3947.put(Item.BOOTS_IRON.id, new Pair(4, 6));
-        field_3947.put(Item.BOOTS_DIAMOND.id, new Pair(7, 8));
-        field_3947.put(Item.HELMET_IRON.id, new Pair(4, 6));
-        field_3947.put(Item.HELMET_DIAMOND.id, new Pair(7, 8));
-        field_3947.put(Item.CHESTPLATE_IRON.id, new Pair(10, 14));
-        field_3947.put(Item.CHESTPLATE_DIAMOND.id, new Pair(16, 19));
-        field_3947.put(Item.LEGGINGS_IRON.id, new Pair(8, 10));
-        field_3947.put(Item.LEGGINGS_DIAMOND.id, new Pair(11, 14));
-        field_3947.put(Item.BOOTS_CHAIN.id, new Pair(5, 7));
-        field_3947.put(Item.HELMET_CHAIN.id, new Pair(5, 7));
-        field_3947.put(Item.CHESTPLATE_CHAIN.id, new Pair(11, 15));
-        field_3947.put(Item.LEGGINGS_CHAIN.id, new Pair(9, 11));
+        field_3947.put(Item.IRON_BOOTS.id, new Pair(4, 6));
+        field_3947.put(Item.DIAMOND_BOOTS.id, new Pair(7, 8));
+        field_3947.put(Item.IRON_HELMET.id, new Pair(4, 6));
+        field_3947.put(Item.DIAMOND_HELMET.id, new Pair(7, 8));
+        field_3947.put(Item.IRON_CHESTPLATE.id, new Pair(10, 14));
+        field_3947.put(Item.DIAMOND_CHESTPLATE.id, new Pair(16, 19));
+        field_3947.put(Item.IRON_LEGGINGS.id, new Pair(8, 10));
+        field_3947.put(Item.DIAMOND_LEGGINGS.id, new Pair(11, 14));
+        field_3947.put(Item.CHAIN_BOOTS.id, new Pair(5, 7));
+        field_3947.put(Item.CHAIN_HELMET.id, new Pair(5, 7));
+        field_3947.put(Item.CHAIN_CHESTPLATE.id, new Pair(11, 15));
+        field_3947.put(Item.CHAIN_LEGGINGS.id, new Pair(9, 11));
         field_3947.put(Item.BREAD.id, new Pair(-4, -2));
         field_3947.put(Item.MELON.id, new Pair(-8, -4));
         field_3947.put(Item.APPLE.id, new Pair(-8, -4));
         field_3947.put(Item.COOKIE.id, new Pair(-10, -7));
         field_3947.put(Block.GLASS_BLOCK.id, new Pair(-5, -3));
         field_3947.put(Block.BOOKSHELF.id, new Pair(3, 4));
-        field_3947.put(Item.CHESTPLATE_CLOTH.id, new Pair(4, 5));
-        field_3947.put(Item.BOOTS_CLOTH.id, new Pair(2, 4));
-        field_3947.put(Item.HELMET_CLOTH.id, new Pair(2, 4));
-        field_3947.put(Item.LEGGINGS_CLOTH.id, new Pair(2, 4));
+        field_3947.put(Item.LEATHER_CHESTPLATE.id, new Pair(4, 5));
+        field_3947.put(Item.LEATHER_BOOTS.id, new Pair(2, 4));
+        field_3947.put(Item.LEATHER_HELMET.id, new Pair(2, 4));
+        field_3947.put(Item.LEATHER_LEGGINGS.id, new Pair(2, 4));
         field_3947.put(Item.SADDLE.id, new Pair(6, 8));
         field_3947.put(Item.XP_BOTTLE.id, new Pair(-4, -1));
         field_3947.put(Item.REDSTONE.id, new Pair(-4, -1));

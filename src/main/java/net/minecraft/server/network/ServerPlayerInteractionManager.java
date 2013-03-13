@@ -99,7 +99,7 @@ public class ServerPlayerInteractionManager {
                     this.method_2173(var1, var2, var3);
                 }
             } else {
-                this.world.method_3638(this.player, var1, var2, var3, var4);
+                this.world.method_3638(null, var1, var2, var3, var4);
                 this.field_2848 = this.tickCounter;
                 float var5 = 1.0F;
                 int var6 = this.world.getBlock(var1, var2, var3);
@@ -158,7 +158,7 @@ public class ServerPlayerInteractionManager {
             var4.method_412(this.world, var1, var2, var3, var5, this.player);
         }
 
-        boolean var6 = this.world.method_3690(var1, var2, var3, 0);
+        boolean var6 = this.world.method_4722(var1, var2, var3);
         if (var4 != null && var6) {
             var4.onDestroyed(this.world, var1, var2, var3, var5);
         }

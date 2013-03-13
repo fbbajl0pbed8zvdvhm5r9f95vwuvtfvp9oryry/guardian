@@ -154,7 +154,7 @@ public class SuperflatPresetScreen extends Screen {
         );
         method_4249(
             "Water World",
-            Block.field_334.id,
+            Block.FLOWING_WATER.id,
             Biome.PLAINS,
             Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(90, Block.WATER.id),

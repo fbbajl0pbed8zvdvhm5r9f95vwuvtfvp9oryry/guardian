@@ -80,7 +80,8 @@ public class MapRenderer {
         var17.end();
         GL11.glEnable(3008);
         GL11.glDisable(3042);
-        var2.bindTexture(var2.getTextureFromPath("/misc/mapicons.png"));
+        var2.method_5142();
+        var2.method_5146("/misc/mapicons.png");
         int var19 = 0;
 
         for (class_91 var21 : var3.icons.values()) {

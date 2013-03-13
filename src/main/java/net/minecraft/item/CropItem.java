@@ -22,7 +22,7 @@ public class CropItem extends FoodItem {
         if (var2.method_4570(var4, var5, var6, var7, var1) && var2.method_4570(var4, var5 + 1, var6, var7, var1)) {
             int var11 = var3.getBlock(var4, var5, var6);
             if (var11 == this.field_5451 && var3.isAir(var4, var5 + 1, var6)) {
-                var3.method_3690(var4, var5 + 1, var6, this.field_5450);
+                var3.method_4719(var4, var5 + 1, var6, this.field_5450);
                 var1.count--;
                 return true;
             } else {

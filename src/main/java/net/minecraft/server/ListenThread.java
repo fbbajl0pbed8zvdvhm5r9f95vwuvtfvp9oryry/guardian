@@ -8,15 +8,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PendingConnection;
 import net.minecraft.server.network.PacketListenerManager;
 
 public class ListenThread extends Thread {
-    private static Logger LOGGER = Logger.getLogger("Minecraft");
     private final List connections = Collections.synchronizedList(new ArrayList());
     private final HashMap field_2745 = new HashMap();
     private int field_2746 = 0;
@@ -43,7 +40,7 @@ public class ListenThread extends Thread {
                     var3.tick();
                 } catch (Exception var6) {
                     var3.disconnect("Internal server error");
-                    LOGGER.log(Level.WARNING, "Failed to handle packet for " + var3.getUsernameAndAddress() + ": " + var6, var6);
+                    this.manager.getServer().getLogManager().warn("Failed to handle packet for " + var3.getUsernameAndAddress() + ": " + var6, var6);
                 }
 
                 if (var3.field_2883) {
@@ -63,7 +60,7 @@ public class ListenThread extends Thread {
                 InetAddress var2 = var1.getInetAddress();
                 long var3 = System.currentTimeMillis();
                 synchronized (this.field_2745) {
-                    if (this.field_2745.containsKey(var2) && !isLoopback(var2) && var3 - (Long)this.field_2745.get(var2) < 4000L) {
+                    if (this.field_2745.containsKey(var2) && !method_21871(var2) && var3 - (Long)this.field_2745.get(var2) < 4000L) {
                         this.field_2745.put(var2, var3);
                         var1.close();
                         continue;
@@ -79,7 +76,7 @@ public class ListenThread extends Thread {
             }
         }
 
-        System.out.println("Closing listening thread");
+        this.manager.getServer().getLogManager().info("Closing listening thread");
     }
 
     private void method_2074(PendingConnection var1) {
@@ -92,7 +89,7 @@ public class ListenThread extends Thread {
         }
     }
 
-    private static boolean isLoopback(InetAddress var0) {
+    private static boolean method_21871(InetAddress var0) {
         return "127.0.0.1".equals(var0.getHostAddress());
     }
 

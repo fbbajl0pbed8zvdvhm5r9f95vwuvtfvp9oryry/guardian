@@ -29,11 +29,8 @@ public class FluidBlock extends AbstractFluidBlock {
 
     private void method_343(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
-        var1.field_4555 = true;
-        var1.method_3673(var2, var3, var4, this.id - 1, var5);
-        var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
-        var1.method_3599(var2, var3, var4, this.id - 1, this.method_473());
-        var1.field_4555 = false;
+        var1.method_4721(var2, var3, var4, this.id - 1, var5, 2);
+        var1.method_3599(var2, var3, var4, this.id - 1, this.getTickRate(var1));
     }
 
     @Override
@@ -53,7 +50,7 @@ public class FluidBlock extends AbstractFluidBlock {
                         || this.method_344(var1, var2, var3, var4 + 1)
                         || this.method_344(var1, var2, var3 - 1, var4)
                         || this.method_344(var1, var2, var3 + 1, var4)) {
-                        var1.method_3690(var2, var3, var4, Block.FIRE.id);
+                        var1.method_4719(var2, var3, var4, Block.FIRE.id);
                         return;
                     }
                 } else if (Block.BLOCKS[var8].material.blocksMovement()) {
@@ -69,7 +66,7 @@ public class FluidBlock extends AbstractFluidBlock {
                     var2 = var12 + var5.nextInt(3) - 1;
                     var4 = var13 + var5.nextInt(3) - 1;
                     if (var1.isAir(var2, var3 + 1, var4) && this.method_344(var1, var2, var3, var4)) {
-                        var1.method_3690(var2, var3 + 1, var4, Block.FIRE.id);
+                        var1.method_4719(var2, var3 + 1, var4, Block.FIRE.id);
                     }
                 }
             }

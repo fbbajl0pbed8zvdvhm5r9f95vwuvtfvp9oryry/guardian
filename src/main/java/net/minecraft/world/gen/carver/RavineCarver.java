@@ -116,7 +116,7 @@ public class RavineCarver extends Carver {
                             for (int var43 = var37 + 1; !var63 && var43 >= var61 - 1; var43--) {
                                 int var44 = (var41 * 16 + var42) * 128 + var43;
                                 if (var43 >= 0 && var43 < 128) {
-                                    if (var5[var44] == Block.field_334.id || var5[var44] == Block.WATER.id) {
+                                    if (var5[var44] == Block.FLOWING_WATER.id || var5[var44] == Block.WATER.id) {
                                         var63 = true;
                                     }
 
@@ -147,7 +147,7 @@ public class RavineCarver extends Carver {
 
                                             if (var52 == Block.STONE_BLOCK.id || var52 == Block.DIRT.id || var52 == Block.GRASS_BLOCK.id) {
                                                 if (var49 < 10) {
-                                                    var5[var47] = (byte)Block.field_336.id;
+                                                    var5[var47] = (byte)Block.FLOWING_LAVA.id;
                                                 } else {
                                                     var5[var47] = 0;
                                                     if (var48 && var5[var47 - 1] == Block.DIRT.id) {

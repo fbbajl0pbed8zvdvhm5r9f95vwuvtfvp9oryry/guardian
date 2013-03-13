@@ -4,9 +4,12 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
@@ -14,6 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.explosion.Explosion;
 
 public class StairsBlock extends Block {
     /**
@@ -34,15 +38,13 @@ public class StairsBlock extends Block {
      * </ul>
      */
     private static final int[][] ignoredCornersByDirection = new int[][]{{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
-    private static final int[] field_5002 = new int[]{1, -1, 0, 0};
-    private static final int[] field_5003 = new int[]{0, 0, 1, -1};
     private final Block block;
     private final int field_325;
     private boolean isRayTraced = false;
     private int rayTracePass = 0;
 
     protected StairsBlock(int var1, Block var2, int var3) {
-        super(var1, var2.field_439, var2.material);
+        super(var1, var2.material);
         this.block = var2;
         this.field_325 = var3;
         this.setStrength(var2.hardness);
@@ -311,8 +313,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public int method_396(int var1, int var2) {
-        return this.block.method_396(var1, this.field_325);
+    public int getTickRate(World var1) {
+        return this.block.getTickRate(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -321,14 +323,10 @@ public class StairsBlock extends Block {
         return this.block.method_479();
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_395(int var1) {
-        return this.block.method_396(var1, this.field_325);
-    }
-
-    @Override
-    public int method_473() {
-        return this.block.method_473();
+    public Texture getTexture(int var1, int var2) {
+        return this.block.getTexture(var1, this.field_325);
     }
 
     @Environment(EnvType.CLIENT)
@@ -384,28 +382,28 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void method_468(World var1, int var2, int var3, int var4) {
-        this.block.method_468(var1, var2, var3, var4);
+    public void method_468(World var1, int var2, int var3, int var4, Explosion var5) {
+        this.block.method_468(var1, var2, var3, var4, var5);
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        int var7 = var1.getBlockData(var2, var3, var4) & 4;
-        if (var6 == 0) {
-            var1.method_3672(var2, var3, var4, 2 | var7);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        int var8 = var1.getBlockData(var2, var3, var4) & 4;
+        if (var7 == 0) {
+            var1.method_4718(var2, var3, var4, 2 | var8, 2);
         }
 
-        if (var6 == 1) {
-            var1.method_3672(var2, var3, var4, 1 | var7);
+        if (var7 == 1) {
+            var1.method_4718(var2, var3, var4, 1 | var8, 2);
         }
 
-        if (var6 == 2) {
-            var1.method_3672(var2, var3, var4, 3 | var7);
+        if (var7 == 2) {
+            var1.method_4718(var2, var3, var4, 3 | var8, 2);
         }
 
-        if (var6 == 3) {
-            var1.method_3672(var2, var3, var4, 0 | var7);
+        if (var7 == 3) {
+            var1.method_4718(var2, var3, var4, 0 | var8, 2);
         }
     }
 
@@ -452,6 +450,11 @@ public class StairsBlock extends Block {
         }
 
         return var22;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

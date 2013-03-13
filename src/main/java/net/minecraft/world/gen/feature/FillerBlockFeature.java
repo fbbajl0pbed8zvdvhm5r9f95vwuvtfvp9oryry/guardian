@@ -34,7 +34,7 @@ public class FillerBlockFeature extends Feature {
                         int var17 = var15 - var3;
                         int var12 = var16 - var5;
                         if (var17 * var17 + var12 * var12 <= var7 * var7 + 1) {
-                            var1.method_3690(var15, var13, var16, Block.OBSIDIAN.id);
+                            var1.method_4721(var15, var13, var16, Block.OBSIDIAN.id, 0, 2);
                         }
                     }
                 }
@@ -43,7 +43,7 @@ public class FillerBlockFeature extends Feature {
             EndCrystalEntity var14 = new EndCrystalEntity(var1);
             var14.refreshPositionAndAngles(var3 + 0.5F, var4 + var6, var5 + 0.5F, var2.nextFloat() * 360.0F, 0.0F);
             var1.spawnEntity(var14);
-            var1.method_3690(var3, var4 + var6, var5, Block.BEDROCK.id);
+            var1.method_4721(var3, var4 + var6, var5, Block.BEDROCK.id, 0, 2);
             return true;
         } else {
             return false;

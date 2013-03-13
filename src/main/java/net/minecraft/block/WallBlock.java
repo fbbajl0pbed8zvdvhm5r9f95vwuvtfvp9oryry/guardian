@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
@@ -14,16 +16,17 @@ public class WallBlock extends Block {
     public static final String[] field_5016 = new String[]{"normal", "mossy"};
 
     public WallBlock(int var1, Block var2) {
-        super(var1, var2.field_439, var2.material);
+        super(var1, var2.material);
         this.setStrength(var2.hardness);
         this.setResistance(var2.blastResistance / 3.0F);
         this.setBlockSoundGroup(var2.soundGroup);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        return var2 == 1 ? Block.MOSSY_COBBLESTONE.field_439 : super.method_395(var1);
+    public Texture getTexture(int var1, int var2) {
+        return var2 == 1 ? Block.MOSSY_COBBLESTONE.getSideTexture(var1) : Block.STONE_BRICKS.getSideTexture(var1);
     }
 
     @Override
@@ -103,13 +106,6 @@ public class WallBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
-        var3.add(new ItemStack(var1, 1, 1));
-    }
-
     @Override
     public int method_431(int var1) {
         return var1;
@@ -117,8 +113,20 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+        var3.add(new ItemStack(var1, 1, 0));
+        var3.add(new ItemStack(var1, 1, 1));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
         return var5 == 0 ? super.shouldRenderSide(var1, var2, var3, var4, var5) : true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 
 public class TripwireHookBlock extends Block {
     public TripwireHookBlock(int var1) {
-        super(var1, 172, Material.DECORATION);
+        super(var1, Material.DECORATION);
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setTickRandomly(true);
     }
@@ -36,7 +36,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 10;
     }
 
@@ -114,7 +114,7 @@ public class TripwireHookBlock extends Block {
 
                 if (var8) {
                     this.canStayPlaced(var1, var2, var3, var4, var6, 0);
-                    var1.method_3690(var2, var3, var4, 0);
+                    var1.method_4722(var2, var3, var4);
                 }
             }
         }
@@ -156,7 +156,7 @@ public class TripwireHookBlock extends Block {
                 var14 |= var25 && var26;
                 var19[var20] = var24;
                 if (var20 == var8) {
-                    var1.method_3599(var2, var3, var4, var5, this.method_473());
+                    var1.method_3599(var2, var3, var4, var5, this.getTickRate(var1));
                     var13 &= var25;
                 }
             }
@@ -170,14 +170,14 @@ public class TripwireHookBlock extends Block {
             int var32 = var2 + var16 * var18;
             int var34 = var4 + var17 * var18;
             int var36 = Axis.OPPOSITE[var10];
-            var1.method_3672(var32, var3, var34, var36 | var31);
+            var1.method_4718(var32, var3, var34, var36 | var31, 3);
             this.method_498(var1, var32, var3, var34, var36);
             this.method_497(var1, var32, var3, var34, var13, var14, var11, var12);
         }
 
         this.method_497(var1, var2, var3, var4, var13, var14, var11, var12);
         if (var5 > 0) {
-            var1.method_3672(var2, var3, var4, var6);
+            var1.method_4718(var2, var3, var4, var6, 3);
             if (var7) {
                 this.method_498(var1, var2, var3, var4, var10);
             }
@@ -195,7 +195,7 @@ public class TripwireHookBlock extends Block {
                         var39 &= -5;
                     }
 
-                    var1.method_3672(var35, var3, var37, var39);
+                    var1.method_4718(var35, var3, var37, var39, 3);
                 }
             }
         }
@@ -234,7 +234,7 @@ public class TripwireHookBlock extends Block {
     private boolean method_499(World var1, int var2, int var3, int var4) {
         if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -282,23 +282,25 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean method_426(BlockView var1, int var2, int var3, int var4, int var5) {
-        return (var1.getBlockData(var2, var3, var4) & 8) == 8;
+    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        return (var1.getBlockData(var2, var3, var4) & 8) == 8 ? 15 : 0;
     }
 
     @Override
-    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
+    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) != 8) {
-            return false;
+            return 0;
         } else {
             int var7 = var6 & 3;
             if (var7 == 2 && var5 == 2) {
-                return true;
+                return 15;
             } else if (var7 == 0 && var5 == 3) {
-                return true;
+                return 15;
+            } else if (var7 == 1 && var5 == 4) {
+                return 15;
             } else {
-                return var7 == 1 && var5 == 4 ? true : var7 == 3 && var5 == 5;
+                return var7 == 3 && var5 == 5 ? 15 : 0;
             }
         }
     }

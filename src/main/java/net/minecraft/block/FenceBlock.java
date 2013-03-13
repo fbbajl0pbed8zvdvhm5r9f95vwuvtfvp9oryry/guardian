@@ -1,51 +1,72 @@
 package net.minecraft.block;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FenceBlock extends Block {
-    public FenceBlock(int var1, int var2) {
-        super(var1, var2, Material.WOOD);
-        this.setItemGroup(ItemGroup.DECORATIONS);
-    }
+    private final String field_5551;
 
-    public FenceBlock(int var1, int var2, Material var3) {
-        super(var1, var2, var3);
+    public FenceBlock(int var1, String var2, Material var3) {
+        super(var1, var3);
+        this.field_5551 = var2;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
     @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        boolean var5 = this.method_314(var1, var2, var3, var4 - 1);
-        boolean var6 = this.method_314(var1, var2, var3, var4 + 1);
-        boolean var7 = this.method_314(var1, var2 - 1, var3, var4);
-        boolean var8 = this.method_314(var1, var2 + 1, var3, var4);
-        float var9 = 0.375F;
-        float var10 = 0.625F;
-        float var11 = 0.375F;
-        float var12 = 0.625F;
-        if (var5) {
-            var11 = 0.0F;
+    public void appendCollisionBoxes(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        boolean var8 = this.method_314(var1, var2, var3, var4 - 1);
+        boolean var9 = this.method_314(var1, var2, var3, var4 + 1);
+        boolean var10 = this.method_314(var1, var2 - 1, var3, var4);
+        boolean var11 = this.method_314(var1, var2 + 1, var3, var4);
+        float var12 = 0.375F;
+        float var13 = 0.625F;
+        float var14 = 0.375F;
+        float var15 = 0.625F;
+        if (var8) {
+            var14 = 0.0F;
         }
 
-        if (var6) {
-            var12 = 1.0F;
+        if (var9) {
+            var15 = 1.0F;
         }
 
-        if (var7) {
-            var9 = 0.0F;
+        if (var8 || var9) {
+            this.setBoundingBox(var12, 0.0F, var14, var13, 1.5F, var15);
+            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
+        }
+
+        var14 = 0.375F;
+        var15 = 0.625F;
+        if (var10) {
+            var12 = 0.0F;
+        }
+
+        if (var11) {
+            var13 = 1.0F;
+        }
+
+        if (var10 || var11 || !var8 && !var9) {
+            this.setBoundingBox(var12, 0.0F, var14, var13, 1.5F, var15);
+            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
         }
 
         if (var8) {
-            var10 = 1.0F;
+            var14 = 0.0F;
         }
 
-        return Box.getLocalPool().getOrCreate(var2 + var9, var3, var4 + var11, var2 + var10, var3 + 1.5F, var4 + var12);
+        if (var9) {
+            var15 = 1.0F;
+        }
+
+        this.setBoundingBox(var12, 0.0F, var14, var13, 1.0F, var15);
     }
 
     @Override
@@ -115,6 +136,12 @@ public class FenceBlock extends Block {
     @Override
     public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture(this.field_5551);
     }
 }
 

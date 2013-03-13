@@ -80,16 +80,11 @@ public abstract class Dimension {
         return var6 + (var5 - var6) / 3.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int method_3985(long var1, float var3) {
+    public int getMoonPhase(long var1) {
         return (int)(var1 / 24000L) % 8;
     }
 
     public boolean canPlayersSleep() {
-        return true;
-    }
-
-    public boolean containsWorldSpawn() {
         return true;
     }
 
@@ -132,6 +127,10 @@ public abstract class Dimension {
         return this.world.getVectorPool().getOrCreate(var4, var5, var6);
     }
 
+    public boolean containsWorldSpawn() {
+        return true;
+    }
+
     public static Dimension getById(int var0) {
         if (var0 == -1) {
             return new TheNetherDimension();
@@ -140,10 +139,6 @@ public abstract class Dimension {
         } else {
             return var0 == 1 ? new TheEndDimension() : null;
         }
-    }
-
-    public BlockPos getWorldSpawn() {
-        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -156,11 +151,13 @@ public abstract class Dimension {
         return true;
     }
 
+    public BlockPos getWorldSpawn() {
+        return null;
+    }
+
     public int getAverageYLevel() {
         return this.generatorType == LevelGeneratorType.FLAT ? 4 : 64;
     }
-
-    public abstract String getName();
 
     @Environment(EnvType.CLIENT)
     public boolean hasVoidFog() {
@@ -176,5 +173,7 @@ public abstract class Dimension {
     public boolean isFogThick(int var1, int var2) {
         return false;
     }
+
+    public abstract String getName();
 }
 

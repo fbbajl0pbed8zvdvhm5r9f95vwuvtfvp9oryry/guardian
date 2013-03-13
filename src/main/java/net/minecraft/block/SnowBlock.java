@@ -8,8 +8,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class SnowBlock extends Block {
-    protected SnowBlock(int var1, int var2) {
-        super(var1, var2, Material.SNOW);
+    protected SnowBlock(int var1) {
+        super(var1, Material.SNOW);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
@@ -28,7 +28,7 @@ public class SnowBlock extends Block {
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.method_3667(LightType.BLOCK, var2, var3, var4) > 11) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 }

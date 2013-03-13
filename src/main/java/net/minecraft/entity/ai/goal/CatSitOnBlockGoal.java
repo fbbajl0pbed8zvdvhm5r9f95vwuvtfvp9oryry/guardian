@@ -87,7 +87,7 @@ public class CatSitOnBlockGoal extends Goal {
     private boolean method_2763(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlock(var2, var3, var4);
         int var6 = var1.getBlockData(var2, var3, var4);
-        if (var5 == Block.field_407.id) {
+        if (var5 == Block.CHEST.id) {
             ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var7.viewerCount < 1) {
                 return true;

@@ -1,6 +1,10 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.hit.BlockHitResult;
@@ -11,6 +15,12 @@ public class GlassBottleItem extends Item {
     public GlassBottleItem(int var1) {
         super(var1);
         this.setItemGroup(ItemGroup.BREWING);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1) {
+        return Item.POTION.getTexture(0);
     }
 
     @Override
@@ -45,6 +55,11 @@ public class GlassBottleItem extends Item {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

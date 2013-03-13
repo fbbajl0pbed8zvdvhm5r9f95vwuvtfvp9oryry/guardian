@@ -17,11 +17,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.c2s.login.LoginKeyC2SPacket;
+import net.minecraft.util.logging.LogManager;
 
 public class OutboundConnection implements Connection {
     public static AtomicInteger READ_THREAD_COUNT = new AtomicInteger();
     public static AtomicInteger WRITE_THREAD_COUNT = new AtomicInteger();
-    private Object lock = new Object();
+    private final Object lock = new Object();
+    private final LogManager logger;
     private Socket socket;
     private final SocketAddress address;
     private volatile DataInputStream input;
@@ -49,27 +51,28 @@ public class OutboundConnection implements Connection {
     private int field_2313 = 50;
 
     @Environment(EnvType.CLIENT)
-    public OutboundConnection(Socket var1, String var2, PacketListener var3) {
-        this(var1, var2, var3, null);
+    public OutboundConnection(LogManager var1, Socket var2, String var3, PacketListener var4) {
+        this(var1, var2, var3, var4, null);
     }
 
-    public OutboundConnection(Socket var1, String var2, PacketListener var3, PrivateKey var4) {
-        this.key = var4;
-        this.socket = var1;
-        this.address = var1.getRemoteSocketAddress();
-        this.packetListener = var3;
+    public OutboundConnection(LogManager var1, Socket var2, String var3, PacketListener var4, PrivateKey var5) {
+        this.key = var5;
+        this.socket = var2;
+        this.logger = var1;
+        this.address = var2.getRemoteSocketAddress();
+        this.packetListener = var4;
 
         try {
-            var1.setSoTimeout(30000);
-            var1.setTrafficClass(24);
-        } catch (SocketException var6) {
-            System.err.println(var6.getMessage());
+            var2.setSoTimeout(30000);
+            var2.setTrafficClass(24);
+        } catch (SocketException var7) {
+            System.err.println(var7.getMessage());
         }
 
-        this.input = new DataInputStream(var1.getInputStream());
-        this.output = new DataOutputStream(new BufferedOutputStream(var1.getOutputStream(), 5120));
-        this.readThread = new PacketReaderThread(this, var2 + " read thread");
-        this.writeThread = new PacketWriterThread(this, var2 + " write thread");
+        this.input = new DataInputStream(var2.getInputStream());
+        this.output = new DataOutputStream(new BufferedOutputStream(var2.getOutputStream(), 5120));
+        this.readThread = new PacketReaderThread(this, var3 + " read thread");
+        this.writeThread = new PacketWriterThread(this, var3 + " write thread");
         this.readThread.start();
         this.writeThread.start();
     }
@@ -187,7 +190,7 @@ public class OutboundConnection implements Connection {
         boolean var1 = false;
 
         try {
-            Packet var2 = Packet.method_1834(this.input, this.packetListener.method_1846(), this.socket);
+            Packet var2 = Packet.method_1834(this.logger, this.input, this.packetListener.method_1846(), this.socket);
             if (var2 != null) {
                 if (var2 instanceof LoginKeyC2SPacket && !this.decryptingInput) {
                     if (this.packetListener.method_1846()) {

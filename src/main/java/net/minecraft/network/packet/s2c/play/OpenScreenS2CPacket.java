@@ -10,15 +10,17 @@ public class OpenScreenS2CPacket extends Packet {
     public int type;
     public String customName;
     public int size;
+    public boolean hasCustomName;
 
     public OpenScreenS2CPacket() {
     }
 
-    public OpenScreenS2CPacket(int var1, int var2, String var3, int var4) {
+    public OpenScreenS2CPacket(int var1, int var2, String var3, int var4, boolean var5) {
         this.syncId = var1;
         this.type = var2;
         this.customName = var3;
         this.size = var4;
+        this.hasCustomName = var5;
     }
 
     @Override
@@ -32,6 +34,7 @@ public class OpenScreenS2CPacket extends Packet {
         this.type = var1.readByte() & 255;
         this.customName = getString(var1, 32);
         this.size = var1.readByte() & 255;
+        this.hasCustomName = var1.readBoolean();
     }
 
     @Override
@@ -40,11 +43,12 @@ public class OpenScreenS2CPacket extends Packet {
         var1.writeByte(this.type & 0xFF);
         putString(this.customName, var1);
         var1.writeByte(this.size & 0xFF);
+        var1.writeBoolean(this.hasCustomName);
     }
 
     @Override
     public int getSize() {
-        return 3 + this.customName.length();
+        return 4 + this.customName.length();
     }
 }
 

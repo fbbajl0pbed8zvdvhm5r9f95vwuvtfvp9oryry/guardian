@@ -54,9 +54,9 @@ public class SignItem extends Item {
 
         if (var7 == 1) {
             int var11 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.method_3683(var4, var5, var6, Block.STANDING_SIGN.id, var11);
+            var3.method_4721(var4, var5, var6, Block.STANDING_SIGN.id, var11, 2);
         } else {
-            var3.method_3683(var4, var5, var6, Block.WALL_SIGN.id, var7);
+            var3.method_4721(var4, var5, var6, Block.WALL_SIGN.id, var7, 2);
         }
 
         var1.count--;

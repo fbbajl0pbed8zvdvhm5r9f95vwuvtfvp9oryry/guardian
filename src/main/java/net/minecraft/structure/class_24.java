@@ -82,7 +82,7 @@ public class class_24 extends class_31 {
                 this.method_56(var1, Block.STONE_BRICK.id, 0, 5, 1, 5, var3);
                 this.method_56(var1, Block.STONE_BRICK.id, 0, 5, 2, 5, var3);
                 this.method_56(var1, Block.STONE_BRICK.id, 0, 5, 3, 5, var3);
-                this.method_56(var1, Block.field_334.id, 0, 5, 4, 5, var3);
+                this.method_56(var1, Block.FLOWING_WATER.id, 0, 5, 4, 5, var3);
                 break;
             case 2:
                 for (int var4 = 1; var4 <= 9; var4++) {

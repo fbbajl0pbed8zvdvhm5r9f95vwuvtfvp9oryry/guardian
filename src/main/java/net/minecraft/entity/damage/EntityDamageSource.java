@@ -3,6 +3,7 @@ package net.minecraft.entity.damage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.CommonI18n;
 
 public class EntityDamageSource extends DamageSource {
@@ -19,8 +20,13 @@ public class EntityDamageSource extends DamageSource {
     }
 
     @Override
-    public String method_2420(PlayerEntity var1) {
-        return CommonI18n.translate("death." + this.name, var1.username, this.source.getTranslationKey());
+    public String method_5371(MobEntity var1) {
+        ItemStack var2 = this.source instanceof MobEntity ? ((MobEntity)this.source).method_2640() : null;
+        String var3 = "death.attack." + this.name;
+        String var4 = var3 + ".item";
+        return var2 != null && var2.hasCustomName() && CommonI18n.hasTranslation(var4)
+            ? CommonI18n.translate(var4, var1.getLocalizationKey(), this.source.getLocalizationKey(), var2.getCustomName())
+            : CommonI18n.translate(var3, var1.getLocalizationKey(), this.source.getLocalizationKey());
     }
 
     @Override

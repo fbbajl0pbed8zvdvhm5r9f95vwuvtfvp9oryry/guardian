@@ -3,16 +3,21 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class StemBlock extends FlowerBlock {
-    private Block mainBlock;
+    private final Block mainBlock;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5602;
 
     protected StemBlock(int var1, Block var2) {
-        super(var1, 111);
+        super(var1);
         this.mainBlock = var2;
         this.setTickRandomly(true);
         float var3 = 0.125F;
@@ -33,7 +38,7 @@ public class StemBlock extends FlowerBlock {
             if (var5.nextInt((int)(25.0F / var6) + 1) == 0) {
                 int var7 = var1.getBlockData(var2, var3, var4);
                 if (var7 < 7) {
-                    var1.method_3672(var2, var3, var4, ++var7);
+                    var1.method_4718(var2, var3, var4, ++var7, 2);
                 } else {
                     if (var1.getBlock(var2 - 1, var3, var4) == this.mainBlock.id) {
                         return;
@@ -72,7 +77,7 @@ public class StemBlock extends FlowerBlock {
 
                     int var11 = var1.getBlock(var9, var3 - 1, var10);
                     if (var1.getBlock(var9, var3, var10) == 0 && (var11 == Block.FARMLAND.id || var11 == Block.DIRT.id || var11 == Block.GRASS_BLOCK.id)) {
-                        var1.method_3690(var9, var3, var10, this.mainBlock.id);
+                        var1.method_4719(var9, var3, var10, this.mainBlock.id);
                     }
                 }
             }
@@ -80,7 +85,12 @@ public class StemBlock extends FlowerBlock {
     }
 
     public void method_385(World var1, int var2, int var3, int var4) {
-        var1.method_3672(var2, var3, var4, 7);
+        int var5 = var1.getBlockData(var2, var3, var4) + MathHelper.nextInt(var1.random, 2, 5);
+        if (var5 > 7) {
+            var5 = 7;
+        }
+
+        var1.method_4718(var2, var3, var4, var5, 2);
     }
 
     private float method_386(World var1, int var2, int var3, int var4) {
@@ -139,11 +149,6 @@ public class StemBlock extends FlowerBlock {
     }
 
     @Override
-    public int method_396(int var1, int var2) {
-        return this.field_439;
-    }
-
-    @Override
     public void setBlockItemBounds() {
         float var1 = 0.125F;
         this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
@@ -159,22 +164,6 @@ public class StemBlock extends FlowerBlock {
     @Override
     public int getBlockType() {
         return 19;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_384(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4);
-        if (var5 < 7) {
-            return -1;
-        } else if (var1.getBlock(var2 - 1, var3, var4) == this.mainBlock.id) {
-            return 0;
-        } else if (var1.getBlock(var2 + 1, var3, var4) == this.mainBlock.id) {
-            return 1;
-        } else if (var1.getBlock(var2, var3, var4 - 1) == this.mainBlock.id) {
-            return 2;
-        } else {
-            return var1.getBlock(var2, var3, var4 + 1) == this.mainBlock.id ? 3 : -1;
-        }
     }
 
     @Override
@@ -198,6 +187,22 @@ public class StemBlock extends FlowerBlock {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public int method_384(BlockView var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        if (var5 < 7) {
+            return -1;
+        } else if (var1.getBlock(var2 - 1, var3, var4) == this.mainBlock.id) {
+            return 0;
+        } else if (var1.getBlock(var2 + 1, var3, var4) == this.mainBlock.id) {
+            return 1;
+        } else if (var1.getBlock(var2, var3, var4 - 1) == this.mainBlock.id) {
+            return 2;
+        } else {
+            return var1.getBlock(var2, var3, var4 + 1) == this.mainBlock.id ? 3 : -1;
+        }
+    }
+
     @Override
     public int method_398(int var1, Random var2, int var3) {
         return -1;
@@ -216,6 +221,18 @@ public class StemBlock extends FlowerBlock {
         } else {
             return this.mainBlock == Block.MELON ? Item.MELON_SEEDS.id : 0;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("stem_straight");
+        this.field_5602 = var1.registerTexture("stem_bent");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture method_4786() {
+        return this.field_5602;
     }
 }
 

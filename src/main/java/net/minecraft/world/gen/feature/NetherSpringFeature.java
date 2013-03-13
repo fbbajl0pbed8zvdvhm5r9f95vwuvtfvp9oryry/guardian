@@ -6,9 +6,11 @@ import net.minecraft.world.World;
 
 public class NetherSpringFeature extends Feature {
     private int field_4886;
+    private boolean denySurfaceSpawn = false;
 
-    public NetherSpringFeature(int var1) {
+    public NetherSpringFeature(int var1, boolean var2) {
         this.field_4886 = var1;
+        this.denySurfaceSpawn = var2;
     }
 
     @Override
@@ -63,8 +65,8 @@ public class NetherSpringFeature extends Feature {
             var7++;
         }
 
-        if (var6 == 4 && var7 == 1) {
-            var1.method_3690(var3, var4, var5, this.field_4886);
+        if (!this.denySurfaceSpawn && var6 == 4 && var7 == 1 || var6 == 5) {
+            var1.method_4721(var3, var4, var5, this.field_4886, 0, 2);
             var1.immediateUpdates = true;
             Block.BLOCKS[this.field_4886].onTick(var1, var3, var4, var5, var2);
             var1.immediateUpdates = false;

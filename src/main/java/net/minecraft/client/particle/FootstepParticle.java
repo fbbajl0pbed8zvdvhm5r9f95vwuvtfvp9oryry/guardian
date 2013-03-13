@@ -37,7 +37,7 @@ public class FootstepParticle extends Particle {
         float var12 = (float)(this.y - field_1723);
         float var13 = (float)(this.z - field_1724);
         float var14 = this.world.getBrightness(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
-        this.field_1710.bindTexture(this.field_1710.getTextureFromPath("/misc/footprint.png"));
+        this.field_1710.method_5146("/misc/footprint.png");
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
         var1.begin();

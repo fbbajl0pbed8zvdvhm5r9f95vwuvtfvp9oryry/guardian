@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.class_618;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.util.OperatingSystem;
 import net.minecraft.util.Language;
 import org.lwjgl.Sys;
@@ -19,9 +20,11 @@ public class ResourcePackScreen extends Screen {
     private int field_2249 = -1;
     private String field_2250 = "";
     private class_618 field_2251;
+    private GameOptions field_6026;
 
-    public ResourcePackScreen(Screen var1) {
+    public ResourcePackScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
+        this.field_6026 = var2;
     }
 
     @Override
@@ -41,7 +44,7 @@ public class ResourcePackScreen extends Screen {
             if (var1.id == 5) {
                 if (Minecraft.method_2940() == OperatingSystem.MACOS) {
                     try {
-                        System.out.println(this.field_2250);
+                        this.mc.getLogManager().info(this.field_2250);
                         Runtime.getRuntime().exec(new String[]{"/usr/bin/open", this.field_2250});
                         return;
                     } catch (IOException var7) {
@@ -70,11 +73,10 @@ public class ResourcePackScreen extends Screen {
                 }
 
                 if (var8) {
-                    System.out.println("Opening via system class!");
+                    this.mc.getLogManager().info("Opening via system class!");
                     Sys.openURL("file://" + this.field_2250);
                 }
             } else if (var1.id == 6) {
-                this.mc.textureManager.updateAnaglyph3D();
                 this.mc.openScreen(this.parent);
             } else {
                 this.field_2251.buttonClicked(var1);

@@ -6,8 +6,10 @@ import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.ClientException;
 import net.minecraft.client.class_392;
 import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.util.Language;
@@ -44,12 +46,20 @@ public class SelectWorldScreen extends Screen {
     public void init() {
         Language var1 = Language.getInstance();
         this.title = var1.translate("selectWorld.title");
+
+        try {
+            this.loadWorlds();
+        } catch (ClientException var3) {
+            var3.printStackTrace();
+            this.mc.openScreen(new FatalErrorScreen("Unable to load words", var3.getMessage()));
+            return;
+        }
+
         this.defaultWorldName = var1.translate("selectWorld.world");
         this.mustConvertText = var1.translate("selectWorld.conversion");
         this.gameModeTexts[GameMode.SURVIVAL.getGameModeId()] = var1.translate("gameMode.survival");
         this.gameModeTexts[GameMode.CREATIVE.getGameModeId()] = var1.translate("gameMode.creative");
         this.gameModeTexts[GameMode.ADVENTURE.getGameModeId()] = var1.translate("gameMode.adventure");
-        this.loadWorlds();
         this.field_1267 = new class_392(this);
         this.field_1267.method_1059(this.buttons, 4, 5);
         this.initButtons();
@@ -149,7 +159,12 @@ public class SelectWorldScreen extends Screen {
                 LevelStorageAccess var3 = this.mc.getCurrentSave();
                 var3.clearAll();
                 var3.deleteLevel(this.getWorldFileName(var2));
-                this.loadWorlds();
+
+                try {
+                    this.loadWorlds();
+                } catch (ClientException var5) {
+                    var5.printStackTrace();
+                }
             }
 
             this.mc.openScreen(this);

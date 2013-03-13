@@ -75,7 +75,7 @@ public class TexturePackManager {
         HashMap var3 = new HashMap();
         TaskProgressScreen var4 = new TaskProgressScreen();
         var3.put("X-Minecraft-Username", this.client.session.username);
-        var3.put("X-Minecraft-Version", "1.4.7");
+        var3.put("X-Minecraft-Version", "1.5");
         var3.put("X-Minecraft-Supported-Resolutions", "16");
         this.downloadingTexturePack = true;
         this.client.openScreen(var4);
@@ -102,7 +102,7 @@ public class TexturePackManager {
             if (var4 != null) {
                 ITexturePack var5 = (ITexturePack)this.field_2244.get(var4);
                 if (var5 == null) {
-                    var5 = var3.isDirectory() ? new FolderTexturePack(var4, var3) : new ZipTexturePack(var4, var3);
+                    var5 = var3.isDirectory() ? new FolderTexturePack(var4, var3, DEFAULT_PACK) : new ZipTexturePack(var4, var3, DEFAULT_PACK);
                     this.field_2244.put(var4, var5);
                 }
 

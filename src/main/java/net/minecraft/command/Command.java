@@ -15,6 +15,6 @@ public interface Command extends Comparable {
 
     List method_3276(CommandSource source, String[] strings);
 
-    boolean method_4674(int i);
+    boolean isUsernameAtIndex(String[] args, int index);
 }
 

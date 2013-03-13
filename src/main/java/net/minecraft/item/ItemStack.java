@@ -1,10 +1,13 @@
 package net.minecraft.item;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Texture;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.UnbreakingEnchantment;
@@ -18,6 +21,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
@@ -58,6 +62,9 @@ public final class ItemStack {
         this.id = var1;
         this.count = var2;
         this.damage = var3;
+        if (this.damage < 0) {
+            this.damage = 0;
+        }
     }
 
     public static ItemStack fromNbt(NbtCompound var0) {
@@ -84,8 +91,13 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_3429() {
+    public Texture method_5465() {
         return this.getItem().method_3378(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_3429() {
+        return this.getItem().method_5463();
     }
 
     public boolean method_3413(PlayerEntity var1, World var2, int var3, int var4, int var5, int var6, float var7, float var8, float var9) {
@@ -124,6 +136,10 @@ public final class ItemStack {
         this.id = var1.getShort("id");
         this.count = var1.getByte("Count");
         this.damage = var1.getShort("Damage");
+        if (this.damage < 0) {
+            this.damage = 0;
+        }
+
         if (var1.contains("tag")) {
             this.nbt = var1.getCompound("tag");
         }
@@ -159,46 +175,56 @@ public final class ItemStack {
 
     public void setDamage(int var1) {
         this.damage = var1;
+        if (this.damage < 0) {
+            this.damage = 0;
+        }
     }
 
     public int getMaxDamage() {
         return Item.ITEMS[this.id].getMaxDamage();
     }
 
+    public boolean damage(int var1, Random var2) {
+        if (!this.isDamageable()) {
+            return false;
+        }
+
+        if (var1 > 0) {
+            int var3 = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
+            int var4 = 0;
+
+            for (int var5 = 0; var3 > 0 && var5 < var1; var5++) {
+                if (UnbreakingEnchantment.shouldPreventDamage(this, var3, var2)) {
+                    var4++;
+                }
+            }
+
+            var1 -= var4;
+            if (var1 <= 0) {
+                return false;
+            }
+        }
+
+        this.damage += var1;
+        return this.damage > this.getMaxDamage();
+    }
+
     public void method_3406(int var1, MobEntity var2) {
-        if (this.isDamageable()) {
-            if (var1 > 0 && var2 instanceof PlayerEntity) {
-                int var3 = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
-                int var4 = 0;
-
-                for (int var5 = 0; var3 > 0 && var5 < var1; var5++) {
-                    if (UnbreakingEnchantment.shouldPreventDamage(this, var3, var2.world.random)) {
-                        var4++;
+        if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
+            if (this.isDamageable()) {
+                if (this.damage(var1, var2.method_2618())) {
+                    var2.method_2586(this);
+                    if (var2 instanceof PlayerEntity) {
+                        ((PlayerEntity)var2).incrementStat(Stats.BROKEN[this.id], 1);
                     }
+
+                    this.count--;
+                    if (this.count < 0) {
+                        this.count = 0;
+                    }
+
+                    this.damage = 0;
                 }
-
-                var1 -= var4;
-                if (var1 <= 0) {
-                    return;
-                }
-            }
-
-            if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
-                this.damage += var1;
-            }
-
-            if (this.damage > this.getMaxDamage()) {
-                var2.method_2586(this);
-                if (var2 instanceof PlayerEntity) {
-                    ((PlayerEntity)var2).incrementStat(Stats.BROKEN[this.id], 1);
-                }
-
-                this.count--;
-                if (this.count < 0) {
-                    this.count = 0;
-                }
-
-                this.damage = 0;
             }
         }
     }
@@ -340,7 +366,7 @@ public final class ItemStack {
 
     public void method_4622(String var1) {
         if (this.nbt == null) {
-            this.nbt = new NbtCompound();
+            this.nbt = new NbtCompound("tag");
         }
 
         if (!this.nbt.contains("display")) {
@@ -358,17 +384,13 @@ public final class ItemStack {
         }
     }
 
-    public boolean isEnchantable() {
-        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
-    }
-
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = new ArrayList();
         Item var4 = Item.ITEMS[this.id];
-        String var5 = this.getCustomName();
+        Serializable var5 = this.getCustomName();
         if (this.hasCustomName()) {
-            var5 = "§o" + var5 + "§r";
+            var5 = Formatting.ITALIC + var5 + Formatting.RESET;
         }
 
         if (var2) {
@@ -407,7 +429,7 @@ public final class ItemStack {
                     if (var2) {
                         var3.add("Color: #" + Integer.toHexString(var11.getInt("color")).toUpperCase());
                     } else {
-                        var3.add("§o" + CommonI18n.translate("item.dyed"));
+                        var3.add(Formatting.ITALIC + CommonI18n.translate("item.dyed"));
                     }
                 }
 
@@ -415,7 +437,7 @@ public final class ItemStack {
                     NbtList var12 = var11.getList("Lore");
                     if (var12.size() > 0) {
                         for (int var13 = 0; var13 < var12.size(); var13++) {
-                            var3.add("§5§o" + ((NbtString)var12.getItem(var13)).value);
+                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + ((NbtString)var12.getItem(var13)).value);
                         }
                     }
                 }
@@ -437,6 +459,10 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
+    }
+
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     public void addEnchantment(Enchantment var1, int var2) {
@@ -489,7 +515,7 @@ public final class ItemStack {
 
     public void setRepairCost(int var1) {
         if (!this.hasNbt()) {
-            this.nbt = new NbtCompound();
+            this.nbt = new NbtCompound("tag");
         }
 
         this.nbt.putInt("RepairCost", var1);

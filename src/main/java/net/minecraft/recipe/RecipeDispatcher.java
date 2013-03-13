@@ -42,9 +42,11 @@ public class RecipeDispatcher {
         this.registerShapedRecipe(new ItemStack(Block.NOTEBLOCK, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.REDSTONE);
         this.registerShapedRecipe(new ItemStack(Block.BOOKSHELF, 1), "###", "XXX", "###", '#', Block.PLANKS, 'X', Item.BOOK);
         this.registerShapedRecipe(new ItemStack(Block.SNOW_BLOCK, 1), "##", "##", '#', Item.SNOWBALL);
+        this.registerShapedRecipe(new ItemStack(Block.SNOW_LAYER, 6), "###", '#', Block.SNOW_BLOCK);
         this.registerShapedRecipe(new ItemStack(Block.CLAY, 1), "##", "##", '#', Item.CLAY);
         this.registerShapedRecipe(new ItemStack(Block.BRICKS, 1), "##", "##", '#', Item.BRICK);
         this.registerShapedRecipe(new ItemStack(Block.GLOWSTONE, 1), "##", "##", '#', Item.GLOWSTONE);
+        this.registerShapedRecipe(new ItemStack(Block.QUARTZ_BLOCK, 1), "##", "##", '#', Item.NETHER_QUARTZ);
         this.registerShapedRecipe(new ItemStack(Block.WOOL, 1), "##", "##", '#', Item.STRING);
         this.registerShapedRecipe(new ItemStack(Block.TNT, 1), "X#X", "#X#", "X#X", 'X', Item.GUNPOWDER, '#', Block.SAND_BLOCK);
         this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 3), "###", '#', Block.STONE_BRICKS);
@@ -53,6 +55,7 @@ public class RecipeDispatcher {
         this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 4), "###", '#', Block.BRICKS);
         this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 5), "###", '#', Block.STONE_BRICK);
         this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 6), "###", '#', Block.NETHER_BRICKS);
+        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 7), "###", '#', Block.QUARTZ_BLOCK);
         this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Block.PLANKS, 1, 0));
         this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 2), "###", '#', new ItemStack(Block.PLANKS, 1, 2));
         this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 1), "###", '#', new ItemStack(Block.PLANKS, 1, 1));
@@ -76,14 +79,19 @@ public class RecipeDispatcher {
         this.registerShapedRecipe(new ItemStack(Block.RAIL_BLOCK, 16), "X X", "X#X", "X X", 'X', Item.IRON_INGOT, '#', Item.STICK);
         this.registerShapedRecipe(new ItemStack(Block.POWERED_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.GOLD_INGOT, 'R', Item.REDSTONE, '#', Item.STICK);
         this.registerShapedRecipe(
+            new ItemStack(Block.ACTIVATOR_RAIL, 6), "XSX", "X#X", "XSX", 'X', Item.IRON_INGOT, '#', Block.LIT_REDSTONE_TORCH, 'S', Item.STICK
+        );
+        this.registerShapedRecipe(
             new ItemStack(Block.DETECTOR_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, '#', Block.STONE_PRESSURE_PLATE
         );
         this.registerShapedRecipe(new ItemStack(Item.MINECART, 1), "# #", "###", '#', Item.IRON_INGOT);
         this.registerShapedRecipe(new ItemStack(Item.CAULDRON, 1), "# #", "# #", "###", '#', Item.IRON_INGOT);
         this.registerShapedRecipe(new ItemStack(Item.BREWING_STAND, 1), " B ", "###", '#', Block.STONE_BRICKS, 'B', Item.BLAZE_ROD);
         this.registerShapedRecipe(new ItemStack(Block.JACK_O_LANTERN, 1), "A", "B", 'A', Block.PUMPKIN, 'B', Block.TORCH);
-        this.registerShapedRecipe(new ItemStack(Item.MINECART_CHEST, 1), "A", "B", 'A', Block.field_407, 'B', Item.MINECART);
+        this.registerShapedRecipe(new ItemStack(Item.MINECART_CHEST, 1), "A", "B", 'A', Block.CHEST, 'B', Item.MINECART);
         this.registerShapedRecipe(new ItemStack(Item.MINECART_FURNACE, 1), "A", "B", 'A', Block.FURNACE, 'B', Item.MINECART);
+        this.registerShapedRecipe(new ItemStack(Item.MINECART_TNT, 1), "A", "B", 'A', Block.TNT, 'B', Item.MINECART);
+        this.registerShapedRecipe(new ItemStack(Item.MINECART_HOPPER, 1), "A", "B", 'A', Block.HOPPER, 'B', Item.MINECART);
         this.registerShapedRecipe(new ItemStack(Item.BOAT, 1), "# #", "###", '#', Block.PLANKS);
         this.registerShapedRecipe(new ItemStack(Item.BUCKET, 1), "# #", " # ", '#', Item.IRON_INGOT);
         this.registerShapedRecipe(new ItemStack(Item.FLOWER_POT, 1), "# #", " # ", '#', Item.BRICK);
@@ -93,13 +101,14 @@ public class RecipeDispatcher {
         this.registerShapedRecipe(new ItemStack(Block.BIRCH_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 2));
         this.registerShapedRecipe(new ItemStack(Block.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 1));
         this.registerShapedRecipe(new ItemStack(Block.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 3));
-        this.registerShapedRecipe(new ItemStack(Item.field_4253, 1), "  #", " #X", "# X", '#', Item.STICK, 'X', Item.STRING);
-        this.registerShapedRecipe(new ItemStack(Item.CARROT_ON_A_STICK, 1), "# ", " X", '#', Item.field_4253, 'X', Item.CARROTS).method_4641();
+        this.registerShapedRecipe(new ItemStack(Item.FISHING_ROD, 1), "  #", " #X", "# X", '#', Item.STICK, 'X', Item.STRING);
+        this.registerShapedRecipe(new ItemStack(Item.CARROT_ON_A_STICK, 1), "# ", " X", '#', Item.FISHING_ROD, 'X', Item.CARROTS).method_4641();
         this.registerShapedRecipe(new ItemStack(Block.STONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICKS);
         this.registerShapedRecipe(new ItemStack(Block.BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.BRICKS);
         this.registerShapedRecipe(new ItemStack(Block.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICK);
         this.registerShapedRecipe(new ItemStack(Block.NETHER_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.NETHER_BRICKS);
         this.registerShapedRecipe(new ItemStack(Block.SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.SANDSTONE);
+        this.registerShapedRecipe(new ItemStack(Block.QUARTZ_STAIRS, 4), "#  ", "## ", "###", '#', Block.QUARTZ_BLOCK);
         this.registerShapedRecipe(new ItemStack(Item.PAINTING, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Block.WOOL);
         this.registerShapedRecipe(new ItemStack(Item.ITEM_FRAME, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Item.LEATHER);
         this.registerShapedRecipe(new ItemStack(Item.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.APPLE);
@@ -109,6 +118,9 @@ public class RecipeDispatcher {
         this.registerShapedRecipe(new ItemStack(Block.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Block.PLANKS, 'S', Item.STICK, 'I', Item.IRON_INGOT);
         this.registerShapedRecipe(new ItemStack(Block.LIT_REDSTONE_TORCH, 1), "X", "#", '#', Item.STICK, 'X', Item.REDSTONE);
         this.registerShapedRecipe(new ItemStack(Item.REDSTONE_LAMP, 1), "#X#", "III", '#', Block.LIT_REDSTONE_TORCH, 'X', Item.REDSTONE, 'I', Block.STONE_BLOCK);
+        this.registerShapedRecipe(
+            new ItemStack(Item.COMPARATOR, 1), " # ", "#X#", "III", '#', Block.LIT_REDSTONE_TORCH, 'X', Item.NETHER_QUARTZ, 'I', Block.STONE_BLOCK
+        );
         this.registerShapedRecipe(new ItemStack(Item.CLOCK, 1), " # ", "#X#", " # ", '#', Item.GOLD_INGOT, 'X', Item.REDSTONE);
         this.registerShapedRecipe(new ItemStack(Item.COMPASS, 1), " # ", "#X#", " # ", '#', Item.IRON_INGOT, 'X', Item.REDSTONE);
         this.registerShapedRecipe(new ItemStack(Item.EMPTY_MAP, 1), "###", "#X#", "###", '#', Item.PAPER, 'X', Item.COMPASS);
@@ -116,17 +128,24 @@ public class RecipeDispatcher {
         this.registerShapedRecipe(new ItemStack(Block.WOODEN_BUTTON, 1), "#", '#', Block.PLANKS);
         this.registerShapedRecipe(new ItemStack(Block.STONE_PRESSURE_PLATE, 1), "##", '#', Block.STONE_BLOCK);
         this.registerShapedRecipe(new ItemStack(Block.WOODEN_PRESSURE_PLATE, 1), "##", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.STONE_BRICKS, 'X', Item.field_4349, 'R', Item.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Block.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Block.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.GOLD_INGOT);
+        this.registerShapedRecipe(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.STONE_BRICKS, 'X', Item.BOW, 'R', Item.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Block.DROPPER, 1), "###", "# #", "#R#", '#', Block.STONE_BRICKS, 'R', Item.REDSTONE);
         this.registerShapedRecipe(
-            new ItemStack(Block.field_359, 1), "TTT", "#X#", "#R#", '#', Block.STONE_BRICKS, 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, 'T', Block.PLANKS
+            new ItemStack(Block.PISTON, 1), "TTT", "#X#", "#R#", '#', Block.STONE_BRICKS, 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, 'T', Block.PLANKS
         );
-        this.registerShapedRecipe(new ItemStack(Block.field_355, 1), "S", "P", 'S', Item.SLIMEBALL, 'P', Block.field_359);
+        this.registerShapedRecipe(new ItemStack(Block.STICKY_PISTON, 1), "S", "P", 'S', Item.SLIMEBALL, 'P', Block.PISTON);
         this.registerShapedRecipe(new ItemStack(Item.BED, 1), "###", "XXX", '#', Block.WOOL, 'X', Block.PLANKS);
         this.registerShapedRecipe(new ItemStack(Block.ENCHANTING_TABLE, 1), " B ", "D#D", "###", '#', Block.OBSIDIAN, 'B', Item.BOOK, 'D', Item.DIAMOND);
         this.registerShapedRecipe(new ItemStack(Block.ANVIL_BLOCK, 1), "III", " i ", "iii", 'I', Block.IRON_BLOCK, 'i', Item.IRON_INGOT);
         this.registerShapelessRecipe(new ItemStack(Item.EYE_OF_ENDER, 1), Item.ENDER_PEARL, Item.BLAZE_POWDER);
         this.registerShapelessRecipe(new ItemStack(Item.FIREBALL, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, Item.COAL);
         this.registerShapelessRecipe(new ItemStack(Item.FIREBALL, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
+        this.registerShapedRecipe(
+            new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS_BLOCK, 'Q', Item.NETHER_QUARTZ, 'W', Block.WOODEN_SLAB
+        );
+        this.registerShapedRecipe(new ItemStack(Block.HOPPER), "I I", "ICI", " I ", 'I', Item.IRON_INGOT, 'C', Block.CHEST);
         Collections.sort(this.recipes, new class_1113(this));
         System.out.println(this.recipes.size() + " recipes");
     }
@@ -162,7 +181,7 @@ public class RecipeDispatcher {
             if (var2[var4 + 1] instanceof Item) {
                 var15 = new ItemStack((Item)var2[var4 + 1]);
             } else if (var2[var4 + 1] instanceof Block) {
-                var15 = new ItemStack((Block)var2[var4 + 1], 1, -1);
+                var15 = new ItemStack((Block)var2[var4 + 1], 1, 32767);
             } else if (var2[var4 + 1] instanceof ItemStack) {
                 var15 = (ItemStack)var2[var4 + 1];
             }

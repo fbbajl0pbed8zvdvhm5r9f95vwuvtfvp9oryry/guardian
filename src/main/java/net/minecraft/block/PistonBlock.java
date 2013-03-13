@@ -6,9 +6,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
@@ -17,26 +20,38 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class PistonBlock extends Block {
-    private boolean sticky;
+    private final boolean sticky;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5667;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5668;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5669;
 
-    public PistonBlock(int var1, int var2, boolean var3) {
-        super(var1, var2, Material.PISTON);
-        this.sticky = var3;
+    public PistonBlock(int var1, boolean var2) {
+        super(var1, Material.PISTON);
+        this.sticky = var2;
         this.setBlockSoundGroup(STONE_SOUND_GROUP);
         this.setStrength(0.5F);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_562() {
-        return this.sticky ? 106 : 107;
+    public Texture method_4843() {
+        return this.field_5669;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void method_4841(float var1, float var2, float var3, float var4, float var5, float var6) {
+        this.setBoundingBox(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         int var3 = getFacing(var2);
         if (var3 > 5) {
-            return this.field_439;
+            return this.field_5669;
         } else if (var1 == var3) {
             return !method_558(var2)
                     && !(this.boundingBoxMinX > 0.0)
@@ -45,11 +60,33 @@ public class PistonBlock extends Block {
                     && !(this.boundingBoxMaxX < 1.0)
                     && !(this.boundingBoxMaxY < 1.0)
                     && !(this.boundingBoxMaxZ < 1.0)
-                ? this.field_439
-                : 110;
+                ? this.field_5669
+                : this.field_5667;
         } else {
-            return var1 == class_830.field_3061[var3] ? 109 : 108;
+            return var1 == class_830.field_3061[var3] ? this.field_5668 : this.side;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Texture method_4842(String var0) {
+        if (var0 == "piston_side") {
+            return Block.PISTON.side;
+        } else if (var0 == "piston_top") {
+            return Block.PISTON.field_5669;
+        } else if (var0 == "piston_top_sticky") {
+            return Block.STICKY_PISTON.field_5669;
+        } else {
+            return var0 == "piston_inner_top" ? Block.PISTON.field_5667 : null;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("piston_side");
+        this.field_5669 = var1.registerTexture(this.sticky ? "piston_top_sticky" : "piston_top");
+        this.field_5667 = var1.registerTexture("piston_inner_top");
+        this.field_5668 = var1.registerTexture("piston_bottom");
     }
 
     @Override
@@ -68,9 +105,9 @@ public class PistonBlock extends Block {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = method_555(var1, var2, var3, var4, (PlayerEntity)var5);
-        var1.method_3672(var2, var3, var4, var6);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = method_555(var1, var2, var3, var4, var5);
+        var1.method_4718(var2, var3, var4, var7, 2);
         if (!var1.isClient) {
             this.method_561(var1, var2, var3, var4);
         }
@@ -100,59 +137,66 @@ public class PistonBlock extends Block {
                     var1.method_3654(var2, var3, var4, this.id, 0, var6);
                 }
             } else if (!var7 && method_558(var5)) {
+                var1.method_4718(var2, var3, var4, var6, 2);
                 var1.method_3654(var2, var3, var4, this.id, 1, var6);
             }
         }
     }
 
     private boolean method_557(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 != 0 && var1.method_3721(var2, var3 - 1, var4, 0)) {
+        if (var5 != 0 && var1.isFacePowered(var2, var3 - 1, var4, 0)) {
             return true;
-        } else if (var5 != 1 && var1.method_3721(var2, var3 + 1, var4, 1)) {
+        } else if (var5 != 1 && var1.isFacePowered(var2, var3 + 1, var4, 1)) {
             return true;
-        } else if (var5 != 2 && var1.method_3721(var2, var3, var4 - 1, 2)) {
+        } else if (var5 != 2 && var1.isFacePowered(var2, var3, var4 - 1, 2)) {
             return true;
-        } else if (var5 != 3 && var1.method_3721(var2, var3, var4 + 1, 3)) {
+        } else if (var5 != 3 && var1.isFacePowered(var2, var3, var4 + 1, 3)) {
             return true;
-        } else if (var5 != 5 && var1.method_3721(var2 + 1, var3, var4, 5)) {
+        } else if (var5 != 5 && var1.isFacePowered(var2 + 1, var3, var4, 5)) {
             return true;
-        } else if (var5 != 4 && var1.method_3721(var2 - 1, var3, var4, 4)) {
+        } else if (var5 != 4 && var1.isFacePowered(var2 - 1, var3, var4, 4)) {
             return true;
-        } else if (var1.method_3721(var2, var3, var4, 0)) {
+        } else if (var1.isFacePowered(var2, var3, var4, 0)) {
             return true;
-        } else if (var1.method_3721(var2, var3 + 2, var4, 1)) {
+        } else if (var1.isFacePowered(var2, var3 + 2, var4, 1)) {
             return true;
-        } else if (var1.method_3721(var2, var3 + 1, var4 - 1, 2)) {
+        } else if (var1.isFacePowered(var2, var3 + 1, var4 - 1, 2)) {
             return true;
-        } else if (var1.method_3721(var2, var3 + 1, var4 + 1, 3)) {
+        } else if (var1.isFacePowered(var2, var3 + 1, var4 + 1, 3)) {
             return true;
         } else {
-            return var1.method_3721(var2 - 1, var3 + 1, var4, 4) ? true : var1.method_3721(var2 + 1, var3 + 1, var4, 5);
+            return var1.isFacePowered(var2 - 1, var3 + 1, var4, 4) ? true : var1.isFacePowered(var2 + 1, var3 + 1, var4, 5);
         }
     }
 
     @Override
-    public void method_435(World var1, int var2, int var3, int var4, int var5, int var6) {
-        if (var5 == 0) {
-            var1.method_3682(var2, var3, var4, var6 | 8);
-        } else {
-            var1.method_3682(var2, var3, var4, var6);
+    public boolean method_435(World var1, int var2, int var3, int var4, int var5, int var6) {
+        if (!var1.isClient) {
+            boolean var7 = this.method_557(var1, var2, var3, var4, var6);
+            if (var7 && var5 == 1) {
+                var1.method_4718(var2, var3, var4, var6 | 8, 2);
+                return false;
+            }
+
+            if (!var7 && var5 == 0) {
+                return false;
+            }
         }
 
         if (var5 == 0) {
-            if (this.method_560(var1, var2, var3, var4, var6)) {
-                var1.method_3672(var2, var3, var4, var6 | 8);
-                var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F);
-            } else {
-                var1.method_3682(var2, var3, var4, var6);
-            }
-        } else if (var5 == 1) {
-            BlockEntity var7 = var1.getBlockEntity(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6]);
-            if (var7 instanceof PistonBlockEntity) {
-                ((PistonBlockEntity)var7).finish();
+            if (!this.method_560(var1, var2, var3, var4, var6)) {
+                return false;
             }
 
-            var1.method_3673(var2, var3, var4, Block.PISTON_EXTENSION.id, var6);
+            var1.method_4718(var2, var3, var4, var6 | 8, 2);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F);
+        } else if (var5 == 1) {
+            BlockEntity var16 = var1.getBlockEntity(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6]);
+            if (var16 instanceof PistonBlockEntity) {
+                ((PistonBlockEntity)var16).finish();
+            }
+
+            var1.method_4721(var2, var3, var4, Block.PISTON_EXTENSION.id, var6, 3);
             var1.method_3603(var2, var3, var4, PistonExtensionBlock.method_566(this.id, var6, var6, false, true));
             if (this.sticky) {
                 int var8 = var2 + class_830.field_3062[var6] * 2;
@@ -177,24 +221,26 @@ public class PistonBlock extends Block {
                 if (var13
                     || var11 <= 0
                     || !method_554(var11, var1, var8, var9, var10, false)
-                    || Block.BLOCKS[var11].getPistonInteractionType() != 0 && var11 != Block.field_359.id && var11 != Block.field_355.id) {
+                    || Block.BLOCKS[var11].getPistonInteractionType() != 0 && var11 != Block.PISTON.id && var11 != Block.STICKY_PISTON.id) {
                     if (!var13) {
-                        var1.method_3690(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6], 0);
+                        var1.method_4722(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6]);
                     }
                 } else {
                     var2 += class_830.field_3062[var6];
                     var3 += class_830.field_3063[var6];
                     var4 += class_830.field_3064[var6];
-                    var1.method_3673(var2, var3, var4, Block.PISTON_EXTENSION.id, var12);
+                    var1.method_4721(var2, var3, var4, Block.PISTON_EXTENSION.id, var12, 3);
                     var1.method_3603(var2, var3, var4, PistonExtensionBlock.method_566(var11, var12, var6, false, false));
-                    var1.method_3690(var8, var9, var10, 0);
+                    var1.method_4722(var8, var9, var10);
                 }
             } else {
-                var1.method_3690(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6], 0);
+                var1.method_4722(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6]);
             }
 
             var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.in", 0.5F, var1.random.nextFloat() * 0.15F + 0.6F);
         }
+
+        return true;
     }
 
     @Override
@@ -255,7 +301,7 @@ public class PistonBlock extends Block {
         return (var0 & 8) != 0;
     }
 
-    public static int method_555(World var0, int var1, int var2, int var3, PlayerEntity var4) {
+    public static int method_555(World var0, int var1, int var2, int var3, MobEntity var4) {
         if (MathHelper.abs((float)var4.x - var1) < 2.0F && MathHelper.abs((float)var4.z - var3) < 2.0F) {
             double var5 = var4.y + 1.82 - var4.heightOffset;
             if (var5 - var2 > 2.0) {
@@ -284,7 +330,7 @@ public class PistonBlock extends Block {
             return false;
         }
 
-        if (var0 != Block.field_359.id && var0 != Block.field_355.id) {
+        if (var0 != Block.PISTON.id && var0 != Block.STICKY_PISTON.id) {
             if (Block.BLOCKS[var0].getHardness(var1, var2, var3, var4) == -1.0F) {
                 return false;
             }
@@ -293,14 +339,18 @@ public class PistonBlock extends Block {
                 return false;
             }
 
-            if (!var5 && Block.BLOCKS[var0].getPistonInteractionType() == 1) {
-                return false;
+            if (Block.BLOCKS[var0].getPistonInteractionType() == 1) {
+                if (!var5) {
+                    return false;
+                }
+
+                return true;
             }
         } else if (method_558(var1.getBlockData(var2, var3, var4))) {
             return false;
         }
 
-        return !(Block.BLOCKS[var0] instanceof BlockWithEntity);
+        return !(Block.BLOCKS[var0] instanceof BlockEntityProvider);
     }
 
     private static boolean method_559(World var0, int var1, int var2, int var3, int var4) {
@@ -367,28 +417,50 @@ public class PistonBlock extends Block {
                 var9++;
             } else {
                 Block.BLOCKS[var10].canStayPlaced(var1, var6, var7, var8, var1.getBlockData(var6, var7, var8), 0);
-                var1.method_3690(var6, var7, var8, 0);
+                var1.method_4722(var6, var7, var8);
                 break;
             }
         }
 
+        var9 = var6;
+        int var23 = var7;
+        int var11 = var8;
+        int var12 = 0;
+        int[] var13 = new int[13];
+
         while (var6 != var2 || var7 != var3 || var8 != var4) {
-            var9 = var6 - class_830.field_3062[var5];
+            int var14 = var6 - class_830.field_3062[var5];
             int var15 = var7 - class_830.field_3063[var5];
-            int var11 = var8 - class_830.field_3064[var5];
-            int var12 = var1.getBlock(var9, var15, var11);
-            int var13 = var1.getBlockData(var9, var15, var11);
-            if (var12 == this.id && var9 == var2 && var15 == var3 && var11 == var4) {
-                var1.method_3601(var6, var7, var8, Block.PISTON_EXTENSION.id, var5 | (this.sticky ? 8 : 0), false);
+            int var16 = var8 - class_830.field_3064[var5];
+            int var17 = var1.getBlock(var14, var15, var16);
+            int var18 = var1.getBlockData(var14, var15, var16);
+            if (var17 == this.id && var14 == var2 && var15 == var3 && var16 == var4) {
+                var1.method_4721(var6, var7, var8, Block.PISTON_EXTENSION.id, var5 | (this.sticky ? 8 : 0), 4);
                 var1.method_3603(var6, var7, var8, PistonExtensionBlock.method_566(Block.PISTON_HEAD.id, var5 | (this.sticky ? 8 : 0), var5, true, false));
             } else {
-                var1.method_3601(var6, var7, var8, Block.PISTON_EXTENSION.id, var13, false);
-                var1.method_3603(var6, var7, var8, PistonExtensionBlock.method_566(var12, var13, var5, true, false));
+                var1.method_4721(var6, var7, var8, Block.PISTON_EXTENSION.id, var18, 4);
+                var1.method_3603(var6, var7, var8, PistonExtensionBlock.method_566(var17, var18, var5, true, false));
             }
 
-            var6 = var9;
+            var13[var12++] = var17;
+            var6 = var14;
             var7 = var15;
-            var8 = var11;
+            var8 = var16;
+        }
+
+        var6 = var9;
+        var7 = var23;
+        var8 = var11;
+        var12 = 0;
+
+        while (var6 != var2 || var7 != var3 || var8 != var4) {
+            int var25 = var6 - class_830.field_3062[var5];
+            int var26 = var7 - class_830.field_3063[var5];
+            int var27 = var8 - class_830.field_3064[var5];
+            var1.updateNeighbors(var25, var26, var27, var13[var12++]);
+            var6 = var25;
+            var7 = var26;
+            var8 = var27;
         }
 
         return true;

@@ -47,10 +47,10 @@ public class class_1273 extends class_1274 {
             int var6 = this.applyZTransform(3, 5);
             if (var3.intersects(var5, var4, var6)) {
                 this.field_4922 = true;
-                var1.method_3690(var5, var4, var6, Block.SPAWNER.id);
+                var1.method_4721(var5, var4, var6, Block.SPAWNER.id, 0, 2);
                 MobSpawnerBlockEntity var7 = (MobSpawnerBlockEntity)var1.getBlockEntity(var5, var4, var6);
                 if (var7 != null) {
-                    var7.method_527("Blaze");
+                    var7.getLogic().setEntityId("Blaze");
                 }
             }
         }

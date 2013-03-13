@@ -48,7 +48,7 @@ public class EndCrystalEntity extends Entity {
         int var2 = MathHelper.floor(this.y);
         int var3 = MathHelper.floor(this.z);
         if (this.world.getBlock(var1, var2, var3) != Block.FIRE.id) {
-            this.world.method_3690(var1, var2, var3, Block.FIRE.id);
+            this.world.method_4719(var1, var2, var3, Block.FIRE.id);
         }
     }
 

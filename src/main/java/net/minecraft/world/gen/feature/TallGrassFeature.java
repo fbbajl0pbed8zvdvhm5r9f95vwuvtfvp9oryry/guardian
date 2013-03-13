@@ -26,7 +26,7 @@ public class TallGrassFeature extends Feature {
             int var9 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var10 = var5 + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(var8, var9, var10) && Block.BLOCKS[this.field_4898].canStayPlaced(var1, var8, var9, var10)) {
-                var1.method_3673(var8, var9, var10, this.field_4898, this.field_4899);
+                var1.method_4721(var8, var9, var10, this.field_4898, this.field_4899, 2);
             }
         }
 

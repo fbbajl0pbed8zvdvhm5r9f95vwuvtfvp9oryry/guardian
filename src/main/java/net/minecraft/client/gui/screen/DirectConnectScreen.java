@@ -10,7 +10,6 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class DirectConnectScreen extends Screen {
-    private static String field_1112 = "";
     private final Screen parent;
     private final ServerInfo info;
     private TextFieldWidget serverField;
@@ -35,14 +34,15 @@ public class DirectConnectScreen extends Screen {
         this.serverField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20);
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
-        this.serverField.setText(field_1112);
+        this.serverField.setText(this.mc.options.lastServer);
         ((ButtonWidget)this.buttons.get(0)).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
     }
 
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        field_1112 = this.serverField.getText();
+        this.mc.options.lastServer = this.serverField.getText();
+        this.mc.options.save();
     }
 
     @Override

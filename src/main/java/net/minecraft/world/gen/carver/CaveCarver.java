@@ -148,7 +148,7 @@ public class CaveCarver extends Carver {
                             for (int var44 = var38 + 1; !var61 && var44 >= var59 - 1; var44--) {
                                 int var45 = (var42 * 16 + var43) * 128 + var44;
                                 if (var44 >= 0 && var44 < 128) {
-                                    if (var5[var45] == Block.field_334.id || var5[var45] == Block.WATER.id) {
+                                    if (var5[var45] == Block.FLOWING_WATER.id || var5[var45] == Block.WATER.id) {
                                         var61 = true;
                                     }
 
@@ -179,7 +179,7 @@ public class CaveCarver extends Carver {
 
                                             if (var53 == Block.STONE_BLOCK.id || var53 == Block.DIRT.id || var53 == Block.GRASS_BLOCK.id) {
                                                 if (var50 < 10) {
-                                                    var5[var48] = (byte)Block.field_336.id;
+                                                    var5[var48] = (byte)Block.FLOWING_LAVA.id;
                                                 } else {
                                                     var5[var48] = 0;
                                                     if (var49 && var5[var48 - 1] == Block.DIRT.id) {

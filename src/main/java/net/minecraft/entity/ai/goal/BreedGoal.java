@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.passive.AnimalEntity;
@@ -46,21 +47,25 @@ public class BreedGoal extends Goal {
         this.animal.getLookControl().lookAt(this.mate, 10.0F, this.animal.getLookPitchSpeed());
         this.animal.getNavigation().method_2779(this.mate, this.field_3471);
         this.timer++;
-        if (this.timer == 60) {
+        if (this.timer >= 60 && this.animal.squaredDistanceTo(this.mate) < 9.0) {
             this.breed();
         }
     }
 
     private AnimalEntity findMate() {
         float var1 = 8.0F;
+        List var2 = this.world.getEntitiesInBox(this.animal.getClass(), this.animal.boundingBox.expand(var1, var1, var1));
+        double var3 = Double.MAX_VALUE;
+        AnimalEntity var5 = null;
 
-        for (AnimalEntity var4 : this.world.getEntitiesInBox(this.animal.getClass(), this.animal.boundingBox.expand(var1, var1, var1))) {
-            if (this.animal.canBreedWith(var4)) {
-                return var4;
+        for (AnimalEntity var7 : var2) {
+            if (this.animal.canBreedWith(var7) && this.animal.squaredDistanceTo(var7) < var3) {
+                var5 = var7;
+                var3 = this.animal.squaredDistanceTo(var7);
             }
         }
 
-        return null;
+        return var5;
     }
 
     private void breed() {

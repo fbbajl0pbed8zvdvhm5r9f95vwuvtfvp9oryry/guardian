@@ -22,9 +22,6 @@ public class VillagerEntityRenderer extends MobEntityRenderer {
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
-    protected void method_1606(VillagerEntity var1, double var2, double var4, double var6) {
-    }
-
     protected void method_1608(VillagerEntity var1, float var2) {
         super.method_1569(var1, var2);
     }

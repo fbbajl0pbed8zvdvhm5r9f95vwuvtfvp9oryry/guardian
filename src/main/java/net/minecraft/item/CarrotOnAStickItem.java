@@ -35,7 +35,7 @@ public class CarrotOnAStickItem extends Item {
                 var4.getPlayerControlGoal().method_4494();
                 var1.method_3406(7, var3);
                 if (var1.count == 0) {
-                    ItemStack var5 = new ItemStack(Item.field_4253);
+                    ItemStack var5 = new ItemStack(Item.FISHING_ROD);
                     var5.setNbt(var1.nbt);
                     return var5;
                 }

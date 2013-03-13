@@ -39,7 +39,7 @@ public class PistonBlockEntityRenderer extends BlockEntityRenderer {
             if (var9 == Block.PISTON_HEAD && var1.getAmountExtended(var8) < 0.5F) {
                 this.field_2185.method_1452(var9, var1.x, var1.y, var1.z, false);
             } else if (var1.isSource() && !var1.isExtending()) {
-                Block.PISTON_HEAD.method_563(((PistonBlock)var9).method_562());
+                Block.PISTON_HEAD.method_4844(((PistonBlock)var9).method_4843());
                 this.field_2185.method_1452(Block.PISTON_HEAD, var1.x, var1.y, var1.z, var1.getAmountExtended(var8) < 0.5F);
                 Block.PISTON_HEAD.method_565();
                 var10.offset((float)var2 - var1.x, (float)var4 - var1.y, (float)var6 - var1.z);

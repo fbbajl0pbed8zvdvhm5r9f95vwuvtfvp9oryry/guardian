@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -12,9 +14,11 @@ import net.minecraft.world.dimension.TheEndDimension;
 public class FireBlock extends Block {
     private int[] field_278 = new int[256];
     private int[] field_279 = new int[256];
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5552;
 
-    protected FireBlock(int var1, int var2) {
-        super(var1, var2, Material.FIRE);
+    protected FireBlock(int var1) {
+        super(var1, Material.FIRE);
         this.setTickRandomly(true);
     }
 
@@ -68,7 +72,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 30;
     }
 
@@ -81,7 +85,7 @@ public class FireBlock extends Block {
             }
 
             if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
 
             if (var6
@@ -93,16 +97,16 @@ public class FireBlock extends Block {
                     && !var1.isBeingRainedOn(var2, var3, var4 + 1)) {
                 int var7 = var1.getBlockData(var2, var3, var4);
                 if (var7 < 15) {
-                    var1.method_3682(var2, var3, var4, var7 + var5.nextInt(3) / 2);
+                    var1.method_4718(var2, var3, var4, var7 + var5.nextInt(3) / 2, 4);
                 }
 
-                var1.method_3599(var2, var3, var4, this.id, this.method_473() + var5.nextInt(10));
+                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1) + var5.nextInt(10));
                 if (!var6 && !this.method_319(var1, var2, var3, var4)) {
                     if (!var1.isTopSolid(var2, var3 - 1, var4) || var7 > 3) {
-                        var1.method_3690(var2, var3, var4, 0);
+                        var1.method_4722(var2, var3, var4);
                     }
                 } else if (!var6 && !this.method_317(var1, var2, var3 - 1, var4) && var7 == 15 && var5.nextInt(4) == 0) {
-                    var1.method_3690(var2, var3, var4, 0);
+                    var1.method_4722(var2, var3, var4);
                 } else {
                     boolean var8 = var1.isHighHumidity(var2, var3, var4);
                     byte var9 = 0;
@@ -145,7 +149,7 @@ public class FireBlock extends Block {
                                                 var16 = 15;
                                             }
 
-                                            var1.method_3683(var10, var12, var11, this.id, var16);
+                                            var1.method_4721(var10, var12, var11, this.id, var16, 3);
                                         }
                                     }
                                 }
@@ -154,7 +158,7 @@ public class FireBlock extends Block {
                     }
                 }
             } else {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         }
     }
@@ -174,9 +178,9 @@ public class FireBlock extends Block {
                     var10 = 15;
                 }
 
-                var1.method_3683(var2, var3, var4, this.id, var10);
+                var1.method_4721(var2, var3, var4, this.id, var10, 3);
             } else {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
 
             if (var9) {
@@ -235,7 +239,7 @@ public class FireBlock extends Block {
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.isTopSolid(var2, var3 - 1, var4) && !this.method_319(var1, var2, var3, var4)) {
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 
@@ -245,9 +249,9 @@ public class FireBlock extends Block {
             || var1.getBlock(var2, var3 - 1, var4) != Block.OBSIDIAN.id
             || !Block.NETHER_PORTAL.method_348(var1, var2, var3, var4)) {
             if (!var1.isTopSolid(var2, var3 - 1, var4) && !this.method_319(var1, var2, var3, var4)) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             } else {
-                var1.method_3599(var2, var3, var4, this.id, this.method_473() + var1.random.nextInt(10));
+                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1) + var1.random.nextInt(10));
             }
         }
     }
@@ -312,6 +316,23 @@ public class FireBlock extends Block {
                 var1.spawnParticle("largesmoke", var7, var8, var9, 0.0, 0.0, 0.0);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5552 = new Texture[]{var1.registerTexture("fire_0"), var1.registerTexture("fire_1")};
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture method_4772(int var1) {
+        return this.field_5552[var1];
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return this.field_5552[0];
     }
 }
 

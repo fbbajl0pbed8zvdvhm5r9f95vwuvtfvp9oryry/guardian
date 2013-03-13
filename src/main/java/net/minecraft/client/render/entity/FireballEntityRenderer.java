@@ -2,8 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.item.Item;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -20,13 +22,13 @@ public class FireballEntityRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
-        byte var11 = 46;
+        Texture var11 = Item.FIREBALL.getTexture(0);
         this.method_1529("/gui/items.png");
         Tessellator var12 = Tessellator.INSTANCE;
-        float var13 = (var11 % 16 * 16 + 0) / 256.0F;
-        float var14 = (var11 % 16 * 16 + 16) / 256.0F;
-        float var15 = (var11 / 16 * 16 + 0) / 256.0F;
-        float var16 = (var11 / 16 * 16 + 16) / 256.0F;
+        float var13 = var11.getMinU();
+        float var14 = var11.getMaxU();
+        float var15 = var11.getMinV();
+        float var16 = var11.getMaxV();
         float var17 = 1.0F;
         float var18 = 0.5F;
         float var19 = 0.25F;

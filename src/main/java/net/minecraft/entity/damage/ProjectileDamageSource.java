@@ -1,7 +1,8 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.CommonI18n;
 
 public class ProjectileDamageSource extends EntityDamageSource {
@@ -23,10 +24,14 @@ public class ProjectileDamageSource extends EntityDamageSource {
     }
 
     @Override
-    public String method_2420(PlayerEntity var1) {
-        return CommonI18n.translate(
-            "death." + this.name, var1.username, this.attacker == null ? this.source.getTranslationKey() : this.attacker.getTranslationKey()
-        );
+    public String method_5371(MobEntity var1) {
+        String var2 = this.attacker == null ? this.source.getLocalizationKey() : this.attacker.getLocalizationKey();
+        ItemStack var3 = this.attacker instanceof MobEntity ? ((MobEntity)this.attacker).method_2640() : null;
+        String var4 = "death.attack." + this.name;
+        String var5 = var4 + ".item";
+        return var3 != null && var3.hasCustomName() && CommonI18n.hasTranslation(var5)
+            ? CommonI18n.translate(var5, var1.getLocalizationKey(), var2, var3.getCustomName())
+            : CommonI18n.translate(var4, var1.getLocalizationKey(), var2);
     }
 }
 

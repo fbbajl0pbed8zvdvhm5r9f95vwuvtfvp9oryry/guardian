@@ -12,7 +12,7 @@ public class NetherFireFeature extends Feature {
             int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(var7, var8, var9) && var1.getBlock(var7, var8 - 1, var9) == Block.NETHERRACK.id) {
-                var1.method_3690(var7, var8, var9, Block.FIRE.id);
+                var1.method_4721(var7, var8, var9, Block.FIRE.id, 0, 2);
             }
         }
 

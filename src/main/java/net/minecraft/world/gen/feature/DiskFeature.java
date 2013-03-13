@@ -31,7 +31,7 @@ public class DiskFeature extends Feature {
                     for (int var12 = var4 - var7; var12 <= var4 + var7; var12++) {
                         int var13 = var1.getBlock(var8, var12, var9);
                         if (var13 == Block.DIRT.id || var13 == Block.GRASS_BLOCK.id) {
-                            var1.method_3652(var8, var12, var9, this.field_4894);
+                            var1.method_4721(var8, var12, var9, this.field_4894, 0, 2);
                         }
                     }
                 }

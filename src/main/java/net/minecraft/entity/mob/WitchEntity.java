@@ -192,24 +192,24 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public void method_4552(MobEntity var1) {
+    public void method_4552(MobEntity var1, float var2) {
         if (!this.method_4557()) {
-            PotionEntity var2 = new PotionEntity(this.world, this, 32732);
-            var2.pitch -= -20.0F;
-            double var3 = var1.x + var1.velocityX - this.x;
-            double var5 = var1.y + var1.getEyeHeight() - 1.1F - this.y;
-            double var7 = var1.z + var1.velocityZ - this.z;
-            float var9 = MathHelper.sqrt(var3 * var3 + var7 * var7);
-            if (var9 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
-                var2.setPotionValue(32698);
+            PotionEntity var3 = new PotionEntity(this.world, this, 32732);
+            var3.pitch -= -20.0F;
+            double var4 = var1.x + var1.velocityX - this.x;
+            double var6 = var1.y + var1.getEyeHeight() - 1.1F - this.y;
+            double var8 = var1.z + var1.velocityZ - this.z;
+            float var10 = MathHelper.sqrt(var4 * var4 + var8 * var8);
+            if (var10 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
+                var3.setPotionValue(32698);
             } else if (var1.method_2600() >= 8 && !var1.hasStatusEffect(StatusEffect.POISON)) {
-                var2.setPotionValue(32660);
-            } else if (var9 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
-                var2.setPotionValue(32696);
+                var3.setPotionValue(32660);
+            } else if (var10 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+                var3.setPotionValue(32696);
             }
 
-            var2.setVelocity(var3, var5 + var9 * 0.2F, var7, 0.75F, 8.0F);
-            this.world.spawnEntity(var2);
+            var3.setVelocity(var4, var6 + var10 * 0.2F, var8, 0.75F, 8.0F);
+            this.world.spawnEntity(var3);
         }
     }
 }

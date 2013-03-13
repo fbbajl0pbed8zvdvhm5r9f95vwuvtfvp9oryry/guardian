@@ -17,7 +17,7 @@ public class MapUpscaleRecipeType extends ShapedRecipeType {
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),
-                new ItemStack(Item.MAP, 0, -1),
+                new ItemStack(Item.MAP, 0, 32767),
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),
                 new ItemStack(Item.PAPER),

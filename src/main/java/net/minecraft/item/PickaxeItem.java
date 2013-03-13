@@ -26,7 +26,8 @@ public class PickaxeItem extends ToolItem {
         Block.LIT_REDSTONE_ORE,
         Block.RAIL_BLOCK,
         Block.DETECTOR_RAIL,
-        Block.POWERED_RAIL
+        Block.POWERED_RAIL,
+        Block.ACTIVATOR_RAIL
     };
 
     protected PickaxeItem(int var1, ToolMaterial var2) {

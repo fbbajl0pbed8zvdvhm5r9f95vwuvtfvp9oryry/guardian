@@ -14,6 +14,8 @@ import net.minecraft.server.world.ServerWorldManager;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.server.IntegratedServerTypeProvider;
 import net.minecraft.util.crash.provider.server.IsIntegratedServerModdedProvider;
+import net.minecraft.util.logging.LogManager;
+import net.minecraft.util.logging.LogManagerImpl;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.DemoServerWorld;
 import net.minecraft.world.GameMode;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.LevelInfo;
 public class IntegratedServer extends MinecraftServer {
     private final Minecraft mc;
     private final LevelInfo levelInfo;
+    private final LogManager logger;
     private IntegratedServerLAN field_2206;
     private boolean paused = false;
     private boolean published;
@@ -33,6 +36,7 @@ public class IntegratedServer extends MinecraftServer {
 
     public IntegratedServer(Minecraft var1, String var2, String var3, LevelInfo var4) {
         super(new File(Minecraft.getGameFolder(), "saves"));
+        this.logger = new LogManagerImpl("Minecraft-Server", " [SERVER]", new File(Minecraft.getGameFolder(), "output-server.log").getAbsolutePath());
         this.setUserName(var1.session.username);
         this.setLevelName(var2);
         this.setServerName(var3);
@@ -69,12 +73,12 @@ public class IntegratedServer extends MinecraftServer {
 
             if (var8 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
+                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler, this.getLogManager());
                 } else {
-                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.levelInfo, this.profiler);
+                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.levelInfo, this.profiler, this.getLogManager());
                 }
             } else {
-                this.worlds[var8] = new MultiServerWorld(this, var7, var2, var9, this.levelInfo, this.worlds[0], this.profiler);
+                this.worlds[var8] = new MultiServerWorld(this, var7, var2, var9, this.levelInfo, this.worlds[0], this.profiler, this.getLogManager());
             }
 
             this.worlds[var8].addListener(new ServerWorldManager(this, this.worlds[var8]));
@@ -87,13 +91,13 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        field_3848.info("Starting integrated minecraft server version 1.4.7");
+        this.logger.info("Starting integrated minecraft server version 1.5");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
         this.setPvpEnabled(true);
         this.setFlightEnabled(true);
-        field_3848.info("Generating keypair");
+        this.logger.info("Generating keypair");
         this.setKeyPair(NetworkEncryptionUtils.generateServerKeyPair());
         this.setupWorld(
             this.getLevelName(), this.getServerName(), this.levelInfo.getSeed(), this.levelInfo.getGeneratorType(), this.levelInfo.getGeneratorOptions()
@@ -107,7 +111,7 @@ public class IntegratedServer extends MinecraftServer {
         boolean var1 = this.paused;
         this.paused = this.field_2206.method_1644();
         if (!var1 && this.paused) {
-            field_3848.info("Saving and pausing game...");
+            this.logger.info("Saving and pausing game...");
             this.getPlayerManager().saveAllPlayerData();
             this.saveWorlds(false);
         }
@@ -179,7 +183,7 @@ public class IntegratedServer extends MinecraftServer {
     public String openToLAN(GameMode var1, boolean var2) {
         try {
             String var3 = this.field_2206.getListenAddressAndStart();
-            System.out.println("Started on " + var3);
+            this.getLogManager().info("Started on " + var3);
             this.published = true;
             this.pinger = new LanServerPinger(this.getServerMotd(), var3);
             this.pinger.start();
@@ -189,6 +193,11 @@ public class IntegratedServer extends MinecraftServer {
         } catch (IOException var4) {
             return null;
         }
+    }
+
+    @Override
+    public LogManager getLogManager() {
+        return this.logger;
     }
 
     @Override

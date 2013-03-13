@@ -11,12 +11,16 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 
 public abstract class ScreenHandler {
     public List trackedStacks = new ArrayList();
     public List slots = new ArrayList();
     public int syncId = 0;
     private short actionId = 0;
+    private int quickCraftStage = -1;
+    private int quickCraftButton = 0;
+    private final Set quickCraftSlots = new HashSet();
     protected List listeners = new ArrayList();
     private Set restrictedPlayers = new HashSet();
 
@@ -97,7 +101,72 @@ public abstract class ScreenHandler {
     public ItemStack onSlotClick(int var1, int var2, int var3, PlayerEntity var4) {
         ItemStack var5 = null;
         PlayerInventory var6 = var4.inventory;
-        if ((var3 == 0 || var3 == 1) && (var2 == 0 || var2 == 1)) {
+        if (var3 == 5) {
+            int var7 = this.quickCraftButton;
+            this.quickCraftButton = unpackButtonId(var2);
+            if ((var7 != 1 || this.quickCraftButton != 2) && var7 != this.quickCraftButton) {
+                this.endQuickCraft();
+            } else if (var6.getCursorStack() == null) {
+                this.endQuickCraft();
+            } else if (this.quickCraftButton == 0) {
+                this.quickCraftStage = unpackQuickCraftStage(var2);
+                if (method_5455(this.quickCraftStage)) {
+                    this.quickCraftButton = 1;
+                    this.quickCraftSlots.clear();
+                } else {
+                    this.endQuickCraft();
+                }
+            } else if (this.quickCraftButton == 1) {
+                Slot var8 = (Slot)this.slots.get(var1);
+                if (var8 != null
+                    && canInsertItemIntoSlot(var8, var6.getCursorStack(), true)
+                    && var8.canInsert(var6.getCursorStack())
+                    && var6.getCursorStack().count > this.quickCraftSlots.size()
+                    && this.canInsertIntoSlot(var8)) {
+                    this.quickCraftSlots.add(var8);
+                }
+            } else if (this.quickCraftButton == 2) {
+                if (!this.quickCraftSlots.isEmpty()) {
+                    ItemStack var22 = var6.getCursorStack().copy();
+                    int var9 = var6.getCursorStack().count;
+
+                    for (Slot var11 : this.quickCraftSlots) {
+                        if (var11 != null
+                            && canInsertItemIntoSlot(var11, var6.getCursorStack(), true)
+                            && var11.canInsert(var6.getCursorStack())
+                            && var6.getCursorStack().count >= this.quickCraftSlots.size()
+                            && this.canInsertIntoSlot(var11)) {
+                            ItemStack var12 = var22.copy();
+                            int var13 = var11.hasStack() ? var11.getStack().count : 0;
+                            calculateStackSize(this.quickCraftSlots, this.quickCraftStage, var12, var13);
+                            if (var12.count > var12.getMaxCount()) {
+                                var12.count = var12.getMaxCount();
+                            }
+
+                            if (var12.count > var11.getMaxStackAmount()) {
+                                var12.count = var11.getMaxStackAmount();
+                            }
+
+                            var9 -= var12.count - var13;
+                            var11.setStack(var12);
+                        }
+                    }
+
+                    var22.count = var9;
+                    if (var22.count <= 0) {
+                        var22 = null;
+                    }
+
+                    var6.setCursorStack(var22);
+                }
+
+                this.endQuickCraft();
+            } else {
+                this.endQuickCraft();
+            }
+        } else if (this.quickCraftButton != 0) {
+            this.endQuickCraft();
+        } else if ((var3 == 0 || var3 == 1) && (var2 == 0 || var2 == 1)) {
             if (var1 == -999) {
                 if (var6.getCursorStack() != null && var1 == -999) {
                     if (var2 == 0) {
@@ -113,13 +182,17 @@ public abstract class ScreenHandler {
                     }
                 }
             } else if (var3 == 1) {
-                Slot var13 = (Slot)this.slots.get(var1);
-                if (var13 != null && var13.canTakeItems(var4)) {
-                    ItemStack var16 = this.transferSlot(var4, var1);
-                    if (var16 != null) {
-                        int var19 = var16.id;
-                        var5 = var16.copy();
-                        if (var13 != null && var13.getStack() != null && var13.getStack().id == var19) {
+                if (var1 < 0) {
+                    return null;
+                }
+
+                Slot var20 = (Slot)this.slots.get(var1);
+                if (var20 != null && var20.canTakeItems(var4)) {
+                    ItemStack var27 = this.transferSlot(var4, var1);
+                    if (var27 != null) {
+                        int var32 = var27.id;
+                        var5 = var27.copy();
+                        if (var20 != null && var20.getStack() != null && var20.getStack().id == var32) {
                             this.onSlotClick(var1, var2, true, var4);
                         }
                     }
@@ -129,118 +202,158 @@ public abstract class ScreenHandler {
                     return null;
                 }
 
-                Slot var14 = (Slot)this.slots.get(var1);
-                if (var14 != null) {
-                    ItemStack var17 = var14.getStack();
-                    ItemStack var20 = var6.getCursorStack();
-                    if (var17 != null) {
-                        var5 = var17.copy();
+                Slot var21 = (Slot)this.slots.get(var1);
+                if (var21 != null) {
+                    ItemStack var28 = var21.getStack();
+                    ItemStack var33 = var6.getCursorStack();
+                    if (var28 != null) {
+                        var5 = var28.copy();
                     }
 
-                    if (var17 == null) {
-                        if (var20 != null && var14.canInsert(var20)) {
-                            int var24 = var2 == 0 ? var20.count : 1;
-                            if (var24 > var14.getMaxStackAmount()) {
-                                var24 = var14.getMaxStackAmount();
+                    if (var28 == null) {
+                        if (var33 != null && var21.canInsert(var33)) {
+                            int var39 = var2 == 0 ? var33.count : 1;
+                            if (var39 > var21.getMaxStackAmount()) {
+                                var39 = var21.getMaxStackAmount();
                             }
 
-                            var14.setStack(var20.split(var24));
-                            if (var20.count == 0) {
+                            var21.setStack(var33.split(var39));
+                            if (var33.count == 0) {
                                 var6.setCursorStack(null);
                             }
                         }
-                    } else if (var14.canTakeItems(var4)) {
-                        if (var20 == null) {
-                            int var23 = var2 == 0 ? var17.count : (var17.count + 1) / 2;
-                            ItemStack var25 = var14.takeStack(var23);
-                            var6.setCursorStack(var25);
-                            if (var17.count == 0) {
-                                var14.setStack(null);
+                    } else if (var21.canTakeItems(var4)) {
+                        if (var33 == null) {
+                            int var38 = var2 == 0 ? var28.count : (var28.count + 1) / 2;
+                            ItemStack var42 = var21.takeStack(var38);
+                            var6.setCursorStack(var42);
+                            if (var28.count == 0) {
+                                var21.setStack(null);
                             }
 
-                            var14.onTakeItem(var4, var6.getCursorStack());
-                        } else if (var14.canInsert(var20)) {
-                            if (var17.id == var20.id && var17.getData() == var20.getData() && ItemStack.equalsIgnoreDamage(var17, var20)) {
-                                int var22 = var2 == 0 ? var20.count : 1;
-                                if (var22 > var14.getMaxStackAmount() - var17.count) {
-                                    var22 = var14.getMaxStackAmount() - var17.count;
+                            var21.onTakeItem(var4, var6.getCursorStack());
+                        } else if (var21.canInsert(var33)) {
+                            if (var28.id == var33.id && var28.getData() == var33.getData() && ItemStack.equalsIgnoreDamage(var28, var33)) {
+                                int var37 = var2 == 0 ? var33.count : 1;
+                                if (var37 > var21.getMaxStackAmount() - var28.count) {
+                                    var37 = var21.getMaxStackAmount() - var28.count;
                                 }
 
-                                if (var22 > var20.getMaxCount() - var17.count) {
-                                    var22 = var20.getMaxCount() - var17.count;
+                                if (var37 > var33.getMaxCount() - var28.count) {
+                                    var37 = var33.getMaxCount() - var28.count;
                                 }
 
-                                var20.split(var22);
-                                if (var20.count == 0) {
+                                var33.split(var37);
+                                if (var33.count == 0) {
                                     var6.setCursorStack(null);
                                 }
 
-                                var17.count += var22;
-                            } else if (var20.count <= var14.getMaxStackAmount()) {
-                                var14.setStack(var20);
-                                var6.setCursorStack(var17);
+                                var28.count += var37;
+                            } else if (var33.count <= var21.getMaxStackAmount()) {
+                                var21.setStack(var33);
+                                var6.setCursorStack(var28);
                             }
-                        } else if (var17.id == var20.id
-                            && var20.getMaxCount() > 1
-                            && (!var17.isUnbreakable() || var17.getData() == var20.getData())
-                            && ItemStack.equalsIgnoreDamage(var17, var20)) {
-                            int var21 = var17.count;
-                            if (var21 > 0 && var21 + var20.count <= var20.getMaxCount()) {
-                                var20.count += var21;
-                                var17 = var14.takeStack(var21);
-                                if (var17.count == 0) {
-                                    var14.setStack(null);
+                        } else if (var28.id == var33.id
+                            && var33.getMaxCount() > 1
+                            && (!var28.isUnbreakable() || var28.getData() == var33.getData())
+                            && ItemStack.equalsIgnoreDamage(var28, var33)) {
+                            int var36 = var28.count;
+                            if (var36 > 0 && var36 + var33.count <= var33.getMaxCount()) {
+                                var33.count += var36;
+                                var28 = var21.takeStack(var36);
+                                if (var28.count == 0) {
+                                    var21.setStack(null);
                                 }
 
-                                var14.onTakeItem(var4, var6.getCursorStack());
+                                var21.onTakeItem(var4, var6.getCursorStack());
                             }
                         }
                     }
 
-                    var14.markDirty();
+                    var21.markDirty();
                 }
             }
         } else if (var3 == 2 && var2 >= 0 && var2 < 9) {
-            Slot var12 = (Slot)this.slots.get(var1);
-            if (var12.canTakeItems(var4)) {
-                ItemStack var15 = var6.getInvStack(var2);
-                boolean var9 = var15 == null || var12.inventory == var6 && var12.canInsert(var15);
-                int var10 = -1;
-                if (!var9) {
-                    var10 = var6.getEmptySlot();
-                    var9 |= var10 > -1;
+            Slot var19 = (Slot)this.slots.get(var1);
+            if (var19.canTakeItems(var4)) {
+                ItemStack var26 = var6.getInvStack(var2);
+                boolean var31 = var26 == null || var19.inventory == var6 && var19.canInsert(var26);
+                int var35 = -1;
+                if (!var31) {
+                    var35 = var6.getEmptySlot();
+                    var31 |= var35 > -1;
                 }
 
-                if (var12.hasStack() && var9) {
-                    ItemStack var11 = var12.getStack();
-                    var6.setInvStack(var2, var11);
-                    if ((var12.inventory != var6 || !var12.canInsert(var15)) && var15 != null) {
-                        if (var10 > -1) {
-                            var6.insertStack(var15);
-                            var12.takeStack(var11.count);
-                            var12.setStack(null);
-                            var12.onTakeItem(var4, var11);
+                if (var19.hasStack() && var31) {
+                    ItemStack var41 = var19.getStack();
+                    var6.setInvStack(var2, var41);
+                    if ((var19.inventory != var6 || !var19.canInsert(var26)) && var26 != null) {
+                        if (var35 > -1) {
+                            var6.insertStack(var26);
+                            var19.takeStack(var41.count);
+                            var19.setStack(null);
+                            var19.onTakeItem(var4, var41);
                         }
                     } else {
-                        var12.takeStack(var11.count);
-                        var12.setStack(var15);
-                        var12.onTakeItem(var4, var11);
+                        var19.takeStack(var41.count);
+                        var19.setStack(var26);
+                        var19.onTakeItem(var4, var41);
                     }
-                } else if (!var12.hasStack() && var15 != null && var12.canInsert(var15)) {
+                } else if (!var19.hasStack() && var26 != null && var19.canInsert(var26)) {
                     var6.setInvStack(var2, null);
-                    var12.setStack(var15);
+                    var19.setStack(var26);
                 }
             }
         } else if (var3 == 3 && var4.abilities.creativeMode && var6.getCursorStack() == null && var1 >= 0) {
-            Slot var7 = (Slot)this.slots.get(var1);
-            if (var7 != null && var7.hasStack()) {
-                ItemStack var8 = var7.getStack().copy();
-                var8.count = var8.getMaxCount();
-                var6.setCursorStack(var8);
+            Slot var18 = (Slot)this.slots.get(var1);
+            if (var18 != null && var18.hasStack()) {
+                ItemStack var25 = var18.getStack().copy();
+                var25.count = var25.getMaxCount();
+                var6.setCursorStack(var25);
             }
+        } else if (var3 == 4 && var6.getCursorStack() == null && var1 >= 0) {
+            Slot var17 = (Slot)this.slots.get(var1);
+            if (var17 != null && var17.hasStack()) {
+                ItemStack var24 = var17.takeStack(var2 == 0 ? 1 : var17.getStack().count);
+                var17.onTakeItem(var4, var24);
+                var4.dropStack(var24);
+            }
+        } else if (var3 == 6 && var1 >= 0) {
+            Slot var16 = (Slot)this.slots.get(var1);
+            ItemStack var23 = var6.getCursorStack();
+            if (var23 != null && (var16 == null || !var16.hasStack() || !var16.canTakeItems(var4))) {
+                int var30 = var2 == 0 ? 0 : this.slots.size() - 1;
+                int var34 = var2 == 0 ? 1 : -1;
+
+                for (int var40 = 0; var40 < 2; var40++) {
+                    for (int var43 = var30; var43 >= 0 && var43 < this.slots.size() && var23.count < var23.getMaxCount(); var43 += var34) {
+                        Slot var44 = (Slot)this.slots.get(var43);
+                        if (var44.hasStack()
+                            && canInsertItemIntoSlot(var44, var23, true)
+                            && var44.canTakeItems(var4)
+                            && this.canInsertIntoSlot(var23, var44)
+                            && (var40 != 0 || var44.getStack().count != var44.getStack().getMaxCount())) {
+                            int var14 = Math.min(var23.getMaxCount() - var23.count, var44.getStack().count);
+                            ItemStack var15 = var44.takeStack(var14);
+                            var23.count += var14;
+                            if (var15.count <= 0) {
+                                var44.setStack(null);
+                            }
+
+                            var44.onTakeItem(var4, var15);
+                        }
+                    }
+                }
+            }
+
+            this.sendContentUpdates();
         }
 
         return var5;
+    }
+
+    public boolean canInsertIntoSlot(ItemStack var1, Slot var2) {
+        return true;
     }
 
     protected void onSlotClick(int var1, int var2, boolean var3, PlayerEntity var4) {
@@ -263,10 +376,6 @@ public abstract class ScreenHandler {
         this.getSlot(var1).setStack(var2);
     }
 
-    public boolean isNotRestricted(PlayerEntity var1) {
-        return !this.restrictedPlayers.contains(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public void updateSlotStacks(ItemStack[] var1) {
         for (int var2 = 0; var2 < var1.length; var2++) {
@@ -282,6 +391,10 @@ public abstract class ScreenHandler {
     public short getNextActionId(PlayerInventory var1) {
         this.actionId++;
         return this.actionId;
+    }
+
+    public boolean isNotRestricted(PlayerEntity var1) {
+        return !this.restrictedPlayers.contains(var1);
     }
 
     public void setPlayerRestriction(PlayerEntity var1, boolean var2) {
@@ -358,6 +471,74 @@ public abstract class ScreenHandler {
         }
 
         return var5;
+    }
+
+    public static int unpackQuickCraftStage(int var0) {
+        return var0 >> 2 & 3;
+    }
+
+    public static int unpackButtonId(int var0) {
+        return var0 & 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int var0, int var1) {
+        return var0 & 3 | (var1 & 3) << 2;
+    }
+
+    public static boolean method_5455(int var0) {
+        return var0 == 0 || var0 == 1;
+    }
+
+    protected void endQuickCraft() {
+        this.quickCraftButton = 0;
+        this.quickCraftSlots.clear();
+    }
+
+    public static boolean canInsertItemIntoSlot(Slot var0, ItemStack var1, boolean var2) {
+        boolean var3 = var0 == null || !var0.hasStack();
+        if (var0 != null && var0.hasStack() && var1 != null && var1.equalsIgnoreNbt(var0.getStack()) && ItemStack.equalsIgnoreDamage(var0.getStack(), var1)) {
+            int var10002 = var2 ? 0 : var1.count;
+            var3 |= var0.getStack().count + var10002 <= var1.getMaxCount();
+        }
+
+        return var3;
+    }
+
+    public static void calculateStackSize(Set var0, int var1, ItemStack var2, int var3) {
+        switch (var1) {
+            case 0:
+                var2.count = MathHelper.floor((float)var2.count / var0.size());
+                break;
+            case 1:
+                var2.count = 1;
+        }
+
+        var2.count += var3;
+    }
+
+    public boolean canInsertIntoSlot(Slot var1) {
+        return true;
+    }
+
+    public static int calculateComparatorOutput(Inventory var0) {
+        if (var0 == null) {
+            return 0;
+        }
+
+        int var1 = 0;
+        float var2 = 0.0F;
+
+        for (int var3 = 0; var3 < var0.getInvSize(); var3++) {
+            ItemStack var4 = var0.getInvStack(var3);
+            if (var4 != null) {
+                var2 += (float)var4.count / Math.min(var0.getInvMaxStackAmount(), var4.getMaxCount());
+                var1++;
+            }
+        }
+
+        var2 /= var0.getInvSize();
+        return MathHelper.floor(var2 * 14.0F) + (var1 > 0 ? 1 : 0);
     }
 }
 

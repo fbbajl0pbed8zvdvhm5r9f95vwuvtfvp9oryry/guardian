@@ -66,35 +66,35 @@ public class ParticleManager {
 
         for (int var8 = 0; var8 < 3; var8++) {
             if (!this.field_1735[var8].isEmpty()) {
-                int var9 = 0;
-                if (var8 == 0) {
-                    var9 = this.field_1736.getTextureFromPath("/particles.png");
+                switch (var8) {
+                    case 0:
+                    default:
+                        this.field_1736.method_5146("/particles.png");
+                        break;
+                    case 1:
+                        this.field_1736.method_5146("/terrain.png");
+                        break;
+                    case 2:
+                        this.field_1736.method_5146("/gui/items.png");
                 }
 
-                if (var8 == 1) {
-                    var9 = this.field_1736.getTextureFromPath("/terrain.png");
-                }
-
-                if (var8 == 2) {
-                    var9 = this.field_1736.getTextureFromPath("/gui/items.png");
-                }
-
-                GL11.glBindTexture(3553, var9);
-                Tessellator var10 = Tessellator.INSTANCE;
+                Tessellator var9 = Tessellator.INSTANCE;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glDepthMask(false);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 GL11.glAlphaFunc(516, 0.003921569F);
-                var10.begin();
+                var9.begin();
 
-                for (int var11 = 0; var11 < this.field_1735[var8].size(); var11++) {
-                    Particle var12 = (Particle)this.field_1735[var8].get(var11);
-                    var10.setLight(var12.getLightmapCoordinates(var2));
-                    var12.method_1283(var10, var2, var3, var7, var4, var5, var6);
+                for (int var10 = 0; var10 < this.field_1735[var8].size(); var10++) {
+                    Particle var11 = (Particle)this.field_1735[var8].get(var10);
+                    var9.setLight(var11.getLightmapCoordinates(var2));
+                    var11.method_1283(var9, var2, var3, var7, var4, var5, var6);
                 }
 
-                var10.end();
+                var9.end();
                 GL11.glDisable(3042);
+                GL11.glDepthMask(true);
                 GL11.glAlphaFunc(516, 0.1F);
             }
         }
@@ -140,7 +140,17 @@ public class ParticleManager {
                         int var17 = this.random.nextInt(6);
                         this.addParticle(
                             new BlockDustParticle(
-                                    this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var17, var5
+                                    this.world,
+                                    var11,
+                                    var13,
+                                    var15,
+                                    var11 - var1 - 0.5,
+                                    var13 - var2 - 0.5,
+                                    var15 - var3 - 0.5,
+                                    var6,
+                                    var17,
+                                    var5,
+                                    this.field_1736
                                 )
                                 .method_1301(var1, var2, var3)
                         );
@@ -183,7 +193,7 @@ public class ParticleManager {
             }
 
             this.addParticle(
-                new BlockDustParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockData(var1, var2, var3))
+                new BlockDustParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockData(var1, var2, var3), this.field_1736)
                     .method_1301(var1, var2, var3)
                     .move(0.2F)
                     .scale(0.6F)

@@ -13,17 +13,17 @@ import net.minecraft.world.World;
 public class RedstoneOreBlock extends Block {
     private boolean lit;
 
-    public RedstoneOreBlock(int var1, int var2, boolean var3) {
-        super(var1, var2, Material.STONE);
-        if (var3) {
+    public RedstoneOreBlock(int var1, boolean var2) {
+        super(var1, Material.STONE);
+        if (var2) {
             this.setTickRandomly(true);
         }
 
-        this.lit = var3;
+        this.lit = var2;
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 30;
     }
 
@@ -48,14 +48,14 @@ public class RedstoneOreBlock extends Block {
     private void method_377(World var1, int var2, int var3, int var4) {
         this.method_378(var1, var2, var3, var4);
         if (this.id == Block.REDSTONE_ORE.id) {
-            var1.method_3690(var2, var3, var4, Block.LIT_REDSTONE_ORE.id);
+            var1.method_4719(var2, var3, var4, Block.LIT_REDSTONE_ORE.id);
         }
     }
 
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (this.id == Block.LIT_REDSTONE_ORE.id) {
-            var1.method_3690(var2, var3, var4, Block.REDSTONE_ORE.id);
+            var1.method_4719(var2, var3, var4, Block.REDSTONE_ORE.id);
         }
     }
 

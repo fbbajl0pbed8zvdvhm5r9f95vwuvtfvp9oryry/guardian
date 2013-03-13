@@ -24,10 +24,12 @@ public class VillagerTradingScreen extends HandledScreen {
     private class_424 field_1406;
     private class_424 field_1407;
     private int page = 0;
+    private String field_5731;
 
-    public VillagerTradingScreen(PlayerInventory var1, Trader var2, World var3) {
+    public VillagerTradingScreen(PlayerInventory var1, Trader var2, World var3, String var4) {
         super(new VillagerScreenHandler(var1, var2, var3));
         this.trader = var2;
+        this.field_5731 = var4 != null && var4.length() >= 1 ? var4 : CommonI18n.translate("entity.Villager.name");
     }
 
     @Override
@@ -43,7 +45,7 @@ public class VillagerTradingScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.textRenderer.draw(CommonI18n.translate("entity.Villager.name"), 56, 6, 4210752);
+        this.textRenderer.draw(this.field_5731, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(this.field_5731) / 2, 6, 4210752);
         this.textRenderer.draw(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
@@ -84,18 +86,17 @@ public class VillagerTradingScreen extends HandledScreen {
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/trading.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        TraderOfferList var7 = this.trader.getOffers(this.mc.playerEntity);
-        if (var7 != null && !var7.isEmpty()) {
-            int var8 = this.page;
-            TradeOffer var9 = (TradeOffer)var7.get(var8);
-            if (var9.isDisabled()) {
-                GL11.glBindTexture(3553, this.mc.textureManager.getTextureFromPath("/gui/trading.png"));
+        this.mc.textureManager.method_5146("/gui/trading.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        TraderOfferList var6 = this.trader.getOffers(this.mc.playerEntity);
+        if (var6 != null && !var6.isEmpty()) {
+            int var7 = this.page;
+            TradeOffer var8 = (TradeOffer)var6.get(var7);
+            if (var8.isDisabled()) {
+                this.mc.textureManager.method_5146("/gui/trading.png");
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDisable(2896);
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);

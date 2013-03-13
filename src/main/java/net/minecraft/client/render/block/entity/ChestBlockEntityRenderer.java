@@ -30,7 +30,7 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer {
         } else {
             Block var10 = var1.getBlock();
             var9 = var1.getDataValue();
-            if (var10 != null && var9 == 0) {
+            if (var10 instanceof ChestBlock && var9 == 0) {
                 ((ChestBlock)var10).method_287(var1.getEntityWorld(), var1.x, var1.y, var1.z);
                 var9 = var1.getDataValue();
             }
@@ -42,14 +42,18 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer {
             ChestBlockEntityModel var14;
             if (var1.neighborChestEast == null && var1.neighborChestSouth == null) {
                 var14 = this.model;
-                if (this.christmas) {
+                if (var1.getChestType() == 1) {
+                    this.bindTexture("/item/chests/trap_small.png");
+                } else if (this.christmas) {
                     this.bindTexture("/item/xmaschest.png");
                 } else {
                     this.bindTexture("/item/chest.png");
                 }
             } else {
                 var14 = this.largeModel;
-                if (this.christmas) {
+                if (var1.getChestType() == 1) {
+                    this.bindTexture("/item/chests/trap_large.png");
+                } else if (this.christmas) {
                     this.bindTexture("/item/largexmaschest.png");
                 } else {
                     this.bindTexture("/item/largechest.png");

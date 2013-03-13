@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.LeavesBlock;
+import net.minecraft.client.Texture;
 import net.minecraft.client.color.world.FoliageColors;
 
 public class LeavesItem extends BlockItem {
@@ -20,8 +21,8 @@ public class LeavesItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3343(int var1) {
-        return Block.LEAVES.method_396(0, var1);
+    public Texture getTexture(int var1) {
+        return Block.LEAVES.getTexture(0, var1);
     }
 
     @Environment(EnvType.CLIENT)

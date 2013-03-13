@@ -12,11 +12,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LilyPadBlock extends FlowerBlock {
-    protected LilyPadBlock(int var1, int var2) {
-        super(var1, var2);
-        float var3 = 0.5F;
-        float var4 = 0.015625F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
+    protected LilyPadBlock(int var1) {
+        super(var1);
+        float var2 = 0.5F;
+        float var3 = 0.015625F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 

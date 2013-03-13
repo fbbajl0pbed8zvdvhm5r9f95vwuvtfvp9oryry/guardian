@@ -107,7 +107,7 @@ public class EndermanEntity extends HostileEntity {
                     if (field_3919[var4]) {
                         this.method_3076(this.world.getBlock(var1, var2, var3));
                         this.method_3077(this.world.getBlockData(var1, var2, var3));
-                        this.world.method_3690(var1, var2, var3, 0);
+                        this.world.method_4719(var1, var2, var3, 0);
                     }
                 }
             } else if (this.random.nextInt(2000) == 0) {
@@ -117,7 +117,7 @@ public class EndermanEntity extends HostileEntity {
                 int var11 = this.world.getBlock(var6, var9, var10);
                 int var5 = this.world.getBlock(var6, var9 - 1, var10);
                 if (var11 == 0 && var5 > 0 && Block.BLOCKS[var5].renderAsNormalBlock()) {
-                    this.world.method_3683(var6, var9, var10, this.method_3083(), this.method_3084());
+                    this.world.method_4721(var6, var9, var10, this.method_3083(), this.method_3084(), 3);
                     this.method_3076(0);
                 }
             }

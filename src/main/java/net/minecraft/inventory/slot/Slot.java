@@ -2,6 +2,7 @@ package net.minecraft.inventory.slot;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -67,8 +68,8 @@ public class Slot {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_3297() {
-        return -1;
+    public Texture method_3297() {
+        return null;
     }
 
     public ItemStack takeStack(int var1) {

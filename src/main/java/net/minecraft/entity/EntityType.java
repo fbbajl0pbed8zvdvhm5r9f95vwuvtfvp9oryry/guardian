@@ -44,8 +44,13 @@ import net.minecraft.entity.thrown.ExperienceBottleEntity;
 import net.minecraft.entity.thrown.EyeOfEnderEntity;
 import net.minecraft.entity.thrown.PotionEntity;
 import net.minecraft.entity.thrown.SnowballEntity;
-import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -87,6 +92,20 @@ public class EntityType {
 
     public static Entity createInstanceFromNbt(NbtCompound var0, World var1) {
         Entity var2 = null;
+        if ("Minecart".equals(var0.getString("id"))) {
+            switch (var0.getInt("Type")) {
+                case 0:
+                    var0.putString("id", "MinecartRideable");
+                    break;
+                case 1:
+                    var0.putString("id", "MinecartChest");
+                    break;
+                case 2:
+                    var0.putString("id", "MinecartFurnace");
+            }
+
+            var0.remove("Type");
+        }
 
         try {
             Class var3 = (Class)NAME_CLASS_MAP.get(var0.getString("id"));
@@ -100,7 +119,7 @@ public class EntityType {
         if (var2 != null) {
             var2.fromNbt(var0);
         } else {
-            System.out.println("Skipping Entity with id " + var0.getString("id"));
+            var1.getLogger().warn("Skipping Entity with id " + var0.getString("id"));
         }
 
         return var2;
@@ -110,7 +129,7 @@ public class EntityType {
         Entity var2 = null;
 
         try {
-            Class var3 = (Class)ID_CLASS_MAP.get(var0);
+            Class var3 = getEntityById(var0);
             if (var3 != null) {
                 var2 = (Entity)var3.getConstructor(World.class).newInstance(var1);
             }
@@ -119,7 +138,7 @@ public class EntityType {
         }
 
         if (var2 == null) {
-            System.out.println("Skipping Entity with id " + var0);
+            var1.getLogger().warn("Skipping Entity with id " + var0);
         }
 
         return var2;
@@ -139,7 +158,7 @@ public class EntityType {
     }
 
     public static String getEntityName(int var0) {
-        Class var1 = (Class)ID_CLASS_MAP.get(var0);
+        Class var1 = getEntityById(var0);
         return var1 != null ? (String)CLASS_NAME_MAP.get(var1) : null;
     }
 
@@ -160,8 +179,13 @@ public class EntityType {
         registerEntity(TntEntity.class, "PrimedTnt", 20);
         registerEntity(FallingBlockEntity.class, "FallingSand", 21);
         registerEntity(FireworkRocketEntity.class, "FireworksRocketEntity", 22);
-        registerEntity(AbstractMinecartEntity.class, "Minecart", 40);
         registerEntity(BoatEntity.class, "Boat", 41);
+        registerEntity(MinecartEntity.class, "MinecartRideable", 42);
+        registerEntity(ChestMinecartEntity.class, "MinecartChest", 43);
+        registerEntity(FurnaceMinecartEntity.class, "MinecartFurnace", 44);
+        registerEntity(TntMinecartEntity.class, "MinecartTNT", 45);
+        registerEntity(HopperMinecartEntity.class, "MinecartHopper", 46);
+        registerEntity(SpawnerMinecartEntity.class, "MinecartSpawner", 47);
         registerEntity(MobEntity.class, "Mob", 48);
         registerEntity(HostileEntity.class, "Monster", 49);
         registerEntity(CreeperEntity.class, "Creeper", 50, 894731, 0);

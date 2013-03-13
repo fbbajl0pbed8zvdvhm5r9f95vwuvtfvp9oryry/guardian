@@ -24,7 +24,7 @@ public class ExtremeHillsBiome extends Biome {
             int var9 = var4 + var2.nextInt(16);
             int var10 = var1.getBlock(var7, var8, var9);
             if (var10 == Block.STONE_BLOCK.id) {
-                var1.method_3652(var7, var8, var9, Block.EMERALD_ORE.id);
+                var1.method_4721(var7, var8, var9, Block.EMERALD_ORE.id, 0, 2);
             }
         }
 

@@ -54,7 +54,7 @@ public class SmallFireballEntity extends ExplosiveProjectileEntity {
                 }
 
                 if (this.world.isAir(var2, var3, var4)) {
-                    this.world.method_3690(var2, var3, var4, Block.FIRE.id);
+                    this.world.method_4719(var2, var3, var4, Block.FIRE.id);
                 }
             }
 

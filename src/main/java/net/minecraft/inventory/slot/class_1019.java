@@ -3,6 +3,7 @@ package net.minecraft.inventory.slot;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Texture;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -34,8 +35,8 @@ class class_1019 extends Slot {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3297() {
-        return 15 + this.field_4131 * 16;
+    public Texture method_3297() {
+        return ArmorItem.method_5457(this.field_4131);
     }
 }
 

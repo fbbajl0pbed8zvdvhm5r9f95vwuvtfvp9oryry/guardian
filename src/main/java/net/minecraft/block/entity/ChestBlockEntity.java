@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
@@ -21,6 +22,8 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public float animationAnglePrev;
     public int viewerCount;
     private int ticksOpen;
+    private int type = -1;
+    private String translationKey;
 
     @Override
     public int getInvSize() {
@@ -77,7 +80,16 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInvName() {
-        return "container.chest";
+        return this.hasCustomName() ? this.translationKey : "container.chest";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.translationKey != null && this.translationKey.length() > 0;
+    }
+
+    public void setTranslationKeyName(String var1) {
+        this.translationKey = var1;
     }
 
     @Override
@@ -85,6 +97,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         super.fromNbt(var1);
         NbtList var2 = var1.getList("Items");
         this.inventoryStacks = new ItemStack[this.getInvSize()];
+        if (var1.contains("CustomName")) {
+            this.translationKey = var1.getString("CustomName");
+        }
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
             NbtCompound var4 = (NbtCompound)var2.getItem(var3);
@@ -110,6 +125,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.translationKey);
+        }
     }
 
     @Override
@@ -163,19 +181,19 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             this.neighborChestEast = null;
             this.neighborChestWest = null;
             this.neighborChestSouth = null;
-            if (this.world.getBlock(this.x - 1, this.y, this.z) == Block.field_407.id) {
+            if (this.method_4804(this.x - 1, this.y, this.z)) {
                 this.neighborChestWest = (ChestBlockEntity)this.world.getBlockEntity(this.x - 1, this.y, this.z);
             }
 
-            if (this.world.getBlock(this.x + 1, this.y, this.z) == Block.field_407.id) {
+            if (this.method_4804(this.x + 1, this.y, this.z)) {
                 this.neighborChestEast = (ChestBlockEntity)this.world.getBlockEntity(this.x + 1, this.y, this.z);
             }
 
-            if (this.world.getBlock(this.x, this.y, this.z - 1) == Block.field_407.id) {
+            if (this.method_4804(this.x, this.y, this.z - 1)) {
                 this.neighborChestNorth = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z - 1);
             }
 
-            if (this.world.getBlock(this.x, this.y, this.z + 1) == Block.field_407.id) {
+            if (this.method_4804(this.x, this.y, this.z + 1)) {
                 this.neighborChestSouth = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z + 1);
             }
 
@@ -195,6 +213,11 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                 this.neighborChestWest.method_4205(this, 3);
             }
         }
+    }
+
+    private boolean method_4804(int var1, int var2, int var3) {
+        Block var4 = Block.BLOCKS[this.world.getBlock(var1, var2, var3)];
+        return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.getChestType() : false;
     }
 
     @Override
@@ -270,22 +293,40 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public void method_540(int var1, int var2) {
+    public boolean onBlockAction(int var1, int var2) {
         if (var1 == 1) {
             this.viewerCount = var2;
+            return true;
+        } else {
+            return super.onBlockAction(var1, var2);
         }
     }
 
     @Override
     public void method_2390() {
+        if (this.viewerCount < 0) {
+            this.viewerCount = 0;
+        }
+
         this.viewerCount++;
-        this.world.method_3654(this.x, this.y, this.z, Block.field_407.id, 1, this.viewerCount);
+        this.world.method_3654(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
+        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
+        this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
     }
 
     @Override
     public void method_2387() {
-        this.viewerCount--;
-        this.world.method_3654(this.x, this.y, this.z, Block.field_407.id, 1, this.viewerCount);
+        if (this.getBlock() != null && this.getBlock() instanceof ChestBlock) {
+            this.viewerCount--;
+            this.world.method_3654(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
+            this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
+            this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
+        }
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 
     @Override
@@ -293,6 +334,18 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         super.markRemoved();
         this.resetBlock();
         this.checkNeighborChests();
+    }
+
+    public int getChestType() {
+        if (this.type == -1) {
+            if (this.world == null || !(this.getBlock() instanceof ChestBlock)) {
+                return 0;
+            }
+
+            this.type = ((ChestBlock)this.getBlock()).type;
+        }
+
+        return this.type;
     }
 }
 

@@ -24,7 +24,7 @@ public class ClickSlotC2SPacket extends Packet {
         this.syncId = var1;
         this.slot = var2;
         this.clickData = var3;
-        this.stack = var5;
+        this.stack = var5 != null ? var5.copy() : null;
         this.field_2436 = var6;
         this.actionType = var4;
     }

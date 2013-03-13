@@ -10,9 +10,11 @@ import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.ClientException;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.AnvilWorldSaveHandler;
@@ -35,27 +37,33 @@ public class AnvilLevelStorage extends LevelStorage {
     @Environment(EnvType.CLIENT)
     @Override
     public List getLevelList() {
-        ArrayList var1 = new ArrayList();
-        File[] var2 = this.file.listFiles();
+        if (this.file != null && this.file.exists() && this.file.isDirectory()) {
+            ArrayList var1 = new ArrayList();
+            File[] var2 = this.file.listFiles();
 
-        for (File var6 : var2) {
-            if (var6.isDirectory()) {
-                String var7 = var6.getName();
-                LevelProperties var8 = this.getLevelProperties(var7);
-                if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
-                    boolean var9 = var8.getVersion() != this.getCurrentVersion();
-                    String var10 = var8.getLevelName();
-                    if (var10 == null || MathHelper.isEmpty(var10)) {
-                        var10 = var7;
+            for (File var6 : var2) {
+                if (var6.isDirectory()) {
+                    String var7 = var6.getName();
+                    LevelProperties var8 = this.getLevelProperties(var7);
+                    if (var8 != null && (var8.getVersion() == 19132 || var8.getVersion() == 19133)) {
+                        boolean var9 = var8.getVersion() != this.getCurrentVersion();
+                        String var10 = var8.getLevelName();
+                        if (var10 == null || MathHelper.isEmpty(var10)) {
+                            var10 = var7;
+                        }
+
+                        long var11 = 0L;
+                        var1.add(
+                            new LevelSummary(var7, var10, var8.getLastPlayed(), var11, var8.getGamemode(), var9, var8.isHardcore(), var8.areCheatsEnabled())
+                        );
                     }
-
-                    long var11 = 0L;
-                    var1.add(new LevelSummary(var7, var10, var8.getLastPlayed(), var11, var8.getGamemode(), var9, var8.isHardcore(), var8.areCheatsEnabled()));
                 }
             }
-        }
 
-        return var1;
+            return var1;
+        } else {
+            throw new ClientException("Unable to read or access folder where game worlds are saved!");
+        }
     }
 
     protected int getCurrentVersion() {
@@ -87,7 +95,7 @@ public class AnvilLevelStorage extends LevelStorage {
         File var6 = new File(this.file, var1);
         File var7 = new File(var6, "DIM-1");
         File var8 = new File(var6, "DIM1");
-        System.out.println("Scanning folders...");
+        MinecraftServer.getServer().getLogManager().info("Scanning folders...");
         this.addRegionFiles(var6, var3);
         if (var7.exists()) {
             this.addRegionFiles(var7, var4);
@@ -98,7 +106,7 @@ public class AnvilLevelStorage extends LevelStorage {
         }
 
         int var9 = var3.size() + var4.size() + var5.size();
-        System.out.println("Total conversion count is " + var9);
+        MinecraftServer.getServer().getLogManager().info("Total conversion count is " + var9);
         LevelProperties var10 = this.getLevelProperties(var1);
         LayeredBiomeSource var11 = null;
         if (var10.getGeneratorType() == LevelGeneratorType.FLAT) {
@@ -158,7 +166,7 @@ public class AnvilLevelStorage extends LevelStorage {
                     if (var8.chunkExists(var10, var11) && !var9.chunkExists(var10, var11)) {
                         DataInputStream var12 = var8.getChunkInputStream(var10, var11);
                         if (var12 == null) {
-                            System.out.println("Failed to fetch input stream");
+                            MinecraftServer.getServer().getLogManager().warn("Failed to fetch input stream");
                         } else {
                             NbtCompound var13 = NbtIo.read(var12);
                             var12.close();

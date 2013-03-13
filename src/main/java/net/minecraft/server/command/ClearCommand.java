@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
@@ -29,6 +30,10 @@ public class ClearCommand extends AbstractCommand {
         int var5 = var2.length >= 3 ? method_2888(var1, var2[2], 0) : -1;
         int var6 = var3.inventory.method_4569(var4, var5);
         var3.playerScreenHandler.sendContentUpdates();
+        if (var6 == 0) {
+            throw new CommandException("commands.clear.failure", var3.getTranslationKey());
+        }
+
         method_2890(var1, "commands.clear.success", var3.getTranslationKey(), var6);
     }
 
@@ -42,8 +47,8 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean method_4674(int var1) {
-        return var1 == 0;
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 0;
     }
 }
 

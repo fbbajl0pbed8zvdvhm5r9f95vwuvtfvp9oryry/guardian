@@ -43,7 +43,7 @@ public class HoeItem extends Item {
             return true;
         }
 
-        var3.method_3690(var4, var5, var6, var13.id);
+        var3.method_4719(var4, var5, var6, var13.id);
         var1.method_3406(1, var2);
         return true;
     }

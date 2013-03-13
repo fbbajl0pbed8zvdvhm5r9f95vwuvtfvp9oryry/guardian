@@ -7,20 +7,26 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class BrewingStandBlock extends BlockWithEntity {
     private Random field_272 = new Random();
+    @Environment(EnvType.CLIENT)
+    private Texture field_5522;
 
     public BrewingStandBlock(int var1) {
         super(var1, Material.IRON);
-        this.field_439 = 157;
     }
 
     @Override
@@ -34,7 +40,7 @@ public class BrewingStandBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return new BrewingStandBlockEntity();
     }
 
@@ -68,6 +74,13 @@ public class BrewingStandBlock extends BlockWithEntity {
         }
 
         return true;
+    }
+
+    @Override
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        if (var6.hasCustomName()) {
+            ((BrewingStandBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getCustomName());
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -122,6 +135,28 @@ public class BrewingStandBlock extends BlockWithEntity {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Item.BREWING_STAND.id;
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
+    }
+
+    @Override
+    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
+        return ScreenHandler.calculateComparatorOutput((Inventory)var1.getBlockEntity(var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        super.registerTextures(var1);
+        this.field_5522 = var1.registerTexture("brewingStand_base");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture method_4744() {
+        return this.field_5522;
     }
 }
 

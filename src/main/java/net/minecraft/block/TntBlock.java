@@ -1,9 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.TntEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.Item;
@@ -12,17 +17,23 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
-    public TntBlock(int var1, int var2) {
-        super(var1, var2, Material.TNT);
+    @Environment(EnvType.CLIENT)
+    private Texture top;
+    @Environment(EnvType.CLIENT)
+    private Texture bottom;
+
+    public TntBlock(int var1) {
+        super(var1, Material.TNT);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_395(int var1) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 0) {
-            return this.field_439 + 2;
+            return this.bottom;
         } else {
-            return var1 == 1 ? this.field_439 + 1 : this.field_439;
+            return var1 == 1 ? this.top : this.side;
         }
     }
 
@@ -31,15 +42,15 @@ public class TntBlock extends Block {
         super.breakNaturally(var1, var2, var3, var4);
         if (var1.isAnyFacePowered(var2, var3, var4)) {
             this.onDestroyed(var1, var2, var3, var4, 1);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower() && var1.isAnyFacePowered(var2, var3, var4)) {
+        if (var1.isAnyFacePowered(var2, var3, var4)) {
             this.onDestroyed(var1, var2, var3, var4, 1);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 
@@ -49,21 +60,25 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void method_468(World var1, int var2, int var3, int var4) {
+    public void method_468(World var1, int var2, int var3, int var4, Explosion var5) {
         if (!var1.isClient) {
-            TntEntity var5 = new TntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F);
-            var5.fuseTimer = var1.random.nextInt(var5.fuseTimer / 4) + var5.fuseTimer / 8;
-            var1.spawnEntity(var5);
+            TntEntity var6 = new TntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var5.method_5487());
+            var6.fuseTimer = var1.random.nextInt(var6.fuseTimer / 4) + var6.fuseTimer / 8;
+            var1.spawnEntity(var6);
         }
     }
 
     @Override
     public void onDestroyed(World var1, int var2, int var3, int var4, int var5) {
+        this.method_4799(var1, var2, var3, var4, var5, null);
+    }
+
+    public void method_4799(World var1, int var2, int var3, int var4, int var5, MobEntity var6) {
         if (!var1.isClient) {
             if ((var5 & 1) == 1) {
-                TntEntity var6 = new TntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F);
-                var1.spawnEntity(var6);
-                var1.playSound(var6, "random.fuse", 1.0F, 1.0F);
+                TntEntity var7 = new TntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var6);
+                var1.spawnEntity(var7);
+                var1.playSound(var7, "random.fuse", 1.0F, 1.0F);
             }
         }
     }
@@ -71,8 +86,8 @@ public class TntBlock extends Block {
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var5.getMainHandStack() != null && var5.getMainHandStack().id == Item.FLINT_AND_STEEL.id) {
-            this.onDestroyed(var1, var2, var3, var4, 1);
-            var1.method_3690(var2, var3, var4, 0);
+            this.method_4799(var1, var2, var3, var4, 1, var5);
+            var1.method_4722(var2, var3, var4);
             return true;
         } else {
             return super.onActivated(var1, var2, var3, var4, var5, var6, var7, var8, var9);
@@ -84,8 +99,8 @@ public class TntBlock extends Block {
         if (var5 instanceof AbstractArrowEntity && !var1.isClient) {
             AbstractArrowEntity var6 = (AbstractArrowEntity)var5;
             if (var6.isOnFire()) {
-                this.onDestroyed(var1, var2, var3, var4, 1);
-                var1.method_3690(var2, var3, var4, 0);
+                this.method_4799(var1, var2, var3, var4, 1, var6.owner instanceof MobEntity ? (MobEntity)var6.owner : null);
+                var1.method_4722(var2, var3, var4);
             }
         }
     }
@@ -93,6 +108,14 @@ public class TntBlock extends Block {
     @Override
     public boolean shouldDropItemsOnExplosion(Explosion var1) {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("tnt_side");
+        this.top = var1.registerTexture("tnt_top");
+        this.bottom = var1.registerTexture("tnt_bottom");
     }
 }
 

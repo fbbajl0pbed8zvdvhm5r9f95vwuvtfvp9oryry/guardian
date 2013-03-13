@@ -17,10 +17,10 @@ public class class_49 extends class_53 {
         new WeightedRandomChestContent(Item.APPLE.id, 0, 1, 3, 15),
         new WeightedRandomChestContent(Item.IRON_PICKAXE.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Item.IRON_SWORD.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.CHESTPLATE_IRON.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.HELMET_IRON.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.LEGGINGS_IRON.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.BOOTS_IRON.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_CHESTPLATE.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_HELMET.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.IRON_BOOTS.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Block.OBSIDIAN.id, 0, 3, 7, 5),
         new WeightedRandomChestContent(Block.SAPLING.id, 0, 3, 7, 5)
     };
@@ -66,8 +66,8 @@ public class class_49 extends class_53 {
         this.method_62(var1, var3, 5, 1, 0, 5, 3, 0, Block.WOODEN_FENCE.id, Block.WOODEN_FENCE.id, false);
         this.method_62(var1, var3, 9, 1, 0, 9, 3, 0, Block.WOODEN_FENCE.id, Block.WOODEN_FENCE.id, false);
         this.method_62(var1, var3, 6, 1, 4, 9, 4, 6, Block.STONE_BRICKS.id, Block.STONE_BRICKS.id, false);
-        this.method_56(var1, Block.field_336.id, 0, 7, 1, 5, var3);
-        this.method_56(var1, Block.field_336.id, 0, 8, 1, 5, var3);
+        this.method_56(var1, Block.FLOWING_LAVA.id, 0, 7, 1, 5, var3);
+        this.method_56(var1, Block.FLOWING_LAVA.id, 0, 8, 1, 5, var3);
         this.method_56(var1, Block.IRON_BARS.id, 0, 9, 2, 5, var3);
         this.method_56(var1, Block.IRON_BARS.id, 0, 9, 2, 4, var3);
         this.method_62(var1, var3, 7, 2, 4, 8, 2, 5, 0, 0, false);

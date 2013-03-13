@@ -7,6 +7,7 @@ import net.minecraft.advancement.Achievement;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Texture;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
@@ -159,12 +160,10 @@ public class AchievementsScreen extends Screen {
             var5 = MAX_PAN_Y - 1;
         }
 
-        int var6 = this.mc.textureManager.getTextureFromPath("/terrain.png");
-        int var7 = this.mc.textureManager.getTextureFromPath("/achievement/bg.png");
-        int var8 = (this.width - this.originX) / 2;
-        int var9 = (this.height - this.originY) / 2;
-        int var10 = var8 + 16;
-        int var11 = var9 + 17;
+        int var6 = (this.width - this.originX) / 2;
+        int var7 = (this.height - this.originY) / 2;
+        int var8 = var6 + 16;
+        int var9 = var7 + 17;
         this.zOffset = 0.0F;
         GL11.glDepthFunc(518);
         GL11.glPushMatrix();
@@ -173,41 +172,41 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2896);
         GL11.glEnable(32826);
         GL11.glEnable(2903);
-        this.mc.textureManager.bindTexture(var6);
-        int var12 = var4 + 288 >> 4;
-        int var13 = var5 + 288 >> 4;
-        int var14 = (var4 + 288) % 16;
-        int var15 = (var5 + 288) % 16;
-        Random var21 = new Random();
+        this.mc.textureManager.method_5146("/terrain.png");
+        int var10 = var4 + 288 >> 4;
+        int var11 = var5 + 288 >> 4;
+        int var12 = (var4 + 288) % 16;
+        int var13 = (var5 + 288) % 16;
+        Random var19 = new Random();
 
-        for (int var22 = 0; var22 * 16 - var15 < 155; var22++) {
-            float var23 = 0.6F - (var13 + var22) / 25.0F * 0.3F;
-            GL11.glColor4f(var23, var23, var23, 1.0F);
+        for (int var20 = 0; var20 * 16 - var13 < 155; var20++) {
+            float var21 = 0.6F - (var11 + var20) / 25.0F * 0.3F;
+            GL11.glColor4f(var21, var21, var21, 1.0F);
 
-            for (int var24 = 0; var24 * 16 - var14 < 224; var24++) {
-                var21.setSeed(1234 + var12 + var24);
-                var21.nextInt();
-                int var25 = var21.nextInt(1 + var13 + var22) + (var13 + var22) / 2;
-                int var26 = Block.SAND_BLOCK.field_439;
-                if (var25 > 37 || var13 + var22 == 35) {
-                    var26 = Block.BEDROCK.field_439;
-                } else if (var25 == 22) {
-                    if (var21.nextInt(2) == 0) {
-                        var26 = Block.DIAMOND_ORE.field_439;
+            for (int var22 = 0; var22 * 16 - var12 < 224; var22++) {
+                var19.setSeed(1234 + var10 + var22);
+                var19.nextInt();
+                int var23 = var19.nextInt(1 + var11 + var20) + (var11 + var20) / 2;
+                Texture var24 = Block.SAND_BLOCK.getTexture(0, 0);
+                if (var23 > 37 || var11 + var20 == 35) {
+                    var24 = Block.BEDROCK.getTexture(0, 0);
+                } else if (var23 == 22) {
+                    if (var19.nextInt(2) == 0) {
+                        var24 = Block.DIAMOND_ORE.getTexture(0, 0);
                     } else {
-                        var26 = Block.REDSTONE_ORE.field_439;
+                        var24 = Block.REDSTONE_ORE.getTexture(0, 0);
                     }
-                } else if (var25 == 10) {
-                    var26 = Block.IRON_ORE.field_439;
-                } else if (var25 == 8) {
-                    var26 = Block.COAL_ORE.field_439;
-                } else if (var25 > 4) {
-                    var26 = Block.STONE_BLOCK.field_439;
-                } else if (var25 > 0) {
-                    var26 = Block.DIRT.field_439;
+                } else if (var23 == 10) {
+                    var24 = Block.IRON_ORE.getTexture(0, 0);
+                } else if (var23 == 8) {
+                    var24 = Block.COAL_ORE.getTexture(0, 0);
+                } else if (var23 > 4) {
+                    var24 = Block.STONE_BLOCK.getTexture(0, 0);
+                } else if (var23 > 0) {
+                    var24 = Block.DIRT.getTexture(0, 0);
                 }
 
-                this.drawTexture(var10 + var24 * 16 - var14, var11 + var22 * 16 - var15, var26 % 16 << 4, var26 >> 4 << 4, 16, 16);
+                this.method_4944(var8 + var22 * 16 - var12, var9 + var20 * 16 - var13, var24, 16, 16);
             }
         }
 
@@ -215,84 +214,84 @@ public class AchievementsScreen extends Screen {
         GL11.glDepthFunc(515);
         GL11.glDisable(3553);
 
-        for (int var32 = 0; var32 < AchievementsAndCriterions.ACHIEVEMENTS.size(); var32++) {
-            Achievement var34 = (Achievement)AchievementsAndCriterions.ACHIEVEMENTS.get(var32);
-            if (var34.parent != null) {
-                int var36 = var34.column * 24 - var4 + 11 + var10;
-                int var39 = var34.row * 24 - var5 + 11 + var11;
-                int var42 = var34.parent.column * 24 - var4 + 11 + var10;
-                int var27 = var34.parent.row * 24 - var5 + 11 + var11;
-                boolean var28 = this.handler.method_1728(var34);
-                boolean var29 = this.handler.hasParentAchievement(var34);
-                int var30 = Math.sin(Minecraft.getTime() % 600L / 600.0 * Math.PI * 2.0) > 0.6 ? 255 : 130;
-                int var31 = -16777216;
-                if (var28) {
-                    var31 = -9408400;
-                } else if (var29) {
-                    var31 = 65280 + (var30 << 24);
+        for (int var30 = 0; var30 < AchievementsAndCriterions.ACHIEVEMENTS.size(); var30++) {
+            Achievement var32 = (Achievement)AchievementsAndCriterions.ACHIEVEMENTS.get(var30);
+            if (var32.parent != null) {
+                int var34 = var32.column * 24 - var4 + 11 + var8;
+                int var37 = var32.row * 24 - var5 + 11 + var9;
+                int var40 = var32.parent.column * 24 - var4 + 11 + var8;
+                int var25 = var32.parent.row * 24 - var5 + 11 + var9;
+                boolean var26 = this.handler.method_1728(var32);
+                boolean var27 = this.handler.hasParentAchievement(var32);
+                int var28 = Math.sin(Minecraft.getTime() % 600L / 600.0 * Math.PI * 2.0) > 0.6 ? 255 : 130;
+                int var29 = -16777216;
+                if (var26) {
+                    var29 = -9408400;
+                } else if (var27) {
+                    var29 = 65280 + (var28 << 24);
                 }
 
-                this.drawHorizontalLine(var36, var42, var39, var31);
-                this.drawVerticalLine(var42, var39, var27, var31);
+                this.drawHorizontalLine(var34, var40, var37, var29);
+                this.drawVerticalLine(var40, var37, var25, var29);
             }
         }
 
-        Achievement var33 = null;
-        ItemRenderer var35 = new ItemRenderer();
+        Achievement var31 = null;
+        ItemRenderer var33 = new ItemRenderer();
         DiffuseLighting.enable();
         GL11.glDisable(2896);
         GL11.glEnable(32826);
         GL11.glEnable(2903);
 
-        for (int var37 = 0; var37 < AchievementsAndCriterions.ACHIEVEMENTS.size(); var37++) {
-            Achievement var40 = (Achievement)AchievementsAndCriterions.ACHIEVEMENTS.get(var37);
-            int var43 = var40.column * 24 - var4;
-            int var45 = var40.row * 24 - var5;
-            if (var43 >= -24 && var45 >= -24 && var43 <= 224 && var45 <= 155) {
-                if (this.handler.method_1728(var40)) {
-                    float var47 = 1.0F;
+        for (int var35 = 0; var35 < AchievementsAndCriterions.ACHIEVEMENTS.size(); var35++) {
+            Achievement var38 = (Achievement)AchievementsAndCriterions.ACHIEVEMENTS.get(var35);
+            int var41 = var38.column * 24 - var4;
+            int var43 = var38.row * 24 - var5;
+            if (var41 >= -24 && var43 >= -24 && var41 <= 224 && var43 <= 155) {
+                if (this.handler.method_1728(var38)) {
+                    float var45 = 1.0F;
+                    GL11.glColor4f(var45, var45, var45, 1.0F);
+                } else if (this.handler.hasParentAchievement(var38)) {
+                    float var46 = Math.sin(Minecraft.getTime() % 600L / 600.0 * Math.PI * 2.0) < 0.6 ? 0.6F : 0.8F;
+                    GL11.glColor4f(var46, var46, var46, 1.0F);
+                } else {
+                    float var47 = 0.3F;
                     GL11.glColor4f(var47, var47, var47, 1.0F);
-                } else if (this.handler.hasParentAchievement(var40)) {
-                    float var48 = Math.sin(Minecraft.getTime() % 600L / 600.0 * Math.PI * 2.0) < 0.6 ? 0.6F : 0.8F;
-                    GL11.glColor4f(var48, var48, var48, 1.0F);
-                } else {
-                    float var49 = 0.3F;
-                    GL11.glColor4f(var49, var49, var49, 1.0F);
                 }
 
-                this.mc.textureManager.bindTexture(var7);
-                int var50 = var10 + var43;
-                int var53 = var11 + var45;
-                if (var40.isChallenge()) {
-                    this.drawTexture(var50 - 2, var53 - 2, 26, 202, 26, 26);
+                this.mc.textureManager.method_5146("/achievement/bg.png");
+                int var48 = var8 + var41;
+                int var51 = var9 + var43;
+                if (var38.isChallenge()) {
+                    this.drawTexture(var48 - 2, var51 - 2, 26, 202, 26, 26);
                 } else {
-                    this.drawTexture(var50 - 2, var53 - 2, 0, 202, 26, 26);
+                    this.drawTexture(var48 - 2, var51 - 2, 0, 202, 26, 26);
                 }
 
-                if (!this.handler.hasParentAchievement(var40)) {
-                    float var56 = 0.1F;
-                    GL11.glColor4f(var56, var56, var56, 1.0F);
-                    var35.field_2123 = false;
+                if (!this.handler.hasParentAchievement(var38)) {
+                    float var54 = 0.1F;
+                    GL11.glColor4f(var54, var54, var54, 1.0F);
+                    var33.field_2123 = false;
                 }
 
                 GL11.glEnable(2896);
                 GL11.glEnable(2884);
-                var35.method_4336(this.mc.textRenderer, this.mc.textureManager, var40.logo, var50 + 3, var53 + 3);
+                var33.method_4336(this.mc.textRenderer, this.mc.textureManager, var38.logo, var48 + 3, var51 + 3);
                 GL11.glDisable(2896);
-                if (!this.handler.hasParentAchievement(var40)) {
-                    var35.field_2123 = true;
+                if (!this.handler.hasParentAchievement(var38)) {
+                    var33.field_2123 = true;
                 }
 
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                if (var1 >= var10
-                    && var2 >= var11
-                    && var1 < var10 + 224
-                    && var2 < var11 + 155
-                    && var1 >= var50
-                    && var1 <= var50 + 22
-                    && var2 >= var53
-                    && var2 <= var53 + 22) {
-                    var33 = var40;
+                if (var1 >= var8
+                    && var2 >= var9
+                    && var1 < var8 + 224
+                    && var2 < var9 + 155
+                    && var1 >= var48
+                    && var1 <= var48 + 22
+                    && var2 >= var51
+                    && var2 <= var51 + 22) {
+                    var31 = var38;
                 }
             }
         }
@@ -300,45 +299,45 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2929);
         GL11.glEnable(3042);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var7);
-        this.drawTexture(var8, var9, 0, 0, this.originX, this.originY);
+        this.mc.textureManager.method_5146("/achievement/bg.png");
+        this.drawTexture(var6, var7, 0, 0, this.originX, this.originY);
         GL11.glPopMatrix();
         this.zOffset = 0.0F;
         GL11.glDepthFunc(515);
         GL11.glDisable(2929);
         GL11.glEnable(3553);
         super.render(var1, var2, var3);
-        if (var33 != null) {
-            String var38 = CommonI18n.translate(var33.getStringId());
-            String var41 = var33.getDescription();
-            int var44 = var1 + 12;
-            int var46 = var2 - 4;
-            if (this.handler.hasParentAchievement(var33)) {
-                int var51 = Math.max(this.textRenderer.getStringWidth(var38), 120);
-                int var54 = this.textRenderer.getHeightSplit(var41, var51);
-                if (this.handler.method_1728(var33)) {
-                    var54 += 12;
+        if (var31 != null) {
+            String var36 = CommonI18n.translate(var31.getStringId());
+            String var39 = var31.getDescription();
+            int var42 = var1 + 12;
+            int var44 = var2 - 4;
+            if (this.handler.hasParentAchievement(var31)) {
+                int var49 = Math.max(this.textRenderer.getStringWidth(var36), 120);
+                int var52 = this.textRenderer.getHeightSplit(var39, var49);
+                if (this.handler.method_1728(var31)) {
+                    var52 += 12;
                 }
 
-                this.fillGradient(var44 - 3, var46 - 3, var44 + var51 + 3, var46 + var54 + 3 + 12, -1073741824, -1073741824);
-                this.textRenderer.drawTrimmed(var41, var44, var46 + 12, var51, -6250336);
-                if (this.handler.method_1728(var33)) {
-                    this.textRenderer.method_956(CommonI18n.translate("achievement.taken"), var44, var46 + var54 + 4, -7302913);
+                this.fillGradient(var42 - 3, var44 - 3, var42 + var49 + 3, var44 + var52 + 3 + 12, -1073741824, -1073741824);
+                this.textRenderer.drawTrimmed(var39, var42, var44 + 12, var49, -6250336);
+                if (this.handler.method_1728(var31)) {
+                    this.textRenderer.method_956(CommonI18n.translate("achievement.taken"), var42, var44 + var52 + 4, -7302913);
                 }
             } else {
-                int var52 = Math.max(this.textRenderer.getStringWidth(var38), 120);
-                String var55 = CommonI18n.translate("achievement.requires", CommonI18n.translate(var33.parent.getStringId()));
-                int var57 = this.textRenderer.getHeightSplit(var55, var52);
-                this.fillGradient(var44 - 3, var46 - 3, var44 + var52 + 3, var46 + var57 + 12 + 3, -1073741824, -1073741824);
-                this.textRenderer.drawTrimmed(var55, var44, var46 + 12, var52, -9416624);
+                int var50 = Math.max(this.textRenderer.getStringWidth(var36), 120);
+                String var53 = CommonI18n.translate("achievement.requires", CommonI18n.translate(var31.parent.getStringId()));
+                int var55 = this.textRenderer.getHeightSplit(var53, var50);
+                this.fillGradient(var42 - 3, var44 - 3, var42 + var50 + 3, var44 + var55 + 12 + 3, -1073741824, -1073741824);
+                this.textRenderer.drawTrimmed(var53, var42, var44 + 12, var50, -9416624);
             }
 
             this.textRenderer
                 .method_956(
-                    var38,
+                    var36,
+                    var42,
                     var44,
-                    var46,
-                    this.handler.hasParentAchievement(var33) ? (var33.isChallenge() ? -128 : -1) : (var33.isChallenge() ? -8355776 : -8355712)
+                    this.handler.hasParentAchievement(var31) ? (var31.isChallenge() ? -128 : -1) : (var31.isChallenge() ? -8355776 : -8355712)
                 );
         }
 

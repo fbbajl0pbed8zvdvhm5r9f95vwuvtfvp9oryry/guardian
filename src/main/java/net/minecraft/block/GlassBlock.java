@@ -7,8 +7,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class GlassBlock extends TransparentBlock {
-    public GlassBlock(int var1, int var2, Material var3, boolean var4) {
-        super(var1, var2, var3, var4);
+    public GlassBlock(int var1, Material var2, boolean var3) {
+        super(var1, "glass", var2, var3);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 

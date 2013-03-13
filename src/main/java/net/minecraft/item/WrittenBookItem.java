@@ -7,6 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 
 public class WrittenBookItem extends Item {
@@ -48,7 +49,7 @@ public class WrittenBookItem extends Item {
             NbtCompound var5 = var1.getNbt();
             NbtString var6 = (NbtString)var5.get("author");
             if (var6 != null) {
-                var3.add("§7" + String.format(CommonI18n.translate("book.byAuthor", var6.value)));
+                var3.add(Formatting.GRAY + String.format(CommonI18n.translate("book.byAuthor", var6.value)));
             }
         }
     }

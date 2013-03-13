@@ -1,30 +1,25 @@
 package net.minecraft.block.dispenser;
 
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPointer;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-public class BoatDispenserBehavior extends ItemDispenserBehavior {
-    private final ItemDispenserBehavior itemDispenserBehavior;
-
-    public BoatDispenserBehavior(MinecraftServer var1) {
-        this.field_5279 = var1;
-        this.itemDispenserBehavior = new ItemDispenserBehavior();
-    }
+final class BoatDispenserBehavior extends ItemDispenserBehavior {
+    private final ItemDispenserBehavior itemDispenserBehavior = new ItemDispenserBehavior();
 
     @Override
     public ItemStack dispenseSilently(BlockPointer var1, ItemStack var2) {
-        Direction var3 = Direction.getById(var1.getBlockStateData());
+        Direction var3 = DispenserBlock.getDirection(var1.getBlockStateData());
         World var4 = var1.getWorld();
         double var5 = var1.getX() + var3.getOffsetX() * 1.125F;
-        double var7 = var1.getY();
+        double var7 = var1.getY() + var3.getOffsetY() * 1.125F;
         double var9 = var1.getZ() + var3.getOffsetZ() * 1.125F;
         int var11 = var1.getBlockX() + var3.getOffsetX();
-        int var12 = var1.getBlockY();
+        int var12 = var1.getBlockY() + var3.getOffsetY();
         int var13 = var1.getBlockZ() + var3.getOffsetZ();
         Material var14 = var4.getMaterial(var11, var12, var13);
         double var15;

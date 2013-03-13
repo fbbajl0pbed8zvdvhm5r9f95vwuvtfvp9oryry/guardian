@@ -10,7 +10,7 @@ public class EnderChestInventory extends SimpleInventory {
     private EnderChestBlockEntity blockEntity;
 
     public EnderChestInventory() {
-        super("container.enderchest", 27);
+        super("container.enderchest", false, 27);
     }
 
     public void setBlockEntity(EnderChestBlockEntity var1) {
@@ -69,6 +69,11 @@ public class EnderChestInventory extends SimpleInventory {
 
         super.method_2387();
         this.blockEntity = null;
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 }
 

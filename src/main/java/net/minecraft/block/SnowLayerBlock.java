@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -15,27 +16,33 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class SnowLayerBlock extends Block {
-    protected SnowLayerBlock(int var1, int var2) {
-        super(var1, var2, Material.SNOW_LAYER);
+    protected SnowLayerBlock(int var1) {
+        super(var1, Material.SNOW_LAYER);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
+        this.updateBoundingBox(0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("snow");
     }
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4) & 7;
-        return var5 >= 3
-            ? Box.getLocalPool()
-                .getOrCreate(
-                    var2 + this.boundingBoxMinX,
-                    var3 + this.boundingBoxMinY,
-                    var4 + this.boundingBoxMinZ,
-                    var2 + this.boundingBoxMaxX,
-                    var3 + 0.5F,
-                    var4 + this.boundingBoxMaxZ
-                )
-            : null;
+        float var6 = 0.125F;
+        return Box.getLocalPool()
+            .getOrCreate(
+                var2 + this.boundingBoxMinX,
+                var3 + this.boundingBoxMinY,
+                var4 + this.boundingBoxMinZ,
+                var2 + this.boundingBoxMaxX,
+                var3 + var5 * var6,
+                var4 + this.boundingBoxMaxZ
+            );
     }
 
     @Override
@@ -49,16 +56,31 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
+    public void setBlockItemBounds() {
+        this.updateBoundingBox(0);
+    }
+
+    @Override
     public void onRender(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockData(var2, var3, var4) & 7;
-        float var6 = 2 * (1 + var5) / 16.0F;
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var6, 1.0F);
+        this.updateBoundingBox(var1.getBlockData(var2, var3, var4));
+    }
+
+    protected void updateBoundingBox(int var1) {
+        int var2 = var1 & 7;
+        float var3 = 2 * (1 + var2) / 16.0F;
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 != 0 && (var5 == Block.LEAVES.id || Block.BLOCKS[var5].hasTransparency()) ? var1.getMaterial(var2, var3 - 1, var4).blocksMovement() : false;
+        if (var5 == 0) {
+            return false;
+        } else if (var5 == this.id && (var1.getBlockData(var2, var3 - 1, var4) & 7) == 7) {
+            return true;
+        } else {
+            return var5 != Block.LEAVES.id && !Block.BLOCKS[var5].hasTransparency() ? false : var1.getMaterial(var2, var3 - 1, var4).blocksMovement();
+        }
     }
 
     @Override
@@ -69,7 +91,7 @@ public class SnowLayerBlock extends Block {
     private boolean method_488(World var1, int var2, int var3, int var4) {
         if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
             return false;
         } else {
             return true;
@@ -79,8 +101,9 @@ public class SnowLayerBlock extends Block {
     @Override
     public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
         int var7 = Item.SNOWBALL.id;
-        this.method_422(var1, var3, var4, var5, new ItemStack(var7, 1, 0));
-        var1.method_3690(var3, var4, var5, 0);
+        int var8 = var6 & 7;
+        this.method_422(var1, var3, var4, var5, new ItemStack(var7, var8 + 1, 0));
+        var1.method_4722(var3, var4, var5);
         var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
     }
 
@@ -98,7 +121,7 @@ public class SnowLayerBlock extends Block {
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.method_3667(LightType.BLOCK, var2, var3, var4) > 11) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 

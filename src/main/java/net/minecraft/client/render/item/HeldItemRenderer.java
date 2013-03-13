@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Texture;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
@@ -40,56 +41,60 @@ public class HeldItemRenderer {
 
     public void method_1357(MobEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
-        Block var4 = Block.BLOCKS[var2.id];
-        if (var4 != null && BlockRenderer.method_1455(var4.getBlockType())) {
-            GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/terrain.png"));
-            this.blockRenderer.method_1447(var4, var2.getData(), 1.0F);
+        if (var2.method_3429() == 0 && Block.BLOCKS[var2.id] != null && BlockRenderer.method_1455(Block.BLOCKS[var2.id].getBlockType())) {
+            this.client.textureManager.method_5146("/terrain.png");
+            this.blockRenderer.method_1447(Block.BLOCKS[var2.id], var2.getData(), 1.0F);
         } else {
-            if (var4 != null) {
-                GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/terrain.png"));
+            Texture var4 = var1.method_2630(var2, var3);
+            if (var4 == null) {
+                GL11.glPopMatrix();
+                return;
+            }
+
+            if (var2.method_3429() == 0) {
+                this.client.textureManager.method_5146("/terrain.png");
             } else {
-                GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/gui/items.png"));
+                this.client.textureManager.method_5146("/gui/items.png");
             }
 
             Tessellator var5 = Tessellator.INSTANCE;
-            int var6 = var1.method_2630(var2, var3);
-            float var7 = (var6 % 16 * 16 + 0.0F) / 256.0F;
-            float var8 = (var6 % 16 * 16 + 15.99F) / 256.0F;
-            float var9 = (var6 / 16 * 16 + 0.0F) / 256.0F;
-            float var10 = (var6 / 16 * 16 + 15.99F) / 256.0F;
-            float var11 = 0.0F;
-            float var12 = 0.3F;
+            float var6 = var4.getMinU();
+            float var7 = var4.getMaxU();
+            float var8 = var4.getMinV();
+            float var9 = var4.getMaxV();
+            float var10 = 0.0F;
+            float var11 = 0.3F;
             GL11.glEnable(32826);
-            GL11.glTranslatef(-var11, -var12, 0.0F);
-            float var13 = 1.5F;
-            GL11.glScalef(var13, var13, var13);
+            GL11.glTranslatef(-var10, -var11, 0.0F);
+            float var12 = 1.5F;
+            GL11.glScalef(var12, var12, var12);
             GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
-            method_4306(var5, var8, var9, var7, var10, 0.0625F);
+            method_4306(var5, var7, var8, var6, var9, var4.method_5349(), var4.method_5350(), 0.0625F);
             if (var2 != null && var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
-                this.client.textureManager.bindTexture(this.client.textureManager.getTextureFromPath("%blur%/misc/glint.png"));
+                this.client.textureManager.method_5146("%blur%/misc/glint.png");
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(768, 1);
-                float var14 = 0.76F;
-                GL11.glColor4f(0.5F * var14, 0.25F * var14, 0.8F * var14, 1.0F);
+                float var13 = 0.76F;
+                GL11.glColor4f(0.5F * var13, 0.25F * var13, 0.8F * var13, 1.0F);
                 GL11.glMatrixMode(5890);
                 GL11.glPushMatrix();
-                float var15 = 0.125F;
-                GL11.glScalef(var15, var15, var15);
-                float var16 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
-                GL11.glTranslatef(var16, 0.0F, 0.0F);
+                float var14 = 0.125F;
+                GL11.glScalef(var14, var14, var14);
+                float var15 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
+                GL11.glTranslatef(var15, 0.0F, 0.0F);
                 GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
+                method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
                 GL11.glPopMatrix();
                 GL11.glPushMatrix();
-                GL11.glScalef(var15, var15, var15);
-                var16 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
-                GL11.glTranslatef(-var16, 0.0F, 0.0F);
+                GL11.glScalef(var14, var14, var14);
+                var15 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
+                GL11.glTranslatef(-var15, 0.0F, 0.0F);
                 GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F, 0.0625F);
+                method_4306(var5, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
                 GL11.glPopMatrix();
                 GL11.glMatrixMode(5888);
                 GL11.glDisable(3042);
@@ -103,75 +108,76 @@ public class HeldItemRenderer {
         GL11.glPopMatrix();
     }
 
-    public static void method_4306(Tessellator var0, float var1, float var2, float var3, float var4, float var5) {
-        float var6 = 1.0F;
+    public static void method_4306(Tessellator var0, float var1, float var2, float var3, float var4, int var5, int var6, float var7) {
         var0.begin();
         var0.normal(0.0F, 0.0F, 1.0F);
         var0.vertex(0.0, 0.0, 0.0, var1, var4);
-        var0.vertex(var6, 0.0, 0.0, var3, var4);
-        var0.vertex(var6, 1.0, 0.0, var3, var2);
+        var0.vertex(1.0, 0.0, 0.0, var3, var4);
+        var0.vertex(1.0, 1.0, 0.0, var3, var2);
         var0.vertex(0.0, 1.0, 0.0, var1, var2);
         var0.end();
         var0.begin();
         var0.normal(0.0F, 0.0F, -1.0F);
-        var0.vertex(0.0, 1.0, 0.0F - var5, var1, var2);
-        var0.vertex(var6, 1.0, 0.0F - var5, var3, var2);
-        var0.vertex(var6, 0.0, 0.0F - var5, var3, var4);
-        var0.vertex(0.0, 0.0, 0.0F - var5, var1, var4);
+        var0.vertex(0.0, 1.0, 0.0F - var7, var1, var2);
+        var0.vertex(1.0, 1.0, 0.0F - var7, var3, var2);
+        var0.vertex(1.0, 0.0, 0.0F - var7, var3, var4);
+        var0.vertex(0.0, 0.0, 0.0F - var7, var1, var4);
         var0.end();
+        float var8 = var5 * (var1 - var3);
+        float var9 = var6 * (var4 - var2);
         var0.begin();
         var0.normal(-1.0F, 0.0F, 0.0F);
 
-        for (int var7 = 0; var7 < 16; var7++) {
-            float var8 = var7 / 16.0F;
-            float var9 = var1 + (var3 - var1) * var8 - 0.001953125F;
-            float var10 = var6 * var8;
-            var0.vertex(var10, 0.0, 0.0F - var5, var9, var4);
-            var0.vertex(var10, 0.0, 0.0, var9, var4);
-            var0.vertex(var10, 1.0, 0.0, var9, var2);
-            var0.vertex(var10, 1.0, 0.0F - var5, var9, var2);
+        for (int var10 = 0; var10 < var8; var10++) {
+            float var11 = var10 / var8;
+            float var12 = var1 + (var3 - var1) * var11 - 0.5F / var5;
+            float var13 = var11;
+            var0.vertex(var13, 0.0, 0.0F - var7, var12, var4);
+            var0.vertex(var13, 0.0, 0.0, var12, var4);
+            var0.vertex(var13, 1.0, 0.0, var12, var2);
+            var0.vertex(var13, 1.0, 0.0F - var7, var12, var2);
         }
 
         var0.end();
         var0.begin();
         var0.normal(1.0F, 0.0F, 0.0F);
 
-        for (int var11 = 0; var11 < 16; var11++) {
-            float var14 = var11 / 16.0F;
-            float var17 = var1 + (var3 - var1) * var14 - 0.001953125F;
-            float var20 = var6 * var14 + 0.0625F;
-            var0.vertex(var20, 1.0, 0.0F - var5, var17, var2);
-            var0.vertex(var20, 1.0, 0.0, var17, var2);
-            var0.vertex(var20, 0.0, 0.0, var17, var4);
-            var0.vertex(var20, 0.0, 0.0F - var5, var17, var4);
+        for (int var14 = 0; var14 < var8; var14++) {
+            float var17 = var14 / var8;
+            float var20 = var1 + (var3 - var1) * var17 - 0.5F / var5;
+            float var23 = var17 + 1.0F / var8;
+            var0.vertex(var23, 1.0, 0.0F - var7, var20, var2);
+            var0.vertex(var23, 1.0, 0.0, var20, var2);
+            var0.vertex(var23, 0.0, 0.0, var20, var4);
+            var0.vertex(var23, 0.0, 0.0F - var7, var20, var4);
         }
 
         var0.end();
         var0.begin();
         var0.normal(0.0F, 1.0F, 0.0F);
 
-        for (int var12 = 0; var12 < 16; var12++) {
-            float var15 = var12 / 16.0F;
-            float var18 = var4 + (var2 - var4) * var15 - 0.001953125F;
-            float var21 = var6 * var15 + 0.0625F;
-            var0.vertex(0.0, var21, 0.0, var1, var18);
-            var0.vertex(var6, var21, 0.0, var3, var18);
-            var0.vertex(var6, var21, 0.0F - var5, var3, var18);
-            var0.vertex(0.0, var21, 0.0F - var5, var1, var18);
+        for (int var15 = 0; var15 < var9; var15++) {
+            float var18 = var15 / var9;
+            float var21 = var4 + (var2 - var4) * var18 - 0.5F / var6;
+            float var24 = var18 + 1.0F / var9;
+            var0.vertex(0.0, var24, 0.0, var1, var21);
+            var0.vertex(1.0, var24, 0.0, var3, var21);
+            var0.vertex(1.0, var24, 0.0F - var7, var3, var21);
+            var0.vertex(0.0, var24, 0.0F - var7, var1, var21);
         }
 
         var0.end();
         var0.begin();
         var0.normal(0.0F, -1.0F, 0.0F);
 
-        for (int var13 = 0; var13 < 16; var13++) {
-            float var16 = var13 / 16.0F;
-            float var19 = var4 + (var2 - var4) * var16 - 0.001953125F;
-            float var22 = var6 * var16;
-            var0.vertex(var6, var22, 0.0, var3, var19);
-            var0.vertex(0.0, var22, 0.0, var1, var19);
-            var0.vertex(0.0, var22, 0.0F - var5, var1, var19);
-            var0.vertex(var6, var22, 0.0F - var5, var3, var19);
+        for (int var16 = 0; var16 < var9; var16++) {
+            float var19 = var16 / var9;
+            float var22 = var4 + (var2 - var4) * var19 - 0.5F / var6;
+            float var25 = var19;
+            var0.vertex(1.0, var25, 0.0, var3, var22);
+            var0.vertex(0.0, var25, 0.0, var1, var22);
+            var0.vertex(0.0, var25, 0.0F - var7, var1, var22);
+            var0.vertex(1.0, var25, 0.0F - var7, var3, var22);
         }
 
         var0.end();
@@ -234,6 +240,7 @@ public class HeldItemRenderer {
             GL11.glRotatef(var33 * -85.0F, 0.0F, 0.0F, 1.0F);
             GL11.glEnable(32826);
             GL11.glBindTexture(3553, this.client.textureManager.method_1423(this.client.playerEntity.skinUrl, this.client.playerEntity.getTexture()));
+            this.client.textureManager.method_5142();
 
             for (int var41 = 0; var41 < 2; var41++) {
                 int var49 = var41 * 2 - 1;
@@ -264,7 +271,7 @@ public class HeldItemRenderer {
             GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
             float var66 = 0.015625F;
             GL11.glScalef(var66, var66, var66);
-            this.client.textureManager.bindTexture(this.client.textureManager.getTextureFromPath("/misc/mapbg.png"));
+            this.client.textureManager.method_5146("/misc/mapbg.png");
             Tessellator var69 = Tessellator.INSTANCE;
             GL11.glNormal3f(0.0F, 0.0F, -1.0F);
             var69.begin();
@@ -385,6 +392,7 @@ public class HeldItemRenderer {
             GL11.glRotatef(var46 * 70.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-var39 * 20.0F, 0.0F, 0.0F, 1.0F);
             GL11.glBindTexture(3553, this.client.textureManager.method_1423(this.client.playerEntity.skinUrl, this.client.playerEntity.getTexture()));
+            this.client.textureManager.method_5142();
             GL11.glTranslatef(-1.0F, 3.6F, 3.5F);
             GL11.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
             GL11.glRotatef(200.0F, 1.0F, 0.0F, 0.0F);
@@ -406,52 +414,48 @@ public class HeldItemRenderer {
     public void renderOverlays(float var1) {
         GL11.glDisable(3008);
         if (this.client.playerEntity.isOnFire()) {
-            int var2 = this.client.textureManager.getTextureFromPath("/terrain.png");
-            GL11.glBindTexture(3553, var2);
+            this.client.textureManager.method_5146("/terrain.png");
             this.renderFireOverlay(var1);
         }
 
         if (this.client.playerEntity.isInsideWall()) {
-            int var14 = MathHelper.floor(this.client.playerEntity.x);
+            int var2 = MathHelper.floor(this.client.playerEntity.x);
             int var3 = MathHelper.floor(this.client.playerEntity.y);
             int var4 = MathHelper.floor(this.client.playerEntity.z);
-            int var5 = this.client.textureManager.getTextureFromPath("/terrain.png");
-            GL11.glBindTexture(3553, var5);
-            int var6 = this.client.world.getBlock(var14, var3, var4);
-            if (this.client.world.isBlockSolid(var14, var3, var4)) {
-                this.method_1355(var1, Block.BLOCKS[var6].method_395(2));
+            this.client.textureManager.method_5146("/terrain.png");
+            int var5 = this.client.world.getBlock(var2, var3, var4);
+            if (this.client.world.isBlockSolid(var2, var3, var4)) {
+                this.method_5135(var1, Block.BLOCKS[var5].getSideTexture(2));
             } else {
-                for (int var7 = 0; var7 < 8; var7++) {
-                    float var8 = ((var7 >> 0) % 2 - 0.5F) * this.client.playerEntity.width * 0.9F;
-                    float var9 = ((var7 >> 1) % 2 - 0.5F) * this.client.playerEntity.height * 0.2F;
-                    float var10 = ((var7 >> 2) % 2 - 0.5F) * this.client.playerEntity.width * 0.9F;
-                    int var11 = MathHelper.floor(var14 + var8);
-                    int var12 = MathHelper.floor(var3 + var9);
-                    int var13 = MathHelper.floor(var4 + var10);
-                    if (this.client.world.isBlockSolid(var11, var12, var13)) {
-                        var6 = this.client.world.getBlock(var11, var12, var13);
+                for (int var6 = 0; var6 < 8; var6++) {
+                    float var7 = ((var6 >> 0) % 2 - 0.5F) * this.client.playerEntity.width * 0.9F;
+                    float var8 = ((var6 >> 1) % 2 - 0.5F) * this.client.playerEntity.height * 0.2F;
+                    float var9 = ((var6 >> 2) % 2 - 0.5F) * this.client.playerEntity.width * 0.9F;
+                    int var10 = MathHelper.floor(var2 + var7);
+                    int var11 = MathHelper.floor(var3 + var8);
+                    int var12 = MathHelper.floor(var4 + var9);
+                    if (this.client.world.isBlockSolid(var10, var11, var12)) {
+                        var5 = this.client.world.getBlock(var10, var11, var12);
                     }
                 }
             }
 
-            if (Block.BLOCKS[var6] != null) {
-                this.method_1355(var1, Block.BLOCKS[var6].method_395(2));
+            if (Block.BLOCKS[var5] != null) {
+                this.method_5135(var1, Block.BLOCKS[var5].getSideTexture(2));
             }
         }
 
         if (this.client.playerEntity.isSubmergedIn(Material.WATER)) {
-            int var15 = this.client.textureManager.getTextureFromPath("/misc/water.png");
-            GL11.glBindTexture(3553, var15);
+            this.client.textureManager.method_5146("/misc/water.png");
             this.renderUnderwaterOverlay(var1);
         }
 
         GL11.glEnable(3008);
     }
 
-    private void method_1355(float var1, int var2) {
+    private void method_5135(float var1, Texture var2) {
         Tessellator var3 = Tessellator.INSTANCE;
-        float var4 = this.client.playerEntity.getBrightnessAtEyes(var1);
-        var4 = 0.1F;
+        float var4 = 0.1F;
         GL11.glColor4f(var4, var4, var4, 0.5F);
         GL11.glPushMatrix();
         float var5 = -1.0F;
@@ -459,16 +463,15 @@ public class HeldItemRenderer {
         float var7 = -1.0F;
         float var8 = 1.0F;
         float var9 = -0.5F;
-        float var10 = 0.0078125F;
-        float var11 = var2 % 16 / 256.0F - var10;
-        float var12 = (var2 % 16 + 15.99F) / 256.0F + var10;
-        float var13 = var2 / 16 / 256.0F - var10;
-        float var14 = (var2 / 16 + 15.99F) / 256.0F + var10;
+        float var10 = var2.getMinU();
+        float var11 = var2.getMaxU();
+        float var12 = var2.getMinV();
+        float var13 = var2.getMaxV();
         var3.begin();
-        var3.vertex(var5, var7, var9, var12, var14);
-        var3.vertex(var6, var7, var9, var11, var14);
-        var3.vertex(var6, var8, var9, var11, var13);
-        var3.vertex(var5, var8, var9, var12, var13);
+        var3.vertex(var5, var7, var9, var11, var13);
+        var3.vertex(var6, var7, var9, var10, var13);
+        var3.vertex(var6, var8, var9, var10, var12);
+        var3.vertex(var5, var8, var9, var11, var12);
         var3.end();
         GL11.glPopMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -509,25 +512,23 @@ public class HeldItemRenderer {
 
         for (int var4 = 0; var4 < 2; var4++) {
             GL11.glPushMatrix();
-            int var5 = Block.FIRE.field_439 + var4 * 16;
-            int var6 = (var5 & 15) << 4;
-            int var7 = var5 & 240;
-            float var8 = var6 / 256.0F;
-            float var9 = (var6 + 15.99F) / 256.0F;
-            float var10 = var7 / 256.0F;
-            float var11 = (var7 + 15.99F) / 256.0F;
-            float var12 = (0.0F - var3) / 2.0F;
+            Texture var5 = Block.FIRE.method_4772(1);
+            float var6 = var5.getMinU();
+            float var7 = var5.getMaxU();
+            float var8 = var5.getMinV();
+            float var9 = var5.getMaxV();
+            float var10 = (0.0F - var3) / 2.0F;
+            float var11 = var10 + var3;
+            float var12 = 0.0F - var3 / 2.0F;
             float var13 = var12 + var3;
-            float var14 = 0.0F - var3 / 2.0F;
-            float var15 = var14 + var3;
-            float var16 = -0.5F;
+            float var14 = -0.5F;
             GL11.glTranslatef(-(var4 * 2 - 1) * 0.24F, -0.3F, 0.0F);
             GL11.glRotatef((var4 * 2 - 1) * 10.0F, 0.0F, 1.0F, 0.0F);
             var2.begin();
-            var2.vertex(var12, var14, var16, var9, var11);
-            var2.vertex(var13, var14, var16, var8, var11);
-            var2.vertex(var13, var15, var16, var8, var10);
-            var2.vertex(var12, var15, var16, var9, var10);
+            var2.vertex(var10, var12, var14, var7, var9);
+            var2.vertex(var11, var12, var14, var6, var9);
+            var2.vertex(var11, var13, var14, var6, var8);
+            var2.vertex(var10, var13, var14, var7, var8);
             var2.end();
             GL11.glPopMatrix();
         }

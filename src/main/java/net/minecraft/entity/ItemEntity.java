@@ -168,7 +168,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (this.method_4548() != null && this.method_4548().id == Item.NETHER_STAR.id && var1 == DamageSource.field_3138) {
+        if (this.method_4548() != null && this.method_4548().id == Item.NETHER_STAR.id && var1.isExplosive()) {
             return false;
         }
 
@@ -253,7 +253,10 @@ public class ItemEntity extends Entity {
     public ItemStack method_4548() {
         ItemStack var1 = this.getDataTracker().getStack(10);
         if (var1 == null) {
-            System.out.println("Item entity " + this.id + " has no item?!");
+            if (this.world != null) {
+                this.world.getLogger().severe("Item entity " + this.id + " has no item?!");
+            }
+
             return new ItemStack(Block.STONE_BLOCK);
         } else {
             return var1;

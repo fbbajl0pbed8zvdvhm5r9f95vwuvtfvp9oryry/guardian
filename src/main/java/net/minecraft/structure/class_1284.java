@@ -37,7 +37,7 @@ public class class_1284 extends class_8 {
         this.method_56(var1, 0, 0, 5, 3, 5, var3);
         this.method_56(var1, Block.FLOWER_POT.id, 7, 1, 3, 5, var3);
         this.method_56(var1, Block.CRAFTING_TABLE.id, 0, 3, 2, 6, var3);
-        this.method_56(var1, Block.field_419.id, 0, 4, 2, 6, var3);
+        this.method_56(var1, Block.CAULDRON.id, 0, 4, 2, 6, var3);
         this.method_56(var1, Block.WOODEN_FENCE.id, 0, 1, 2, 1, var3);
         this.method_56(var1, Block.WOODEN_FENCE.id, 0, 5, 2, 1, var3);
         int var4 = this.method_75(Block.WOODEN_STAIRS.id, 3);

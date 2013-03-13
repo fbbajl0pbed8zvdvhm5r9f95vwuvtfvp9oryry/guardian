@@ -10,6 +10,7 @@ import net.minecraft.nbt.NbtList;
 public class DispenserBlockEntity extends BlockEntity implements Inventory {
     private ItemStack[] items = new ItemStack[9];
     private Random field_529 = new Random();
+    protected String customName;
 
     @Override
     public int getInvSize() {
@@ -80,7 +81,7 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
     public int addToFirstFreeSlot(ItemStack var1) {
         for (int var2 = 0; var2 < this.items.length; var2++) {
             if (this.items[var2] == null || this.items[var2].id == 0) {
-                this.items[var2] = var1;
+                this.setInvStack(var2, var1);
                 return var2;
             }
         }
@@ -90,7 +91,16 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInvName() {
-        return "container.dispenser";
+        return this.hasCustomName() ? this.customName : "container.dispenser";
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null;
     }
 
     @Override
@@ -105,6 +115,10 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
             if (var5 >= 0 && var5 < this.items.length) {
                 this.items[var5] = ItemStack.fromNbt(var4);
             }
+        }
+
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
         }
     }
 
@@ -123,6 +137,9 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override
@@ -141,6 +158,11 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void method_2387() {
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 }
 

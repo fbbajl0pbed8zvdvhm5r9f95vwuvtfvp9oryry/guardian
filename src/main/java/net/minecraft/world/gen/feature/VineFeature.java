@@ -16,7 +16,7 @@ public class VineFeature extends Feature {
             if (var1.isAir(var3, var4, var5)) {
                 for (int var8 = 2; var8 <= 5; var8++) {
                     if (Block.VINE.method_428(var1, var3, var4, var5, var8)) {
-                        var1.method_3673(var3, var4, var5, Block.VINE.id, 1 << Axis.DIRECTION_TO_AXIS[class_830.field_3061[var8]]);
+                        var1.method_4721(var3, var4, var5, Block.VINE.id, 1 << Axis.DIRECTION_TO_AXIS[class_830.field_3061[var8]], 2);
                         break;
                     }
                 }

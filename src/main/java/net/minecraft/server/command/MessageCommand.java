@@ -9,6 +9,7 @@ import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Formatting;
 
 public class MessageCommand extends AbstractCommand {
     @Override
@@ -42,8 +43,8 @@ public class MessageCommand extends AbstractCommand {
         }
 
         String var4 = method_4636(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        var3.method_3331("§7§o" + var3.translate("commands.message.display.incoming", var1.getUsername(), var4));
-        var1.method_3331("§7§o" + var1.translate("commands.message.display.outgoing", var3.getUsername(), var4));
+        var3.method_3331(Formatting.GRAY + "" + Formatting.ITALIC + var3.translate("commands.message.display.incoming", var1.getUsername(), var4));
+        var1.method_3331(Formatting.GRAY + "" + Formatting.ITALIC + var1.translate("commands.message.display.outgoing", var3.getUsername(), var4));
     }
 
     @Override
@@ -52,8 +53,8 @@ public class MessageCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean method_4674(int var1) {
-        return var1 == 0;
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 0;
     }
 }
 

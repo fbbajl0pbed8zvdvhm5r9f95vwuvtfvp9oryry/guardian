@@ -14,23 +14,26 @@ import net.minecraft.util.Language;
 public class ConnectScreen extends Screen {
     private ClientLoopbackPlayNetworkHandler field_1631;
     private boolean connectingCancelled = false;
+    private final Screen parent;
 
-    public ConnectScreen(Minecraft var1, ServerInfo var2) {
-        this.mc = var1;
-        ServerAddress var3 = ServerAddress.parse(var2.address);
-        var1.connect(null);
-        var1.setCurrentServerEntry(var2);
-        this.method_1209(var3.getAddress(), var3.getPort());
+    public ConnectScreen(Screen var1, Minecraft var2, ServerInfo var3) {
+        this.mc = var2;
+        this.parent = var1;
+        ServerAddress var4 = ServerAddress.parse(var3.address);
+        var2.connect(null);
+        var2.setCurrentServerEntry(var3);
+        this.method_1209(var4.getAddress(), var4.getPort());
     }
 
-    public ConnectScreen(Minecraft var1, String var2, int var3) {
-        this.mc = var1;
-        var1.connect(null);
-        this.method_1209(var2, var3);
+    public ConnectScreen(Screen var1, Minecraft var2, String var3, int var4) {
+        this.mc = var2;
+        this.parent = var1;
+        var2.connect(null);
+        this.method_1209(var3, var4);
     }
 
     private void method_1209(String var1, int var2) {
-        System.out.println("Connecting to " + var1 + ", " + var2);
+        this.mc.getLogManager().info("Connecting to " + var1 + ", " + var2);
         new class_473(this, var1, var2).start();
     }
 
@@ -60,7 +63,7 @@ public class ConnectScreen extends Screen {
                 this.field_1631.method_1204();
             }
 
-            this.mc.openScreen(new TitleScreen());
+            this.mc.openScreen(this.parent);
         }
     }
 

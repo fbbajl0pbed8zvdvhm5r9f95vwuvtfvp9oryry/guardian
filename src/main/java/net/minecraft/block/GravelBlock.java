@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.item.Item;
 
 public class GravelBlock extends SandBlock {
-    public GravelBlock(int var1, int var2) {
-        super(var1, var2);
+    public GravelBlock(int var1) {
+        super(var1);
     }
 
     @Override

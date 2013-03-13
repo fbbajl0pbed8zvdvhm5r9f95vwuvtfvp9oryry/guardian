@@ -112,15 +112,14 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/repair.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        this.drawTexture(var5 + 59, var6 + 20, 0, this.backgroundHeight + (this.anvilScreenHandler.getSlot(0).hasStack() ? 0 : 16), 110, 16);
+        this.mc.textureManager.method_5146("/gui/repair.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(var4 + 59, var5 + 20, 0, this.backgroundHeight + (this.anvilScreenHandler.getSlot(0).hasStack() ? 0 : 16), 110, 16);
         if ((this.anvilScreenHandler.getSlot(0).hasStack() || this.anvilScreenHandler.getSlot(1).hasStack()) && !this.anvilScreenHandler.getSlot(2).hasStack()) {
-            this.drawTexture(var5 + 99, var6 + 45, this.backgroundWidth, 0, 28, 21);
+            this.drawTexture(var4 + 99, var5 + 45, this.backgroundWidth, 0, 28, 21);
         }
     }
 

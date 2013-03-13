@@ -3,6 +3,8 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -10,14 +12,17 @@ import net.minecraft.nbt.NbtIntArray;
 import net.minecraft.util.CommonI18n;
 
 public class FireworkChargeItem extends Item {
+    @Environment(EnvType.CLIENT)
+    private Texture field_6173;
+
     public FireworkChargeItem(int var1) {
         super(var1);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3369(int var1, int var2) {
-        return var2 == 1 ? this.field_4310 + 1 : super.method_3369(var1, var2);
+    public Texture method_3369(int var1, int var2) {
+        return var2 > 0 ? this.field_6173 : super.method_3369(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -158,6 +163,13 @@ public class FireworkChargeItem extends Item {
         if (var17) {
             var1.add(CommonI18n.translate("item.fireworksCharge.flicker"));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        super.registerTextures(var1);
+        this.field_6173 = var1.registerTexture("fireworksCharge_overlay");
     }
 }
 

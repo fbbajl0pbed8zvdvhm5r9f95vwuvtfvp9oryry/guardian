@@ -6,11 +6,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -20,7 +23,6 @@ import net.minecraft.world.World;
 public class SkullBlock extends BlockWithEntity {
     protected SkullBlock(int var1) {
         super(var1, Material.DECORATION);
-        this.field_439 = 104;
         this.setBoundingBox(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
     }
 
@@ -68,13 +70,13 @@ public class SkullBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
-        var1.method_3672(var2, var3, var4, var6);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
+        var1.method_4718(var2, var3, var4, var7, 2);
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return new SkullBlockEntity();
     }
 
@@ -103,7 +105,7 @@ public class SkullBlock extends BlockWithEntity {
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (var6.abilities.creativeMode) {
             var5 |= 8;
-            var1.method_3672(var2, var3, var4, var5);
+            var1.method_4718(var2, var3, var4, var5, 4);
         }
 
         super.method_412(var1, var2, var3, var4, var5, var6);
@@ -133,7 +135,7 @@ public class SkullBlock extends BlockWithEntity {
     }
 
     public void method_4176(World var1, int var2, int var3, int var4, SkullBlockEntity var5) {
-        if (var5.getSkullType() == 1 && var3 >= 2 && var1.difficulty > 0) {
+        if (var5.getSkullType() == 1 && var3 >= 2 && var1.difficulty > 0 && !var1.isClient) {
             int var6 = Block.SOULSAND.id;
 
             for (int var7 = -2; var7 <= 0; var7++) {
@@ -144,16 +146,16 @@ public class SkullBlock extends BlockWithEntity {
                     && this.method_4177(var1, var2, var3, var4 + var7, 1)
                     && this.method_4177(var1, var2, var3, var4 + var7 + 1, 1)
                     && this.method_4177(var1, var2, var3, var4 + var7 + 2, 1)) {
-                    var1.method_3682(var2, var3, var4 + var7, 8);
-                    var1.method_3682(var2, var3, var4 + var7 + 1, 8);
-                    var1.method_3682(var2, var3, var4 + var7 + 2, 8);
-                    var1.method_3652(var2, var3, var4 + var7, 0);
-                    var1.method_3652(var2, var3, var4 + var7 + 1, 0);
-                    var1.method_3652(var2, var3, var4 + var7 + 2, 0);
-                    var1.method_3652(var2, var3 - 1, var4 + var7, 0);
-                    var1.method_3652(var2, var3 - 1, var4 + var7 + 1, 0);
-                    var1.method_3652(var2, var3 - 1, var4 + var7 + 2, 0);
-                    var1.method_3652(var2, var3 - 2, var4 + var7 + 1, 0);
+                    var1.method_4718(var2, var3, var4 + var7, 8, 2);
+                    var1.method_4718(var2, var3, var4 + var7 + 1, 8, 2);
+                    var1.method_4718(var2, var3, var4 + var7 + 2, 8, 2);
+                    var1.method_4721(var2, var3, var4 + var7, 0, 0, 2);
+                    var1.method_4721(var2, var3, var4 + var7 + 1, 0, 0, 2);
+                    var1.method_4721(var2, var3, var4 + var7 + 2, 0, 0, 2);
+                    var1.method_4721(var2, var3 - 1, var4 + var7, 0, 0, 2);
+                    var1.method_4721(var2, var3 - 1, var4 + var7 + 1, 0, 0, 2);
+                    var1.method_4721(var2, var3 - 1, var4 + var7 + 2, 0, 0, 2);
+                    var1.method_4721(var2, var3 - 2, var4 + var7 + 1, 0, 0, 2);
                     if (!var1.isClient) {
                         WitherEntity var8 = new WitherEntity(var1);
                         var8.refreshPositionAndAngles(var2 + 0.5, var3 - 1.45, var4 + var7 + 1.5, 90.0F, 0.0F);
@@ -193,16 +195,16 @@ public class SkullBlock extends BlockWithEntity {
                     && this.method_4177(var1, var2 + var9, var3, var4, 1)
                     && this.method_4177(var1, var2 + var9 + 1, var3, var4, 1)
                     && this.method_4177(var1, var2 + var9 + 2, var3, var4, 1)) {
-                    var1.method_3682(var2 + var9, var3, var4, 8);
-                    var1.method_3682(var2 + var9 + 1, var3, var4, 8);
-                    var1.method_3682(var2 + var9 + 2, var3, var4, 8);
-                    var1.method_3652(var2 + var9, var3, var4, 0);
-                    var1.method_3652(var2 + var9 + 1, var3, var4, 0);
-                    var1.method_3652(var2 + var9 + 2, var3, var4, 0);
-                    var1.method_3652(var2 + var9, var3 - 1, var4, 0);
-                    var1.method_3652(var2 + var9 + 1, var3 - 1, var4, 0);
-                    var1.method_3652(var2 + var9 + 2, var3 - 1, var4, 0);
-                    var1.method_3652(var2 + var9 + 1, var3 - 2, var4, 0);
+                    var1.method_4718(var2 + var9, var3, var4, 8, 2);
+                    var1.method_4718(var2 + var9 + 1, var3, var4, 8, 2);
+                    var1.method_4718(var2 + var9 + 2, var3, var4, 8, 2);
+                    var1.method_4721(var2 + var9, var3, var4, 0, 0, 2);
+                    var1.method_4721(var2 + var9 + 1, var3, var4, 0, 0, 2);
+                    var1.method_4721(var2 + var9 + 2, var3, var4, 0, 0, 2);
+                    var1.method_4721(var2 + var9, var3 - 1, var4, 0, 0, 2);
+                    var1.method_4721(var2 + var9 + 1, var3 - 1, var4, 0, 0, 2);
+                    var1.method_4721(var2 + var9 + 2, var3 - 1, var4, 0, 0, 2);
+                    var1.method_4721(var2 + var9 + 1, var3 - 2, var4, 0, 0, 2);
                     if (!var1.isClient) {
                         WitherEntity var11 = new WitherEntity(var1);
                         var11.refreshPositionAndAngles(var2 + var9 + 1.5, var3 - 1.45, var4 + 0.5, 0.0F, 0.0F);
@@ -242,6 +244,23 @@ public class SkullBlock extends BlockWithEntity {
 
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         return var6 != null && var6 instanceof SkullBlockEntity ? ((SkullBlockEntity)var6).getSkullType() == var5 : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return Block.SOULSAND.getSideTexture(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public String method_4798() {
+        return SkullItem.field_6208[0];
     }
 }
 

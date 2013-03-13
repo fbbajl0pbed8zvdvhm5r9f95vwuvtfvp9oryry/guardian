@@ -317,12 +317,12 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         if (this.connectedCrystal != null) {
             if (this.connectedCrystal.removed) {
                 if (!this.world.isClient) {
-                    this.method_2896(this.partHead, DamageSource.field_3138, 10);
+                    this.method_2896(this.partHead, DamageSource.explosion(null), 10);
                 }
 
                 this.connectedCrystal = null;
-            } else if (this.ticksAlive % 10 == 0 && this.health < this.method_2599()) {
-                this.health++;
+            } else if (this.ticksAlive % 10 == 0 && this.method_2600() < this.method_2599()) {
+                this.method_2668(this.method_2600() + 1);
             }
         }
 
@@ -410,8 +410,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     int var13 = this.world.getBlock(var10, var11, var12);
                     if (var13 != 0) {
                         if (var13 != Block.OBSIDIAN.id && var13 != Block.END_STONE.id && var13 != Block.BEDROCK.id) {
-                            var9 = true;
-                            this.world.method_3690(var10, var11, var12, 0);
+                            var9 = this.world.method_4722(var10, var11, var12) || var9;
                         } else {
                             var8 = true;
                         }
@@ -443,7 +442,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         this.field_3751 = this.y + this.random.nextFloat() * 3.0F + 1.0;
         this.field_3752 = this.z - var6 * 5.0F + (this.random.nextFloat() - 0.5F) * 2.0F;
         this.target = null;
-        if (var2.getAttacker() instanceof PlayerEntity || var2 == DamageSource.field_3138) {
+        if (var2.getAttacker() instanceof PlayerEntity || var2.isExplosive()) {
             this.method_4531(var2, var3);
         }
 
@@ -515,29 +514,29 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
                         if (var5 < var3) {
                             if (!(var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5))) {
-                                this.world.method_3690(var6, var5, var7, Block.BEDROCK.id);
+                                this.world.method_4719(var6, var5, var7, Block.BEDROCK.id);
                             }
                         } else if (var5 > var3) {
-                            this.world.method_3690(var6, var5, var7, 0);
+                            this.world.method_4719(var6, var5, var7, 0);
                         } else if (var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                            this.world.method_3690(var6, var5, var7, Block.BEDROCK.id);
+                            this.world.method_4719(var6, var5, var7, Block.BEDROCK.id);
                         } else {
-                            this.world.method_3690(var6, var5, var7, Block.END_PORTAL.id);
+                            this.world.method_4719(var6, var5, var7, Block.END_PORTAL.id);
                         }
                     }
                 }
             }
         }
 
-        this.world.method_3690(var1, var3 + 0, var2, Block.BEDROCK.id);
-        this.world.method_3690(var1, var3 + 1, var2, Block.BEDROCK.id);
-        this.world.method_3690(var1, var3 + 2, var2, Block.BEDROCK.id);
-        this.world.method_3690(var1 - 1, var3 + 2, var2, Block.TORCH.id);
-        this.world.method_3690(var1 + 1, var3 + 2, var2, Block.TORCH.id);
-        this.world.method_3690(var1, var3 + 2, var2 - 1, Block.TORCH.id);
-        this.world.method_3690(var1, var3 + 2, var2 + 1, Block.TORCH.id);
-        this.world.method_3690(var1, var3 + 3, var2, Block.BEDROCK.id);
-        this.world.method_3690(var1, var3 + 4, var2, Block.DRAGON_EGG.id);
+        this.world.method_4719(var1, var3 + 0, var2, Block.BEDROCK.id);
+        this.world.method_4719(var1, var3 + 1, var2, Block.BEDROCK.id);
+        this.world.method_4719(var1, var3 + 2, var2, Block.BEDROCK.id);
+        this.world.method_4719(var1 - 1, var3 + 2, var2, Block.TORCH.id);
+        this.world.method_4719(var1 + 1, var3 + 2, var2, Block.TORCH.id);
+        this.world.method_4719(var1, var3 + 2, var2 - 1, Block.TORCH.id);
+        this.world.method_4719(var1, var3 + 2, var2 + 1, Block.TORCH.id);
+        this.world.method_4719(var1, var3 + 3, var2, Block.BEDROCK.id);
+        this.world.method_4719(var1, var3 + 4, var2, Block.DRAGON_EGG.id);
         EndPortalBlock.field_331 = false;
     }
 

@@ -2,16 +2,10 @@ package net.minecraft.block.dispenser;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.PotionItem;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPointer;
 
-public class PotionDispenserBehavior implements DispenserBehavior {
-    private final ItemDispenserBehavior itemDispenserBehavior;
-
-    public PotionDispenserBehavior(MinecraftServer var1) {
-        this.field_5288 = var1;
-        this.itemDispenserBehavior = new ItemDispenserBehavior();
-    }
+final class PotionDispenserBehavior implements DispenserBehavior {
+    private final ItemDispenserBehavior itemDispenserBehavior = new ItemDispenserBehavior();
 
     @Override
     public ItemStack dispense(BlockPointer var1, ItemStack var2) {

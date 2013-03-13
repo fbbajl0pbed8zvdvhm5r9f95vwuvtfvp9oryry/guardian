@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.SandBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -21,6 +24,7 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtEntities = false;
     private int fallHurtMax = 40;
     private float fallHurtAmount = 2.0F;
+    public NbtCompound tileEntityData = null;
 
     public FallingBlockEntity(World var1) {
         super(var1);
@@ -79,12 +83,12 @@ public class FallingBlockEntity extends Entity {
                 int var2 = MathHelper.floor(this.y);
                 int var3 = MathHelper.floor(this.z);
                 if (this.timeFalling == 1) {
-                    if (this.timeFalling != 1 || this.world.getBlock(var1, var2, var3) != this.field_3888) {
+                    if (this.world.getBlock(var1, var2, var3) != this.field_3888) {
                         this.remove();
                         return;
                     }
 
-                    this.world.method_3690(var1, var2, var3, 0);
+                    this.world.method_4722(var1, var2, var3);
                 }
 
                 if (this.onGround) {
@@ -94,11 +98,28 @@ public class FallingBlockEntity extends Entity {
                     if (this.world.getBlock(var1, var2, var3) != Block.PISTON_EXTENSION.id) {
                         this.remove();
                         if (!this.destroyedOnLanding
-                            && this.world.method_3602(this.field_3888, var1, var2, var3, true, 1, null)
+                            && this.world.method_3602(this.field_3888, var1, var2, var3, true, 1, null, null)
                             && !SandBlock.method_380(this.world, var1, var2 - 1, var3)
-                            && this.world.method_3683(var1, var2, var3, this.field_3888, this.field_3889)) {
+                            && this.world.method_4721(var1, var2, var3, this.field_3888, this.field_3889, 3)) {
                             if (Block.BLOCKS[this.field_3888] instanceof SandBlock) {
                                 ((SandBlock)Block.BLOCKS[this.field_3888]).method_4174(this.world, var1, var2, var3, this.field_3889);
+                            }
+
+                            if (this.tileEntityData != null && Block.BLOCKS[this.field_3888] instanceof BlockEntityProvider) {
+                                BlockEntity var4 = this.world.getBlockEntity(var1, var2, var3);
+                                if (var4 != null) {
+                                    NbtCompound var5 = new NbtCompound();
+                                    var4.toNbt(var5);
+
+                                    for (NbtElement var7 : this.tileEntityData.values()) {
+                                        if (!var7.getName().equals("x") && !var7.getName().equals("y") && !var7.getName().equals("z")) {
+                                            var5.put(var7.getName(), var7.copy());
+                                        }
+                                    }
+
+                                    var4.fromNbt(var5);
+                                    var4.markDirty();
+                                }
                             }
                         } else if (this.dropping && !this.destroyedOnLanding) {
                             this.dropItem(new ItemStack(this.field_3888, 1, Block.BLOCKS[this.field_3888].method_431(this.field_3889)), 0.0F);
@@ -143,17 +164,26 @@ public class FallingBlockEntity extends Entity {
     @Override
     protected void writeCustomDataToNbt(NbtCompound var1) {
         var1.putByte("Tile", (byte)this.field_3888);
+        var1.putInt("TileID", this.field_3888);
         var1.putByte("Data", (byte)this.field_3889);
         var1.putByte("Time", (byte)this.timeFalling);
         var1.putBoolean("DropItem", this.dropping);
         var1.putBoolean("HurtEntities", this.hurtEntities);
         var1.putFloat("FallHurtAmount", this.fallHurtAmount);
         var1.putInt("FallHurtMax", this.fallHurtMax);
+        if (this.tileEntityData != null) {
+            var1.put("TileEntityData", this.tileEntityData);
+        }
     }
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound var1) {
-        this.field_3888 = var1.getByte("Tile") & 255;
+        if (var1.contains("TileID")) {
+            this.field_3888 = var1.getInt("TileID");
+        } else {
+            this.field_3888 = var1.getByte("Tile") & 255;
+        }
+
         this.field_3889 = var1.getByte("Data") & 255;
         this.timeFalling = var1.getByte("Time") & 255;
         if (var1.contains("HurtEntities")) {
@@ -166,6 +196,10 @@ public class FallingBlockEntity extends Entity {
 
         if (var1.contains("DropItem")) {
             this.dropping = var1.getBoolean("DropItem");
+        }
+
+        if (var1.contains("TileEntityData")) {
+            this.tileEntityData = var1.getCompound("TileEntityData");
         }
 
         if (this.field_3888 == 0) {

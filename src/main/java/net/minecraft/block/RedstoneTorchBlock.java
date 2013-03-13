@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.util.class_166;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -14,11 +15,6 @@ import net.minecraft.world.World;
 public class RedstoneTorchBlock extends TorchBlock {
     private boolean lit = false;
     private static Map turnOffEntries = new HashMap();
-
-    @Override
-    public int method_396(int var1, int var2) {
-        return var1 == 1 ? Block.field_408.method_396(var1, var2) : super.method_396(var1, var2);
-    }
 
     private boolean method_346(World var1, int var2, int var3, int var4, boolean var5) {
         if (!turnOffEntries.containsKey(var1)) {
@@ -42,15 +38,15 @@ public class RedstoneTorchBlock extends TorchBlock {
         return false;
     }
 
-    protected RedstoneTorchBlock(int var1, int var2, boolean var3) {
-        super(var1, var2);
-        this.lit = var3;
+    protected RedstoneTorchBlock(int var1, boolean var2) {
+        super(var1);
+        this.lit = var2;
         this.setTickRandomly(true);
         this.setItemGroup(null);
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 2;
     }
 
@@ -83,33 +79,35 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public boolean method_426(BlockView var1, int var2, int var3, int var4, int var5) {
+    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
         if (!this.lit) {
-            return false;
+            return 0;
         } else {
             int var6 = var1.getBlockData(var2, var3, var4);
             if (var6 == 5 && var5 == 1) {
-                return false;
+                return 0;
             } else if (var6 == 3 && var5 == 3) {
-                return false;
+                return 0;
             } else if (var6 == 4 && var5 == 2) {
-                return false;
+                return 0;
+            } else if (var6 == 1 && var5 == 5) {
+                return 0;
             } else {
-                return var6 == 1 && var5 == 5 ? false : var6 != 2 || var5 != 4;
+                return var6 == 2 && var5 == 4 ? 0 : 15;
             }
         }
     }
 
     private boolean method_347(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
-        if (var5 == 5 && var1.method_3721(var2, var3 - 1, var4, 0)) {
+        if (var5 == 5 && var1.isFacePowered(var2, var3 - 1, var4, 0)) {
             return true;
-        } else if (var5 == 3 && var1.method_3721(var2, var3, var4 - 1, 2)) {
+        } else if (var5 == 3 && var1.isFacePowered(var2, var3, var4 - 1, 2)) {
             return true;
-        } else if (var5 == 4 && var1.method_3721(var2, var3, var4 + 1, 3)) {
+        } else if (var5 == 4 && var1.isFacePowered(var2, var3, var4 + 1, 3)) {
             return true;
         } else {
-            return var5 == 1 && var1.method_3721(var2 - 1, var3, var4, 4) ? true : var5 == 2 && var1.method_3721(var2 + 1, var3, var4, 5);
+            return var5 == 1 && var1.isFacePowered(var2 - 1, var3, var4, 4) ? true : var5 == 2 && var1.isFacePowered(var2 + 1, var3, var4, 5);
         }
     }
 
@@ -124,7 +122,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
         if (this.lit) {
             if (var6) {
-                var1.method_3683(var2, var3, var4, Block.REDSTONE_TORCH.id, var1.getBlockData(var2, var3, var4));
+                var1.method_4721(var2, var3, var4, Block.REDSTONE_TORCH.id, var1.getBlockData(var2, var3, var4), 3);
                 if (this.method_346(var1, var2, var3, var4, true)) {
                     var1.playSound(
                         var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F
@@ -139,19 +137,23 @@ public class RedstoneTorchBlock extends TorchBlock {
                 }
             }
         } else if (!var6 && !this.method_346(var1, var2, var3, var4, false)) {
-            var1.method_3683(var2, var3, var4, Block.LIT_REDSTONE_TORCH.id, var1.getBlockData(var2, var3, var4));
+            var1.method_4721(var2, var3, var4, Block.LIT_REDSTONE_TORCH.id, var1.getBlockData(var2, var3, var4), 3);
         }
     }
 
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        super.onNeighborUpdate(var1, var2, var3, var4, var5);
-        var1.method_3599(var2, var3, var4, this.id, this.method_473());
+        if (!this.method_4801(var1, var2, var3, var4, var5)) {
+            boolean var6 = this.method_347(var1, var2, var3, var4);
+            if (this.lit && var6 || !this.lit && !var6) {
+                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+            }
+        }
     }
 
     @Override
-    public boolean method_444(BlockView var1, int var2, int var3, int var4, int var5) {
-        return var5 == 0 ? this.method_426(var1, var2, var3, var4, var5) : false;
+    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        return var5 == 0 ? this.getWeakRedstonePower(var1, var2, var3, var4, var5) : 0;
     }
 
     @Override
@@ -192,6 +194,21 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Block.LIT_REDSTONE_TORCH.id;
+    }
+
+    @Override
+    public boolean is(int var1) {
+        return var1 == Block.REDSTONE_TORCH.id || var1 == Block.LIT_REDSTONE_TORCH.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        if (this.lit) {
+            this.side = var1.registerTexture("redtorch_lit");
+        } else {
+            this.side = var1.registerTexture("redtorch");
+        }
     }
 }
 

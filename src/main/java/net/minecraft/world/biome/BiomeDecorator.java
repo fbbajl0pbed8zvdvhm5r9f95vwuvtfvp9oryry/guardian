@@ -216,14 +216,14 @@ public class BiomeDecorator {
                 int var44 = this.field_4689 + this.random.nextInt(16) + 8;
                 int var60 = this.random.nextInt(this.random.nextInt(120) + 8);
                 int var72 = this.field_4690 + this.random.nextInt(16) + 8;
-                new SpringFeature(Block.field_334.id).method_4028(this.world, this.random, var44, var60, var72);
+                new SpringFeature(Block.FLOWING_WATER.id).method_4028(this.world, this.random, var44, var60, var72);
             }
 
             for (int var26 = 0; var26 < 20; var26++) {
                 int var45 = this.field_4689 + this.random.nextInt(16) + 8;
                 int var61 = this.random.nextInt(this.random.nextInt(this.random.nextInt(112) + 8) + 8);
                 int var73 = this.field_4690 + this.random.nextInt(16) + 8;
-                new SpringFeature(Block.field_336.id).method_4028(this.world, this.random, var45, var61, var73);
+                new SpringFeature(Block.FLOWING_LAVA.id).method_4028(this.world, this.random, var45, var61, var73);
             }
         }
     }

@@ -6,6 +6,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.world.explosion.Explosion;
 
 public class DamageSource {
     public static DamageSource FIRE = new DamageSource("inFire").setFire();
@@ -18,8 +19,6 @@ public class DamageSource {
     public static DamageSource FALL = new DamageSource("fall").setBypassesArmor();
     public static DamageSource OUT_OF_WORLD = new DamageSource("outOfWorld").setBypassesArmor().setOutOfWorld();
     public static DamageSource GENERIC = new DamageSource("generic").setBypassesArmor();
-    public static DamageSource field_3138 = new DamageSource("explosion").setScaledWithDifficulty();
-    public static DamageSource EXPLOSION = new DamageSource("explosion");
     public static DamageSource MAGIC = new DamageSource("magic").setBypassesArmor().setUsesMagic();
     public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     public static DamageSource ANVIL = new DamageSource("anvil");
@@ -31,6 +30,7 @@ public class DamageSource {
     private boolean projectile;
     private boolean scaleWithDifficulty;
     private boolean magic = false;
+    private boolean explosive = false;
     public String name;
 
     public static DamageSource mob(MobEntity var0) {
@@ -63,12 +63,27 @@ public class DamageSource {
         return new EntityDamageSource("thorns", var0).setUsesMagic();
     }
 
+    public static DamageSource explosion(Explosion var0) {
+        return var0 != null && var0.method_5487() != null
+            ? new EntityDamageSource("explosion.player", var0.method_5487()).setScaledWithDifficulty().setExplosive()
+            : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
+    }
+
     public boolean isProjectile() {
         return this.projectile;
     }
 
     public DamageSource setProjectile() {
         this.projectile = true;
+        return this;
+    }
+
+    public boolean isExplosive() {
+        return this.explosive;
+    }
+
+    public DamageSource setExplosive() {
+        this.explosive = true;
         return this;
     }
 
@@ -112,8 +127,13 @@ public class DamageSource {
         return this;
     }
 
-    public String method_2420(PlayerEntity var1) {
-        return CommonI18n.translate("death." + this.name, var1.username);
+    public String method_5371(MobEntity var1) {
+        MobEntity var2 = var1.method_5390();
+        String var3 = "death.attack." + this.name;
+        String var4 = var3 + ".player";
+        return var2 != null && CommonI18n.hasTranslation(var4)
+            ? CommonI18n.translate(var4, var1.getLocalizationKey(), var2.getLocalizationKey())
+            : CommonI18n.translate(var3, var1.getLocalizationKey());
     }
 
     public boolean isFire() {

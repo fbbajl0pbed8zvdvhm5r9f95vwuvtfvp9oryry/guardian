@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.mob.SilverfishEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -14,18 +16,24 @@ public class InfestedBlock extends Block {
     public static final String[] field_329 = new String[]{"stone", "cobble", "brick"};
 
     public InfestedBlock(int var1) {
-        super(var1, 1, Material.CLAY);
+        super(var1, Material.CLAY);
         this.setStrength(0.0F);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var2 == 1) {
-            return Block.STONE_BRICKS.field_439;
+            return Block.STONE_BRICKS.getSideTexture(var1);
         } else {
-            return var2 == 2 ? Block.STONE_BRICK.field_439 : Block.STONE_BLOCK.field_439;
+            return var2 == 2 ? Block.STONE_BRICK.getSideTexture(var1) : Block.STONE_BLOCK.getSideTexture(var1);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 
     @Override

@@ -51,7 +51,7 @@ public class class_56 extends class_53 {
             this.boundingBox.move(0, this.field_105 - this.boundingBox.maxY + 3, 0);
         }
 
-        this.method_62(var1, var3, 1, 0, 1, 4, 12, 4, Block.STONE_BRICKS.id, Block.field_334.id, false);
+        this.method_62(var1, var3, 1, 0, 1, 4, 12, 4, Block.STONE_BRICKS.id, Block.FLOWING_WATER.id, false);
         this.method_56(var1, 0, 0, 2, 12, 2, var3);
         this.method_56(var1, 0, 0, 3, 12, 2, var3);
         this.method_56(var1, 0, 0, 2, 12, 3, var3);

@@ -59,7 +59,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
             if (this.world.getBlock(var2, var3, var4) == 0
                 && this.world.getBiome(var2, var4).getTemperatureValue() < 0.8F
                 && Block.SNOW_LAYER.canPlaceBlockAt(this.world, var2, var3, var4)) {
-                this.world.method_3690(var2, var3, var4, Block.SNOW_LAYER.id);
+                this.world.method_4719(var2, var3, var4, Block.SNOW_LAYER.id);
             }
         }
     }
@@ -79,15 +79,15 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     @Override
-    public void method_4552(MobEntity var1) {
-        SnowballEntity var2 = new SnowballEntity(this.world, this);
-        double var3 = var1.x - this.x;
-        double var5 = var1.y + var1.getEyeHeight() - 1.1F - var2.y;
-        double var7 = var1.z - this.z;
-        float var9 = MathHelper.sqrt(var3 * var3 + var7 * var7) * 0.2F;
-        var2.setVelocity(var3, var5 + var9, var7, 1.6F, 12.0F);
+    public void method_4552(MobEntity var1, float var2) {
+        SnowballEntity var3 = new SnowballEntity(this.world, this);
+        double var4 = var1.x - this.x;
+        double var6 = var1.y + var1.getEyeHeight() - 1.1F - var3.y;
+        double var8 = var1.z - this.z;
+        float var10 = MathHelper.sqrt(var4 * var4 + var8 * var8) * 0.2F;
+        var3.setVelocity(var4, var6 + var10, var8, 1.6F, 12.0F);
         this.playSound("random.bow", 1.0F, 1.0F / (this.method_2618().nextFloat() * 0.4F + 0.8F));
-        this.world.spawnEntity(var2);
+        this.world.spawnEntity(var3);
     }
 }
 

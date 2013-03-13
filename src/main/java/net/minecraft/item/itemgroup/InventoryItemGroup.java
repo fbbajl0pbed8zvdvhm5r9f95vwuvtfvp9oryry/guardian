@@ -12,7 +12,7 @@ final class InventoryItemGroup extends ItemGroup {
     @Environment(EnvType.CLIENT)
     @Override
     public int getIconMeta() {
-        return Block.field_407.id;
+        return Block.CHEST.id;
     }
 }
 

@@ -60,8 +60,7 @@ public class OtherClientPlayerEntity extends PlayerEntity {
 
     @Override
     public void method_2510() {
-        this.field_4008 = "http://skins.minecraft.net/MinecraftCloaks/" + ChatUtil.stripTextFormat(this.username) + ".png";
-        this.field_3236 = this.field_4008;
+        this.field_3236 = "http://skins.minecraft.net/MinecraftCloaks/" + ChatUtil.stripTextFormat(this.username) + ".png";
     }
 
     @Override

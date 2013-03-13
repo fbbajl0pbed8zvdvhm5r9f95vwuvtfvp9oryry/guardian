@@ -147,12 +147,12 @@ public class Stats {
     }
 
     private static void method_2272(Stat[] var0) {
-        method_2273(var0, Block.WATER.id, Block.field_334.id);
+        method_2273(var0, Block.WATER.id, Block.FLOWING_WATER.id);
         method_2273(var0, Block.LAVA.id, Block.LAVA.id);
         method_2273(var0, Block.JACK_O_LANTERN.id, Block.PUMPKIN.id);
         method_2273(var0, Block.LIT_FURNACE.id, Block.FURNACE.id);
         method_2273(var0, Block.LIT_REDSTONE_ORE.id, Block.REDSTONE_ORE.id);
-        method_2273(var0, Block.field_448.id, Block.field_447.id);
+        method_2273(var0, Block.POWERED_REPEATER.id, Block.UNPOWERED_REPEATER.id);
         method_2273(var0, Block.LIT_REDSTONE_TORCH.id, Block.REDSTONE_TORCH.id);
         method_2273(var0, Block.RED_MUSHROOM.id, Block.BROWN_MUSHROOM.id);
         method_2273(var0, Block.DOUBLE_STONE_SLAB.id, Block.STONE_SLAB.id);

@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.ServerInfo;
+import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
 class class_378 extends Thread {
@@ -19,23 +20,23 @@ class class_378 extends Thread {
     @Override
     public void run() {
         try {
-            this.field_1201.label = "§8Polling..";
+            this.field_1201.label = Formatting.DARK_GRAY + "Polling..";
             long var1 = System.nanoTime();
             MultiplayerScreen.method_1001(this.field_1201);
             long var3 = System.nanoTime();
             this.field_1201.ping = (var3 - var1) / 1000000L;
         } catch (UnknownHostException var28) {
             this.field_1201.ping = -1L;
-            this.field_1201.label = "§4Can't resolve hostname";
+            this.field_1201.label = Formatting.DARK_RED + "Can't resolve hostname";
         } catch (SocketTimeoutException var29) {
             this.field_1201.ping = -1L;
-            this.field_1201.label = "§4Can't reach server";
+            this.field_1201.label = Formatting.DARK_RED + "Can't reach server";
         } catch (ConnectException var30) {
             this.field_1201.ping = -1L;
-            this.field_1201.label = "§4Can't reach server";
+            this.field_1201.label = Formatting.DARK_RED + "Can't reach server";
         } catch (IOException var31) {
             this.field_1201.ping = -1L;
-            this.field_1201.label = "§4Communication error";
+            this.field_1201.label = Formatting.DARK_RED + "Communication error";
         } catch (Exception var32) {
             this.field_1201.ping = -1L;
             this.field_1201.label = "ERROR: " + var32.getClass();

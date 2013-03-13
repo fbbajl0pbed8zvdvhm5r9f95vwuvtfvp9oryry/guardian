@@ -27,7 +27,7 @@ public class PlayerInteractBlockC2SPacket extends Packet {
         this.y = var2;
         this.z = var3;
         this.side = var4;
-        this.stack = var5;
+        this.stack = var5 != null ? var5.copy() : null;
         this.field_2683 = var6;
         this.field_2684 = var7;
         this.field_2685 = var8;

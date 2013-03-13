@@ -47,9 +47,9 @@ public class RedstoneItem extends Item {
             return false;
         }
 
-        if (Block.field_408.canPlaceBlockAt(var3, var4, var5, var6)) {
+        if (Block.REDSTONE_WIRE.canPlaceBlockAt(var3, var4, var5, var6)) {
             var1.count--;
-            var3.method_3690(var4, var5, var6, Block.field_408.id);
+            var3.method_4719(var4, var5, var6, Block.REDSTONE_WIRE.id);
         }
 
         return true;

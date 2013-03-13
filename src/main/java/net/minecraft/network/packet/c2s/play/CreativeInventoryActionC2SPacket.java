@@ -18,7 +18,7 @@ public class CreativeInventoryActionC2SPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public CreativeInventoryActionC2SPacket(int var1, ItemStack var2) {
         this.slot = var1;
-        this.stack = var2;
+        this.stack = var2 != null ? var2.copy() : null;
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.TextureManager;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Tessellator;
@@ -75,6 +76,8 @@ import net.minecraft.entity.thrown.PotionEntity;
 import net.minecraft.entity.thrown.SnowballEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -95,6 +98,7 @@ public class EntityRenderDispatcher {
     public HeldItemRenderer heldItemRenderer;
     public World world;
     public MobEntity cameraEntity;
+    public MobEntity field_5949;
     public float yaw;
     public float pitch;
     public GameOptions options;
@@ -138,13 +142,13 @@ public class EntityRenderDispatcher {
         this.renderers.put(PaintingEntity.class, new PaintingEntityRenderer());
         this.renderers.put(ItemFrameEntity.class, new ItemFrameEntityRenderer());
         this.renderers.put(AbstractArrowEntity.class, new BaseArrowEntityRenderer());
-        this.renderers.put(SnowballEntity.class, new FlyingItemEntityRenderer(Item.SNOWBALL.method_3343(0)));
-        this.renderers.put(EnderPearlEntity.class, new FlyingItemEntityRenderer(Item.ENDER_PEARL.method_3343(0)));
-        this.renderers.put(EyeOfEnderEntity.class, new FlyingItemEntityRenderer(Item.EYE_OF_ENDER.method_3343(0)));
-        this.renderers.put(EggEntity.class, new FlyingItemEntityRenderer(Item.EGG.method_3343(0)));
-        this.renderers.put(PotionEntity.class, new FlyingItemEntityRenderer(154));
-        this.renderers.put(ExperienceBottleEntity.class, new FlyingItemEntityRenderer(Item.XP_BOTTLE.method_3343(0)));
-        this.renderers.put(FireworkRocketEntity.class, new FlyingItemEntityRenderer(Item.FIREWORKS.method_3343(0)));
+        this.renderers.put(SnowballEntity.class, new FlyingItemEntityRenderer(Item.SNOWBALL));
+        this.renderers.put(EnderPearlEntity.class, new FlyingItemEntityRenderer(Item.ENDER_PEARL));
+        this.renderers.put(EyeOfEnderEntity.class, new FlyingItemEntityRenderer(Item.EYE_OF_ENDER));
+        this.renderers.put(EggEntity.class, new FlyingItemEntityRenderer(Item.EGG));
+        this.renderers.put(PotionEntity.class, new FlyingItemEntityRenderer(Item.POTION, 16384));
+        this.renderers.put(ExperienceBottleEntity.class, new FlyingItemEntityRenderer(Item.XP_BOTTLE));
+        this.renderers.put(FireworkRocketEntity.class, new FlyingItemEntityRenderer(Item.FIREWORKS));
         this.renderers.put(FireballEntity.class, new FireballEntityRenderer(2.0F));
         this.renderers.put(SmallFireballEntity.class, new FireballEntityRenderer(0.5F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullEntityRenderer());
@@ -152,6 +156,8 @@ public class EntityRenderDispatcher {
         this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbEntityRenderer());
         this.renderers.put(TntEntity.class, new TntEntityRenderer());
         this.renderers.put(FallingBlockEntity.class, new FallingBlockEntityRenderer());
+        this.renderers.put(TntMinecartEntity.class, new TntMinecartEntityRenderer());
+        this.renderers.put(SpawnerMinecartEntity.class, new SpawnerMinecartEntityRenderer());
         this.renderers.put(AbstractMinecartEntity.class, new MinecartEntityRenderer());
         this.renderers.put(BoatEntity.class, new BoatEntityRenderer());
         this.renderers.put(FishingBobberEntity.class, new FishingBobberEntityRenderer());
@@ -176,32 +182,33 @@ public class EntityRenderDispatcher {
         return this.getRenderer(var1.getClass());
     }
 
-    public void initialize(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, GameOptions var5, float var6) {
+    public void method_1523(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, MobEntity var5, GameOptions var6, float var7) {
         this.world = var1;
         this.textureManager = var2;
-        this.options = var5;
+        this.options = var6;
         this.cameraEntity = var4;
+        this.field_5949 = var5;
         this.textRenderer = var3;
         if (var4.method_2641()) {
-            int var7 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
-            if (var7 == Block.BED.id) {
-                int var8 = var1.getBlockData(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
-                int var9 = var8 & 3;
-                this.yaw = var9 * 90 + 180;
+            int var8 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+            if (var8 == Block.BED.id) {
+                int var9 = var1.getBlockData(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+                int var10 = var9 & 3;
+                this.yaw = var10 * 90 + 180;
                 this.pitch = 0.0F;
             }
         } else {
-            this.yaw = var4.prevYaw + (var4.yaw - var4.prevYaw) * var6;
-            this.pitch = var4.prevPitch + (var4.pitch - var4.prevPitch) * var6;
+            this.yaw = var4.prevYaw + (var4.yaw - var4.prevYaw) * var7;
+            this.pitch = var4.prevPitch + (var4.pitch - var4.prevPitch) * var7;
         }
 
-        if (var5.perspective == 2) {
+        if (var6.perspective == 2) {
             this.yaw += 180.0F;
         }
 
-        this.cameraX = var4.prevTickX + (var4.x - var4.prevTickX) * var6;
-        this.cameraY = var4.prevTickY + (var4.y - var4.prevTickY) * var6;
-        this.cameraZ = var4.prevTickZ + (var4.z - var4.prevTickZ) * var6;
+        this.cameraX = var4.prevTickX + (var4.x - var4.prevTickX) * var7;
+        this.cameraY = var4.prevTickY + (var4.y - var4.prevTickY) * var7;
+        this.cameraZ = var4.prevTickZ + (var4.z - var4.prevTickZ) * var7;
     }
 
     public void render(Entity var1, float var2) {
@@ -323,6 +330,12 @@ public class EntityRenderDispatcher {
 
     public TextRenderer getTextRenderer() {
         return this.textRenderer;
+    }
+
+    public void method_5175(TextureRegistry var1) {
+        for (EntityRenderer var3 : this.renderers.values()) {
+            var3.method_5176(var1);
+        }
     }
 }
 

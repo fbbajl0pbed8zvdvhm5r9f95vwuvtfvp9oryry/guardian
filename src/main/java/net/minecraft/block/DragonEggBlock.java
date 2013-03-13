@@ -10,19 +10,19 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DragonEggBlock extends Block {
-    public DragonEggBlock(int var1, int var2) {
-        super(var1, var2, Material.EGG);
+    public DragonEggBlock(int var1) {
+        super(var1, Material.EGG);
         this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 1.0F, 0.9375F);
     }
 
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
-        var1.method_3599(var2, var3, var4, this.id, this.method_473());
+        var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
     }
 
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        var1.method_3599(var2, var3, var4, this.id, this.method_473());
+        var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
     }
 
     @Override
@@ -37,14 +37,14 @@ public class DragonEggBlock extends Block {
                 FallingBlockEntity var6 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id);
                 var1.spawnEntity(var6);
             } else {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
 
                 while (SandBlock.method_380(var1, var2, var3 - 1, var4) && var3 > 0) {
                     var3--;
                 }
 
                 if (var3 > 0) {
-                    var1.method_3690(var2, var3, var4, this.id);
+                    var1.method_4721(var2, var3, var4, this.id, 0, 2);
                 }
             }
         }
@@ -69,8 +69,8 @@ public class DragonEggBlock extends Block {
                 int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
                 if (var1.getBlock(var6, var7, var8) == 0) {
                     if (!var1.isClient) {
-                        var1.method_3683(var6, var7, var8, this.id, var1.getBlockData(var2, var3, var4));
-                        var1.method_3690(var2, var3, var4, 0);
+                        var1.method_4721(var6, var7, var8, this.id, var1.getBlockData(var2, var3, var4), 2);
+                        var1.method_4722(var2, var3, var4);
                     } else {
                         short var9 = 128;
 
@@ -93,7 +93,7 @@ public class DragonEggBlock extends Block {
     }
 
     @Override
-    public int method_473() {
+    public int getTickRate(World var1) {
         return 5;
     }
 

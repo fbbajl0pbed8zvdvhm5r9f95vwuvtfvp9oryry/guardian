@@ -5,41 +5,41 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import net.minecraft.util.logging.LogManager;
 
 public class AbstractPropertiesHandler {
-    public static Logger field_2722 = Logger.getLogger("Minecraft");
-    private Properties properties = new Properties();
-    private File propertyFile;
+    private final Properties properties = new Properties();
+    private final LogManager field_6080;
+    private final File propertyFile;
 
-    public AbstractPropertiesHandler(File var1) {
+    public AbstractPropertiesHandler(File var1, LogManager var2) {
         this.propertyFile = var1;
+        this.field_6080 = var2;
         if (var1.exists()) {
-            FileInputStream var2 = null;
+            FileInputStream var3 = null;
 
             try {
-                var2 = new FileInputStream(var1);
-                this.properties.load(var2);
-            } catch (Exception var12) {
-                field_2722.log(Level.WARNING, "Failed to load " + var1, var12);
+                var3 = new FileInputStream(var1);
+                this.properties.load(var3);
+            } catch (Exception var13) {
+                var2.warn("Failed to load " + var1, var13);
                 this.generate();
             } finally {
-                if (var2 != null) {
+                if (var3 != null) {
                     try {
-                        var2.close();
-                    } catch (IOException var11) {
+                        var3.close();
+                    } catch (IOException var12) {
                     }
                 }
             }
         } else {
-            field_2722.log(Level.WARNING, var1 + " does not exist");
+            var2.warn(var1 + " does not exist");
             this.generate();
         }
     }
 
     public void generate() {
-        field_2722.log(Level.INFO, "Generating new properties file");
+        this.field_6080.info("Generating new properties file");
         this.save();
     }
 
@@ -50,7 +50,7 @@ public class AbstractPropertiesHandler {
             var1 = new FileOutputStream(this.propertyFile);
             this.properties.store(var1, "Minecraft server properties");
         } catch (Exception var11) {
-            field_2722.log(Level.WARNING, "Failed to save " + this.propertyFile, var11);
+            this.field_6080.warn("Failed to save " + this.propertyFile, var11);
             this.generate();
         } finally {
             if (var1 != null) {

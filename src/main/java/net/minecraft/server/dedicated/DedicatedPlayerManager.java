@@ -30,7 +30,9 @@ public class DedicatedPlayerManager extends PlayerManager {
         this.loadOpList();
         this.loadWhitelist();
         this.saveOpList();
-        this.saveWhitelist();
+        if (!this.field_2730.exists()) {
+            this.saveWhitelist();
+        }
     }
 
     @Override
@@ -81,7 +83,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var3) {
-            LOGGER.warning("Failed to load operators list: " + var3);
+            this.getServer().getLogManager().warn("Failed to load operators list: " + var3);
         }
     }
 
@@ -95,7 +97,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var4) {
-            LOGGER.warning("Failed to save operators list: " + var4);
+            this.getServer().getLogManager().warn("Failed to save operators list: " + var4);
         }
     }
 
@@ -111,7 +113,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var3) {
-            LOGGER.warning("Failed to load white-list: " + var3);
+            this.getServer().getLogManager().warn("Failed to load white-list: " + var3);
         }
     }
 
@@ -125,7 +127,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var4) {
-            LOGGER.warning("Failed to save white-list: " + var4);
+            this.getServer().getLogManager().warn("Failed to save white-list: " + var4);
         }
     }
 

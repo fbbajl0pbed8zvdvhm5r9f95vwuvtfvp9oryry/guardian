@@ -2,8 +2,6 @@ package net.minecraft.client;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
@@ -14,7 +12,7 @@ import net.minecraft.util.ChatUtil;
 
 @Environment(EnvType.CLIENT)
 public class class_373 {
-    public static final Pattern field_1173 = Pattern.compile("^(?:(https?)://)?([-\\w_\\.]{2,}\\.[a-z]{2,3})(/\\S*)?$");
+    public static final Pattern field_1173 = Pattern.compile("^(?:(https?)://)?([-\\w_\\.]{2,}\\.[a-z]{2,4})(/\\S*)?$");
     private final TextRenderer textRenderer;
     private final ChatHudLine messageLine;
     private final int field_1176;
@@ -51,7 +49,7 @@ public class class_373 {
 
                 return new URI(var3);
             } catch (URISyntaxException var4) {
-                Logger.getLogger("Minecraft").log(Level.SEVERE, "Couldn't create URI from chat", var4);
+                Minecraft.getMinecraft().getLogManager().severe("Couldn't create URI from chat", var4);
             }
         }
 

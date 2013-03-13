@@ -39,16 +39,15 @@ class class_1319 extends ListWidget {
     }
 
     private void method_4238(int var1, int var2, int var3, int var4) {
-        int var5 = this.field_5071.mc.textureManager.getTextureFromPath("/gui/slot.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_5071.mc.textureManager.bindTexture(var5);
-        Tessellator var10 = Tessellator.INSTANCE;
-        var10.begin();
-        var10.vertex(var1 + 0, var2 + 18, this.field_5071.zOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var10.vertex(var1 + 18, var2 + 18, this.field_5071.zOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var10.vertex(var1 + 18, var2 + 0, this.field_5071.zOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var10.vertex(var1 + 0, var2 + 0, this.field_5071.zOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var10.end();
+        this.field_5071.mc.textureManager.method_5146("/gui/slot.png");
+        Tessellator var9 = Tessellator.INSTANCE;
+        var9.begin();
+        var9.vertex(var1 + 0, var2 + 18, this.field_5071.zOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 18, this.field_5071.zOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 0, this.field_5071.zOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 0, this.field_5071.zOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.end();
     }
 
     @Override

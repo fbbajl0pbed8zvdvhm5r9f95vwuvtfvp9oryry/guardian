@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import javax.swing.JPanel;
@@ -20,14 +21,12 @@ import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
 import net.minecraft.client.color.world.FoliageColors;
 import net.minecraft.client.color.world.GrassColors;
-import net.minecraft.client.color.world.WaterColors;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.AchievementNotification;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -51,8 +50,6 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.sound.SoundSystem;
-import net.minecraft.client.texture.ClockSprite;
-import net.minecraft.client.texture.CompassSprite;
 import net.minecraft.client.texture.TexturePackManager;
 import net.minecraft.client.util.AnError;
 import net.minecraft.client.util.GlAllocationUtils;
@@ -94,6 +91,8 @@ import net.minecraft.util.crash.provider.client.ResourcePackProvider;
 import net.minecraft.util.crash.provider.client.TickingScreenNameProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
+import net.minecraft.util.logging.LogManager;
+import net.minecraft.util.logging.LogManagerImpl;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
@@ -120,6 +119,7 @@ import org.lwjgl.util.glu.GLU;
 @Environment(EnvType.CLIENT)
 public abstract class Minecraft implements Runnable, Snoopable {
     public static byte[] memoryReservedForCrash = new byte[10485760];
+    private final LogManager logManager;
     private ServerInfo currentServerEntry;
     private static Minecraft instance;
     public ClientPlayerInteractionManager interactionManager;
@@ -134,6 +134,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
     public WorldRenderer worldRenderer;
     public ControllablePlayerEntity playerEntity;
     public MobEntity cameraEntity;
+    public MobEntity field_6123;
     public ParticleManager particleManager;
     public Session session = null;
     public String host;
@@ -168,8 +169,6 @@ public abstract class Minecraft implements Runnable, Snoopable {
     public StatHandler statHandler;
     private String serverAddress;
     private int serverPort;
-    private class_590 field_3792 = new class_590();
-    private class_587 field_3793 = new class_587();
     boolean field_3764 = false;
     public boolean focused = false;
     long sysTime = getTime();
@@ -188,6 +187,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
     private String openProfilerSection = "root";
 
     public Minecraft(Canvas var1, MinecraftApplet var2, int var3, int var4, boolean var5) {
+        this.logManager = new LogManagerImpl("Minecraft-Client", " [CLIENT]", new File(getGameFolder(), "output-client.log").getAbsolutePath());
         Stats.method_2269();
         this.tempHeight = var4;
         this.windowFocused = var5;
@@ -199,6 +199,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         this.height = var4;
         this.windowFocused = var5;
         instance = this;
+        net.minecraft.client.texture.TextureManager.method_5226();
     }
 
     private void initializeTimerHackThread() {
@@ -249,8 +250,8 @@ public abstract class Minecraft implements Runnable, Snoopable {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.4.7");
-        System.out.println("LWJGL Version: " + Sys.getVersion());
+        Display.setTitle("Minecraft Minecraft 1.5");
+        this.getLogManager().info("LWJGL Version: " + Sys.getVersion());
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -275,12 +276,11 @@ public abstract class Minecraft implements Runnable, Snoopable {
         this.textRenderer = new TextRenderer(this.options, "/font/default.png", this.textureManager, false);
         this.shadowTextRenderer = new TextRenderer(this.options, "/font/alternate.png", this.textureManager, false);
         if (this.options.language != null) {
-            Language.getInstance().setCode(this.options.language);
+            Language.getInstance().method_631(this.options.language, false);
             this.textRenderer.setUnicode(Language.getInstance().method_638());
             this.textRenderer.setRightToLeft(Language.hasSpecialCharacters(this.options.language));
         }
 
-        WaterColors.setColorMap(this.textureManager.getTexturePackResource("/misc/watercolor.png"));
         GrassColors.setColorMap(this.textureManager.getTexturePackResource("/misc/grasscolor.png"));
         FoliageColors.setColorMap(this.textureManager.getTexturePackResource("/misc/foliagecolor.png"));
         this.gameRenderer = new GameRenderer(this);
@@ -304,16 +304,8 @@ public abstract class Minecraft implements Runnable, Snoopable {
         GL11.glMatrixMode(5888);
         this.setGlErrorMessage("Startup");
         this.soundSystem.reload(this.options);
-        this.textureManager.method_1416(this.field_3793);
-        this.textureManager.method_1416(this.field_3792);
-        this.textureManager.method_1416(new NetherPortalSprite());
-        this.textureManager.method_1416(new CompassSprite(this));
-        this.textureManager.method_1416(new ClockSprite(this));
-        this.textureManager.method_1416(new class_589());
-        this.textureManager.method_1416(new class_586());
-        this.textureManager.method_1416(new FireSprite(0));
-        this.textureManager.method_1416(new FireSprite(1));
         this.worldRenderer = new WorldRenderer(this, this.textureManager);
+        this.textureManager.method_5147();
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
 
@@ -326,7 +318,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         this.setGlErrorMessage("Post startup");
         this.inGameHud = new InGameHud(this);
         if (this.serverAddress != null) {
-            this.openScreen(new ConnectScreen(this, this.serverAddress, this.serverPort));
+            this.openScreen(new ConnectScreen(new TitleScreen(), this, this.serverAddress, this.serverPort));
         } else {
             this.openScreen(new TitleScreen());
         }
@@ -352,7 +344,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         GL11.glEnable(3553);
         GL11.glDisable(2912);
         Tessellator var2 = Tessellator.INSTANCE;
-        GL11.glBindTexture(3553, this.textureManager.getTextureFromPath("/title/mojang.png"));
+        this.textureManager.method_5146("/title/mojang.png");
         var2.begin();
         var2.color(16777215);
         var2.vertex(0.0, this.height, 0.0, 0.0, 0.0);
@@ -446,34 +438,32 @@ public abstract class Minecraft implements Runnable, Snoopable {
     }
 
     public void openScreen(Screen var1) {
-        if (!(this.currentScreen instanceof FatalErrorScreen)) {
-            if (this.currentScreen != null) {
-                this.currentScreen.removed();
-            }
+        if (this.currentScreen != null) {
+            this.currentScreen.removed();
+        }
 
-            this.statHandler.method_1739();
-            if (var1 == null && this.world == null) {
-                var1 = new TitleScreen();
-            } else if (var1 == null && this.playerEntity.method_2600() <= 0) {
-                var1 = new DeathScreen();
-            }
+        this.statHandler.method_1739();
+        if (var1 == null && this.world == null) {
+            var1 = new TitleScreen();
+        } else if (var1 == null && this.playerEntity.method_2600() <= 0) {
+            var1 = new DeathScreen();
+        }
 
-            if (var1 instanceof TitleScreen) {
-                this.options.debugEnabled = false;
-                this.inGameHud.getChatHud().clear();
-            }
+        if (var1 instanceof TitleScreen) {
+            this.options.debugEnabled = false;
+            this.inGameHud.getChatHud().clear();
+        }
 
-            this.currentScreen = var1;
-            if (var1 != null) {
-                this.grabMouse();
-                Window var2 = new Window(this.options, this.width, this.height);
-                int var3 = var2.getWidth();
-                int var4 = var2.getHeight();
-                var1.method_1028(this, var3, var4);
-                this.skipGameRender = false;
-            } else {
-                this.closeScreen();
-            }
+        this.currentScreen = var1;
+        if (var1 != null) {
+            this.grabMouse();
+            Window var2 = new Window(this.options, this.width, this.height);
+            int var3 = var2.getWidth();
+            int var4 = var2.getHeight();
+            var1.method_1028(this, var3, var4);
+            this.skipGameRender = false;
+        } else {
+            this.closeScreen();
         }
     }
 
@@ -481,9 +471,9 @@ public abstract class Minecraft implements Runnable, Snoopable {
         int var2 = GL11.glGetError();
         if (var2 != 0) {
             String var3 = GLU.gluErrorString(var2);
-            System.out.println("########## GL ERROR ##########");
-            System.out.println("@ " + var1);
-            System.out.println(var2 + ": " + var3);
+            this.getLogManager().severe("########## GL ERROR ##########");
+            this.getLogManager().severe("@ " + var1);
+            this.getLogManager().severe(var2 + ": " + var3);
         }
     }
 
@@ -498,7 +488,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             } catch (Exception var9) {
             }
 
-            System.out.println("Stopping!");
+            this.getLogManager().info("Stopping!");
 
             try {
                 this.connect(null);
@@ -1051,7 +1041,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             this.interactionManager.tick();
         }
 
-        GL11.glBindTexture(3553, this.textureManager.getTextureFromPath("/terrain.png"));
+        this.textureManager.method_5146("/terrain.png");
         this.profiler.swap("textures");
         if (!this.paused) {
             this.textureManager.method_1414();
@@ -1180,6 +1170,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
                             if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
                                 this.textureManager.updateAnaglyph3D();
+                                this.worldRenderer.reload();
                             }
 
                             if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
@@ -1365,7 +1356,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
     }
 
     private void forceReload() {
-        System.out.println("FORCING RELOAD!");
+        this.getLogManager().info("FORCING RELOAD!");
         if (this.soundSystem != null) {
             this.soundSystem.stopAll();
         }
@@ -1500,6 +1491,8 @@ public abstract class Minecraft implements Runnable, Snoopable {
             this.soundSystem.getBackgroundMusic(var1, var2);
         } else if (var4.equalsIgnoreCase("music") || var4.equalsIgnoreCase("newmusic")) {
             this.soundSystem.getMusic(var1, var2);
+        } else if (var4.equalsIgnoreCase("lang")) {
+            Language.getInstance().method_5274(var1, var2);
         }
     }
 
@@ -1561,69 +1554,81 @@ public abstract class Minecraft implements Runnable, Snoopable {
         boolean var3 = true;
         boolean var4 = false;
         String var5 = "Player" + getTime() % 1000L;
+        String var6 = var5;
         if (var0.length > 0) {
-            var5 = var0[0];
+            var6 = var0[0];
         }
 
-        String var6 = "-";
+        String var7 = "-";
         if (var0.length > 1) {
-            var6 = var0[1];
+            var7 = var0[1];
         }
 
-        for (int var7 = 2; var7 < var0.length; var7++) {
-            String var8 = var0[var7];
-            String var9 = var7 == var0.length - 1 ? null : var0[var7 + 1];
-            boolean var10 = false;
-            if (var8.equals("-demo") || var8.equals("--demo")) {
+        ArrayList var8 = new ArrayList();
+
+        for (int var9 = 2; var9 < var0.length; var9++) {
+            String var10 = var0[var9];
+            String var11 = var9 == var0.length - 1 ? null : var0[var9 + 1];
+            boolean var12 = false;
+            if (var10.equals("-demo") || var10.equals("--demo")) {
                 var2 = true;
-            } else if (var8.equals("--applet")) {
+            } else if (var10.equals("--applet")) {
                 var3 = false;
-            } else if (var8.equals("--password") && var9 != null) {
-                String[] var11 = NetworkUtils.method_4414(var5, var9);
-                if (var11 != null) {
-                    var5 = var11[0];
-                    var6 = var11[1];
-                    System.out.println("Logged in insecurely as " + var5 + " - sessionId is " + var6);
+            } else if (var10.equals("--password") && var11 != null) {
+                String[] var13 = NetworkUtils.method_5329(null, var6, var11);
+                if (var13 != null) {
+                    var6 = var13[0];
+                    var7 = var13[1];
+                    var8.add("Logged in insecurely as " + var6);
                 } else {
-                    System.out.println("Could not log in as " + var5 + " with given password");
+                    var8.add("Could not log in as " + var6 + " with given password");
                 }
 
-                var10 = true;
+                var12 = true;
             }
 
-            if (var10) {
-                var7++;
+            if (var12) {
+                var9++;
             }
+        }
+
+        if (var6.contains("@") && var7.length() <= 1) {
+            var6 = var5;
         }
 
         var1.put("demo", "" + var2);
         var1.put("stand-alone", "" + var3);
-        var1.put("username", var5);
+        var1.put("username", var6);
         var1.put("fullscreen", "" + var4);
-        var1.put("sessionid", var6);
-        Frame var12 = new Frame();
-        var12.setTitle("Minecraft");
-        var12.setBackground(Color.BLACK);
-        JPanel var13 = new JPanel();
-        var12.setLayout(new BorderLayout());
-        var13.setPreferredSize(new Dimension(854, 480));
-        var12.add(var13, "Center");
-        var12.pack();
-        var12.setLocationRelativeTo(null);
-        var12.setVisible(true);
-        var12.addWindowListener(new MinecraftWindowEventListener());
-        MinecraftAppletStub var14 = new MinecraftAppletStub(var1);
-        MinecraftApplet var15 = new MinecraftApplet();
-        var15.setStub(var14);
-        var14.setLayout(new BorderLayout());
-        var14.add(var15, "Center");
-        var14.validate();
-        var12.removeAll();
-        var12.setLayout(new BorderLayout());
-        var12.add(var14, "Center");
-        var12.validate();
-        var15.init();
-        var15.start();
+        var1.put("sessionid", var7);
+        Frame var15 = new Frame();
+        var15.setTitle("Minecraft");
+        var15.setBackground(Color.BLACK);
+        JPanel var16 = new JPanel();
+        var15.setLayout(new BorderLayout());
+        var16.setPreferredSize(new Dimension(854, 480));
+        var15.add(var16, "Center");
+        var15.pack();
+        var15.setLocationRelativeTo(null);
+        var15.setVisible(true);
+        var15.addWindowListener(new MinecraftWindowEventListener());
+        MinecraftAppletStub var17 = new MinecraftAppletStub(var1);
+        MinecraftApplet var18 = new MinecraftApplet();
+        var18.setStub(var17);
+        var17.setLayout(new BorderLayout());
+        var17.add(var18, "Center");
+        var17.validate();
+        var15.removeAll();
+        var15.setLayout(new BorderLayout());
+        var15.add(var17, "Center");
+        var15.validate();
+        var18.init();
+
+        for (String var14 : var8) {
+            getMinecraft().getLogManager().info(var14);
+        }
+
+        var18.start();
         Runtime.getRuntime().addShutdownHook(new MinecraftShutdownHook());
     }
 
@@ -1636,11 +1641,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
     }
 
     public static boolean isAmbientOcclusionEnabled() {
-        return instance != null && instance.options.ambientOcculsion;
-    }
-
-    public static boolean isDebugEnabled() {
-        return instance != null && instance.options.debugEnabled;
+        return instance != null && instance.options.ao != 0;
     }
 
     public boolean isCommand(String var1) {
@@ -1688,10 +1689,14 @@ public abstract class Minecraft implements Runnable, Snoopable {
                     }
                 } else if (this.result.entity instanceof AbstractMinecartEntity) {
                     AbstractMinecartEntity var11 = (AbstractMinecartEntity)this.result.entity;
-                    if (var11.field_3897 == 2) {
+                    if (var11.method_5417() == 2) {
                         var2 = Item.MINECART_FURNACE.id;
-                    } else if (var11.field_3897 == 1) {
+                    } else if (var11.method_5417() == 1) {
                         var2 = Item.MINECART_CHEST.id;
+                    } else if (var11.method_5417() == 3) {
+                        var2 = Item.MINECART_TNT.id;
+                    } else if (var11.method_5417() == 5) {
+                        var2 = Item.MINECART_HOPPER.id;
                     } else {
                         var2 = Item.MINECART.id;
                     }
@@ -1742,7 +1747,6 @@ public abstract class Minecraft implements Runnable, Snoopable {
     public void addSnooperInfo(Snooper var1) {
         var1.addSnooper("fps", currentFps);
         var1.addSnooper("texpack_name", this.texturePackManager.getCurrentTexturePack().getName());
-        var1.addSnooper("texpack_resolution", this.texturePackManager.getCurrentTexturePack().getResolution());
         var1.addSnooper("vsync_enabled", this.options.vsync);
         var1.addSnooper("display_frequency", Display.getDisplayMode().getFrequency());
         var1.addSnooper("display_type", this.windowFocused ? "fullscreen" : "windowed");
@@ -1778,7 +1782,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         var1.addSnooper("gl_max_texture_size", getMaxTextureSize());
     }
 
-    private static int getMaxTextureSize() {
+    public static int getMaxTextureSize() {
         for (short var0 = 16384; var0 > 0; var0 >>= 1) {
             GL11.glTexImage2D(32868, 0, 6408, var0, var0, 0, 6408, 5121, (ByteBuffer)null);
             int var1 = GL11.glGetTexLevelParameteri(32868, 0, 4096);
@@ -1834,6 +1838,11 @@ public abstract class Minecraft implements Runnable, Snoopable {
 
     public boolean isWindowFocused() {
         return this.windowFocused;
+    }
+
+    @Override
+    public LogManager getLogManager() {
+        return this.logManager;
     }
 }
 

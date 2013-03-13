@@ -3,8 +3,11 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -12,9 +15,15 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FenceGateBlock extends FacingBlock {
-    public FenceGateBlock(int var1, int var2) {
-        super(var1, var2, Material.WOOD);
+    public FenceGateBlock(int var1) {
+        super(var1, Material.WOOD);
         this.setItemGroup(ItemGroup.REDSTONE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return Block.PLANKS.getSideTexture(var1);
     }
 
     @Override
@@ -65,16 +74,16 @@ public class FenceGateBlock extends FacingBlock {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-        var1.method_3672(var2, var3, var4, var6);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
+        var1.method_4718(var2, var3, var4, var7, 2);
     }
 
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         int var10 = var1.getBlockData(var2, var3, var4);
         if (method_312(var10)) {
-            var1.method_3672(var2, var3, var4, var10 & -5);
+            var1.method_4718(var2, var3, var4, var10 & -5, 2);
         } else {
             int var11 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
             int var12 = getRotation(var10);
@@ -82,7 +91,7 @@ public class FenceGateBlock extends FacingBlock {
                 var10 = var11;
             }
 
-            var1.method_3672(var2, var3, var4, var10 | 4);
+            var1.method_4718(var2, var3, var4, var10 | 4, 2);
         }
 
         var1.dispatchEvent(var5, 1003, var2, var3, var4, 0);
@@ -94,12 +103,12 @@ public class FenceGateBlock extends FacingBlock {
         if (!var1.isClient) {
             int var6 = var1.getBlockData(var2, var3, var4);
             boolean var7 = var1.isAnyFacePowered(var2, var3, var4);
-            if (var7 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower() || var5 == 0) {
+            if (var7 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower()) {
                 if (var7 && !method_312(var6)) {
-                    var1.method_3672(var2, var3, var4, var6 | 4);
+                    var1.method_4718(var2, var3, var4, var6 | 4, 2);
                     var1.dispatchEvent(null, 1003, var2, var3, var4, 0);
                 } else if (!var7 && method_312(var6)) {
-                    var1.method_3672(var2, var3, var4, var6 & -5);
+                    var1.method_4718(var2, var3, var4, var6 & -5, 2);
                     var1.dispatchEvent(null, 1003, var2, var3, var4, 0);
                 }
             }
@@ -114,6 +123,11 @@ public class FenceGateBlock extends FacingBlock {
     @Override
     public boolean shouldRenderSide(BlockView var1, int var2, int var3, int var4, int var5) {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

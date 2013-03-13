@@ -25,6 +25,10 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.network.Packet;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.collection.IntObjectStorage;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.world.UpdateIntervalProvider;
 import net.minecraft.world.chunk.Chunk;
 
 public class EntityTracker {
@@ -110,14 +114,23 @@ public class EntityTracker {
             var2 = this.field_2786;
         }
 
-        if (this.trackedEntityIds.hasEntry(var1.id)) {
-            throw new IllegalStateException("Entity is already tracked!");
-        }
+        try {
+            if (this.trackedEntityIds.hasEntry(var1.id)) {
+                throw new IllegalStateException("Entity is already tracked!");
+            }
 
-        TrackedEntityInstance var5 = new TrackedEntityInstance(var1, var2, var3, var4);
-        this.trackedEntities.add(var5);
-        this.trackedEntityIds.set(var1.id, var5);
-        var5.method_2185(this.world.playerEntities);
+            TrackedEntityInstance var5 = new TrackedEntityInstance(var1, var2, var3, var4);
+            this.trackedEntities.add(var5);
+            this.trackedEntityIds.set(var1.id, var5);
+            var5.method_2185(this.world.playerEntities);
+        } catch (Throwable var8) {
+            CrashReport var6 = CrashReport.create(var8, "Adding entity to track");
+            CrashReportSection var7 = var6.addElement("Entity To Track");
+            var7.add("Tracking range", var2 + " blocks");
+            var7.add("Update interval", new UpdateIntervalProvider(this, var3));
+            var1.populateCrashReport(var7);
+            throw new CrashException(var6);
+        }
     }
 
     public void method_2101(Entity var1) {

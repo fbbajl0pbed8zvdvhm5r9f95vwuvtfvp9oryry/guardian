@@ -39,37 +39,36 @@ public abstract class InventoryScreen extends HandledScreen {
         int var2 = this.y;
         Collection var4 = this.mc.playerEntity.getEffects();
         if (!var4.isEmpty()) {
-            int var5 = this.mc.textureManager.getTextureFromPath("/gui/inventory.png");
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(2896);
-            int var6 = 33;
+            int var5 = 33;
             if (var4.size() > 5) {
-                var6 = 132 / (var4.size() - 1);
+                var5 = 132 / (var4.size() - 1);
             }
 
-            for (StatusEffectInstance var8 : this.mc.playerEntity.getEffects()) {
-                StatusEffect var9 = StatusEffect.STATUS_EFFECTS[var8.getEffectId()];
+            for (StatusEffectInstance var7 : this.mc.playerEntity.getEffects()) {
+                StatusEffect var8 = StatusEffect.STATUS_EFFECTS[var7.getEffectId()];
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                this.mc.textureManager.bindTexture(var5);
+                this.mc.textureManager.method_5146("/gui/inventory.png");
                 this.drawTexture(var1, var2, 0, 166, 140, 32);
-                if (var9.hasIcon()) {
-                    int var10 = var9.getIconLevel();
-                    this.drawTexture(var1 + 6, var2 + 7, 0 + var10 % 8 * 18, 198 + var10 / 8 * 18, 18, 18);
+                if (var8.hasIcon()) {
+                    int var9 = var8.getIconLevel();
+                    this.drawTexture(var1 + 6, var2 + 7, 0 + var9 % 8 * 18, 198 + var9 / 8 * 18, 18, 18);
                 }
 
-                String var12 = CommonI18n.translate(var9.getTranslationKey());
-                if (var8.getAmplifier() == 1) {
-                    var12 = var12 + " II";
-                } else if (var8.getAmplifier() == 2) {
-                    var12 = var12 + " III";
-                } else if (var8.getAmplifier() == 3) {
-                    var12 = var12 + " IV";
+                String var11 = CommonI18n.translate(var8.getTranslationKey());
+                if (var7.getAmplifier() == 1) {
+                    var11 = var11 + " II";
+                } else if (var7.getAmplifier() == 2) {
+                    var11 = var11 + " III";
+                } else if (var7.getAmplifier() == 3) {
+                    var11 = var11 + " IV";
                 }
 
-                this.textRenderer.method_956(var12, var1 + 10 + 18, var2 + 6, 16777215);
-                String var11 = StatusEffect.getFormattedDuration(var8);
-                this.textRenderer.method_956(var11, var1 + 10 + 18, var2 + 6 + 10, 8355711);
-                var2 += var6;
+                this.textRenderer.method_956(var11, var1 + 10 + 18, var2 + 6, 16777215);
+                String var10 = StatusEffect.getFormattedDuration(var7);
+                this.textRenderer.method_956(var10, var1 + 10 + 18, var2 + 6 + 10, 8355711);
+                var2 += var5;
             }
         }
     }

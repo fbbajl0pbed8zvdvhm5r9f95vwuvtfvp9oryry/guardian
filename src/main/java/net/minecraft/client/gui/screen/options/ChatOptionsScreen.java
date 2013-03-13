@@ -13,7 +13,15 @@ import net.minecraft.util.Language;
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends Screen {
     private static final GameOption[] field_1062 = new GameOption[]{
-        GameOption.CHAT_VISIBILITY, GameOption.CHAT_COLOR, GameOption.CHAT_LINKS, GameOption.CHAT_OPACITY, GameOption.CHAT_LINKS_PROMPT
+        GameOption.CHAT_VISIBILITY,
+        GameOption.CHAT_COLOR,
+        GameOption.CHAT_LINKS,
+        GameOption.CHAT_OPACITY,
+        GameOption.CHAT_LINKS_PROMPT,
+        GameOption.CHAT_SCALE,
+        GameOption.CHAT_HEIGHT_FOCUSED,
+        GameOption.CHAT_HEIGHT_UNFOCUSED,
+        GameOption.CHAT_WIDTH
     };
     private static final GameOption[] field_5057 = new GameOption[]{GameOption.SHOW_CAPE};
     private final Screen parent;

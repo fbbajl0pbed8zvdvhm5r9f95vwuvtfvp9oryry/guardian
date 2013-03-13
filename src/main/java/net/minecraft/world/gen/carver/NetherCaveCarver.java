@@ -6,154 +6,190 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class NetherCaveCarver extends Carver {
-    protected void method_4005(int var1, int var2, byte[] var3, double var4, double var6, double var8) {
-        this.method_4006(var1, var2, var3, var4, var6, var8, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
+    protected void method_4005(long var1, int var3, int var4, byte[] var5, double var6, double var8, double var10) {
+        this.method_4006(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
 
     protected void method_4006(
-        int var1, int var2, byte[] var3, double var4, double var6, double var8, float var10, float var11, float var12, int var13, int var14, double var15
+        long var1,
+        int var3,
+        int var4,
+        byte[] var5,
+        double var6,
+        double var8,
+        double var10,
+        float var12,
+        float var13,
+        float var14,
+        int var15,
+        int var16,
+        double var17
     ) {
-        double var17 = var1 * 16 + 8;
-        double var19 = var2 * 16 + 8;
-        float var21 = 0.0F;
-        float var22 = 0.0F;
-        Random var23 = new Random(this.random.nextLong());
-        if (var14 <= 0) {
-            int var24 = this.complexity * 16 - 16;
-            var14 = var24 - var23.nextInt(var24 / 4);
+        double var19 = var3 * 16 + 8;
+        double var21 = var4 * 16 + 8;
+        float var23 = 0.0F;
+        float var24 = 0.0F;
+        Random var25 = new Random(var1);
+        if (var16 <= 0) {
+            int var26 = this.complexity * 16 - 16;
+            var16 = var26 - var25.nextInt(var26 / 4);
         }
 
-        boolean var54 = false;
-        if (var13 == -1) {
-            var13 = var14 / 2;
-            var54 = true;
+        boolean var56 = false;
+        if (var15 == -1) {
+            var15 = var16 / 2;
+            var56 = true;
         }
 
-        int var25 = var23.nextInt(var14 / 2) + var14 / 4;
-        boolean var26 = var23.nextInt(6) == 0;
+        int var27 = var25.nextInt(var16 / 2) + var16 / 4;
+        boolean var28 = var25.nextInt(6) == 0;
 
-        while (var13 < var14) {
-            double var27 = 1.5 + MathHelper.sin(var13 * (float) Math.PI / var14) * var10 * 1.0F;
-            double var29 = var27 * var15;
-            float var31 = MathHelper.cos(var12);
-            float var32 = MathHelper.sin(var12);
-            var4 += MathHelper.cos(var11) * var31;
-            var6 += var32;
-            var8 += MathHelper.sin(var11) * var31;
-            if (var26) {
-                var12 *= 0.92F;
+        while (var15 < var16) {
+            double var29 = 1.5 + MathHelper.sin(var15 * (float) Math.PI / var16) * var12 * 1.0F;
+            double var31 = var29 * var17;
+            float var33 = MathHelper.cos(var14);
+            float var34 = MathHelper.sin(var14);
+            var6 += MathHelper.cos(var13) * var33;
+            var8 += var34;
+            var10 += MathHelper.sin(var13) * var33;
+            if (var28) {
+                var14 *= 0.92F;
             } else {
-                var12 *= 0.7F;
+                var14 *= 0.7F;
             }
 
-            var12 += var22 * 0.1F;
-            var11 += var21 * 0.1F;
-            var22 *= 0.9F;
-            var21 *= 0.75F;
-            var22 += (var23.nextFloat() - var23.nextFloat()) * var23.nextFloat() * 2.0F;
-            var21 += (var23.nextFloat() - var23.nextFloat()) * var23.nextFloat() * 4.0F;
-            if (!var54 && var13 == var25 && var10 > 1.0F) {
+            var14 += var24 * 0.1F;
+            var13 += var23 * 0.1F;
+            var24 *= 0.9F;
+            var23 *= 0.75F;
+            var24 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 2.0F;
+            var23 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 4.0F;
+            if (!var56 && var15 == var27 && var12 > 1.0F) {
                 this.method_4006(
-                    var1, var2, var3, var4, var6, var8, var23.nextFloat() * 0.5F + 0.5F, var11 - (float) (Math.PI / 2), var12 / 3.0F, var13, var14, 1.0
+                    var25.nextLong(),
+                    var3,
+                    var4,
+                    var5,
+                    var6,
+                    var8,
+                    var10,
+                    var25.nextFloat() * 0.5F + 0.5F,
+                    var13 - (float) (Math.PI / 2),
+                    var14 / 3.0F,
+                    var15,
+                    var16,
+                    1.0
                 );
                 this.method_4006(
-                    var1, var2, var3, var4, var6, var8, var23.nextFloat() * 0.5F + 0.5F, var11 + (float) (Math.PI / 2), var12 / 3.0F, var13, var14, 1.0
+                    var25.nextLong(),
+                    var3,
+                    var4,
+                    var5,
+                    var6,
+                    var8,
+                    var10,
+                    var25.nextFloat() * 0.5F + 0.5F,
+                    var13 + (float) (Math.PI / 2),
+                    var14 / 3.0F,
+                    var15,
+                    var16,
+                    1.0
                 );
                 return;
             }
 
-            if (var54 || var23.nextInt(4) != 0) {
-                double var33 = var4 - var17;
-                double var35 = var8 - var19;
-                double var37 = var14 - var13;
-                double var39 = var10 + 2.0F + 16.0F;
-                if (var33 * var33 + var35 * var35 - var37 * var37 > var39 * var39) {
+            if (var56 || var25.nextInt(4) != 0) {
+                double var35 = var6 - var19;
+                double var37 = var10 - var21;
+                double var39 = var16 - var15;
+                double var41 = var12 + 2.0F + 16.0F;
+                if (var35 * var35 + var37 * var37 - var39 * var39 > var41 * var41) {
                     return;
                 }
 
-                if (!(var4 < var17 - 16.0 - var27 * 2.0)
-                    && !(var8 < var19 - 16.0 - var27 * 2.0)
-                    && !(var4 > var17 + 16.0 + var27 * 2.0)
-                    && !(var8 > var19 + 16.0 + var27 * 2.0)) {
-                    int var55 = MathHelper.floor(var4 - var27) - var1 * 16 - 1;
-                    int var34 = MathHelper.floor(var4 + var27) - var1 * 16 + 1;
-                    int var56 = MathHelper.floor(var6 - var29) - 1;
-                    int var36 = MathHelper.floor(var6 + var29) + 1;
-                    int var57 = MathHelper.floor(var8 - var27) - var2 * 16 - 1;
-                    int var38 = MathHelper.floor(var8 + var27) - var2 * 16 + 1;
-                    if (var55 < 0) {
-                        var55 = 0;
-                    }
-
-                    if (var34 > 16) {
-                        var34 = 16;
-                    }
-
-                    if (var56 < 1) {
-                        var56 = 1;
-                    }
-
-                    if (var36 > 120) {
-                        var36 = 120;
-                    }
-
+                if (!(var6 < var19 - 16.0 - var29 * 2.0)
+                    && !(var10 < var21 - 16.0 - var29 * 2.0)
+                    && !(var6 > var19 + 16.0 + var29 * 2.0)
+                    && !(var10 > var21 + 16.0 + var29 * 2.0)) {
+                    int var57 = MathHelper.floor(var6 - var29) - var3 * 16 - 1;
+                    int var36 = MathHelper.floor(var6 + var29) - var3 * 16 + 1;
+                    int var58 = MathHelper.floor(var8 - var31) - 1;
+                    int var38 = MathHelper.floor(var8 + var31) + 1;
+                    int var59 = MathHelper.floor(var10 - var29) - var4 * 16 - 1;
+                    int var40 = MathHelper.floor(var10 + var29) - var4 * 16 + 1;
                     if (var57 < 0) {
                         var57 = 0;
                     }
 
-                    if (var38 > 16) {
-                        var38 = 16;
+                    if (var36 > 16) {
+                        var36 = 16;
                     }
 
-                    boolean var58 = false;
+                    if (var58 < 1) {
+                        var58 = 1;
+                    }
 
-                    for (int var40 = var55; !var58 && var40 < var34; var40++) {
-                        for (int var41 = var57; !var58 && var41 < var38; var41++) {
-                            for (int var42 = var36 + 1; !var58 && var42 >= var56 - 1; var42--) {
-                                int var43 = (var40 * 16 + var41) * 128 + var42;
-                                if (var42 >= 0 && var42 < 128) {
-                                    if (var3[var43] == Block.field_336.id || var3[var43] == Block.LAVA.id) {
-                                        var58 = true;
+                    if (var38 > 120) {
+                        var38 = 120;
+                    }
+
+                    if (var59 < 0) {
+                        var59 = 0;
+                    }
+
+                    if (var40 > 16) {
+                        var40 = 16;
+                    }
+
+                    boolean var60 = false;
+
+                    for (int var42 = var57; !var60 && var42 < var36; var42++) {
+                        for (int var43 = var59; !var60 && var43 < var40; var43++) {
+                            for (int var44 = var38 + 1; !var60 && var44 >= var58 - 1; var44--) {
+                                int var45 = (var42 * 16 + var43) * 128 + var44;
+                                if (var44 >= 0 && var44 < 128) {
+                                    if (var5[var45] == Block.FLOWING_LAVA.id || var5[var45] == Block.LAVA.id) {
+                                        var60 = true;
                                     }
 
-                                    if (var42 != var56 - 1 && var40 != var55 && var40 != var34 - 1 && var41 != var57 && var41 != var38 - 1) {
-                                        var42 = var56;
+                                    if (var44 != var58 - 1 && var42 != var57 && var42 != var36 - 1 && var43 != var59 && var43 != var40 - 1) {
+                                        var44 = var58;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (!var58) {
-                        for (int var59 = var55; var59 < var34; var59++) {
-                            double var60 = (var59 + var1 * 16 + 0.5 - var4) / var27;
+                    if (!var60) {
+                        for (int var61 = var57; var61 < var36; var61++) {
+                            double var62 = (var61 + var3 * 16 + 0.5 - var6) / var29;
 
-                            for (int var61 = var57; var61 < var38; var61++) {
-                                double var44 = (var61 + var2 * 16 + 0.5 - var8) / var27;
-                                int var46 = (var59 * 16 + var61) * 128 + var36;
+                            for (int var63 = var59; var63 < var40; var63++) {
+                                double var46 = (var63 + var4 * 16 + 0.5 - var10) / var29;
+                                int var48 = (var61 * 16 + var63) * 128 + var38;
 
-                                for (int var47 = var36 - 1; var47 >= var56; var47--) {
-                                    double var48 = (var47 + 0.5 - var6) / var29;
-                                    if (var48 > -0.7 && var60 * var60 + var48 * var48 + var44 * var44 < 1.0) {
-                                        byte var50 = var3[var46];
-                                        if (var50 == Block.NETHERRACK.id || var50 == Block.DIRT.id || var50 == Block.GRASS_BLOCK.id) {
-                                            var3[var46] = 0;
+                                for (int var49 = var38 - 1; var49 >= var58; var49--) {
+                                    double var50 = (var49 + 0.5 - var8) / var31;
+                                    if (var50 > -0.7 && var62 * var62 + var50 * var50 + var46 * var46 < 1.0) {
+                                        byte var52 = var5[var48];
+                                        if (var52 == Block.NETHERRACK.id || var52 == Block.DIRT.id || var52 == Block.GRASS_BLOCK.id) {
+                                            var5[var48] = 0;
                                         }
                                     }
 
-                                    var46--;
+                                    var48--;
                                 }
                             }
                         }
 
-                        if (var54) {
+                        if (var56) {
                             break;
                         }
                     }
                 }
             }
 
-            var13++;
+            var15++;
         }
     }
 
@@ -170,7 +206,7 @@ public class NetherCaveCarver extends Carver {
             double var13 = var3 * 16 + this.random.nextInt(16);
             int var15 = 1;
             if (this.random.nextInt(4) == 0) {
-                this.method_4005(var4, var5, var6, var9, var11, var13);
+                this.method_4005(this.random.nextLong(), var4, var5, var6, var9, var11, var13);
                 var15 += this.random.nextInt(4);
             }
 
@@ -178,7 +214,7 @@ public class NetherCaveCarver extends Carver {
                 float var17 = this.random.nextFloat() * (float) Math.PI * 2.0F;
                 float var18 = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
                 float var19 = this.random.nextFloat() * 2.0F + this.random.nextFloat();
-                this.method_4006(var4, var5, var6, var9, var11, var13, var19 * 2.0F, var17, var18, 0, 0, 0.5);
+                this.method_4006(this.random.nextLong(), var4, var5, var6, var9, var11, var13, var19 * 2.0F, var17, var18, 0, 0, 0.5);
             }
         }
     }

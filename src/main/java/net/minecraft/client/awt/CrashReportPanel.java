@@ -63,11 +63,12 @@ public class CrashReportPanel extends Panel {
             var6 = var6 + "Minecraft has stopped running because it encountered a problem; " + var1.getMessage() + "\n\n";
             File var7 = var1.getFile();
             if (var7 == null) {
-                var1.saveTo(
+                var1.method_5008(
                     new File(
                         new File(Minecraft.getGameFolder(), "crash-reports"),
                         "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt"
-                    )
+                    ),
+                    Minecraft.getMinecraft().getLogManager()
                 );
                 var7 = var1.getFile();
             }

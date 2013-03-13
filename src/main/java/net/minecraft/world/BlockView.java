@@ -47,6 +47,6 @@ public interface BlockView {
     @Environment(EnvType.CLIENT)
     boolean isTopSolid(int x, int y, int z);
 
-    boolean method_3719(int i, int j, int k, int l);
+    int getStrongRedstonePower(int x, int y, int z, int direction);
 }
 

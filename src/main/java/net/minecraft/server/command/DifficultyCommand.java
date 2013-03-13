@@ -33,7 +33,7 @@ public class DifficultyCommand extends AbstractCommand {
             int var3 = this.method_4118(var1, var2[0]);
             MinecraftServer.getServer().method_3016(var3);
             String var4 = CommonI18n.translate(field_4971[var3]);
-            method_2886(var1, 1, "commands.difficulty.success", var4);
+            method_2890(var1, "commands.difficulty.success", var4);
         } else {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }

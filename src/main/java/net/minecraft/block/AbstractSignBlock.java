@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
@@ -17,23 +19,21 @@ public class AbstractSignBlock extends BlockWithEntity {
     protected AbstractSignBlock(int var1, Class var2, boolean var3) {
         super(var1, Material.WOOD);
         this.field_321 = var3;
-        this.field_439 = 4;
         this.blockEntityClass = var2;
         float var4 = 0.25F;
         float var5 = 1.0F;
         this.setBoundingBox(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, var5, 0.5F + var4);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        return Block.PLANKS.getSideTexture(var1);
+    }
+
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
-        this.onRender(var1, var2, var3, var4);
-        return super.getRenderBoundingBox(var1, var2, var3, var4);
     }
 
     @Override
@@ -64,6 +64,13 @@ public class AbstractSignBlock extends BlockWithEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
+        this.onRender(var1, var2, var3, var4);
+        return super.getRenderBoundingBox(var1, var2, var3, var4);
+    }
+
     @Override
     public int getBlockType() {
         return -1;
@@ -85,7 +92,7 @@ public class AbstractSignBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         try {
             return (BlockEntity)this.blockEntityClass.newInstance();
         } catch (Exception var3) {
@@ -127,7 +134,7 @@ public class AbstractSignBlock extends BlockWithEntity {
 
         if (var6) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
 
         super.onNeighborUpdate(var1, var2, var3, var4, var5);
@@ -137,6 +144,11 @@ public class AbstractSignBlock extends BlockWithEntity {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Item.SIGN.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

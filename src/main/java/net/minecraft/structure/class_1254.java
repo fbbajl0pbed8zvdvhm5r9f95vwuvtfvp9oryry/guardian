@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
@@ -150,6 +151,22 @@ public class class_1254 extends StructurePiece {
     }
 
     @Override
+    protected boolean method_69(World var1, BlockBox var2, Random var3, int var4, int var5, int var6, WeightedRandomChestContent[] var7, int var8) {
+        int var9 = this.applyXTransform(var4, var6);
+        int var10 = this.applyYTransform(var5);
+        int var11 = this.applyZTransform(var4, var6);
+        if (var2.intersects(var9, var10, var11) && var1.getBlock(var9, var10, var11) == 0) {
+            var1.method_4721(var9, var10, var11, Block.RAIL_BLOCK.id, this.method_75(Block.RAIL_BLOCK.id, var3.nextBoolean() ? 1 : 0), 2);
+            ChestMinecartEntity var12 = new ChestMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
+            WeightedRandomChestContent.generateLoot(var3, var7, var12, var8);
+            var1.spawnEntity(var12);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
         if (this.isTouchingLiquid(var1, var3)) {
             return false;
@@ -216,10 +233,10 @@ public class class_1254 extends StructurePiece {
                 var12 = this.applyZTransform(1, var12);
                 if (var3.intersects(var13, var11, var12)) {
                     this.field_4913 = true;
-                    var1.method_3690(var13, var11, var12, Block.SPAWNER.id);
+                    var1.method_4721(var13, var11, var12, Block.SPAWNER.id, 0, 2);
                     MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(var13, var11, var12);
                     if (var14 != null) {
-                        var14.method_527("CaveSpider");
+                        var14.getLogic().setEntityId("CaveSpider");
                     }
                 }
             }

@@ -75,7 +75,7 @@ public class ResourceDownloadThread extends Thread {
                 try {
                     this.client.method_2934(var2 + var3[var4].getName(), var3[var4]);
                 } catch (Exception var6) {
-                    System.out.println("Failed to add " + var2 + var3[var4].getName());
+                    this.client.getLogManager().warn("Failed to add " + var2 + var3[var4].getName() + " in resources");
                 }
             }
         }

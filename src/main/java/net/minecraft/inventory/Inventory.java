@@ -16,6 +16,8 @@ public interface Inventory {
 
     String getInvName();
 
+    boolean hasCustomName();
+
     int getInvMaxStackAmount();
 
     void markDirty();
@@ -25,5 +27,7 @@ public interface Inventory {
     void method_2390();
 
     void method_2387();
+
+    boolean isValidInvStack(int slot, ItemStack stack);
 }
 

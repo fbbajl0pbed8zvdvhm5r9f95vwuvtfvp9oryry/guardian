@@ -51,11 +51,6 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public boolean method_3880(int var1, int var2, int var3, int var4) {
-        return true;
-    }
-
-    @Override
     public int getBlockData(int var1, int var2, int var3) {
         return 0;
     }
@@ -126,7 +121,7 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public void method_3889(Entity var1, Box var2, List var3) {
+    public void getEntitiesInBox(Entity var1, Box var2, List var3, EntityPredicate var4) {
     }
 
     @Override

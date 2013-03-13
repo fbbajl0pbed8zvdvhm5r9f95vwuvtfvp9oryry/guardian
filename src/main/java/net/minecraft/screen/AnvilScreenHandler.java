@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 
 public class AnvilScreenHandler extends ScreenHandler {
     private Inventory resultInventory = new CraftingResultInventory();
-    private Inventory inventory = new AnvilInventory(this, "Repair", 2);
+    private Inventory inventory = new AnvilInventory(this, "Repair", true, 2);
     private World world;
     private int field_5417;
     private int field_5418;
@@ -229,7 +229,7 @@ public class AnvilScreenHandler extends ScreenHandler {
             }
 
             if (var4 == var2 && var4 > 0 && this.repairCost >= 40) {
-                System.out.println("Naming an item only, cost too high; giving discount to cap cost to 39 levels");
+                this.world.getLogger().info("Naming an item only, cost too high; giving discount to cap cost to 39 levels");
                 this.repairCost = 39;
             }
 

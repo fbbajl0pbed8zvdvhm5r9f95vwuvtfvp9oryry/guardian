@@ -7,7 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.world.ActualBlockDataValueProvider;
+import net.minecraft.util.crash.provider.world.ActualBlockTypeProvider;
 import net.minecraft.util.crash.provider.world.BlockEntityNameProvider;
 import net.minecraft.world.World;
 
@@ -31,7 +34,6 @@ public class BlockEntity {
         classStringMap.put(var0, var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public World getEntityWorld() {
         return this.world;
     }
@@ -80,7 +82,7 @@ public class BlockEntity {
         if (var1 != null) {
             var1.fromNbt(var0);
         } else {
-            System.out.println("Skipping TileEntity with id " + var0.getString("id"));
+            MinecraftServer.getServer().getLogManager().warn("Skipping TileEntity with id " + var0.getString("id"));
         }
 
         return var1;
@@ -98,6 +100,9 @@ public class BlockEntity {
         if (this.world != null) {
             this.dataValue = this.world.getBlockData(this.x, this.y, this.z);
             this.world.markDirty(this.x, this.y, this.z, this);
+            if (this.getBlock() != null) {
+                this.world.method_4725(this.x, this.y, this.z, this.getBlock().id);
+            }
         }
     }
 
@@ -138,7 +143,8 @@ public class BlockEntity {
         this.removed = false;
     }
 
-    public void method_540(int var1, int var2) {
+    public boolean onBlockAction(int var1, int var2) {
+        return false;
     }
 
     public void resetBlock() {
@@ -148,7 +154,9 @@ public class BlockEntity {
 
     public void populateCrashReport(CrashReportSection var1) {
         var1.add("Name", new BlockEntityNameProvider(this));
-        CrashReportSection.addBlock(var1, this.x, this.y, this.z, this.block.id, this.dataValue);
+        CrashReportSection.addBlock(var1, this.x, this.y, this.z, this.getBlock().id, this.getDataValue());
+        var1.add("Actual block type", new ActualBlockTypeProvider(this));
+        var1.add("Actual block data value", new ActualBlockDataValueProvider(this));
     }
 
     static {
@@ -157,6 +165,7 @@ public class BlockEntity {
         registerBlockEntity(EnderChestBlockEntity.class, "EnderChest");
         registerBlockEntity(JukeboxBlockEntity.class, "RecordPlayer");
         registerBlockEntity(DispenserBlockEntity.class, "Trap");
+        registerBlockEntity(DropperBlockEntity.class, "Dropper");
         registerBlockEntity(SignBlockEntity.class, "Sign");
         registerBlockEntity(MobSpawnerBlockEntity.class, "MobSpawner");
         registerBlockEntity(NoteBlockBlockEntity.class, "Music");
@@ -167,6 +176,9 @@ public class BlockEntity {
         registerBlockEntity(CommandBlockBlockEntity.class, "Control");
         registerBlockEntity(BeaconBlockEntity.class, "Beacon");
         registerBlockEntity(SkullBlockEntity.class, "Skull");
+        registerBlockEntity(DaylightDetectorBlockEntity.class, "DLDetector");
+        registerBlockEntity(HopperBlockEntity.class, "Hopper");
+        registerBlockEntity(ComparatorBlockEntity.class, "Comparator");
     }
 }
 

@@ -37,7 +37,7 @@ public class RevengeGoal extends TrackTargetGoal {
                         .getOrCreate(
                             this.field_3640.x, this.field_3640.y, this.field_3640.z, this.field_3640.x + 1.0, this.field_3640.y + 1.0, this.field_3640.z + 1.0
                         )
-                        .expand(this.field_3641, 4.0, this.field_3641)
+                        .expand(this.field_3641, 10.0, this.field_3641)
                 )) {
                 if (this.field_3640 != var3 && var3.method_2623() == null) {
                     var3.method_2629(this.field_3640.method_2619());

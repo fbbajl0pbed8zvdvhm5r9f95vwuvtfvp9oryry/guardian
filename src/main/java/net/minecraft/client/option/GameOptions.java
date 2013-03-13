@@ -8,10 +8,12 @@ import java.io.PrintWriter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.network.class_651;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Language;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
 @Environment(EnvType.CLIENT)
@@ -30,6 +32,7 @@ public class GameOptions {
     };
     private static final String[] PARTICLES = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] STREAM_CHAT_USERFILTER = new String[]{"performance.max", "performance.balanced", "performance.powersaver"};
+    private static final String[] AMBIENT_OCCLUSION = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     public float musicVolume = 1.0F;
     public float soundVolume = 1.0F;
     public float sensitivity = 0.5F;
@@ -40,7 +43,7 @@ public class GameOptions {
     public boolean advancedOpengl = false;
     public int maxFramerate = 1;
     public boolean fancyGraphics = true;
-    public boolean ambientOcculsion = true;
+    public int ao = 2;
     public boolean renderClouds = true;
     public String currentTexturePackName = "Default";
     public int chatVisibility = 0;
@@ -60,6 +63,10 @@ public class GameOptions {
     public int overrideWidth = 0;
     public int overrideHeight = 0;
     public boolean heldItemTooltips = true;
+    public float chatScale = 1.0F;
+    public float chatWidth = 1.0F;
+    public float chatHeightUnfocused = 0.44366196F;
+    public float chatHeightFocused = 1.0F;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
     public KeyBinding leftKey = new KeyBinding("key.left", 30);
     public KeyBinding backKey = new KeyBinding("key.back", 31);
@@ -132,6 +139,10 @@ public class GameOptions {
         return var0 < 0 ? CommonI18n.translate("key.mouseButton", var0 + 101) : Keyboard.getKeyName(var0);
     }
 
+    public static boolean isPressed(KeyBinding var0) {
+        return var0.code < 0 ? Mouse.isButtonDown(var0.code + 100) : Keyboard.isKeyDown(var0.code);
+    }
+
     public void method_867(int var1, int var2) {
         this.allKeys[var1].code = var2;
         this.save();
@@ -162,6 +173,27 @@ public class GameOptions {
 
         if (var1 == GameOption.CHAT_OPACITY) {
             this.chatOpacity = var2;
+            this.mc.inGameHud.getChatHud().reset();
+        }
+
+        if (var1 == GameOption.CHAT_HEIGHT_FOCUSED) {
+            this.chatHeightFocused = var2;
+            this.mc.inGameHud.getChatHud().reset();
+        }
+
+        if (var1 == GameOption.CHAT_HEIGHT_UNFOCUSED) {
+            this.chatHeightUnfocused = var2;
+            this.mc.inGameHud.getChatHud().reset();
+        }
+
+        if (var1 == GameOption.CHAT_WIDTH) {
+            this.chatWidth = var2;
+            this.mc.inGameHud.getChatHud().reset();
+        }
+
+        if (var1 == GameOption.CHAT_SCALE) {
+            this.chatScale = var2;
+            this.mc.inGameHud.getChatHud().reset();
         }
     }
 
@@ -214,7 +246,7 @@ public class GameOptions {
         }
 
         if (var1 == GameOption.AMBIENT_OCCLUSION) {
-            this.ambientOcculsion = !this.ambientOcculsion;
+            this.ao = (this.ao + var2) % 3;
             this.mc.worldRenderer.reload();
         }
 
@@ -276,8 +308,16 @@ public class GameOptions {
             return this.soundVolume;
         } else if (var1 == GameOption.SENSITIVITY) {
             return this.sensitivity;
+        } else if (var1 == GameOption.CHAT_OPACITY) {
+            return this.chatOpacity;
+        } else if (var1 == GameOption.CHAT_HEIGHT_FOCUSED) {
+            return this.chatHeightFocused;
+        } else if (var1 == GameOption.CHAT_HEIGHT_UNFOCUSED) {
+            return this.chatHeightUnfocused;
+        } else if (var1 == GameOption.CHAT_SCALE) {
+            return this.chatScale;
         } else {
-            return var1 == GameOption.CHAT_OPACITY ? this.chatOpacity : 0.0F;
+            return var1 == GameOption.CHAT_WIDTH ? this.chatWidth : 0.0F;
         }
     }
 
@@ -291,8 +331,6 @@ public class GameOptions {
                 return this.anaglyph3d;
             case ADVANCED_OPENGL:
                 return this.advancedOpengl;
-            case AMBIENT_OCCLUSION:
-                return this.ambientOcculsion;
             case RENDER_CLOUDS:
                 return this.renderClouds;
             case CHAT_COLOR:
@@ -352,6 +390,12 @@ public class GameOptions {
                 }
             } else if (var1 == GameOption.CHAT_OPACITY) {
                 return var3 + (int)(var5 * 90.0F + 10.0F) + "%";
+            } else if (var1 == GameOption.CHAT_HEIGHT_UNFOCUSED) {
+                return var3 + ChatHud.getHeight(var5) + "px";
+            } else if (var1 == GameOption.CHAT_HEIGHT_FOCUSED) {
+                return var3 + ChatHud.getHeight(var5) + "px";
+            } else if (var1 == GameOption.CHAT_WIDTH) {
+                return var3 + ChatHud.getWidth(var5) + "px";
             } else {
                 return var5 == 0.0F ? var3 + var2.translate("options.off") : var3 + (int)(var5 * 100.0F) + "%";
             }
@@ -370,6 +414,8 @@ public class GameOptions {
             return var3 + translateArrayElement(PARTICLES, this.particle);
         } else if (var1 == GameOption.FRAMERATE_LIMIT) {
             return var3 + translateArrayElement(STREAM_CHAT_USERFILTER, this.maxFramerate);
+        } else if (var1 == GameOption.AMBIENT_OCCLUSION) {
+            return var3 + translateArrayElement(AMBIENT_OCCLUSION, this.ao);
         } else if (var1 == GameOption.GRAPHICS) {
             return this.fancyGraphics ? var3 + var2.translate("options.graphics.fancy") : var3 + var2.translate("options.graphics.fast");
         } else {
@@ -450,7 +496,13 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("ao")) {
-                        this.ambientOcculsion = var3[1].equals("true");
+                        if (var3[1].equals("true")) {
+                            this.ao = 2;
+                        } else if (var3[1].equals("false")) {
+                            this.ao = 0;
+                        } else {
+                            this.ao = Integer.parseInt(var3[1]);
+                        }
                     }
 
                     if (var3[0].equals("clouds")) {
@@ -537,20 +589,36 @@ public class GameOptions {
                         this.heldItemTooltips = var3[1].equals("true");
                     }
 
+                    if (var3[0].equals("chatHeightFocused")) {
+                        this.chatHeightFocused = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("chatHeightUnfocused")) {
+                        this.chatHeightUnfocused = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("chatScale")) {
+                        this.chatScale = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("chatWidth")) {
+                        this.chatWidth = this.parseFloat(var3[1]);
+                    }
+
                     for (int var4 = 0; var4 < this.allKeys.length; var4++) {
                         if (var3[0].equals("key_" + this.allKeys[var4].translationKey)) {
                             this.allKeys[var4].code = Integer.parseInt(var3[1]);
                         }
                     }
                 } catch (Exception var5) {
-                    System.out.println("Skipping bad option: " + var2);
+                    this.mc.getLogManager().warn("Skipping bad option: " + var2);
                 }
             }
 
             KeyBinding.updateKeysByCode();
             var1.close();
         } catch (Exception var6) {
-            System.out.println("Failed to load options");
+            this.mc.getLogManager().warn("Failed to load options");
             var6.printStackTrace();
         }
     }
@@ -581,7 +649,7 @@ public class GameOptions {
             var1.println("fpsLimit:" + this.maxFramerate);
             var1.println("difficulty:" + this.difficultyLevel);
             var1.println("fancyGraphics:" + this.fancyGraphics);
-            var1.println("ao:" + this.ambientOcculsion);
+            var1.println("ao:" + this.ao);
             var1.println("clouds:" + this.renderClouds);
             var1.println("skin:" + this.currentTexturePackName);
             var1.println("lastServer:" + this.lastServer);
@@ -603,6 +671,10 @@ public class GameOptions {
             var1.println("overrideWidth:" + this.overrideWidth);
             var1.println("overrideHeight:" + this.overrideHeight);
             var1.println("heldItemTooltips:" + this.heldItemTooltips);
+            var1.println("chatHeightFocused:" + this.chatHeightFocused);
+            var1.println("chatHeightUnfocused:" + this.chatHeightUnfocused);
+            var1.println("chatScale:" + this.chatScale);
+            var1.println("chatWidth:" + this.chatWidth);
 
             for (int var2 = 0; var2 < this.allKeys.length; var2++) {
                 var1.println("key_" + this.allKeys[var2].translationKey + ":" + this.allKeys[var2].code);
@@ -610,7 +682,7 @@ public class GameOptions {
 
             var1.close();
         } catch (Exception var3) {
-            System.out.println("Failed to save options");
+            this.mc.getLogManager().warn("Failed to save options");
             var3.printStackTrace();
         }
 

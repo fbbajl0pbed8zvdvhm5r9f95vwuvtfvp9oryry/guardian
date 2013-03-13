@@ -10,5 +10,9 @@ public class CommonI18n {
     public static String translate(String var0, Object... var1) {
         return LANGUAGE.translate(var0, var1);
     }
+
+    public static boolean hasTranslation(String var0) {
+        return LANGUAGE.hasTranslation(var0);
+    }
 }
 

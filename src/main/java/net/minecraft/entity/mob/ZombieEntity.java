@@ -43,9 +43,14 @@ public class ZombieEntity extends HostileEntity {
         this.goals.add(6, new WanderAroundGoal(this, this.field_3352));
         this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(7, new LookAroundGoal(this));
-        this.attackGoals.add(1, new RevengeGoal(this, false));
+        this.attackGoals.add(1, new RevengeGoal(this, true));
         this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
         this.attackGoals.add(2, new FollowTargetGoal(this, VillagerEntity.class, 16.0F, 0, false));
+    }
+
+    @Override
+    protected int method_5389() {
+        return 40;
     }
 
     @Override
@@ -148,14 +153,25 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    public int method_4551(Entity var1) {
-        ItemStack var2 = this.method_2640();
-        int var3 = 4;
-        if (var2 != null) {
-            var3 += var2.method_3410(this);
+    public boolean method_2671(Entity var1) {
+        boolean var2 = super.method_2671(var1);
+        if (var2 && this.method_2640() == null && this.isOnFire() && this.random.nextFloat() < this.world.difficulty * 0.3F) {
+            var1.setOnFireFor(2 * this.world.difficulty);
         }
 
-        return var3;
+        return var2;
+    }
+
+    @Override
+    public int method_4551(Entity var1) {
+        ItemStack var2 = this.method_2640();
+        float var3 = (float)(this.method_2599() - this.method_2600()) / this.method_2599();
+        int var4 = 3 + MathHelper.floor(var3 * 4.0F);
+        if (var2 != null) {
+            var4 += var2.method_3410(this);
+        }
+
+        return var4;
     }
 
     @Override
@@ -269,7 +285,7 @@ public class ZombieEntity extends HostileEntity {
 
     @Override
     public void method_4475() {
-        this.pickUpLoot = this.random.nextFloat() < field_5334[this.world.difficulty];
+        this.setCanPickUpLoot(this.random.nextFloat() < field_5334[this.world.difficulty]);
         if (this.world.random.nextFloat() < 0.05F) {
             this.setVillager(true);
         }
@@ -315,6 +331,10 @@ public class ZombieEntity extends HostileEntity {
         this.world.sendEntityStatus(this, (byte)16);
     }
 
+    public boolean getConversionType() {
+        return this.getDataTracker().getByte(14) == 1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void handleStatus(byte var1) {
@@ -326,10 +346,6 @@ public class ZombieEntity extends HostileEntity {
         } else {
             super.handleStatus(var1);
         }
-    }
-
-    public boolean getConversionType() {
-        return this.getDataTracker().getByte(14) == 1;
     }
 
     protected void convertInWater() {

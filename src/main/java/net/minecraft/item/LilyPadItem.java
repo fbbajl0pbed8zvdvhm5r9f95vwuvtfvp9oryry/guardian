@@ -34,7 +34,7 @@ public class LilyPadItem extends GrassBlockItem {
             }
 
             if (var2.getMaterial(var5, var6, var7) == Material.WATER && var2.getBlockData(var5, var6, var7) == 0 && var2.isAir(var5, var6 + 1, var7)) {
-                var2.method_3690(var5, var6 + 1, var7, Block.LILY_PAD.id);
+                var2.method_4719(var5, var6 + 1, var7, Block.LILY_PAD.id);
                 if (!var3.abilities.creativeMode) {
                     var1.count--;
                 }

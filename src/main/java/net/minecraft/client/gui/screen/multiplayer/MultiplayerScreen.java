@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.multiplayer;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.Serializable;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Collections;
@@ -24,6 +25,7 @@ import net.minecraft.client.option.ServerList;
 import net.minecraft.network.Packet;
 import net.minecraft.network.ServerAddress;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Language;
 import net.minecraft.util.SharedConstants;
 import net.minecraft.util.math.MathHelper;
@@ -70,7 +72,7 @@ public class MultiplayerScreen extends Screen {
                 this.field_1198 = new class_607(this.field_1197);
                 this.field_1198.start();
             } catch (Exception var2) {
-                System.out.println("Unable to start LAN server detection: " + var2.getMessage());
+                this.mc.getLogManager().warn("Unable to start LAN server detection: " + var2.getMessage());
             }
 
             this.field_1185 = new class_377(this);
@@ -252,7 +254,7 @@ public class MultiplayerScreen extends Screen {
     }
 
     private void connect(ServerInfo var1) {
-        this.mc.openScreen(new ConnectScreen(this.mc, var1));
+        this.mc.openScreen(new ConnectScreen(this, this.mc, var1));
     }
 
     private static void method_1007(ServerInfo var0) {
@@ -294,19 +296,19 @@ public class MultiplayerScreen extends Screen {
                     int var30 = MathHelper.parseInt(var29[4], 0);
                     int var31 = MathHelper.parseInt(var29[5], 0);
                     if (var30 >= 0 && var31 >= 0) {
-                        var0.playerCountLabel = "§7" + var30 + "§8/§7" + var31;
+                        var0.playerCountLabel = Formatting.GRAY + "" + var30 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var31;
                     } else {
-                        var0.playerCountLabel = "§8???";
+                        var0.playerCountLabel = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
                     var0.version = "???";
-                    var0.label = "§8???";
-                    var0.protocolVersion = 52;
-                    var0.playerCountLabel = "§8???";
+                    var0.label = "" + Formatting.DARK_GRAY + "???";
+                    var0.protocolVersion = 61;
+                    var0.playerCountLabel = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
                 String[] var28 = var5.split("§");
-                var5 = var28[0];
+                Serializable var27 = var28[0];
                 int var8 = -1;
                 int var9 = -1;
 
@@ -316,15 +318,15 @@ public class MultiplayerScreen extends Screen {
                 } catch (Exception var24) {
                 }
 
-                var0.label = "§7" + var5;
+                var0.label = Formatting.GRAY + var27;
                 if (var8 >= 0 && var9 > 0) {
-                    var0.playerCountLabel = "§7" + var8 + "§8/§7" + var9;
+                    var0.playerCountLabel = Formatting.GRAY + "" + var8 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var9;
                 } else {
-                    var0.playerCountLabel = "§8???";
+                    var0.playerCountLabel = "" + Formatting.DARK_GRAY + "???";
                 }
 
                 var0.version = "1.3";
-                var0.protocolVersion = 50;
+                var0.protocolVersion = 59;
             }
         } finally {
             try {

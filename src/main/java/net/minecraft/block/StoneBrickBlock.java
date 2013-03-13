@@ -4,29 +4,30 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class StoneBrickBlock extends Block {
     public static final String[] field_322 = new String[]{"default", "mossy", "cracked", "chiseled"};
+    public static final String[] field_5600 = new String[]{"stonebricksmooth", "stonebricksmooth_mossy", "stonebricksmooth_cracked", "stonebricksmooth_carved"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5601;
 
     public StoneBrickBlock(int var1) {
-        super(var1, 54, Material.STONE);
+        super(var1, Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        switch (var2) {
-            case 1:
-                return 100;
-            case 2:
-                return 101;
-            case 3:
-                return 213;
-            default:
-                return 54;
+    public Texture getTexture(int var1, int var2) {
+        if (var2 < 0 || var2 >= field_5600.length) {
+            var2 = 0;
         }
+
+        return this.field_5601[var2];
     }
 
     @Override
@@ -39,6 +40,16 @@ public class StoneBrickBlock extends Block {
     public void appendItemStacks(int var1, ItemGroup var2, List var3) {
         for (int var4 = 0; var4 < 4; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5601 = new Texture[field_5600.length];
+
+        for (int var2 = 0; var2 < this.field_5601.length; var2++) {
+            this.field_5601[var2] = var1.registerTexture(field_5600[var2]);
         }
     }
 }

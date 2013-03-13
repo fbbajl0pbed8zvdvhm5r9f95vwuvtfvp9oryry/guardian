@@ -139,14 +139,14 @@ public class class_6 extends class_8 {
         this.method_56(var1, Block.TRIPWIRE_HOOK.id, this.method_75(Block.TRIPWIRE_HOOK.id, 1) | 4, 4, -3, 8, var3);
         this.method_56(var1, Block.TRIPWIRE.id, 4, 2, -3, 8, var3);
         this.method_56(var1, Block.TRIPWIRE.id, 4, 3, -3, 8, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 7, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 6, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 5, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 4, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 3, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 2, var3);
-        this.method_56(var1, Block.field_408.id, 0, 5, -3, 1, var3);
-        this.method_56(var1, Block.field_408.id, 0, 4, -3, 1, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 7, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 6, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 5, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 4, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 3, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 2, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 5, -3, 1, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 4, -3, 1, var3);
         this.method_56(var1, Block.MOSSY_COBBLESTONE.id, 0, 3, -3, 1, var3);
         if (!this.field_9) {
             this.field_9 = this.method_68(var1, var3, var2, 3, -2, 1, 2, field_12, 2);
@@ -158,11 +158,11 @@ public class class_6 extends class_8 {
         this.method_56(var1, Block.TRIPWIRE.id, 4, 7, -3, 2, var3);
         this.method_56(var1, Block.TRIPWIRE.id, 4, 7, -3, 3, var3);
         this.method_56(var1, Block.TRIPWIRE.id, 4, 7, -3, 4, var3);
-        this.method_56(var1, Block.field_408.id, 0, 8, -3, 6, var3);
-        this.method_56(var1, Block.field_408.id, 0, 9, -3, 6, var3);
-        this.method_56(var1, Block.field_408.id, 0, 9, -3, 5, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 8, -3, 6, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 9, -3, 6, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 9, -3, 5, var3);
         this.method_56(var1, Block.MOSSY_COBBLESTONE.id, 0, 9, -3, 4, var3);
-        this.method_56(var1, Block.field_408.id, 0, 9, -2, 4, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 9, -2, 4, var3);
         if (!this.field_10) {
             this.field_10 = this.method_68(var1, var3, var2, 9, -2, 3, 4, field_12, 2);
         }
@@ -195,13 +195,13 @@ public class class_6 extends class_8 {
         this.method_64(var1, var3, 8, -3, 8, 8, -3, 10, false, var2, field_13);
         this.method_64(var1, var3, 10, -3, 8, 10, -3, 10, false, var2, field_13);
         this.method_56(var1, Block.MOSSY_COBBLESTONE.id, 0, 10, -2, 9, var3);
-        this.method_56(var1, Block.field_408.id, 0, 8, -2, 9, var3);
-        this.method_56(var1, Block.field_408.id, 0, 8, -2, 10, var3);
-        this.method_56(var1, Block.field_408.id, 0, 10, -1, 9, var3);
-        this.method_56(var1, Block.field_355.id, 1, 9, -2, 8, var3);
-        this.method_56(var1, Block.field_355.id, this.method_75(Block.field_355.id, 4), 10, -2, 8, var3);
-        this.method_56(var1, Block.field_355.id, this.method_75(Block.field_355.id, 4), 10, -1, 8, var3);
-        this.method_56(var1, Block.field_447.id, this.method_75(Block.field_447.id, 2), 10, -2, 10, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 8, -2, 9, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 8, -2, 10, var3);
+        this.method_56(var1, Block.REDSTONE_WIRE.id, 0, 10, -1, 9, var3);
+        this.method_56(var1, Block.STICKY_PISTON.id, 1, 9, -2, 8, var3);
+        this.method_56(var1, Block.STICKY_PISTON.id, this.method_75(Block.STICKY_PISTON.id, 4), 10, -2, 8, var3);
+        this.method_56(var1, Block.STICKY_PISTON.id, this.method_75(Block.STICKY_PISTON.id, 4), 10, -1, 8, var3);
+        this.method_56(var1, Block.UNPOWERED_REPEATER.id, this.method_75(Block.UNPOWERED_REPEATER.id, 2), 10, -2, 10, var3);
         if (!this.field_8) {
             this.field_8 = this.method_69(
                 var1, var3, var2, 9, -3, 10, WeightedRandomChestContent.union(field_11, Item.ENCHANTED_BOOK.getLootTable(var2)), 2 + var2.nextInt(5)

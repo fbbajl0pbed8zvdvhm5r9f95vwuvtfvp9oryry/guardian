@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.class_868;
@@ -16,6 +18,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
+    @Environment(EnvType.CLIENT)
+    private Texture field_6204;
+
     public SpawnEggItem(int var1) {
         super(var1);
         this.setUnbreakable(true);
@@ -52,8 +57,8 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3369(int var1, int var2) {
-        return var2 > 0 ? super.method_3369(var1, var2) + 16 : super.method_3369(var1, var2);
+    public Texture method_3369(int var1, int var2) {
+        return var2 > 0 ? this.field_6204 : super.method_3369(var1, var2);
     }
 
     @Override
@@ -71,8 +76,15 @@ public class SpawnEggItem extends Item {
             var12 = 0.5;
         }
 
-        if (spawnEntity(var3, var1.getData(), var4 + 0.5, var5 + var12, var6 + 0.5) != null && !var2.abilities.creativeMode) {
-            var1.count--;
+        Entity var14 = spawnEntity(var3, var1.getData(), var4 + 0.5, var5 + var12, var6 + 0.5);
+        if (var14 != null) {
+            if (var14 instanceof MobEntity && var1.hasCustomName()) {
+                ((MobEntity)var14).method_5397(var1.getCustomName());
+            }
+
+            if (!var2.abilities.creativeMode) {
+                var1.count--;
+            }
         }
 
         return true;
@@ -107,6 +119,13 @@ public class SpawnEggItem extends Item {
         for (class_868 var5 : EntityType.field_3267.values()) {
             var3.add(new ItemStack(var1, 1, var5.field_3273));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        super.registerTextures(var1);
+        this.field_6204 = var1.registerTexture("monsterPlacer_overlay");
     }
 }
 

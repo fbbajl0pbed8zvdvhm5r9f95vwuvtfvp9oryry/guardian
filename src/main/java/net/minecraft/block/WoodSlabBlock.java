@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
@@ -16,23 +18,10 @@ public class WoodSlabBlock extends SlabBlock {
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        switch (var2 & 7) {
-            case 1:
-                return 198;
-            case 2:
-                return 214;
-            case 3:
-                return 199;
-            default:
-                return 4;
-        }
-    }
-
-    @Override
-    public int method_395(int var1) {
-        return this.method_396(var1, 0);
+    public Texture getTexture(int var1, int var2) {
+        return Block.PLANKS.getTexture(var1, var2 & 7);
     }
 
     @Override
@@ -62,6 +51,11 @@ public class WoodSlabBlock extends SlabBlock {
                 var3.add(new ItemStack(var1, 1, var4));
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
     }
 }
 

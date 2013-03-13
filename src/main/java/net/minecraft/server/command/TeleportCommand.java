@@ -53,6 +53,7 @@ public class TeleportCommand extends AbstractCommand {
                     return;
                 }
 
+                var3.startRiding(null);
                 var3.field_2823.requestTeleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
                 method_2890(var1, "commands.tp.success", var3.getTranslationKey(), var14.getTranslationKey());
             }
@@ -61,6 +62,7 @@ public class TeleportCommand extends AbstractCommand {
             double var5 = this.method_4404(var1, var3.x, var2[var4++]);
             double var7 = this.method_4405(var1, var3.y, var2[var4++], 0, 0);
             double var9 = this.method_4404(var1, var3.z, var2[var4++]);
+            var3.startRiding(null);
             var3.setPosition(var5, var7, var9);
             method_2890(var1, "commands.tp.success.coordinates", var3.getTranslationKey(), var5, var7, var9);
         }
@@ -104,8 +106,8 @@ public class TeleportCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean method_4674(int var1) {
-        return var1 == 0;
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 0;
     }
 }
 

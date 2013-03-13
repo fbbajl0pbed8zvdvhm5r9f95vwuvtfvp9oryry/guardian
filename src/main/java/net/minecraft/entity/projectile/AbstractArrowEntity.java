@@ -60,7 +60,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
         this.y = var2.y + var2.getEyeHeight() - 0.1F;
         double var6 = var3.x - var2.x;
-        double var8 = var3.y + var3.getEyeHeight() - 0.7F - this.y;
+        double var8 = var3.boundingBox.minY + var3.height / 3.0F - this.y;
         double var10 = var3.z - var2.z;
         double var12 = MathHelper.sqrt(var6 * var6 + var10 * var10);
         if (!(var12 < 1.0E-7)) {
@@ -107,9 +107,9 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         var1 /= var9;
         var3 /= var9;
         var5 /= var9;
-        var1 += this.random.nextGaussian() * 0.0075F * var8;
-        var3 += this.random.nextGaussian() * 0.0075F * var8;
-        var5 += this.random.nextGaussian() * 0.0075F * var8;
+        var1 += this.random.nextGaussian() * (this.random.nextBoolean() ? -1 : 1) * 0.0075F * var8;
+        var3 += this.random.nextGaussian() * (this.random.nextBoolean() ? -1 : 1) * 0.0075F * var8;
+        var5 += this.random.nextGaussian() * (this.random.nextBoolean() ? -1 : 1) * 0.0075F * var8;
         var1 *= var7;
         var3 *= var7;
         var5 *= var7;
@@ -219,41 +219,48 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                 var4 = new BlockHitResult(var5);
             }
 
+            if (var4 != null && var4.entity != null && var4.entity instanceof PlayerEntity) {
+                PlayerEntity var22 = (PlayerEntity)var4.entity;
+                if (var22.abilities.invulnerable || this.owner instanceof PlayerEntity && !((PlayerEntity)this.owner).shouldDamagePlayer(var22)) {
+                    var4 = null;
+                }
+            }
+
             if (var4 != null) {
                 if (var4.entity != null) {
-                    float var22 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-                    int var26 = MathHelper.ceil(var22 * this.damage);
+                    float var23 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+                    int var27 = MathHelper.ceil(var23 * this.damage);
                     if (this.isCritical()) {
-                        var26 += this.random.nextInt(var26 / 2 + 2);
+                        var27 += this.random.nextInt(var27 / 2 + 2);
                     }
 
-                    DamageSource var28 = null;
+                    DamageSource var29 = null;
                     if (this.owner == null) {
-                        var28 = DamageSource.arrow(this, this);
+                        var29 = DamageSource.arrow(this, this);
                     } else {
-                        var28 = DamageSource.arrow(this, this.owner);
+                        var29 = DamageSource.arrow(this, this.owner);
                     }
 
                     if (this.isOnFire() && !(var4.entity instanceof EndermanEntity)) {
                         var4.entity.setOnFireFor(5);
                     }
 
-                    if (var4.entity.damage(var28, var26)) {
+                    if (var4.entity.damage(var29, var27)) {
                         if (var4.entity instanceof MobEntity) {
-                            MobEntity var31 = (MobEntity)var4.entity;
+                            MobEntity var32 = (MobEntity)var4.entity;
                             if (!this.world.isClient) {
-                                var31.method_4486(var31.method_4477() + 1);
+                                var32.method_4486(var32.method_4477() + 1);
                             }
 
                             if (this.punch > 0) {
-                                float var33 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                                if (var33 > 0.0F) {
-                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var33, 0.1, this.velocityZ * this.punch * 0.6F / var33);
+                                float var34 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                                if (var34 > 0.0F) {
+                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var34, 0.1, this.velocityZ * this.punch * 0.6F / var34);
                                 }
                             }
 
                             if (this.owner != null) {
-                                ThornsEnchantment.method_4661(this.owner, var31, this.random);
+                                ThornsEnchantment.method_4661(this.owner, var32, this.random);
                             }
 
                             if (this.owner != null
@@ -285,10 +292,10 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     this.velocityX = (float)(var4.pos.x - this.x);
                     this.velocityY = (float)(var4.pos.y - this.y);
                     this.velocityZ = (float)(var4.pos.z - this.z);
-                    float var23 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-                    this.x = this.x - this.velocityX / var23 * 0.05F;
-                    this.y = this.y - this.velocityY / var23 * 0.05F;
-                    this.z = this.z - this.velocityZ / var23 * 0.05F;
+                    float var24 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+                    this.x = this.x - this.velocityX / var24 * 0.05F;
+                    this.y = this.y - this.velocityY / var24 * 0.05F;
+                    this.z = this.z - this.velocityZ / var24 * 0.05F;
                     this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                     this.inGround = true;
                     this.shake = 7;
@@ -300,13 +307,13 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             }
 
             if (this.isCritical()) {
-                for (int var24 = 0; var24 < 4; var24++) {
+                for (int var25 = 0; var25 < 4; var25++) {
                     this.world
                         .spawnParticle(
                             "crit",
-                            this.x + this.velocityX * var24 / 4.0,
-                            this.y + this.velocityY * var24 / 4.0,
-                            this.z + this.velocityZ * var24 / 4.0,
+                            this.x + this.velocityX * var25 / 4.0,
+                            this.y + this.velocityY * var25 / 4.0,
+                            this.z + this.velocityZ * var25 / 4.0,
                             -this.velocityX,
                             -this.velocityY + 0.2,
                             -this.velocityZ
@@ -317,9 +324,9 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             this.x = this.x + this.velocityX;
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
-            float var25 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            float var26 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.pitch = (float)(Math.atan2(this.velocityY, var25) * 180.0 / (float) Math.PI);
+            this.pitch = (float)(Math.atan2(this.velocityY, var26) * 180.0 / (float) Math.PI);
 
             while (this.pitch - this.prevPitch < -180.0F) {
                 this.prevPitch -= 360.0F;
@@ -339,30 +346,30 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
             this.pitch = this.prevPitch + (this.pitch - this.prevPitch) * 0.2F;
             this.yaw = this.prevYaw + (this.yaw - this.prevYaw) * 0.2F;
-            float var27 = 0.99F;
-            float var30 = 0.05F;
+            float var28 = 0.99F;
+            float var31 = 0.05F;
             if (this.isTouchingWater()) {
-                for (int var32 = 0; var32 < 4; var32++) {
-                    float var34 = 0.25F;
+                for (int var33 = 0; var33 < 4; var33++) {
+                    float var35 = 0.25F;
                     this.world
                         .spawnParticle(
                             "bubble",
-                            this.x - this.velocityX * var34,
-                            this.y - this.velocityY * var34,
-                            this.z - this.velocityZ * var34,
+                            this.x - this.velocityX * var35,
+                            this.y - this.velocityY * var35,
+                            this.z - this.velocityZ * var35,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
                         );
                 }
 
-                var27 = 0.8F;
+                var28 = 0.8F;
             }
 
-            this.velocityX *= var27;
-            this.velocityY *= var27;
-            this.velocityZ *= var27;
-            this.velocityY -= var30;
+            this.velocityX *= var28;
+            this.velocityY *= var28;
+            this.velocityZ *= var28;
+            this.velocityY -= var31;
             this.updatePosition(this.x, this.y, this.z);
             this.checkBlockCollision();
         }

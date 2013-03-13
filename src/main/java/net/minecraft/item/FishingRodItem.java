@@ -2,6 +2,8 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
@@ -9,6 +11,9 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
+    @Environment(EnvType.CLIENT)
+    private Texture castTexture;
+
     public FishingRodItem(int var1) {
         super(var1);
         this.setMaxDamage(64);
@@ -44,6 +49,18 @@ public class FishingRodItem extends Item {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        super.registerTextures(var1);
+        this.castTexture = var1.registerTexture("fishingRod_empty");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture getCastTexture() {
+        return this.castTexture;
     }
 }
 

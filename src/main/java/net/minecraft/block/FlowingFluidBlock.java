@@ -16,8 +16,7 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
 
     private void method_339(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
-        var1.method_3673(var2, var3, var4, this.id + 1, var5);
-        var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
+        var1.method_4721(var2, var3, var4, this.id + 1, var5, 2);
     }
 
     @Override
@@ -58,7 +57,7 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
             if (this.neighborSourceBlocks >= 2 && this.material == Material.WATER) {
                 if (var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
                     var10 = 0;
-                } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockData(var2, var3, var4) == 0) {
+                } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockData(var2, var3 - 1, var4) == 0) {
                     var10 = 0;
                 }
             }
@@ -75,10 +74,10 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
             } else {
                 var6 = var10;
                 if (var6 < 0) {
-                    var1.method_3690(var2, var3, var4, 0);
+                    var1.method_4722(var2, var3, var4);
                 } else {
-                    var1.method_3672(var2, var3, var4, var6);
-                    var1.method_3599(var2, var3, var4, this.id, this.method_473());
+                    var1.method_4718(var2, var3, var4, var6, 2);
+                    var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
                     var1.updateNeighbors(var2, var3, var4, this.id);
                 }
             }
@@ -88,7 +87,7 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
 
         if (this.method_342(var1, var2, var3 - 1, var4)) {
             if (this.material == Material.LAVA && var1.getMaterial(var2, var3 - 1, var4) == Material.WATER) {
-                var1.method_3690(var2, var3 - 1, var4, Block.STONE_BLOCK.id);
+                var1.method_4719(var2, var3 - 1, var4, Block.STONE_BLOCK.id);
                 this.method_334(var1, var2, var3 - 1, var4);
                 return;
             }
@@ -138,7 +137,7 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
                 }
             }
 
-            var1.method_3683(var2, var3, var4, this.id, var5);
+            var1.method_4721(var2, var3, var4, this.id, var5, 3);
         }
     }
 
@@ -279,7 +278,7 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
     public void breakNaturally(World var1, int var2, int var3, int var4) {
         super.breakNaturally(var1, var2, var3, var4);
         if (var1.getBlock(var2, var3, var4) == this.id) {
-            var1.method_3599(var2, var3, var4, this.id, this.method_473());
+            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
         }
     }
 

@@ -174,6 +174,7 @@ public class GameRenderer {
     public void updateTargetedEntity(float var1) {
         if (this.client.cameraEntity != null) {
             if (this.client.world != null) {
+                this.client.field_6123 = null;
                 double var2 = this.client.interactionManager.getReachDistance();
                 this.client.result = this.client.cameraEntity.method_2578(var2, var1);
                 double var4 = var2;
@@ -228,6 +229,9 @@ public class GameRenderer {
 
                 if (this.targetedEntity != null && (var11 < var4 || this.client.result == null)) {
                     this.client.result = new BlockHitResult(this.targetedEntity);
+                    if (this.targetedEntity instanceof MobEntity) {
+                        this.client.field_6123 = (MobEntity)this.targetedEntity;
+                    }
                 }
             }
         }
@@ -238,6 +242,13 @@ public class GameRenderer {
         this.field_1831 = var1.method_1305();
         this.lastMovementFovMultiplier = this.movementFovMultiplier;
         this.movementFovMultiplier = this.movementFovMultiplier + (this.field_1831 - this.movementFovMultiplier) * 0.5F;
+        if (this.movementFovMultiplier > 1.5F) {
+            this.movementFovMultiplier = 1.5F;
+        }
+
+        if (this.movementFovMultiplier < 0.1F) {
+            this.movementFovMultiplier = 0.1F;
+        }
     }
 
     private float getFov(float var1, boolean var2) {
@@ -521,7 +532,7 @@ public class GameRenderer {
         GL11.glScalef(var3, var3, var3);
         GL11.glTranslatef(8.0F, 8.0F, 8.0F);
         GL11.glMatrixMode(5888);
-        this.client.textureManager.bindTexture(this.field_1846);
+        GL11.glBindTexture(3553, this.field_1846);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10241, 9729);
@@ -530,6 +541,7 @@ public class GameRenderer {
         GL11.glTexParameteri(3553, 10243, 10496);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(3553);
+        this.client.textureManager.method_5142();
         GLX.gl13ActiveTexture(GLX.textureUnit);
     }
 
@@ -806,7 +818,7 @@ public class GameRenderer {
 
             GL11.glEnable(2912);
             this.renderFog(1, var1);
-            if (this.client.options.ambientOcculsion) {
+            if (this.client.options.ao != 0) {
                 GL11.glShadeModel(7425);
             }
 
@@ -829,9 +841,10 @@ public class GameRenderer {
                 this.method_4300(var5, var1);
             }
 
+            this.client.profiler.swap("prepareterrain");
             this.renderFog(0, var1);
             GL11.glEnable(2912);
-            GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/terrain.png"));
+            this.client.textureManager.method_5146("/terrain.png");
             DiffuseLighting.disable();
             this.client.profiler.swap("terrain");
             var5.method_1374(var4, 0, var1);
@@ -865,10 +878,10 @@ public class GameRenderer {
             this.renderFog(0, var1);
             GL11.glEnable(3042);
             GL11.glDisable(2884);
-            GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/terrain.png"));
+            this.client.textureManager.method_5146("/terrain.png");
             if (this.client.options.fancyGraphics) {
                 this.client.profiler.swap("water");
-                if (this.client.options.ambientOcculsion) {
+                if (this.client.options.ao != 0) {
                     GL11.glShadeModel(7425);
                 }
 
@@ -1048,7 +1061,7 @@ public class GameRenderer {
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 771);
             GL11.glAlphaFunc(516, 0.01F);
-            GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/environment/snow.png"));
+            this.client.textureManager.method_5146("/environment/snow.png");
             double var9 = var41.prevTickX + (var41.x - var41.prevTickX) * var1;
             double var11 = var41.prevTickY + (var41.y - var41.prevTickY) * var1;
             double var13 = var41.prevTickZ + (var41.z - var41.prevTickZ) * var1;
@@ -1102,7 +1115,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 0;
-                                    GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/environment/rain.png"));
+                                    this.client.textureManager.method_5146("/environment/rain.png");
                                     var8.begin();
                                 }
 
@@ -1128,7 +1141,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 1;
-                                    GL11.glBindTexture(3553, this.client.textureManager.getTextureFromPath("/environment/snow.png"));
+                                    this.client.textureManager.method_5146("/environment/snow.png");
                                     var8.begin();
                                 }
 

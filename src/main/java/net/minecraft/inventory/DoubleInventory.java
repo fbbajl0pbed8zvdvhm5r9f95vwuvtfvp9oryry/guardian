@@ -33,7 +33,16 @@ public class DoubleInventory implements Inventory {
 
     @Override
     public String getInvName() {
-        return this.translationKey;
+        if (this.field_3110.hasCustomName()) {
+            return this.field_3110.getInvName();
+        } else {
+            return this.field_3111.hasCustomName() ? this.field_3111.getInvName() : this.translationKey;
+        }
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.field_3110.hasCustomName() || this.field_3111.hasCustomName();
     }
 
     @Override
@@ -90,6 +99,11 @@ public class DoubleInventory implements Inventory {
     public void method_2387() {
         this.field_3110.method_2387();
         this.field_3111.method_2387();
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 }
 

@@ -41,6 +41,11 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public ItemStack removeInvStack(int var1) {
         if (this.stacks[var1] != null) {
             ItemStack var2 = this.stacks[var1];
@@ -99,6 +104,11 @@ public class CraftingInventory implements Inventory {
 
     @Override
     public void method_2387() {
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 }
 

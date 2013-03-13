@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -13,13 +15,17 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class PaneBlock extends Block {
-    private int field_332;
+    private final String field_5608;
     private final boolean canDrop;
+    private final String field_5609;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5610;
 
-    protected PaneBlock(int var1, int var2, int var3, Material var4, boolean var5) {
-        super(var1, var2, var4);
-        this.field_332 = var3;
+    protected PaneBlock(int var1, String var2, String var3, Material var4, boolean var5) {
+        super(var1, var4);
+        this.field_5608 = var3;
         this.canDrop = var5;
+        this.field_5609 = var2;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -128,8 +134,8 @@ public class PaneBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int method_391() {
-        return this.field_332;
+    public Texture method_391() {
+        return this.field_5610;
     }
 
     @Override
@@ -140,6 +146,13 @@ public class PaneBlock extends Block {
     @Override
     protected ItemStack method_448(int var1) {
         return new ItemStack(this.id, 1, var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture(this.field_5609);
+        this.field_5610 = var1.registerTexture(this.field_5608);
     }
 }
 

@@ -30,7 +30,7 @@ public class ChunkBlockUpdateS2CPacket extends Packet {
 
         try {
             if (var4 >= 64) {
-                System.out.println("ChunkTilesUpdatePacket compress " + var4);
+                this.logger.info("ChunkTilesUpdatePacket compress " + var4);
                 if (field_2414.length < var6) {
                     field_2414 = new byte[var6];
                 }
@@ -52,7 +52,7 @@ public class ChunkBlockUpdateS2CPacket extends Packet {
                 }
             }
         } catch (IOException var14) {
-            System.err.println(var14.getMessage());
+            this.logger.severe("Couldn't create chunk packet", var14);
             this.field_2412 = null;
         }
     }

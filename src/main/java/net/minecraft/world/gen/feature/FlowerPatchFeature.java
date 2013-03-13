@@ -20,7 +20,7 @@ public class FlowerPatchFeature extends Feature {
             if (var1.isAir(var7, var8, var9)
                 && (!var1.dimension.hasNoSkylight || var8 < 127)
                 && Block.BLOCKS[this.field_4883].canStayPlaced(var1, var7, var8, var9)) {
-                var1.method_3652(var7, var8, var9, this.field_4883);
+                var1.method_4721(var7, var8, var9, this.field_4883, 0, 2);
             }
         }
 

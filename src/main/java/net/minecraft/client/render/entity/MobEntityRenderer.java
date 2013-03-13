@@ -199,12 +199,28 @@ public class MobEntityRenderer extends EntityRenderer {
     }
 
     protected void method_1563(MobEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+        this.method_5182(var1);
         if (!var1.isInvisible()) {
-            this.method_1530(var1.skinUrl, var1.getTexture());
             this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
+        } else if (!var1.isInvisibleTo(Minecraft.getMinecraft().playerEntity)) {
+            GL11.glPushMatrix();
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.15F);
+            GL11.glDepthMask(false);
+            GL11.glEnable(3042);
+            GL11.glBlendFunc(770, 771);
+            GL11.glAlphaFunc(516, 0.003921569F);
+            this.field_2130.render(var1, var2, var3, var4, var5, var6, var7);
+            GL11.glDisable(3042);
+            GL11.glAlphaFunc(516, 0.1F);
+            GL11.glPopMatrix();
+            GL11.glDepthMask(true);
         } else {
             this.field_2130.setAngles(var2, var3, var4, var5, var6, var7, var1);
         }
+    }
+
+    protected void method_5182(MobEntity var1) {
+        this.method_1529(var1.getTexture());
     }
 
     protected void method_1558(MobEntity var1, double var2, double var4, double var6) {
@@ -298,7 +314,58 @@ public class MobEntityRenderer extends EntityRenderer {
     }
 
     protected void method_1566(MobEntity var1, double var2, double var4, double var6) {
-        if (Minecraft.isDebugEnabled()) {
+        if (Minecraft.isHudEnabled()
+            && var1 != this.dispatcher.cameraEntity
+            && !var1.isInvisibleTo(Minecraft.getMinecraft().playerEntity)
+            && (var1.method_5394() || var1.method_5392() && var1 == this.dispatcher.field_5949)) {
+            float var8 = 1.6F;
+            float var9 = 0.016666668F * var8;
+            double var10 = var1.squaredDistanceTo(this.dispatcher.cameraEntity);
+            float var12 = var1.isSneaking() ? 32.0F : 64.0F;
+            if (var10 < var12 * var12) {
+                String var13 = var1.getLocalizationKey();
+                if (var1.isSneaking()) {
+                    TextRenderer var14 = this.getFontRenderer();
+                    GL11.glPushMatrix();
+                    GL11.glTranslatef((float)var2 + 0.0F, (float)var4 + var1.height + 0.5F, (float)var6);
+                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+                    GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
+                    GL11.glRotatef(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
+                    GL11.glScalef(-var9, -var9, var9);
+                    GL11.glDisable(2896);
+                    GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
+                    GL11.glDepthMask(false);
+                    GL11.glEnable(3042);
+                    GL11.glBlendFunc(770, 771);
+                    Tessellator var15 = Tessellator.INSTANCE;
+                    GL11.glDisable(3553);
+                    var15.begin();
+                    int var16 = var14.getStringWidth(var13) / 2;
+                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
+                    var15.vertex(-var16 - 1, -1.0, 0.0);
+                    var15.vertex(-var16 - 1, 8.0, 0.0);
+                    var15.vertex(var16 + 1, 8.0, 0.0);
+                    var15.vertex(var16 + 1, -1.0, 0.0);
+                    var15.end();
+                    GL11.glEnable(3553);
+                    GL11.glDepthMask(true);
+                    var14.draw(var13, -var14.getStringWidth(var13) / 2, 0, 553648127);
+                    GL11.glEnable(2896);
+                    GL11.glDisable(3042);
+                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GL11.glPopMatrix();
+                } else {
+                    this.method_5183(var1, var2, var4, var6, var13, var9, var10);
+                }
+            }
+        }
+    }
+
+    protected void method_5183(MobEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
+        if (var1.method_2641()) {
+            this.method_1565(var1, var8, var2, var4 - 1.5, var6, 64);
+        } else {
+            this.method_1565(var1, var8, var2, var4, var6, 64);
         }
     }
 
@@ -309,7 +376,7 @@ public class MobEntityRenderer extends EntityRenderer {
             float var13 = 1.6F;
             float var14 = 0.016666668F * var13;
             GL11.glPushMatrix();
-            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + 2.3F, (float)var7);
+            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);

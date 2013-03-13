@@ -7,10 +7,13 @@ import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.predicate.EntityPredicate;
+import net.minecraft.entity.predicate.FleeingEntityPredicate;
 import net.minecraft.util.RandomVectorGenerator;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal extends Goal {
+    public final EntityPredicate field_6138 = new FleeingEntityPredicate(this);
     private PathAwareEntity mob;
     private float field_3455;
     private float field_3456;
@@ -42,16 +45,14 @@ public class FleeEntityGoal extends Goal {
                 return false;
             }
         } else {
-            List var1 = this.mob.world.getEntitiesInBox(this.field_3461, this.mob.boundingBox.expand(this.fleeDistance, 3.0, this.fleeDistance));
+            List var1 = this.mob
+                .world
+                .getEntitiesInBox(this.field_3461, this.mob.boundingBox.expand(this.fleeDistance, 3.0, this.fleeDistance), this.field_6138);
             if (var1.isEmpty()) {
                 return false;
             }
 
             this.targetEntity = (Entity)var1.get(0);
-        }
-
-        if (!this.mob.getVisibilityCache().canSee(this.targetEntity)) {
-            return false;
         }
 
         Vec3d var2 = RandomVectorGenerator.method_2801(

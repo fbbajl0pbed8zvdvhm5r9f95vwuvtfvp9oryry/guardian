@@ -76,8 +76,8 @@ public class ExperienceCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean method_4674(int var1) {
-        return var1 == 1;
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 1;
     }
 }
 

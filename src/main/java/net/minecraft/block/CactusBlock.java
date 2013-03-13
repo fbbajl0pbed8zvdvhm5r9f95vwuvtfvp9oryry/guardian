@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -11,8 +13,13 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class CactusBlock extends Block {
-    protected CactusBlock(int var1, int var2) {
-        super(var1, var2, Material.CACTUS);
+    @Environment(EnvType.CLIENT)
+    private Texture field_5523;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5524;
+
+    protected CactusBlock(int var1) {
+        super(var1, Material.CACTUS);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -29,10 +36,11 @@ public class CactusBlock extends Block {
             if (var6 < 3) {
                 int var7 = var1.getBlockData(var2, var3, var4);
                 if (var7 == 15) {
-                    var1.method_3690(var2, var3 + 1, var4, this.id);
-                    var1.method_3672(var2, var3, var4, 0);
+                    var1.method_4719(var2, var3 + 1, var4, this.id);
+                    var1.method_4718(var2, var3, var4, 0, 4);
+                    this.onNeighborUpdate(var1, var2, var3 + 1, var4, this.id);
                 } else {
-                    var1.method_3672(var2, var3, var4, var7 + 1);
+                    var1.method_4718(var2, var3, var4, var7 + 1, 4);
                 }
             }
         }
@@ -51,12 +59,13 @@ public class CactusBlock extends Block {
         return Box.getLocalPool().getOrCreate(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_395(int var1) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 1) {
-            return this.field_439 - 1;
+            return this.field_5523;
         } else {
-            return var1 == 0 ? this.field_439 + 1 : this.field_439;
+            return var1 == 0 ? this.field_5524 : this.side;
         }
     }
 
@@ -83,8 +92,7 @@ public class CactusBlock extends Block {
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4715(var2, var3, var4, true);
         }
     }
 
@@ -113,6 +121,14 @@ public class CactusBlock extends Block {
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
         var5.damage(DamageSource.CACTUS, 1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("cactus_side");
+        this.field_5523 = var1.registerTexture("cactus_top");
+        this.field_5524 = var1.registerTexture("cactus_bottom");
     }
 }
 

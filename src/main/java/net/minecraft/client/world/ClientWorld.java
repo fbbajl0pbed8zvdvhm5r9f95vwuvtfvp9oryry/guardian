@@ -14,12 +14,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.world.ForcedEntitiesProvider;
 import net.minecraft.util.crash.provider.world.RetryEntitiesProvider;
+import net.minecraft.util.logging.LogManager;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.EmptySaveHandler;
@@ -40,8 +42,8 @@ public class ClientWorld extends World {
     private final Minecraft field_1659 = Minecraft.getMinecraft();
     private final Set previousChunkPos = new HashSet();
 
-    public ClientWorld(ClientLoopbackPlayNetworkHandler var1, LevelInfo var2, int var3, int var4, Profiler var5) {
-        super(new EmptySaveHandler(), "MpServer", Dimension.getById(var3), var2, var5);
+    public ClientWorld(ClientLoopbackPlayNetworkHandler var1, LevelInfo var2, int var3, int var4, Profiler var5, LogManager var6) {
+        super(new EmptySaveHandler(), "MpServer", Dimension.getById(var3), var2, var5, var6);
         this.field_1661 = var1;
         this.difficulty = var4;
         this.setSpawnPos(8, 64, 8);
@@ -188,7 +190,7 @@ public class ClientWorld extends World {
 
     public boolean method_1257(int var1, int var2, int var3, int var4, int var5) {
         this.method_1251(var1, var2, var3, var1, var2, var3);
-        return super.method_3683(var1, var2, var3, var4, var5);
+        return super.method_4721(var1, var2, var3, var4, var5, 3);
     }
 
     @Override
@@ -326,6 +328,10 @@ public class ClientWorld extends World {
     @Override
     public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
         this.field_1659.particleManager.addParticle(new class_1341(this, var1, var3, var5, var7, var9, var11, this.field_1659.particleManager, var13));
+    }
+
+    public void setScoreboard(Scoreboard var1) {
+        this.scoreboard = var1;
     }
 }
 

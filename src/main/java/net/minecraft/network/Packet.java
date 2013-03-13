@@ -70,6 +70,9 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardPlayerUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerPropertyUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
@@ -79,12 +82,14 @@ import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.class_687;
 import net.minecraft.util.PacketData;
 import net.minecraft.util.collection.IntObjectStorage;
+import net.minecraft.util.logging.LogManager;
 
 public abstract class Packet {
     public static IntObjectStorage ID_TO_CLASS = new IntObjectStorage();
     private static Map CLASS_TO_ID = new HashMap();
     private static Set clientPacketIds = new HashSet();
     private static Set serverPacketIds = new HashSet();
+    protected LogManager logger;
     public final long startTime = System.currentTimeMillis();
     public static long totalPacketsReceived;
     public static long totalBytesReceived;
@@ -112,13 +117,13 @@ public abstract class Packet {
         }
     }
 
-    public static Packet createPacketInstance(int var0) {
+    public static Packet create(LogManager var0, int var1) {
         try {
-            Class var1 = (Class)ID_TO_CLASS.get(var0);
-            return var1 == null ? null : (Packet)var1.newInstance();
-        } catch (Exception var2) {
-            var2.printStackTrace();
-            System.out.println("Skipping packet with id " + var0);
+            Class var2 = (Class)ID_TO_CLASS.get(var1);
+            return var2 == null ? null : (Packet)var2.newInstance();
+        } catch (Exception var3) {
+            var3.printStackTrace();
+            var0.severe("Skipping packet with id " + var1);
             return null;
         }
     }
@@ -135,7 +140,7 @@ public abstract class Packet {
         }
 
         byte[] var2 = new byte[var1];
-        var0.read(var2);
+        var0.readFully(var2);
         return var2;
     }
 
@@ -143,43 +148,44 @@ public abstract class Packet {
         return (Integer)CLASS_TO_ID.get(this.getClass());
     }
 
-    public static Packet method_1834(DataInputStream var0, boolean var1, Socket var2) {
-        int var3 = 0;
-        Packet var4 = null;
-        int var5 = var2.getSoTimeout();
+    public static Packet method_1834(LogManager var0, DataInputStream var1, boolean var2, Socket var3) {
+        int var4 = 0;
+        Packet var5 = null;
+        int var6 = var3.getSoTimeout();
 
         try {
-            var3 = var0.read();
-            if (var3 == -1) {
+            var4 = var1.read();
+            if (var4 == -1) {
                 return null;
             }
 
-            if (var1 && !serverPacketIds.contains(var3) || !var1 && !clientPacketIds.contains(var3)) {
-                throw new IOException("Bad packet id " + var3);
+            if (var2 && !serverPacketIds.contains(var4) || !var2 && !clientPacketIds.contains(var4)) {
+                throw new IOException("Bad packet id " + var4);
             }
 
-            var4 = createPacketInstance(var3);
-            if (var4 == null) {
-                throw new IOException("Bad packet id " + var3);
+            var5 = create(var0, var4);
+            if (var5 == null) {
+                throw new IOException("Bad packet id " + var4);
             }
 
-            if (var4 instanceof EmptyS2CPacket) {
-                var2.setSoTimeout(1500);
+            var5.logger = var0;
+            if (var5 instanceof EmptyS2CPacket) {
+                var3.setSoTimeout(1500);
             }
 
-            var4.readFrom(var0);
+            var5.readFrom(var1);
             totalPacketsReceived++;
-            totalBytesReceived = totalBytesReceived + var4.getSize();
-        } catch (EOFException var7) {
-            System.out.println("Reached end of stream");
+            totalBytesReceived = totalBytesReceived + var5.getSize();
+        } catch (EOFException var8) {
+            var0.severe("Reached end of stream");
             return null;
         }
 
-        PacketData.registerData(var3, var4.getSize());
+        PacketData.registerData(var4, var5.getSize());
         totalPacketsReceived++;
-        totalBytesReceived = totalBytesReceived + var4.getSize();
-        var2.setSoTimeout(var5);
-        return var4;
+        totalBytesReceived = totalBytesReceived + var5.getSize();
+        var3.setSoTimeout(var6);
+        return var5;
     }
 
     public static void writePacket(Packet var0, DataOutputStream var1) {
@@ -348,6 +354,7 @@ public abstract class Packet {
         addPacketType(60, true, false, ExplosionS2CPacket.class);
         addPacketType(61, true, false, WorldEventS2CPacket.class);
         addPacketType(62, true, false, PlaySoundS2CPacket.class);
+        addPacketType(63, true, false, class_1536.class);
         addPacketType(70, true, false, GameStateChangeS2CPacket.class);
         addPacketType(71, true, false, class_640.class);
         addPacketType(100, true, false, OpenScreenS2CPacket.class);
@@ -368,6 +375,10 @@ public abstract class Packet {
         addPacketType(203, true, true, ChatSuggestionS2CPacket.class);
         addPacketType(204, false, true, class_651.class);
         addPacketType(205, false, true, ClientStatusC2SPacket.class);
+        addPacketType(206, true, false, ScoreboardObjectiveUpdateS2CPacket.class);
+        addPacketType(207, true, false, ScoreboardPlayerUpdateS2CPacket.class);
+        addPacketType(208, true, false, ScoreboardDisplayS2CPacket.class);
+        addPacketType(209, true, false, class_1539.class);
         addPacketType(250, true, true, CustomPayloadC2SPacket.class);
         addPacketType(252, true, true, LoginKeyC2SPacket.class);
         addPacketType(253, true, false, LoginHelloS2CPacket.class);

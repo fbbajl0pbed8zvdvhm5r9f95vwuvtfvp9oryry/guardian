@@ -2,15 +2,30 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.dispenser.ArmorDispenserBehavior;
+import net.minecraft.block.dispenser.DispenserBehavior;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
+    private static final String[] field_6164 = new String[]{"helmetCloth_overlay", "chestplateCloth_overlay", "leggingsCloth_overlay", "bootsCloth_overlay"};
+    public static final String[] EMPTY = new String[]{"slot_empty_helmet", "slot_empty_chestplate", "slot_empty_leggings", "slot_empty_boots"};
+    private static final DispenserBehavior ARMOR_DISPENSER_BEHAVIOR = new ArmorDispenserBehavior();
     public final int slot;
     public final int protection;
     public final int materialId;
     private final ArmorMaterial material;
+    @Environment(EnvType.CLIENT)
+    private Texture field_6166;
+    @Environment(EnvType.CLIENT)
+    private Texture field_6167;
 
     public ArmorItem(int var1, ArmorMaterial var2, int var3, int var4) {
         super(var1);
@@ -21,6 +36,7 @@ public class ArmorItem extends Item {
         this.setMaxDamage(var2.method_3306(var4));
         this.maxCount = 1;
         this.setItemGroup(ItemGroup.COMBAT);
+        DispenserBlock.BEHAVIOR_REGISTRY.put(this, ARMOR_DISPENSER_BEHAVIOR);
     }
 
     @Environment(EnvType.CLIENT)
@@ -83,8 +99,8 @@ public class ArmorItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3369(int var1, int var2) {
-        return var2 == 1 ? this.field_4310 + 144 : super.method_3369(var1, var2);
+    public Texture method_3369(int var1, int var2) {
+        return var2 == 1 ? this.field_6166 : super.method_3369(var1, var2);
     }
 
     public void removeColor(ItemStack var1) {
@@ -121,6 +137,45 @@ public class ArmorItem extends Item {
     @Override
     public boolean canRepair(ItemStack var1, ItemStack var2) {
         return this.material.getRepairMaterial() == var2.id ? true : super.canRepair(var1, var2);
+    }
+
+    @Override
+    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
+        int var4 = MobEntity.method_4471(var1) - 1;
+        ItemStack var5 = var3.method_4485(var4);
+        if (var5 == null) {
+            var3.setArmorSlot(var4, var1.copy());
+            var1.count = 0;
+        }
+
+        return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        super.registerTextures(var1);
+        if (this.material == ArmorMaterial.CLOTH) {
+            this.field_6166 = var1.registerTexture(field_6164[this.slot]);
+        }
+
+        this.field_6167 = var1.registerTexture(EMPTY[this.slot]);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Texture method_5457(int var0) {
+        switch (var0) {
+            case 0:
+                return Item.DIAMOND_HELMET.field_6167;
+            case 1:
+                return Item.DIAMOND_CHESTPLATE.field_6167;
+            case 2:
+                return Item.DIAMOND_LEGGINGS.field_6167;
+            case 3:
+                return Item.DIAMOND_BOOTS.field_6167;
+            default:
+                return null;
+        }
     }
 }
 

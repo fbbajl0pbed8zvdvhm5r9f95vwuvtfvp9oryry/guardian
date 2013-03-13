@@ -27,6 +27,10 @@ public enum Direction {
         return this.offsetX;
     }
 
+    public int getOffsetY() {
+        return this.offsetY;
+    }
+
     public int getOffsetZ() {
         return this.offsetZ;
     }

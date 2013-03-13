@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -64,7 +65,11 @@ public class DeathScreen extends Screen {
         }
 
         this.drawCenteredString(
-            this.textRenderer, CommonI18n.translate("deathScreen.score") + ": §e" + this.mc.playerEntity.getScore(), this.width / 2, 100, 16777215
+            this.textRenderer,
+            CommonI18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.mc.playerEntity.getScore(),
+            this.width / 2,
+            100,
+            16777215
         );
         super.render(var1, var2, var3);
     }

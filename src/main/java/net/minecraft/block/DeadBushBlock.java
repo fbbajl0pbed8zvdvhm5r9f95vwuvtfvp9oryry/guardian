@@ -9,20 +9,15 @@ import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class DeadBushBlock extends FlowerBlock {
-    protected DeadBushBlock(int var1, int var2) {
-        super(var1, var2, Material.REPLACEABLE_PLANT);
-        float var3 = 0.4F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.8F, 0.5F + var3);
+    protected DeadBushBlock(int var1) {
+        super(var1, Material.REPLACEABLE_PLANT);
+        float var2 = 0.4F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.8F, 0.5F + var2);
     }
 
     @Override
     protected boolean method_283(int var1) {
         return var1 == Block.SAND_BLOCK.id;
-    }
-
-    @Override
-    public int method_396(int var1, int var2) {
-        return this.field_439;
     }
 
     @Override

@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.CompassSprite;
@@ -19,6 +21,12 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class ItemFrameEntityRenderer extends EntityRenderer {
     private final BlockRenderer field_5196 = new BlockRenderer();
+    private Texture field_5950;
+
+    @Override
+    public void method_5176(TextureRegistry var1) {
+        this.field_5950 = var1.registerTexture("itemframe_back");
+    }
 
     public void render(ItemFrameEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
@@ -36,7 +44,7 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
 
     private void method_4332(ItemFrameEntity var1) {
         GL11.glPushMatrix();
-        GL11.glBindTexture(3553, this.dispatcher.textureManager.getTextureFromPath("/terrain.png"));
+        this.dispatcher.textureManager.method_5146("/terrain.png");
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
         Block var2 = Block.PLANKS;
         float var3 = 0.0625F;
@@ -44,12 +52,12 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
         float var5 = var4 / 2.0F;
         GL11.glPushMatrix();
         this.field_5196.method_4323(0.0, 0.5F - var5 + 0.0625F, 0.5F - var5 + 0.0625F, var3 * 0.5F, 0.5F + var5 - 0.0625F, 0.5F + var5 - 0.0625F);
-        this.field_5196.method_4312(185);
+        this.field_5196.method_5164(this.field_5950);
         this.field_5196.method_1447(var2, 0, 1.0F);
         this.field_5196.method_1431();
         this.field_5196.method_4322();
         GL11.glPopMatrix();
-        this.field_5196.method_4312(214);
+        this.field_5196.method_5164(Block.PLANKS.getTexture(1, 2));
         GL11.glPushMatrix();
         this.field_5196.method_4323(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
         this.field_5196.method_1447(var2, 0, 1.0F);
@@ -93,7 +101,7 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
             }
 
             if (var3.method_4548().getItem() == Item.MAP) {
-                this.dispatcher.textureManager.bindTexture(this.dispatcher.textureManager.getTextureFromPath("/misc/mapbg.png"));
+                this.dispatcher.textureManager.method_5146("/misc/mapbg.png");
                 Tessellator var4 = Tessellator.INSTANCE;
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
@@ -108,27 +116,28 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
                 var4.vertex(0 - var5, 0 - var5, 0.0, 0.0, 0.0);
                 var4.end();
                 MapState var6 = Item.MAP.getMapState(var3.method_4548(), var1.world);
+                GL11.glTranslatef(0.0F, 0.0F, -1.0F);
                 if (var6 != null) {
                     this.dispatcher.heldItemRenderer.mapRenderer.method_1023(null, this.dispatcher.textureManager, var6);
                 }
             } else {
                 if (var3.method_4548().getItem() == Item.COMPASS) {
-                    double var8 = CompassSprite.field_5222.field_2150;
-                    double var9 = CompassSprite.field_5222.field_2151;
-                    CompassSprite.field_5222.field_2150 = 0.0;
-                    CompassSprite.field_5222.field_2151 = 0.0;
-                    CompassSprite.method_4361(var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.field_5328 * 90), false, true);
-                    CompassSprite.field_5222.field_2150 = var8;
-                    CompassSprite.field_5222.field_2151 = var9;
-                    this.dispatcher.textureManager.method_4309(CompassSprite.field_5222, -1);
+                    CompassSprite var9 = CompassSprite.field_5222;
+                    double var11 = var9.field_2150;
+                    double var7 = var9.field_2151;
+                    var9.field_2150 = 0.0;
+                    var9.field_2151 = 0.0;
+                    var9.method_5241(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.field_5328 * 90), false, true);
+                    var9.field_2150 = var11;
+                    var9.field_2151 = var7;
                 }
 
                 ItemRenderer.field_5197 = true;
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.field_5197 = false;
                 if (var3.method_4548().getItem() == Item.COMPASS) {
-                    CompassSprite.field_5222.method_1613();
-                    this.dispatcher.textureManager.method_4309(CompassSprite.field_5222, -1);
+                    CompassSprite var10 = CompassSprite.field_5222;
+                    var10.method_5196();
                 }
             }
 

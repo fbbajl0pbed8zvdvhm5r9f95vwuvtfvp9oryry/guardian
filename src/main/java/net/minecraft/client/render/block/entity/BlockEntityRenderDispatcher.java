@@ -18,6 +18,9 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.TextureManager;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -101,7 +104,14 @@ public class BlockEntityRenderDispatcher {
     public void renderBlockEntity(BlockEntity var1, double var2, double var4, double var6, float var8) {
         BlockEntityRenderer var9 = this.getRenderer(var1);
         if (var9 != null) {
-            var9.render(var1, var2, var4, var6, var8);
+            try {
+                var9.render(var1, var2, var4, var6, var8);
+            } catch (Throwable var13) {
+                CrashReport var11 = CrashReport.create(var13, "Rendering Tile Entity");
+                CrashReportSection var12 = var11.addElement("Tile Entity Details");
+                var1.populateCrashReport(var12);
+                throw new CrashException(var11);
+            }
         }
     }
 

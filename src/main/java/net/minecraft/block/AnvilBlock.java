@@ -4,6 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -15,10 +17,13 @@ import net.minecraft.world.World;
 
 public class AnvilBlock extends SandBlock {
     public static final String[] field_4997 = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
+    private static final String[] field_5513 = new String[]{"anvil_top", "anvil_top_damaged_1", "anvil_top_damaged_2"};
     public int field_4998 = 0;
+    @Environment(EnvType.CLIENT)
+    private Texture[] textures;
 
     protected AnvilBlock(int var1) {
-        super(var1, 215, Material.ANVIL);
+        super(var1, Material.ANVIL);
         this.method_462(0);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -33,47 +38,47 @@ public class AnvilBlock extends SandBlock {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (this.field_4998 == 3 && var1 == 1) {
-            int var3 = var2 >> 2;
-            switch (var3) {
-                case 1:
-                    return this.field_439 + 1;
-                case 2:
-                    return this.field_439 + 16 + 1;
-                default:
-                    return this.field_439 + 16;
-            }
+            int var3 = (var2 >> 2) % this.textures.length;
+            return this.textures[var3];
         } else {
-            return this.field_439;
+            return this.side;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("anvil_base");
+        this.textures = new Texture[field_5513.length];
+
+        for (int var2 = 0; var2 < this.textures.length; var2++) {
+            this.textures[var2] = var1.registerTexture(field_5513[var2]);
         }
     }
 
     @Override
-    public int method_395(int var1) {
-        return super.method_395(var1);
-    }
-
-    @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        int var7 = var1.getBlockData(var2, var3, var4) >> 2;
-        var6 = ++var6 % 4;
-        if (var6 == 0) {
-            var1.method_3672(var2, var3, var4, 2 | var7 << 2);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        int var8 = var1.getBlockData(var2, var3, var4) >> 2;
+        var7 = ++var7 % 4;
+        if (var7 == 0) {
+            var1.method_4718(var2, var3, var4, 2 | var8 << 2, 2);
         }
 
-        if (var6 == 1) {
-            var1.method_3672(var2, var3, var4, 3 | var7 << 2);
+        if (var7 == 1) {
+            var1.method_4718(var2, var3, var4, 3 | var8 << 2, 2);
         }
 
-        if (var6 == 2) {
-            var1.method_3672(var2, var3, var4, 0 | var7 << 2);
+        if (var7 == 2) {
+            var1.method_4718(var2, var3, var4, 0 | var8 << 2, 2);
         }
 
-        if (var6 == 3) {
-            var1.method_3672(var2, var3, var4, 1 | var7 << 2);
+        if (var7 == 3) {
+            var1.method_4718(var2, var3, var4, 1 | var8 << 2, 2);
         }
     }
 
@@ -107,17 +112,17 @@ public class AnvilBlock extends SandBlock {
         }
     }
 
+    @Override
+    protected void method_4173(FallingBlockEntity var1) {
+        var1.setHurtingEntities(true);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void appendItemStacks(int var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
-    }
-
-    @Override
-    protected void method_4173(FallingBlockEntity var1) {
-        var1.setHurtingEntities(true);
     }
 
     @Override

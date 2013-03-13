@@ -43,7 +43,7 @@ public class PortalTeleporter {
                         int var18 = var10 + var16;
                         int var19 = var11 + var15 * var13 - var14 * var12;
                         boolean var20 = var16 < 0;
-                        this.world.method_3690(var17, var18, var19, var20 ? Block.OBSIDIAN.id : 0);
+                        this.world.method_4719(var17, var18, var19, var20 ? Block.OBSIDIAN.id : 0);
                     }
                 }
             }
@@ -336,26 +336,22 @@ public class PortalTeleporter {
                         int var55 = var15 + var45;
                         int var59 = var34 + (var41 - 1) * var18 - var38 * var36;
                         boolean var65 = var45 < 0;
-                        this.world.method_3690(var49, var55, var59, var65 ? Block.OBSIDIAN.id : 0);
+                        this.world.method_4719(var49, var55, var59, var65 ? Block.OBSIDIAN.id : 0);
                     }
                 }
             }
         }
 
         for (int var39 = 0; var39 < 4; var39++) {
-            this.world.field_4555 = true;
-
             for (int var42 = 0; var42 < 4; var42++) {
                 for (int var46 = -1; var46 < 4; var46++) {
                     int var50 = var32 + (var42 - 1) * var36;
                     int var56 = var15 + var46;
                     int var60 = var34 + (var42 - 1) * var18;
                     boolean var66 = var42 == 0 || var42 == 3 || var46 == -1 || var46 == 3;
-                    this.world.method_3690(var50, var56, var60, var66 ? Block.OBSIDIAN.id : Block.NETHER_PORTAL.id);
+                    this.world.method_4721(var50, var56, var60, var66 ? Block.OBSIDIAN.id : Block.NETHER_PORTAL.id, 0, 2);
                 }
             }
-
-            this.world.field_4555 = false;
 
             for (int var43 = 0; var43 < 4; var43++) {
                 for (int var47 = -1; var47 < 4; var47++) {

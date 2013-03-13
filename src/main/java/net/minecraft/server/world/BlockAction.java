@@ -55,5 +55,10 @@ public class BlockAction {
             && this.data == var2.data
             && this.field_4610 == var2.field_4610;
     }
+
+    @Override
+    public String toString() {
+        return "TE(" + this.field_4607 + "," + this.field_4608 + "," + this.field_4609 + ")," + this.type + "," + this.data + "," + this.field_4610;
+    }
 }
 

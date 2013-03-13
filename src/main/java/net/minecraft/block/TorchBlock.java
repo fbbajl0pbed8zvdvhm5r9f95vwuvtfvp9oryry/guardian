@@ -11,8 +11,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class TorchBlock extends Block {
-    protected TorchBlock(int var1, int var2) {
-        super(var1, var2, Material.DECORATION);
+    protected TorchBlock(int var1) {
+        super(var1, Material.DECORATION);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -97,15 +97,15 @@ public class TorchBlock extends Block {
     public void breakNaturally(World var1, int var2, int var3, int var4) {
         if (var1.getBlockData(var2, var3, var4) == 0) {
             if (var1.method_3656(var2 - 1, var3, var4, true)) {
-                var1.method_3672(var2, var3, var4, 1);
+                var1.method_4718(var2, var3, var4, 1, 2);
             } else if (var1.method_3656(var2 + 1, var3, var4, true)) {
-                var1.method_3672(var2, var3, var4, 2);
+                var1.method_4718(var2, var3, var4, 2, 2);
             } else if (var1.method_3656(var2, var3, var4 - 1, true)) {
-                var1.method_3672(var2, var3, var4, 3);
+                var1.method_4718(var2, var3, var4, 3, 2);
             } else if (var1.method_3656(var2, var3, var4 + 1, true)) {
-                var1.method_3672(var2, var3, var4, 4);
+                var1.method_4718(var2, var3, var4, 4, 2);
             } else if (this.method_489(var1, var2, var3 - 1, var4)) {
-                var1.method_3672(var2, var3, var4, 5);
+                var1.method_4718(var2, var3, var4, 5, 2);
             }
         }
 
@@ -114,6 +114,10 @@ public class TorchBlock extends Block {
 
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+        this.method_4801(var1, var2, var3, var4, var5);
+    }
+
+    protected boolean method_4801(World var1, int var2, int var3, int var4, int var5) {
         if (this.method_490(var1, var2, var3, var4)) {
             int var6 = var1.getBlockData(var2, var3, var4);
             boolean var7 = false;
@@ -139,16 +143,21 @@ public class TorchBlock extends Block {
 
             if (var7) {
                 this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
+                return true;
+            } else {
+                return false;
             }
+        } else {
+            return true;
         }
     }
 
-    private boolean method_490(World var1, int var2, int var3, int var4) {
+    protected boolean method_490(World var1, int var2, int var3, int var4) {
         if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
             if (var1.getBlock(var2, var3, var4) == this.id) {
                 this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
 
             return false;

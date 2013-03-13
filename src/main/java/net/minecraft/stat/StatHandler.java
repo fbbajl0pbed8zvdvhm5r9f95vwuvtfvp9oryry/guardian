@@ -7,6 +7,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Achievement;
+import net.minecraft.client.class_1551;
 import net.minecraft.client.class_276;
 import net.minecraft.client.class_287;
 import net.minecraft.client.class_311;
@@ -104,12 +105,13 @@ public class StatHandler {
                 int var11 = Integer.parseInt(((class_287)var9.getValue()).method_707());
                 Stat var12 = Stats.getStat(var10);
                 if (var12 == null) {
-                    System.out.println(var10 + " is not a valid stat");
-                } else {
-                    var3.append(Stats.getStat(var10).field_3013).append(",");
-                    var3.append(var11).append(",");
-                    var1.put(var12, var11);
+                    System.out.println(var10 + " is not a valid stat, creating place-holder");
+                    var12 = new class_1551(var10).addStat();
                 }
+
+                var3.append(Stats.getStat(var10).field_3013).append(",");
+                var3.append(var11).append(",");
+                var1.put(var12, var11);
             }
 
             class_827 var14 = new class_827(var2);

@@ -57,10 +57,10 @@ public class AbstractGiantTreeFeature extends Feature {
 
             int var14 = var1.getBlock(var3, var4 - 1, var5);
             if ((var14 == Block.GRASS_BLOCK.id || var14 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
-                var1.method_3652(var3, var4 - 1, var5, Block.DIRT.id);
-                var1.method_3652(var3 + 1, var4 - 1, var5, Block.DIRT.id);
-                var1.method_3652(var3, var4 - 1, var5 + 1, Block.DIRT.id);
-                var1.method_3652(var3 + 1, var4 - 1, var5 + 1, Block.DIRT.id);
+                var1.method_4721(var3, var4 - 1, var5, Block.DIRT.id, 0, 2);
+                var1.method_4721(var3 + 1, var4 - 1, var5, Block.DIRT.id, 0, 2);
+                var1.method_4721(var3, var4 - 1, var5 + 1, Block.DIRT.id, 0, 2);
+                var1.method_4721(var3 + 1, var4 - 1, var5 + 1, Block.DIRT.id, 0, 2);
                 this.method_4029(var1, var3, var5, var4 + var6, 2, var2);
 
                 for (int var15 = var4 + var6 - 2 - var2.nextInt(4); var15 > var4 + var6 / 2; var15 -= 2 + var2.nextInt(4)) {
@@ -159,9 +159,11 @@ public class AbstractGiantTreeFeature extends Feature {
                     int var14 = var13 - var3;
                     if ((var12 >= 0 || var14 >= 0 || var12 * var12 + var14 * var14 <= var10 * var10)
                         && (var12 <= 0 && var14 <= 0 || var12 * var12 + var14 * var14 <= (var10 + 1) * (var10 + 1))
-                        && (var6.nextInt(4) != 0 || var12 * var12 + var14 * var14 <= (var10 - 1) * (var10 - 1))
-                        && !Block.field_493[var1.getBlock(var11, var8, var13)]) {
-                        this.method_4027(var1, var11, var8, var13, Block.LEAVES.id, this.field_4891);
+                        && (var6.nextInt(4) != 0 || var12 * var12 + var14 * var14 <= (var10 - 1) * (var10 - 1))) {
+                        int var15 = var1.getBlock(var11, var8, var13);
+                        if (var15 == 0 || var15 == Block.LEAVES.id) {
+                            this.method_4027(var1, var11, var8, var13, Block.LEAVES.id, this.field_4891);
+                        }
                     }
                 }
             }

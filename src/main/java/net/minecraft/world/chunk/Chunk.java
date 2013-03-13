@@ -9,7 +9,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -344,10 +344,6 @@ public class Chunk {
         return var4 != null ? var4.getBlockData(var1, var2 & 15, var3) : 0;
     }
 
-    public boolean method_3880(int var1, int var2, int var3, int var4) {
-        return this.method_3881(var1, var2, var3, var4, 0);
-    }
-
     public boolean method_3881(int var1, int var2, int var3, int var4, int var5) {
         int var6 = var3 << 4 | var1;
         if (var2 >= this.surfaceCache[var6] - 1) {
@@ -382,7 +378,7 @@ public class Chunk {
         if (var8 != 0) {
             if (!this.world.isClient) {
                 Block.BLOCKS[var8].method_411(this.world, var12, var2, var13, var8, var9);
-            } else if (Block.BLOCKS[var8] instanceof BlockWithEntity && var8 != var4) {
+            } else if (Block.BLOCKS[var8] instanceof BlockEntityProvider && var8 != var4) {
                 this.world.method_3725(var12, var2, var13);
             }
         }
@@ -411,10 +407,10 @@ public class Chunk {
                 Block.BLOCKS[var4].breakNaturally(this.world, var12, var2, var13);
             }
 
-            if (Block.BLOCKS[var4] instanceof BlockWithEntity) {
+            if (Block.BLOCKS[var4] instanceof BlockEntityProvider) {
                 BlockEntity var14 = this.getBlockEntity(var1, var2, var3);
                 if (var14 == null) {
-                    var14 = ((BlockWithEntity)Block.BLOCKS[var4]).method_309(this.world);
+                    var14 = ((BlockEntityProvider)Block.BLOCKS[var4]).createBlockEntity(this.world);
                     this.world.method_3603(var12, var2, var13, var14);
                 }
 
@@ -422,7 +418,7 @@ public class Chunk {
                     var14.resetBlock();
                 }
             }
-        } else if (var8 > 0 && Block.BLOCKS[var8] instanceof BlockWithEntity) {
+        } else if (var8 > 0 && Block.BLOCKS[var8] instanceof BlockEntityProvider) {
             BlockEntity var15 = this.getBlockEntity(var1, var2, var3);
             if (var15 != null) {
                 var15.resetBlock();
@@ -447,7 +443,7 @@ public class Chunk {
         this.modified = true;
         var5.setBlockData(var1, var2 & 15, var3, var4);
         int var7 = var5.getBlock(var1, var2 & 15, var3);
-        if (var7 > 0 && Block.BLOCKS[var7] instanceof BlockWithEntity) {
+        if (var7 > 0 && Block.BLOCKS[var7] instanceof BlockEntityProvider) {
             BlockEntity var8 = this.getBlockEntity(var1, var2, var3);
             if (var8 != null) {
                 var8.resetBlock();
@@ -511,7 +507,7 @@ public class Chunk {
         int var2 = MathHelper.floor(var1.x / 16.0);
         int var3 = MathHelper.floor(var1.z / 16.0);
         if (var2 != this.chunkX || var3 != this.chunkZ) {
-            System.out.println("Wrong location! " + var1);
+            this.world.getLogger().severe("Wrong location! " + var1);
             Thread.dumpStack();
         }
 
@@ -561,7 +557,7 @@ public class Chunk {
             }
 
             if (var5 == null) {
-                var5 = ((BlockWithEntity)Block.BLOCKS[var6]).method_309(this.world);
+                var5 = ((BlockEntityProvider)Block.BLOCKS[var6]).createBlockEntity(this.world);
                 this.world.method_3603(this.chunkX * 16 + var1, var2, this.chunkZ * 16 + var3, var5);
             }
 
@@ -592,7 +588,11 @@ public class Chunk {
         var4.x = this.chunkX * 16 + var1;
         var4.y = var2;
         var4.z = this.chunkZ * 16 + var3;
-        if (this.getBlock(var1, var2, var3) != 0 && Block.BLOCKS[this.getBlock(var1, var2, var3)] instanceof BlockWithEntity) {
+        if (this.getBlock(var1, var2, var3) != 0 && Block.BLOCKS[this.getBlock(var1, var2, var3)] instanceof BlockEntityProvider) {
+            if (this.blockEntities.containsKey(var5)) {
+                ((BlockEntity)this.blockEntities.get(var5)).markRemoved();
+            }
+
             var4.cancelRemoval();
             this.blockEntities.put(var5, var4);
         }
@@ -633,30 +633,32 @@ public class Chunk {
         this.modified = true;
     }
 
-    public void method_3889(Entity var1, Box var2, List var3) {
-        int var4 = MathHelper.floor((var2.minY - 2.0) / 16.0);
-        int var5 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
-        if (var4 < 0) {
-            var4 = 0;
+    public void getEntitiesInBox(Entity var1, Box var2, List var3, EntityPredicate var4) {
+        int var5 = MathHelper.floor((var2.minY - 2.0) / 16.0);
+        int var6 = MathHelper.floor((var2.maxY + 2.0) / 16.0);
+        if (var5 < 0) {
+            var5 = 0;
+            var6 = Math.max(var5, var6);
         }
 
-        if (var5 >= this.entities.length) {
-            var5 = this.entities.length - 1;
+        if (var6 >= this.entities.length) {
+            var6 = this.entities.length - 1;
+            var5 = Math.min(var5, var6);
         }
 
-        for (int var6 = var4; var6 <= var5; var6++) {
-            List var7 = this.entities[var6];
+        for (int var7 = var5; var7 <= var6; var7++) {
+            List var8 = this.entities[var7];
 
-            for (int var8 = 0; var8 < var7.size(); var8++) {
-                Entity var9 = (Entity)var7.get(var8);
-                if (var9 != var1 && var9.boundingBox.intersects(var2)) {
-                    var3.add(var9);
-                    Entity[] var10 = var9.getParts();
-                    if (var10 != null) {
-                        for (int var11 = 0; var11 < var10.length; var11++) {
-                            var9 = var10[var11];
-                            if (var9 != var1 && var9.boundingBox.intersects(var2)) {
-                                var3.add(var9);
+            for (int var9 = 0; var9 < var8.size(); var9++) {
+                Entity var10 = (Entity)var8.get(var9);
+                if (var10 != var1 && var10.boundingBox.intersects(var2) && (var4 == null || var4.test(var10))) {
+                    var3.add(var10);
+                    Entity[] var11 = var10.getParts();
+                    if (var11 != null) {
+                        for (int var12 = 0; var12 < var11.length; var12++) {
+                            var10 = var11[var12];
+                            if (var10 != var1 && var10.boundingBox.intersects(var2) && (var4 == null || var4.test(var10))) {
+                                var3.add(var10);
                             }
                         }
                     }
@@ -694,7 +696,7 @@ public class Chunk {
 
     public boolean shouldSave(boolean var1) {
         if (var1) {
-            if (this.containsEntities && this.world.getLastUpdateTime() != this.lastSaveTime) {
+            if (this.containsEntities && this.world.getLastUpdateTime() != this.lastSaveTime || this.modified) {
                 return true;
             }
         } else if (this.containsEntities && this.world.getLastUpdateTime() >= this.lastSaveTime + 600L) {
@@ -800,17 +802,6 @@ public class Chunk {
         this.chunkSections = var1;
     }
 
-    public Biome getBiome(int var1, int var2, LayeredBiomeSource var3) {
-        int var4 = this.biomeArray[var2 << 4 | var1] & 255;
-        if (var4 == 255) {
-            Biome var5 = var3.method_3853((this.chunkX << 4) + var1, (this.chunkZ << 4) + var2);
-            var4 = var5.id;
-            this.biomeArray[var2 << 4 | var1] = (byte)(var4 & 0xFF);
-        }
-
-        return Biome.BIOMES[var4] == null ? Biome.PLAINS : Biome.BIOMES[var4];
-    }
-
     @Environment(EnvType.CLIENT)
     public void method_3895(byte[] var1, int var2, int var3, boolean var4) {
         int var5 = 0;
@@ -890,6 +881,17 @@ public class Chunk {
         for (BlockEntity var20 : this.blockEntities.values()) {
             var20.resetBlock();
         }
+    }
+
+    public Biome getBiome(int var1, int var2, LayeredBiomeSource var3) {
+        int var4 = this.biomeArray[var2 << 4 | var1] & 255;
+        if (var4 == 255) {
+            Biome var5 = var3.method_3853((this.chunkX << 4) + var1, (this.chunkZ << 4) + var2);
+            var4 = var5.id;
+            this.biomeArray[var2 << 4 | var1] = (byte)(var4 & 0xFF);
+        }
+
+        return Biome.BIOMES[var4] == null ? Biome.PLAINS : Biome.BIOMES[var4];
     }
 
     public byte[] getBiomeArray() {

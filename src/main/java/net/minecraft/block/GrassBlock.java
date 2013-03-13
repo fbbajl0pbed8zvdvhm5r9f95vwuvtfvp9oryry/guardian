@@ -4,41 +4,59 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.color.world.GrassColors;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class GrassBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture field_5555;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5556;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5557;
+
     protected GrassBlock(int var1) {
         super(var1, Material.GRASS);
-        this.field_439 = 3;
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 1) {
-            return 0;
+            return this.field_5555;
         } else {
-            return var1 == 0 ? 2 : 3;
+            return var1 == 0 ? Block.DIRT.getSideTexture(var1) : this.side;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_439(BlockView var1, int var2, int var3, int var4, int var5) {
+    public Texture method_4794(BlockView var1, int var2, int var3, int var4, int var5) {
         if (var5 == 1) {
-            return 0;
+            return this.field_5555;
         }
 
         if (var5 == 0) {
-            return 2;
+            return Block.DIRT.getSideTexture(var5);
         }
 
         Material var6 = var1.getMaterial(var2, var3 + 1, var4);
-        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? 3 : 68;
+        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? this.side : this.field_5556;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("grass_side");
+        this.field_5555 = var1.registerTexture("grass_top");
+        this.field_5556 = var1.registerTexture("snow_side");
+        this.field_5557 = var1.registerTexture("grass_side_overlay");
     }
 
     @Environment(EnvType.CLIENT)
@@ -78,7 +96,7 @@ public class GrassBlock extends Block {
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (!var1.isClient) {
             if (var1.method_3720(var2, var3 + 1, var4) < 4 && Block.field_494[var1.getBlock(var2, var3 + 1, var4)] > 2) {
-                var1.method_3690(var2, var3, var4, Block.DIRT.id);
+                var1.method_4719(var2, var3, var4, Block.DIRT.id);
             } else if (var1.method_3720(var2, var3 + 1, var4) >= 9) {
                 for (int var6 = 0; var6 < 4; var6++) {
                     int var7 = var2 + var5.nextInt(3) - 1;
@@ -86,7 +104,7 @@ public class GrassBlock extends Block {
                     int var9 = var4 + var5.nextInt(3) - 1;
                     int var10 = var1.getBlock(var7, var8 + 1, var9);
                     if (var1.getBlock(var7, var8, var9) == Block.DIRT.id && var1.method_3720(var7, var8 + 1, var9) >= 4 && Block.field_494[var10] <= 2) {
-                        var1.method_3690(var7, var8, var9, Block.GRASS_BLOCK.id);
+                        var1.method_4719(var7, var8, var9, Block.GRASS_BLOCK.id);
                     }
                 }
             }
@@ -96,6 +114,11 @@ public class GrassBlock extends Block {
     @Override
     public int method_398(int var1, Random var2, int var3) {
         return Block.DIRT.method_398(0, var2, var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Texture method_4773() {
+        return Block.GRASS_BLOCK.field_5557;
     }
 }
 

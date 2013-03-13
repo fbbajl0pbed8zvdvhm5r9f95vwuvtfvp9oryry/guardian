@@ -67,7 +67,7 @@ public class ShapedRecipeType implements RecipeType {
                         return false;
                     }
 
-                    if (var9.getData() != -1 && var9.getData() != var10.getData()) {
+                    if (var9.getData() != 32767 && var9.getData() != var10.getData()) {
                         return false;
                     }
                 }

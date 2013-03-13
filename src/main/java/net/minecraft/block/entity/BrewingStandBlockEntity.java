@@ -5,22 +5,32 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
-public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
+public class BrewingStandBlockEntity extends BlockEntity implements SidedInventory {
     private ItemStack[] stacks = new ItemStack[4];
     private int brewTime;
     private int field_515;
     private int field_516;
+    private String customName;
 
     @Override
     public String getInvName() {
-        return "container.brewing";
+        return this.hasCustomName() ? this.customName : "container.brewing";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override
@@ -50,7 +60,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         int var1 = this.method_507();
         if (var1 != this.field_515) {
             this.field_515 = var1;
-            this.world.method_3672(this.x, this.y, this.z, var1);
+            this.world.method_4718(this.x, this.y, this.z, var1, 2);
         }
 
         super.method_545();
@@ -147,6 +157,9 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.brewTime = var1.getShort("BrewTime");
+        if (var1.contains("CustomName")) {
+            this.customName = var1.getString("CustomName");
+        }
     }
 
     @Override
@@ -165,6 +178,9 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         }
 
         var1.put("Items", var2);
+        if (this.hasCustomName()) {
+            var1.putString("CustomName", this.customName);
+        }
     }
 
     @Override
@@ -203,7 +219,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public int getInvMaxStackAmount() {
-        return 1;
+        return 64;
     }
 
     @Override
@@ -217,6 +233,11 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void method_2387() {
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return var1 == 3 ? Item.ITEMS[var2.id].hasStatusEffect() : var2.id == Item.POTION.id || var2.id == Item.GLASS_BOTTLE.id;
     }
 
     @Environment(EnvType.CLIENT)
@@ -234,6 +255,16 @@ public class BrewingStandBlockEntity extends BlockEntity implements Inventory {
         }
 
         return var1;
+    }
+
+    @Override
+    public int method_5355(int var1) {
+        return var1 == 1 ? 3 : 0;
+    }
+
+    @Override
+    public int method_21872(int var1) {
+        return var1 == 1 ? 1 : 3;
     }
 }
 

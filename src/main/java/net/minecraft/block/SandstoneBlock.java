@@ -4,38 +4,41 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class SandstoneBlock extends Block {
     public static final String[] field_317 = new String[]{"default", "chiseled", "smooth"};
+    private static final String[] TEXTURE_NAMES = new String[]{"sandstone_side", "sandstone_carved", "sandstone_smooth"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] sides;
+    @Environment(EnvType.CLIENT)
+    private Texture top;
+    @Environment(EnvType.CLIENT)
+    private Texture bottom;
 
     public SandstoneBlock(int var1) {
-        super(var1, 192, Material.STONE);
+        super(var1, Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 != 1 && (var1 != 0 || var2 != 1 && var2 != 2)) {
             if (var1 == 0) {
-                return 208;
-            } else if (var2 == 1) {
-                return 229;
-            } else {
-                return var2 == 2 ? 230 : 192;
+                return this.bottom;
             }
-        } else {
-            return 176;
-        }
-    }
 
-    @Override
-    public int method_395(int var1) {
-        if (var1 == 1) {
-            return this.field_439 - 16;
+            if (var2 < 0 || var2 >= this.sides.length) {
+                var2 = 0;
+            }
+
+            return this.sides[var2];
         } else {
-            return var1 == 0 ? this.field_439 + 16 : this.field_439;
+            return this.top;
         }
     }
 
@@ -50,6 +53,19 @@ public class SandstoneBlock extends Block {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.sides = new Texture[TEXTURE_NAMES.length];
+
+        for (int var2 = 0; var2 < this.sides.length; var2++) {
+            this.sides[var2] = var1.registerTexture(TEXTURE_NAMES[var2]);
+        }
+
+        this.top = var1.registerTexture("sandstone_top");
+        this.bottom = var1.registerTexture("sandstone_bottom");
     }
 }
 

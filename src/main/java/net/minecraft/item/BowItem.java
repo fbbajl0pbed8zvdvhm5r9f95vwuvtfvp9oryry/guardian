@@ -1,5 +1,9 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -10,6 +14,10 @@ import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
+    public static final String[] animationFrames = new String[]{"bow_pull_0", "bow_pull_1", "bow_pull_2"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_6170;
+
     public BowItem(int var1) {
         super(var1);
         this.maxCount = 1;
@@ -92,6 +100,22 @@ public class BowItem extends Item {
     @Override
     public int getEnchantability() {
         return 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        super.registerTextures(var1);
+        this.field_6170 = new Texture[animationFrames.length];
+
+        for (int var2 = 0; var2 < this.field_6170.length; var2++) {
+            this.field_6170[var2] = var1.registerTexture(animationFrames[var2]);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture method_5458(int var1) {
+        return this.field_6170[var1];
     }
 }
 

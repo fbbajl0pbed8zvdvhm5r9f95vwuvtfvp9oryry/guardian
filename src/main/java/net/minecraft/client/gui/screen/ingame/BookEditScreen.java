@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.ingame;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
+import java.io.Serializable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.class_411;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.SharedConstants;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -270,7 +272,7 @@ public class BookEditScreen extends Screen {
     private void writeText(String var1) {
         String var2 = this.getCurrentPageContent();
         String var3 = var2 + var1;
-        int var4 = this.textRenderer.getHeightSplit(var3 + "§0_", 118);
+        int var4 = this.textRenderer.getHeightSplit(var3 + "" + Formatting.BLACK + "_", 118);
         if (var4 <= 118 && var3.length() < 256) {
             this.setPageContent(var3);
         }
@@ -278,53 +280,52 @@ public class BookEditScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/book.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = (this.width - this.pageWidth) / 2;
-        byte var6 = 2;
-        this.drawTexture(var5, var6, 0, 0, this.pageWidth, this.pageHeight);
+        this.mc.textureManager.method_5146("/gui/book.png");
+        int var4 = (this.width - this.pageWidth) / 2;
+        byte var5 = 2;
+        this.drawTexture(var4, var5, 0, 0, this.pageWidth, this.pageHeight);
         if (this.signing) {
-            String var7 = this.title;
+            String var6 = this.title;
             if (this.writeable) {
                 if (this.tickCounter / 6 % 2 == 0) {
-                    var7 = var7 + "§0_";
+                    var6 = var6 + "" + Formatting.BLACK + "_";
                 } else {
-                    var7 = var7 + "§7_";
+                    var6 = var6 + "" + Formatting.GRAY + "_";
                 }
             }
 
-            String var8 = CommonI18n.translate("book.editTitle");
-            int var9 = this.textRenderer.getStringWidth(var8);
-            this.textRenderer.draw(var8, var5 + 36 + (116 - var9) / 2, var6 + 16 + 16, 0);
-            int var10 = this.textRenderer.getStringWidth(var7);
-            this.textRenderer.draw(var7, var5 + 36 + (116 - var10) / 2, var6 + 48, 0);
-            String var11 = String.format(CommonI18n.translate("book.byAuthor"), this.reader.username);
-            int var12 = this.textRenderer.getStringWidth(var11);
-            this.textRenderer.draw("§8" + var11, var5 + 36 + (116 - var12) / 2, var6 + 48 + 10, 0);
-            String var13 = CommonI18n.translate("book.finalizeWarning");
-            this.textRenderer.drawTrimmed(var13, var5 + 36, var6 + 80, 116, 0);
+            String var7 = CommonI18n.translate("book.editTitle");
+            int var8 = this.textRenderer.getStringWidth(var7);
+            this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
+            int var9 = this.textRenderer.getStringWidth(var6);
+            this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
+            Serializable var10 = String.format(CommonI18n.translate("book.byAuthor"), this.reader.username);
+            int var11 = this.textRenderer.getStringWidth(var10);
+            this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
+            String var12 = CommonI18n.translate("book.finalizeWarning");
+            this.textRenderer.drawTrimmed(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
-            String var14 = String.format(CommonI18n.translate("book.pageIndicator"), this.currentPage + 1, this.totalPages);
-            String var15 = "";
+            String var13 = String.format(CommonI18n.translate("book.pageIndicator"), this.currentPage + 1, this.totalPages);
+            String var14 = "";
             if (this.pages != null && this.currentPage >= 0 && this.currentPage < this.pages.size()) {
-                NbtString var16 = (NbtString)this.pages.getItem(this.currentPage);
-                var15 = var16.toString();
+                NbtString var15 = (NbtString)this.pages.getItem(this.currentPage);
+                var14 = var15.toString();
             }
 
             if (this.writeable) {
                 if (this.textRenderer.isRightToLeft()) {
-                    var15 = var15 + "_";
+                    var14 = var14 + "_";
                 } else if (this.tickCounter / 6 % 2 == 0) {
-                    var15 = var15 + "§0_";
+                    var14 = var14 + "" + Formatting.BLACK + "_";
                 } else {
-                    var15 = var15 + "§7_";
+                    var14 = var14 + "" + Formatting.GRAY + "_";
                 }
             }
 
-            int var17 = this.textRenderer.getStringWidth(var14);
-            this.textRenderer.draw(var14, var5 - var17 + this.pageWidth - 44, var6 + 16, 0);
-            this.textRenderer.drawTrimmed(var15, var5 + 36, var6 + 16 + 16, 116, 0);
+            int var16 = this.textRenderer.getStringWidth(var13);
+            this.textRenderer.draw(var13, var4 - var16 + this.pageWidth - 44, var5 + 16, 0);
+            this.textRenderer.drawTrimmed(var14, var4 + 36, var5 + 16 + 16, 116, 0);
         }
 
         super.render(var1, var2, var3);

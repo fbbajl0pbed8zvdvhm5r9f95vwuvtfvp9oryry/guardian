@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.OcelotEntity;
@@ -15,17 +16,23 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.screen.ScreenHandler;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class ChestBlock extends BlockWithEntity {
-    private Random field_273 = new Random();
+    private final Random field_273 = new Random();
+    /**
+     * 0 = normal
+     * 1 = trapped
+     */
+    public final int type;
 
-    protected ChestBlock(int var1) {
+    protected ChestBlock(int var1, int var2) {
         super(var1, Material.WOOD);
-        this.field_439 = 26;
+        this.type = var2;
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -86,51 +93,55 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = var1.getBlock(var2, var3, var4 - 1);
-        int var7 = var1.getBlock(var2, var3, var4 + 1);
-        int var8 = var1.getBlock(var2 - 1, var3, var4);
-        int var9 = var1.getBlock(var2 + 1, var3, var4);
-        byte var10 = 0;
-        int var11 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        if (var11 == 0) {
-            var10 = 2;
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = var1.getBlock(var2, var3, var4 - 1);
+        int var8 = var1.getBlock(var2, var3, var4 + 1);
+        int var9 = var1.getBlock(var2 - 1, var3, var4);
+        int var10 = var1.getBlock(var2 + 1, var3, var4);
+        byte var11 = 0;
+        int var12 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
+        if (var12 == 0) {
+            var11 = 2;
         }
 
-        if (var11 == 1) {
-            var10 = 5;
+        if (var12 == 1) {
+            var11 = 5;
         }
 
-        if (var11 == 2) {
-            var10 = 3;
+        if (var12 == 2) {
+            var11 = 3;
         }
 
-        if (var11 == 3) {
-            var10 = 4;
+        if (var12 == 3) {
+            var11 = 4;
         }
 
-        if (var6 != this.id && var7 != this.id && var8 != this.id && var9 != this.id) {
-            var1.method_3672(var2, var3, var4, var10);
+        if (var7 != this.id && var8 != this.id && var9 != this.id && var10 != this.id) {
+            var1.method_4718(var2, var3, var4, var11, 3);
         } else {
-            if ((var6 == this.id || var7 == this.id) && (var10 == 4 || var10 == 5)) {
-                if (var6 == this.id) {
-                    var1.method_3672(var2, var3, var4 - 1, var10);
+            if ((var7 == this.id || var8 == this.id) && (var11 == 4 || var11 == 5)) {
+                if (var7 == this.id) {
+                    var1.method_4718(var2, var3, var4 - 1, var11, 3);
                 } else {
-                    var1.method_3672(var2, var3, var4 + 1, var10);
+                    var1.method_4718(var2, var3, var4 + 1, var11, 3);
                 }
 
-                var1.method_3672(var2, var3, var4, var10);
+                var1.method_4718(var2, var3, var4, var11, 3);
             }
 
-            if ((var8 == this.id || var9 == this.id) && (var10 == 2 || var10 == 3)) {
-                if (var8 == this.id) {
-                    var1.method_3672(var2 - 1, var3, var4, var10);
+            if ((var9 == this.id || var10 == this.id) && (var11 == 2 || var11 == 3)) {
+                if (var9 == this.id) {
+                    var1.method_4718(var2 - 1, var3, var4, var11, 3);
                 } else {
-                    var1.method_3672(var2 + 1, var3, var4, var10);
+                    var1.method_4718(var2 + 1, var3, var4, var11, 3);
                 }
 
-                var1.method_3672(var2, var3, var4, var10);
+                var1.method_4718(var2, var3, var4, var11, 3);
             }
+        }
+
+        if (var6.hasCustomName()) {
+            ((ChestBlockEntity)var1.getBlockEntity(var2, var3, var4)).setTranslationKeyName(var6.getCustomName());
         }
     }
 
@@ -204,19 +215,8 @@ public class ChestBlock extends BlockWithEntity {
                 }
             }
 
-            var1.method_3672(var2, var3, var4, var9);
+            var1.method_4718(var2, var3, var4, var9, 3);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int method_439(BlockView var1, int var2, int var3, int var4, int var5) {
-        return 4;
-    }
-
-    @Override
-    public int method_395(int var1) {
-        return 4;
     }
 
     @Override
@@ -308,17 +308,30 @@ public class ChestBlock extends BlockWithEntity {
 
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        Inventory var10 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 == null) {
+        if (var1.isClient) {
             return true;
+        }
+
+        Inventory var10 = this.method_4746(var1, var2, var3, var4);
+        if (var10 != null) {
+            var5.openInventory(var10);
+        }
+
+        return true;
+    }
+
+    public Inventory method_4746(World var1, int var2, int var3, int var4) {
+        Inventory var5 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        if (var5 == null) {
+            return null;
         }
 
         if (var1.isBlockSolid(var2, var3 + 1, var4)) {
-            return true;
+            return null;
         }
 
         if (method_289(var1, var2, var3, var4)) {
-            return true;
+            return null;
         }
 
         if (var1.getBlock(var2 - 1, var3, var4) != this.id || !var1.isBlockSolid(var2 - 1, var3 + 1, var4) && !method_289(var1, var2 - 1, var3, var4)) {
@@ -327,44 +340,59 @@ public class ChestBlock extends BlockWithEntity {
                     if (var1.getBlock(var2, var3, var4 + 1) != this.id
                         || !var1.isBlockSolid(var2, var3 + 1, var4 + 1) && !method_289(var1, var2, var3, var4 + 1)) {
                         if (var1.getBlock(var2 - 1, var3, var4) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2 - 1, var3, var4), var10);
+                            var5 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2 - 1, var3, var4), var5);
                         }
 
                         if (var1.getBlock(var2 + 1, var3, var4) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", var10, (ChestBlockEntity)var1.getBlockEntity(var2 + 1, var3, var4));
+                            var5 = new DoubleInventory("container.chestDouble", var5, (ChestBlockEntity)var1.getBlockEntity(var2 + 1, var3, var4));
                         }
 
                         if (var1.getBlock(var2, var3, var4 - 1) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 - 1), var10);
+                            var5 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 - 1), var5);
                         }
 
                         if (var1.getBlock(var2, var3, var4 + 1) == this.id) {
-                            var10 = new DoubleInventory("container.chestDouble", var10, (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 + 1));
+                            var5 = new DoubleInventory("container.chestDouble", var5, (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4 + 1));
                         }
 
-                        if (var1.isClient) {
-                            return true;
-                        }
-
-                        var5.openInventory(var10);
-                        return true;
+                        return var5;
                     } else {
-                        return true;
+                        return null;
                     }
                 } else {
-                    return true;
+                    return null;
                 }
             } else {
-                return true;
+                return null;
             }
         } else {
-            return true;
+            return null;
         }
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return new ChestBlockEntity();
+    }
+
+    @Override
+    public boolean emitsRedstonePower() {
+        return this.type == 1;
+    }
+
+    @Override
+    public int getWeakRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        if (!this.emitsRedstonePower()) {
+            return 0;
+        }
+
+        int var6 = ((ChestBlockEntity)var1.getBlockEntity(var2, var3, var4)).viewerCount;
+        return MathHelper.clamp(var6, 0, 15);
+    }
+
+    @Override
+    public int getStrongRedstonePower(BlockView var1, int var2, int var3, int var4, int var5) {
+        return var5 == 1 ? this.getWeakRedstonePower(var1, var2, var3, var4, var5) : 0;
     }
 
     private static boolean method_289(World var0, int var1, int var2, int var3) {
@@ -376,6 +404,22 @@ public class ChestBlock extends BlockWithEntity {
         }
 
         return false;
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
+    }
+
+    @Override
+    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
+        return ScreenHandler.calculateComparatorOutput(this.method_4746(var1, var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("wood");
     }
 }
 

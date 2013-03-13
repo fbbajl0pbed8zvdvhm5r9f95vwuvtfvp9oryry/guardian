@@ -2,50 +2,64 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.thrown.PotionEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.PotionItem;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FlyingItemEntityRenderer extends EntityRenderer {
+    private Item field_5951;
     private int field_2127;
+    private Texture field_22502;
 
-    public FlyingItemEntityRenderer(int var1) {
-        this.field_2127 = var1;
+    public FlyingItemEntityRenderer(Item var1, int var2) {
+        this.field_5951 = var1;
+        this.field_2127 = var2;
+    }
+
+    public FlyingItemEntityRenderer(Item var1) {
+        this(var1, 0);
     }
 
     @Override
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        if (this.field_22502 == null) {
+            this.field_22502 = this.field_5951.getTexture(this.field_2127);
+        }
+
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glEnable(32826);
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.method_1529("/gui/items.png");
         Tessellator var10 = Tessellator.INSTANCE;
-        if (this.field_2127 == 154) {
+        if (this.field_22502 == PotionItem.method_5466("potion_splash")) {
             int var11 = StatusEffectStrings.getColor(((PotionEntity)var1).method_3237(), false);
             float var12 = (var11 >> 16 & 0xFF) / 255.0F;
             float var13 = (var11 >> 8 & 0xFF) / 255.0F;
             float var14 = (var11 & 0xFF) / 255.0F;
             GL11.glColor3f(var12, var13, var14);
             GL11.glPushMatrix();
-            this.method_1550(var10, 141);
+            this.method_5179(var10, PotionItem.method_5466("potion_contents"));
             GL11.glPopMatrix();
             GL11.glColor3f(1.0F, 1.0F, 1.0F);
         }
 
-        this.method_1550(var10, this.field_2127);
+        this.method_5179(var10, this.field_22502);
         GL11.glDisable(32826);
         GL11.glPopMatrix();
     }
 
-    private void method_1550(Tessellator var1, int var2) {
-        float var3 = (var2 % 16 * 16 + 0) / 256.0F;
-        float var4 = (var2 % 16 * 16 + 16) / 256.0F;
-        float var5 = (var2 / 16 * 16 + 0) / 256.0F;
-        float var6 = (var2 / 16 * 16 + 16) / 256.0F;
+    private void method_5179(Tessellator var1, Texture var2) {
+        float var3 = var2.getMinU();
+        float var4 = var2.getMaxU();
+        float var5 = var2.getMinV();
+        float var6 = var2.getMaxV();
         float var7 = 1.0F;
         float var8 = 0.5F;
         float var9 = 0.25F;

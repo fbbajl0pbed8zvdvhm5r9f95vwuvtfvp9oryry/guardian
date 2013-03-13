@@ -2,6 +2,8 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -10,7 +12,8 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class Particle extends Entity {
-    private int field_1721;
+    protected int field_5935;
+    protected int field_5936;
     protected float field_1725;
     protected float field_1726;
     protected int age = 0;
@@ -21,6 +24,7 @@ public class Particle extends Entity {
     protected float green;
     protected float blue;
     protected float alpha = 1.0F;
+    protected Texture field_5934 = null;
     public static double field_1722;
     public static double field_1723;
     public static double field_1724;
@@ -118,11 +122,18 @@ public class Particle extends Entity {
     }
 
     public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = this.field_1721 % 16 / 16.0F;
+        float var8 = this.field_5935 / 16.0F;
         float var9 = var8 + 0.0624375F;
-        float var10 = this.field_1721 / 16 / 16.0F;
+        float var10 = this.field_5936 / 16.0F;
         float var11 = var10 + 0.0624375F;
         float var12 = 0.1F * this.scale;
+        if (this.field_5934 != null) {
+            var8 = this.field_5934.getMinU();
+            var9 = this.field_5934.getMaxU();
+            var10 = this.field_5934.getMinV();
+            var11 = this.field_5934.getMaxV();
+        }
+
         float var13 = (float)(this.prevX + (this.x - this.prevX) * var2 - field_1722);
         float var14 = (float)(this.prevY + (this.y - this.prevY) * var2 - field_1723);
         float var15 = (float)(this.prevZ + (this.z - this.prevZ) * var2 - field_1724);
@@ -146,12 +157,29 @@ public class Particle extends Entity {
     public void readCustomDataFromNbt(NbtCompound var1) {
     }
 
-    public void setMiscTexture(int var1) {
-        this.field_1721 = var1;
+    public void method_5132(TextureManager var1, Texture var2) {
+        if (this.getLayer() == 1) {
+            this.field_5934 = var2;
+        } else {
+            if (this.getLayer() != 2) {
+                throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
+            }
+
+            this.field_5934 = var2;
+        }
     }
 
-    public int method_1291() {
-        return this.field_1721;
+    public void setMiscTexture(int var1) {
+        if (this.getLayer() != 0) {
+            throw new RuntimeException("Invalid call to Particle.setMiscTex");
+        }
+
+        this.field_5935 = var1 % 16;
+        this.field_5936 = var1 / 16;
+    }
+
+    public void method_5133() {
+        this.field_5935++;
     }
 
     @Override

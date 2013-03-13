@@ -85,10 +85,9 @@ public class AchievementNotification extends DrawableHelper {
                 var3 *= var3;
                 int var5 = this.width - 160;
                 int var6 = 0 - (int)(var3 * 36.0);
-                int var7 = this.field_1299.textureManager.getTextureFromPath("/achievement/bg.png");
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glEnable(3553);
-                GL11.glBindTexture(3553, var7);
+                this.field_1299.textureManager.method_5146("/achievement/bg.png");
                 GL11.glDisable(2896);
                 this.drawTexture(var5, var6, 96, 202, 160, 32);
                 if (this.permanent) {

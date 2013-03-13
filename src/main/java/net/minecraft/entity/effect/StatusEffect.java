@@ -154,6 +154,10 @@ public class StatusEffect {
 
     @Environment(EnvType.CLIENT)
     public static String getFormattedDuration(StatusEffectInstance var0) {
+        if (var0.isPermanent()) {
+            return "**:**";
+        }
+
         int var1 = var0.getDuration();
         return ChatUtil.ticksToString(var1);
     }

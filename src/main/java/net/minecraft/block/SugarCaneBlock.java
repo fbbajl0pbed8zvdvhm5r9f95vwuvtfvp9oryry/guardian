@@ -9,11 +9,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class SugarCaneBlock extends Block {
-    protected SugarCaneBlock(int var1, int var2) {
+    protected SugarCaneBlock(int var1) {
         super(var1, Material.PLANT);
-        this.field_439 = var2;
-        float var3 = 0.375F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 1.0F, 0.5F + var3);
+        float var2 = 0.375F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 1.0F, 0.5F + var2);
         this.setTickRandomly(true);
     }
 
@@ -29,10 +28,10 @@ public class SugarCaneBlock extends Block {
             if (var6 < 3) {
                 int var7 = var1.getBlockData(var2, var3, var4);
                 if (var7 == 15) {
-                    var1.method_3690(var2, var3 + 1, var4, this.id);
-                    var1.method_3672(var2, var3, var4, 0);
+                    var1.method_4719(var2, var3 + 1, var4, this.id);
+                    var1.method_4718(var2, var3, var4, 0, 4);
                 } else {
-                    var1.method_3672(var2, var3, var4, var7 + 1);
+                    var1.method_4718(var2, var3, var4, var7 + 1, 4);
                 }
             }
         }
@@ -62,7 +61,7 @@ public class SugarCaneBlock extends Block {
     protected final void method_379(World var1, int var2, int var3, int var4) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 

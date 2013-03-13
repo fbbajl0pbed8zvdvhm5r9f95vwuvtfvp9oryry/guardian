@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
@@ -19,7 +20,7 @@ public class PistonExtensionBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return null;
     }
 
@@ -65,7 +66,7 @@ public class PistonExtensionBlock extends BlockWithEntity {
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (!var1.isClient && var1.getBlockEntity(var2, var3, var4) == null) {
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
             return true;
         } else {
             return false;
@@ -177,6 +178,12 @@ public class PistonExtensionBlock extends BlockWithEntity {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("piston_top");
     }
 }
 

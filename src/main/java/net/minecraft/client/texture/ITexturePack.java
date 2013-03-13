@@ -3,13 +3,14 @@ package net.minecraft.client.texture;
 import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.TextureManager;
 
 @Environment(EnvType.CLIENT)
 public interface ITexturePack {
-    void method_1669(TextureManager textureManager);
+    void method_1669(net.minecraft.client.TextureManager textureManager);
 
-    void bindIcon(TextureManager textureManager);
+    void bindIcon(net.minecraft.client.TextureManager textureManager);
+
+    InputStream method_5245(String string, boolean bl);
 
     InputStream openStream(String path);
 
@@ -21,6 +22,8 @@ public interface ITexturePack {
 
     String method_1675();
 
-    int getResolution();
+    boolean method_5246(String string, boolean bl);
+
+    boolean method_5247();
 }
 

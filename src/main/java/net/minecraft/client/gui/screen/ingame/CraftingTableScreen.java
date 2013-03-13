@@ -22,12 +22,11 @@ public class CraftingTableScreen extends HandledScreen {
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/crafting.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.mc.textureManager.method_5146("/gui/crafting.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

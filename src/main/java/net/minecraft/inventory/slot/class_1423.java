@@ -55,10 +55,10 @@ class class_1423 extends Slot {
             int var4 = var6 & 3;
             int var5 = var6 >> 2;
             if (++var5 > 2) {
-                this.field_5424.method_3690(this.field_5425, this.field_5426, this.field_5427, 0);
+                this.field_5424.method_4722(this.field_5425, this.field_5426, this.field_5427);
                 this.field_5424.dispatchEvent(1020, this.field_5425, this.field_5426, this.field_5427, 0);
             } else {
-                this.field_5424.method_3672(this.field_5425, this.field_5426, this.field_5427, var4 | var5 << 2);
+                this.field_5424.method_4718(this.field_5425, this.field_5426, this.field_5427, var4 | var5 << 2, 2);
                 this.field_5424.dispatchEvent(1021, this.field_5425, this.field_5426, this.field_5427, 0);
             }
         } else if (!this.field_5424.isClient) {

@@ -54,7 +54,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
         }
 
         if (this.breakProgress == 240 && this.mob.world.difficulty == 3) {
-            this.mob.world.method_3690(this.field_3475, this.field_3476, this.field_3477, 0);
+            this.mob.world.method_4722(this.field_3475, this.field_3476, this.field_3477);
             this.mob.world.dispatchEvent(1012, this.field_3475, this.field_3476, this.field_3477, 0);
             this.mob.world.dispatchEvent(2001, this.field_3475, this.field_3476, this.field_3477, this.doorBlock.id);
         }

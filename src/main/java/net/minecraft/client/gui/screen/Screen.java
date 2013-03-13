@@ -135,7 +135,7 @@ public class Screen extends DrawableHelper {
 
             this.pressedMouseButton = -1;
             this.mouseReleased(var1, var2, Mouse.getEventButton());
-        } else if (this.mc.options.touchscreen && this.pressedMouseButton != -1 && this.lastClicked > 0L) {
+        } else if (this.pressedMouseButton != -1 && this.lastClicked > 0L) {
             long var3 = Minecraft.getTime() - this.lastClicked;
             this.mouseDragged(var1, var2, this.pressedMouseButton, var3);
         }
@@ -180,7 +180,7 @@ public class Screen extends DrawableHelper {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tessellator var2 = Tessellator.INSTANCE;
-        GL11.glBindTexture(3553, this.mc.textureManager.getTextureFromPath("/gui/background.png"));
+        this.mc.textureManager.method_5146("/gui/background.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var3 = 32.0F;
         var2.begin();

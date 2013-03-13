@@ -6,7 +6,6 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Arrays;
 import java.util.Random;
-import java.util.logging.Logger;
 import javax.crypto.SecretKey;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.listener.PacketListener;
@@ -23,12 +22,11 @@ import net.minecraft.server.network.class_774;
 import net.minecraft.util.ChatUtil;
 
 public class PendingConnection extends PacketListener {
-    private byte[] nonce;
-    public static Logger LOGGER = Logger.getLogger("Minecraft");
     private static Random RANDOM = new Random();
-    public OutboundConnection connection;
+    private byte[] nonce;
+    private final MinecraftServer server;
+    public final OutboundConnection connection;
     public boolean field_2883 = false;
-    private MinecraftServer server;
     private int loginTicks = 0;
     private String username = null;
     private volatile boolean field_2889 = false;
@@ -38,7 +36,7 @@ public class PendingConnection extends PacketListener {
 
     public PendingConnection(MinecraftServer var1, Socket var2, String var3) {
         this.server = var1;
-        this.connection = new OutboundConnection(var2, var3, this, var1.getKeyPair().getPrivate());
+        this.connection = new OutboundConnection(var1.getLogManager(), var2, var3, this, var1.getKeyPair().getPrivate());
         this.connection.field_2318 = 0;
     }
 
@@ -56,7 +54,7 @@ public class PendingConnection extends PacketListener {
 
     public void disconnect(String var1) {
         try {
-            LOGGER.info("Disconnecting " + this.getUsernameAndAddress() + ": " + var1);
+            this.server.getLogManager().info("Disconnecting " + this.getUsernameAndAddress() + ": " + var1);
             this.connection.send(new DisconnectS2CPacket(var1));
             this.connection.scheduleDisconnect();
             this.field_2883 = true;
@@ -72,8 +70,8 @@ public class PendingConnection extends PacketListener {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getProtocol() != 51) {
-                if (var1.getProtocol() > 51) {
+            if (var1.getProtocol() != 60) {
+                if (var1.getProtocol() > 60) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -135,7 +133,7 @@ public class PendingConnection extends PacketListener {
 
     @Override
     public void onDisconnected(String var1, Object[] var2) {
-        LOGGER.info(this.getUsernameAndAddress() + " lost connection");
+        this.server.getLogManager().info(this.getUsernameAndAddress() + " lost connection");
         this.field_2883 = true;
     }
 
@@ -146,7 +144,7 @@ public class PendingConnection extends PacketListener {
             String var3 = null;
             if (var1.field_5274 == 1) {
                 for (Object var6 : Arrays.asList(
-                    1, 51, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
+                    1, 60, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
                 )) {
                     if (var3 == null) {
                         var3 = "§";

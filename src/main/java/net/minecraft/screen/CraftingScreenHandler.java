@@ -111,5 +111,10 @@ public class CraftingScreenHandler extends ScreenHandler {
 
         return var3;
     }
+
+    @Override
+    public boolean canInsertIntoSlot(ItemStack var1, Slot var2) {
+        return var2.inventory != this.resultInv && super.canInsertIntoSlot(var1, var2);
+    }
 }
 

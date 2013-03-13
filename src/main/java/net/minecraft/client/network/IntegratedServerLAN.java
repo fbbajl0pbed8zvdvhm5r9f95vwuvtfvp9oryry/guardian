@@ -12,7 +12,7 @@ import net.minecraft.server.network.PacketListenerManager;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServerLAN extends PacketListenerManager {
-    private final IntegratedConnection EMPTY = new IntegratedConnection(null);
+    private final IntegratedConnection EMPTY;
     private IntegratedConnection connection;
     private String username;
     private boolean field_2215 = false;
@@ -20,6 +20,7 @@ public class IntegratedServerLAN extends PacketListenerManager {
 
     public IntegratedServerLAN(IntegratedServer var1) {
         super(var1);
+        this.EMPTY = new IntegratedConnection(var1.getLogManager(), null);
     }
 
     public void setConnectionAndUsername(IntegratedConnection var1, String var2) {
@@ -55,7 +56,7 @@ public class IntegratedServerLAN extends PacketListenerManager {
     public void stop() {
         super.stop();
         if (this.listenThread != null) {
-            System.out.println("Stopping server connection");
+            this.getServer().getLogManager().info("Stopping server connection");
             this.listenThread.close();
             this.listenThread.interrupt();
             this.listenThread = null;

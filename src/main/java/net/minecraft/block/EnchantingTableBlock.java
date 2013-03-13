@@ -6,13 +6,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithEntity {
+    @Environment(EnvType.CLIENT)
+    private Texture field_5547;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5548;
+
     protected EnchantingTableBlock(int var1) {
-        super(var1, 166, Material.STONE);
+        super(var1, Material.STONE);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
         this.method_462(0);
         this.setItemGroup(ItemGroup.DECORATIONS);
@@ -63,22 +72,18 @@ public class EnchantingTableBlock extends BlockWithEntity {
     }
 
     @Override
-    public int method_396(int var1, int var2) {
-        return this.method_395(var1);
-    }
-
-    @Override
-    public int method_395(int var1) {
-        if (var1 == 0) {
-            return this.field_439 + 17;
-        } else {
-            return var1 == 1 ? this.field_439 : this.field_439 + 16;
-        }
-    }
-
-    @Override
-    public BlockEntity method_309(World var1) {
+    public BlockEntity createBlockEntity(World var1) {
         return new EnchantingTableBlockEntity();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
+        if (var1 == 0) {
+            return this.field_5548;
+        } else {
+            return var1 == 1 ? this.field_5547 : this.side;
+        }
     }
 
     @Override
@@ -87,8 +92,25 @@ public class EnchantingTableBlock extends BlockWithEntity {
             return true;
         }
 
-        var5.method_3198(var2, var3, var4);
+        EnchantingTableBlockEntity var10 = (EnchantingTableBlockEntity)var1.getBlockEntity(var2, var3, var4);
+        var5.method_3198(var2, var3, var4, var10.method_4815() ? var10.method_4813() : null);
         return true;
+    }
+
+    @Override
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        super.method_419(var1, var2, var3, var4, var5, var6);
+        if (var6.hasCustomName()) {
+            ((EnchantingTableBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getCustomName());
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("enchantment_side");
+        this.field_5547 = var1.registerTexture("enchantment_top");
+        this.field_5548 = var1.registerTexture("enchantment_bottom");
     }
 }
 

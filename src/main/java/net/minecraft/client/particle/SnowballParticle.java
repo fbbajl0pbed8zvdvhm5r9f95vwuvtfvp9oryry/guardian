@@ -3,22 +3,23 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SnowballParticle extends Particle {
-    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8) {
+    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8, TextureManager var9) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.setMiscTexture(var8.method_3343(0));
+        this.method_5132(var9, var8.getTexture(0));
         this.red = this.green = this.blue = 1.0F;
         this.gravityStrength = Block.SNOW_BLOCK.particleGravity;
         this.scale /= 2.0F;
     }
 
-    public SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14) {
-        this(var1, var2, var4, var6, var14);
+    public SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, TextureManager var15) {
+        this(var1, var2, var4, var6, var14, var15);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
@@ -34,11 +35,18 @@ public class SnowballParticle extends Particle {
 
     @Override
     public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        float var8 = (this.method_1291() % 16 + this.field_1725 / 4.0F) / 16.0F;
+        float var8 = (this.field_5935 + this.field_1725 / 4.0F) / 16.0F;
         float var9 = var8 + 0.015609375F;
-        float var10 = (this.method_1291() / 16 + this.field_1726 / 4.0F) / 16.0F;
+        float var10 = (this.field_5936 + this.field_1726 / 4.0F) / 16.0F;
         float var11 = var10 + 0.015609375F;
         float var12 = 0.1F * this.scale;
+        if (this.field_5934 != null) {
+            var8 = this.field_5934.getFrameU(this.field_1725 / 4.0F * 16.0F);
+            var9 = this.field_5934.getFrameU((this.field_1725 + 1.0F) / 4.0F * 16.0F);
+            var10 = this.field_5934.getFrameV(this.field_1726 / 4.0F * 16.0F);
+            var11 = this.field_5934.getFrameV((this.field_1726 + 1.0F) / 4.0F * 16.0F);
+        }
+
         float var13 = (float)(this.prevX + (this.x - this.prevX) * var2 - field_1722);
         float var14 = (float)(this.prevY + (this.y - this.prevY) * var2 - field_1723);
         float var15 = (float)(this.prevZ + (this.z - this.prevZ) * var2 - field_1724);

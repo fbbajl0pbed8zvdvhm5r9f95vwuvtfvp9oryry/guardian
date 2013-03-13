@@ -14,9 +14,9 @@ public abstract class ProjectileDispenserBehavior extends ItemDispenserBehavior 
     public ItemStack dispenseSilently(BlockPointer var1, ItemStack var2) {
         World var3 = var1.getWorld();
         Position var4 = DispenserBlock.getPosition(var1);
-        Direction var5 = Direction.getById(var1.getBlockStateData());
+        Direction var5 = DispenserBlock.getDirection(var1.getBlockStateData());
         Projectile var6 = this.getProjectile(var3, var4);
-        var6.setVelocity(var5.getOffsetX(), 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
+        var6.setVelocity(var5.getOffsetX(), var5.getOffsetY() + 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
         var3.spawnEntity((Entity)var6);
         var2.split(1);
         return var2;

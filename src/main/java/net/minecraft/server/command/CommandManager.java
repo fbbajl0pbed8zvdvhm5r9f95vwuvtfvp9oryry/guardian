@@ -18,6 +18,7 @@ import net.minecraft.server.dedicated.command.SaveOffCommand;
 import net.minecraft.server.dedicated.command.SaveOnCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
+import net.minecraft.util.Formatting;
 
 public class CommandManager extends CommandRegistry implements CommandProvider {
     public CommandManager() {
@@ -31,6 +32,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new ExperienceCommand());
         this.registerCommand(new TeleportCommand());
         this.registerCommand(new GiveCommand());
+        this.registerCommand(new EffectCommand());
         this.registerCommand(new EnchantCommand());
         this.registerCommand(new MeCommand());
         this.registerCommand(new SeedCommand());
@@ -41,6 +43,8 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new SpawnPointCommand());
         this.registerCommand(new GameRuleCommand());
         this.registerCommand(new ClearCommand());
+        this.registerCommand(new TestForCommand());
+        this.registerCommand(new ScoreboardCommand());
         if (MinecraftServer.getServer().isDedicated()) {
             this.registerCommand(new OpCommand());
             this.registerCommand(new DeOpCommand());
@@ -73,13 +77,13 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         if (var5) {
             for (ServerPlayerEntity var7 : MinecraftServer.getServer().getPlayerManager().players) {
                 if (var7 != var1 && MinecraftServer.getServer().getPlayerManager().canCheat(var7.username)) {
-                    var7.method_3331("§7§o[" + var1.getUsername() + ": " + var7.translate(var3, var4) + "]");
+                    var7.method_3331("" + Formatting.GRAY + "" + Formatting.ITALIC + "[" + var1.getUsername() + ": " + var7.translate(var3, var4) + "]");
                 }
             }
         }
 
         if (var1 != MinecraftServer.getServer()) {
-            MinecraftServer.field_3848.info("[" + var1.getUsername() + ": " + MinecraftServer.getServer().translate(var3, var4) + "]");
+            MinecraftServer.getServer().getLogManager().info("[" + var1.getUsername() + ": " + MinecraftServer.getServer().translate(var3, var4) + "]");
         }
 
         if ((var2 & 1) != 1) {

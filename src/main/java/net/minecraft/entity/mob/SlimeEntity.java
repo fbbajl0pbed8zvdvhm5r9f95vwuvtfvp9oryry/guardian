@@ -11,6 +11,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public class SlimeEntity extends MobEntity implements Monster {
+    private static final float[] field_6156 = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public float targetStretch;
     public float stretch;
     public float lastStretch;
@@ -209,9 +210,12 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         if (this.getSize() == 1 || this.world.difficulty > 0) {
-            if (this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z)) == Biome.SWAMPLAND
+            Biome var2 = this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z));
+            if (var2 == Biome.SWAMPLAND
                 && this.y > 50.0
                 && this.y < 70.0
+                && this.random.nextFloat() < 0.5F
+                && this.random.nextFloat() < field_6156[this.world.getMoonPhase()]
                 && this.world.method_3720(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) <= this.random.nextInt(8)) {
                 return super.canSpawn();
             }

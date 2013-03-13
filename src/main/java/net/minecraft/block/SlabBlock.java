@@ -12,10 +12,10 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class SlabBlock extends Block {
-    private final boolean field_283;
+    protected final boolean field_283;
 
     public SlabBlock(int var1, boolean var2, Material var3) {
-        super(var1, 6, var3);
+        super(var1, var3);
         this.field_283 = var2;
         if (var2) {
             field_493[var1] = true;
@@ -53,11 +53,6 @@ public abstract class SlabBlock extends Block {
     public void appendCollisionBoxes(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         this.onRender(var1, var2, var3, var4);
         super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
-    }
-
-    @Override
-    public int method_395(int var1) {
-        return this.method_396(var1, 0);
     }
 
     @Override

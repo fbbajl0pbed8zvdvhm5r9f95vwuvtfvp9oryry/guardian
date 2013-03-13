@@ -1,6 +1,7 @@
 package net.minecraft.command;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
@@ -86,6 +87,17 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
+    public static String method_5468(CommandSource var0, String var1) {
+        ServerPlayerEntity var2 = PlayerSelector.selectPlayer(var0, var1);
+        if (var2 != null) {
+            return var2.getTranslationKey();
+        } else if (PlayerSelector.method_4091(var1)) {
+            throw new PlayerNotFoundException();
+        } else {
+            return var1;
+        }
+    }
+
     public static String method_4635(CommandSource var0, String[] var1, int var2) {
         return method_4636(var0, var1, var2, false);
     }
@@ -133,6 +145,10 @@ public abstract class AbstractCommand implements Command {
         return var1.toString();
     }
 
+    public static String concat(Collection var0) {
+        return concat(var0.toArray(new String[0]));
+    }
+
     public static boolean method_2883(String var0, String var1) {
         return var1.regionMatches(true, 0, var0, 0, var0.length());
     }
@@ -164,7 +180,7 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public boolean method_4674(int var1) {
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
         return false;
     }
 

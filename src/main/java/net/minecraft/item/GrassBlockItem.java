@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.client.Texture;
 
 public class GrassBlockItem extends BlockItem {
     private final Block coloredBlock = Block.BLOCKS[this.method_3464()];
@@ -24,8 +25,8 @@ public class GrassBlockItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3343(int var1) {
-        return this.coloredBlock.method_396(0, var1);
+    public Texture getTexture(int var1) {
+        return this.coloredBlock.getTexture(0, var1);
     }
 
     @Override

@@ -30,7 +30,7 @@ public class EnderEyeItem extends Item {
             return true;
         }
 
-        var3.method_3672(var4, var5, var6, var12 + 4);
+        var3.method_4718(var4, var5, var6, var12 + 4, 2);
         var1.count--;
 
         for (int var13 = 0; var13 < 16; var13++) {
@@ -105,7 +105,7 @@ public class EnderEyeItem extends Item {
                         int var48 = var6 + Axis.OFFSET_Z[var29] * var32;
                         var42 += Axis.OFFSET_X[var26] * var37;
                         var48 += Axis.OFFSET_Z[var26] * var37;
-                        var3.method_3690(var42, var5, var48, Block.END_PORTAL.id);
+                        var3.method_4721(var42, var5, var48, Block.END_PORTAL.id, 0, 2);
                     }
                 }
             }

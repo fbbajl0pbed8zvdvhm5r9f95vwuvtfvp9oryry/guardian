@@ -27,7 +27,7 @@ public class LargeExplosionParticle extends Particle {
     public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         int var8 = (int)((this.field_1712 + var2) * 15.0F / this.field_1713);
         if (var8 <= 15) {
-            this.field_1714.bindTexture(this.field_1714.getTextureFromPath("/misc/explosion.png"));
+            this.field_1714.method_5146("/misc/explosion.png");
             float var9 = var8 % 4 / 4.0F;
             float var10 = var9 + 0.24975F;
             float var11 = var8 / 4 / 4.0F;

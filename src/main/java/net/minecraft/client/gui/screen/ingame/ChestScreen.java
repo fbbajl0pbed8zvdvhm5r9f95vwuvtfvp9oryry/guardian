@@ -26,19 +26,24 @@ public class ChestScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.textRenderer.draw(CommonI18n.translate(this.inventory.getInvName()), 8, 6, 4210752);
-        this.textRenderer.draw(CommonI18n.translate(this.playerInventory.getInvName()), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.inventory.hasCustomName() ? this.inventory.getInvName() : CommonI18n.translate(this.inventory.getInvName()), 8, 6, 4210752);
+        this.textRenderer
+            .draw(
+                this.playerInventory.hasCustomName() ? this.playerInventory.getInvName() : CommonI18n.translate(this.playerInventory.getInvName()),
+                8,
+                this.backgroundHeight - 96 + 2,
+                4210752
+            );
     }
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/container.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.rows * 18 + 17);
-        this.drawTexture(var5, var6 + this.rows * 18 + 17, 0, 126, this.backgroundWidth, 96);
+        this.mc.textureManager.method_5146("/gui/container.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.rows * 18 + 17);
+        this.drawTexture(var4, var5 + this.rows * 18 + 17, 0, 126, this.backgroundWidth, 96);
     }
 }
 

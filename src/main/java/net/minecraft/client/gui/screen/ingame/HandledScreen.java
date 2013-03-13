@@ -1,10 +1,13 @@
 package net.minecraft.client.gui.screen.ingame;
 
 import com.mojang.blaze3d.platform.GLX;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Texture;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -12,6 +15,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -35,9 +39,21 @@ public abstract class HandledScreen extends Screen {
     private ItemStack touchDropReturningStack = null;
     private Slot touchHoveredSlot = null;
     private long touchDropTimer = 0L;
+    protected final Set cursorDragSlots = new HashSet();
+    protected boolean isCursorDragging;
+    private int heldButtonType = 0;
+    private int heldButtonCode = 0;
+    private boolean cancelNextRelease = false;
+    private int draggedStackRemainder;
+    private long lastButtonClickTime = 0L;
+    private Slot lastClickedSlot = null;
+    private int lastClickedButton = 0;
+    private boolean isDoubleClicking;
+    private ItemStack quickMovingStack = null;
 
     public HandledScreen(ScreenHandler var1) {
         this.screenHandler = var1;
+        this.cancelNextRelease = true;
     }
 
     @Override
@@ -91,12 +107,19 @@ public abstract class HandledScreen extends Screen {
         if (var16 != null) {
             byte var17 = 8;
             int var20 = this.touchDragStack == null ? 8 : 16;
+            String var10 = null;
             if (this.touchDragStack != null && this.touchIsRightClickDrag) {
                 var16 = var16.copy();
                 var16.count = MathHelper.ceil(var16.count / 2.0F);
+            } else if (this.isCursorDragging && this.cursorDragSlots.size() > 1) {
+                var16 = var16.copy();
+                var16.count = this.draggedStackRemainder;
+                if (var16.count == 0) {
+                    var10 = "" + Formatting.YELLOW + "0";
+                }
             }
 
-            this.method_4264(var16, var1 - var4 - var17, var2 - var5 - var20);
+            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var20, var10);
         }
 
         if (this.touchDropReturningStack != null) {
@@ -107,10 +130,10 @@ public abstract class HandledScreen extends Screen {
             }
 
             int var21 = this.touchDropOriginSlot.x - this.touchDropX;
-            int var10 = this.touchDropOriginSlot.y - this.touchDropY;
+            int var22 = this.touchDropOriginSlot.y - this.touchDropY;
             int var11 = this.touchDropX + (int)(var21 * var18);
-            int var12 = this.touchDropY + (int)(var10 * var18);
-            this.method_4264(this.touchDropReturningStack, var11, var12);
+            int var12 = this.touchDropY + (int)(var22 * var18);
+            this.drawItem(this.touchDropReturningStack, var11, var12, null);
         }
 
         if (var14.getCursorStack() == null && this.focusedSlot != null && this.focusedSlot.hasStack()) {
@@ -124,12 +147,12 @@ public abstract class HandledScreen extends Screen {
         DiffuseLighting.enableNormally();
     }
 
-    private void method_4264(ItemStack var1, int var2, int var3) {
+    private void drawItem(ItemStack var1, int var2, int var3, String var4) {
         GL11.glTranslatef(0.0F, 0.0F, 32.0F);
         this.zOffset = 200.0F;
         field_1346.zOffset = 200.0F;
         field_1346.method_4336(this.textRenderer, this.mc.textureManager, var1, var2, var3);
-        field_1346.renderItem(this.textRenderer, this.mc.textureManager, var1, var2, var3 - (this.touchDragStack == null ? 0 : 8));
+        field_1346.method_5178(this.textRenderer, this.mc.textureManager, var1, var2, var3 - (this.touchDragStack == null ? 0 : 8), var4);
         this.zOffset = 0.0F;
         field_1346.zOffset = 0.0F;
     }
@@ -182,7 +205,7 @@ public abstract class HandledScreen extends Screen {
                 if (var13 == 0) {
                     var14 = "§" + Integer.toHexString(var1.getRarity().field_4389) + var14;
                 } else {
-                    var14 = "§7" + var14;
+                    var14 = Formatting.GRAY + var14;
                 }
 
                 this.textRenderer.method_956(var14, var15, var16, -1);
@@ -240,33 +263,84 @@ public abstract class HandledScreen extends Screen {
         int var2 = var1.x;
         int var3 = var1.y;
         ItemStack var4 = var1.getStack();
-        boolean var5 = var1 == this.touchDragSlotStart && this.touchDragStack != null && !this.touchIsRightClickDrag;
+        boolean var5 = false;
+        boolean var6 = var1 == this.touchDragSlotStart && this.touchDragStack != null && !this.touchIsRightClickDrag;
+        ItemStack var7 = this.mc.playerEntity.inventory.getCursorStack();
+        String var8 = null;
         if (var1 == this.touchDragSlotStart && this.touchDragStack != null && this.touchIsRightClickDrag && var4 != null) {
             var4 = var4.copy();
             var4.count /= 2;
+        } else if (this.isCursorDragging && this.cursorDragSlots.contains(var1) && var7 != null) {
+            if (this.cursorDragSlots.size() == 1) {
+                return;
+            }
+
+            if (ScreenHandler.canInsertItemIntoSlot(var1, var7, true) && this.screenHandler.canInsertIntoSlot(var1)) {
+                var4 = var7.copy();
+                var5 = true;
+                ScreenHandler.calculateStackSize(this.cursorDragSlots, this.heldButtonType, var4, var1.getStack() == null ? 0 : var1.getStack().count);
+                if (var4.count > var4.getMaxCount()) {
+                    var8 = Formatting.YELLOW + "" + var4.getMaxCount();
+                    var4.count = var4.getMaxCount();
+                }
+
+                if (var4.count > var1.getMaxStackAmount()) {
+                    var8 = Formatting.YELLOW + "" + var1.getMaxStackAmount();
+                    var4.count = var1.getMaxStackAmount();
+                }
+            } else {
+                this.cursorDragSlots.remove(var1);
+                this.calculateOffset();
+            }
         }
 
         this.zOffset = 100.0F;
         field_1346.zOffset = 100.0F;
         if (var4 == null) {
-            int var6 = var1.method_3297();
-            if (var6 >= 0) {
+            Texture var9 = var1.method_3297();
+            if (var9 != null) {
                 GL11.glDisable(2896);
-                this.mc.textureManager.bindTexture(this.mc.textureManager.getTextureFromPath("/gui/items.png"));
-                this.drawTexture(var2, var3, var6 % 16 * 16, var6 / 16 * 16, 16, 16);
+                this.mc.textureManager.method_5146("/gui/items.png");
+                this.method_4944(var2, var3, var9, 16, 16);
                 GL11.glEnable(2896);
-                var5 = true;
+                var6 = true;
             }
         }
 
-        if (!var5) {
+        if (!var6) {
+            if (var5) {
+                fill(var2, var3, var2 + 16, var3 + 16, -2130706433);
+            }
+
             GL11.glEnable(2929);
             field_1346.method_4336(this.textRenderer, this.mc.textureManager, var4, var2, var3);
-            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var4, var2, var3);
+            field_1346.method_5178(this.textRenderer, this.mc.textureManager, var4, var2, var3, var8);
         }
 
         field_1346.zOffset = 0.0F;
         this.zOffset = 0.0F;
+    }
+
+    private void calculateOffset() {
+        ItemStack var1 = this.mc.playerEntity.inventory.getCursorStack();
+        if (var1 != null && this.isCursorDragging) {
+            this.draggedStackRemainder = var1.count;
+
+            for (Slot var3 : this.cursorDragSlots) {
+                ItemStack var4 = var1.copy();
+                int var5 = var3.getStack() == null ? 0 : var3.getStack().count;
+                ScreenHandler.calculateStackSize(this.cursorDragSlots, this.heldButtonType, var4, var5);
+                if (var4.count > var4.getMaxCount()) {
+                    var4.count = var4.getMaxCount();
+                }
+
+                if (var4.count > var3.getMaxStackAmount()) {
+                    var4.count = var3.getMaxStackAmount();
+                }
+
+                this.draggedStackRemainder = this.draggedStackRemainder - (var4.count - var5);
+            }
+        }
     }
 
     private Slot getSlotAt(int var1, int var2) {
@@ -284,26 +358,29 @@ public abstract class HandledScreen extends Screen {
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
         boolean var4 = var3 == this.mc.options.pickItemKey.code + 100;
+        Slot var5 = this.getSlotAt(var1, var2);
+        long var6 = Minecraft.getTime();
+        this.isDoubleClicking = this.lastClickedSlot == var5 && var6 - this.lastButtonClickTime < 250L && this.lastClickedButton == var3;
+        this.cancelNextRelease = false;
         if (var3 == 0 || var3 == 1 || var4) {
-            Slot var5 = this.getSlotAt(var1, var2);
-            int var6 = this.x;
-            int var7 = this.y;
-            boolean var8 = var1 < var6 || var2 < var7 || var1 >= var6 + this.backgroundWidth || var2 >= var7 + this.backgroundHeight;
-            int var9 = -1;
+            int var8 = this.x;
+            int var9 = this.y;
+            boolean var10 = var1 < var8 || var2 < var9 || var1 >= var8 + this.backgroundWidth || var2 >= var9 + this.backgroundHeight;
+            int var11 = -1;
             if (var5 != null) {
-                var9 = var5.id;
+                var11 = var5.id;
             }
 
-            if (var8) {
-                var9 = -999;
+            if (var10) {
+                var11 = -999;
             }
 
-            if (this.mc.options.touchscreen && var8 && this.mc.playerEntity.inventory.getCursorStack() == null) {
+            if (this.mc.options.touchscreen && var10 && this.mc.playerEntity.inventory.getCursorStack() == null) {
                 this.mc.openScreen(null);
                 return;
             }
 
-            if (var9 != -1) {
+            if (var11 != -1) {
                 if (this.mc.options.touchscreen) {
                     if (var5 != null && var5.hasStack()) {
                         this.touchDragSlotStart = var5;
@@ -312,100 +389,186 @@ public abstract class HandledScreen extends Screen {
                     } else {
                         this.touchDragSlotStart = null;
                     }
-                } else if (var4) {
-                    this.onMouseClick(var5, var9, var3, 3);
-                } else {
-                    boolean var10 = var9 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
-                    this.onMouseClick(var5, var9, var3, var10 ? 1 : 0);
+                } else if (!this.isCursorDragging) {
+                    if (this.mc.playerEntity.inventory.getCursorStack() == null) {
+                        if (var3 == this.mc.options.pickItemKey.code + 100) {
+                            this.onMouseClick(var5, var11, var3, 3);
+                        } else {
+                            boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                            byte var13 = 0;
+                            if (var12) {
+                                this.quickMovingStack = var5 != null && var5.hasStack() ? var5.getStack() : null;
+                                var13 = 1;
+                            } else if (var11 == -999) {
+                                var13 = 4;
+                            }
+
+                            this.onMouseClick(var5, var11, var3, var13);
+                        }
+
+                        this.cancelNextRelease = true;
+                    } else {
+                        this.isCursorDragging = true;
+                        this.heldButtonCode = var3;
+                        this.cursorDragSlots.clear();
+                        if (var3 == 0) {
+                            this.heldButtonType = 0;
+                        } else if (var3 == 1) {
+                            this.heldButtonType = 1;
+                        }
+                    }
                 }
             }
         }
+
+        this.lastClickedSlot = var5;
+        this.lastButtonClickTime = var6;
+        this.lastClickedButton = var3;
     }
 
     @Override
     protected void mouseDragged(int var1, int var2, int var3, long var4) {
+        Slot var6 = this.getSlotAt(var1, var2);
+        ItemStack var7 = this.mc.playerEntity.inventory.getCursorStack();
         if (this.touchDragSlotStart != null && this.mc.options.touchscreen) {
             if (var3 == 0 || var3 == 1) {
-                Slot var6 = this.getSlotAt(var1, var2);
                 if (this.touchDragStack == null) {
                     if (var6 != this.touchDragSlotStart) {
                         this.touchDragStack = this.touchDragSlotStart.getStack().copy();
                     }
-                } else if (this.touchDragStack.count > 1 && var6 != null && this.method_4263(var6)) {
-                    long var7 = Minecraft.getTime();
+                } else if (this.touchDragStack.count > 1 && var6 != null && ScreenHandler.canInsertItemIntoSlot(var6, this.touchDragStack, false)) {
+                    long var8 = Minecraft.getTime();
                     if (this.touchHoveredSlot == var6) {
-                        if (var7 - this.touchDropTimer > 500L) {
+                        if (var8 - this.touchDropTimer > 500L) {
                             this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, 0, 0);
                             this.onMouseClick(var6, var6.id, 1, 0);
                             this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, 0, 0);
-                            this.touchDropTimer = var7 + 750L;
+                            this.touchDropTimer = var8 + 750L;
                             this.touchDragStack.count--;
                         }
                     } else {
                         this.touchHoveredSlot = var6;
-                        this.touchDropTimer = var7;
+                        this.touchDropTimer = var8;
                     }
                 }
             }
+        } else if (this.isCursorDragging
+            && var6 != null
+            && var7 != null
+            && var7.count > this.cursorDragSlots.size()
+            && ScreenHandler.canInsertItemIntoSlot(var6, var7, true)
+            && var6.canInsert(var7)
+            && this.screenHandler.canInsertIntoSlot(var6)) {
+            this.cursorDragSlots.add(var6);
+            this.calculateOffset();
         }
     }
 
     @Override
     protected void mouseReleased(int var1, int var2, int var3) {
-        if (this.touchDragSlotStart != null && this.mc.options.touchscreen) {
-            if (var3 == 0 || var3 == 1) {
-                Slot var4 = this.getSlotAt(var1, var2);
-                int var5 = this.x;
-                int var6 = this.y;
-                boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
-                int var8 = -1;
-                if (var4 != null) {
-                    var8 = var4.id;
-                }
+        Slot var4 = this.getSlotAt(var1, var2);
+        int var5 = this.x;
+        int var6 = this.y;
+        boolean var7 = var1 < var5 || var2 < var6 || var1 >= var5 + this.backgroundWidth || var2 >= var6 + this.backgroundHeight;
+        int var8 = -1;
+        if (var4 != null) {
+            var8 = var4.id;
+        }
 
-                if (var7) {
-                    var8 = -999;
-                }
+        if (var7) {
+            var8 = -999;
+        }
 
-                if (this.touchDragStack == null && var4 != this.touchDragSlotStart) {
-                    this.touchDragStack = this.touchDragSlotStart.getStack();
+        if (this.isDoubleClicking && var4 != null && var3 == 0 && this.screenHandler.canInsertIntoSlot(null, var4)) {
+            if (hasShiftDown()) {
+                if (var4 != null && var4.inventory != null && this.quickMovingStack != null) {
+                    for (Slot var14 : this.screenHandler.slots) {
+                        if (var14 != null
+                            && var14.canTakeItems(this.mc.playerEntity)
+                            && var14.hasStack()
+                            && var14.inventory == var4.inventory
+                            && ScreenHandler.canInsertItemIntoSlot(var14, this.quickMovingStack, true)) {
+                            this.onMouseClick(var14, var14.id, var3, 1);
+                        }
+                    }
                 }
+            } else {
+                this.onMouseClick(var4, var8, var3, 6);
+            }
 
-                boolean var9 = this.method_4263(var4);
-                if (var8 != -1 && this.touchDragStack != null && var9) {
-                    this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
-                    this.onMouseClick(var4, var8, 0, 0);
-                    if (this.mc.playerEntity.inventory.getCursorStack() != null) {
+            this.isDoubleClicking = false;
+            this.lastButtonClickTime = 0L;
+        } else {
+            if (this.isCursorDragging && this.heldButtonCode != var3) {
+                this.isCursorDragging = false;
+                this.cursorDragSlots.clear();
+                this.cancelNextRelease = true;
+                return;
+            }
+
+            if (this.cancelNextRelease) {
+                this.cancelNextRelease = false;
+                return;
+            }
+
+            if (this.touchDragSlotStart != null && this.mc.options.touchscreen) {
+                if (var3 == 0 || var3 == 1) {
+                    if (this.touchDragStack == null && var4 != this.touchDragSlotStart) {
+                        this.touchDragStack = this.touchDragSlotStart.getStack();
+                    }
+
+                    boolean var12 = ScreenHandler.canInsertItemIntoSlot(var4, this.touchDragStack, false);
+                    if (var8 != -1 && this.touchDragStack != null && var12) {
                         this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
+                        this.onMouseClick(var4, var8, 0, 0);
+                        if (this.mc.playerEntity.inventory.getCursorStack() != null) {
+                            this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, var3, 0);
+                            this.touchDropX = var1 - var5;
+                            this.touchDropY = var2 - var6;
+                            this.touchDropOriginSlot = this.touchDragSlotStart;
+                            this.touchDropReturningStack = this.touchDragStack;
+                            this.touchDropTime = Minecraft.getTime();
+                        } else {
+                            this.touchDropReturningStack = null;
+                        }
+                    } else if (this.touchDragStack != null) {
                         this.touchDropX = var1 - var5;
                         this.touchDropY = var2 - var6;
                         this.touchDropOriginSlot = this.touchDragSlotStart;
                         this.touchDropReturningStack = this.touchDragStack;
                         this.touchDropTime = Minecraft.getTime();
-                    } else {
-                        this.touchDropReturningStack = null;
                     }
-                } else if (this.touchDragStack != null) {
-                    this.touchDropX = var1 - var5;
-                    this.touchDropY = var2 - var6;
-                    this.touchDropOriginSlot = this.touchDragSlotStart;
-                    this.touchDropReturningStack = this.touchDragStack;
-                    this.touchDropTime = Minecraft.getTime();
+
+                    this.touchDragStack = null;
+                    this.touchDragSlotStart = null;
+                }
+            } else if (this.isCursorDragging && !this.cursorDragSlots.isEmpty()) {
+                this.onMouseClick(null, -999, ScreenHandler.packClickData(0, this.heldButtonType), 5);
+
+                for (Slot var10 : this.cursorDragSlots) {
+                    this.onMouseClick(var10, var10.id, ScreenHandler.packClickData(1, this.heldButtonType), 5);
                 }
 
-                this.touchDragStack = null;
-                this.touchDragSlotStart = null;
+                this.onMouseClick(null, -999, ScreenHandler.packClickData(2, this.heldButtonType), 5);
+            } else if (this.mc.playerEntity.inventory.getCursorStack() != null) {
+                if (var3 == this.mc.options.pickItemKey.code + 100) {
+                    this.onMouseClick(var4, var8, var3, 3);
+                } else {
+                    boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
+                    if (var9) {
+                        this.quickMovingStack = var4 != null && var4.hasStack() ? var4.getStack() : null;
+                    }
+
+                    this.onMouseClick(var4, var8, var3, var9 ? 1 : 0);
+                }
             }
         }
-    }
 
-    private boolean method_4263(Slot var1) {
-        boolean var2 = var1 == null || !var1.hasStack();
-        if (var1 != null && var1.hasStack() && this.touchDragStack != null && ItemStack.equalsIgnoreDamage(var1.getStack(), this.touchDragStack)) {
-            var2 |= var1.getStack().count + this.touchDragStack.count <= this.touchDragStack.getMaxCount();
+        if (this.mc.playerEntity.inventory.getCursorStack() == null) {
+            this.lastButtonClickTime = 0L;
         }
 
-        return var2;
+        this.isCursorDragging = false;
     }
 
     private boolean isPointOverSlot(Slot var1, int var2, int var3) {
@@ -435,8 +598,12 @@ public abstract class HandledScreen extends Screen {
         }
 
         this.handleHotbarKeyPressed(var2);
-        if (var2 == this.mc.options.pickItemKey.code && this.focusedSlot != null && this.focusedSlot.hasStack()) {
-            this.onMouseClick(this.focusedSlot, this.focusedSlot.id, this.backgroundHeight, 3);
+        if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
+            if (var2 == this.mc.options.pickItemKey.code) {
+                this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 0, 3);
+            } else if (var2 == this.mc.options.dropKey.code) {
+                this.onMouseClick(this.focusedSlot, this.focusedSlot.id, hasControlDown() ? 1 : 0, 4);
+            }
         }
     }
 

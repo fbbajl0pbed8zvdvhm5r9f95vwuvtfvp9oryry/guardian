@@ -87,33 +87,32 @@ public class LoadingScreenRenderer implements ProgressListener {
                 GL11.glTranslatef(0.0F, 0.0F, -200.0F);
                 GL11.glClear(16640);
                 Tessellator var7 = Tessellator.INSTANCE;
-                int var8 = this.client.textureManager.getTextureFromPath("/gui/background.png");
-                GL11.glBindTexture(3553, var8);
-                float var9 = 32.0F;
+                this.client.textureManager.method_5146("/gui/background.png");
+                float var8 = 32.0F;
                 var7.begin();
                 var7.color(4210752);
-                var7.vertex(0.0, var6, 0.0, 0.0, var6 / var9);
-                var7.vertex(var5, var6, 0.0, var5 / var9, var6 / var9);
-                var7.vertex(var5, 0.0, 0.0, var5 / var9, 0.0);
+                var7.vertex(0.0, var6, 0.0, 0.0, var6 / var8);
+                var7.vertex(var5, var6, 0.0, var5 / var8, var6 / var8);
+                var7.vertex(var5, 0.0, 0.0, var5 / var8, 0.0);
                 var7.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
                 var7.end();
                 if (var1 >= 0) {
-                    byte var10 = 100;
-                    byte var11 = 2;
-                    int var12 = var5 / 2 - var10 / 2;
-                    int var13 = var6 / 2 + 16;
+                    byte var9 = 100;
+                    byte var10 = 2;
+                    int var11 = var5 / 2 - var9 / 2;
+                    int var12 = var6 / 2 + 16;
                     GL11.glDisable(3553);
                     var7.begin();
                     var7.color(8421504);
-                    var7.vertex(var12, var13, 0.0);
-                    var7.vertex(var12, var13 + var11, 0.0);
-                    var7.vertex(var12 + var10, var13 + var11, 0.0);
-                    var7.vertex(var12 + var10, var13, 0.0);
+                    var7.vertex(var11, var12, 0.0);
+                    var7.vertex(var11, var12 + var10, 0.0);
+                    var7.vertex(var11 + var9, var12 + var10, 0.0);
+                    var7.vertex(var11 + var9, var12, 0.0);
                     var7.color(8454016);
-                    var7.vertex(var12, var13, 0.0);
-                    var7.vertex(var12, var13 + var11, 0.0);
-                    var7.vertex(var12 + var1, var13 + var11, 0.0);
-                    var7.vertex(var12 + var1, var13, 0.0);
+                    var7.vertex(var11, var12, 0.0);
+                    var7.vertex(var11, var12 + var10, 0.0);
+                    var7.vertex(var11 + var1, var12 + var10, 0.0);
+                    var7.vertex(var11 + var1, var12, 0.0);
                     var7.end();
                     GL11.glEnable(3553);
                 }
@@ -126,7 +125,7 @@ public class LoadingScreenRenderer implements ProgressListener {
 
                 try {
                     Thread.yield();
-                } catch (Exception var14) {
+                } catch (Exception var13) {
                 }
             }
         }

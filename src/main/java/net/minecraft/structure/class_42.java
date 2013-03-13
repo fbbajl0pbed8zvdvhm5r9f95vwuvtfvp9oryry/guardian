@@ -54,7 +54,7 @@ public class class_42 extends class_53 {
         this.method_62(var1, var3, 6, 0, 0, 6, 0, 8, Block.LOG.id, Block.LOG.id, false);
         this.method_62(var1, var3, 1, 0, 0, 5, 0, 0, Block.LOG.id, Block.LOG.id, false);
         this.method_62(var1, var3, 1, 0, 8, 5, 0, 8, Block.LOG.id, Block.LOG.id, false);
-        this.method_62(var1, var3, 3, 0, 1, 3, 0, 7, Block.field_334.id, Block.field_334.id, false);
+        this.method_62(var1, var3, 3, 0, 1, 3, 0, 7, Block.FLOWING_WATER.id, Block.FLOWING_WATER.id, false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
             this.method_56(var1, this.field_4978, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);

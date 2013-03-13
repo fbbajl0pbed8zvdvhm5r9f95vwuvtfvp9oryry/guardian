@@ -304,9 +304,9 @@ public class ChunkCache implements BlockView {
     }
 
     @Override
-    public boolean method_3719(int var1, int var2, int var3, int var4) {
+    public int getStrongRedstonePower(int var1, int var2, int var3, int var4) {
         int var5 = this.getBlock(var1, var2, var3);
-        return var5 == 0 ? false : Block.BLOCKS[var5].method_444(this, var1, var2, var3, var4);
+        return var5 == 0 ? 0 : Block.BLOCKS[var5].getStrongRedstonePower(this, var1, var2, var3, var4);
     }
 }
 

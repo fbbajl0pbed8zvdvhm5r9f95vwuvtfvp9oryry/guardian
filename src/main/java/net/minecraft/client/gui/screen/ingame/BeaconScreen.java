@@ -149,17 +149,16 @@ public class BeaconScreen extends HandledScreen {
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
-        int var4 = this.mc.textureManager.getTextureFromPath("/gui/beacon.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.bindTexture(var4);
-        int var5 = (this.width - this.backgroundWidth) / 2;
-        int var6 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var5, var6, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.mc.textureManager.method_5146("/gui/beacon.png");
+        int var4 = (this.width - this.backgroundWidth) / 2;
+        int var5 = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         field_1346.zOffset = 100.0F;
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.EMERALD), var5 + 42, var6 + 109);
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.DIAMOND), var5 + 42 + 22, var6 + 109);
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.GOLD_INGOT), var5 + 42 + 44, var6 + 109);
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.IRON_INGOT), var5 + 42 + 66, var6 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.EMERALD), var4 + 42, var5 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.DIAMOND), var4 + 42 + 22, var5 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
+        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.IRON_INGOT), var4 + 42 + 66, var5 + 109);
         field_1346.zOffset = 0.0F;
     }
 }

@@ -129,7 +129,7 @@ public class FishingBobberEntity extends Entity {
                 if (this.thrower.removed
                     || !this.thrower.isAlive()
                     || var1 == null
-                    || var1.getItem() != Item.field_4253
+                    || var1.getItem() != Item.FISHING_ROD
                     || this.squaredDistanceTo(this.thrower) > 1024.0) {
                     this.remove();
                     this.thrower.fishHook = null;

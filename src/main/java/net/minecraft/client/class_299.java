@@ -10,6 +10,14 @@ public final class class_299 {
         return method_741(var0, new class_298(new class_300()));
     }
 
+    public static class_298 method_4923(Object... var0) {
+        return method_741(var0, new class_298(new class_1476()));
+    }
+
+    public static class_298 method_4924(Object... var0) {
+        return method_741(var0, new class_298(new class_1477()));
+    }
+
     public static class_298 method_744(Object... var0) {
         return method_741(var0, new class_298(new class_304()));
     }

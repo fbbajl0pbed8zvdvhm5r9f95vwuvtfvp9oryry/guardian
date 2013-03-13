@@ -33,7 +33,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheNetherDimension;
 
 public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
-    private ProjectileAttackGoal projectileAttackGoal = new ProjectileAttackGoal(this, 0.25F, 60, 10.0F);
+    private ProjectileAttackGoal projectileAttackGoal = new ProjectileAttackGoal(this, 0.25F, 20, 60, 15.0F);
     private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 0.31F, false);
 
     public SkeletonEntity(World var1) {
@@ -149,6 +149,10 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
             }
         }
 
+        if (this.world.isClient && this.getType() == 1) {
+            this.setBounds(0.72F, 2.34F);
+        }
+
         super.method_2651();
     }
 
@@ -203,7 +207,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     @Override
     protected void method_4473() {
         super.method_4473();
-        this.setArmorSlot(0, new ItemStack(Item.field_4349));
+        this.setArmorSlot(0, new ItemStack(Item.BOW));
     }
 
     @Environment(EnvType.CLIENT)
@@ -224,7 +228,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
             this.method_4474();
         }
 
-        this.pickUpLoot = this.random.nextFloat() < field_5334[this.world.difficulty];
+        this.setCanPickUpLoot(this.random.nextFloat() < field_5334[this.world.difficulty]);
         if (this.method_4484(4) == null) {
             Calendar var1 = this.world.getCalenderInstance();
             if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {
@@ -238,7 +242,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
         this.goals.method_4497(this.meleeAttackGoal);
         this.goals.method_4497(this.projectileAttackGoal);
         ItemStack var1 = this.method_2640();
-        if (var1 != null && var1.id == Item.field_4349.id) {
+        if (var1 != null && var1.id == Item.BOW.id) {
             this.goals.add(4, this.projectileAttackGoal);
         } else {
             this.goals.add(4, this.meleeAttackGoal);
@@ -246,24 +250,25 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public void method_4552(MobEntity var1) {
-        AbstractArrowEntity var2 = new AbstractArrowEntity(this.world, this, var1, 1.6F, 12.0F);
-        int var3 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.method_2640());
-        int var4 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.method_2640());
-        if (var3 > 0) {
-            var2.setDamage(var2.getDamage() + var3 * 0.5 + 0.5);
+    public void method_4552(MobEntity var1, float var2) {
+        AbstractArrowEntity var3 = new AbstractArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.difficulty * 4);
+        int var4 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.method_2640());
+        int var5 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.method_2640());
+        var3.setDamage(var2 * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.difficulty * 0.11F));
+        if (var4 > 0) {
+            var3.setDamage(var3.getDamage() + var4 * 0.5 + 0.5);
         }
 
-        if (var4 > 0) {
-            var2.setPunch(var4);
+        if (var5 > 0) {
+            var3.setPunch(var5);
         }
 
         if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, this.method_2640()) > 0 || this.getType() == 1) {
-            var2.setOnFireFor(100);
+            var3.setOnFireFor(100);
         }
 
         this.playSound("random.bow", 1.0F, 1.0F / (this.method_2618().nextFloat() * 0.4F + 0.8F));
-        this.world.spawnEntity(var2);
+        this.world.spawnEntity(var3);
     }
 
     public int getType() {
@@ -274,7 +279,7 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
         this.dataTracker.setProperty(13, (byte)var1);
         this.isFireImmune = var1 == 1;
         if (var1 == 1) {
-            this.setBounds(0.72F, 2.16F);
+            this.setBounds(0.72F, 2.34F);
         } else {
             this.setBounds(0.6F, 1.8F);
         }

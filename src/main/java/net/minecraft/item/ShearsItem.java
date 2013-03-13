@@ -25,7 +25,7 @@ public class ShearsItem extends Item {
 
     @Override
     public boolean isEffectiveOn(Block var1) {
-        return var1.id == Block.COBWEB.id || var1.id == Block.field_408.id || var1.id == Block.TRIPWIRE.id;
+        return var1.id == Block.COBWEB.id || var1.id == Block.REDSTONE_WIRE.id || var1.id == Block.TRIPWIRE.id;
     }
 
     @Override

@@ -13,12 +13,12 @@ public class ItemDispenserBehavior implements DispenserBehavior {
     public final ItemStack dispense(BlockPointer var1, ItemStack var2) {
         ItemStack var3 = this.dispenseSilently(var1, var2);
         this.playSound(var1);
-        this.spawnParticles(var1, Direction.getById(var1.getBlockStateData()));
+        this.spawnParticles(var1, DispenserBlock.getDirection(var1.getBlockStateData()));
         return var3;
     }
 
     protected ItemStack dispenseSilently(BlockPointer var1, ItemStack var2) {
-        Direction var3 = Direction.getById(var1.getBlockStateData());
+        Direction var3 = DispenserBlock.getDirection(var1.getBlockStateData());
         Position var4 = DispenserBlock.getPosition(var1);
         ItemStack var5 = var2.split(1);
         spawnItem(var1.getWorld(), var5, 6, var3, var4);

@@ -1,0 +1,98 @@
+package net.minecraft.server.command;
+
+import java.util.List;
+import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.command.InvalidNumberException;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.CommonI18n;
+
+public class EffectCommand extends AbstractCommand {
+    @Override
+    public String getCommandName() {
+        return "effect";
+    }
+
+    @Override
+    public int getPermissionLevel() {
+        return 2;
+    }
+
+    @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return var1.translate("commands.effect.usage");
+    }
+
+    @Override
+    public void execute(CommandSource var1, String[] var2) {
+        if (var2.length >= 2) {
+            ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
+            int var4 = method_2888(var1, var2[1], 1);
+            int var5 = 600;
+            int var6 = 30;
+            int var7 = 0;
+            if (var4 >= 0 && var4 < StatusEffect.STATUS_EFFECTS.length && StatusEffect.STATUS_EFFECTS[var4] != null) {
+                if (var2.length >= 3) {
+                    var6 = getClampedInt(var1, var2[2], 0, 1000000);
+                    if (StatusEffect.STATUS_EFFECTS[var4].isInstant()) {
+                        var5 = var6;
+                    } else {
+                        var5 = var6 * 20;
+                    }
+                } else if (StatusEffect.STATUS_EFFECTS[var4].isInstant()) {
+                    var5 = 1;
+                }
+
+                if (var2.length >= 4) {
+                    var7 = getClampedInt(var1, var2[3], 0, 255);
+                }
+
+                if (var6 == 0) {
+                    if (!var3.method_4481(var4)) {
+                        throw new CommandException(
+                            "commands.effect.failure.notActive",
+                            CommonI18n.translate(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
+                            var3.getTranslationKey()
+                        );
+                    }
+
+                    var3.method_4482(var4);
+                    method_2890(
+                        var1,
+                        "commands.effect.success.removed",
+                        CommonI18n.translate(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
+                        var3.getTranslationKey()
+                    );
+                } else {
+                    StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
+                    var3.method_2654(var8);
+                    method_2890(var1, "commands.effect.success", CommonI18n.translate(var8.getTranslationKey()), var4, var7, var3.getTranslationKey(), var6);
+                }
+            } else {
+                throw new InvalidNumberException("commands.effect.notFound", var4);
+            }
+        } else {
+            throw new IncorrectUsageException("commands.effect.usage");
+        }
+    }
+
+    @Override
+    public List method_3276(CommandSource var1, String[] var2) {
+        return var2.length == 1 ? method_2894(var2, this.method_4729()) : null;
+    }
+
+    protected String[] method_4729() {
+        return MinecraftServer.getServer().getPlayerNames();
+    }
+
+    @Override
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 0;
+    }
+}
+

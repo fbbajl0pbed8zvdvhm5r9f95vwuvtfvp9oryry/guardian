@@ -12,12 +12,14 @@ public class DisconnectedScreen extends Screen {
     private String field_1639;
     private Object[] field_1640;
     private List reasonFormatted;
+    private final Screen parent;
 
-    public DisconnectedScreen(String var1, String var2, Object... var3) {
-        Language var4 = Language.getInstance();
-        this.name = var4.translate(var1);
-        this.field_1639 = var2;
-        this.field_1640 = var3;
+    public DisconnectedScreen(Screen var1, String var2, String var3, Object... var4) {
+        Language var5 = Language.getInstance();
+        this.parent = var1;
+        this.name = var5.translate(var2);
+        this.field_1639 = var3;
+        this.field_1640 = var4;
     }
 
     @Override
@@ -39,7 +41,7 @@ public class DisconnectedScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.mc.openScreen(new TitleScreen());
+            this.mc.openScreen(this.parent);
         }
     }
 

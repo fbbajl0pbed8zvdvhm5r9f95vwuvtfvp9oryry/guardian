@@ -94,6 +94,11 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
+    public boolean hasCustomName() {
+        return false;
+    }
+
+    @Override
     public int getInvMaxStackAmount() {
         return 64;
     }
@@ -109,6 +114,11 @@ public class TraderInventory implements Inventory {
 
     @Override
     public void method_2387() {
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return true;
     }
 
     @Override

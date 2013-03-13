@@ -2,25 +2,49 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture top;
+    @Environment(EnvType.CLIENT)
+    private Texture eye;
+
     public EndPortalFrameBlock(int var1) {
-        super(var1, 159, Material.STONE);
+        super(var1, Material.STONE);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 1) {
-            return this.field_439 - 1;
+            return this.top;
         } else {
-            return var1 == 0 ? this.field_439 + 16 : this.field_439;
+            return var1 == 0 ? Block.END_STONE.getSideTexture(var1) : this.side;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("endframe_side");
+        this.top = var1.registerTexture("endframe_top");
+        this.eye = var1.registerTexture("endframe_eye");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Texture getEyeTexture() {
+        return this.eye;
     }
 
     @Override
@@ -61,9 +85,9 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5) {
-        int var6 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.method_3672(var2, var3, var4, var6);
+    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
+        var1.method_4718(var2, var3, var4, var7, 2);
     }
 }
 

@@ -1,26 +1,43 @@
 package net.minecraft.block;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class CraftingTableBlock extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture top;
+    @Environment(EnvType.CLIENT)
+    private Texture front;
+
     protected CraftingTableBlock(int var1) {
         super(var1, Material.WOOD);
-        this.field_439 = 59;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_395(int var1) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 1) {
-            return this.field_439 - 16;
+            return this.top;
         } else if (var1 == 0) {
-            return Block.PLANKS.method_395(0);
+            return Block.PLANKS.getSideTexture(var1);
         } else {
-            return var1 != 2 && var1 != 4 ? this.field_439 : this.field_439 + 1;
+            return var1 != 2 && var1 != 4 ? this.side : this.front;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("workbench_side");
+        this.top = var1.registerTexture("workbench_top");
+        this.front = var1.registerTexture("workbench_front");
     }
 
     @Override

@@ -30,9 +30,11 @@ public class SmeltingRecipeRegistry {
         this.method_3488(Block.LOG.id, new ItemStack(Item.COAL, 1, 1), 0.15F);
         this.method_3488(Block.EMERALD_ORE.id, new ItemStack(Item.EMERALD), 1.0F);
         this.method_3488(Item.POTATO.id, new ItemStack(Item.BAKED_POTATO), 0.35F);
+        this.method_3488(Block.NETHERRACK.id, new ItemStack(Item.NETHER_BRICK), 0.1F);
         this.method_3488(Block.COAL_ORE.id, new ItemStack(Item.COAL), 0.1F);
         this.method_3488(Block.REDSTONE_ORE.id, new ItemStack(Item.REDSTONE), 0.7F);
         this.method_3488(Block.LAPIS_ORE.id, new ItemStack(Item.DYES, 1, 4), 0.2F);
+        this.method_3488(Block.NETHER_QUARTZ_ORE.id, new ItemStack(Item.NETHER_QUARTZ), 0.2F);
     }
 
     public void method_3488(int var1, ItemStack var2, float var3) {

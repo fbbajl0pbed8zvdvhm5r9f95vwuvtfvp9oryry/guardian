@@ -28,7 +28,7 @@ public class class_429 extends DrawableHelper {
     }
 
     public void method_1165(float var1) {
-        this.field_1436.textureManager.bindTexture(this.field_1436.textureManager.getTextureFromPath("/gui/particles.png"));
+        this.field_1436.textureManager.method_5146("/gui/particles.png");
 
         for (int var2 = 0; var2 < this.field_1435.size(); var2++) {
             class_427 var3 = (class_427)this.field_1435.get(var2);

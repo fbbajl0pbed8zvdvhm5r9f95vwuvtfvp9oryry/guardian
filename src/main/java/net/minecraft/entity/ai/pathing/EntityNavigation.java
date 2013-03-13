@@ -200,7 +200,7 @@ public class EntityNavigation {
             int var2 = this.world.getBlock(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z));
             int var3 = 0;
 
-            while (var2 == Block.field_334.id || var2 == Block.WATER.id) {
+            while (var2 == Block.FLOWING_WATER.id || var2 == Block.WATER.id) {
                 var2 = this.world.getBlock(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z));
                 if (++var3 > 16) {
                     return (int)this.mob.boundingBox.minY;

@@ -236,7 +236,7 @@ public abstract class StructurePiece {
                         }
                     }
                 } else if (var1 != Block.TRIPWIRE_HOOK.id && (Block.BLOCKS[var1] == null || !(Block.BLOCKS[var1] instanceof FacingBlock))) {
-                    if (var1 == Block.field_359.id || var1 == Block.field_355.id || var1 == Block.LEVER.id || var1 == Block.DISPENSER.id) {
+                    if (var1 == Block.PISTON.id || var1 == Block.STICKY_PISTON.id || var1 == Block.LEVER.id || var1 == Block.DISPENSER.id) {
                         if (this.field_65 == 0) {
                             if (var2 == 2 || var2 == 3) {
                                 return class_830.field_3061[var2];
@@ -379,7 +379,7 @@ public abstract class StructurePiece {
         int var9 = this.applyYTransform(var5);
         int var10 = this.applyZTransform(var4, var6);
         if (var7.intersects(var8, var9, var10)) {
-            var1.method_3673(var8, var9, var10, var2, var3);
+            var1.method_4721(var8, var9, var10, var2, var3, 2);
         }
     }
 
@@ -505,7 +505,7 @@ public abstract class StructurePiece {
         int var8 = this.applyZTransform(var2, var4);
         if (var5.intersects(var6, var7, var8)) {
             while (!var1.isAir(var6, var7, var8) && var7 < 255) {
-                var1.method_3673(var6, var7, var8, 0, 0);
+                var1.method_4721(var6, var7, var8, 0, 0, 2);
                 var7++;
             }
         }
@@ -517,7 +517,7 @@ public abstract class StructurePiece {
         int var10 = this.applyZTransform(var4, var6);
         if (var7.intersects(var8, var9, var10)) {
             while ((var1.isAir(var8, var9, var10) || var1.getMaterial(var8, var9, var10).isFluid()) && var9 > 1) {
-                var1.method_3673(var8, var9, var10, var2, var3);
+                var1.method_4721(var8, var9, var10, var2, var3, 2);
                 var9--;
             }
         }
@@ -527,11 +527,11 @@ public abstract class StructurePiece {
         int var9 = this.applyXTransform(var4, var6);
         int var10 = this.applyYTransform(var5);
         int var11 = this.applyZTransform(var4, var6);
-        if (var2.intersects(var9, var10, var11) && var1.getBlock(var9, var10, var11) != Block.field_407.id) {
-            var1.method_3690(var9, var10, var11, Block.field_407.id);
+        if (var2.intersects(var9, var10, var11) && var1.getBlock(var9, var10, var11) != Block.CHEST.id) {
+            var1.method_4721(var9, var10, var11, Block.CHEST.id, 0, 2);
             ChestBlockEntity var12 = (ChestBlockEntity)var1.getBlockEntity(var9, var10, var11);
             if (var12 != null) {
-                WeightedRandomChestContent.method_2379(var3, var7, var12, var8);
+                WeightedRandomChestContent.generateLoot(var3, var7, var12, var8);
             }
 
             return true;
@@ -545,7 +545,7 @@ public abstract class StructurePiece {
         int var11 = this.applyYTransform(var5);
         int var12 = this.applyZTransform(var4, var6);
         if (var2.intersects(var10, var11, var12) && var1.getBlock(var10, var11, var12) != Block.DISPENSER.id) {
-            var1.method_3683(var10, var11, var12, Block.DISPENSER.id, this.method_75(Block.DISPENSER.id, var7));
+            var1.method_4721(var10, var11, var12, Block.DISPENSER.id, this.method_75(Block.DISPENSER.id, var7), 2);
             DispenserBlockEntity var13 = (DispenserBlockEntity)var1.getBlockEntity(var10, var11, var12);
             if (var13 != null) {
                 WeightedRandomChestContent.generateLoot(var3, var8, var13, var9);

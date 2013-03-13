@@ -31,7 +31,7 @@ public class OakTreeFeature extends Feature {
                         if (var8 >= 0 && var8 < 128) {
                             int var12 = var1.getBlock(var10, var8, var11);
                             if (var12 != 0 && var12 != Block.LEAVES.id) {
-                                if (var12 != Block.WATER.id && var12 != Block.field_334.id) {
+                                if (var12 != Block.WATER.id && var12 != Block.FLOWING_WATER.id) {
                                     var7 = false;
                                 } else if (var8 > var4) {
                                     var7 = false;
@@ -71,7 +71,7 @@ public class OakTreeFeature extends Feature {
 
                 for (int var18 = 0; var18 < var6; var18++) {
                     int var21 = var1.getBlock(var3, var4 + var18, var5);
-                    if (var21 == 0 || var21 == Block.LEAVES.id || var21 == Block.field_334.id || var21 == Block.WATER.id) {
+                    if (var21 == 0 || var21 == Block.LEAVES.id || var21 == Block.FLOWING_WATER.id || var21 == Block.WATER.id) {
                         this.method_4026(var1, var3, var4 + var18, var5, Block.LOG.id);
                     }
                 }

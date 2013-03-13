@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
@@ -16,11 +18,14 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 
 public class SaplingBlock extends FlowerBlock {
     public static final String[] field_319 = new String[]{"oak", "spruce", "birch", "jungle"};
+    private static final String[] field_5598 = new String[]{"sapling", "sapling_spruce", "sapling_birch", "sapling_jungle"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5599;
 
-    protected SaplingBlock(int var1, int var2) {
-        super(var1, var2);
-        float var3 = 0.4F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 2.0F, 0.5F + var3);
+    protected SaplingBlock(int var1) {
+        super(var1);
+        float var2 = 0.4F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 2.0F, 0.5F + var2);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -29,25 +34,24 @@ public class SaplingBlock extends FlowerBlock {
         if (!var1.isClient) {
             super.onTick(var1, var2, var3, var4, var5);
             if (var1.method_3720(var2, var3 + 1, var4) >= 9 && var5.nextInt(7) == 0) {
-                int var6 = var1.getBlockData(var2, var3, var4);
-                if ((var6 & 8) == 0) {
-                    var1.method_3672(var2, var3, var4, var6 | 8);
-                } else {
-                    this.method_382(var1, var2, var3, var4, var5);
-                }
+                this.method_4785(var1, var2, var3, var4, var5);
             }
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         var2 &= 3;
-        if (var2 == 1) {
-            return 63;
-        } else if (var2 == 2) {
-            return 79;
+        return this.field_5599[var2];
+    }
+
+    public void method_4785(World var1, int var2, int var3, int var4, Random var5) {
+        int var6 = var1.getBlockData(var2, var3, var4);
+        if ((var6 & 8) == 0) {
+            var1.method_4718(var2, var3, var4, var6 | 8, 4);
         } else {
-            return var2 == 3 ? 30 : super.method_396(var1, var2);
+            this.method_382(var1, var2, var3, var4, var5);
         }
     }
 
@@ -92,22 +96,22 @@ public class SaplingBlock extends FlowerBlock {
         }
 
         if (var10) {
-            var1.method_3652(var2 + var8, var3, var4 + var9, 0);
-            var1.method_3652(var2 + var8 + 1, var3, var4 + var9, 0);
-            var1.method_3652(var2 + var8, var3, var4 + var9 + 1, 0);
-            var1.method_3652(var2 + var8 + 1, var3, var4 + var9 + 1, 0);
+            var1.method_4721(var2 + var8, var3, var4 + var9, 0, 0, 4);
+            var1.method_4721(var2 + var8 + 1, var3, var4 + var9, 0, 0, 4);
+            var1.method_4721(var2 + var8, var3, var4 + var9 + 1, 0, 0, 4);
+            var1.method_4721(var2 + var8 + 1, var3, var4 + var9 + 1, 0, 0, 4);
         } else {
-            var1.method_3652(var2, var3, var4, 0);
+            var1.method_4721(var2, var3, var4, 0, 0, 4);
         }
 
         if (!var7.method_4028(var1, var5, var2 + var8, var3, var4 + var9)) {
             if (var10) {
-                var1.method_3673(var2 + var8, var3, var4 + var9, this.id, var6);
-                var1.method_3673(var2 + var8 + 1, var3, var4 + var9, this.id, var6);
-                var1.method_3673(var2 + var8, var3, var4 + var9 + 1, this.id, var6);
-                var1.method_3673(var2 + var8 + 1, var3, var4 + var9 + 1, this.id, var6);
+                var1.method_4721(var2 + var8, var3, var4 + var9, this.id, var6, 4);
+                var1.method_4721(var2 + var8 + 1, var3, var4 + var9, this.id, var6, 4);
+                var1.method_4721(var2 + var8, var3, var4 + var9 + 1, this.id, var6, 4);
+                var1.method_4721(var2 + var8 + 1, var3, var4 + var9 + 1, this.id, var6, 4);
             } else {
-                var1.method_3673(var2, var3, var4, this.id, var6);
+                var1.method_4721(var2, var3, var4, this.id, var6, 4);
             }
         }
     }
@@ -128,6 +132,16 @@ public class SaplingBlock extends FlowerBlock {
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5599 = new Texture[field_5598.length];
+
+        for (int var2 = 0; var2 < this.field_5599.length; var2++) {
+            this.field_5599[var2] = var1.registerTexture(field_5598[var2]);
+        }
     }
 }
 

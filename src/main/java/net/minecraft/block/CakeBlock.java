@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
@@ -11,8 +13,15 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CakeBlock extends Block {
-    protected CakeBlock(int var1, int var2) {
-        super(var1, var2, Material.CAKE);
+    @Environment(EnvType.CLIENT)
+    private Texture field_5525;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5526;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5527;
+
+    protected CakeBlock(int var1) {
+        super(var1, Material.CAKE);
         this.setTickRandomly(true);
     }
 
@@ -51,24 +60,25 @@ public class CakeBlock extends Block {
         return Box.getLocalPool().getOrCreate(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 1) {
-            return this.field_439;
+            return this.field_5525;
         } else if (var1 == 0) {
-            return this.field_439 + 3;
+            return this.field_5526;
         } else {
-            return var2 > 0 && var1 == 4 ? this.field_439 + 2 : this.field_439 + 1;
+            return var2 > 0 && var1 == 4 ? this.field_5527 : this.side;
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_395(int var1) {
-        if (var1 == 1) {
-            return this.field_439;
-        } else {
-            return var1 == 0 ? this.field_439 + 3 : this.field_439 + 1;
-        }
+    public void registerTextures(TextureRegistry var1) {
+        this.side = var1.registerTexture("cake_side");
+        this.field_5527 = var1.registerTexture("cake_inner");
+        this.field_5525 = var1.registerTexture("cake_top");
+        this.field_5526 = var1.registerTexture("cake_bottom");
     }
 
     @Override
@@ -97,10 +107,9 @@ public class CakeBlock extends Block {
             var5.getHungerManager().add(2, 0.1F);
             int var6 = var1.getBlockData(var2, var3, var4) + 1;
             if (var6 >= 6) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             } else {
-                var1.method_3672(var2, var3, var4, var6);
-                var1.method_3714(var2, var3, var4);
+                var1.method_4718(var2, var3, var4, var6, 2);
             }
         }
     }
@@ -113,8 +122,7 @@ public class CakeBlock extends Block {
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 

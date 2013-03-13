@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.color.world.FoliageColors;
 import net.minecraft.client.color.world.GrassColors;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,21 +18,24 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TallPlantBlock extends FlowerBlock {
-    protected TallPlantBlock(int var1, int var2) {
-        super(var1, var2, Material.REPLACEABLE_PLANT);
-        float var3 = 0.4F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.8F, 0.5F + var3);
+    private static final String[] field_5604 = new String[]{"deadbush", "tallgrass", "fern"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5605;
+
+    protected TallPlantBlock(int var1) {
+        super(var1, Material.REPLACEABLE_PLANT);
+        float var2 = 0.4F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.8F, 0.5F + var2);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        if (var2 == 1) {
-            return this.field_439;
-        } else if (var2 == 2) {
-            return this.field_439 + 16 + 1;
-        } else {
-            return var2 == 0 ? this.field_439 + 16 : this.field_439;
+    public Texture getTexture(int var1, int var2) {
+        if (var2 >= this.field_5605.length) {
+            var2 = 0;
         }
+
+        return this.field_5605[var2];
     }
 
     @Environment(EnvType.CLIENT)
@@ -84,6 +89,16 @@ public class TallPlantBlock extends FlowerBlock {
     public void appendItemStacks(int var1, ItemGroup var2, List var3) {
         for (int var4 = 1; var4 < 3; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5605 = new Texture[field_5604.length];
+
+        for (int var2 = 0; var2 < this.field_5605.length; var2++) {
+            this.field_5605[var2] = var1.registerTexture(field_5604[var2]);
         }
     }
 }

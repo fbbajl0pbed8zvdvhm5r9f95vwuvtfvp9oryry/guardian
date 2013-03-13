@@ -42,7 +42,7 @@ public class PathNodeNavigator {
             var10 = (int)var1.boundingBox.minY;
             int var11 = this.field_193.getBlock(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z));
 
-            while (var11 == Block.field_334.id || var11 == Block.WATER.id) {
+            while (var11 == Block.FLOWING_WATER.id || var11 == Block.WATER.id) {
                 var11 = this.field_193.getBlock(MathHelper.floor(var1.x), ++var10, MathHelper.floor(var1.z));
             }
 
@@ -203,7 +203,7 @@ public class PathNodeNavigator {
                     if (var12 > 0) {
                         if (var12 == Block.TRAPDOOR.id) {
                             var8 = true;
-                        } else if (var12 != Block.field_334.id && var12 != Block.WATER.id) {
+                        } else if (var12 != Block.FLOWING_WATER.id && var12 != Block.WATER.id) {
                             if (!var7 && var12 == Block.WOODEN_DOOR.id) {
                                 return 0;
                             }
@@ -216,8 +216,15 @@ public class PathNodeNavigator {
                         }
 
                         Block var13 = Block.BLOCKS[var12];
-                        if (!var13.method_446(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
-                            int var14 = var13.getBlockType();
+                        int var14 = var13.getBlockType();
+                        if (var0.world.getBlockType(var9, var10, var11) == 9) {
+                            int var15 = MathHelper.floor(var0.x);
+                            int var16 = MathHelper.floor(var0.y);
+                            int var17 = MathHelper.floor(var0.z);
+                            if (var0.world.getBlockType(var15, var16, var17) != 9 && var0.world.getBlockType(var15, var16 - 1, var17) != 9) {
+                                return -3;
+                            }
+                        } else if (!var13.method_446(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
                             if (var14 == 11 || var12 == Block.FENCE_GATE.id || var14 == 32) {
                                 return -3;
                             }
@@ -226,8 +233,8 @@ public class PathNodeNavigator {
                                 return -4;
                             }
 
-                            Material var15 = var13.material;
-                            if (var15 != Material.LAVA) {
+                            Material var18 = var13.material;
+                            if (var18 != Material.LAVA) {
                                 return 0;
                             }
 

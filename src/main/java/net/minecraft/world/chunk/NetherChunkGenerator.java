@@ -18,6 +18,7 @@ import net.minecraft.world.gen.feature.GlowstoneClusterFeature;
 import net.minecraft.world.gen.feature.GlowstoneFeature;
 import net.minecraft.world.gen.feature.NetherFireFeature;
 import net.minecraft.world.gen.feature.NetherSpringFeature;
+import net.minecraft.world.gen.feature.OreFeature;
 
 public class NetherChunkGenerator implements ChunkProvider {
     private Random random;
@@ -334,46 +335,62 @@ public class NetherChunkGenerator implements ChunkProvider {
             int var7 = var4 + this.random.nextInt(16) + 8;
             int var8 = this.random.nextInt(120) + 4;
             int var9 = var5 + this.random.nextInt(16) + 8;
-            new NetherSpringFeature(Block.field_336.id).method_4028(this.world, this.random, var7, var8, var9);
+            new NetherSpringFeature(Block.FLOWING_LAVA.id, false).method_4028(this.world, this.random, var7, var8, var9);
         }
 
-        int var11 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
+        int var12 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
 
-        for (int var13 = 0; var13 < var11; var13++) {
-            int var18 = var4 + this.random.nextInt(16) + 8;
-            int var23 = this.random.nextInt(120) + 4;
-            int var10 = var5 + this.random.nextInt(16) + 8;
-            new NetherFireFeature().method_4028(this.world, this.random, var18, var23, var10);
-        }
-
-        var11 = this.random.nextInt(this.random.nextInt(10) + 1);
-
-        for (int var14 = 0; var14 < var11; var14++) {
-            int var19 = var4 + this.random.nextInt(16) + 8;
-            int var24 = this.random.nextInt(120) + 4;
-            int var28 = var5 + this.random.nextInt(16) + 8;
-            new GlowstoneFeature().method_4028(this.world, this.random, var19, var24, var28);
-        }
-
-        for (int var15 = 0; var15 < 10; var15++) {
+        for (int var14 = 0; var14 < var12; var14++) {
             int var20 = var4 + this.random.nextInt(16) + 8;
-            int var25 = this.random.nextInt(128);
-            int var29 = var5 + this.random.nextInt(16) + 8;
-            new GlowstoneClusterFeature().method_4028(this.world, this.random, var20, var25, var29);
+            int var27 = this.random.nextInt(120) + 4;
+            int var10 = var5 + this.random.nextInt(16) + 8;
+            new NetherFireFeature().method_4028(this.world, this.random, var20, var27, var10);
         }
 
-        if (this.random.nextInt(1) == 0) {
-            int var16 = var4 + this.random.nextInt(16) + 8;
-            int var21 = this.random.nextInt(128);
-            int var26 = var5 + this.random.nextInt(16) + 8;
-            new FlowerPatchFeature(Block.BROWN_MUSHROOM.id).method_4028(this.world, this.random, var16, var21, var26);
+        var12 = this.random.nextInt(this.random.nextInt(10) + 1);
+
+        for (int var15 = 0; var15 < var12; var15++) {
+            int var21 = var4 + this.random.nextInt(16) + 8;
+            int var28 = this.random.nextInt(120) + 4;
+            int var34 = var5 + this.random.nextInt(16) + 8;
+            new GlowstoneFeature().method_4028(this.world, this.random, var21, var28, var34);
+        }
+
+        for (int var16 = 0; var16 < 10; var16++) {
+            int var22 = var4 + this.random.nextInt(16) + 8;
+            int var29 = this.random.nextInt(128);
+            int var35 = var5 + this.random.nextInt(16) + 8;
+            new GlowstoneClusterFeature().method_4028(this.world, this.random, var22, var29, var35);
         }
 
         if (this.random.nextInt(1) == 0) {
             int var17 = var4 + this.random.nextInt(16) + 8;
-            int var22 = this.random.nextInt(128);
-            int var27 = var5 + this.random.nextInt(16) + 8;
-            new FlowerPatchFeature(Block.RED_MUSHROOM.id).method_4028(this.world, this.random, var17, var22, var27);
+            int var23 = this.random.nextInt(128);
+            int var30 = var5 + this.random.nextInt(16) + 8;
+            new FlowerPatchFeature(Block.BROWN_MUSHROOM.id).method_4028(this.world, this.random, var17, var23, var30);
+        }
+
+        if (this.random.nextInt(1) == 0) {
+            int var18 = var4 + this.random.nextInt(16) + 8;
+            int var24 = this.random.nextInt(128);
+            int var31 = var5 + this.random.nextInt(16) + 8;
+            new FlowerPatchFeature(Block.RED_MUSHROOM.id).method_4028(this.world, this.random, var18, var24, var31);
+        }
+
+        OreFeature var19 = new OreFeature(Block.NETHER_QUARTZ_ORE.id, 13, Block.NETHERRACK.id);
+
+        for (int var25 = 0; var25 < 16; var25++) {
+            int var32 = var4 + this.random.nextInt(16);
+            int var36 = this.random.nextInt(108) + 10;
+            int var11 = var5 + this.random.nextInt(16);
+            var19.method_4028(this.world, this.random, var32, var36, var11);
+        }
+
+        for (int var26 = 0; var26 < 16; var26++) {
+            int var33 = var4 + this.random.nextInt(16);
+            int var37 = this.random.nextInt(108) + 10;
+            int var38 = var5 + this.random.nextInt(16);
+            new NetherSpringFeature(Block.FLOWING_LAVA.id, true).method_4028(this.world, this.random, var33, var37, var38);
         }
 
         SandBlock.field_318 = false;

@@ -4,10 +4,9 @@ import java.io.PushbackReader;
 import java.io.Reader;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.texture.Texture;
 
 @Environment(EnvType.CLIENT)
-final class class_317 implements Texture {
+final class class_317 implements net.minecraft.client.texture.Texture {
     private final PushbackReader field_880;
     private int field_881 = 0;
     private int field_882 = 1;

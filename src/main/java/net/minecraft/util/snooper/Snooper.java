@@ -21,6 +21,7 @@ public class Snooper {
     private final Snoopable snooped;
     private final Timer timer = new Timer("Snooper Timer", true);
     private final Object lock = new Object();
+    private final long startTime = System.currentTimeMillis();
     private boolean active = false;
     private int snooperCount = 0;
 
@@ -49,7 +50,7 @@ public class Snooper {
         this.addSnooper("os_version", System.getProperty("os.version"));
         this.addSnooper("os_architecture", System.getProperty("os.arch"));
         this.addSnooper("java_version", System.getProperty("java.version"));
-        this.addSnooper("version", "1.4.7");
+        this.addSnooper("version", "1.5");
         this.snooped.addSnooper(this);
     }
 
@@ -72,6 +73,7 @@ public class Snooper {
         this.addSnooper("memory_max", Runtime.getRuntime().maxMemory());
         this.addSnooper("memory_free", Runtime.getRuntime().freeMemory());
         this.addSnooper("cpu_cores", Runtime.getRuntime().availableProcessors());
+        this.addSnooper("run_time", (System.currentTimeMillis() - this.startTime) / 60L * 1000L);
         this.snooped.addSnooperInfo(this);
     }
 

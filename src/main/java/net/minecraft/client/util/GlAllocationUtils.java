@@ -24,16 +24,22 @@ public class GlAllocationUtils {
         return var1;
     }
 
-    public static synchronized void method_850(IntBuffer var0) {
-        GL11.glGenTextures(var0);
-
-        for (int var1 = var0.position(); var1 < var0.limit(); var1++) {
-            field_912.add(var0.get(var1));
-        }
+    public static synchronized int method_4929() {
+        int var0 = GL11.glGenTextures();
+        field_912.add(var0);
+        return var0;
     }
 
     public static synchronized void deleteSingletonList(int var0) {
         GL11.glDeleteLists(var0, (Integer)field_911.remove(var0));
+    }
+
+    public static synchronized void method_4930() {
+        for (int var0 = 0; var0 < field_912.size(); var0++) {
+            GL11.glDeleteTextures((Integer)field_912.get(var0));
+        }
+
+        field_912.clear();
     }
 
     public static synchronized void method_848() {
@@ -42,12 +48,7 @@ public class GlAllocationUtils {
         }
 
         field_911.clear();
-
-        for (int var2 = 0; var2 < field_912.size(); var2++) {
-            GL11.glDeleteTextures((Integer)field_912.get(var2));
-        }
-
-        field_912.clear();
+        method_4930();
     }
 
     public static synchronized ByteBuffer allocateByteBuffer(int var0) {

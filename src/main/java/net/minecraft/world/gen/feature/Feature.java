@@ -5,7 +5,6 @@ import net.minecraft.world.World;
 
 public abstract class Feature {
     private final boolean emitNeighborBlockUpdates;
-    private int field_4949 = 1;
 
     public Feature() {
         this.emitNeighborBlockUpdates = false;
@@ -26,9 +25,9 @@ public abstract class Feature {
 
     protected void method_4027(World var1, int var2, int var3, int var4, int var5, int var6) {
         if (this.emitNeighborBlockUpdates) {
-            var1.method_3683(var2, var3, var4, var5, var6);
+            var1.method_4721(var2, var3, var4, var5, var6, 3);
         } else {
-            var1.method_3673(var2, var3, var4, var5, var6);
+            var1.method_4721(var2, var3, var4, var5, var6, 2);
         }
     }
 }

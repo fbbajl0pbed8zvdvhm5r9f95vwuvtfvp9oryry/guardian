@@ -59,12 +59,11 @@ public class EatGrassGoal extends Goal {
             int var2 = MathHelper.floor(this.mob.y);
             int var3 = MathHelper.floor(this.mob.z);
             if (this.world.getBlock(var1, var2, var3) == Block.TALLGRASS.id) {
-                this.world.dispatchEvent(2001, var1, var2, var3, Block.TALLGRASS.id + 4096);
-                this.world.method_3690(var1, var2, var3, 0);
+                this.world.method_4715(var1, var2, var3, false);
                 this.mob.onEatingGrass();
             } else if (this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS_BLOCK.id) {
                 this.world.dispatchEvent(2001, var1, var2 - 1, var3, Block.GRASS_BLOCK.id);
-                this.world.method_3690(var1, var2 - 1, var3, Block.DIRT.id);
+                this.world.method_4721(var1, var2 - 1, var3, Block.DIRT.id, 0, 2);
                 this.mob.onEatingGrass();
             }
         }

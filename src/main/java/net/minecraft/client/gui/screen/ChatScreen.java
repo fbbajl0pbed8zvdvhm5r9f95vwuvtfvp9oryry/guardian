@@ -79,9 +79,9 @@ public class ChatScreen extends Screen {
         } else if (var2 == 208) {
             this.setChatFromHistory(1);
         } else if (var2 == 201) {
-            this.mc.inGameHud.getChatHud().scroll(19);
+            this.mc.inGameHud.getChatHud().scroll(this.mc.inGameHud.getChatHud().getVisibleLineCount() - 1);
         } else if (var2 == 209) {
-            this.mc.inGameHud.getChatHud().scroll(-19);
+            this.mc.inGameHud.getChatHud().scroll(-this.mc.inGameHud.getChatHud().getVisibleLineCount() + 1);
         } else {
             this.chatField.keyPressed(var1, var2);
         }

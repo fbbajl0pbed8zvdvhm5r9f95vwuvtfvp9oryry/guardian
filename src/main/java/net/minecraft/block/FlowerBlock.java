@@ -7,17 +7,16 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class FlowerBlock extends Block {
-    protected FlowerBlock(int var1, int var2, Material var3) {
-        super(var1, var3);
-        this.field_439 = var2;
+    protected FlowerBlock(int var1, Material var2) {
+        super(var1, var2);
         this.setTickRandomly(true);
-        float var4 = 0.2F;
-        this.setBoundingBox(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, var4 * 3.0F, 0.5F + var4);
+        float var3 = 0.2F;
+        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
-    protected FlowerBlock(int var1, int var2) {
-        this(var1, var2, Material.PLANT);
+    protected FlowerBlock(int var1) {
+        this(var1, Material.PLANT);
     }
 
     @Override
@@ -43,7 +42,7 @@ public class FlowerBlock extends Block {
     protected final void method_282(World var1, int var2, int var3, int var4) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 

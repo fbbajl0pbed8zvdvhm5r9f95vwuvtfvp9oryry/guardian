@@ -34,26 +34,26 @@ public class BonusChestFeature extends Feature {
             int var9 = var4 + var2.nextInt(3) - var2.nextInt(3);
             int var10 = var5 + var2.nextInt(4) - var2.nextInt(4);
             if (var1.isAir(var8, var9, var10) && var1.isTopSolid(var8, var9 - 1, var10)) {
-                var1.method_3690(var8, var9, var10, Block.field_407.id);
+                var1.method_4721(var8, var9, var10, Block.CHEST.id, 0, 2);
                 ChestBlockEntity var11 = (ChestBlockEntity)var1.getBlockEntity(var8, var9, var10);
                 if (var11 != null && var11 != null) {
-                    WeightedRandomChestContent.method_2379(var2, this.field_4877, var11, this.maxItemsToGenerate);
+                    WeightedRandomChestContent.generateLoot(var2, this.field_4877, var11, this.maxItemsToGenerate);
                 }
 
                 if (var1.isAir(var8 - 1, var9, var10) && var1.isTopSolid(var8 - 1, var9 - 1, var10)) {
-                    var1.method_3690(var8 - 1, var9, var10, Block.TORCH.id);
+                    var1.method_4721(var8 - 1, var9, var10, Block.TORCH.id, 0, 2);
                 }
 
                 if (var1.isAir(var8 + 1, var9, var10) && var1.isTopSolid(var8 - 1, var9 - 1, var10)) {
-                    var1.method_3690(var8 + 1, var9, var10, Block.TORCH.id);
+                    var1.method_4721(var8 + 1, var9, var10, Block.TORCH.id, 0, 2);
                 }
 
                 if (var1.isAir(var8, var9, var10 - 1) && var1.isTopSolid(var8 - 1, var9 - 1, var10)) {
-                    var1.method_3690(var8, var9, var10 - 1, Block.TORCH.id);
+                    var1.method_4721(var8, var9, var10 - 1, Block.TORCH.id, 0, 2);
                 }
 
                 if (var1.isAir(var8, var9, var10 + 1) && var1.isTopSolid(var8 - 1, var9 - 1, var10)) {
-                    var1.method_3690(var8, var9, var10 + 1, Block.TORCH.id);
+                    var1.method_4721(var8, var9, var10 + 1, Block.TORCH.id, 0, 2);
                 }
 
                 return true;

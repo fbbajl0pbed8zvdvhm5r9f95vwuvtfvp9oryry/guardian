@@ -18,8 +18,20 @@ public abstract class class_287 {
 
     public abstract List method_705();
 
+    public final Boolean method_4920(Object... var1) {
+        return (Boolean)this.method_703(class_299.method_4924(var1), this, var1);
+    }
+
     public final String method_704(Object... var1) {
         return (String)this.method_703(class_299.method_740(var1), this, var1);
+    }
+
+    public final String method_4921(Object... var1) {
+        return (String)this.method_703(class_299.method_4923(var1), this, var1);
+    }
+
+    public final boolean method_4922(Object... var1) {
+        return class_299.method_744(var1).method_734(this);
     }
 
     public final List method_706(Object... var1) {

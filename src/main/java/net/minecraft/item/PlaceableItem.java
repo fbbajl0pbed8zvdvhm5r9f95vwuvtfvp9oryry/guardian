@@ -15,7 +15,7 @@ public class PlaceableItem extends Item {
     @Override
     public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
         int var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == Block.SNOW_LAYER.id) {
+        if (var11 == Block.SNOW_LAYER.id && (var3.getBlockData(var4, var5, var6) & 7) < 1) {
             var7 = 1;
         } else if (var11 != Block.VINE.id && var11 != Block.TALLGRASS.id && var11 != Block.DEADBUSH.id) {
             if (var7 == 0) {
@@ -51,12 +51,12 @@ public class PlaceableItem extends Item {
             return false;
         }
 
-        if (var3.method_3602(this.field_4402, var4, var5, var6, false, var7, null)) {
+        if (var3.method_3602(this.field_4402, var4, var5, var6, false, var7, null, var1)) {
             Block var12 = Block.BLOCKS[this.field_4402];
             int var13 = var12.method_4185(var3, var4, var5, var6, var7, var8, var9, var10, 0);
-            if (var3.method_3683(var4, var5, var6, this.field_4402, var13)) {
+            if (var3.method_4721(var4, var5, var6, this.field_4402, var13, 3)) {
                 if (var3.getBlock(var4, var5, var6) == this.field_4402) {
-                    Block.BLOCKS[this.field_4402].method_419(var3, var4, var5, var6, var2);
+                    Block.BLOCKS[this.field_4402].method_419(var3, var4, var5, var6, var2, var1);
                     Block.BLOCKS[this.field_4402].method_4186(var3, var4, var5, var6, var13);
                 }
 

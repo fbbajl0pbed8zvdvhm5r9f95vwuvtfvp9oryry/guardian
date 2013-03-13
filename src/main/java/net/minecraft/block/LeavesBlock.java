@@ -5,6 +5,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.color.world.FoliageColors;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -15,13 +17,17 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LeavesBlock extends BaseLeavesBlock {
-    private int field_288;
     public static final String[] field_286 = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[][] field_5567 = new String[][]{
+        {"leaves", "leaves_spruce", "leaves", "leaves_jungle"}, {"leaves_opaque", "leaves_spruce_opaque", "leaves_opaque", "leaves_jungle_opaque"}
+    };
+    @Environment(EnvType.CLIENT)
+    private int field_5569;
+    private Texture[][] field_5568 = new Texture[2][];
     int[] neighborBlockDecayInfo;
 
-    protected LeavesBlock(int var1, int var2) {
-        super(var1, var2, Material.FOLIAGE, false);
-        this.field_288 = var2;
+    protected LeavesBlock(int var1) {
+        super(var1, Material.FOLIAGE, false);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -83,7 +89,7 @@ public class LeavesBlock extends BaseLeavesBlock {
                         int var12 = var1.getBlock(var2 + var9, var3 + var10, var4 + var11);
                         if (var12 == Block.LEAVES.id) {
                             int var13 = var1.getBlockData(var2 + var9, var3 + var10, var4 + var11);
-                            var1.method_3682(var2 + var9, var3 + var10, var4 + var11, var13 | 8);
+                            var1.method_4718(var2 + var9, var3 + var10, var4 + var11, var13 | 8, 4);
                         }
                     }
                 }
@@ -158,7 +164,7 @@ public class LeavesBlock extends BaseLeavesBlock {
 
                 int var17 = this.neighborBlockDecayInfo[var11 * var10 + var11 * var9 + var11];
                 if (var17 >= 0) {
-                    var1.method_3682(var2, var3, var4, var6 & -9);
+                    var1.method_4718(var2, var3, var4, var6 & -9, 4);
                 } else {
                     this.method_326(var1, var2, var3, var4);
                 }
@@ -179,7 +185,7 @@ public class LeavesBlock extends BaseLeavesBlock {
 
     private void method_326(World var1, int var2, int var3, int var4) {
         this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-        var1.method_3690(var2, var3, var4, 0);
+        var1.method_4722(var2, var3, var4);
     }
 
     @Override
@@ -195,9 +201,16 @@ public class LeavesBlock extends BaseLeavesBlock {
     @Override
     public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         if (!var1.isClient) {
-            byte var8 = 20;
+            int var8 = 20;
             if ((var5 & 3) == 3) {
                 var8 = 40;
+            }
+
+            if (var7 > 0) {
+                var8 -= 2 << var7;
+                if (var8 < 10) {
+                    var8 = 10;
+                }
             }
 
             if (var1.random.nextInt(var8) == 0) {
@@ -205,7 +218,15 @@ public class LeavesBlock extends BaseLeavesBlock {
                 this.method_422(var1, var2, var3, var4, new ItemStack(var9, 1, this.method_431(var5)));
             }
 
-            if ((var5 & 3) == 0 && var1.random.nextInt(200) == 0) {
+            var8 = 200;
+            if (var7 > 0) {
+                var8 -= 10 << var7;
+                if (var8 < 40) {
+                    var8 = 40;
+                }
+            }
+
+            if ((var5 & 3) == 0 && var1.random.nextInt(var8) == 0) {
                 this.method_422(var1, var2, var3, var4, new ItemStack(Item.APPLE, 1, 0));
             }
         }
@@ -232,18 +253,24 @@ public class LeavesBlock extends BaseLeavesBlock {
     }
 
     @Override
-    public int method_396(int var1, int var2) {
+    protected ItemStack method_448(int var1) {
+        return new ItemStack(this.id, 1, var1 & 3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Texture getTexture(int var1, int var2) {
         if ((var2 & 3) == 1) {
-            return this.field_439 + 80;
+            return this.field_5568[this.field_5569][1];
         } else {
-            return (var2 & 3) == 3 ? this.field_439 + 144 : this.field_439;
+            return (var2 & 3) == 3 ? this.field_5568[this.field_5569][3] : this.field_5568[this.field_5569][0];
         }
     }
 
     @Environment(EnvType.CLIENT)
     public void setGraphics(boolean var1) {
         this.fancyGraphics = var1;
-        this.field_439 = this.field_288 + (var1 ? 0 : 1);
+        this.field_5569 = var1 ? 0 : 1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -255,9 +282,16 @@ public class LeavesBlock extends BaseLeavesBlock {
         var3.add(new ItemStack(var1, 1, 3));
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    protected ItemStack method_448(int var1) {
-        return new ItemStack(this.id, 1, var1 & 3);
+    public void registerTextures(TextureRegistry var1) {
+        for (int var2 = 0; var2 < field_5567.length; var2++) {
+            this.field_5568[var2] = new Texture[field_5567[var2].length];
+
+            for (int var3 = 0; var3 < field_5567[var2].length; var3++) {
+                this.field_5568[var2][var3] = var1.registerTexture(field_5567[var2][var3]);
+            }
+        }
     }
 }
 

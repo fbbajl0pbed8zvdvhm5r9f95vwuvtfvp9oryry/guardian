@@ -32,7 +32,7 @@ class class_381 extends ListWidget {
 
     @Override
     protected void method_1057(int var1, boolean var2) {
-        Language.getInstance().setCode((String)this.field_1209.get(var1));
+        Language.getInstance().method_631((String)this.field_1209.get(var1), false);
         this.field_1208.mc.textRenderer.setUnicode(Language.getInstance().method_638());
         LanguageOptionsScreen.method_1021(this.field_1208).language = (String)this.field_1209.get(var1);
         this.field_1208.textRenderer.setRightToLeft(Language.hasSpecialCharacters(LanguageOptionsScreen.method_1021(this.field_1208).language));

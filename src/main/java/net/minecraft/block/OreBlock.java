@@ -8,8 +8,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class OreBlock extends Block {
-    public OreBlock(int var1, int var2) {
-        super(var1, var2, Material.STONE);
+    public OreBlock(int var1) {
+        super(var1, Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -21,8 +21,10 @@ public class OreBlock extends Block {
             return Item.DIAMOND.id;
         } else if (this.id == Block.LAPIS_ORE.id) {
             return Item.DYES.id;
+        } else if (this.id == Block.EMERALD_ORE.id) {
+            return Item.EMERALD.id;
         } else {
-            return this.id == Block.EMERALD_ORE.id ? Item.EMERALD.id : this.id;
+            return this.id == Block.NETHER_QUARTZ_ORE.id ? Item.NETHER_QUARTZ.id : this.id;
         }
     }
 
@@ -57,6 +59,8 @@ public class OreBlock extends Block {
             } else if (this.id == Block.EMERALD_ORE.id) {
                 var8 = MathHelper.nextInt(var1.random, 3, 7);
             } else if (this.id == Block.LAPIS_ORE.id) {
+                var8 = MathHelper.nextInt(var1.random, 2, 5);
+            } else if (this.id == Block.NETHER_QUARTZ_ORE.id) {
                 var8 = MathHelper.nextInt(var1.random, 2, 5);
             }
 

@@ -4,6 +4,8 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.CanSleepEnum;
@@ -11,12 +13,19 @@ import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 
 public class BedBlock extends FacingBlock {
     public static final int[][] field_271 = new int[][]{{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
+    @Environment(EnvType.CLIENT)
+    private Texture[] ends;
+    @Environment(EnvType.CLIENT)
+    private Texture[] sides;
+    @Environment(EnvType.CLIENT)
+    private Texture[] tops;
 
     public BedBlock(int var1) {
-        super(var1, 134, Material.WOOL);
+        super(var1, Material.WOOL);
         this.setBoundingBox();
     }
 
@@ -38,37 +47,20 @@ public class BedBlock extends FacingBlock {
             var10 = var1.getBlockData(var2, var3, var4);
         }
 
-        if (!var1.dimension.containsWorldSpawn()) {
-            double var22 = var2 + 0.5;
-            double var24 = var3 + 0.5;
-            double var15 = var4 + 0.5;
-            var1.method_3690(var2, var3, var4, 0);
-            int var17 = getRotation(var10);
-            var2 += field_271[var17][0];
-            var4 += field_271[var17][1];
-            if (var1.getBlock(var2, var3, var4) == this.id) {
-                var1.method_3690(var2, var3, var4, 0);
-                var22 = (var22 + var2 + 0.5) / 2.0;
-                var24 = (var24 + var3 + 0.5) / 2.0;
-                var15 = (var15 + var4 + 0.5) / 2.0;
-            }
-
-            var1.createExplosion(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true, true);
-            return true;
-        } else {
+        if (var1.dimension.containsWorldSpawn() && var1.getBiome(var2, var4) != Biome.HELL) {
             if (method_280(var10)) {
-                PlayerEntity var20 = null;
+                PlayerEntity var22 = null;
 
-                for (PlayerEntity var13 : var1.playerEntities) {
-                    if (var13.method_2641()) {
-                        BlockPos var14 = var13.field_3992;
+                for (PlayerEntity var25 : var1.playerEntities) {
+                    if (var25.method_2641()) {
+                        BlockPos var14 = var25.field_3992;
                         if (var14.x == var2 && var14.y == var3 && var14.z == var4) {
-                            var20 = var13;
+                            var22 = var25;
                         }
                     }
                 }
 
-                if (var20 != null) {
+                if (var22 != null) {
                     var5.method_3199("tile.bed.occupied");
                     return true;
                 }
@@ -76,41 +68,62 @@ public class BedBlock extends FacingBlock {
                 method_277(var1, var2, var3, var4, false);
             }
 
-            CanSleepEnum var21 = var5.method_3152(var2, var3, var4);
-            if (var21 == CanSleepEnum.OK) {
+            CanSleepEnum var23 = var5.method_3152(var2, var3, var4);
+            if (var23 == CanSleepEnum.OK) {
                 method_277(var1, var2, var3, var4, true);
                 return true;
             }
 
-            if (var21 == CanSleepEnum.NOT_POSSIBLE_NOW) {
+            if (var23 == CanSleepEnum.NOT_POSSIBLE_NOW) {
                 var5.method_3199("tile.bed.noSleep");
-            } else if (var21 == CanSleepEnum.NOT_SAFE) {
+            } else if (var23 == CanSleepEnum.NOT_SAFE) {
                 var5.method_3199("tile.bed.notSafe");
             }
 
             return true;
+        } else {
+            double var20 = var2 + 0.5;
+            double var13 = var3 + 0.5;
+            double var15 = var4 + 0.5;
+            var1.method_4722(var2, var3, var4);
+            int var17 = getRotation(var10);
+            var2 += field_271[var17][0];
+            var4 += field_271[var17][1];
+            if (var1.getBlock(var2, var3, var4) == this.id) {
+                var1.method_4722(var2, var3, var4);
+                var20 = (var20 + var2 + 0.5) / 2.0;
+                var13 = (var13 + var3 + 0.5) / 2.0;
+                var15 = (var15 + var4 + 0.5) / 2.0;
+            }
+
+            var1.createExplosion(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true, true);
+            return true;
         }
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
+    public Texture getTexture(int var1, int var2) {
         if (var1 == 0) {
-            return Block.PLANKS.field_439;
-        }
-
-        int var3 = getRotation(var2);
-        int var4 = Axis.field_2919[var3][var1];
-        if (method_278(var2)) {
-            if (var4 == 2) {
-                return this.field_439 + 2 + 16;
-            } else {
-                return var4 != 5 && var4 != 4 ? this.field_439 + 1 : this.field_439 + 1 + 16;
-            }
-        } else if (var4 == 3) {
-            return this.field_439 - 1 + 16;
+            return Block.PLANKS.getSideTexture(var1);
         } else {
-            return var4 != 5 && var4 != 4 ? this.field_439 : this.field_439 + 16;
+            int var3 = getRotation(var2);
+            int var4 = Axis.field_2919[var3][var1];
+            int var5 = method_278(var2) ? 1 : 0;
+            if ((var5 != 1 || var4 != 2) && (var5 != 0 || var4 != 3)) {
+                return var4 != 5 && var4 != 4 ? this.tops[var5] : this.sides[var5];
+            } else {
+                return this.ends[var5];
+            }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.tops = new Texture[]{var1.registerTexture("bed_feet_top"), var1.registerTexture("bed_head_top")};
+        this.ends = new Texture[]{var1.registerTexture("bed_feet_end"), var1.registerTexture("bed_head_end")};
+        this.sides = new Texture[]{var1.registerTexture("bed_feet_side"), var1.registerTexture("bed_head_side")};
     }
 
     @Override
@@ -139,10 +152,10 @@ public class BedBlock extends FacingBlock {
         int var7 = getRotation(var6);
         if (method_278(var6)) {
             if (var1.getBlock(var2 - field_271[var7][0], var3, var4 - field_271[var7][1]) != this.id) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         } else if (var1.getBlock(var2 + field_271[var7][0], var3, var4 + field_271[var7][1]) != this.id) {
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
             if (!var1.isClient) {
                 this.canStayPlaced(var1, var2, var3, var4, var6, 0);
             }
@@ -174,7 +187,7 @@ public class BedBlock extends FacingBlock {
             var5 &= -5;
         }
 
-        var0.method_3672(var1, var2, var3, var5);
+        var0.method_4718(var1, var2, var3, var5, 4);
     }
 
     public static BlockPos method_279(World var0, int var1, int var2, int var3, int var4) {
@@ -215,12 +228,6 @@ public class BedBlock extends FacingBlock {
         return 1;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.BED.id;
-    }
-
     @Override
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (var6.abilities.creativeMode && method_278(var5)) {
@@ -228,9 +235,15 @@ public class BedBlock extends FacingBlock {
             var2 -= field_271[var7][0];
             var4 -= field_271[var7][1];
             if (var1.getBlock(var2, var3, var4) == this.id) {
-                var1.method_3690(var2, var3, var4, 0);
+                var1.method_4722(var2, var3, var4);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_407(World var1, int var2, int var3, int var4) {
+        return Item.BED.id;
     }
 }
 

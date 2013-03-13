@@ -8,6 +8,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
@@ -27,6 +28,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     private int primary;
     private int secondary;
     private ItemStack priceStack;
+    private String customName;
 
     @Override
     public void method_545() {
@@ -38,13 +40,14 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     private void addPlayerEffects() {
         if (this.hasValidBase && this.levels > 0 && !this.world.isClient && this.primary > 0) {
-            double var1 = this.levels * 8 + 8;
+            double var1 = this.levels * 10 + 10;
             byte var3 = 0;
             if (this.levels >= 4 && this.primary == this.secondary) {
                 var3 = 1;
             }
 
             Box var4 = Box.getLocalPool().getOrCreate(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).expand(var1, var1, var1);
+            var4.maxY = this.world.getMaxBuildHeight();
             List var5 = this.world.getEntitiesInBox(PlayerEntity.class, var4);
 
             for (PlayerEntity var7 : var5) {
@@ -236,7 +239,16 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public String getInvName() {
-        return "container.beacon";
+        return this.hasCustomName() ? this.customName : "container.beacon";
+    }
+
+    @Override
+    public boolean hasCustomName() {
+        return this.customName != null && this.customName.length() > 0;
+    }
+
+    public void setCustomName(String var1) {
+        this.customName = var1;
     }
 
     @Override
@@ -255,6 +267,11 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void method_2387() {
+    }
+
+    @Override
+    public boolean isValidInvStack(int var1, ItemStack var2) {
+        return var2.id == Item.EMERALD.id || var2.id == Item.DIAMOND.id || var2.id == Item.GOLD_INGOT.id || var2.id == Item.IRON_INGOT.id;
     }
 }
 

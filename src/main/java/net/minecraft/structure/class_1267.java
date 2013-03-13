@@ -87,13 +87,13 @@ public class class_1267 extends class_1274 {
         this.method_62(var1, var3, 5, 5, 5, 7, 5, 7, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
         this.method_62(var1, var3, 6, 1, 6, 6, 4, 6, 0, 0, false);
         this.method_56(var1, Block.NETHER_BRICKS.id, 0, 6, 0, 6, var3);
-        this.method_56(var1, Block.field_336.id, 0, 6, 5, 6, var3);
+        this.method_56(var1, Block.FLOWING_LAVA.id, 0, 6, 5, 6, var3);
         int var10 = this.applyXTransform(6, 6);
         int var12 = this.applyYTransform(5);
         int var6 = this.applyZTransform(6, 6);
         if (var3.intersects(var10, var12, var6)) {
             var1.immediateUpdates = true;
-            Block.BLOCKS[Block.field_336.id].onTick(var1, var10, var12, var6, var2);
+            Block.BLOCKS[Block.FLOWING_LAVA.id].onTick(var1, var10, var12, var6, var2);
             var1.immediateUpdates = false;
         }
 

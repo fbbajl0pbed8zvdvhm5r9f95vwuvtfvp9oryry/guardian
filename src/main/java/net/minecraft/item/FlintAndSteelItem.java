@@ -46,7 +46,7 @@ public class FlintAndSteelItem extends Item {
         int var11 = var3.getBlock(var4, var5, var6);
         if (var11 == 0) {
             var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, RANDOM.nextFloat() * 0.4F + 0.8F);
-            var3.method_3690(var4, var5, var6, Block.FIRE.id);
+            var3.method_4719(var4, var5, var6, Block.FIRE.id);
         }
 
         var1.method_3406(1, var2);

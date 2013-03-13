@@ -18,7 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class EnchantingScreenHandler extends ScreenHandler {
-    public Inventory inventory = new EnchantingInventory(this, "Enchant", 1);
+    public Inventory inventory = new EnchantingInventory(this, "Enchant", true, 1);
     private World world;
     private int field_4116;
     private int field_4117;

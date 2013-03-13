@@ -54,8 +54,8 @@ public class SpawnPointCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean method_4674(int var1) {
-        return var1 == 0;
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 0;
     }
 }
 

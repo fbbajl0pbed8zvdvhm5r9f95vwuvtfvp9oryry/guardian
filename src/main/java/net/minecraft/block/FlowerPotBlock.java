@@ -12,9 +12,7 @@ import net.minecraft.world.World;
 public class FlowerPotBlock extends Block {
     public FlowerPotBlock(int var1) {
         super(var1, Material.DECORATION);
-        this.field_439 = 186;
         this.setBlockItemBounds();
-        this.method_472();
     }
 
     @Override
@@ -52,7 +50,7 @@ public class FlowerPotBlock extends Block {
 
         int var11 = method_4171(var10);
         if (var11 > 0) {
-            var1.method_3672(var2, var3, var4, var11);
+            var1.method_4718(var2, var3, var4, var11, 2);
             if (!var5.abilities.creativeMode && --var10.count <= 0) {
                 var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
             }
@@ -91,7 +89,7 @@ public class FlowerPotBlock extends Block {
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
         if (!var1.isTopSolid(var2, var3 - 1, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_3690(var2, var3, var4, 0);
+            var1.method_4722(var2, var3, var4);
         }
     }
 

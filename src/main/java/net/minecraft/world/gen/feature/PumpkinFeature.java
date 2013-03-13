@@ -14,7 +14,7 @@ public class PumpkinFeature extends Feature {
             if (var1.isAir(var7, var8, var9)
                 && var1.getBlock(var7, var8 - 1, var9) == Block.GRASS_BLOCK.id
                 && Block.PUMPKIN.canPlaceBlockAt(var1, var7, var8, var9)) {
-                var1.method_3673(var7, var8, var9, Block.PUMPKIN.id, var2.nextInt(4));
+                var1.method_4721(var7, var8, var9, Block.PUMPKIN.id, var2.nextInt(4), 2);
             }
         }
 

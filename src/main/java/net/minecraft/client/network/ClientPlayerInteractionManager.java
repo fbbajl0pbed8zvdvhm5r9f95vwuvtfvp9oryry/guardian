@@ -30,7 +30,6 @@ public class ClientPlayerInteractionManager {
     private int field_1650 = -1;
     private ItemStack selectedStack = null;
     private float currentBreakingProgress = 0.0F;
-    private float field_1652 = 0.0F;
     private float blockBreakingSoundCooldown = 0.0F;
     private int blockBreakingCooldown = 0;
     private boolean breakingBlock = false;
@@ -82,7 +81,7 @@ public class ClientPlayerInteractionManager {
 
         var5.dispatchEvent(2001, var1, var2, var3, var6.id + (var5.getBlockData(var1, var2, var3) << 12));
         int var7 = var5.getBlockData(var1, var2, var3);
-        boolean var8 = var5.method_3690(var1, var2, var3, 0);
+        boolean var8 = var5.method_4722(var1, var2, var3);
         if (var8) {
             var6.onDestroyed(var5, var1, var2, var3, var7);
         }
@@ -127,7 +126,6 @@ public class ClientPlayerInteractionManager {
                     this.field_1650 = var3;
                     this.selectedStack = this.field_1646.playerEntity.method_2640();
                     this.currentBreakingProgress = 0.0F;
-                    this.field_1652 = 0.0F;
                     this.blockBreakingSoundCooldown = 0.0F;
                     this.field_1646
                         .world
@@ -187,7 +185,6 @@ public class ClientPlayerInteractionManager {
                     this.field_1647.sendPacket(new PlayerActionC2SPacket(2, var1, var2, var3, var4));
                     this.method_1223(var1, var2, var3, var4);
                     this.currentBreakingProgress = 0.0F;
-                    this.field_1652 = 0.0F;
                     this.blockBreakingSoundCooldown = 0.0F;
                     this.blockBreakingCooldown = 5;
                 }
@@ -209,15 +206,19 @@ public class ClientPlayerInteractionManager {
 
     public void tick() {
         this.syncSelectedSlot();
-        this.field_1652 = this.currentBreakingProgress;
         this.field_1646.soundSystem.method_1717();
     }
 
     private boolean method_4278(int var1, int var2, int var3) {
-        return var1 == this.field_1648
-            && var2 == this.field_1649
-            && var3 == this.field_1650
-            && this.selectedStack == this.field_1646.playerEntity.method_2640();
+        ItemStack var4 = this.field_1646.playerEntity.method_2640();
+        boolean var5 = this.selectedStack == null && var4 == null;
+        if (this.selectedStack != null && var4 != null) {
+            var5 = var4.id == this.selectedStack.id
+                && ItemStack.equalsIgnoreDamage(var4, this.selectedStack)
+                && (var4.isDamageable() || var4.getData() == this.selectedStack.getData());
+        }
+
+        return var1 == this.field_1648 && var2 == this.field_1649 && var3 == this.field_1650 && var5;
     }
 
     private void syncSelectedSlot() {

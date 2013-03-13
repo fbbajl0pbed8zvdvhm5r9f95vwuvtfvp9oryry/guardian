@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -12,13 +13,17 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.item.Item;
@@ -47,6 +52,9 @@ import net.minecraft.network.packet.s2c.play.ScreenHandlerPropertyUpdateS2CPacke
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatisticsS2CPacket;
 import net.minecraft.network.packet.s2c.play.class_687;
+import net.minecraft.scoreboard.ScoreboardCriterion;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.screen.BrewingScreenHandler;
@@ -55,6 +63,7 @@ import net.minecraft.screen.CraftingScreenHandler;
 import net.minecraft.screen.EnchantingScreenHandler;
 import net.minecraft.screen.FurnaceScreenHandler;
 import net.minecraft.screen.Generic3x3ScreenHandler;
+import net.minecraft.screen.HopperScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.screen.VillagerScreenHandler;
@@ -66,6 +75,9 @@ import net.minecraft.stat.Stat;
 import net.minecraft.util.CanSleepEnum;
 import net.minecraft.util.Language;
 import net.minecraft.util.UseAction;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -113,11 +125,15 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             var8 = var2.method_3708(var6, var7);
         }
 
-        this.refreshPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
         this.server = var1;
         this.stepHeight = 0.0F;
         this.username = var3;
         this.heightOffset = 0.0F;
+        this.refreshPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
+
+        while (!var2.doesBoxCollide(this, this.boundingBox).isEmpty()) {
+            this.updatePosition(this.x, this.y + 1.0, this.z);
+        }
     }
 
     @Override
@@ -202,40 +218,66 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
     }
 
-    public void tickPlayer() {
-        super.tick();
+    @Override
+    public void method_2668(int var1) {
+        super.method_2668(var1);
 
-        for (int var1 = 0; var1 < this.inventory.getInvSize(); var1++) {
-            ItemStack var2 = this.inventory.getInvStack(var1);
-            if (var2 != null && Item.ITEMS[var2.id].isNetworkSynced() && this.field_2823.method_2202() <= 5) {
-                Packet var3 = ((NetworkSyncedItem)Item.ITEMS[var2.id]).createSyncPacket(var2, this.world, this);
-                if (var3 != null) {
-                    this.field_2823.sendPacket(var3);
+        for (ScoreboardObjective var4 : this.getScoreboard().getObjective(ScoreboardCriterion.HEALTH)) {
+            this.getScoreboard().getPlayerScore(this.getTranslationKey(), var4).method_4867(Arrays.asList(this));
+        }
+    }
+
+    public void tickPlayer() {
+        try {
+            super.tick();
+
+            for (int var1 = 0; var1 < this.inventory.getInvSize(); var1++) {
+                ItemStack var5 = this.inventory.getInvStack(var1);
+                if (var5 != null && Item.ITEMS[var5.id].isNetworkSynced() && this.field_2823.method_2202() <= 5) {
+                    Packet var6 = ((NetworkSyncedItem)Item.ITEMS[var5.id]).createSyncPacket(var5, this.world, this);
+                    if (var6 != null) {
+                        this.field_2823.sendPacket(var6);
+                    }
                 }
             }
-        }
 
-        if (this.method_2600() != this.field_2827
-            || this.lastHungerLevel != this.hungerManager.getFoodLevel()
-            || this.hungerManager.getSaturationLevel() == 0.0F != this.wasHungry) {
-            this.field_2823
-                .sendPacket(new HealthUpdateS2CPacket(this.method_2600(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
-            this.field_2827 = this.method_2600();
-            this.lastHungerLevel = this.hungerManager.getFoodLevel();
-            this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
-        }
+            if (this.method_2600() != this.field_2827
+                || this.lastHungerLevel != this.hungerManager.getFoodLevel()
+                || this.hungerManager.getSaturationLevel() == 0.0F != this.wasHungry) {
+                this.field_2823
+                    .sendPacket(new HealthUpdateS2CPacket(this.method_2600(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
+                this.field_2827 = this.method_2600();
+                this.lastHungerLevel = this.hungerManager.getFoodLevel();
+                this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
+            }
 
-        if (this.totalExperience != this.lastXp) {
-            this.lastXp = this.totalExperience;
-            this.field_2823.sendPacket(new class_716(this.experienceProgress, this.totalExperience, this.experienceLevel));
+            if (this.totalExperience != this.lastXp) {
+                this.lastXp = this.totalExperience;
+                this.field_2823.sendPacket(new class_716(this.experienceProgress, this.totalExperience, this.experienceLevel));
+            }
+        } catch (Throwable var4) {
+            CrashReport var2 = CrashReport.create(var4, "Ticking player");
+            CrashReportSection var3 = var2.addElement("Player being ticked");
+            this.populateCrashReport(var3);
+            throw new CrashException(var2);
         }
     }
 
     @Override
     public void dropInventory(DamageSource var1) {
-        this.server.getPlayerManager().method_4401(var1.method_2420(this));
+        this.server.getPlayerManager().method_4401(this.field_6125.method_5365());
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
+        }
+
+        for (ScoreboardObjective var4 : this.world.getScoreboard().getObjective(ScoreboardCriterion.DEATH_COUNT)) {
+            ScoreboardPlayerScore var5 = this.getScoreboard().getPlayerScore(this.getTranslationKey(), var4);
+            var5.incrementScore();
+        }
+
+        MobEntity var6 = this.method_5390();
+        if (var6 != null) {
+            var6.updateKilledAdvancementCriterion(this, this.field_3287);
         }
     }
 
@@ -250,15 +292,15 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             return false;
         }
 
-        if (!this.server.isPvpEnabled() && var1 instanceof EntityDamageSource) {
+        if (var1 instanceof EntityDamageSource) {
             Entity var4 = var1.getAttacker();
-            if (var4 instanceof PlayerEntity) {
+            if (var4 instanceof PlayerEntity && !this.shouldDamagePlayer((PlayerEntity)var4)) {
                 return false;
             }
 
             if (var4 instanceof AbstractArrowEntity) {
                 AbstractArrowEntity var5 = (AbstractArrowEntity)var4;
-                if (var5.owner instanceof PlayerEntity) {
+                if (var5.owner instanceof PlayerEntity && !this.shouldDamagePlayer((PlayerEntity)var5.owner)) {
                     return false;
                 }
             }
@@ -268,8 +310,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
-    protected boolean method_3206() {
-        return this.server.isPvpEnabled();
+    public boolean shouldDamagePlayer(PlayerEntity var1) {
+        return !this.server.isPvpEnabled() ? false : super.shouldDamagePlayer(var1);
     }
 
     @Override
@@ -361,16 +403,16 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void method_3173(int var1, int var2, int var3) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 1, "Crafting", 9));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 1, "Crafting", 9, true));
         this.openScreenHandler = new CraftingScreenHandler(this.inventory, this.world, var1, var2, var3);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
     }
 
     @Override
-    public void method_3198(int var1, int var2, int var3) {
+    public void method_3198(int var1, int var2, int var3, String var4) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 4, "Enchanting", 9));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 4, var4 == null ? "" : var4, 9, var4 != null));
         this.openScreenHandler = new EnchantingScreenHandler(this.inventory, this.world, var1, var2, var3);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
@@ -379,7 +421,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void method_4578(int var1, int var2, int var3) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 8, "Repairing", 9));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 8, "Repairing", 9, true));
         this.openScreenHandler = new AnvilScreenHandler(this.inventory, this.world, var1, var2, var3, this);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
@@ -392,8 +434,26 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
 
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 0, var1.getInvName(), var1.getInvSize()));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 0, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()));
         this.openScreenHandler = new ChestScreenHandler(this.inventory, var1);
+        this.openScreenHandler.syncId = this.screenHandlerSyncId;
+        this.openScreenHandler.addListener(this);
+    }
+
+    @Override
+    public void method_5442(HopperBlockEntity var1) {
+        this.incrementSyncId();
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 9, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()));
+        this.openScreenHandler = new HopperScreenHandler(this.inventory, var1);
+        this.openScreenHandler.syncId = this.screenHandlerSyncId;
+        this.openScreenHandler.addListener(this);
+    }
+
+    @Override
+    public void method_5443(HopperMinecartEntity var1) {
+        this.incrementSyncId();
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 9, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()));
+        this.openScreenHandler = new HopperScreenHandler(this.inventory, var1);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
     }
@@ -401,7 +461,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void method_3156(FurnaceBlockEntity var1) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 2, var1.getInvName(), var1.getInvSize()));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 2, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()));
         this.openScreenHandler = new FurnaceScreenHandler(this.inventory, var1);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
@@ -410,7 +470,12 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void method_3155(DispenserBlockEntity var1) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 3, var1.getInvName(), var1.getInvSize()));
+        this.field_2823
+            .sendPacket(
+                new OpenScreenS2CPacket(
+                    this.screenHandlerSyncId, var1 instanceof DropperBlockEntity ? 10 : 3, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()
+                )
+            );
         this.openScreenHandler = new Generic3x3ScreenHandler(this.inventory, var1);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
@@ -419,7 +484,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void method_3154(BrewingStandBlockEntity var1) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 5, var1.getInvName(), var1.getInvSize()));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 5, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()));
         this.openScreenHandler = new BrewingScreenHandler(this.inventory, var1);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
@@ -428,30 +493,30 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void method_4571(BeaconBlockEntity var1) {
         this.incrementSyncId();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 7, var1.getInvName(), var1.getInvSize()));
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 7, var1.getInvName(), var1.getInvSize(), var1.hasCustomName()));
         this.openScreenHandler = new BeaconScreenHandler(this.inventory, var1);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
     }
 
     @Override
-    public void openTradingScreen(Trader var1) {
+    public void method_3168(Trader var1, String var2) {
         this.incrementSyncId();
         this.openScreenHandler = new VillagerScreenHandler(this.inventory, var1, this.world);
         this.openScreenHandler.syncId = this.screenHandlerSyncId;
         this.openScreenHandler.addListener(this);
-        TraderInventory var2 = ((VillagerScreenHandler)this.openScreenHandler).getTraderInventory();
-        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 6, var2.getInvName(), var2.getInvSize()));
-        TraderOfferList var3 = var1.getOffers(this);
-        if (var3 != null) {
+        TraderInventory var3 = ((VillagerScreenHandler)this.openScreenHandler).getTraderInventory();
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 6, var2 == null ? "" : var2, var3.getInvSize(), var2 != null));
+        TraderOfferList var4 = var1.getOffers(this);
+        if (var4 != null) {
             try {
-                ByteArrayOutputStream var4 = new ByteArrayOutputStream();
-                DataOutputStream var5 = new DataOutputStream(var4);
-                var5.writeInt(this.screenHandlerSyncId);
-                var3.method_3560(var5);
-                this.field_2823.sendPacket(new CustomPayloadC2SPacket("MC|TrList", var4.toByteArray()));
-            } catch (IOException var6) {
-                var6.printStackTrace();
+                ByteArrayOutputStream var5 = new ByteArrayOutputStream();
+                DataOutputStream var6 = new DataOutputStream(var5);
+                var6.writeInt(this.screenHandlerSyncId);
+                var4.method_3560(var6);
+                this.field_2823.sendPacket(new CustomPayloadC2SPacket("MC|TrList", var5.toByteArray()));
+            } catch (IOException var7) {
+                var7.printStackTrace();
             }
         }
     }
@@ -512,10 +577,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     public void method_2160() {
-        if (this.vehicle != null) {
-            this.startRiding(this.vehicle);
-        }
-
         if (this.rider != null) {
             this.rider.startRiding(this);
         }
@@ -631,7 +692,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     public void method_2150(class_651 var1) {
         if (this.language.method_634().containsKey(var1.method_1802())) {
-            this.language.setCode(var1.method_1802());
+            this.language.method_631(var1.method_1802(), false);
         }
 
         int var2 = 256 >> var1.method_1803();

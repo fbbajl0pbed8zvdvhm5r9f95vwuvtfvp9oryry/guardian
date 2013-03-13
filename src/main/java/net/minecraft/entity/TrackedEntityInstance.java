@@ -106,7 +106,7 @@ public class TrackedEntityInstance {
             this.method_2185(var1);
         }
 
-        if (this.field_2880 != this.trackedEntity.vehicle) {
+        if (this.field_2880 != this.trackedEntity.vehicle || this.trackedEntity.vehicle != null && this.field_2871 % 60 == 0) {
             this.field_2880 = this.trackedEntity.vehicle;
             this.method_2179(new EntityAttachS2CPacket(this.trackedEntity, this.trackedEntity.vehicle));
         }
@@ -133,7 +133,7 @@ public class TrackedEntityInstance {
             if (var30.isDirty()) {
                 this.method_2183(new EntityTrackerUpdateS2CPacket(this.trackedEntity.id, var30, false));
             }
-        } else if (this.field_2871++ % this.tracingFrequency == 0 || this.trackedEntity.velocityDirty) {
+        } else if (this.field_2871 % this.tracingFrequency == 0 || this.trackedEntity.velocityDirty || this.trackedEntity.getDataTracker().isDirty()) {
             if (this.trackedEntity.vehicle == null) {
                 this.field_2879++;
                 int var23 = this.trackedEntity.field_3232.method_2565(this.trackedEntity.x);
@@ -224,6 +224,7 @@ public class TrackedEntityInstance {
             this.trackedEntity.velocityDirty = false;
         }
 
+        this.field_2871++;
         if (this.trackedEntity.velocityModified) {
             this.method_2183(new EntityVelocityChangeS2CPacket(this.trackedEntity));
             this.trackedEntity.velocityModified = false;
@@ -261,7 +262,7 @@ public class TrackedEntityInstance {
             double var2 = var1.x - this.serializedX / 32;
             double var4 = var1.z - this.serializedZ / 32;
             if (var2 >= -this.trackingDistance && var2 <= this.trackingDistance && var4 >= -this.trackingDistance && var4 <= this.trackingDistance) {
-                if (!this.players.contains(var1) && this.method_2187(var1)) {
+                if (!this.players.contains(var1) && (this.method_2187(var1) || this.trackedEntity.teleporting)) {
                     this.players.add(var1);
                     Packet var6 = this.method_2182();
                     var1.field_2823.sendPacket(var6);
@@ -337,7 +338,7 @@ public class TrackedEntityInstance {
 
     private Packet method_2182() {
         if (this.trackedEntity.removed) {
-            System.out.println("Fetching addPacket for removed entity");
+            this.trackedEntity.world.getLogger().warn("Fetching addPacket for removed entity");
         }
 
         if (this.trackedEntity instanceof ItemEntity) {
@@ -349,18 +350,8 @@ public class TrackedEntityInstance {
         }
 
         if (this.trackedEntity instanceof AbstractMinecartEntity) {
-            AbstractMinecartEntity var1 = (AbstractMinecartEntity)this.trackedEntity;
-            if (var1.field_3897 == 0) {
-                return new EntitySpawnS2CPacket(this.trackedEntity, 10);
-            }
-
-            if (var1.field_3897 == 1) {
-                return new EntitySpawnS2CPacket(this.trackedEntity, 11);
-            }
-
-            if (var1.field_3897 == 2) {
-                return new EntitySpawnS2CPacket(this.trackedEntity, 12);
-            }
+            AbstractMinecartEntity var8 = (AbstractMinecartEntity)this.trackedEntity;
+            return new EntitySpawnS2CPacket(this.trackedEntity, 10, var8.method_5417());
         }
 
         if (this.trackedEntity instanceof BoatEntity) {
@@ -373,13 +364,13 @@ public class TrackedEntityInstance {
         }
 
         if (this.trackedEntity instanceof FishingBobberEntity) {
-            PlayerEntity var8 = ((FishingBobberEntity)this.trackedEntity).thrower;
-            return new EntitySpawnS2CPacket(this.trackedEntity, 90, var8 != null ? var8.id : this.trackedEntity.id);
+            PlayerEntity var7 = ((FishingBobberEntity)this.trackedEntity).thrower;
+            return new EntitySpawnS2CPacket(this.trackedEntity, 90, var7 != null ? var7.id : this.trackedEntity.id);
         }
 
         if (this.trackedEntity instanceof AbstractArrowEntity) {
-            Entity var7 = ((AbstractArrowEntity)this.trackedEntity).owner;
-            return new EntitySpawnS2CPacket(this.trackedEntity, 60, var7 != null ? var7.id : this.trackedEntity.id);
+            Entity var6 = ((AbstractArrowEntity)this.trackedEntity).owner;
+            return new EntitySpawnS2CPacket(this.trackedEntity, 60, var6 != null ? var6.id : this.trackedEntity.id);
         }
 
         if (this.trackedEntity instanceof SnowballEntity) {
@@ -407,7 +398,7 @@ public class TrackedEntityInstance {
         }
 
         if (this.trackedEntity instanceof ExplosiveProjectileEntity) {
-            ExplosiveProjectileEntity var6 = (ExplosiveProjectileEntity)this.trackedEntity;
+            ExplosiveProjectileEntity var5 = (ExplosiveProjectileEntity)this.trackedEntity;
             EntitySpawnS2CPacket var9 = null;
             byte var3 = 63;
             if (this.trackedEntity instanceof SmallFireballEntity) {
@@ -416,15 +407,15 @@ public class TrackedEntityInstance {
                 var3 = 66;
             }
 
-            if (var6.field_4040 != null) {
+            if (var5.field_4040 != null) {
                 var9 = new EntitySpawnS2CPacket(this.trackedEntity, var3, ((ExplosiveProjectileEntity)this.trackedEntity).field_4040.id);
             } else {
                 var9 = new EntitySpawnS2CPacket(this.trackedEntity, var3, 0);
             }
 
-            var9.velocityX = (int)(var6.powerX * 8000.0);
-            var9.velocityY = (int)(var6.powerY * 8000.0);
-            var9.velocityZ = (int)(var6.powerZ * 8000.0);
+            var9.velocityX = (int)(var5.powerX * 8000.0);
+            var9.velocityY = (int)(var5.powerY * 8000.0);
+            var9.velocityZ = (int)(var5.powerZ * 8000.0);
             return var9;
         } else if (this.trackedEntity instanceof EggEntity) {
             return new EntitySpawnS2CPacket(this.trackedEntity, 62);
@@ -433,16 +424,16 @@ public class TrackedEntityInstance {
         } else if (this.trackedEntity instanceof EndCrystalEntity) {
             return new EntitySpawnS2CPacket(this.trackedEntity, 51);
         } else if (this.trackedEntity instanceof FallingBlockEntity) {
-            FallingBlockEntity var5 = (FallingBlockEntity)this.trackedEntity;
-            return new EntitySpawnS2CPacket(this.trackedEntity, 70, var5.field_3888 | var5.field_3889 << 16);
+            FallingBlockEntity var4 = (FallingBlockEntity)this.trackedEntity;
+            return new EntitySpawnS2CPacket(this.trackedEntity, 70, var4.field_3888 | var4.field_3889 << 16);
         } else if (this.trackedEntity instanceof PaintingEntity) {
             return new PaintingSpawnS2CPacket((PaintingEntity)this.trackedEntity);
         } else if (this.trackedEntity instanceof ItemFrameEntity) {
-            ItemFrameEntity var4 = (ItemFrameEntity)this.trackedEntity;
-            EntitySpawnS2CPacket var2 = new EntitySpawnS2CPacket(this.trackedEntity, 71, var4.field_5328);
-            var2.x = MathHelper.floor(var4.field_5329 * 32);
-            var2.y = MathHelper.floor(var4.field_5330 * 32);
-            var2.z = MathHelper.floor(var4.field_5331 * 32);
+            ItemFrameEntity var1 = (ItemFrameEntity)this.trackedEntity;
+            EntitySpawnS2CPacket var2 = new EntitySpawnS2CPacket(this.trackedEntity, 71, var1.field_5328);
+            var2.x = MathHelper.floor(var1.field_5329 * 32);
+            var2.y = MathHelper.floor(var1.field_5330 * 32);
+            var2.z = MathHelper.floor(var1.field_5331 * 32);
             return var2;
         } else if (this.trackedEntity instanceof ExperienceOrbEntity) {
             return new ExperienceOrbSpawnS2CPacket((ExperienceOrbEntity)this.trackedEntity);

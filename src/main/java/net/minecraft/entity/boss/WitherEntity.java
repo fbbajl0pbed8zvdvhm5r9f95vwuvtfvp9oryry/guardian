@@ -223,14 +223,14 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     @Override
     protected void creatureTick() {
         if (this.getInvulnerabilityTime() > 0) {
-            int var14 = this.getInvulnerabilityTime() - 1;
-            if (var14 <= 0) {
+            int var13 = this.getInvulnerabilityTime() - 1;
+            if (var13 <= 0) {
                 this.world
                     .createExplosion(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
                 this.world.dispatchWorldEvent(1013, (int)this.x, (int)this.y, (int)this.z, 0);
             }
 
-            this.setInvulnerabilityTime(var14);
+            this.setInvulnerabilityTime(var13);
             if (this.ticksAlive % 10 == 0) {
                 this.method_2667(10);
             }
@@ -250,21 +250,21 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                         this.field_5377[var1 - 1] = 0;
                     }
 
-                    int var15 = this.getTrackedEntityId(var1);
-                    if (var15 > 0) {
-                        Entity var18 = this.world.getEntityById(var15);
-                        if (var18 != null && var18.isAlive() && !(this.squaredDistanceTo(var18) > 900.0) && this.method_2673(var18)) {
-                            this.method_4534(var1 + 1, (MobEntity)var18);
+                    int var14 = this.getTrackedEntityId(var1);
+                    if (var14 > 0) {
+                        Entity var17 = this.world.getEntityById(var14);
+                        if (var17 != null && var17.isAlive() && !(this.squaredDistanceTo(var17) > 900.0) && this.method_2673(var17)) {
+                            this.method_4534(var1 + 1, (MobEntity)var17);
                             this.field_5376[var1 - 1] = this.ticksAlive + 40 + this.random.nextInt(20);
                             this.field_5377[var1 - 1] = 0;
                         } else {
                             this.setTrackedEntityId(var1, 0);
                         }
                     } else {
-                        List var17 = this.world.getEntitiesInBox(MobEntity.class, this.boundingBox.expand(20.0, 8.0, 20.0), field_5371);
+                        List var16 = this.world.getEntitiesInBox(MobEntity.class, this.boundingBox.expand(20.0, 8.0, 20.0), field_5371);
 
-                        for (int var20 = 0; var20 < 10 && !var17.isEmpty(); var20++) {
-                            MobEntity var5 = (MobEntity)var17.get(this.random.nextInt(var17.size()));
+                        for (int var19 = 0; var19 < 10 && !var16.isEmpty(); var19++) {
+                            MobEntity var5 = (MobEntity)var16.get(this.random.nextInt(var16.size()));
                             if (var5 != this && var5.isAlive() && this.method_2673(var5)) {
                                 if (var5 instanceof PlayerEntity) {
                                     if (!((PlayerEntity)var5).abilities.invulnerable) {
@@ -276,7 +276,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                                 break;
                             }
 
-                            var17.remove(var5);
+                            var16.remove(var5);
                         }
                     }
                 }
@@ -291,30 +291,26 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             if (this.field_5378 > 0) {
                 this.field_5378--;
                 if (this.field_5378 == 0 && this.world.getGameRules().getBoolean("mobGriefing")) {
-                    int var13 = MathHelper.floor(this.y);
-                    int var16 = MathHelper.floor(this.x);
-                    int var19 = MathHelper.floor(this.z);
-                    boolean var21 = false;
+                    int var12 = MathHelper.floor(this.y);
+                    int var15 = MathHelper.floor(this.x);
+                    int var18 = MathHelper.floor(this.z);
+                    boolean var20 = false;
 
-                    for (int var22 = -1; var22 <= 1; var22++) {
-                        for (int var23 = -1; var23 <= 1; var23++) {
+                    for (int var21 = -1; var21 <= 1; var21++) {
+                        for (int var22 = -1; var22 <= 1; var22++) {
                             for (int var7 = 0; var7 <= 3; var7++) {
-                                int var24 = var16 + var22;
-                                int var9 = var13 + var7;
-                                int var10 = var19 + var23;
-                                int var11 = this.world.getBlock(var24, var9, var10);
+                                int var23 = var15 + var21;
+                                int var9 = var12 + var7;
+                                int var10 = var18 + var22;
+                                int var11 = this.world.getBlock(var23, var9, var10);
                                 if (var11 > 0 && var11 != Block.BEDROCK.id && var11 != Block.END_PORTAL.id && var11 != Block.END_PORTAL_FRAME.id) {
-                                    int var12 = this.world.getBlockData(var24, var9, var10);
-                                    this.world.dispatchEvent(2001, var24, var9, var10, var11 + (var12 << 12));
-                                    Block.BLOCKS[var11].canStayPlaced(this.world, var24, var9, var10, var12, 0);
-                                    this.world.method_3690(var24, var9, var10, 0);
-                                    var21 = true;
+                                    var20 = this.world.method_4715(var23, var9, var10, true) || var20;
                                 }
                             }
                         }
                     }
 
-                    if (var21) {
+                    if (var20) {
                         this.world.dispatchEvent(null, 1012, (int)this.x, (int)this.y, (int)this.z, 0);
                     }
                 }
@@ -401,7 +397,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     }
 
     @Override
-    public void method_4552(MobEntity var1) {
+    public void method_4552(MobEntity var1, float var2) {
         this.method_4534(0, var1);
     }
 
@@ -519,6 +515,11 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     @Override
     public EntityGroup getEntityGroup() {
         return EntityGroup.UNDEAD;
+    }
+
+    @Override
+    public void startRiding(Entity var1) {
+        this.vehicle = null;
     }
 }
 

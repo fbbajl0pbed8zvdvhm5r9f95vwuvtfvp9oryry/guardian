@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.command.CommandSource;
 
 public interface CommandRegistryProvider {
-    void executeCommand(CommandSource source, String input);
+    int execute(CommandSource source, String name);
 
     List method_3311(CommandSource source, String string);
 

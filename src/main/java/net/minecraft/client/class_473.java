@@ -28,27 +28,33 @@ class class_473 extends Thread {
             }
 
             ConnectScreen.method_1212(this.field_1635)
-                .sendPacket(new HelloC2SPacket(51, ConnectScreen.method_1211(this.field_1635).session.username, this.field_1633, this.field_1634));
+                .sendPacket(new HelloC2SPacket(60, ConnectScreen.method_1211(this.field_1635).session.username, this.field_1633, this.field_1634));
         } catch (UnknownHostException var2) {
             if (ConnectScreen.method_1210(this.field_1635)) {
                 return;
             }
 
-            ConnectScreen.method_1213(this.field_1635)
-                .openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", "Unknown host '" + this.field_1633 + "'"));
+            ConnectScreen.method_1214(this.field_1635)
+                .openScreen(
+                    new DisconnectedScreen(
+                        ConnectScreen.method_5130(this.field_1635), "connect.failed", "disconnect.genericReason", "Unknown host '" + this.field_1633 + "'"
+                    )
+                );
         } catch (ConnectException var3) {
             if (ConnectScreen.method_1210(this.field_1635)) {
                 return;
             }
 
-            ConnectScreen.method_1214(this.field_1635).openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", var3.getMessage()));
+            ConnectScreen.method_1215(this.field_1635)
+                .openScreen(new DisconnectedScreen(ConnectScreen.method_5130(this.field_1635), "connect.failed", "disconnect.genericReason", var3.getMessage()));
         } catch (Exception var4) {
             if (ConnectScreen.method_1210(this.field_1635)) {
                 return;
             }
 
             var4.printStackTrace();
-            ConnectScreen.method_1215(this.field_1635).openScreen(new DisconnectedScreen("connect.failed", "disconnect.genericReason", var4.toString()));
+            ConnectScreen.method_1213(this.field_1635)
+                .openScreen(new DisconnectedScreen(ConnectScreen.method_5130(this.field_1635), "connect.failed", "disconnect.genericReason", var4.toString()));
         }
     }
 }

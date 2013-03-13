@@ -42,31 +42,33 @@ public class BirchTreeFeature extends Feature {
                 return false;
             }
 
-            int var16 = var1.getBlock(var3, var4 - 1, var5);
-            if ((var16 == Block.GRASS_BLOCK.id || var16 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
+            int var17 = var1.getBlock(var3, var4 - 1, var5);
+            if ((var17 == Block.GRASS_BLOCK.id || var17 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
                 this.method_4026(var1, var3, var4 - 1, var5, Block.DIRT.id);
 
-                for (int var17 = var4 - 3 + var6; var17 <= var4 + var6; var17++) {
-                    int var19 = var17 - (var4 + var6);
-                    int var21 = 1 - var19 / 2;
+                for (int var18 = var4 - 3 + var6; var18 <= var4 + var6; var18++) {
+                    int var20 = var18 - (var4 + var6);
+                    int var22 = 1 - var20 / 2;
 
-                    for (int var22 = var3 - var21; var22 <= var3 + var21; var22++) {
-                        int var13 = var22 - var3;
+                    for (int var23 = var3 - var22; var23 <= var3 + var22; var23++) {
+                        int var13 = var23 - var3;
 
-                        for (int var14 = var5 - var21; var14 <= var5 + var21; var14++) {
+                        for (int var14 = var5 - var22; var14 <= var5 + var22; var14++) {
                             int var15 = var14 - var5;
-                            if ((Math.abs(var13) != var21 || Math.abs(var15) != var21 || var2.nextInt(2) != 0 && var19 != 0)
-                                && !Block.field_493[var1.getBlock(var22, var17, var14)]) {
-                                this.method_4027(var1, var22, var17, var14, Block.LEAVES.id, 2);
+                            if (Math.abs(var13) != var22 || Math.abs(var15) != var22 || var2.nextInt(2) != 0 && var20 != 0) {
+                                int var16 = var1.getBlock(var23, var18, var14);
+                                if (var16 == 0 || var16 == Block.LEAVES.id) {
+                                    this.method_4027(var1, var23, var18, var14, Block.LEAVES.id, 2);
+                                }
                             }
                         }
                     }
                 }
 
-                for (int var18 = 0; var18 < var6; var18++) {
-                    int var20 = var1.getBlock(var3, var4 + var18, var5);
-                    if (var20 == 0 || var20 == Block.LEAVES.id) {
-                        this.method_4027(var1, var3, var4 + var18, var5, Block.LOG.id, 2);
+                for (int var19 = 0; var19 < var6; var19++) {
+                    int var21 = var1.getBlock(var3, var4 + var19, var5);
+                    if (var21 == 0 || var21 == Block.LEAVES.id) {
+                        this.method_4027(var1, var3, var4 + var19, var5, Block.LOG.id, 2);
                     }
                 }
 

@@ -7,6 +7,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.CommonI18n;
@@ -15,7 +17,9 @@ import net.minecraft.world.World;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
-    private static final int[] field_5453 = new int[]{224, 225, 226, 227, 228};
+    public static final String[] field_6208 = new String[]{"skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_6209;
 
     public SkullItem(int var1) {
         super(var1);
@@ -62,7 +66,7 @@ public class SkullItem extends Item {
             return false;
         }
 
-        var3.method_3683(var4, var5, var6, Block.SKULL.id, var7);
+        var3.method_4721(var4, var5, var6, Block.SKULL.id, var7, 2);
         int var11 = 0;
         if (var7 == 1) {
             var11 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
@@ -94,12 +98,12 @@ public class SkullItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_3343(int var1) {
+    public Texture getTexture(int var1) {
         if (var1 < 0 || var1 >= SKULL_TYPES.length) {
             var1 = 0;
         }
 
-        return field_5453[var1];
+        return this.field_6209[var1];
     }
 
     @Override
@@ -122,6 +126,16 @@ public class SkullItem extends Item {
         return var1.getData() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner")
             ? CommonI18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
             : super.getDisplayName(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_6209 = new Texture[field_6208.length];
+
+        for (int var2 = 0; var2 < field_6208.length; var2++) {
+            this.field_6209[var2] = var1.registerTexture(field_6208[var2]);
+        }
     }
 }
 

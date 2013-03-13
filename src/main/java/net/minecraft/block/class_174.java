@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
-class class_174 {
+public class class_174 {
     private World field_306;
     private int field_307;
     private int field_308;
@@ -13,8 +13,8 @@ class class_174 {
     private final boolean field_310;
     private List field_311;
 
-    public class_174(RailBlock var1, World var2, int var3, int var4, int var5) {
-        this.field_305 = var1;
+    public class_174(AbstractRailBlock var1, World var2, int var3, int var4, int var5) {
+        this.field_5517 = var1;
         this.field_311 = new ArrayList();
         this.field_306 = var2;
         this.field_307 = var3;
@@ -22,7 +22,7 @@ class class_174 {
         this.field_309 = var5;
         int var6 = var2.getBlock(var3, var4, var5);
         int var7 = var2.getBlockData(var3, var4, var5);
-        if (RailBlock.method_350((RailBlock)Block.BLOCKS[var6])) {
+        if (((AbstractRailBlock)Block.BLOCKS[var6]).forbidCurves) {
             this.field_310 = true;
             var7 &= -9;
         } else {
@@ -79,21 +79,21 @@ class class_174 {
     }
 
     private boolean method_359(int var1, int var2, int var3) {
-        if (RailBlock.method_355(this.field_306, var1, var2, var3)) {
+        if (AbstractRailBlock.isRail(this.field_306, var1, var2, var3)) {
             return true;
         } else {
-            return RailBlock.method_355(this.field_306, var1, var2 + 1, var3) ? true : RailBlock.method_355(this.field_306, var1, var2 - 1, var3);
+            return AbstractRailBlock.isRail(this.field_306, var1, var2 + 1, var3) ? true : AbstractRailBlock.isRail(this.field_306, var1, var2 - 1, var3);
         }
     }
 
     private class_174 method_361(Vec3i var1) {
-        if (RailBlock.method_355(this.field_306, var1.x, var1.y, var1.z)) {
-            return new class_174(this.field_305, this.field_306, var1.x, var1.y, var1.z);
-        } else if (RailBlock.method_355(this.field_306, var1.x, var1.y + 1, var1.z)) {
-            return new class_174(this.field_305, this.field_306, var1.x, var1.y + 1, var1.z);
+        if (AbstractRailBlock.isRail(this.field_306, var1.x, var1.y, var1.z)) {
+            return new class_174(this.field_5517, this.field_306, var1.x, var1.y, var1.z);
+        } else if (AbstractRailBlock.isRail(this.field_306, var1.x, var1.y + 1, var1.z)) {
+            return new class_174(this.field_5517, this.field_306, var1.x, var1.y + 1, var1.z);
         } else {
-            return RailBlock.method_355(this.field_306, var1.x, var1.y - 1, var1.z)
-                ? new class_174(this.field_305, this.field_306, var1.x, var1.y - 1, var1.z)
+            return AbstractRailBlock.isRail(this.field_306, var1.x, var1.y - 1, var1.z)
+                ? new class_174(this.field_5517, this.field_306, var1.x, var1.y - 1, var1.z)
                 : null;
         }
     }
@@ -120,7 +120,7 @@ class class_174 {
         return false;
     }
 
-    private int method_363() {
+    protected int method_363() {
         int var1 = 0;
         if (this.method_359(this.field_307, this.field_308, this.field_309 - 1)) {
             var1++;
@@ -144,18 +144,11 @@ class class_174 {
     private boolean method_367(class_174 var1) {
         if (this.method_365(var1)) {
             return true;
-        }
-
-        if (this.field_311.size() == 2) {
+        } else if (this.field_311.size() == 2) {
             return false;
+        } else {
+            return this.field_311.isEmpty() ? true : true;
         }
-
-        if (this.field_311.isEmpty()) {
-            return true;
-        }
-
-        Vec3i var2 = (Vec3i)this.field_311.get(0);
-        return true;
     }
 
     private void method_368(class_174 var1) {
@@ -192,21 +185,21 @@ class class_174 {
         }
 
         if (var6 == 0) {
-            if (RailBlock.method_355(this.field_306, this.field_307, this.field_308 + 1, this.field_309 - 1)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307, this.field_308 + 1, this.field_309 - 1)) {
                 var6 = 4;
             }
 
-            if (RailBlock.method_355(this.field_306, this.field_307, this.field_308 + 1, this.field_309 + 1)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307, this.field_308 + 1, this.field_309 + 1)) {
                 var6 = 5;
             }
         }
 
         if (var6 == 1) {
-            if (RailBlock.method_355(this.field_306, this.field_307 + 1, this.field_308 + 1, this.field_309)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307 + 1, this.field_308 + 1, this.field_309)) {
                 var6 = 2;
             }
 
-            if (RailBlock.method_355(this.field_306, this.field_307 - 1, this.field_308 + 1, this.field_309)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307 - 1, this.field_308 + 1, this.field_309)) {
                 var6 = 3;
             }
         }
@@ -220,7 +213,7 @@ class class_174 {
             var7 = this.field_306.getBlockData(this.field_307, this.field_308, this.field_309) & 8 | var6;
         }
 
-        this.field_306.method_3672(this.field_307, this.field_308, this.field_309, var7);
+        this.field_306.method_4718(this.field_307, this.field_308, this.field_309, var7, 3);
     }
 
     private boolean method_366(int var1, int var2, int var3) {
@@ -233,7 +226,7 @@ class class_174 {
         return var4.method_367(this);
     }
 
-    public void method_362(boolean var1, boolean var2) {
+    public void method_4742(boolean var1, boolean var2) {
         boolean var3 = this.method_366(this.field_307, this.field_308, this.field_309 - 1);
         boolean var4 = this.method_366(this.field_307, this.field_308, this.field_309 + 1);
         boolean var5 = this.method_366(this.field_307 - 1, this.field_308, this.field_309);
@@ -312,21 +305,21 @@ class class_174 {
         }
 
         if (var7 == 0) {
-            if (RailBlock.method_355(this.field_306, this.field_307, this.field_308 + 1, this.field_309 - 1)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307, this.field_308 + 1, this.field_309 - 1)) {
                 var7 = 4;
             }
 
-            if (RailBlock.method_355(this.field_306, this.field_307, this.field_308 + 1, this.field_309 + 1)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307, this.field_308 + 1, this.field_309 + 1)) {
                 var7 = 5;
             }
         }
 
         if (var7 == 1) {
-            if (RailBlock.method_355(this.field_306, this.field_307 + 1, this.field_308 + 1, this.field_309)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307 + 1, this.field_308 + 1, this.field_309)) {
                 var7 = 2;
             }
 
-            if (RailBlock.method_355(this.field_306, this.field_307 - 1, this.field_308 + 1, this.field_309)) {
+            if (AbstractRailBlock.isRail(this.field_306, this.field_307 - 1, this.field_308 + 1, this.field_309)) {
                 var7 = 3;
             }
         }
@@ -342,7 +335,7 @@ class class_174 {
         }
 
         if (var2 || this.field_306.getBlockData(this.field_307, this.field_308, this.field_309) != var8) {
-            this.field_306.method_3672(this.field_307, this.field_308, this.field_309, var8);
+            this.field_306.method_4718(this.field_307, this.field_308, this.field_309, var8, 3);
 
             for (int var9 = 0; var9 < this.field_311.size(); var9++) {
                 class_174 var10 = this.method_361((Vec3i)this.field_311.get(var9));

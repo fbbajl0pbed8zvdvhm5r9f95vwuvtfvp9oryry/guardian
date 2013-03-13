@@ -18,7 +18,9 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.GLHelper;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Texture;
 import net.minecraft.client.TextureManager;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.class_1340;
 import net.minecraft.client.class_521;
 import net.minecraft.client.class_522;
@@ -54,6 +56,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
@@ -97,6 +100,7 @@ public class WorldRenderer implements WorldEventListener {
     private int field_1885;
     private int field_1886;
     private Map blockBreakingInfos = new HashMap();
+    private Texture[] field_5937;
     private int renderDistance = -1;
     private int totalEntityCount = 2;
     private int renderedEntityCount;
@@ -325,7 +329,9 @@ public class WorldRenderer implements WorldEventListener {
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE.initialize(this.world, this.textureManager, this.client.textRenderer, this.client.cameraEntity, var3);
             EntityRenderDispatcher.INSTANCE
-                .initialize(this.world, this.textureManager, this.client.textRenderer, this.client.cameraEntity, this.client.options, var3);
+                .method_1523(
+                    this.world, this.textureManager, this.client.textRenderer, this.client.cameraEntity, this.client.field_6123, this.client.options, var3
+                );
             this.renderedEntityCount = 0;
             this.hiddenEntityCount = 0;
             this.blockEntityCount = 0;
@@ -702,7 +708,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glBlendFunc(770, 771);
             DiffuseLighting.disable();
             GL11.glDepthMask(false);
-            this.textureManager.bindTexture(this.textureManager.getTextureFromPath("/misc/tunnel.png"));
+            this.textureManager.method_5146("/misc/tunnel.png");
             Tessellator var21 = Tessellator.INSTANCE;
 
             for (int var22 = 0; var22 < 6; var22++) {
@@ -816,7 +822,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(this.world.getSkyAngle(var1) * 360.0F, 1.0F, 0.0F, 0.0F);
             float var35 = 30.0F;
-            GL11.glBindTexture(3553, this.textureManager.getTextureFromPath("/terrain/sun.png"));
+            this.textureManager.method_5146("/environment/sun.png");
             var23.begin();
             var23.vertex(-var35, 100.0, -var35, 0.0, 0.0);
             var23.vertex(var35, 100.0, -var35, 1.0, 0.0);
@@ -824,8 +830,8 @@ public class WorldRenderer implements WorldEventListener {
             var23.vertex(-var35, 100.0, var35, 0.0, 1.0);
             var23.end();
             var35 = 20.0F;
-            GL11.glBindTexture(3553, this.textureManager.getTextureFromPath("/terrain/moon_phases.png"));
-            int var39 = this.world.method_3679(var1);
+            this.textureManager.method_5146("/environment/moon_phases.png");
+            int var39 = this.world.getMoonPhase();
             int var41 = var39 % 4;
             int var42 = var39 / 4 % 2;
             float var16 = (var41 + 0) / 4.0F;
@@ -912,7 +918,7 @@ public class WorldRenderer implements WorldEventListener {
                 byte var3 = 32;
                 int var4 = 256 / var3;
                 Tessellator var5 = Tessellator.INSTANCE;
-                GL11.glBindTexture(3553, this.textureManager.getTextureFromPath("/environment/clouds.png"));
+                this.textureManager.method_5146("/environment/clouds.png");
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 Vec3d var6 = this.world.getCloudColor(var1);
@@ -977,7 +983,7 @@ public class WorldRenderer implements WorldEventListener {
         int var14 = MathHelper.floor(var10 / 2048.0);
         var8 -= var13 * 2048;
         var10 -= var14 * 2048;
-        GL11.glBindTexture(3553, this.textureManager.getTextureFromPath("/environment/clouds.png"));
+        this.textureManager.method_5146("/environment/clouds.png");
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
         Vec3d var15 = this.world.getCloudColor(var1);
@@ -1290,8 +1296,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glBlendFunc(770, 771);
             float var7 = MathHelper.sin((float)Minecraft.getTime() / 100.0F) * 0.2F + 0.8F;
             GL11.glColor4f(var7, var7, var7, MathHelper.sin((float)Minecraft.getTime() / 200.0F) * 0.2F + 0.5F);
-            int var8 = this.textureManager.getTextureFromPath("/terrain.png");
-            GL11.glBindTexture(3553, var8);
+            this.textureManager.method_5146("/terrain.png");
         }
 
         GL11.glDisable(3042);
@@ -1304,8 +1309,7 @@ public class WorldRenderer implements WorldEventListener {
         double var8 = var2.prevTickZ + (var2.z - var2.prevTickZ) * var3;
         if (!this.blockBreakingInfos.isEmpty()) {
             GL11.glBlendFunc(774, 768);
-            int var10 = this.textureManager.getTextureFromPath("/terrain.png");
-            GL11.glBindTexture(3553, var10);
+            this.textureManager.method_5146("/terrain.png");
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
             GL11.glDisable(3008);
@@ -1315,23 +1319,23 @@ public class WorldRenderer implements WorldEventListener {
             var1.begin();
             var1.offset(-var4, -var6, -var8);
             var1.setFixedColor();
-            Iterator var11 = this.blockBreakingInfos.values().iterator();
+            Iterator var10 = this.blockBreakingInfos.values().iterator();
 
-            while (var11.hasNext()) {
-                BlockBreakingInfo var12 = (BlockBreakingInfo)var11.next();
-                double var13 = var12.method_2090() - var4;
-                double var15 = var12.method_2091() - var6;
-                double var17 = var12.method_2092() - var8;
-                if (var13 * var13 + var15 * var15 + var17 * var17 > 1024.0) {
-                    var11.remove();
+            while (var10.hasNext()) {
+                BlockBreakingInfo var11 = (BlockBreakingInfo)var10.next();
+                double var12 = var11.method_2090() - var4;
+                double var14 = var11.method_2091() - var6;
+                double var16 = var11.method_2092() - var8;
+                if (var12 * var12 + var14 * var14 + var16 * var16 > 1024.0) {
+                    var10.remove();
                 } else {
-                    int var19 = this.world.getBlock(var12.method_2090(), var12.method_2091(), var12.method_2092());
-                    Block var20 = var19 > 0 ? Block.BLOCKS[var19] : null;
-                    if (var20 == null) {
-                        var20 = Block.STONE_BLOCK;
+                    int var18 = this.world.getBlock(var11.method_2090(), var11.method_2091(), var11.method_2092());
+                    Block var19 = var18 > 0 ? Block.BLOCKS[var18] : null;
+                    if (var19 == null) {
+                        var19 = Block.STONE_BLOCK;
                     }
 
-                    this.blockRenderer.render(var20, var12.method_2090(), var12.method_2091(), var12.method_2092(), 240 + var12.getStage());
+                    this.blockRenderer.method_5162(var19, var11.method_2090(), var11.method_2091(), var11.method_2092(), this.field_5937[var11.getStage()]);
                 }
             }
 
@@ -1540,7 +1544,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("magicCrit")) {
                 var21 = new LargeFireSmokeParticle(this.world, var2, var4, var6, var8, var10, var12);
                 var21.setColor(var21.getRed() * 0.3F, var21.getGreen() * 0.8F, var21.getBlue());
-                var21.setMiscTexture(var21.method_1291() + 1);
+                var21.method_5133();
             } else if (var1.equals("smoke")) {
                 var21 = new FireSmokeParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("mobSpell")) {
@@ -1583,7 +1587,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("reddust")) {
                 var21 = new RedstoneParticle(this.world, var2, var4, var6, (float)var8, (float)var10, (float)var12);
             } else if (var1.equals("snowballpoof")) {
-                var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SNOWBALL);
+                var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SNOWBALL, this.textureManager);
             } else if (var1.equals("dripWater")) {
                 var21 = new BlockLeakParticle(this.world, var2, var4, var6, Material.WATER);
             } else if (var1.equals("dripLava")) {
@@ -1591,7 +1595,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("snowshovel")) {
                 var21 = new SnowShovelParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("slime")) {
-                var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
+                var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SLIMEBALL, this.textureManager);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("angryVillager")) {
@@ -1604,12 +1608,13 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
                 int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var27]);
+                var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var27], this.textureManager);
             } else if (var1.startsWith("tilecrack_")) {
                 String[] var28 = var1.split("_", 3);
                 int var25 = Integer.parseInt(var28[1]);
                 int var26 = Integer.parseInt(var28[2]);
-                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var25], 0, var26).method_4297(var26);
+                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var25], 0, var26, this.textureManager)
+                    .method_4297(var26);
             }
 
             if (var21 != null) {
@@ -1848,6 +1853,9 @@ public class WorldRenderer implements WorldEventListener {
                     this.world.spawnParticle("smoke", var22, var24, var26, 0.0, 0.0, 0.0);
                     this.world.spawnParticle("flame", var22, var24, var26, 0.0, 0.0, 0.0);
                 }
+                break;
+            case 2005:
+                DyeItem.method_5459(this.world, var3, var4, var5, var6);
         }
     }
 
@@ -1864,6 +1872,14 @@ public class WorldRenderer implements WorldEventListener {
             var6.setLastUpdateTick(this.ticks);
         } else {
             this.blockBreakingInfos.remove(var1);
+        }
+    }
+
+    public void method_5136(TextureRegistry var1) {
+        this.field_5937 = new Texture[10];
+
+        for (int var2 = 0; var2 < this.field_5937.length; var2++) {
+            this.field_5937[var2] = var1.registerTexture("destroy_" + var2);
         }
     }
 }

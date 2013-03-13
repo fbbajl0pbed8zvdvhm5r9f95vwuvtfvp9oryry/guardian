@@ -60,7 +60,7 @@ public class SpringFeature extends Feature {
         }
 
         if (var6 == 3 && var7 == 1) {
-            var1.method_3690(var3, var4, var5, this.field_4897);
+            var1.method_4721(var3, var4, var5, this.field_4897, 0, 2);
             var1.immediateUpdates = true;
             Block.BLOCKS[this.field_4897].onTick(var1, var3, var4, var5, var2);
             var1.immediateUpdates = false;

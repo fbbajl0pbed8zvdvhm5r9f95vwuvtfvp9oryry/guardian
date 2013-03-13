@@ -12,6 +12,7 @@ import net.minecraft.command.InvalidNumberException;
 import net.minecraft.command.NotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Formatting;
 
 public class HelpCommand extends AbstractCommand {
     @Override
@@ -54,7 +55,7 @@ public class HelpCommand extends AbstractCommand {
         }
 
         int var7 = Math.min((var6 + 1) * var4, var3.size());
-        var1.method_3331("§2" + var1.translate("commands.help.header", var6 + 1, var5 + 1));
+        var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.help.header", var6 + 1, var5 + 1));
 
         for (int var12 = var6 * var4; var12 < var7; var12++) {
             Command var13 = (Command)var3.get(var12);
@@ -62,7 +63,7 @@ public class HelpCommand extends AbstractCommand {
         }
 
         if (var6 == 0 && var1 instanceof PlayerEntity) {
-            var1.method_3331("§a" + var1.translate("commands.help.footer"));
+            var1.method_3331(Formatting.GREEN + var1.translate("commands.help.footer"));
         }
     }
 

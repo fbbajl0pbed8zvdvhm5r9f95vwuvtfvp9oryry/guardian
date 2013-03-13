@@ -4,23 +4,24 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class WoolBlockOld extends Block {
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_5533;
+
     public WoolBlockOld() {
-        super(35, 64, Material.WOOL);
+        super(35, Material.WOOL);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public int method_396(int var1, int var2) {
-        if (var2 == 0) {
-            return this.field_439;
-        }
-
-        var2 = ~(var2 & 15);
-        return 113 + ((var2 & 8) >> 3) + (var2 & 7) * 16;
+    public Texture getTexture(int var1, int var2) {
+        return this.field_5533[var2];
     }
 
     @Override
@@ -41,6 +42,16 @@ public class WoolBlockOld extends Block {
     public void appendItemStacks(int var1, ItemGroup var2, List var3) {
         for (int var4 = 0; var4 < 16; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void registerTextures(TextureRegistry var1) {
+        this.field_5533 = new Texture[16];
+
+        for (int var2 = 0; var2 < this.field_5533.length; var2++) {
+            this.field_5533[var2] = var1.registerTexture("cloth_" + var2);
         }
     }
 }

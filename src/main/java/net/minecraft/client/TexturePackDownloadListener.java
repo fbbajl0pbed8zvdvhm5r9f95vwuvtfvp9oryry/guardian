@@ -15,7 +15,10 @@ class TexturePackDownloadListener implements class_831 {
     @Override
     public void onDownload(File var1) {
         if (TexturePackManager.method_1679(this.texturePackManager)) {
-            TexturePackManager.method_1680(this.texturePackManager, new ZipTexturePack(TexturePackManager.method_1681(this.texturePackManager, var1), var1));
+            TexturePackManager.method_1680(
+                this.texturePackManager,
+                new ZipTexturePack(TexturePackManager.method_1681(this.texturePackManager, var1), var1, TexturePackManager.method_5248())
+            );
             TexturePackManager.getClient(this.texturePackManager).method_2966();
         }
     }

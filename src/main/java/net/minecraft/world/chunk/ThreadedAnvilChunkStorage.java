@@ -59,19 +59,19 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
 
     protected Chunk validateChunk(World var1, int var2, int var3, NbtCompound var4) {
         if (!var4.contains("Level")) {
-            System.out.println("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
+            var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
             return null;
         }
 
         if (!var4.getCompound("Level").contains("Sections")) {
-            System.out.println("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
+            var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
             return null;
         }
 
         Chunk var5 = this.getChunk(var1, var4.getCompound("Level"));
         if (!var5.isChunkEqual(var2, var3)) {
-            System.out
-                .println(
+            var1.getLogger()
+                .severe(
                     "Chunk file at "
                         + var2
                         + ","
@@ -205,9 +205,9 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
 
         for (int var17 = 0; var17 < var1.entities.length; var17++) {
             for (Entity var22 : var1.entities[var17]) {
-                var1.containsEntities = true;
                 NbtCompound var25 = new NbtCompound();
                 if (var22.saveToNbt(var25)) {
+                    var1.containsEntities = true;
                     var16.addItem(var25);
                 }
             }
@@ -235,6 +235,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
                 var15.putInt("y", var14.y);
                 var15.putInt("z", var14.z);
                 var15.putInt("t", (int)(var14.time - var24));
+                var15.putInt("p", var14.priority);
                 var12.addItem(var15);
             }
 
@@ -277,35 +278,46 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
             var5.setBiomeArray(var2.getByteArray("Biomes"));
         }
 
-        NbtList var15 = var2.getList("Entities");
-        if (var15 != null) {
-            for (int var16 = 0; var16 < var15.size(); var16++) {
-                NbtCompound var18 = (NbtCompound)var15.getItem(var16);
-                Entity var21 = EntityType.createInstanceFromNbt(var18, var1);
+        NbtList var17 = var2.getList("Entities");
+        if (var17 != null) {
+            for (int var18 = 0; var18 < var17.size(); var18++) {
+                NbtCompound var20 = (NbtCompound)var17.getItem(var18);
+                Entity var23 = EntityType.createInstanceFromNbt(var20, var1);
                 var5.containsEntities = true;
-                if (var21 != null) {
-                    var5.addEntity(var21);
+                if (var23 != null) {
+                    var5.addEntity(var23);
+                    Entity var14 = var23;
+
+                    for (NbtCompound var15 = var20; var15.contains("Riding"); var15 = var15.getCompound("Riding")) {
+                        Entity var16 = EntityType.createInstanceFromNbt(var15.getCompound("Riding"), var1);
+                        if (var16 != null) {
+                            var5.addEntity(var16);
+                            var14.startRiding(var16);
+                        }
+
+                        var14 = var16;
+                    }
                 }
             }
         }
 
-        NbtList var17 = var2.getList("TileEntities");
-        if (var17 != null) {
-            for (int var19 = 0; var19 < var17.size(); var19++) {
-                NbtCompound var22 = (NbtCompound)var17.getItem(var19);
-                BlockEntity var14 = BlockEntity.createFromNbt(var22);
-                if (var14 != null) {
-                    var5.addBlockEntity(var14);
+        NbtList var19 = var2.getList("TileEntities");
+        if (var19 != null) {
+            for (int var21 = 0; var21 < var19.size(); var21++) {
+                NbtCompound var24 = (NbtCompound)var19.getItem(var21);
+                BlockEntity var26 = BlockEntity.createFromNbt(var24);
+                if (var26 != null) {
+                    var5.addBlockEntity(var26);
                 }
             }
         }
 
         if (var2.contains("TileTicks")) {
-            NbtList var20 = var2.getList("TileTicks");
-            if (var20 != null) {
-                for (int var23 = 0; var23 < var20.size(); var23++) {
-                    NbtCompound var24 = (NbtCompound)var20.getItem(var23);
-                    var1.method_3653(var24.getInt("x"), var24.getInt("y"), var24.getInt("z"), var24.getInt("i"), var24.getInt("t"));
+            NbtList var22 = var2.getList("TileTicks");
+            if (var22 != null) {
+                for (int var25 = 0; var25 < var22.size(); var25++) {
+                    NbtCompound var27 = (NbtCompound)var22.getItem(var25);
+                    var1.method_3653(var27.getInt("x"), var27.getInt("y"), var27.getInt("z"), var27.getInt("i"), var27.getInt("t"), var27.getInt("p"));
                 }
             }
         }

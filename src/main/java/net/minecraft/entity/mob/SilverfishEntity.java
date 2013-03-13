@@ -106,15 +106,7 @@ public class SilverfishEntity extends HostileEntity {
                             for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
                                 int var8 = this.world.getBlock(var1 + var6, var2 + var5, var3 + var7);
                                 if (var8 == Block.MONSTER_EGG.id) {
-                                    this.world
-                                        .dispatchEvent(
-                                            2001,
-                                            var1 + var6,
-                                            var2 + var5,
-                                            var3 + var7,
-                                            Block.MONSTER_EGG.id + (this.world.getBlockData(var1 + var6, var2 + var5, var3 + var7) << 12)
-                                        );
-                                    this.world.method_3690(var1 + var6, var2 + var5, var3 + var7, 0);
+                                    this.world.method_4715(var1 + var6, var2 + var5, var3 + var7, false);
                                     Block.MONSTER_EGG.onDestroyed(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
                                     if (this.random.nextBoolean()) {
                                         var4 = true;
@@ -135,12 +127,13 @@ public class SilverfishEntity extends HostileEntity {
                 int var13 = this.world.getBlock(var9 + class_830.field_3062[var12], var10 + class_830.field_3063[var12], var11 + class_830.field_3064[var12]);
                 if (InfestedBlock.method_387(var13)) {
                     this.world
-                        .method_3683(
+                        .method_4721(
                             var9 + class_830.field_3062[var12],
                             var10 + class_830.field_3063[var12],
                             var11 + class_830.field_3064[var12],
                             Block.MONSTER_EGG.id,
-                            InfestedBlock.method_388(var13)
+                            InfestedBlock.method_388(var13),
+                            3
                         );
                     this.playSpawnEffects();
                     this.remove();

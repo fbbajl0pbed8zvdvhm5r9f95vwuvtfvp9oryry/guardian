@@ -6,8 +6,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class ClayBlock extends Block {
-    public ClayBlock(int var1, int var2) {
-        super(var1, var2, Material.CLAY);
+    public ClayBlock(int var1) {
+        super(var1, Material.CLAY);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
