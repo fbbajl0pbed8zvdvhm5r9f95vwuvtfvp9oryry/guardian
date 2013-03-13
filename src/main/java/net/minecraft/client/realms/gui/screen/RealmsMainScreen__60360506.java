@@ -12,7 +12,7 @@ class RealmsMainScreen__60360506 extends Thread {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(RealmsMainScreen.m_38791715(this.f_64291686).session.id);
+        RealmsClient var1 = new RealmsClient(RealmsMainScreen.m_38791715(this.f_64291686).session);
 
         try {
             RealmsMainScreen.m_79204045(this.f_64291686, var1.payumentUnused());

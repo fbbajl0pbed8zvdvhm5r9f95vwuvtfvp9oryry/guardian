@@ -237,7 +237,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w10b");
+        Display.setTitle("Minecraft Minecraft 1.5");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1735,7 +1735,6 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     public void populateSnooper(Snooper var1) {
         var1.put("fps", currentFps);
         var1.put("texpack_name", this.texturePacks.getSelected().getName());
-        var1.put("texpack_resolution", this.texturePacks.getSelected().getResolution());
         var1.put("vsync_enabled", this.options.vsync);
         var1.put("display_frequency", Display.getDisplayMode().getFrequency());
         var1.put("display_type", this.fullscreen ? "fullscreen" : "windowed");

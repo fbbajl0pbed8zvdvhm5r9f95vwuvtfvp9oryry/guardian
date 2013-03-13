@@ -11,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServer extends ValueObject {
+public class RealmsServer extends ValueObject implements Comparable {
     public long id;
     public String name;
     public String motd;
@@ -114,6 +114,32 @@ public class RealmsServer extends ValueObject {
         }
 
         return var1;
+    }
+
+    public int compareTo(RealmsServer var1) {
+        if (this.owner.equals(var1.owner)) {
+            if (this.id < var1.id) {
+                return 1;
+            } else {
+                return this.id > var1.id ? -1 : 0;
+            }
+        } else {
+            if (this.state.equals("CLOSED") || var1.state.equals("CLOSED")) {
+                if (this.state.equals("CLOSED")) {
+                    return 1;
+                }
+
+                if (var1.state.equals("CLOSED")) {
+                    return 0;
+                }
+            }
+
+            if (this.id < var1.id) {
+                return 1;
+            } else {
+                return this.id > var1.id ? -1 : 0;
+            }
+        }
     }
 }
 

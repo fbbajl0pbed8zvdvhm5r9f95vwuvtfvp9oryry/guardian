@@ -21,6 +21,7 @@ public class InviteScreen extends Screen {
     private final int inviteButtonId = 0;
     private final int cancelButtonId = 1;
     private String couldNotInviteError = "Could not invite the provided name";
+    private String error;
     private boolean isError = false;
 
     public InviteScreen(Screen var1, Screen var2, RealmsServer var3) {
@@ -56,7 +57,7 @@ public class InviteScreen extends Screen {
             if (var1.id == 1) {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
-                RealmsClient var2 = new RealmsClient(this.minecraft.session.id);
+                RealmsClient var2 = new RealmsClient(this.minecraft.session);
 
                 try {
                     RealmsServer var3 = var2.executeInvite(this.server.id, this.textField.getText());
@@ -64,19 +65,20 @@ public class InviteScreen extends Screen {
                         this.server.invites = var3.invites;
                         this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.parent, this.server));
                     } else {
-                        this.setError();
+                        this.setError(this.couldNotInviteError);
                     }
                 } catch (RealmsException var4) {
-                    this.setError();
+                    this.setError(var4.error);
                 } catch (IOException var5) {
-                    this.setError();
+                    this.setError(this.couldNotInviteError);
                 }
             }
         }
     }
 
-    private void setError() {
+    private void setError(String var1) {
         this.isError = true;
+        this.error = var1;
     }
 
     @Override
@@ -108,7 +110,7 @@ public class InviteScreen extends Screen {
         this.drawCenteredString(this.textRenderer, var4.translate(""), this.width / 2, 17, 16777215);
         this.drawString(this.textRenderer, var4.translate("mco.configure.world.invite.profile.name"), this.width / 2 - 100, 53, 10526880);
         if (this.isError) {
-            this.drawCenteredString(this.textRenderer, this.couldNotInviteError, this.width / 2, 100, 16711680);
+            this.drawCenteredString(this.textRenderer, this.error, this.width / 2, 100, 16711680);
         }
 
         this.textField.render();

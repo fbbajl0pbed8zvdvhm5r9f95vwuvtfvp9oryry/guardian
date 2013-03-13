@@ -1,6 +1,5 @@
 package net.minecraft.client.realms.gui.screen;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -17,7 +16,7 @@ class CreateRealmsServerScreen__44200288 extends Thread {
     @Override
     public void run() {
         try {
-            RealmsClient var1 = new RealmsClient(CreateRealmsServerScreen.m_40933068(this.f_83778618).session.id);
+            RealmsClient var1 = new RealmsClient(CreateRealmsServerScreen.m_40933068(this.f_83778618).session);
             RealmsWorldLocationsValueObject var2 = var1.getWorldsLocation();
             if (var2.locations != null) {
                 CreateRealmsServerScreen.m_89269042(this.f_83778618, var2.locations);
@@ -33,7 +32,7 @@ class CreateRealmsServerScreen__44200288 extends Thread {
                     );
             }
         } catch (RealmsException var3) {
-        } catch (IOException var4) {
+        } catch (Exception var4) {
         }
     }
 }

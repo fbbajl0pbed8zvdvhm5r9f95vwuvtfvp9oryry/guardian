@@ -26,7 +26,7 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
     public void run() {
         String var1 = Language.getInstance().translate("mco.create.world.wait");
         this.setTitle(var1);
-        RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_14083552(this.f_60848643).session.id);
+        RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_14083552(this.f_60848643).session);
 
         try {
             var2.getWorldByTemplate(this.worldName, this.motd, this.location);

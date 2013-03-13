@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Timer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Session;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerList {
@@ -14,10 +15,10 @@ public class RealmsServerList {
     private Timer timer = new Timer();
     private List pendingServers = new ArrayList();
     private boolean set = false;
-    private String f_34526761;
+    private Session session;
 
-    public RealmsServerList(String var1) {
-        this.f_34526761 = var1;
+    public RealmsServerList(Session var1) {
+        this.session = var1;
         this.timerTask = new RealmsServerList__ServerListTimerTask(this, null);
         this.timer.schedule(this.timerTask, 0L, 10000L);
     }

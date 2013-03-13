@@ -19,7 +19,7 @@ class TitleScreen__58878537 extends Thread {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(TitleScreen.m_41273793(this.f_82811544).session.id);
+        RealmsClient var1 = new RealmsClient(TitleScreen.m_41273793(this.f_82811544).session);
         boolean var2 = false;
 
         for (int var3 = 0; var3 < 3; var3++) {

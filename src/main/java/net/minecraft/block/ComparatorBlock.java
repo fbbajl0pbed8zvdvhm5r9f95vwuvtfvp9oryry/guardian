@@ -145,7 +145,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = this.calculateOutputSignal(var1, var2, var3, var4, var6);
             int var8 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
-            if (var7 != var8) {
+            if (var7 != var8 || this.isPowered(var6) != this.shouldBePowered(var1, var2, var3, var4, var6)) {
                 if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
                     var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(0), -1);
                 } else {

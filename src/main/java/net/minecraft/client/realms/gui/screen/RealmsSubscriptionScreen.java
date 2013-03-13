@@ -42,7 +42,7 @@ public class RealmsSubscriptionScreen extends Screen {
     }
 
     private void init(long var1) {
-        RealmsClient var3 = new RealmsClient(this.minecraft.session.id);
+        RealmsClient var3 = new RealmsClient(this.minecraft.session);
 
         try {
             RealmsSubscriptionValueObject var4 = var3.executeSubscriptions(var1);

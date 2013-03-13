@@ -25,9 +25,13 @@ public abstract class RealmsRequest {
         }
     }
 
-    public RealmsRequest setCookie(String var1, String var2) {
-        this.connection.addRequestProperty(var1, var2);
-        return this;
+    public void setCookie(String var1, String var2) {
+        String var3 = this.connection.getRequestProperty("Cookie");
+        if (var3 == null) {
+            this.connection.setRequestProperty("Cookie", var1 + "=" + var2);
+        } else {
+            this.connection.setRequestProperty("Cookie", var3 + ";" + var1 + "=" + var2);
+        }
     }
 
     public int tryConnect() {
