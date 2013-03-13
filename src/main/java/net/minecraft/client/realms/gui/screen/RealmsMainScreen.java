@@ -53,7 +53,7 @@ public class RealmsMainScreen extends Screen {
     public void init() {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.realmsServerList = new RealmsServerList(this.minecraft.session.id);
+        this.realmsServerList = new RealmsServerList(this.minecraft.session);
         if (!this.selectionListInitialized) {
             this.selectionListInitialized = true;
             this.realmsSelectionList = new RealmsMainScreen__SelectionList(this);
@@ -138,7 +138,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private RealmsServer getOwnWorld(long var1) {
-        RealmsClient var3 = new RealmsClient(this.minecraft.session.id);
+        RealmsClient var3 = new RealmsClient(this.minecraft.session);
 
         try {
             return var3.createServer(var1);
@@ -186,31 +186,40 @@ public class RealmsMainScreen extends Screen {
         }
     }
 
-    private void renderServerExpiredPrompt(int var1, int var2) {
+    private void renderServerExpiredPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.textureManager.bind("/gui/gui.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 191, 0, 16, 15);
         GL11.glPopMatrix();
+        if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
+            this.textPromptText = "Expired World";
+        }
     }
 
-    private void renderServerOpenPrompt(int var1, int var2) {
+    private void renderServerOpenPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.textureManager.bind("/gui/gui.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 207, 0, 16, 15);
         GL11.glPopMatrix();
+        if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
+            this.textPromptText = "Open World";
+        }
     }
 
-    private void renderServerClosedPrompt(int var1, int var2) {
+    private void renderServerClosedPrompt(int var1, int var2, int var3, int var4) {
         this.minecraft.textureManager.bind("/gui/gui.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         this.drawTexture(var1 * 2, var2 * 2, 223, 0, 16, 15);
         GL11.glPopMatrix();
+        if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
+            this.textPromptText = "Closed World";
+        }
     }
 
     protected void renderPrompt(String var1, int var2, int var3) {

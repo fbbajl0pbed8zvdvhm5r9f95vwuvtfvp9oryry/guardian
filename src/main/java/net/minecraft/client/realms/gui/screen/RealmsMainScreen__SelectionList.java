@@ -59,16 +59,19 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     private void m_9884927(int var1, int var2, int var3, int var4, Tesselator var5) {
         RealmsServer var6 = (RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(var1);
         this.f_8503798.drawString(RealmsMainScreen.m_9645723(this.f_8503798), var6.getName(), var2 + 2, var3 + 1, 16777215);
+        short var7 = 207;
+        byte var8 = 24;
         if (var6.expired) {
-            RealmsMainScreen.m_8323426(this.f_8503798, var2 + 2, var3 + 12);
+            RealmsMainScreen.m_8323426(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         } else if (var6.state.equals("CLOSED")) {
-            RealmsMainScreen.m_9149036(this.f_8503798, var2 + 2, var3 + 12);
+            RealmsMainScreen.m_9149036(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         } else {
-            RealmsMainScreen.m_7640052(this.f_8503798, var2 + 2, var3 + 12);
+            RealmsMainScreen.m_7640052(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
             this.m_7139581(var1, var2, var3, var6);
         }
 
-        this.f_8503798.drawString(RealmsMainScreen.m_4250226(this.f_8503798), var6.getMotd(), var2 + 2, var3 + 12 + 11, 3158064);
+        this.f_8503798.drawString(RealmsMainScreen.m_4250226(this.f_8503798), var6.getMotd(), var2 + 2, var3 + 12, 7105644);
+        this.f_8503798.drawString(RealmsMainScreen.m_2961949(this.f_8503798), var6.owner, var2 + 2, var3 + 12 + 11, 5000268);
     }
 
     private void m_7139581(int var1, int var2, int var3, RealmsServer var4) {
@@ -116,6 +119,7 @@ class RealmsMainScreen__SelectionList extends ListWidget {
             String var10 = "";
             if (var7) {
                 var10 = var5 ? "Client out of date!" : "Server out of date!";
+                var4.f_4974212 = false;
                 var9 = 5;
             } else if (var4.f_4974212 && var4.f_8809800 != -2L) {
                 if (var4.f_8809800 < 0L) {
@@ -134,6 +138,7 @@ class RealmsMainScreen__SelectionList extends ListWidget {
 
                 if (var4.f_8809800 < 0L) {
                     var10 = "(no connection)";
+                    var4.f_4974212 = false;
                 } else {
                     var10 = var4.f_8809800 + "ms";
                 }

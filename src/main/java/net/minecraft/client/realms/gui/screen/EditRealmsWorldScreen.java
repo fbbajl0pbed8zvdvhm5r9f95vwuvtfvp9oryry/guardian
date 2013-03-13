@@ -65,7 +65,7 @@ public class EditRealmsWorldScreen extends Screen {
     }
 
     private void applyChangesToServer() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
+        RealmsClient var1 = new RealmsClient(this.minecraft.session);
 
         try {
             String var2 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")

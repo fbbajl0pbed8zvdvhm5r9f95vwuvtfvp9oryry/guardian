@@ -17,8 +17,12 @@ public class Pair {
         return new Pair(var0, var1);
     }
 
-    public String m_2977701(String var1) {
-        return String.format("%s%s%s", this.left, var1, this.right);
+    public Object getLeft() {
+        return this.left;
+    }
+
+    public Object getRight() {
+        return this.right;
     }
 }
 

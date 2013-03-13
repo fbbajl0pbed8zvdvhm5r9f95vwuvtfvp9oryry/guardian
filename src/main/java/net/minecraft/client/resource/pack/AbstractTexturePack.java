@@ -149,10 +149,5 @@ public abstract class AbstractTexturePack implements TexturePack {
     public String getDescriptionLine2() {
         return this.descriptionLine2;
     }
-
-    @Override
-    public int getResolution() {
-        return 16;
-    }
 }
 

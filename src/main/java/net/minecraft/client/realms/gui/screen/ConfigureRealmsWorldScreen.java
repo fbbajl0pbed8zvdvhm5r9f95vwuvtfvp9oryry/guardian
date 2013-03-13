@@ -154,7 +154,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     }
 
     private void openWorld() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
+        RealmsClient var1 = new RealmsClient(this.minecraft.session);
 
         try {
             Boolean var2 = var1.open(this.server.id);
@@ -168,7 +168,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     }
 
     private void close() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.session.id);
+        RealmsClient var1 = new RealmsClient(this.minecraft.session);
 
         try {
             boolean var2 = var1.close(this.server.id);
@@ -194,7 +194,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     public void confirmResult(boolean var1, int var2) {
         if (var2 == 3) {
             if (var1) {
-                RealmsClient var3 = new RealmsClient(this.minecraft.session.id);
+                RealmsClient var3 = new RealmsClient(this.minecraft.session);
 
                 try {
                     var3.deleteInvite(this.server.id, this.playerName);

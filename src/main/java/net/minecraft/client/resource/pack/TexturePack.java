@@ -25,8 +25,6 @@ public interface TexturePack {
 
     boolean hasResource(String string, boolean bl);
 
-    int getResolution();
-
     boolean isCompatible();
 }
 

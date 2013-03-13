@@ -19,7 +19,7 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(this.getMinecraft().session.id);
+        RealmsClient var1 = new RealmsClient(this.getMinecraft().session);
         String var2 = Language.getInstance().translate("mco.reset.world.resetting.screen.title");
         this.setTitle(var2);
 

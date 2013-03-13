@@ -141,7 +141,7 @@ public class TrackedEntity {
             if (var30.isDirty()) {
                 this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var30, false));
             }
-        } else if (this.ticks++ % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
+        } else if (this.ticks % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
             if (this.entity.vehicle == null) {
                 this.ticksWithoutVehicle++;
                 int var23 = this.entity.size.roundCoordinate(this.entity.x);
@@ -231,6 +231,7 @@ public class TrackedEntity {
             this.entity.velocityDirty = false;
         }
 
+        this.ticks++;
         if (this.entity.damaged) {
             this.sendPacketToAll(new EntityVelocityPacket(this.entity));
             this.entity.damaged = false;

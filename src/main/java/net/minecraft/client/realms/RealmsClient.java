@@ -3,6 +3,7 @@ package net.minecraft.client.realms;
 import java.net.URLEncoder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
 import net.minecraft.client.realms.dto.RealmsWorldLocationsValueObject;
@@ -17,10 +18,12 @@ import net.minecraft.client.util.Pair;
 public class RealmsClient {
     private static Cookie cookie = Cookie.none();
     private final String sessionId;
+    private final String username;
     private static String realmsApiUrl = "https://mcoapi.minecraft.net/";
 
-    public RealmsClient(String var1) {
-        this.sessionId = var1;
+    public RealmsClient(Session var1) {
+        this.sessionId = var1.id;
+        this.username = var1.username;
     }
 
     public net.minecraft.client.realms.dto.RealmsServerList listWorlds() {
@@ -113,19 +116,20 @@ public class RealmsClient {
     }
 
     private String execute(RealmsRequest var1) {
-        var1.setCookie("Cookie", "sid=" + this.sessionId);
+        var1.setCookie("sid", this.sessionId);
+        var1.setCookie("user", this.username);
         if (cookie instanceof ValueCookie) {
             Pair var2 = (Pair)cookie.getValue();
-            var1.setCookie("Cookie", var2.m_2977701("="));
+            var1.setCookie((String)var2.getLeft(), (String)var2.getRight());
         }
 
         try {
-            int var6 = var1.tryConnect();
-            if (var6 == 503) {
+            int var5 = var1.tryConnect();
+            if (var5 == 503) {
                 throw new RetryOperationException(10);
             }
 
-            if (var6 >= 200 && var6 < 300) {
+            if (var5 >= 200 && var5 < 300) {
                 Cookie var3 = var1.getCookie();
                 if (var3 instanceof ValueCookie) {
                     cookie = var3;
@@ -136,8 +140,6 @@ public class RealmsClient {
                 throw new RealmsException(var1.tryConnect(), var1.getResponse());
             }
         } catch (RealmsRequestException var4) {
-            throw new RealmsException(500, "Server not available!");
-        } catch (Exception var5) {
             throw new RealmsException(500, "Server not available!");
         }
     }
