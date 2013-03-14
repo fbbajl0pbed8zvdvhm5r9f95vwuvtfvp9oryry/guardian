@@ -345,7 +345,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 1.5 (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w11a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -523,7 +523,7 @@ public class GameGui extends GuiElement {
         Scoreboard var5 = var1.getScoreboard();
         Collection var6 = var5.getScores(var1);
         if (var6.size() <= 15) {
-            int var7 = 0;
+            int var7 = var4.getWidth(var1.getDisplayName());
 
             for (ScoreboardScore var9 : var6) {
                 Team var10 = var5.getTeamOfMember(var9.getOwner());

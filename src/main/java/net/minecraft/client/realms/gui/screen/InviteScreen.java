@@ -17,14 +17,14 @@ public class InviteScreen extends Screen {
     private TextFieldWidget textField;
     private RealmsServer server;
     private final Screen parent;
-    private final Screen configureWorldScreen;
+    private final ConfigureRealmsWorldScreen configureWorldScreen;
     private final int inviteButtonId = 0;
     private final int cancelButtonId = 1;
     private String couldNotInviteError = "Could not invite the provided name";
     private String error;
     private boolean isError = false;
 
-    public InviteScreen(Screen var1, Screen var2, RealmsServer var3) {
+    public InviteScreen(Screen var1, ConfigureRealmsWorldScreen var2, RealmsServer var3) {
         this.parent = var1;
         this.configureWorldScreen = var2;
         this.server = var3;

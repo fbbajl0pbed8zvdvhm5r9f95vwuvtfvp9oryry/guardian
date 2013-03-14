@@ -60,14 +60,14 @@ class RealmsMainScreen__SelectionList extends ListWidget {
         RealmsServer var6 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(var1);
         this.f_38363588.drawString(RealmsMainScreen.m_08644823(this.f_38363588), var6.getName(), var2 + 2, var3 + 1, 16777215);
         short var7 = 207;
-        byte var8 = 24;
+        byte var8 = 1;
         if (var6.expired) {
             RealmsMainScreen.m_70180069(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         } else if (var6.state.equals("CLOSED")) {
             RealmsMainScreen.m_98956178(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         } else {
             RealmsMainScreen.m_13195279(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
-            this.m_27729058(var1, var2, var3, var6);
+            this.m_27729058(var1, var2 - 14, var3, var6);
         }
 
         this.f_38363588.drawString(RealmsMainScreen.m_55871877(this.f_38363588), var6.getMotd(), var2 + 2, var3 + 12, 7105644);
@@ -77,11 +77,7 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     private void m_27729058(int var1, int var2, int var3, RealmsServer var4) {
         if (var4.ip != null) {
             synchronized (RealmsMainScreen.m_96401847()) {
-                if (RealmsMainScreen.m_90292906() < 5 && !var4.f_59827928) {
-                    var4.f_59827928 = true;
-                    var4.f_87219316 = -2L;
-                    var4.serverName = "";
-                    RealmsMainScreen.m_22198530();
+                if (RealmsMainScreen.m_90292906() < 5 && (!var4.f_59827928 || var4.f_31053852)) {
                     new RealmsMainScreen__SelectionList__19876515(this, var4).start();
                 }
             }
@@ -119,7 +115,6 @@ class RealmsMainScreen__SelectionList extends ListWidget {
             String var10 = "";
             if (var7) {
                 var10 = var5 ? "Client out of date!" : "Server out of date!";
-                var4.f_59827928 = false;
                 var9 = 5;
             } else if (var4.f_59827928 && var4.f_87219316 != -2L) {
                 if (var4.f_87219316 < 0L) {
@@ -152,7 +147,7 @@ class RealmsMainScreen__SelectionList extends ListWidget {
                 var10 = "Polling..";
             }
 
-            this.f_38363588.drawTexture(var2 + 205, var3, 0 + var13 * 10, 176 + var9 * 8, 10, 8);
+            this.f_38363588.drawTexture(var2 + 205, var3, var13 * 10, 176 + var9 * 8, 10, 8);
             byte var11 = 4;
             if (this.mouseX >= var2 + 205 - var11 && this.mouseY >= var3 - var11 && this.mouseX <= var2 + 205 + 10 + var11 && this.mouseY <= var3 + 8 + var11) {
                 RealmsMainScreen.m_74668015(this.f_38363588, var10);

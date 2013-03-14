@@ -18,10 +18,19 @@ class RealmsMainScreen__SelectionList__19876515 extends Thread {
     @Override
     public void run() {
         try {
-            long var1 = System.nanoTime();
-            RealmsMainScreen.m_41819706(this.f_78789331.f_38363588, this.f_35541121);
-            long var3 = System.nanoTime();
-            this.f_35541121.f_87219316 = (var3 - var1) / 1000000L;
+            if (!this.f_35541121.f_59827928) {
+                this.f_35541121.f_59827928 = true;
+                this.f_35541121.f_87219316 = -2L;
+                this.f_35541121.serverName = "";
+                RealmsMainScreen.m_22198530();
+                long var1 = System.nanoTime();
+                RealmsMainScreen.m_41819706(this.f_78789331.f_38363588, this.f_35541121);
+                long var3 = System.nanoTime();
+                this.f_35541121.f_87219316 = (var3 - var1) / 1000000L;
+            } else if (this.f_35541121.f_31053852) {
+                this.f_35541121.f_31053852 = false;
+                RealmsMainScreen.m_41819706(this.f_78789331.f_38363588, this.f_35541121);
+            }
         } catch (UnknownHostException var28) {
             this.f_35541121.f_87219316 = -1L;
         } catch (SocketTimeoutException var29) {

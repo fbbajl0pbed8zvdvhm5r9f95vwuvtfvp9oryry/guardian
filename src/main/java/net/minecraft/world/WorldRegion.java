@@ -3,8 +3,6 @@ package net.minecraft.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Vec3dPool;
@@ -210,15 +208,7 @@ public class WorldRegion implements WorldView {
     @Override
     public boolean hasSolidTop(int var1, int var2, int var3) {
         Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
-        if (var4 == null) {
-            return false;
-        } else if (var4.material.isSolidBlocking() && var4.isCube()) {
-            return true;
-        } else if (var4 instanceof StairsBlock) {
-            return (this.getBlockMetadata(var1, var2, var3) & 4) == 4;
-        } else {
-            return var4 instanceof SlabBlock ? (this.getBlockMetadata(var1, var2, var3) & 8) == 8 : false;
-        }
+        return this.world.hasSolidTop(var4, this.getBlockMetadata(var1, var2, var3));
     }
 
     @Environment(EnvType.CLIENT)

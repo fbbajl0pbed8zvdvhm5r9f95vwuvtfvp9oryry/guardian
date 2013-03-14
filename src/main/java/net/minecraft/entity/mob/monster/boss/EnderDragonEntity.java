@@ -400,7 +400,10 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon {
                 for (int var12 = var4; var12 <= var7; var12++) {
                     int var13 = this.world.getBlock(var10, var11, var12);
                     if (var13 != 0) {
-                        if (var13 != Block.OBSIDIAN.id && var13 != Block.END_STONE.id && var13 != Block.BEDROCK.id) {
+                        if (var13 != Block.OBSIDIAN.id
+                            && var13 != Block.END_STONE.id
+                            && var13 != Block.BEDROCK.id
+                            && this.world.getGameRules().getBoolean("mobGriefing")) {
                             var9 = this.world.removeBlock(var10, var11, var12) || var9;
                         } else {
                             var8 = true;

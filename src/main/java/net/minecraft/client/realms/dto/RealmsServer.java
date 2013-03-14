@@ -11,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServer extends ValueObject implements Comparable {
+public class RealmsServer extends ValueObject {
     public long id;
     public String name;
     public String motd;
@@ -21,10 +21,10 @@ public class RealmsServer extends ValueObject implements Comparable {
     public String ip;
     public boolean expired;
     public int serverId;
-    public int f_38118438;
     public String f_66795962 = "";
     public String serverName = "";
     public boolean f_59827928;
+    public boolean f_31053852 = false;
     public long f_87219316;
     private String decodedMotd = null;
     private String decodedName = null;
@@ -66,10 +66,10 @@ public class RealmsServer extends ValueObject implements Comparable {
     public void copyFromServer(RealmsServer var1) {
         this.serverName = var1.serverName;
         this.f_66795962 = var1.f_66795962;
-        this.f_38118438 = var1.f_38118438;
         this.f_87219316 = var1.f_87219316;
         this.f_59827928 = var1.f_59827928;
         this.serverId = var1.serverId;
+        this.f_31053852 = true;
     }
 
     public static RealmsServer parse(JsonNode var0) {
@@ -114,32 +114,6 @@ public class RealmsServer extends ValueObject implements Comparable {
         }
 
         return var1;
-    }
-
-    public int compareTo(RealmsServer var1) {
-        if (this.owner.equals(var1.owner)) {
-            if (this.id < var1.id) {
-                return 1;
-            } else {
-                return this.id > var1.id ? -1 : 0;
-            }
-        } else {
-            if (this.state.equals("CLOSED") || var1.state.equals("CLOSED")) {
-                if (this.state.equals("CLOSED")) {
-                    return 1;
-                }
-
-                if (var1.state.equals("CLOSED")) {
-                    return 0;
-                }
-            }
-
-            if (this.id < var1.id) {
-                return 1;
-            } else {
-                return this.id > var1.id ? -1 : 0;
-            }
-        }
     }
 }
 
