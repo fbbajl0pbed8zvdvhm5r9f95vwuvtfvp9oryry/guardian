@@ -11,6 +11,7 @@ import net.minecraft.entity.mob.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -123,7 +124,7 @@ public class AnvilMenu extends InventoryMenu {
                         var14 = var33 == var14 ? ++var14 : Math.max(var14, var33);
                         int var15 = var14 - var33;
                         boolean var16 = var31.canEnchant(var1);
-                        if (this.player.abilities.creativeMode) {
+                        if (this.player.abilities.creativeMode || var1.id == EnchantedBookItem.ENCHANTED_BOOK.id) {
                             var16 = true;
                         }
 

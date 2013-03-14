@@ -209,6 +209,8 @@ public class FurnaceBlock extends BlockWithBlockEntity {
                         }
                     }
                 }
+
+                var1.updateNeighborComparators(var2, var3, var4, var5);
             }
         }
 

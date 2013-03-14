@@ -44,6 +44,7 @@ public class RealmsMainScreen extends Screen {
     private List serverList = Collections.emptyList();
     private String f_3196228 = "http://minecraft.net";
     private volatile int realmsSubscriptionStatus;
+    private Long f_9441032;
 
     public RealmsMainScreen(Screen var1) {
         this.parent = var1;
@@ -94,6 +95,10 @@ public class RealmsMainScreen extends Screen {
                 for (RealmsServer var5 : this.serverList) {
                     if (var3.id == var5.id) {
                         var3.copyFromServer(var5);
+                        if (this.f_9441032 != null && this.f_9441032 == var3.id) {
+                            this.f_9441032 = null;
+                            var3.f_4974212 = false;
+                        }
                         break;
                     }
                 }
@@ -135,6 +140,11 @@ public class RealmsMainScreen extends Screen {
                 this.realmsSelectionList.buttonClicked(var1);
             }
         }
+    }
+
+    public void resetServerId(long var1) {
+        this.f_3978961 = -1;
+        this.f_9441032 = var1;
     }
 
     private RealmsServer getOwnWorld(long var1) {

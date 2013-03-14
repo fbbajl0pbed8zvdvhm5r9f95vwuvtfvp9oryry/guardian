@@ -29,6 +29,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     private ButtonWidget inviteButton;
     private ButtonWidget uninviteButton;
     private ButtonWidget subscriptionButton;
+    private boolean opened;
 
     public ConfigureRealmsWorldScreen(Screen var1, RealmsServer var2) {
         this.parent = var1;
@@ -131,6 +132,10 @@ public class ConfigureRealmsWorldScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 10) {
+                if (this.opened) {
+                    ((RealmsMainScreen)this.parent).resetServerId(this.server.id);
+                }
+
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 5) {
                 this.minecraft.openScreen(new EditRealmsWorldScreen(this, this.parent, this.server));
@@ -159,6 +164,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
         try {
             Boolean var2 = var1.open(this.server.id);
             if (var2) {
+                this.opened = true;
                 this.server.state = "OPEN";
                 this.init();
             }
@@ -173,6 +179,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
         try {
             boolean var2 = var1.close(this.server.id);
             if (var2) {
+                this.opened = true;
                 this.server.state = "CLOSED";
                 this.init();
             }
@@ -240,6 +247,8 @@ public class ConfigureRealmsWorldScreen extends Screen {
         this.drawString(this.textRenderer, this.server.getName(), this.halfWidthOffset, this.lineairFunc(2), 16777215);
         this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.halfWidthOffset, this.lineairFunc(4), 10526880);
         this.drawString(this.textRenderer, this.server.getMotd(), this.halfWidthOffset, this.lineairFunc(5), 16777215);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.owner"), this.halfWidthOffset, this.lineairFunc(7), 10526880);
+        this.drawString(this.textRenderer, this.server.owner, this.halfWidthOffset, this.lineairFunc(8), 16777215);
         this.drawString(this.textRenderer, var4.translate("mco.configure.world.invited"), this.halfWidth, this.lineairFunc(1), 10526880);
         super.render(var1, var2, var3);
     }

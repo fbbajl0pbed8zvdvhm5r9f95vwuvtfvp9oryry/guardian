@@ -184,23 +184,27 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     }
 
     private boolean pushItem() {
-        int var1 = getFirstAvailableSlot(this, -1);
-        boolean var2 = false;
-        if (var1 > -1) {
-            Inventory var3 = this.getTargetInventory();
-            if (var3 != null) {
-                ItemStack var4 = this.getItem(var1).copy();
-                ItemStack var5 = pushItem(var3, this.removeItem(var1, 1), Directions.OPPOSITE[HopperBlock.getFacing(this.getBlockMetadata())]);
-                if (var5 != null && var5.size != 0) {
-                    this.setItem(var1, var4);
-                } else {
-                    var2 |= true;
-                    var3.markDirty();
+        boolean var1 = false;
+        Inventory var2 = this.getTargetInventory();
+        if (var2 == null) {
+            return false;
+        }
+
+        for (int var3 = 0; var3 < this.getSize(); var3++) {
+            if (this.getItem(var3) != null) {
+                ItemStack var4 = this.getItem(var3).copy();
+                ItemStack var5 = pushItem(var2, this.removeItem(var3, 1), Directions.OPPOSITE[HopperBlock.getFacing(this.getBlockMetadata())]);
+                if (var5 == null || var5.size == 0) {
+                    var1 |= true;
+                    var2.markDirty();
+                    break;
                 }
+
+                this.setItem(var3, var4);
             }
         }
 
-        return var2;
+        return var1;
     }
 
     public static boolean pullItem(Hopper var0) {
@@ -255,24 +259,6 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         }
 
         return var2;
-    }
-
-    public static int getFirstAvailableSlot(Inventory var0, int var1) {
-        int var2 = 0;
-        int var3 = var0.getSize();
-        if (var0 instanceof SidedInventory && var1 > -1) {
-            SidedInventory var4 = (SidedInventory)var0;
-            var2 = var4.getFirstSlot(var1);
-            var3 = Math.min(var3, var2 + var4.getSlotCount(var1));
-        }
-
-        for (int var5 = var2; var5 < var3; var5++) {
-            if (var0.getItem(var5) != null) {
-                return var5;
-            }
-        }
-
-        return -1;
     }
 
     public static ItemStack pushItem(Inventory var0, ItemStack var1, int var2) {
