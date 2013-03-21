@@ -69,13 +69,6 @@ public class BlockRenderer {
     private int topFaceRotation = 0;
     private int bottomFaceRotation = 0;
     private boolean ambientOcclusion;
-    private float centerAmbientOcclusionLight;
-    private float westFaceAmbientOcclusionLight;
-    private float bottomFaceAmbientOcclusionLight;
-    private float northFaceAmbientOcclusionLight;
-    private float eastFaceAmbientOcclusionLight;
-    private float topFaceAmbientOcclusionLight;
-    private float southFaceAmbientOcclusionLight;
     private float bottomNorthWestVertexAmbientOcclusionLight;
     private float bottomWestEdgeAmbientOcclusionLight;
     private float bottomSouthWestVertexAmbientOcclusionLight;
@@ -116,7 +109,6 @@ public class BlockRenderer {
     private int northEastEdgeLightColor;
     private int southWestEdgeLightColor;
     private int southEastEdgeLightColor;
-    private int ambientOcclusionLevel = 1;
     private int vertex1Brightness;
     private int vertex2Brightness;
     private int vertex3Brightness;
@@ -133,18 +125,6 @@ public class BlockRenderer {
     private float vertex2B;
     private float vertex3B;
     private float vertex4B;
-    private boolean topNorthEdgeTranslucent;
-    private boolean topEastEdgeTranslucent;
-    private boolean topWestEdgeTranslucent;
-    private boolean topSouthEdgeTranslucent;
-    private boolean northWestEdgeTranslucent;
-    private boolean southEastEdgeTranslucent;
-    private boolean southWestEdgeTranslucent;
-    private boolean northEastEdgeTranslucent;
-    private boolean bottomNorthEdgeTranslucent;
-    private boolean bottomEastEdgeTranslucent;
-    private boolean bottomWestEdgeTranslucent;
-    private boolean bottomSouthEdgeTranslucent;
 
     public BlockRenderer(WorldView var1) {
         this.world = var1;
@@ -175,7 +155,8 @@ public class BlockRenderer {
             this.maxY = var9;
             this.minZ = var5;
             this.maxZ = var11;
-            this.maxAmbientOcclusion = this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0;
+            this.maxAmbientOcclusion = this.minecraft.options.ambientOcclusion >= 2
+                && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
         }
     }
 
@@ -187,7 +168,8 @@ public class BlockRenderer {
             this.maxY = var1.getMaxY();
             this.minZ = var1.getMinZ();
             this.maxZ = var1.getMaxZ();
-            this.maxAmbientOcclusion = this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0;
+            this.maxAmbientOcclusion = this.minecraft.options.ambientOcclusion >= 2
+                && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
         }
     }
 
@@ -199,7 +181,8 @@ public class BlockRenderer {
         this.minZ = var5;
         this.maxZ = var11;
         this.inItemFrame = true;
-        this.maxAmbientOcclusion = this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0;
+        this.maxAmbientOcclusion = this.minecraft.options.ambientOcclusion >= 2
+            && (this.minX > 0.0 || this.maxX < 1.0 || this.minY > 0.0 || this.maxY < 1.0 || this.minZ > 0.0 || this.maxZ < 1.0);
     }
 
     public void clearInItemFrame() {
@@ -220,86 +203,90 @@ public class BlockRenderer {
 
     public boolean tesselateInWorld(Block var1, int var2, int var3, int var4) {
         int var5 = var1.getRenderType();
-        var1.updateShape(this.world, var2, var3, var4);
-        this.prepare(var1);
-        if (var5 == 0) {
-            return this.tesselateBlock(var1, var2, var3, var4);
-        } else if (var5 == 31) {
-            return this.tesselateAxisBlock(var1, var2, var3, var4);
-        } else if (var5 == 39) {
-            return this.tesselateQuartz(var1, var2, var3, var4);
-        } else if (var5 == 4) {
-            return this.tesselateLiquid(var1, var2, var3, var4);
-        } else if (var5 == 13) {
-            return this.tesselateCactus(var1, var2, var3, var4);
-        } else if (var5 == 1) {
-            return this.tesselateCross(var1, var2, var3, var4);
-        } else if (var5 == 19) {
-            return this.tesselateStem(var1, var2, var3, var4);
-        } else if (var5 == 23) {
-            return this.tesselateLilyPad(var1, var2, var3, var4);
-        } else if (var5 == 6) {
-            return this.tesselatePlant(var1, var2, var3, var4);
-        } else if (var5 == 2) {
-            return this.tesselateTorch(var1, var2, var3, var4);
-        } else if (var5 == 3) {
-            return this.tesselateFire((FireBlock)var1, var2, var3, var4);
-        } else if (var5 == 5) {
-            return this.tesselateRedstoneWire(var1, var2, var3, var4);
-        } else if (var5 == 8) {
-            return this.tesselateLadder(var1, var2, var3, var4);
-        } else if (var5 == 7) {
-            return this.tesselateDoor(var1, var2, var3, var4);
-        } else if (var5 == 9) {
-            return this.tesselateRail((AbstractRailBlock)var1, var2, var3, var4);
-        } else if (var5 == 10) {
-            return this.tesselateStairs((StairsBlock)var1, var2, var3, var4);
-        } else if (var5 == 27) {
-            return this.tesselateDragonEgg((DragonEggBlock)var1, var2, var3, var4);
-        } else if (var5 == 11) {
-            return this.tesselateFence((FenceBlock)var1, var2, var3, var4);
-        } else if (var5 == 32) {
-            return this.tesselateWall((WallBlock)var1, var2, var3, var4);
-        } else if (var5 == 12) {
-            return this.tesselateLever(var1, var2, var3, var4);
-        } else if (var5 == 29) {
-            return this.tesselateTripwireHook(var1, var2, var3, var4);
-        } else if (var5 == 30) {
-            return this.tesselateTripwire(var1, var2, var3, var4);
-        } else if (var5 == 14) {
-            return this.tesselateBed(var1, var2, var3, var4);
-        } else if (var5 == 15) {
-            return this.tesselateRepeater((RepeaterBlock)var1, var2, var3, var4);
-        } else if (var5 == 36) {
-            return this.tesselateDiode((DiodeBlock)var1, var2, var3, var4);
-        } else if (var5 == 37) {
-            return this.tesselateComparator((ComparatorBlock)var1, var2, var3, var4);
-        } else if (var5 == 16) {
-            return this.tesselatePistonBase(var1, var2, var3, var4, false);
-        } else if (var5 == 17) {
-            return this.tesselatePistonHead(var1, var2, var3, var4, true);
-        } else if (var5 == 18) {
-            return this.tesselatePaneBlock((PaneBlock)var1, var2, var3, var4);
-        } else if (var5 == 20) {
-            return this.tesselateVine(var1, var2, var3, var4);
-        } else if (var5 == 21) {
-            return this.tesselateFenceGate((FenceGateBlock)var1, var2, var3, var4);
-        } else if (var5 == 24) {
-            return this.tesselateCauldron((CauldronBlock)var1, var2, var3, var4);
-        } else if (var5 == 33) {
-            return this.tesselateFlowerPot((FlowerPotBlock)var1, var2, var3, var4);
-        } else if (var5 == 35) {
-            return this.tesselateAnvil((AnvilBlock)var1, var2, var3, var4);
-        } else if (var5 == 25) {
-            return this.tesselateBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
-        } else if (var5 == 26) {
-            return this.tesselateEndPortalFrame((EndPortalFrameBlock)var1, var2, var3, var4);
-        } else if (var5 == 28) {
-            return this.tesselateCocoa((CocoaBlock)var1, var2, var3, var4);
-        } else if (var5 == 34) {
-            return this.tesselateBeacon((BeaconBlock)var1, var2, var3, var4);
+        if (var5 == -1) {
+            return false;
         } else {
-            return var5 == 38 ? this.tesselateHopper((HopperBlock)var1, var2, var3, var4) : false;
+            var1.updateShape(this.world, var2, var3, var4);
+            this.prepare(var1);
+            if (var5 == 0) {
+                return this.tesselateBlock(var1, var2, var3, var4);
+            } else if (var5 == 4) {
+                return this.tesselateLiquid(var1, var2, var3, var4);
+            } else if (var5 == 31) {
+                return this.tesselateAxisBlock(var1, var2, var3, var4);
+            } else if (var5 == 1) {
+                return this.tesselateCross(var1, var2, var3, var4);
+            } else if (var5 == 2) {
+                return this.tesselateTorch(var1, var2, var3, var4);
+            } else if (var5 == 20) {
+                return this.tesselateVine(var1, var2, var3, var4);
+            } else if (var5 == 11) {
+                return this.tesselateFence((FenceBlock)var1, var2, var3, var4);
+            } else if (var5 == 39) {
+                return this.tesselateQuartz(var1, var2, var3, var4);
+            } else if (var5 == 5) {
+                return this.tesselateRedstoneWire(var1, var2, var3, var4);
+            } else if (var5 == 13) {
+                return this.tesselateCactus(var1, var2, var3, var4);
+            } else if (var5 == 9) {
+                return this.tesselateRail((AbstractRailBlock)var1, var2, var3, var4);
+            } else if (var5 == 19) {
+                return this.tesselateStem(var1, var2, var3, var4);
+            } else if (var5 == 23) {
+                return this.tesselateLilyPad(var1, var2, var3, var4);
+            } else if (var5 == 6) {
+                return this.tesselatePlant(var1, var2, var3, var4);
+            } else if (var5 == 3) {
+                return this.tesselateFire((FireBlock)var1, var2, var3, var4);
+            } else if (var5 == 8) {
+                return this.tesselateLadder(var1, var2, var3, var4);
+            } else if (var5 == 7) {
+                return this.tesselateDoor(var1, var2, var3, var4);
+            } else if (var5 == 10) {
+                return this.tesselateStairs((StairsBlock)var1, var2, var3, var4);
+            } else if (var5 == 27) {
+                return this.tesselateDragonEgg((DragonEggBlock)var1, var2, var3, var4);
+            } else if (var5 == 32) {
+                return this.tesselateWall((WallBlock)var1, var2, var3, var4);
+            } else if (var5 == 12) {
+                return this.tesselateLever(var1, var2, var3, var4);
+            } else if (var5 == 29) {
+                return this.tesselateTripwireHook(var1, var2, var3, var4);
+            } else if (var5 == 30) {
+                return this.tesselateTripwire(var1, var2, var3, var4);
+            } else if (var5 == 14) {
+                return this.tesselateBed(var1, var2, var3, var4);
+            } else if (var5 == 15) {
+                return this.tesselateRepeater((RepeaterBlock)var1, var2, var3, var4);
+            } else if (var5 == 36) {
+                return this.tesselateDiode((DiodeBlock)var1, var2, var3, var4);
+            } else if (var5 == 37) {
+                return this.tesselateComparator((ComparatorBlock)var1, var2, var3, var4);
+            } else if (var5 == 16) {
+                return this.tesselatePistonBase(var1, var2, var3, var4, false);
+            } else if (var5 == 17) {
+                return this.tesselatePistonHead(var1, var2, var3, var4, true);
+            } else if (var5 == 18) {
+                return this.tesselatePaneBlock((PaneBlock)var1, var2, var3, var4);
+            } else if (var5 == 21) {
+                return this.tesselateFenceGate((FenceGateBlock)var1, var2, var3, var4);
+            } else if (var5 == 24) {
+                return this.tesselateCauldron((CauldronBlock)var1, var2, var3, var4);
+            } else if (var5 == 33) {
+                return this.tesselateFlowerPot((FlowerPotBlock)var1, var2, var3, var4);
+            } else if (var5 == 35) {
+                return this.tesselateAnvil((AnvilBlock)var1, var2, var3, var4);
+            } else if (var5 == 25) {
+                return this.tesselateBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
+            } else if (var5 == 26) {
+                return this.tesselateEndPortalFrame((EndPortalFrameBlock)var1, var2, var3, var4);
+            } else if (var5 == 28) {
+                return this.tesselateCocoa((CocoaBlock)var1, var2, var3, var4);
+            } else if (var5 == 34) {
+                return this.tesselateBeacon((BeaconBlock)var1, var2, var3, var4);
+            } else {
+                return var5 == 38 ? this.tesselateHopper((HopperBlock)var1, var2, var3, var4) : false;
+            }
         }
     }
 
@@ -3190,8 +3177,8 @@ public class BlockRenderer {
             }
 
             var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
-            float var63 = 1.0F;
-            var5.color(var15 * var63 * var7, var15 * var63 * var8, var15 * var63 * var9);
+            float var62 = 1.0F;
+            var5.color(var15 * var62 * var7, var15 * var62 * var8, var15 * var62 * var9);
             var5.vertex(var2 + 0, var3 + var24, var4 + 0, var36, var44);
             var5.vertex(var2 + 0, var3 + var26, var4 + 1, var38, var46);
             var5.vertex(var2 + 1, var3 + var28, var4 + 1, var40, var48);
@@ -3200,55 +3187,55 @@ public class BlockRenderer {
 
         if (this.renderFaceAlways || var11) {
             var5.brightness(var1.getLightColor(this.world, var2, var3 - 1, var4));
-            float var58 = 1.0F;
-            var5.color(var14 * var58, var14 * var58, var14 * var58);
+            float var57 = 1.0F;
+            var5.color(var14 * var57, var14 * var57, var14 * var57);
             this.tesselateBottomFace(var1, var2, var3 + var32, var4, this.getSprite(var1, 0));
             var13 = true;
         }
 
-        for (int var59 = 0; var59 < 4; var59++) {
-            int var60 = var2;
-            int var61 = var3;
+        for (int var58 = 0; var58 < 4; var58++) {
+            int var59 = var2;
+            int var60 = var3;
             int var37 = var4;
-            if (var59 == 0) {
+            if (var58 == 0) {
                 var37--;
             }
 
-            if (var59 == 1) {
+            if (var58 == 1) {
                 var37++;
             }
 
-            if (var59 == 2) {
-                var60--;
+            if (var58 == 2) {
+                var59--;
             }
 
-            if (var59 == 3) {
-                var60++;
+            if (var58 == 3) {
+                var59++;
             }
 
-            Sprite var62 = this.getSprite(var1, var59 + 2, var23);
-            if (this.renderFaceAlways || var12[var59]) {
+            Sprite var61 = this.getSprite(var1, var58 + 2, var23);
+            if (this.renderFaceAlways || var12[var58]) {
                 double var39;
                 double var41;
                 double var43;
                 double var45;
                 double var47;
                 double var49;
-                if (var59 == 0) {
+                if (var58 == 0) {
                     var39 = var24;
                     var41 = var30;
                     var43 = var2;
                     var47 = var2 + 1;
                     var45 = var4 + var32;
                     var49 = var4 + var32;
-                } else if (var59 == 1) {
+                } else if (var58 == 1) {
                     var39 = var28;
                     var41 = var26;
                     var43 = var2 + 1;
                     var47 = var2;
                     var45 = var4 + 1 - var32;
                     var49 = var4 + 1 - var32;
-                } else if (var59 == 2) {
+                } else if (var58 == 2) {
                     var39 = var26;
                     var41 = var24;
                     var43 = var2 + var32;
@@ -3265,25 +3252,24 @@ public class BlockRenderer {
                 }
 
                 var13 = true;
-                float var51 = var62.getU(0.0);
-                float var64 = var62.getU(8.0);
-                int var65 = var62.getY();
-                float var54 = var62.getV((1.0 - var39) * 16.0 * 0.5);
-                float var55 = var62.getV((1.0 - var41) * 16.0 * 0.5);
-                float var56 = var62.getV(8.0);
-                var5.brightness(var1.getLightColor(this.world, var60, var61, var37));
-                float var57 = 1.0F;
-                if (var59 < 2) {
-                    var57 *= var16;
+                float var51 = var61.getU(0.0);
+                float var63 = var61.getU(8.0);
+                float var64 = var61.getV((1.0 - var39) * 16.0 * 0.5);
+                float var54 = var61.getV((1.0 - var41) * 16.0 * 0.5);
+                float var55 = var61.getV(8.0);
+                var5.brightness(var1.getLightColor(this.world, var59, var60, var37));
+                float var56 = 1.0F;
+                if (var58 < 2) {
+                    var56 *= var16;
                 } else {
-                    var57 *= var17;
+                    var56 *= var17;
                 }
 
-                var5.color(var15 * var57 * var7, var15 * var57 * var8, var15 * var57 * var9);
-                var5.vertex(var43, var3 + var39, var45, var51, var54);
-                var5.vertex(var47, var3 + var41, var49, var64, var55);
-                var5.vertex(var47, var3 + 0, var49, var64, var56);
-                var5.vertex(var43, var3 + 0, var45, var51, var56);
+                var5.color(var15 * var56 * var7, var15 * var56 * var8, var15 * var56 * var9);
+                var5.vertex(var43, var3 + var39, var45, var51, var64);
+                var5.vertex(var47, var3 + var41, var49, var63, var54);
+                var5.vertex(var47, var3 + 0, var49, var63, var55);
+                var5.vertex(var43, var3 + 0, var45, var51, var55);
             }
         }
 
@@ -3391,9 +3377,13 @@ public class BlockRenderer {
             var8 = var11;
         }
 
-        return Minecraft.isAmbientOcclusionEnabled() && Block.LIGHT[var1.id] == 0
-            ? this.tesselateWithMaxAmbientOcclusion(var1, var2, var3, var4, var6, var7, var8)
-            : this.tesselateWithoutAmbientOcclusion(var1, var2, var3, var4, var6, var7, var8);
+        if (!Minecraft.isAmbientOcclusionEnabled() || Block.LIGHT[var1.id] != 0) {
+            return this.tesselateWithoutAmbientOcclusion(var1, var2, var3, var4, var6, var7, var8);
+        } else {
+            return this.maxAmbientOcclusion
+                ? this.tesselateWithMaxAmbientOcclusion(var1, var2, var3, var4, var6, var7, var8)
+                : this.tesselateWithMinAmbientOcclusion(var1, var2, var3, var4, var6, var7, var8);
+        }
     }
 
     public boolean tesselateAxisBlock(Block var1, int var2, int var3, int var4) {
@@ -3441,188 +3431,132 @@ public class BlockRenderer {
         return var6;
     }
 
-    public boolean tesselateWithMaxAmbientOcclusion(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
+    public boolean tesselateWithMinAmbientOcclusion(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
         this.ambientOcclusion = true;
         boolean var8 = false;
-        float var9 = this.centerAmbientOcclusionLight;
-        float var10 = this.centerAmbientOcclusionLight;
-        float var11 = this.centerAmbientOcclusionLight;
-        float var12 = this.centerAmbientOcclusionLight;
+        float var9 = 0.0F;
+        float var10 = 0.0F;
+        float var11 = 0.0F;
+        float var12 = 0.0F;
         boolean var13 = true;
-        boolean var14 = true;
-        boolean var15 = true;
-        boolean var16 = true;
-        boolean var17 = true;
-        boolean var18 = true;
-        this.centerAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4);
-        this.westFaceAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
-        this.bottomFaceAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
-        this.northFaceAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
-        this.eastFaceAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-        this.topFaceAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
-        this.southFaceAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-        int var19 = var1.getLightColor(this.world, var2, var3, var4);
-        int var20 = var19;
-        int var21 = var19;
-        int var22 = var19;
-        int var23 = var19;
-        int var24 = var19;
-        int var25 = var19;
-        if (this.minY <= 0.0 || !this.world.isSolidRender(var2, var3 - 1, var4)) {
-            var21 = var1.getLightColor(this.world, var2, var3 - 1, var4);
-        }
-
-        if (this.maxY >= 1.0 || !this.world.isSolidRender(var2, var3 + 1, var4)) {
-            var24 = var1.getLightColor(this.world, var2, var3 + 1, var4);
-        }
-
-        if (this.minX <= 0.0 || !this.world.isSolidRender(var2 - 1, var3, var4)) {
-            var20 = var1.getLightColor(this.world, var2 - 1, var3, var4);
-        }
-
-        if (this.maxX >= 1.0 || !this.world.isSolidRender(var2 + 1, var3, var4)) {
-            var23 = var1.getLightColor(this.world, var2 + 1, var3, var4);
-        }
-
-        if (this.minZ <= 0.0 || !this.world.isSolidRender(var2, var3, var4 - 1)) {
-            var22 = var1.getLightColor(this.world, var2, var3, var4 - 1);
-        }
-
-        if (this.maxZ >= 1.0 || !this.world.isSolidRender(var2, var3, var4 + 1)) {
-            var25 = var1.getLightColor(this.world, var2, var3, var4 + 1);
-        }
-
-        Tesselator var26 = Tesselator.INSTANCE;
-        var26.brightness(983055);
-        this.topEastEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
-        this.bottomEastEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
-        this.southEastEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
-        this.northEastEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
-        this.topWestEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
-        this.bottomWestEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
-        this.northWestEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
-        this.southWestEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
-        this.topSouthEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
-        this.topNorthEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
-        this.bottomSouthEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
-        this.bottomNorthEdgeTranslucent = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+        int var14 = var1.getLightColor(this.world, var2, var3, var4);
+        Tesselator var15 = Tesselator.INSTANCE;
+        var15.brightness(983055);
         if (this.getTopSprite(var1).getName().equals("grass_top")) {
-            var18 = false;
-            var17 = false;
-            var16 = false;
-            var15 = false;
             var13 = false;
-        }
-
-        if (this.hasForcedSprite()) {
-            var18 = false;
-            var17 = false;
-            var16 = false;
-            var15 = false;
+        } else if (this.hasForcedSprite()) {
             var13 = false;
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3 - 1, var4, 0)) {
-            if (this.ambientOcclusionLevel > 0) {
-                if (this.minY <= 0.0) {
-                    var3--;
-                }
-
-                this.bottomWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
-                this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
-                this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
-                this.bottomEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
-                this.bottomWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
-                this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
-                this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-                this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-                if (!this.bottomNorthEdgeTranslucent && !this.bottomWestEdgeTranslucent) {
-                    this.bottomNorthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
-                    this.bottomNorthWestVertexLightColor = this.bottomWestEdgeLightColor;
-                } else {
-                    this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 - 1);
-                    this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 - 1);
-                }
-
-                if (!this.bottomSouthEdgeTranslucent && !this.bottomWestEdgeTranslucent) {
-                    this.bottomSouthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
-                    this.bottomSouthWestVertexLightColor = this.bottomWestEdgeLightColor;
-                } else {
-                    this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 + 1);
-                    this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 + 1);
-                }
-
-                if (!this.bottomNorthEdgeTranslucent && !this.bottomEastEdgeTranslucent) {
-                    this.bottomNorthEastVertexAmbientOcclusionLight = this.bottomEastEdgeAmbientOcclusionLight;
-                    this.bottomNorthEastVertexLightColor = this.bottomEastEdgeLightColor;
-                } else {
-                    this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 - 1);
-                    this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 - 1);
-                }
-
-                if (!this.bottomSouthEdgeTranslucent && !this.bottomEastEdgeTranslucent) {
-                    this.bottomSouthEastVertexAmbientOcclusionLight = this.bottomEastEdgeAmbientOcclusionLight;
-                    this.bottomSouthEastVertexLightColor = this.bottomEastEdgeLightColor;
-                } else {
-                    this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 + 1);
-                    this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 + 1);
-                }
-
-                if (this.minY <= 0.0) {
-                    var3++;
-                }
-
-                var9 = (
-                        this.bottomSouthWestVertexAmbientOcclusionLight
-                            + this.bottomWestEdgeAmbientOcclusionLight
-                            + this.bottomSouthEdgeAmbientOcclusionLight
-                            + this.bottomFaceAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                var12 = (
-                        this.bottomSouthEdgeAmbientOcclusionLight
-                            + this.bottomFaceAmbientOcclusionLight
-                            + this.bottomSouthEastVertexAmbientOcclusionLight
-                            + this.bottomEastEdgeAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                var11 = (
-                        this.bottomFaceAmbientOcclusionLight
-                            + this.bottomNorthEdgeAmbientOcclusionLight
-                            + this.bottomEastEdgeAmbientOcclusionLight
-                            + this.bottomNorthEastVertexAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                var10 = (
-                        this.bottomWestEdgeAmbientOcclusionLight
-                            + this.bottomNorthWestVertexAmbientOcclusionLight
-                            + this.bottomFaceAmbientOcclusionLight
-                            + this.bottomNorthEdgeAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                this.vertex1Brightness = this.interpolateLightColor(
-                    this.bottomSouthWestVertexLightColor, this.bottomWestEdgeLightColor, this.bottomSouthEdgeLightColor, var21
-                );
-                this.vertex4Brightness = this.interpolateLightColor(
-                    this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.bottomEastEdgeLightColor, var21
-                );
-                this.vertex3Brightness = this.interpolateLightColor(
-                    this.bottomNorthEdgeLightColor, this.bottomEastEdgeLightColor, this.bottomNorthEastVertexLightColor, var21
-                );
-                this.vertex2Brightness = this.interpolateLightColor(
-                    this.bottomWestEdgeLightColor, this.bottomNorthWestVertexLightColor, this.bottomNorthEdgeLightColor, var21
-                );
-            } else {
-                var12 = this.bottomFaceAmbientOcclusionLight;
-                var11 = this.bottomFaceAmbientOcclusionLight;
-                var10 = this.bottomFaceAmbientOcclusionLight;
-                var9 = this.bottomFaceAmbientOcclusionLight;
-                this.vertex1Brightness = this.vertex2Brightness = this.vertex3Brightness = this.vertex4Brightness = this.bottomWestEdgeLightColor;
+            if (this.minY <= 0.0) {
+                var3--;
             }
 
-            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = (var13 ? var5 : 1.0F) * 0.5F;
-            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = (var13 ? var6 : 1.0F) * 0.5F;
-            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = (var13 ? var7 : 1.0F) * 0.5F;
+            this.bottomWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.bottomEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            this.bottomWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            boolean var16 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var17 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var18 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            boolean var19 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var19 && !var17) {
+                this.bottomNorthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
+                this.bottomNorthWestVertexLightColor = this.bottomWestEdgeLightColor;
+            } else {
+                this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 - 1);
+                this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var17) {
+                this.bottomSouthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
+                this.bottomSouthWestVertexLightColor = this.bottomWestEdgeLightColor;
+            } else {
+                this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 + 1);
+                this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var19 && !var16) {
+                this.bottomNorthEastVertexAmbientOcclusionLight = this.bottomEastEdgeAmbientOcclusionLight;
+                this.bottomNorthEastVertexLightColor = this.bottomEastEdgeLightColor;
+            } else {
+                this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 - 1);
+                this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var16) {
+                this.bottomSouthEastVertexAmbientOcclusionLight = this.bottomEastEdgeAmbientOcclusionLight;
+                this.bottomSouthEastVertexLightColor = this.bottomEastEdgeLightColor;
+            } else {
+                this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 + 1);
+                this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.minY <= 0.0) {
+                var3++;
+            }
+
+            int var20 = var14;
+            if (this.minY <= 0.0 || !this.world.isSolidRender(var2, var3 - 1, var4)) {
+                var20 = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            }
+
+            float var21 = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            var9 = (
+                    this.bottomSouthWestVertexAmbientOcclusionLight
+                        + this.bottomWestEdgeAmbientOcclusionLight
+                        + this.bottomSouthEdgeAmbientOcclusionLight
+                        + var21
+                )
+                / 4.0F;
+            var12 = (
+                    this.bottomSouthEdgeAmbientOcclusionLight
+                        + var21
+                        + this.bottomSouthEastVertexAmbientOcclusionLight
+                        + this.bottomEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            var11 = (
+                    var21
+                        + this.bottomNorthEdgeAmbientOcclusionLight
+                        + this.bottomEastEdgeAmbientOcclusionLight
+                        + this.bottomNorthEastVertexAmbientOcclusionLight
+                )
+                / 4.0F;
+            var10 = (
+                    this.bottomWestEdgeAmbientOcclusionLight
+                        + this.bottomNorthWestVertexAmbientOcclusionLight
+                        + var21
+                        + this.bottomNorthEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.bottomSouthWestVertexLightColor, this.bottomWestEdgeLightColor, this.bottomSouthEdgeLightColor, var20
+            );
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.bottomEastEdgeLightColor, var20
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.bottomNorthEdgeLightColor, this.bottomEastEdgeLightColor, this.bottomNorthEastVertexLightColor, var20
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.bottomWestEdgeLightColor, this.bottomNorthWestVertexLightColor, this.bottomNorthEdgeLightColor, var20
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.5F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.5F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.5F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.5F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.5F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.5F;
+            }
+
             this.vertex1R *= var9;
             this.vertex1G *= var9;
             this.vertex1B *= var9;
@@ -3640,106 +3574,87 @@ public class BlockRenderer {
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3 + 1, var4, 1)) {
-            if (this.ambientOcclusionLevel > 0) {
-                if (this.maxY >= 1.0) {
-                    var3++;
-                }
-
-                this.topWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
-                this.topEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
-                this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
-                this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
-                this.topWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
-                this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-                this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
-                this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-                if (!this.topNorthEdgeTranslucent && !this.topWestEdgeTranslucent) {
-                    this.topNorthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
-                    this.topNorthWestVertexLightColor = this.topWestEdgeLightColor;
-                } else {
-                    this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 - 1);
-                    this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 - 1);
-                }
-
-                if (!this.topNorthEdgeTranslucent && !this.topEastEdgeTranslucent) {
-                    this.topNorthEastVertexAmbientOcclusionLight = this.topEastEdgeAmbientOcclusionLight;
-                    this.topNorthEastVertexLightColor = this.topEastEdgeLightColor;
-                } else {
-                    this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 - 1);
-                    this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 - 1);
-                }
-
-                if (!this.topSouthEdgeTranslucent && !this.topWestEdgeTranslucent) {
-                    this.topSouthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
-                    this.topSouthWestVertexLightColor = this.topWestEdgeLightColor;
-                } else {
-                    this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 + 1);
-                    this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 + 1);
-                }
-
-                if (!this.topSouthEdgeTranslucent && !this.topEastEdgeTranslucent) {
-                    this.topSouthEastVertexAmbientOcclusionLight = this.topEastEdgeAmbientOcclusionLight;
-                    this.topSouthEastVertexLightColor = this.topEastEdgeLightColor;
-                } else {
-                    this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 + 1);
-                    this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 + 1);
-                }
-
-                if (this.maxY >= 1.0) {
-                    var3--;
-                }
-
-                var12 = (
-                        this.topSouthWestVertexAmbientOcclusionLight
-                            + this.topWestEdgeAmbientOcclusionLight
-                            + this.topSouthEdgeAmbientOcclusionLight
-                            + this.topFaceAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                var9 = (
-                        this.topSouthEdgeAmbientOcclusionLight
-                            + this.topFaceAmbientOcclusionLight
-                            + this.topSouthEastVertexAmbientOcclusionLight
-                            + this.topEastEdgeAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                var10 = (
-                        this.topFaceAmbientOcclusionLight
-                            + this.topNorthEdgeAmbientOcclusionLight
-                            + this.topEastEdgeAmbientOcclusionLight
-                            + this.topNorthEastVertexAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                var11 = (
-                        this.topWestEdgeAmbientOcclusionLight
-                            + this.topNorthWestVertexAmbientOcclusionLight
-                            + this.topFaceAmbientOcclusionLight
-                            + this.topNorthEdgeAmbientOcclusionLight
-                    )
-                    / 4.0F;
-                this.vertex4Brightness = this.interpolateLightColor(
-                    this.topSouthWestVertexLightColor, this.topWestEdgeLightColor, this.topSouthEdgeLightColor, var24
-                );
-                this.vertex1Brightness = this.interpolateLightColor(
-                    this.topSouthEdgeLightColor, this.topSouthEastVertexLightColor, this.topEastEdgeLightColor, var24
-                );
-                this.vertex2Brightness = this.interpolateLightColor(
-                    this.topNorthEdgeLightColor, this.topEastEdgeLightColor, this.topNorthEastVertexLightColor, var24
-                );
-                this.vertex3Brightness = this.interpolateLightColor(
-                    this.topWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var24
-                );
-            } else {
-                var12 = this.topFaceAmbientOcclusionLight;
-                var11 = this.topFaceAmbientOcclusionLight;
-                var10 = this.topFaceAmbientOcclusionLight;
-                var9 = this.topFaceAmbientOcclusionLight;
-                this.vertex1Brightness = this.vertex2Brightness = this.vertex3Brightness = this.vertex4Brightness = var24;
+            if (this.maxY >= 1.0) {
+                var3++;
             }
 
-            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var14 ? var5 : 1.0F;
-            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var14 ? var6 : 1.0F;
-            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var14 ? var7 : 1.0F;
+            this.topWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.topEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.topWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            boolean var47 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var52 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var57 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var62 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            if (!var62 && !var52) {
+                this.topNorthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
+                this.topNorthWestVertexLightColor = this.topWestEdgeLightColor;
+            } else {
+                this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 - 1);
+                this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var62 && !var47) {
+                this.topNorthEastVertexAmbientOcclusionLight = this.topEastEdgeAmbientOcclusionLight;
+                this.topNorthEastVertexLightColor = this.topEastEdgeLightColor;
+            } else {
+                this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 - 1);
+                this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var57 && !var52) {
+                this.topSouthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
+                this.topSouthWestVertexLightColor = this.topWestEdgeLightColor;
+            } else {
+                this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 + 1);
+                this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var57 && !var47) {
+                this.topSouthEastVertexAmbientOcclusionLight = this.topEastEdgeAmbientOcclusionLight;
+                this.topSouthEastVertexLightColor = this.topEastEdgeLightColor;
+            } else {
+                this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 + 1);
+                this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.maxY >= 1.0) {
+                var3--;
+            }
+
+            int var67 = var14;
+            if (this.maxY >= 1.0 || !this.world.isSolidRender(var2, var3 + 1, var4)) {
+                var67 = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            }
+
+            float var72 = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            var12 = (this.topSouthWestVertexAmbientOcclusionLight + this.topWestEdgeAmbientOcclusionLight + this.topSouthEdgeAmbientOcclusionLight + var72)
+                / 4.0F;
+            var9 = (this.topSouthEdgeAmbientOcclusionLight + var72 + this.topSouthEastVertexAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight)
+                / 4.0F;
+            var10 = (var72 + this.topNorthEdgeAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight + this.topNorthEastVertexAmbientOcclusionLight)
+                / 4.0F;
+            var11 = (this.topWestEdgeAmbientOcclusionLight + this.topNorthWestVertexAmbientOcclusionLight + var72 + this.topNorthEdgeAmbientOcclusionLight)
+                / 4.0F;
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.topSouthWestVertexLightColor, this.topWestEdgeLightColor, this.topSouthEdgeLightColor, var67
+            );
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.topSouthEdgeLightColor, this.topSouthEastVertexLightColor, this.topEastEdgeLightColor, var67
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.topNorthEdgeLightColor, this.topEastEdgeLightColor, this.topNorthEastVertexLightColor, var67
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.topWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var67
+            );
+            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5;
+            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6;
+            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7;
             this.vertex1R *= var9;
             this.vertex1G *= var9;
             this.vertex1B *= var9;
@@ -3757,209 +3672,104 @@ public class BlockRenderer {
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3, var4 - 1, 2)) {
-            if (this.ambientOcclusionLevel > 0) {
-                if (this.minZ <= 0.0) {
-                    var4--;
-                }
-
-                this.northWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
-                this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
-                this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
-                this.northEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-                this.northWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
-                this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
-                this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-                this.northEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
-                if (!this.northWestEdgeTranslucent && !this.bottomNorthEdgeTranslucent) {
-                    this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
-                    this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
-                } else {
-                    this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 - 1, var4);
-                    this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 - 1, var4);
-                }
-
-                if (!this.northWestEdgeTranslucent && !this.topNorthEdgeTranslucent) {
-                    this.topNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
-                    this.topNorthWestVertexLightColor = this.northWestEdgeLightColor;
-                } else {
-                    this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 + 1, var4);
-                    this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 + 1, var4);
-                }
-
-                if (!this.northEastEdgeTranslucent && !this.bottomNorthEdgeTranslucent) {
-                    this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
-                    this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
-                } else {
-                    this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 - 1, var4);
-                    this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 - 1, var4);
-                }
-
-                if (!this.northEastEdgeTranslucent && !this.topNorthEdgeTranslucent) {
-                    this.topNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
-                    this.topNorthEastVertexLightColor = this.northEastEdgeLightColor;
-                } else {
-                    this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 + 1, var4);
-                    this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 + 1, var4);
-                }
-
-                if (this.minZ <= 0.0) {
-                    var4++;
-                }
-
-                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
-                    float var27 = (
-                            this.northWestEdgeAmbientOcclusionLight
-                                + this.topNorthWestVertexAmbientOcclusionLight
-                                + this.northFaceAmbientOcclusionLight
-                                + this.topNorthEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var28 = (
-                            this.northFaceAmbientOcclusionLight
-                                + this.topNorthEdgeAmbientOcclusionLight
-                                + this.northEastEdgeAmbientOcclusionLight
-                                + this.topNorthEastVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var29 = (
-                            this.bottomNorthEdgeAmbientOcclusionLight
-                                + this.northFaceAmbientOcclusionLight
-                                + this.bottomNorthEastVertexAmbientOcclusionLight
-                                + this.northEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var30 = (
-                            this.bottomNorthWestVertexAmbientOcclusionLight
-                                + this.northWestEdgeAmbientOcclusionLight
-                                + this.bottomNorthEdgeAmbientOcclusionLight
-                                + this.northFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var9 = (float)(
-                        var27 * this.maxY * (1.0 - this.minX)
-                            + var28 * this.minY * this.minX
-                            + var29 * (1.0 - this.maxY) * this.minX
-                            + var30 * (1.0 - this.maxY) * (1.0 - this.minX)
-                    );
-                    var10 = (float)(
-                        var27 * this.maxY * (1.0 - this.maxX)
-                            + var28 * this.maxY * this.maxX
-                            + var29 * (1.0 - this.maxY) * this.maxX
-                            + var30 * (1.0 - this.maxY) * (1.0 - this.maxX)
-                    );
-                    var11 = (float)(
-                        var27 * this.minY * (1.0 - this.maxX)
-                            + var28 * this.minY * this.maxX
-                            + var29 * (1.0 - this.minY) * this.maxX
-                            + var30 * (1.0 - this.minY) * (1.0 - this.maxX)
-                    );
-                    var12 = (float)(
-                        var27 * this.minY * (1.0 - this.minX)
-                            + var28 * this.minY * this.minX
-                            + var29 * (1.0 - this.minY) * this.minX
-                            + var30 * (1.0 - this.minY) * (1.0 - this.minX)
-                    );
-                    int var31 = this.interpolateLightColor(this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var22);
-                    int var32 = this.interpolateLightColor(this.topNorthEdgeLightColor, this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, var22);
-                    int var33 = this.interpolateLightColor(
-                        this.bottomNorthEdgeLightColor, this.bottomNorthEastVertexLightColor, this.northEastEdgeLightColor, var22
-                    );
-                    int var34 = this.interpolateLightColor(
-                        this.bottomNorthWestVertexLightColor, this.northWestEdgeLightColor, this.bottomNorthEdgeLightColor, var22
-                    );
-                    this.vertex1Brightness = this.getVertexBrightness(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.maxY * (1.0 - this.minX),
-                        this.maxY * this.minX,
-                        (1.0 - this.maxY) * this.minX,
-                        (1.0 - this.maxY) * (1.0 - this.minX)
-                    );
-                    this.vertex2Brightness = this.getVertexBrightness(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.maxY * (1.0 - this.maxX),
-                        this.maxY * this.maxX,
-                        (1.0 - this.maxY) * this.maxX,
-                        (1.0 - this.maxY) * (1.0 - this.maxX)
-                    );
-                    this.vertex3Brightness = this.getVertexBrightness(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.minY * (1.0 - this.maxX),
-                        this.minY * this.maxX,
-                        (1.0 - this.minY) * this.maxX,
-                        (1.0 - this.minY) * (1.0 - this.maxX)
-                    );
-                    this.vertex4Brightness = this.getVertexBrightness(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.minY * (1.0 - this.minX),
-                        this.minY * this.minX,
-                        (1.0 - this.minY) * this.minX,
-                        (1.0 - this.minY) * (1.0 - this.minX)
-                    );
-                } else {
-                    var9 = (
-                            this.northWestEdgeAmbientOcclusionLight
-                                + this.topNorthWestVertexAmbientOcclusionLight
-                                + this.northFaceAmbientOcclusionLight
-                                + this.topNorthEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var10 = (
-                            this.northFaceAmbientOcclusionLight
-                                + this.topNorthEdgeAmbientOcclusionLight
-                                + this.northEastEdgeAmbientOcclusionLight
-                                + this.topNorthEastVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var11 = (
-                            this.bottomNorthEdgeAmbientOcclusionLight
-                                + this.northFaceAmbientOcclusionLight
-                                + this.bottomNorthEastVertexAmbientOcclusionLight
-                                + this.northEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var12 = (
-                            this.bottomNorthWestVertexAmbientOcclusionLight
-                                + this.northWestEdgeAmbientOcclusionLight
-                                + this.bottomNorthEdgeAmbientOcclusionLight
-                                + this.northFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    this.vertex1Brightness = this.interpolateLightColor(
-                        this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var22
-                    );
-                    this.vertex2Brightness = this.interpolateLightColor(
-                        this.topNorthEdgeLightColor, this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, var22
-                    );
-                    this.vertex3Brightness = this.interpolateLightColor(
-                        this.bottomNorthEdgeLightColor, this.bottomNorthEastVertexLightColor, this.northEastEdgeLightColor, var22
-                    );
-                    this.vertex4Brightness = this.interpolateLightColor(
-                        this.bottomNorthWestVertexLightColor, this.northWestEdgeLightColor, this.bottomNorthEdgeLightColor, var22
-                    );
-                }
-            } else {
-                var12 = this.northFaceAmbientOcclusionLight;
-                var11 = this.northFaceAmbientOcclusionLight;
-                var10 = this.northFaceAmbientOcclusionLight;
-                var9 = this.northFaceAmbientOcclusionLight;
-                this.vertex1Brightness = this.vertex2Brightness = this.vertex3Brightness = this.vertex4Brightness = var22;
+            if (this.minZ <= 0.0) {
+                var4--;
             }
 
-            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = (var15 ? var5 : 1.0F) * 0.8F;
-            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = (var15 ? var6 : 1.0F) * 0.8F;
-            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = (var15 ? var7 : 1.0F) * 0.8F;
+            this.northWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.northEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            this.northWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            this.northEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            boolean var48 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            boolean var53 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var58 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            boolean var63 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var53 && !var63) {
+                this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 - 1, var4);
+                this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var53 && !var58) {
+                this.topNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.topNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 + 1, var4);
+                this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var48 && !var63) {
+                this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 - 1, var4);
+                this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var48 && !var58) {
+                this.topNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.topNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 + 1, var4);
+                this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.minZ <= 0.0) {
+                var4++;
+            }
+
+            int var68 = var14;
+            if (this.minZ <= 0.0 || !this.world.isSolidRender(var2, var3, var4 - 1)) {
+                var68 = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            }
+
+            float var73 = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            var9 = (this.northWestEdgeAmbientOcclusionLight + this.topNorthWestVertexAmbientOcclusionLight + var73 + this.topNorthEdgeAmbientOcclusionLight)
+                / 4.0F;
+            var10 = (var73 + this.topNorthEdgeAmbientOcclusionLight + this.northEastEdgeAmbientOcclusionLight + this.topNorthEastVertexAmbientOcclusionLight)
+                / 4.0F;
+            var11 = (
+                    this.bottomNorthEdgeAmbientOcclusionLight
+                        + var73
+                        + this.bottomNorthEastVertexAmbientOcclusionLight
+                        + this.northEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            var12 = (
+                    this.bottomNorthWestVertexAmbientOcclusionLight
+                        + this.northWestEdgeAmbientOcclusionLight
+                        + this.bottomNorthEdgeAmbientOcclusionLight
+                        + var73
+                )
+                / 4.0F;
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var68
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.topNorthEdgeLightColor, this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, var68
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.bottomNorthEdgeLightColor, this.bottomNorthEastVertexLightColor, this.northEastEdgeLightColor, var68
+            );
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.bottomNorthWestVertexLightColor, this.northWestEdgeLightColor, this.bottomNorthEdgeLightColor, var68
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.8F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.8F;
+            }
+
             this.vertex1R *= var9;
             this.vertex1G *= var9;
             this.vertex1B *= var9;
@@ -3972,9 +3782,9 @@ public class BlockRenderer {
             this.vertex4R *= var12;
             this.vertex4G *= var12;
             this.vertex4B *= var12;
-            Sprite var59 = this.getSprite(var1, this.world, var2, var3, var4, 2);
-            this.tesselateNorthFace(var1, var2, var3, var4, var59);
-            if (fancyGraphics && var59.getName().equals("grass_side") && !this.hasForcedSprite()) {
+            Sprite var22 = this.getSprite(var1, this.world, var2, var3, var4, 2);
+            this.tesselateNorthFace(var1, var2, var3, var4, var22);
+            if (fancyGraphics && var22.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -3994,209 +3804,104 @@ public class BlockRenderer {
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3, var4 + 1, 3)) {
-            if (this.ambientOcclusionLevel > 0) {
-                if (this.maxZ >= 1.0) {
-                    var4++;
-                }
-
-                this.southWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
-                this.southEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-                this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
-                this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
-                this.southWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
-                this.southEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
-                this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
-                this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-                if (!this.southWestEdgeTranslucent && !this.bottomSouthEdgeTranslucent) {
-                    this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
-                    this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
-                } else {
-                    this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 - 1, var4);
-                    this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 - 1, var4);
-                }
-
-                if (!this.southWestEdgeTranslucent && !this.topSouthEdgeTranslucent) {
-                    this.topSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
-                    this.topSouthWestVertexLightColor = this.southWestEdgeLightColor;
-                } else {
-                    this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 + 1, var4);
-                    this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 + 1, var4);
-                }
-
-                if (!this.southEastEdgeTranslucent && !this.bottomSouthEdgeTranslucent) {
-                    this.bottomSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
-                    this.bottomSouthEastVertexLightColor = this.southEastEdgeLightColor;
-                } else {
-                    this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 - 1, var4);
-                    this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 - 1, var4);
-                }
-
-                if (!this.southEastEdgeTranslucent && !this.topSouthEdgeTranslucent) {
-                    this.topSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
-                    this.topSouthEastVertexLightColor = this.southEastEdgeLightColor;
-                } else {
-                    this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 + 1, var4);
-                    this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 + 1, var4);
-                }
-
-                if (this.maxZ >= 1.0) {
-                    var4--;
-                }
-
-                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
-                    float var60 = (
-                            this.southWestEdgeAmbientOcclusionLight
-                                + this.topSouthWestVertexAmbientOcclusionLight
-                                + this.southFaceAmbientOcclusionLight
-                                + this.topSouthEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var66 = (
-                            this.southFaceAmbientOcclusionLight
-                                + this.topSouthEdgeAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                                + this.topSouthEastVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var69 = (
-                            this.bottomSouthEdgeAmbientOcclusionLight
-                                + this.southFaceAmbientOcclusionLight
-                                + this.bottomSouthEastVertexAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var72 = (
-                            this.bottomSouthWestVertexAmbientOcclusionLight
-                                + this.southWestEdgeAmbientOcclusionLight
-                                + this.bottomSouthEdgeAmbientOcclusionLight
-                                + this.southFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var9 = (float)(
-                        var60 * this.maxY * (1.0 - this.minX)
-                            + var66 * this.maxY * this.minX
-                            + var69 * (1.0 - this.maxY) * this.minX
-                            + var72 * (1.0 - this.maxY) * (1.0 - this.minX)
-                    );
-                    var10 = (float)(
-                        var60 * this.minY * (1.0 - this.minX)
-                            + var66 * this.minY * this.minX
-                            + var69 * (1.0 - this.minY) * this.minX
-                            + var72 * (1.0 - this.minY) * (1.0 - this.minX)
-                    );
-                    var11 = (float)(
-                        var60 * this.minY * (1.0 - this.maxX)
-                            + var66 * this.minY * this.maxX
-                            + var69 * (1.0 - this.minY) * this.maxX
-                            + var72 * (1.0 - this.minY) * (1.0 - this.maxX)
-                    );
-                    var12 = (float)(
-                        var60 * this.maxY * (1.0 - this.maxX)
-                            + var66 * this.maxY * this.maxX
-                            + var69 * (1.0 - this.maxY) * this.maxX
-                            + var72 * (1.0 - this.maxY) * (1.0 - this.maxX)
-                    );
-                    int var75 = this.interpolateLightColor(this.southWestEdgeLightColor, this.topSouthWestVertexLightColor, this.topSouthEdgeLightColor, var25);
-                    int var78 = this.interpolateLightColor(this.topSouthEdgeLightColor, this.southEastEdgeLightColor, this.topSouthEastVertexLightColor, var25);
-                    int var81 = this.interpolateLightColor(
-                        this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var25
-                    );
-                    int var84 = this.interpolateLightColor(
-                        this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, this.bottomSouthEdgeLightColor, var25
-                    );
-                    this.vertex1Brightness = this.getVertexBrightness(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.maxY * (1.0 - this.minX),
-                        (1.0 - this.maxY) * (1.0 - this.minX),
-                        (1.0 - this.maxY) * this.minX,
-                        this.maxY * this.minX
-                    );
-                    this.vertex2Brightness = this.getVertexBrightness(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.minY * (1.0 - this.minX),
-                        (1.0 - this.minY) * (1.0 - this.minX),
-                        (1.0 - this.minY) * this.minX,
-                        this.minY * this.minX
-                    );
-                    this.vertex3Brightness = this.getVertexBrightness(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.minY * (1.0 - this.maxX),
-                        (1.0 - this.minY) * (1.0 - this.maxX),
-                        (1.0 - this.minY) * this.maxX,
-                        this.minY * this.maxX
-                    );
-                    this.vertex4Brightness = this.getVertexBrightness(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.maxY * (1.0 - this.maxX),
-                        (1.0 - this.maxY) * (1.0 - this.maxX),
-                        (1.0 - this.maxY) * this.maxX,
-                        this.maxY * this.maxX
-                    );
-                } else {
-                    var9 = (
-                            this.southWestEdgeAmbientOcclusionLight
-                                + this.topSouthWestVertexAmbientOcclusionLight
-                                + this.southFaceAmbientOcclusionLight
-                                + this.topSouthEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var12 = (
-                            this.southFaceAmbientOcclusionLight
-                                + this.topSouthEdgeAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                                + this.topSouthEastVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var11 = (
-                            this.bottomSouthEdgeAmbientOcclusionLight
-                                + this.southFaceAmbientOcclusionLight
-                                + this.bottomSouthEastVertexAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var10 = (
-                            this.bottomSouthWestVertexAmbientOcclusionLight
-                                + this.southWestEdgeAmbientOcclusionLight
-                                + this.bottomSouthEdgeAmbientOcclusionLight
-                                + this.southFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    this.vertex1Brightness = this.interpolateLightColor(
-                        this.southWestEdgeLightColor, this.topSouthWestVertexLightColor, this.topSouthEdgeLightColor, var25
-                    );
-                    this.vertex4Brightness = this.interpolateLightColor(
-                        this.topSouthEdgeLightColor, this.southEastEdgeLightColor, this.topSouthEastVertexLightColor, var25
-                    );
-                    this.vertex3Brightness = this.interpolateLightColor(
-                        this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var25
-                    );
-                    this.vertex2Brightness = this.interpolateLightColor(
-                        this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, this.bottomSouthEdgeLightColor, var25
-                    );
-                }
-            } else {
-                var12 = this.southFaceAmbientOcclusionLight;
-                var11 = this.southFaceAmbientOcclusionLight;
-                var10 = this.southFaceAmbientOcclusionLight;
-                var9 = this.southFaceAmbientOcclusionLight;
-                this.vertex1Brightness = this.vertex2Brightness = this.vertex3Brightness = this.vertex4Brightness = var25;
+            if (this.maxZ >= 1.0) {
+                var4++;
             }
 
-            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = (var16 ? var5 : 1.0F) * 0.8F;
-            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = (var16 ? var6 : 1.0F) * 0.8F;
-            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = (var16 ? var7 : 1.0F) * 0.8F;
+            this.southWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.southEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.southWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.southEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            boolean var49 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var54 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            boolean var59 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var64 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            if (!var54 && !var64) {
+                this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 - 1, var4);
+                this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var54 && !var59) {
+                this.topSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.topSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 + 1, var4);
+                this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var49 && !var64) {
+                this.bottomSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.bottomSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 - 1, var4);
+                this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var49 && !var59) {
+                this.topSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.topSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 + 1, var4);
+                this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.maxZ >= 1.0) {
+                var4--;
+            }
+
+            int var69 = var14;
+            if (this.maxZ >= 1.0 || !this.world.isSolidRender(var2, var3, var4 + 1)) {
+                var69 = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            }
+
+            float var74 = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            var9 = (this.southWestEdgeAmbientOcclusionLight + this.topSouthWestVertexAmbientOcclusionLight + var74 + this.topSouthEdgeAmbientOcclusionLight)
+                / 4.0F;
+            var12 = (var74 + this.topSouthEdgeAmbientOcclusionLight + this.southEastEdgeAmbientOcclusionLight + this.topSouthEastVertexAmbientOcclusionLight)
+                / 4.0F;
+            var11 = (
+                    this.bottomSouthEdgeAmbientOcclusionLight
+                        + var74
+                        + this.bottomSouthEastVertexAmbientOcclusionLight
+                        + this.southEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            var10 = (
+                    this.bottomSouthWestVertexAmbientOcclusionLight
+                        + this.southWestEdgeAmbientOcclusionLight
+                        + this.bottomSouthEdgeAmbientOcclusionLight
+                        + var74
+                )
+                / 4.0F;
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.southWestEdgeLightColor, this.topSouthWestVertexLightColor, this.topSouthEdgeLightColor, var69
+            );
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.topSouthEdgeLightColor, this.southEastEdgeLightColor, this.topSouthEastVertexLightColor, var69
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var69
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, this.bottomSouthEdgeLightColor, var69
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.8F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.8F;
+            }
+
             this.vertex1R *= var9;
             this.vertex1G *= var9;
             this.vertex1B *= var9;
@@ -4209,9 +3914,9 @@ public class BlockRenderer {
             this.vertex4R *= var12;
             this.vertex4G *= var12;
             this.vertex4B *= var12;
-            Sprite var61 = this.getSprite(var1, this.world, var2, var3, var4, 3);
+            Sprite var77 = this.getSprite(var1, this.world, var2, var3, var4, 3);
             this.tesselateSouthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 3));
-            if (fancyGraphics && var61.getName().equals("grass_side") && !this.hasForcedSprite()) {
+            if (fancyGraphics && var77.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -4231,209 +3936,104 @@ public class BlockRenderer {
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2 - 1, var3, var4, 4)) {
-            if (this.ambientOcclusionLevel > 0) {
-                if (this.minX <= 0.0) {
-                    var2--;
-                }
-
-                this.bottomWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
-                this.northWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
-                this.southWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-                this.topWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
-                this.bottomWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
-                this.northWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
-                this.southWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
-                this.topWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-                if (!this.northWestEdgeTranslucent && !this.bottomWestEdgeTranslucent) {
-                    this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
-                    this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
-                } else {
-                    this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 - 1);
-                    this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 - 1);
-                }
-
-                if (!this.southWestEdgeTranslucent && !this.bottomWestEdgeTranslucent) {
-                    this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
-                    this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
-                } else {
-                    this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 + 1);
-                    this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 + 1);
-                }
-
-                if (!this.northWestEdgeTranslucent && !this.topWestEdgeTranslucent) {
-                    this.topNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
-                    this.topNorthWestVertexLightColor = this.northWestEdgeLightColor;
-                } else {
-                    this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 - 1);
-                    this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 - 1);
-                }
-
-                if (!this.southWestEdgeTranslucent && !this.topWestEdgeTranslucent) {
-                    this.topSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
-                    this.topSouthWestVertexLightColor = this.southWestEdgeLightColor;
-                } else {
-                    this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 + 1);
-                    this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 + 1);
-                }
-
-                if (this.minX <= 0.0) {
-                    var2++;
-                }
-
-                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
-                    float var62 = (
-                            this.bottomWestEdgeAmbientOcclusionLight
-                                + this.bottomSouthWestVertexAmbientOcclusionLight
-                                + this.westFaceAmbientOcclusionLight
-                                + this.southWestEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var67 = (
-                            this.westFaceAmbientOcclusionLight
-                                + this.southWestEdgeAmbientOcclusionLight
-                                + this.topWestEdgeAmbientOcclusionLight
-                                + this.topSouthWestVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var70 = (
-                            this.northWestEdgeAmbientOcclusionLight
-                                + this.westFaceAmbientOcclusionLight
-                                + this.topNorthWestVertexAmbientOcclusionLight
-                                + this.topWestEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var73 = (
-                            this.bottomNorthWestVertexAmbientOcclusionLight
-                                + this.bottomWestEdgeAmbientOcclusionLight
-                                + this.northWestEdgeAmbientOcclusionLight
-                                + this.westFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var9 = (float)(
-                        var67 * this.maxY * this.maxZ
-                            + var70 * this.maxY * (1.0 - this.maxZ)
-                            + var73 * (1.0 - this.maxY) * (1.0 - this.maxZ)
-                            + var62 * (1.0 - this.maxY) * this.maxZ
-                    );
-                    var10 = (float)(
-                        var67 * this.maxY * this.minZ
-                            + var70 * this.maxY * (1.0 - this.minZ)
-                            + var73 * (1.0 - this.maxY) * (1.0 - this.minZ)
-                            + var62 * (1.0 - this.maxY) * this.minZ
-                    );
-                    var11 = (float)(
-                        var67 * this.minY * this.minZ
-                            + var70 * this.minY * (1.0 - this.minZ)
-                            + var73 * (1.0 - this.minY) * (1.0 - this.minZ)
-                            + var62 * (1.0 - this.minY) * this.minZ
-                    );
-                    var12 = (float)(
-                        var67 * this.minY * this.maxZ
-                            + var70 * this.minY * (1.0 - this.maxZ)
-                            + var73 * (1.0 - this.minY) * (1.0 - this.maxZ)
-                            + var62 * (1.0 - this.minY) * this.maxZ
-                    );
-                    int var76 = this.interpolateLightColor(
-                        this.bottomWestEdgeLightColor, this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, var20
-                    );
-                    int var79 = this.interpolateLightColor(this.southWestEdgeLightColor, this.topWestEdgeLightColor, this.topSouthWestVertexLightColor, var20);
-                    int var82 = this.interpolateLightColor(this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topWestEdgeLightColor, var20);
-                    int var85 = this.interpolateLightColor(
-                        this.bottomNorthWestVertexLightColor, this.bottomWestEdgeLightColor, this.northWestEdgeLightColor, var20
-                    );
-                    this.vertex1Brightness = this.getVertexBrightness(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.maxY * this.maxZ,
-                        this.maxY * (1.0 - this.maxZ),
-                        (1.0 - this.maxY) * (1.0 - this.maxZ),
-                        (1.0 - this.maxY) * this.maxZ
-                    );
-                    this.vertex2Brightness = this.getVertexBrightness(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.maxY * this.minZ,
-                        this.maxY * (1.0 - this.minZ),
-                        (1.0 - this.maxY) * (1.0 - this.minZ),
-                        (1.0 - this.maxY) * this.minZ
-                    );
-                    this.vertex3Brightness = this.getVertexBrightness(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.minY * this.minZ,
-                        this.minY * (1.0 - this.minZ),
-                        (1.0 - this.minY) * (1.0 - this.minZ),
-                        (1.0 - this.minY) * this.minZ
-                    );
-                    this.vertex4Brightness = this.getVertexBrightness(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.minY * this.maxZ,
-                        this.minY * (1.0 - this.maxZ),
-                        (1.0 - this.minY) * (1.0 - this.maxZ),
-                        (1.0 - this.minY) * this.maxZ
-                    );
-                } else {
-                    var12 = (
-                            this.bottomWestEdgeAmbientOcclusionLight
-                                + this.bottomSouthWestVertexAmbientOcclusionLight
-                                + this.westFaceAmbientOcclusionLight
-                                + this.southWestEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var9 = (
-                            this.westFaceAmbientOcclusionLight
-                                + this.southWestEdgeAmbientOcclusionLight
-                                + this.topWestEdgeAmbientOcclusionLight
-                                + this.topSouthWestVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var10 = (
-                            this.northWestEdgeAmbientOcclusionLight
-                                + this.westFaceAmbientOcclusionLight
-                                + this.topNorthWestVertexAmbientOcclusionLight
-                                + this.topWestEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var11 = (
-                            this.bottomNorthWestVertexAmbientOcclusionLight
-                                + this.bottomWestEdgeAmbientOcclusionLight
-                                + this.northWestEdgeAmbientOcclusionLight
-                                + this.westFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    this.vertex4Brightness = this.interpolateLightColor(
-                        this.bottomWestEdgeLightColor, this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, var20
-                    );
-                    this.vertex1Brightness = this.interpolateLightColor(
-                        this.southWestEdgeLightColor, this.topWestEdgeLightColor, this.topSouthWestVertexLightColor, var20
-                    );
-                    this.vertex2Brightness = this.interpolateLightColor(
-                        this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topWestEdgeLightColor, var20
-                    );
-                    this.vertex3Brightness = this.interpolateLightColor(
-                        this.bottomNorthWestVertexLightColor, this.bottomWestEdgeLightColor, this.northWestEdgeLightColor, var20
-                    );
-                }
-            } else {
-                var12 = this.westFaceAmbientOcclusionLight;
-                var11 = this.westFaceAmbientOcclusionLight;
-                var10 = this.westFaceAmbientOcclusionLight;
-                var9 = this.westFaceAmbientOcclusionLight;
-                this.vertex1Brightness = this.vertex2Brightness = this.vertex3Brightness = this.vertex4Brightness = var20;
+            if (this.minX <= 0.0) {
+                var2--;
             }
 
-            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = (var17 ? var5 : 1.0F) * 0.6F;
-            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = (var17 ? var6 : 1.0F) * 0.6F;
-            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = (var17 ? var7 : 1.0F) * 0.6F;
+            this.bottomWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.northWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.southWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            this.topWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.bottomWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.northWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.southWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.topWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            boolean var50 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var55 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var60 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var65 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            if (!var60 && !var55) {
+                this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 - 1);
+                this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var65 && !var55) {
+                this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 + 1);
+                this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var60 && !var50) {
+                this.topNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.topNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 - 1);
+                this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var65 && !var50) {
+                this.topSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.topSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 + 1);
+                this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.minX <= 0.0) {
+                var2++;
+            }
+
+            int var70 = var14;
+            if (this.minX <= 0.0 || !this.world.isSolidRender(var2 - 1, var3, var4)) {
+                var70 = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            }
+
+            float var75 = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            var12 = (
+                    this.bottomWestEdgeAmbientOcclusionLight
+                        + this.bottomSouthWestVertexAmbientOcclusionLight
+                        + var75
+                        + this.southWestEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            var9 = (var75 + this.southWestEdgeAmbientOcclusionLight + this.topWestEdgeAmbientOcclusionLight + this.topSouthWestVertexAmbientOcclusionLight)
+                / 4.0F;
+            var10 = (this.northWestEdgeAmbientOcclusionLight + var75 + this.topNorthWestVertexAmbientOcclusionLight + this.topWestEdgeAmbientOcclusionLight)
+                / 4.0F;
+            var11 = (
+                    this.bottomNorthWestVertexAmbientOcclusionLight
+                        + this.bottomWestEdgeAmbientOcclusionLight
+                        + this.northWestEdgeAmbientOcclusionLight
+                        + var75
+                )
+                / 4.0F;
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.bottomWestEdgeLightColor, this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, var70
+            );
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.southWestEdgeLightColor, this.topWestEdgeLightColor, this.topSouthWestVertexLightColor, var70
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topWestEdgeLightColor, var70
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.bottomNorthWestVertexLightColor, this.bottomWestEdgeLightColor, this.northWestEdgeLightColor, var70
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.6F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.6F;
+            }
+
             this.vertex1R *= var9;
             this.vertex1G *= var9;
             this.vertex1B *= var9;
@@ -4446,9 +4046,9 @@ public class BlockRenderer {
             this.vertex4R *= var12;
             this.vertex4G *= var12;
             this.vertex4B *= var12;
-            Sprite var63 = this.getSprite(var1, this.world, var2, var3, var4, 4);
-            this.tesselateWestFace(var1, var2, var3, var4, var63);
-            if (fancyGraphics && var63.getName().equals("grass_side") && !this.hasForcedSprite()) {
+            Sprite var78 = this.getSprite(var1, this.world, var2, var3, var4, 4);
+            this.tesselateWestFace(var1, var2, var3, var4, var78);
+            if (fancyGraphics && var78.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;
@@ -4468,209 +4068,104 @@ public class BlockRenderer {
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2 + 1, var3, var4, 5)) {
-            if (this.ambientOcclusionLevel > 0) {
-                if (this.maxX >= 1.0) {
-                    var2++;
-                }
-
-                this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
-                this.northEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
-                this.southEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-                this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
-                this.bottomEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
-                this.northEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
-                this.southEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
-                this.topEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-                if (!this.bottomEastEdgeTranslucent && !this.northEastEdgeTranslucent) {
-                    this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
-                    this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
-                } else {
-                    this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 - 1);
-                    this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 - 1);
-                }
-
-                if (!this.bottomEastEdgeTranslucent && !this.southEastEdgeTranslucent) {
-                    this.bottomSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
-                    this.bottomSouthEastVertexLightColor = this.southEastEdgeLightColor;
-                } else {
-                    this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 + 1);
-                    this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 + 1);
-                }
-
-                if (!this.topEastEdgeTranslucent && !this.northEastEdgeTranslucent) {
-                    this.topNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
-                    this.topNorthEastVertexLightColor = this.northEastEdgeLightColor;
-                } else {
-                    this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 - 1);
-                    this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 - 1);
-                }
-
-                if (!this.topEastEdgeTranslucent && !this.southEastEdgeTranslucent) {
-                    this.topSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
-                    this.topSouthEastVertexLightColor = this.southEastEdgeLightColor;
-                } else {
-                    this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 + 1);
-                    this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 + 1);
-                }
-
-                if (this.maxX >= 1.0) {
-                    var2--;
-                }
-
-                if (this.maxAmbientOcclusion && this.minecraft.options.ambientOcclusion >= 2) {
-                    float var64 = (
-                            this.bottomEastEdgeAmbientOcclusionLight
-                                + this.bottomSouthEastVertexAmbientOcclusionLight
-                                + this.eastFaceAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var68 = (
-                            this.bottomNorthEastVertexAmbientOcclusionLight
-                                + this.bottomEastEdgeAmbientOcclusionLight
-                                + this.northEastEdgeAmbientOcclusionLight
-                                + this.eastFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var71 = (
-                            this.northEastEdgeAmbientOcclusionLight
-                                + this.eastFaceAmbientOcclusionLight
-                                + this.topNorthEastVertexAmbientOcclusionLight
-                                + this.topEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    float var74 = (
-                            this.eastFaceAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                                + this.topEastEdgeAmbientOcclusionLight
-                                + this.topSouthEastVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var9 = (float)(
-                        var64 * (1.0 - this.minY) * this.maxZ
-                            + var68 * (1.0 - this.minY) * (1.0 - this.maxZ)
-                            + var71 * this.minY * (1.0 - this.maxZ)
-                            + var74 * this.minY * this.maxZ
-                    );
-                    var10 = (float)(
-                        var64 * (1.0 - this.minY) * this.minZ
-                            + var68 * (1.0 - this.minY) * (1.0 - this.minZ)
-                            + var71 * this.minY * (1.0 - this.minZ)
-                            + var74 * this.minY * this.minZ
-                    );
-                    var11 = (float)(
-                        var64 * (1.0 - this.maxY) * this.minZ
-                            + var68 * (1.0 - this.maxY) * (1.0 - this.minZ)
-                            + var71 * this.maxY * (1.0 - this.minZ)
-                            + var74 * this.maxY * this.minZ
-                    );
-                    var12 = (float)(
-                        var64 * (1.0 - this.maxY) * this.maxZ
-                            + var68 * (1.0 - this.maxY) * (1.0 - this.maxZ)
-                            + var71 * this.maxY * (1.0 - this.maxZ)
-                            + var74 * this.maxY * this.maxZ
-                    );
-                    int var77 = this.interpolateLightColor(
-                        this.bottomEastEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var23
-                    );
-                    int var80 = this.interpolateLightColor(this.southEastEdgeLightColor, this.topEastEdgeLightColor, this.topSouthEastVertexLightColor, var23);
-                    int var83 = this.interpolateLightColor(this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, this.topEastEdgeLightColor, var23);
-                    int var86 = this.interpolateLightColor(
-                        this.bottomNorthEastVertexLightColor, this.bottomEastEdgeLightColor, this.northEastEdgeLightColor, var23
-                    );
-                    this.vertex1Brightness = this.getVertexBrightness(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.minY) * this.maxZ,
-                        (1.0 - this.minY) * (1.0 - this.maxZ),
-                        this.minY * (1.0 - this.maxZ),
-                        this.minY * this.maxZ
-                    );
-                    this.vertex2Brightness = this.getVertexBrightness(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.minY) * this.minZ,
-                        (1.0 - this.minY) * (1.0 - this.minZ),
-                        this.minY * (1.0 - this.minZ),
-                        this.minY * this.minZ
-                    );
-                    this.vertex3Brightness = this.getVertexBrightness(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.maxY) * this.minZ,
-                        (1.0 - this.maxY) * (1.0 - this.minZ),
-                        this.maxY * (1.0 - this.minZ),
-                        this.maxY * this.minZ
-                    );
-                    this.vertex4Brightness = this.getVertexBrightness(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.maxY) * this.maxZ,
-                        (1.0 - this.maxY) * (1.0 - this.maxZ),
-                        this.maxY * (1.0 - this.maxZ),
-                        this.maxY * this.maxZ
-                    );
-                } else {
-                    var9 = (
-                            this.bottomEastEdgeAmbientOcclusionLight
-                                + this.bottomSouthEastVertexAmbientOcclusionLight
-                                + this.eastFaceAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var10 = (
-                            this.bottomNorthEastVertexAmbientOcclusionLight
-                                + this.bottomEastEdgeAmbientOcclusionLight
-                                + this.northEastEdgeAmbientOcclusionLight
-                                + this.eastFaceAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var11 = (
-                            this.northEastEdgeAmbientOcclusionLight
-                                + this.eastFaceAmbientOcclusionLight
-                                + this.topNorthEastVertexAmbientOcclusionLight
-                                + this.topEastEdgeAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    var12 = (
-                            this.eastFaceAmbientOcclusionLight
-                                + this.southEastEdgeAmbientOcclusionLight
-                                + this.topEastEdgeAmbientOcclusionLight
-                                + this.topSouthEastVertexAmbientOcclusionLight
-                        )
-                        / 4.0F;
-                    this.vertex1Brightness = this.interpolateLightColor(
-                        this.bottomEastEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var23
-                    );
-                    this.vertex4Brightness = this.interpolateLightColor(
-                        this.southEastEdgeLightColor, this.topEastEdgeLightColor, this.topSouthEastVertexLightColor, var23
-                    );
-                    this.vertex3Brightness = this.interpolateLightColor(
-                        this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, this.topEastEdgeLightColor, var23
-                    );
-                    this.vertex2Brightness = this.interpolateLightColor(
-                        this.bottomNorthEastVertexLightColor, this.bottomEastEdgeLightColor, this.northEastEdgeLightColor, var23
-                    );
-                }
-            } else {
-                var12 = this.eastFaceAmbientOcclusionLight;
-                var11 = this.eastFaceAmbientOcclusionLight;
-                var10 = this.eastFaceAmbientOcclusionLight;
-                var9 = this.eastFaceAmbientOcclusionLight;
-                this.vertex1Brightness = this.vertex2Brightness = this.vertex3Brightness = this.vertex4Brightness = var23;
+            if (this.maxX >= 1.0) {
+                var2++;
             }
 
-            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = (var18 ? var5 : 1.0F) * 0.6F;
-            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = (var18 ? var6 : 1.0F) * 0.6F;
-            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = (var18 ? var7 : 1.0F) * 0.6F;
+            this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.northEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.southEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.bottomEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.northEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.southEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.topEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            boolean var51 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var56 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var61 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var66 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            if (!var56 && !var66) {
+                this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 - 1);
+                this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var56 && !var61) {
+                this.bottomSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.bottomSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 + 1);
+                this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var51 && !var66) {
+                this.topNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.topNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 - 1);
+                this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var51 && !var61) {
+                this.topSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.topSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 + 1);
+                this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.maxX >= 1.0) {
+                var2--;
+            }
+
+            int var71 = var14;
+            if (this.maxX >= 1.0 || !this.world.isSolidRender(var2 + 1, var3, var4)) {
+                var71 = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            }
+
+            float var76 = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            var9 = (
+                    this.bottomEastEdgeAmbientOcclusionLight
+                        + this.bottomSouthEastVertexAmbientOcclusionLight
+                        + var76
+                        + this.southEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            var10 = (
+                    this.bottomNorthEastVertexAmbientOcclusionLight
+                        + this.bottomEastEdgeAmbientOcclusionLight
+                        + this.northEastEdgeAmbientOcclusionLight
+                        + var76
+                )
+                / 4.0F;
+            var11 = (this.northEastEdgeAmbientOcclusionLight + var76 + this.topNorthEastVertexAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight)
+                / 4.0F;
+            var12 = (var76 + this.southEastEdgeAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight + this.topSouthEastVertexAmbientOcclusionLight)
+                / 4.0F;
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.bottomEastEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var71
+            );
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.southEastEdgeLightColor, this.topEastEdgeLightColor, this.topSouthEastVertexLightColor, var71
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, this.topEastEdgeLightColor, var71
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.bottomNorthEastVertexLightColor, this.bottomEastEdgeLightColor, this.northEastEdgeLightColor, var71
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.6F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.6F;
+            }
+
             this.vertex1R *= var9;
             this.vertex1G *= var9;
             this.vertex1B *= var9;
@@ -4683,9 +4178,1021 @@ public class BlockRenderer {
             this.vertex4R *= var12;
             this.vertex4G *= var12;
             this.vertex4B *= var12;
-            Sprite var65 = this.getSprite(var1, this.world, var2, var3, var4, 5);
-            this.tesselateEastFace(var1, var2, var3, var4, var65);
-            if (fancyGraphics && var65.getName().equals("grass_side") && !this.hasForcedSprite()) {
+            Sprite var79 = this.getSprite(var1, this.world, var2, var3, var4, 5);
+            this.tesselateEastFace(var1, var2, var3, var4, var79);
+            if (fancyGraphics && var79.getName().equals("grass_side") && !this.hasForcedSprite()) {
+                this.vertex1R *= var5;
+                this.vertex2R *= var5;
+                this.vertex3R *= var5;
+                this.vertex4R *= var5;
+                this.vertex1G *= var6;
+                this.vertex2G *= var6;
+                this.vertex3G *= var6;
+                this.vertex4G *= var6;
+                this.vertex1B *= var7;
+                this.vertex2B *= var7;
+                this.vertex3B *= var7;
+                this.vertex4B *= var7;
+                this.tesselateEastFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
+            }
+
+            var8 = true;
+        }
+
+        this.ambientOcclusion = false;
+        return var8;
+    }
+
+    public boolean tesselateWithMaxAmbientOcclusion(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
+        this.ambientOcclusion = true;
+        boolean var8 = false;
+        float var9 = 0.0F;
+        float var10 = 0.0F;
+        float var11 = 0.0F;
+        float var12 = 0.0F;
+        boolean var13 = true;
+        int var14 = var1.getLightColor(this.world, var2, var3, var4);
+        Tesselator var15 = Tesselator.INSTANCE;
+        var15.brightness(983055);
+        if (this.getTopSprite(var1).getName().equals("grass_top")) {
+            var13 = false;
+        } else if (this.hasForcedSprite()) {
+            var13 = false;
+        }
+
+        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3 - 1, var4, 0)) {
+            if (this.minY <= 0.0) {
+                var3--;
+            }
+
+            this.bottomWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.bottomEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            this.bottomWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            boolean var16 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var17 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var18 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            boolean var19 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var19 && !var17) {
+                this.bottomNorthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
+                this.bottomNorthWestVertexLightColor = this.bottomWestEdgeLightColor;
+            } else {
+                this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 - 1);
+                this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var17) {
+                this.bottomSouthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
+                this.bottomSouthWestVertexLightColor = this.bottomWestEdgeLightColor;
+            } else {
+                this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 + 1);
+                this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var19 && !var16) {
+                this.bottomNorthEastVertexAmbientOcclusionLight = this.bottomEastEdgeAmbientOcclusionLight;
+                this.bottomNorthEastVertexLightColor = this.bottomEastEdgeLightColor;
+            } else {
+                this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 - 1);
+                this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var16) {
+                this.bottomSouthEastVertexAmbientOcclusionLight = this.bottomEastEdgeAmbientOcclusionLight;
+                this.bottomSouthEastVertexLightColor = this.bottomEastEdgeLightColor;
+            } else {
+                this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 + 1);
+                this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.minY <= 0.0) {
+                var3++;
+            }
+
+            int var20 = var14;
+            if (this.minY <= 0.0 || !this.world.isSolidRender(var2, var3 - 1, var4)) {
+                var20 = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            }
+
+            float var21 = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            var9 = (
+                    this.bottomSouthWestVertexAmbientOcclusionLight
+                        + this.bottomWestEdgeAmbientOcclusionLight
+                        + this.bottomSouthEdgeAmbientOcclusionLight
+                        + var21
+                )
+                / 4.0F;
+            var12 = (
+                    this.bottomSouthEdgeAmbientOcclusionLight
+                        + var21
+                        + this.bottomSouthEastVertexAmbientOcclusionLight
+                        + this.bottomEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            var11 = (
+                    var21
+                        + this.bottomNorthEdgeAmbientOcclusionLight
+                        + this.bottomEastEdgeAmbientOcclusionLight
+                        + this.bottomNorthEastVertexAmbientOcclusionLight
+                )
+                / 4.0F;
+            var10 = (
+                    this.bottomWestEdgeAmbientOcclusionLight
+                        + this.bottomNorthWestVertexAmbientOcclusionLight
+                        + var21
+                        + this.bottomNorthEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.bottomSouthWestVertexLightColor, this.bottomWestEdgeLightColor, this.bottomSouthEdgeLightColor, var20
+            );
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.bottomEastEdgeLightColor, var20
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.bottomNorthEdgeLightColor, this.bottomEastEdgeLightColor, this.bottomNorthEastVertexLightColor, var20
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.bottomWestEdgeLightColor, this.bottomNorthWestVertexLightColor, this.bottomNorthEdgeLightColor, var20
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.5F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.5F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.5F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.5F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.5F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.5F;
+            }
+
+            this.vertex1R *= var9;
+            this.vertex1G *= var9;
+            this.vertex1B *= var9;
+            this.vertex2R *= var10;
+            this.vertex2G *= var10;
+            this.vertex2B *= var10;
+            this.vertex3R *= var11;
+            this.vertex3G *= var11;
+            this.vertex3B *= var11;
+            this.vertex4R *= var12;
+            this.vertex4G *= var12;
+            this.vertex4B *= var12;
+            this.tesselateBottomFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 0));
+            var8 = true;
+        }
+
+        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3 + 1, var4, 1)) {
+            if (this.maxY >= 1.0) {
+                var3++;
+            }
+
+            this.topWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.topEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.topWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            boolean var54 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var59 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var64 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var69 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            if (!var69 && !var59) {
+                this.topNorthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
+                this.topNorthWestVertexLightColor = this.topWestEdgeLightColor;
+            } else {
+                this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 - 1);
+                this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var69 && !var54) {
+                this.topNorthEastVertexAmbientOcclusionLight = this.topEastEdgeAmbientOcclusionLight;
+                this.topNorthEastVertexLightColor = this.topEastEdgeLightColor;
+            } else {
+                this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 - 1);
+                this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var64 && !var59) {
+                this.topSouthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
+                this.topSouthWestVertexLightColor = this.topWestEdgeLightColor;
+            } else {
+                this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4 + 1);
+                this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var64 && !var54) {
+                this.topSouthEastVertexAmbientOcclusionLight = this.topEastEdgeAmbientOcclusionLight;
+                this.topSouthEastVertexLightColor = this.topEastEdgeLightColor;
+            } else {
+                this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4 + 1);
+                this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.maxY >= 1.0) {
+                var3--;
+            }
+
+            int var74 = var14;
+            if (this.maxY >= 1.0 || !this.world.isSolidRender(var2, var3 + 1, var4)) {
+                var74 = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            }
+
+            float var79 = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            var12 = (this.topSouthWestVertexAmbientOcclusionLight + this.topWestEdgeAmbientOcclusionLight + this.topSouthEdgeAmbientOcclusionLight + var79)
+                / 4.0F;
+            var9 = (this.topSouthEdgeAmbientOcclusionLight + var79 + this.topSouthEastVertexAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight)
+                / 4.0F;
+            var10 = (var79 + this.topNorthEdgeAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight + this.topNorthEastVertexAmbientOcclusionLight)
+                / 4.0F;
+            var11 = (this.topWestEdgeAmbientOcclusionLight + this.topNorthWestVertexAmbientOcclusionLight + var79 + this.topNorthEdgeAmbientOcclusionLight)
+                / 4.0F;
+            this.vertex4Brightness = this.interpolateLightColor(
+                this.topSouthWestVertexLightColor, this.topWestEdgeLightColor, this.topSouthEdgeLightColor, var74
+            );
+            this.vertex1Brightness = this.interpolateLightColor(
+                this.topSouthEdgeLightColor, this.topSouthEastVertexLightColor, this.topEastEdgeLightColor, var74
+            );
+            this.vertex2Brightness = this.interpolateLightColor(
+                this.topNorthEdgeLightColor, this.topEastEdgeLightColor, this.topNorthEastVertexLightColor, var74
+            );
+            this.vertex3Brightness = this.interpolateLightColor(
+                this.topWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var74
+            );
+            this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5;
+            this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6;
+            this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7;
+            this.vertex1R *= var9;
+            this.vertex1G *= var9;
+            this.vertex1B *= var9;
+            this.vertex2R *= var10;
+            this.vertex2G *= var10;
+            this.vertex2B *= var10;
+            this.vertex3R *= var11;
+            this.vertex3G *= var11;
+            this.vertex3B *= var11;
+            this.vertex4R *= var12;
+            this.vertex4G *= var12;
+            this.vertex4B *= var12;
+            this.tesselateTopFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 1));
+            var8 = true;
+        }
+
+        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3, var4 - 1, 2)) {
+            if (this.minZ <= 0.0) {
+                var4--;
+            }
+
+            this.northWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.northEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            this.northWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            this.northEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            boolean var55 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            boolean var60 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var65 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            boolean var70 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var60 && !var70) {
+                this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 - 1, var4);
+                this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var60 && !var65) {
+                this.topNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.topNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 + 1, var4);
+                this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var55 && !var70) {
+                this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 - 1, var4);
+                this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var55 && !var65) {
+                this.topNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.topNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 + 1, var4);
+                this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.minZ <= 0.0) {
+                var4++;
+            }
+
+            int var75 = var14;
+            if (this.minZ <= 0.0 || !this.world.isSolidRender(var2, var3, var4 - 1)) {
+                var75 = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            }
+
+            float var80 = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            float var22 = (
+                    this.northWestEdgeAmbientOcclusionLight + this.topNorthWestVertexAmbientOcclusionLight + var80 + this.topNorthEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var23 = (
+                    var80 + this.topNorthEdgeAmbientOcclusionLight + this.northEastEdgeAmbientOcclusionLight + this.topNorthEastVertexAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var24 = (
+                    this.bottomNorthEdgeAmbientOcclusionLight
+                        + var80
+                        + this.bottomNorthEastVertexAmbientOcclusionLight
+                        + this.northEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var25 = (
+                    this.bottomNorthWestVertexAmbientOcclusionLight
+                        + this.northWestEdgeAmbientOcclusionLight
+                        + this.bottomNorthEdgeAmbientOcclusionLight
+                        + var80
+                )
+                / 4.0F;
+            var9 = (float)(
+                var22 * this.maxY * (1.0 - this.minX)
+                    + var23 * this.minY * this.minX
+                    + var24 * (1.0 - this.maxY) * this.minX
+                    + var25 * (1.0 - this.maxY) * (1.0 - this.minX)
+            );
+            var10 = (float)(
+                var22 * this.maxY * (1.0 - this.maxX)
+                    + var23 * this.maxY * this.maxX
+                    + var24 * (1.0 - this.maxY) * this.maxX
+                    + var25 * (1.0 - this.maxY) * (1.0 - this.maxX)
+            );
+            var11 = (float)(
+                var22 * this.minY * (1.0 - this.maxX)
+                    + var23 * this.minY * this.maxX
+                    + var24 * (1.0 - this.minY) * this.maxX
+                    + var25 * (1.0 - this.minY) * (1.0 - this.maxX)
+            );
+            var12 = (float)(
+                var22 * this.minY * (1.0 - this.minX)
+                    + var23 * this.minY * this.minX
+                    + var24 * (1.0 - this.minY) * this.minX
+                    + var25 * (1.0 - this.minY) * (1.0 - this.minX)
+            );
+            int var26 = this.interpolateLightColor(this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topNorthEdgeLightColor, var75);
+            int var27 = this.interpolateLightColor(this.topNorthEdgeLightColor, this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, var75);
+            int var28 = this.interpolateLightColor(this.bottomNorthEdgeLightColor, this.bottomNorthEastVertexLightColor, this.northEastEdgeLightColor, var75);
+            int var29 = this.interpolateLightColor(this.bottomNorthWestVertexLightColor, this.northWestEdgeLightColor, this.bottomNorthEdgeLightColor, var75);
+            this.vertex1Brightness = this.getVertexBrightness(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.maxY * (1.0 - this.minX),
+                this.maxY * this.minX,
+                (1.0 - this.maxY) * this.minX,
+                (1.0 - this.maxY) * (1.0 - this.minX)
+            );
+            this.vertex2Brightness = this.getVertexBrightness(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.maxY * (1.0 - this.maxX),
+                this.maxY * this.maxX,
+                (1.0 - this.maxY) * this.maxX,
+                (1.0 - this.maxY) * (1.0 - this.maxX)
+            );
+            this.vertex3Brightness = this.getVertexBrightness(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.minY * (1.0 - this.maxX),
+                this.minY * this.maxX,
+                (1.0 - this.minY) * this.maxX,
+                (1.0 - this.minY) * (1.0 - this.maxX)
+            );
+            this.vertex4Brightness = this.getVertexBrightness(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.minY * (1.0 - this.minX),
+                this.minY * this.minX,
+                (1.0 - this.minY) * this.minX,
+                (1.0 - this.minY) * (1.0 - this.minX)
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.8F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.8F;
+            }
+
+            this.vertex1R *= var9;
+            this.vertex1G *= var9;
+            this.vertex1B *= var9;
+            this.vertex2R *= var10;
+            this.vertex2G *= var10;
+            this.vertex2B *= var10;
+            this.vertex3R *= var11;
+            this.vertex3G *= var11;
+            this.vertex3B *= var11;
+            this.vertex4R *= var12;
+            this.vertex4G *= var12;
+            this.vertex4B *= var12;
+            Sprite var84 = this.getSprite(var1, this.world, var2, var3, var4, 2);
+            this.tesselateNorthFace(var1, var2, var3, var4, var84);
+            if (fancyGraphics && var84.getName().equals("grass_side") && !this.hasForcedSprite()) {
+                this.vertex1R *= var5;
+                this.vertex2R *= var5;
+                this.vertex3R *= var5;
+                this.vertex4R *= var5;
+                this.vertex1G *= var6;
+                this.vertex2G *= var6;
+                this.vertex3G *= var6;
+                this.vertex4G *= var6;
+                this.vertex1B *= var7;
+                this.vertex2B *= var7;
+                this.vertex3B *= var7;
+                this.vertex4B *= var7;
+                this.tesselateNorthFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
+            }
+
+            var8 = true;
+        }
+
+        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3, var4 + 1, 3)) {
+            if (this.maxZ >= 1.0) {
+                var4++;
+            }
+
+            this.southWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            this.southEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.southWestEdgeLightColor = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            this.southEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            boolean var56 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var61 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            boolean var66 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var71 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            if (!var61 && !var71) {
+                this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 - 1, var4);
+                this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var61 && !var66) {
+                this.topSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.topSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3 + 1, var4);
+                this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var56 && !var71) {
+                this.bottomSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.bottomSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 - 1, var4);
+                this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var56 && !var66) {
+                this.topSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.topSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3 + 1, var4);
+                this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.maxZ >= 1.0) {
+                var4--;
+            }
+
+            int var76 = var14;
+            if (this.maxZ >= 1.0 || !this.world.isSolidRender(var2, var3, var4 + 1)) {
+                var76 = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            }
+
+            float var81 = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            float var85 = (
+                    this.southWestEdgeAmbientOcclusionLight + this.topSouthWestVertexAmbientOcclusionLight + var81 + this.topSouthEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var91 = (
+                    var81 + this.topSouthEdgeAmbientOcclusionLight + this.southEastEdgeAmbientOcclusionLight + this.topSouthEastVertexAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var94 = (
+                    this.bottomSouthEdgeAmbientOcclusionLight
+                        + var81
+                        + this.bottomSouthEastVertexAmbientOcclusionLight
+                        + this.southEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var97 = (
+                    this.bottomSouthWestVertexAmbientOcclusionLight
+                        + this.southWestEdgeAmbientOcclusionLight
+                        + this.bottomSouthEdgeAmbientOcclusionLight
+                        + var81
+                )
+                / 4.0F;
+            var9 = (float)(
+                var85 * this.maxY * (1.0 - this.minX)
+                    + var91 * this.maxY * this.minX
+                    + var94 * (1.0 - this.maxY) * this.minX
+                    + var97 * (1.0 - this.maxY) * (1.0 - this.minX)
+            );
+            var10 = (float)(
+                var85 * this.minY * (1.0 - this.minX)
+                    + var91 * this.minY * this.minX
+                    + var94 * (1.0 - this.minY) * this.minX
+                    + var97 * (1.0 - this.minY) * (1.0 - this.minX)
+            );
+            var11 = (float)(
+                var85 * this.minY * (1.0 - this.maxX)
+                    + var91 * this.minY * this.maxX
+                    + var94 * (1.0 - this.minY) * this.maxX
+                    + var97 * (1.0 - this.minY) * (1.0 - this.maxX)
+            );
+            var12 = (float)(
+                var85 * this.maxY * (1.0 - this.maxX)
+                    + var91 * this.maxY * this.maxX
+                    + var94 * (1.0 - this.maxY) * this.maxX
+                    + var97 * (1.0 - this.maxY) * (1.0 - this.maxX)
+            );
+            int var100 = this.interpolateLightColor(this.southWestEdgeLightColor, this.topSouthWestVertexLightColor, this.topSouthEdgeLightColor, var76);
+            int var103 = this.interpolateLightColor(this.topSouthEdgeLightColor, this.southEastEdgeLightColor, this.topSouthEastVertexLightColor, var76);
+            int var106 = this.interpolateLightColor(this.bottomSouthEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var76);
+            int var109 = this.interpolateLightColor(this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, this.bottomSouthEdgeLightColor, var76);
+            this.vertex1Brightness = this.getVertexBrightness(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.maxY * (1.0 - this.minX),
+                (1.0 - this.maxY) * (1.0 - this.minX),
+                (1.0 - this.maxY) * this.minX,
+                this.maxY * this.minX
+            );
+            this.vertex2Brightness = this.getVertexBrightness(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.minY * (1.0 - this.minX),
+                (1.0 - this.minY) * (1.0 - this.minX),
+                (1.0 - this.minY) * this.minX,
+                this.minY * this.minX
+            );
+            this.vertex3Brightness = this.getVertexBrightness(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.minY * (1.0 - this.maxX),
+                (1.0 - this.minY) * (1.0 - this.maxX),
+                (1.0 - this.minY) * this.maxX,
+                this.minY * this.maxX
+            );
+            this.vertex4Brightness = this.getVertexBrightness(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.maxY * (1.0 - this.maxX),
+                (1.0 - this.maxY) * (1.0 - this.maxX),
+                (1.0 - this.maxY) * this.maxX,
+                this.maxY * this.maxX
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.8F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.8F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.8F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.8F;
+            }
+
+            this.vertex1R *= var9;
+            this.vertex1G *= var9;
+            this.vertex1B *= var9;
+            this.vertex2R *= var10;
+            this.vertex2G *= var10;
+            this.vertex2B *= var10;
+            this.vertex3R *= var11;
+            this.vertex3G *= var11;
+            this.vertex3B *= var11;
+            this.vertex4R *= var12;
+            this.vertex4G *= var12;
+            this.vertex4B *= var12;
+            Sprite var86 = this.getSprite(var1, this.world, var2, var3, var4, 3);
+            this.tesselateSouthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 3));
+            if (fancyGraphics && var86.getName().equals("grass_side") && !this.hasForcedSprite()) {
+                this.vertex1R *= var5;
+                this.vertex2R *= var5;
+                this.vertex3R *= var5;
+                this.vertex4R *= var5;
+                this.vertex1G *= var6;
+                this.vertex2G *= var6;
+                this.vertex3G *= var6;
+                this.vertex4G *= var6;
+                this.vertex1B *= var7;
+                this.vertex2B *= var7;
+                this.vertex3B *= var7;
+                this.vertex4B *= var7;
+                this.tesselateSouthFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
+            }
+
+            var8 = true;
+        }
+
+        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2 - 1, var3, var4, 4)) {
+            if (this.minX <= 0.0) {
+                var2--;
+            }
+
+            this.bottomWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.northWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.southWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            this.topWestEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.bottomWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.northWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.southWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.topWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            boolean var57 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var62 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var67 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var72 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            if (!var67 && !var62) {
+                this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.bottomNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 - 1);
+                this.bottomNorthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var72 && !var62) {
+                this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.bottomSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 + 1);
+                this.bottomSouthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var67 && !var57) {
+                this.topNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
+                this.topNorthWestVertexLightColor = this.northWestEdgeLightColor;
+            } else {
+                this.topNorthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 - 1);
+                this.topNorthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var72 && !var57) {
+                this.topSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
+                this.topSouthWestVertexLightColor = this.southWestEdgeLightColor;
+            } else {
+                this.topSouthWestVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 + 1);
+                this.topSouthWestVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.minX <= 0.0) {
+                var2++;
+            }
+
+            int var77 = var14;
+            if (this.minX <= 0.0 || !this.world.isSolidRender(var2 - 1, var3, var4)) {
+                var77 = var1.getLightColor(this.world, var2 - 1, var3, var4);
+            }
+
+            float var82 = var1.getAmbientOcclusionLight(this.world, var2 - 1, var3, var4);
+            float var87 = (
+                    this.bottomWestEdgeAmbientOcclusionLight
+                        + this.bottomSouthWestVertexAmbientOcclusionLight
+                        + var82
+                        + this.southWestEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var92 = (
+                    var82 + this.southWestEdgeAmbientOcclusionLight + this.topWestEdgeAmbientOcclusionLight + this.topSouthWestVertexAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var95 = (
+                    this.northWestEdgeAmbientOcclusionLight + var82 + this.topNorthWestVertexAmbientOcclusionLight + this.topWestEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var98 = (
+                    this.bottomNorthWestVertexAmbientOcclusionLight
+                        + this.bottomWestEdgeAmbientOcclusionLight
+                        + this.northWestEdgeAmbientOcclusionLight
+                        + var82
+                )
+                / 4.0F;
+            var9 = (float)(
+                var92 * this.maxY * this.maxZ
+                    + var95 * this.maxY * (1.0 - this.maxZ)
+                    + var98 * (1.0 - this.maxY) * (1.0 - this.maxZ)
+                    + var87 * (1.0 - this.maxY) * this.maxZ
+            );
+            var10 = (float)(
+                var92 * this.maxY * this.minZ
+                    + var95 * this.maxY * (1.0 - this.minZ)
+                    + var98 * (1.0 - this.maxY) * (1.0 - this.minZ)
+                    + var87 * (1.0 - this.maxY) * this.minZ
+            );
+            var11 = (float)(
+                var92 * this.minY * this.minZ
+                    + var95 * this.minY * (1.0 - this.minZ)
+                    + var98 * (1.0 - this.minY) * (1.0 - this.minZ)
+                    + var87 * (1.0 - this.minY) * this.minZ
+            );
+            var12 = (float)(
+                var92 * this.minY * this.maxZ
+                    + var95 * this.minY * (1.0 - this.maxZ)
+                    + var98 * (1.0 - this.minY) * (1.0 - this.maxZ)
+                    + var87 * (1.0 - this.minY) * this.maxZ
+            );
+            int var101 = this.interpolateLightColor(this.bottomWestEdgeLightColor, this.bottomSouthWestVertexLightColor, this.southWestEdgeLightColor, var77);
+            int var104 = this.interpolateLightColor(this.southWestEdgeLightColor, this.topWestEdgeLightColor, this.topSouthWestVertexLightColor, var77);
+            int var107 = this.interpolateLightColor(this.northWestEdgeLightColor, this.topNorthWestVertexLightColor, this.topWestEdgeLightColor, var77);
+            int var110 = this.interpolateLightColor(this.bottomNorthWestVertexLightColor, this.bottomWestEdgeLightColor, this.northWestEdgeLightColor, var77);
+            this.vertex1Brightness = this.getVertexBrightness(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.maxY * this.maxZ,
+                this.maxY * (1.0 - this.maxZ),
+                (1.0 - this.maxY) * (1.0 - this.maxZ),
+                (1.0 - this.maxY) * this.maxZ
+            );
+            this.vertex2Brightness = this.getVertexBrightness(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.maxY * this.minZ,
+                this.maxY * (1.0 - this.minZ),
+                (1.0 - this.maxY) * (1.0 - this.minZ),
+                (1.0 - this.maxY) * this.minZ
+            );
+            this.vertex3Brightness = this.getVertexBrightness(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.minY * this.minZ,
+                this.minY * (1.0 - this.minZ),
+                (1.0 - this.minY) * (1.0 - this.minZ),
+                (1.0 - this.minY) * this.minZ
+            );
+            this.vertex4Brightness = this.getVertexBrightness(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.minY * this.maxZ,
+                this.minY * (1.0 - this.maxZ),
+                (1.0 - this.minY) * (1.0 - this.maxZ),
+                (1.0 - this.minY) * this.maxZ
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.6F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.6F;
+            }
+
+            this.vertex1R *= var9;
+            this.vertex1G *= var9;
+            this.vertex1B *= var9;
+            this.vertex2R *= var10;
+            this.vertex2G *= var10;
+            this.vertex2B *= var10;
+            this.vertex3R *= var11;
+            this.vertex3G *= var11;
+            this.vertex3B *= var11;
+            this.vertex4R *= var12;
+            this.vertex4G *= var12;
+            this.vertex4B *= var12;
+            Sprite var88 = this.getSprite(var1, this.world, var2, var3, var4, 4);
+            this.tesselateWestFace(var1, var2, var3, var4, var88);
+            if (fancyGraphics && var88.getName().equals("grass_side") && !this.hasForcedSprite()) {
+                this.vertex1R *= var5;
+                this.vertex2R *= var5;
+                this.vertex3R *= var5;
+                this.vertex4R *= var5;
+                this.vertex1G *= var6;
+                this.vertex2G *= var6;
+                this.vertex3G *= var6;
+                this.vertex4G *= var6;
+                this.vertex1B *= var7;
+                this.vertex2B *= var7;
+                this.vertex3B *= var7;
+                this.vertex4B *= var7;
+                this.tesselateWestFace(var1, var2, var3, var4, GrassBlock.getSideOverlaySprite());
+            }
+
+            var8 = true;
+        }
+
+        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2 + 1, var3, var4, 5)) {
+            if (this.maxX >= 1.0) {
+                var2++;
+            }
+
+            this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4);
+            this.northEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
+            this.southEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
+            this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4);
+            this.bottomEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
+            this.northEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
+            this.southEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
+            this.topEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
+            boolean var58 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var63 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var68 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var73 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            if (!var63 && !var73) {
+                this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.bottomNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 - 1);
+                this.bottomNorthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var63 && !var68) {
+                this.bottomSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.bottomSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.bottomSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 - 1, var4 + 1);
+                this.bottomSouthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var58 && !var73) {
+                this.topNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
+                this.topNorthEastVertexLightColor = this.northEastEdgeLightColor;
+            } else {
+                this.topNorthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 - 1);
+                this.topNorthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var58 && !var68) {
+                this.topSouthEastVertexAmbientOcclusionLight = this.southEastEdgeAmbientOcclusionLight;
+                this.topSouthEastVertexLightColor = this.southEastEdgeLightColor;
+            } else {
+                this.topSouthEastVertexAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3 + 1, var4 + 1);
+                this.topSouthEastVertexLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.maxX >= 1.0) {
+                var2--;
+            }
+
+            int var78 = var14;
+            if (this.maxX >= 1.0 || !this.world.isSolidRender(var2 + 1, var3, var4)) {
+                var78 = var1.getLightColor(this.world, var2 + 1, var3, var4);
+            }
+
+            float var83 = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
+            float var89 = (
+                    this.bottomEastEdgeAmbientOcclusionLight
+                        + this.bottomSouthEastVertexAmbientOcclusionLight
+                        + var83
+                        + this.southEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var93 = (
+                    this.bottomNorthEastVertexAmbientOcclusionLight
+                        + this.bottomEastEdgeAmbientOcclusionLight
+                        + this.northEastEdgeAmbientOcclusionLight
+                        + var83
+                )
+                / 4.0F;
+            float var96 = (
+                    this.northEastEdgeAmbientOcclusionLight + var83 + this.topNorthEastVertexAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight
+                )
+                / 4.0F;
+            float var99 = (
+                    var83 + this.southEastEdgeAmbientOcclusionLight + this.topEastEdgeAmbientOcclusionLight + this.topSouthEastVertexAmbientOcclusionLight
+                )
+                / 4.0F;
+            var9 = (float)(
+                var89 * (1.0 - this.minY) * this.maxZ
+                    + var93 * (1.0 - this.minY) * (1.0 - this.maxZ)
+                    + var96 * this.minY * (1.0 - this.maxZ)
+                    + var99 * this.minY * this.maxZ
+            );
+            var10 = (float)(
+                var89 * (1.0 - this.minY) * this.minZ
+                    + var93 * (1.0 - this.minY) * (1.0 - this.minZ)
+                    + var96 * this.minY * (1.0 - this.minZ)
+                    + var99 * this.minY * this.minZ
+            );
+            var11 = (float)(
+                var89 * (1.0 - this.maxY) * this.minZ
+                    + var93 * (1.0 - this.maxY) * (1.0 - this.minZ)
+                    + var96 * this.maxY * (1.0 - this.minZ)
+                    + var99 * this.maxY * this.minZ
+            );
+            var12 = (float)(
+                var89 * (1.0 - this.maxY) * this.maxZ
+                    + var93 * (1.0 - this.maxY) * (1.0 - this.maxZ)
+                    + var96 * this.maxY * (1.0 - this.maxZ)
+                    + var99 * this.maxY * this.maxZ
+            );
+            int var102 = this.interpolateLightColor(this.bottomEastEdgeLightColor, this.bottomSouthEastVertexLightColor, this.southEastEdgeLightColor, var78);
+            int var105 = this.interpolateLightColor(this.southEastEdgeLightColor, this.topEastEdgeLightColor, this.topSouthEastVertexLightColor, var78);
+            int var108 = this.interpolateLightColor(this.northEastEdgeLightColor, this.topNorthEastVertexLightColor, this.topEastEdgeLightColor, var78);
+            int var111 = this.interpolateLightColor(this.bottomNorthEastVertexLightColor, this.bottomEastEdgeLightColor, this.northEastEdgeLightColor, var78);
+            this.vertex1Brightness = this.getVertexBrightness(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.minY) * this.maxZ,
+                (1.0 - this.minY) * (1.0 - this.maxZ),
+                this.minY * (1.0 - this.maxZ),
+                this.minY * this.maxZ
+            );
+            this.vertex2Brightness = this.getVertexBrightness(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.minY) * this.minZ,
+                (1.0 - this.minY) * (1.0 - this.minZ),
+                this.minY * (1.0 - this.minZ),
+                this.minY * this.minZ
+            );
+            this.vertex3Brightness = this.getVertexBrightness(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.maxY) * this.minZ,
+                (1.0 - this.maxY) * (1.0 - this.minZ),
+                this.maxY * (1.0 - this.minZ),
+                this.maxY * this.minZ
+            );
+            this.vertex4Brightness = this.getVertexBrightness(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.maxY) * this.maxZ,
+                (1.0 - this.maxY) * (1.0 - this.maxZ),
+                this.maxY * (1.0 - this.maxZ),
+                this.maxY * this.maxZ
+            );
+            if (var13) {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = var5 * 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = var6 * 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = var7 * 0.6F;
+            } else {
+                this.vertex1R = this.vertex2R = this.vertex3R = this.vertex4R = 0.6F;
+                this.vertex1G = this.vertex2G = this.vertex3G = this.vertex4G = 0.6F;
+                this.vertex1B = this.vertex2B = this.vertex3B = this.vertex4B = 0.6F;
+            }
+
+            this.vertex1R *= var9;
+            this.vertex1G *= var9;
+            this.vertex1B *= var9;
+            this.vertex2R *= var10;
+            this.vertex2G *= var10;
+            this.vertex2B *= var10;
+            this.vertex3R *= var11;
+            this.vertex3G *= var11;
+            this.vertex3B *= var11;
+            this.vertex4R *= var12;
+            this.vertex4G *= var12;
+            this.vertex4B *= var12;
+            Sprite var90 = this.getSprite(var1, this.world, var2, var3, var4, 5);
+            this.tesselateEastFace(var1, var2, var3, var4, var90);
+            if (fancyGraphics && var90.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
                 this.vertex3R *= var5;

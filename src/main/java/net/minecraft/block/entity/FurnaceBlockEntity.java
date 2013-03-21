@@ -17,6 +17,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
+    private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
+    private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
+    private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
     private ItemStack[] inventory = new ItemStack[3];
     public int fuelTime = 0;
     public int totalFuelTime = 0;
@@ -297,17 +300,22 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     }
 
     @Override
-    public int getFirstSlot(int var1) {
+    public int[] getSlots(int var1) {
         if (var1 == 0) {
-            return 2;
+            return INVENTORY_SLOTS_BOTTOM;
         } else {
-            return var1 == 1 ? 0 : 1;
+            return var1 == 1 ? INVENTORY_SLOTS_TOP : INVENTORY_SLOTS_SIDES;
         }
     }
 
     @Override
-    public int getSlotCount(int var1) {
-        return 1;
+    public boolean canPushItem(int var1, ItemStack var2, int var3) {
+        return this.isItemAllowed(var1, var2);
+    }
+
+    @Override
+    public boolean canPullItem(int var1, ItemStack var2, int var3) {
+        return var3 != 0 || var1 != 1 || var2.id == Item.BUCKET.id;
     }
 }
 

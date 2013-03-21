@@ -2450,7 +2450,7 @@ public abstract class World implements WorldView {
         int var15 = var8 + var11;
         int var16 = var9 + var11;
         int var17 = var10 + var11;
-        WorldRegion var18 = new WorldRegion(this, var12, var13, var14, var15, var16, var17);
+        WorldRegion var18 = new WorldRegion(this, var12, var13, var14, var15, var16, var17, 0);
         Path var19 = new PathFinder(var18, var4, var5, var6, var7).findPath(var1, var2, var3);
         this.profiler.pop();
         return var19;
@@ -2468,7 +2468,7 @@ public abstract class World implements WorldView {
         int var17 = var10 + var13;
         int var18 = var11 + var13;
         int var19 = var12 + var13;
-        WorldRegion var20 = new WorldRegion(this, var14, var15, var16, var17, var18, var19);
+        WorldRegion var20 = new WorldRegion(this, var14, var15, var16, var17, var18, var19, 0);
         Path var21 = new PathFinder(var20, var6, var7, var8, var9).findPath(var1, var2, var3, var4, var5);
         this.profiler.pop();
         return var21;

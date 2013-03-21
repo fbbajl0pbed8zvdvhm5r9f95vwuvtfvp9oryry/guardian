@@ -56,22 +56,10 @@ public class ListenThread extends Thread {
         while (this.listener.open) {
             try {
                 Socket var1 = this.socket.accept();
-                InetAddress var2 = var1.getInetAddress();
-                long var3 = System.currentTimeMillis();
-                synchronized (this.addresses) {
-                    if (this.addresses.containsKey(var2) && !isLocal(var2) && var3 - (Long)this.addresses.get(var2) < 4000L) {
-                        this.addresses.put(var2, var3);
-                        var1.close();
-                        continue;
-                    }
-
-                    this.addresses.put(var2, var3);
-                }
-
-                ServerLoginNetworkHandler var9 = new ServerLoginNetworkHandler(this.listener.getServer(), var1, "Connection #" + this.connectionCounter++);
-                this.addPendingConnection(var9);
-            } catch (IOException var8) {
-                var8.printStackTrace();
+                ServerLoginNetworkHandler var2 = new ServerLoginNetworkHandler(this.listener.getServer(), var1, "Connection #" + this.connectionCounter++);
+                this.addPendingConnection(var2);
+            } catch (IOException var3) {
+                var3.printStackTrace();
             }
         }
 
@@ -86,10 +74,6 @@ public class ListenThread extends Thread {
         synchronized (this.pendingConnections) {
             this.pendingConnections.add(var1);
         }
-    }
-
-    private static boolean isLocal(InetAddress var0) {
-        return "127.0.0.1".equals(var0.getHostAddress());
     }
 
     public void close(InetAddress var1) {

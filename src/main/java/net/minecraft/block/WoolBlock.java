@@ -21,7 +21,7 @@ public class WoolBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return this.blockSprite[var2];
+        return this.blockSprite[var2 % this.blockSprite.length];
     }
 
     @Override

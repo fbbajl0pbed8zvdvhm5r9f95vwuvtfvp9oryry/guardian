@@ -130,18 +130,20 @@ public class EntityMap {
             this.entities.add(var5);
             this.entitiesById.put(var1.networkId, var5);
             var5.updatePlayers(this.world.players);
-        } catch (Throwable var10) {
-            CrashReport var6 = CrashReport.of(var10, "Adding entity to track");
+        } catch (Throwable var11) {
+            CrashReport var6 = CrashReport.of(var11, "Adding entity to track");
             CrashReportCategory var7 = var6.addCategory("Entity To Track");
             var7.add("Tracking range", var2 + " blocks");
             var7.add("Update interval", new EntityMap__87668808(this, var3));
             var1.populateCrashReport(var7);
+            CrashReportCategory var8 = var6.addCategory("Entity That Is Already Tracked");
+            ((TrackedEntity)this.entitiesById.get(var1.networkId)).entity.populateCrashReport(var8);
 
             try {
                 throw new CrashException(var6);
-            } catch (CrashException var9) {
+            } catch (CrashException var10) {
                 System.err.println("\"Silently\" catching entity tracking error.");
-                var9.printStackTrace();
+                var10.printStackTrace();
             }
         }
     }

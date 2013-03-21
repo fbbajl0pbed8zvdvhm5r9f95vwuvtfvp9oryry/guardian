@@ -9,9 +9,9 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GLX;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL13;
 
 @Environment(EnvType.CLIENT)
 public class Texture {
@@ -276,7 +276,7 @@ public class Texture {
             GL11.glEnable(32879);
         }
 
-        GL13.glActiveTexture(33984 + var1);
+        GLX.activeTexture(GLX.GL_TEXTURE0 + var1);
         GL11.glBindTexture(this.glTarget, this.glId);
         if (!this.uploaded) {
             this.upload();
