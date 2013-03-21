@@ -44,6 +44,9 @@ import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityPickupPacket;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
@@ -1638,13 +1641,26 @@ public abstract class MobEntity extends Entity {
         while (var1.hasNext()) {
             Integer var2 = (Integer)var1.next();
             StatusEffectInstance var3 = (StatusEffectInstance)this.statusEffects.get(var2);
-            if (!var3.tick(this)) {
-                if (!this.world.isMultiplayer) {
-                    var1.remove();
-                    this.onStatusEffectRemoved(var3);
+
+            try {
+                if (!var3.tick(this)) {
+                    if (!this.world.isMultiplayer) {
+                        var1.remove();
+                        this.onStatusEffectRemoved(var3);
+                    }
+                } else if (var3.getDuration() % 600 == 0) {
+                    this.onStatusEffectUpgraded(var3);
                 }
-            } else if (var3.getDuration() % 600 == 0) {
-                this.onStatusEffectUpgraded(var3);
+            } catch (Throwable var11) {
+                CrashReport var5 = CrashReport.of(var11, "Ticking mob effect instance");
+                CrashReportCategory var6 = var5.addCategory("Mob effect being ticked");
+                var6.add("Effect Name", new MobEntity__6047130(this, var3));
+                var6.add("Effect ID", new MobEntity__8432855(this, var3));
+                var6.add("Effect Duration", new MobEntity__7955140(this, var3));
+                var6.add("Effect Amplifier", new MobEntity__5892782(this, var3));
+                var6.add("Effect is Splash", new MobEntity__5584504(this, var3));
+                var6.add("Effect is Ambient", new MobEntity__2385994(this, var3));
+                throw new CrashException(var5);
             }
         }
 
@@ -1655,9 +1671,9 @@ public abstract class MobEntity extends Entity {
                     this.syncedData.update(8, 0);
                     this.setInvisible(false);
                 } else {
-                    int var11 = PotionHelper.getColor(this.statusEffects.values());
+                    int var12 = PotionHelper.getColor(this.statusEffects.values());
                     this.syncedData.update(9, Byte.valueOf((byte)(PotionHelper.isAllAmbient(this.statusEffects.values()) ? 1 : 0)));
-                    this.syncedData.update(8, var11);
+                    this.syncedData.update(8, var12);
                     this.setInvisible(this.hasStatusEffect(StatusEffect.INVISIBILITY.id));
                 }
             }
@@ -1665,9 +1681,9 @@ public abstract class MobEntity extends Entity {
             this.hasStatusEffect = false;
         }
 
-        int var12 = this.syncedData.getInt(8);
-        boolean var13 = this.syncedData.getByte(9) > 0;
-        if (var12 > 0) {
+        int var13 = this.syncedData.getInt(8);
+        boolean var14 = this.syncedData.getByte(9) > 0;
+        if (var13 > 0) {
             boolean var4 = false;
             if (!this.isInvisible()) {
                 var4 = this.random.nextBoolean();
@@ -1675,21 +1691,21 @@ public abstract class MobEntity extends Entity {
                 var4 = this.random.nextInt(15) == 0;
             }
 
-            if (var13) {
+            if (var14) {
                 var4 &= this.random.nextInt(5) == 0;
             }
 
-            if (var4 && var12 > 0) {
-                double var5 = (var12 >> 16 & 0xFF) / 255.0;
-                double var7 = (var12 >> 8 & 0xFF) / 255.0;
-                double var9 = (var12 >> 0 & 0xFF) / 255.0;
+            if (var4 && var13 > 0) {
+                double var16 = (var13 >> 16 & 0xFF) / 255.0;
+                double var7 = (var13 >> 8 & 0xFF) / 255.0;
+                double var9 = (var13 >> 0 & 0xFF) / 255.0;
                 this.world
                     .addParticle(
-                        var13 ? "mobSpellAmbient" : "mobSpell",
+                        var14 ? "mobSpellAmbient" : "mobSpell",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height - this.eyeHeight,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
-                        var5,
+                        var16,
                         var7,
                         var9
                     );

@@ -42,7 +42,7 @@ public class RealmsMainScreen extends Screen {
     private RealmsServerList realmsServerList;
     private boolean selectionListInitialized;
     private List serverList = Collections.emptyList();
-    private String f_3196228 = "http://minecraft.net";
+    private String f_3196228 = "http://realms.minecraft.net/";
     private volatile int realmsSubscriptionStatus;
     private Long f_9441032;
 

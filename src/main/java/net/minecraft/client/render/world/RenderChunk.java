@@ -117,7 +117,7 @@ public class RenderChunk {
             var21.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
             byte var8 = 1;
-            WorldRegion var9 = new WorldRegion(this.world, var1 - var8, var2 - var8, var3 - var8, var4 + var8, var5 + var8, var6 + var8);
+            WorldRegion var9 = new WorldRegion(this.world, var1 - var8, var2 - var8, var3 - var8, var4 + var8, var5 + var8, var6 + var8, var8);
             if (!var9.isEmpty()) {
                 updateCounter++;
                 BlockRenderer var10 = new BlockRenderer(var9);

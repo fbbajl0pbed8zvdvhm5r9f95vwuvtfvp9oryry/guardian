@@ -62,6 +62,10 @@ public class StatusEffectInstance {
         return this.amplifier;
     }
 
+    public boolean isSplash() {
+        return this.splash;
+    }
+
     public void setSplash(boolean var1) {
         this.splash = var1;
     }

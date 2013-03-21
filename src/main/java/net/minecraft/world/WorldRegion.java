@@ -16,23 +16,29 @@ public class WorldRegion implements WorldView {
     private boolean empty;
     private World world;
 
-    public WorldRegion(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    public WorldRegion(World var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
         this.world = var1;
-        this.chunkX = var2 >> 4;
-        this.chunkZ = var4 >> 4;
-        int var8 = var5 >> 4;
-        int var9 = var7 >> 4;
-        this.chunks = new WorldChunk[var8 - this.chunkX + 1][var9 - this.chunkZ + 1];
+        this.chunkX = var2 - var8 >> 4;
+        this.chunkZ = var4 - var8 >> 4;
+        int var9 = var5 + var8 >> 4;
+        int var10 = var7 + var8 >> 4;
+        this.chunks = new WorldChunk[var9 - this.chunkX + 1][var10 - this.chunkZ + 1];
         this.empty = true;
 
-        for (int var10 = this.chunkX; var10 <= var8; var10++) {
-            for (int var11 = this.chunkZ; var11 <= var9; var11++) {
-                WorldChunk var12 = var1.getChunkAt(var10, var11);
-                if (var12 != null) {
-                    this.chunks[var10 - this.chunkX][var11 - this.chunkZ] = var12;
-                    if (!var12.isEmpty(var3, var6)) {
-                        this.empty = false;
-                    }
+        for (int var11 = this.chunkX; var11 <= var9; var11++) {
+            for (int var12 = this.chunkZ; var12 <= var10; var12++) {
+                WorldChunk var13 = var1.getChunkAt(var11, var12);
+                if (var13 != null) {
+                    this.chunks[var11 - this.chunkX][var12 - this.chunkZ] = var13;
+                }
+            }
+        }
+
+        for (int var14 = var2 >> 4; var14 <= var5 >> 4; var14++) {
+            for (int var15 = var4 >> 4; var15 <= var7 >> 4; var15++) {
+                WorldChunk var16 = this.chunks[var14 - this.chunkX][var15 - this.chunkZ];
+                if (var16 != null && !var16.isEmpty(var3, var6)) {
+                    this.empty = false;
                 }
             }
         }

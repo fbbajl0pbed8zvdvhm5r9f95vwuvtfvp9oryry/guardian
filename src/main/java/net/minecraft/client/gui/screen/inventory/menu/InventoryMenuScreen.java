@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -136,12 +137,12 @@ public abstract class InventoryMenuScreen extends Screen {
             this.drawItem(this.touchDropReturningItem, var11, var12, null);
         }
 
+        GL11.glPopMatrix();
         if (var14.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             ItemStack var19 = this.hoveredSlot.getItem();
-            this.renderTooltip(var19, var1 - var4 + 8, var2 - var5 + 8);
+            this.renderTooltip(var19, var1, var2);
         }
 
-        GL11.glPopMatrix();
         GL11.glEnable(2896);
         GL11.glEnable(2929);
         Lighting.turnOn();
@@ -158,100 +159,86 @@ public abstract class InventoryMenuScreen extends Screen {
     }
 
     protected void renderTooltip(ItemStack var1, int var2, int var3) {
-        GL11.glDisable(32826);
-        Lighting.turnOff();
-        GL11.glDisable(2896);
-        GL11.glDisable(2929);
         List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
-        if (!var4.isEmpty()) {
-            int var5 = 0;
 
-            for (int var6 = 0; var6 < var4.size(); var6++) {
-                int var7 = this.textRenderer.getWidth((String)var4.get(var6));
-                if (var7 > var5) {
-                    var5 = var7;
+        for (int var5 = 0; var5 < var4.size(); var5++) {
+            if (var5 == 0) {
+                var4.set(var5, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var5));
+            } else {
+                var4.set(var5, Formatting.GRAY + (String)var4.get(var5));
+            }
+        }
+
+        this.renderTooltip(var4, var2, var3);
+    }
+
+    protected void renderTooltip(String var1, int var2, int var3) {
+        this.renderTooltip(Arrays.asList(var1), var2, var3);
+    }
+
+    protected void renderTooltip(List var1, int var2, int var3) {
+        if (!var1.isEmpty()) {
+            GL11.glDisable(32826);
+            Lighting.turnOff();
+            GL11.glDisable(2896);
+            GL11.glDisable(2929);
+            int var4 = 0;
+
+            for (String var6 : var1) {
+                int var7 = this.textRenderer.getWidth(var6);
+                if (var7 > var4) {
+                    var4 = var7;
                 }
             }
 
-            int var15 = var2 + 12;
-            int var16 = var3 - 12;
-            int var8 = var5;
-            int var9 = 8;
-            if (var4.size() > 1) {
-                var9 += 2 + (var4.size() - 1) * 10;
+            int var14 = var2 + 12;
+            int var15 = var3 - 12;
+            int var16 = var4;
+            int var8 = 8;
+            if (var1.size() > 1) {
+                var8 += 2 + (var1.size() - 1) * 10;
             }
 
-            if (this.y + var16 + var9 + 6 > this.height) {
-                var16 = this.height - var9 - this.y - 6;
+            if (var14 + var4 > this.width) {
+                var14 -= 28 + var4;
+            }
+
+            if (var15 + var8 + 6 > this.height) {
+                var15 = this.height - var8 - 6;
             }
 
             this.drawOffset = 300.0F;
             itemRenderer.zOffset = 300.0F;
-            int var10 = -267386864;
-            this.fillGradient(var15 - 3, var16 - 4, var15 + var8 + 3, var16 - 3, var10, var10);
-            this.fillGradient(var15 - 3, var16 + var9 + 3, var15 + var8 + 3, var16 + var9 + 4, var10, var10);
-            this.fillGradient(var15 - 3, var16 - 3, var15 + var8 + 3, var16 + var9 + 3, var10, var10);
-            this.fillGradient(var15 - 4, var16 - 3, var15 - 3, var16 + var9 + 3, var10, var10);
-            this.fillGradient(var15 + var8 + 3, var16 - 3, var15 + var8 + 4, var16 + var9 + 3, var10, var10);
-            int var11 = 1347420415;
-            int var12 = (var11 & 16711422) >> 1 | var11 & 0xFF000000;
-            this.fillGradient(var15 - 3, var16 - 3 + 1, var15 - 3 + 1, var16 + var9 + 3 - 1, var11, var12);
-            this.fillGradient(var15 + var8 + 2, var16 - 3 + 1, var15 + var8 + 3, var16 + var9 + 3 - 1, var11, var12);
-            this.fillGradient(var15 - 3, var16 - 3, var15 + var8 + 3, var16 - 3 + 1, var11, var11);
-            this.fillGradient(var15 - 3, var16 + var9 + 2, var15 + var8 + 3, var16 + var9 + 3, var12, var12);
+            int var9 = -267386864;
+            this.fillGradient(var14 - 3, var15 - 4, var14 + var16 + 3, var15 - 3, var9, var9);
+            this.fillGradient(var14 - 3, var15 + var8 + 3, var14 + var16 + 3, var15 + var8 + 4, var9, var9);
+            this.fillGradient(var14 - 3, var15 - 3, var14 + var16 + 3, var15 + var8 + 3, var9, var9);
+            this.fillGradient(var14 - 4, var15 - 3, var14 - 3, var15 + var8 + 3, var9, var9);
+            this.fillGradient(var14 + var16 + 3, var15 - 3, var14 + var16 + 4, var15 + var8 + 3, var9, var9);
+            int var10 = 1347420415;
+            int var11 = (var10 & 16711422) >> 1 | var10 & 0xFF000000;
+            this.fillGradient(var14 - 3, var15 - 3 + 1, var14 - 3 + 1, var15 + var8 + 3 - 1, var10, var11);
+            this.fillGradient(var14 + var16 + 2, var15 - 3 + 1, var14 + var16 + 3, var15 + var8 + 3 - 1, var10, var11);
+            this.fillGradient(var14 - 3, var15 - 3, var14 + var16 + 3, var15 - 3 + 1, var10, var10);
+            this.fillGradient(var14 - 3, var15 + var8 + 2, var14 + var16 + 3, var15 + var8 + 3, var11, var11);
 
-            for (int var13 = 0; var13 < var4.size(); var13++) {
-                String var14 = (String)var4.get(var13);
-                if (var13 == 0) {
-                    var14 = "§" + Integer.toHexString(var1.getRarity().formatting) + var14;
-                } else {
-                    var14 = Formatting.GRAY + var14;
+            for (int var12 = 0; var12 < var1.size(); var12++) {
+                String var13 = (String)var1.get(var12);
+                this.textRenderer.drawWithShadow(var13, var14, var15, -1);
+                if (var12 == 0) {
+                    var15 += 2;
                 }
 
-                this.textRenderer.drawWithShadow(var14, var15, var16, -1);
-                if (var13 == 0) {
-                    var16 += 2;
-                }
-
-                var16 += 10;
+                var15 += 10;
             }
 
             this.drawOffset = 0.0F;
             itemRenderer.zOffset = 0.0F;
+            GL11.glEnable(2896);
+            GL11.glEnable(2929);
+            Lighting.turnOn();
+            GL11.glEnable(32826);
         }
-    }
-
-    protected void renderTooltip(String var1, int var2, int var3) {
-        GL11.glDisable(32826);
-        Lighting.turnOff();
-        GL11.glDisable(2896);
-        GL11.glDisable(2929);
-        int var4 = this.textRenderer.getWidth(var1);
-        int var5 = var2 + 12;
-        int var6 = var3 - 12;
-        int var7 = var4;
-        byte var8 = 8;
-        this.drawOffset = 300.0F;
-        itemRenderer.zOffset = 300.0F;
-        int var9 = -267386864;
-        this.fillGradient(var5 - 3, var6 - 4, var5 + var7 + 3, var6 - 3, var9, var9);
-        this.fillGradient(var5 - 3, var6 + var8 + 3, var5 + var7 + 3, var6 + var8 + 4, var9, var9);
-        this.fillGradient(var5 - 3, var6 - 3, var5 + var7 + 3, var6 + var8 + 3, var9, var9);
-        this.fillGradient(var5 - 4, var6 - 3, var5 - 3, var6 + var8 + 3, var9, var9);
-        this.fillGradient(var5 + var7 + 3, var6 - 3, var5 + var7 + 4, var6 + var8 + 3, var9, var9);
-        int var10 = 1347420415;
-        int var11 = (var10 & 16711422) >> 1 | var10 & 0xFF000000;
-        this.fillGradient(var5 - 3, var6 - 3 + 1, var5 - 3 + 1, var6 + var8 + 3 - 1, var10, var11);
-        this.fillGradient(var5 + var7 + 2, var6 - 3 + 1, var5 + var7 + 3, var6 + var8 + 3 - 1, var10, var11);
-        this.fillGradient(var5 - 3, var6 - 3, var5 + var7 + 3, var6 - 3 + 1, var10, var10);
-        this.fillGradient(var5 - 3, var6 + var8 + 2, var5 + var7 + 3, var6 + var8 + 3, var11, var11);
-        this.textRenderer.drawWithShadow(var1, var5, var6, -1);
-        this.drawOffset = 0.0F;
-        itemRenderer.zOffset = 0.0F;
-        GL11.glEnable(2896);
-        GL11.glEnable(2929);
-        Lighting.turnOn();
-        GL11.glEnable(32826);
     }
 
     protected void renderLabels(int var1, int var2) {

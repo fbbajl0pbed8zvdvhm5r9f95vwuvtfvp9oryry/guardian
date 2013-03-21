@@ -139,7 +139,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
     private int initWidth;
     private int initHeight;
     private IntegratedServer server;
-    public ToastGui toast = new ToastGui(this);
+    public ToastGui toast;
     public GameGui gui;
     public boolean skipGameRender = false;
     public HitResult crosshairTarget = null;
@@ -187,6 +187,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
         this.fullscreen = var5;
         INSTANCE = this;
         TextureRegistry.init();
+        this.toast = new ToastGui(this);
     }
 
     private void initTimerHackThread() {
@@ -237,7 +238,7 @@ public abstract class Minecraft implements Runnable, SnooperPopulator {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 13w11a");
+        Display.setTitle("Minecraft Minecraft 1.5.1");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
