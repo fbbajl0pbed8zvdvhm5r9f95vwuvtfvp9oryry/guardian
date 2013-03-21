@@ -75,7 +75,7 @@ public class TexturePackManager {
         HashMap var3 = new HashMap();
         TaskProgressScreen var4 = new TaskProgressScreen();
         var3.put("X-Minecraft-Username", this.client.session.username);
-        var3.put("X-Minecraft-Version", "1.5");
+        var3.put("X-Minecraft-Version", "1.5.1");
         var3.put("X-Minecraft-Supported-Resolutions", "16");
         this.downloadingTexturePack = true;
         this.client.openScreen(var4);

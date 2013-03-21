@@ -58,14 +58,14 @@ class class_1500 extends ListWidget {
         class_1513 var6 = (class_1513)class_1498.method_5043(this.field_5867).get(var1);
         this.field_5867.drawWithShadow(class_1498.method_5056(this.field_5867), var6.method_5117(), var2 + 2, var3 + 1, 16777215);
         short var7 = 207;
-        byte var8 = 24;
+        byte var8 = 1;
         if (var6.field_5911) {
             class_1498.method_5031(this.field_5867, var2 + var7, var3 + var8, this.lastMouseX, this.lastMouseY);
         } else if (var6.field_5907.equals("CLOSED")) {
             class_1498.method_5041(this.field_5867, var2 + var7, var3 + var8, this.lastMouseX, this.lastMouseY);
         } else {
             class_1498.method_5045(this.field_5867, var2 + var7, var3 + var8, this.lastMouseX, this.lastMouseY);
-            this.method_5067(var1, var2, var3, var6);
+            this.method_5067(var1, var2 - 14, var3, var6);
         }
 
         this.field_5867.drawWithShadow(class_1498.method_5060(this.field_5867), var6.method_5112(), var2 + 2, var3 + 12, 7105644);
@@ -75,11 +75,7 @@ class class_1500 extends ListWidget {
     private void method_5067(int var1, int var2, int var3, class_1513 var4) {
         if (var4.field_5910 != null) {
             synchronized (class_1498.method_5053()) {
-                if (class_1498.method_5055() < 5 && !var4.field_5916) {
-                    var4.field_5916 = true;
-                    var4.field_5918 = -2L;
-                    var4.field_5915 = "";
-                    class_1498.method_5057();
+                if (class_1498.method_5055() < 5 && (!var4.field_5916 || var4.field_5917)) {
                     new class_1501(this, var4).start();
                 }
             }
@@ -117,7 +113,6 @@ class class_1500 extends ListWidget {
             String var10 = "";
             if (var7) {
                 var10 = var5 ? "Client out of date!" : "Server out of date!";
-                var4.field_5916 = false;
                 var9 = 5;
             } else if (var4.field_5916 && var4.field_5918 != -2L) {
                 if (var4.field_5918 < 0L) {
@@ -150,7 +145,7 @@ class class_1500 extends ListWidget {
                 var10 = "Polling..";
             }
 
-            this.field_5867.drawTexture(var2 + 205, var3, 0 + var13 * 10, 176 + var9 * 8, 10, 8);
+            this.field_5867.drawTexture(var2 + 205, var3, var13 * 10, 176 + var9 * 8, 10, 8);
             byte var11 = 4;
             if (this.lastMouseX >= var2 + 205 - var11
                 && this.lastMouseY >= var3 - var11

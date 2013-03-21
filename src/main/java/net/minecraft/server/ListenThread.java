@@ -57,22 +57,10 @@ public class ListenThread extends Thread {
         while (this.manager.running) {
             try {
                 Socket var1 = this.serverSocket.accept();
-                InetAddress var2 = var1.getInetAddress();
-                long var3 = System.currentTimeMillis();
-                synchronized (this.field_2745) {
-                    if (this.field_2745.containsKey(var2) && !method_21871(var2) && var3 - (Long)this.field_2745.get(var2) < 4000L) {
-                        this.field_2745.put(var2, var3);
-                        var1.close();
-                        continue;
-                    }
-
-                    this.field_2745.put(var2, var3);
-                }
-
-                PendingConnection var9 = new PendingConnection(this.manager.getServer(), var1, "Connection #" + this.field_2746++);
-                this.method_2074(var9);
-            } catch (IOException var8) {
-                var8.printStackTrace();
+                PendingConnection var2 = new PendingConnection(this.manager.getServer(), var1, "Connection #" + this.field_2746++);
+                this.method_2074(var2);
+            } catch (IOException var3) {
+                var3.printStackTrace();
             }
         }
 
@@ -87,10 +75,6 @@ public class ListenThread extends Thread {
         synchronized (this.connections) {
             this.connections.add(var1);
         }
-    }
-
-    private static boolean method_21871(InetAddress var0) {
-        return "127.0.0.1".equals(var0.getHostAddress());
     }
 
     public void method_2075(InetAddress var1) {

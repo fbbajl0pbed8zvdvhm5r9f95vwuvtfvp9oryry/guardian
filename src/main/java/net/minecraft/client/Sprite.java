@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.mojang.blaze3d.platform.GLX;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -11,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationFrameResourceMetadata;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL13;
 
 @Environment(EnvType.CLIENT)
 public class Sprite {
@@ -276,7 +276,7 @@ public class Sprite {
             GL11.glEnable(32879);
         }
 
-        GL13.glActiveTexture(33984 + var1);
+        GLX.gl13ActiveTexture(GLX.textureUnit + var1);
         GL11.glBindTexture(this.field_5994, this.field_5987);
         if (!this.field_6003) {
             this.method_5216();

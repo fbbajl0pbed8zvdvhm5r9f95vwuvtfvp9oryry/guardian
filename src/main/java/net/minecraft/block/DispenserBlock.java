@@ -203,6 +203,8 @@ public class DispenserBlock extends BlockWithEntity {
                     }
                 }
             }
+
+            var1.method_4725(var2, var3, var4, var5);
         }
 
         super.method_411(var1, var2, var3, var4, var5, var6);

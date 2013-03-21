@@ -3,8 +3,6 @@ package net.minecraft.world.chunk;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Vec3dPool;
@@ -20,23 +18,29 @@ public class ChunkCache implements BlockView {
     private boolean empty;
     private World world;
 
-    public ChunkCache(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    public ChunkCache(World var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
         this.world = var1;
-        this.minX = var2 >> 4;
-        this.minZ = var4 >> 4;
-        int var8 = var5 >> 4;
-        int var9 = var7 >> 4;
-        this.chunks = new Chunk[var8 - this.minX + 1][var9 - this.minZ + 1];
+        this.minX = var2 - var8 >> 4;
+        this.minZ = var4 - var8 >> 4;
+        int var9 = var5 + var8 >> 4;
+        int var10 = var7 + var8 >> 4;
+        this.chunks = new Chunk[var9 - this.minX + 1][var10 - this.minZ + 1];
         this.empty = true;
 
-        for (int var10 = this.minX; var10 <= var8; var10++) {
-            for (int var11 = this.minZ; var11 <= var9; var11++) {
-                Chunk var12 = var1.getChunk(var10, var11);
-                if (var12 != null) {
-                    this.chunks[var10 - this.minX][var11 - this.minZ] = var12;
-                    if (!var12.areSectionsEmptyBetween(var3, var6)) {
-                        this.empty = false;
-                    }
+        for (int var11 = this.minX; var11 <= var9; var11++) {
+            for (int var12 = this.minZ; var12 <= var10; var12++) {
+                Chunk var13 = var1.getChunk(var11, var12);
+                if (var13 != null) {
+                    this.chunks[var11 - this.minX][var12 - this.minZ] = var13;
+                }
+            }
+        }
+
+        for (int var14 = var2 >> 4; var14 <= var5 >> 4; var14++) {
+            for (int var15 = var4 >> 4; var15 <= var7 >> 4; var15++) {
+                Chunk var16 = this.chunks[var14 - this.minX][var15 - this.minZ];
+                if (var16 != null && !var16.areSectionsEmptyBetween(var3, var6)) {
+                    this.empty = false;
                 }
             }
         }
@@ -212,15 +216,7 @@ public class ChunkCache implements BlockView {
     @Override
     public boolean isTopSolid(int var1, int var2, int var3) {
         Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        if (var4 == null) {
-            return false;
-        } else if (var4.material.isOpaque() && var4.renderAsNormalBlock()) {
-            return true;
-        } else if (var4 instanceof StairsBlock) {
-            return (this.getBlockData(var1, var2, var3) & 4) == 4;
-        } else {
-            return var4 instanceof SlabBlock ? (this.getBlockData(var1, var2, var3) & 8) == 8 : false;
-        }
+        return this.world.isTopSolid(var4, this.getBlockData(var1, var2, var3));
     }
 
     @Environment(EnvType.CLIENT)

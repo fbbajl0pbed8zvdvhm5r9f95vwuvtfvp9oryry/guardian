@@ -14,14 +14,14 @@ public class class_1486 extends Screen {
     private TextFieldWidget field_5780;
     private class_1513 field_5781;
     private final Screen field_5782;
-    private final Screen field_5783;
+    private final class_1480 field_5783;
     private final int field_5784 = 0;
     private final int field_5785 = 1;
     private String field_5786 = "Could not invite the provided name";
     private String field_5787;
     private boolean field_5788 = false;
 
-    public class_1486(Screen var1, Screen var2, class_1513 var3) {
+    public class_1486(Screen var1, class_1480 var2, class_1513 var3) {
         this.field_5782 = var1;
         this.field_5783 = var2;
         this.field_5781 = var3;

@@ -147,15 +147,17 @@ public class TrackedEntityInstance {
                 Packet var10 = null;
                 boolean var11 = Math.abs(var7) >= 4 || Math.abs(var8) >= 4 || Math.abs(var9) >= 4 || this.field_2871 % 60 == 0;
                 boolean var12 = Math.abs(var31 - this.serializedYaw) >= 4 || Math.abs(var6 - this.serializedPitch) >= 4;
-                if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.field_2879 > 400 || this.field_5303) {
-                    this.field_2879 = 0;
-                    var10 = new EntityPositionChangeS2CPacket(this.trackedEntity.id, var23, var26, var28, (byte)var31, (byte)var6);
-                } else if (var11 && var12) {
-                    var10 = new class_693(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9, (byte)var31, (byte)var6);
-                } else if (var11) {
-                    var10 = new class_692(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9);
-                } else if (var12) {
-                    var10 = new class_694(this.trackedEntity.id, (byte)var31, (byte)var6);
+                if (this.field_2871 > 0) {
+                    if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.field_2879 > 400 || this.field_5303) {
+                        this.field_2879 = 0;
+                        var10 = new EntityPositionChangeS2CPacket(this.trackedEntity.id, var23, var26, var28, (byte)var31, (byte)var6);
+                    } else if (var11 && var12) {
+                        var10 = new class_693(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9, (byte)var31, (byte)var6);
+                    } else if (var11) {
+                        var10 = new class_692(this.trackedEntity.id, (byte)var7, (byte)var8, (byte)var9);
+                    } else if (var12) {
+                        var10 = new class_694(this.trackedEntity.id, (byte)var31, (byte)var6);
+                    }
                 }
 
                 if (this.trackVelocity) {

@@ -26,6 +26,7 @@ public class class_1480 extends Screen {
     private ButtonWidget field_5746;
     private ButtonWidget field_5747;
     private ButtonWidget field_5748;
+    private boolean field_5749;
 
     public class_1480(Screen var1, class_1513 var2) {
         this.field_5734 = var1;
@@ -128,6 +129,10 @@ public class class_1480 extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 10) {
+                if (this.field_5749) {
+                    ((class_1498)this.field_5734).method_5028(this.field_5735.field_5904);
+                }
+
                 this.mc.openScreen(this.field_5734);
             } else if (var1.id == 5) {
                 this.mc.openScreen(new class_1485(this, this.field_5734, this.field_5735));
@@ -156,6 +161,7 @@ public class class_1480 extends Screen {
         try {
             Boolean var2 = var1.method_5090(this.field_5735.field_5904);
             if (var2) {
+                this.field_5749 = true;
                 this.field_5735.field_5907 = "OPEN";
                 this.init();
             }
@@ -170,6 +176,7 @@ public class class_1480 extends Screen {
         try {
             boolean var2 = var1.method_5092(this.field_5735.field_5904);
             if (var2) {
+                this.field_5749 = true;
                 this.field_5735.field_5907 = "CLOSED";
                 this.init();
             }
@@ -237,6 +244,8 @@ public class class_1480 extends Screen {
         this.drawWithShadow(this.textRenderer, this.field_5735.method_5117(), this.field_5737, this.method_4948(2), 16777215);
         this.drawWithShadow(this.textRenderer, var4.translate("mco.configure.world.description"), this.field_5737, this.method_4948(4), 10526880);
         this.drawWithShadow(this.textRenderer, this.field_5735.method_5112(), this.field_5737, this.method_4948(5), 16777215);
+        this.drawWithShadow(this.textRenderer, var4.translate("mco.configure.world.owner"), this.field_5737, this.method_4948(7), 10526880);
+        this.drawWithShadow(this.textRenderer, this.field_5735.field_5908, this.field_5737, this.method_4948(8), 16777215);
         this.drawWithShadow(this.textRenderer, var4.translate("mco.configure.world.invited"), this.field_5739, this.method_4948(1), 10526880);
         super.render(var1, var2, var3);
     }

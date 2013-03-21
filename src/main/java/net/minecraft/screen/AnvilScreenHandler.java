@@ -13,6 +13,7 @@ import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.inventory.slot.class_1423;
+import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -125,7 +126,7 @@ public class AnvilScreenHandler extends ScreenHandler {
                         var14 = var33 == var14 ? ++var14 : Math.max(var14, var33);
                         int var15 = var14 - var33;
                         boolean var16 = var31.isAcceptableItem(var1);
-                        if (this.player.abilities.creativeMode) {
+                        if (this.player.abilities.creativeMode || var1.id == EnchantedBookItem.ENCHANTED_BOOK.id) {
                             var16 = true;
                         }
 

@@ -15,7 +15,6 @@ import org.lwjgl.opengl.GL11;
 public class FlyingItemEntityRenderer extends EntityRenderer {
     private Item field_5951;
     private int field_2127;
-    private Texture field_22502;
 
     public FlyingItemEntityRenderer(Item var1, int var2) {
         this.field_5951 = var1;
@@ -28,31 +27,30 @@ public class FlyingItemEntityRenderer extends EntityRenderer {
 
     @Override
     public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        if (this.field_22502 == null) {
-            this.field_22502 = this.field_5951.getTexture(this.field_2127);
-        }
-
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        GL11.glEnable(32826);
-        GL11.glScalef(0.5F, 0.5F, 0.5F);
-        this.method_1529("/gui/items.png");
-        Tessellator var10 = Tessellator.INSTANCE;
-        if (this.field_22502 == PotionItem.method_5466("potion_splash")) {
-            int var11 = StatusEffectStrings.getColor(((PotionEntity)var1).method_3237(), false);
-            float var12 = (var11 >> 16 & 0xFF) / 255.0F;
-            float var13 = (var11 >> 8 & 0xFF) / 255.0F;
-            float var14 = (var11 & 0xFF) / 255.0F;
-            GL11.glColor3f(var12, var13, var14);
+        Texture var10 = this.field_5951.getTexture(this.field_2127);
+        if (var10 != null) {
             GL11.glPushMatrix();
-            this.method_5179(var10, PotionItem.method_5466("potion_contents"));
-            GL11.glPopMatrix();
-            GL11.glColor3f(1.0F, 1.0F, 1.0F);
-        }
+            GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+            GL11.glEnable(32826);
+            GL11.glScalef(0.5F, 0.5F, 0.5F);
+            this.method_1529("/gui/items.png");
+            Tessellator var11 = Tessellator.INSTANCE;
+            if (var10 == PotionItem.method_5466("potion_splash")) {
+                int var12 = StatusEffectStrings.getColor(((PotionEntity)var1).method_3237(), false);
+                float var13 = (var12 >> 16 & 0xFF) / 255.0F;
+                float var14 = (var12 >> 8 & 0xFF) / 255.0F;
+                float var15 = (var12 & 0xFF) / 255.0F;
+                GL11.glColor3f(var13, var14, var15);
+                GL11.glPushMatrix();
+                this.method_5179(var11, PotionItem.method_5466("potion_contents"));
+                GL11.glPopMatrix();
+                GL11.glColor3f(1.0F, 1.0F, 1.0F);
+            }
 
-        this.method_5179(var10, this.field_22502);
-        GL11.glDisable(32826);
-        GL11.glPopMatrix();
+            this.method_5179(var11, var10);
+            GL11.glDisable(32826);
+            GL11.glPopMatrix();
+        }
     }
 
     private void method_5179(Tessellator var1, Texture var2) {

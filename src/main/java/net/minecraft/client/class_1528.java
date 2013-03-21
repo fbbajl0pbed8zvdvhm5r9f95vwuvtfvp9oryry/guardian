@@ -49,10 +49,12 @@ public class class_1528 implements Texture {
         this.field_5968 = var5;
         this.field_5969 = var6;
         this.field_5961 = var7;
-        this.field_5970 = (float)var3 / var1.method_5213();
-        this.field_5971 = (float)(var3 + var5) / var1.method_5213();
-        this.field_5972 = (float)var4 / var1.method_5214();
-        this.field_5973 = (float)(var4 + var6) / var1.method_5214();
+        float var8 = 0.01F / var1.method_5213();
+        float var9 = 0.01F / var1.method_5214();
+        this.field_5970 = (float)var3 / var1.method_5213() + var8;
+        this.field_5971 = (float)(var3 + var5) / var1.method_5213() - var8;
+        this.field_5972 = (float)var4 / var1.method_5214() + var9;
+        this.field_5973 = (float)(var4 + var6) / var1.method_5214() - var9;
         this.field_5974 = var5 / 16.0F;
         this.field_5975 = var6 / 16.0F;
     }
@@ -78,13 +80,13 @@ public class class_1528 implements Texture {
 
     @Override
     public float getMaxU() {
-        return this.field_5971 - (Float.MIN_VALUE);
+        return this.field_5971;
     }
 
     @Override
     public float getFrameU(double var1) {
         float var3 = this.field_5971 - this.field_5970;
-        return this.field_5970 + var3 * ((float)var1 / 16.0F) - (Float.MIN_VALUE);
+        return this.field_5970 + var3 * ((float)var1 / 16.0F);
     }
 
     @Override
@@ -94,13 +96,13 @@ public class class_1528 implements Texture {
 
     @Override
     public float getMaxV() {
-        return this.field_5973 - (Float.MIN_VALUE);
+        return this.field_5973;
     }
 
     @Override
     public float getFrameV(double var1) {
         float var3 = this.field_5973 - this.field_5972;
-        return this.field_5972 + var3 * ((float)var1 / 16.0F) - (Float.MIN_VALUE);
+        return this.field_5972 + var3 * ((float)var1 / 16.0F);
     }
 
     @Override

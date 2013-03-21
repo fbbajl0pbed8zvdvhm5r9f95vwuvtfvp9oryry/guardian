@@ -66,24 +66,17 @@ public class BlockRenderer {
     private int field_2056 = 0;
     private int field_2057 = 0;
     private boolean field_2058;
+    private float field_2066;
     private float field_2067;
     private float field_2068;
-    private float field_22500;
-    private float field_1985;
-    private float field_22481;
-    private float field_22482;
-    private float field_1987;
-    private float field_2066;
-    private float field_22483;
-    private float field_22484;
     private float field_2069;
     private float field_2070;
     private float field_2071;
     private float field_1983;
     private float field_1984;
-    private float field_22485;
+    private float field_1985;
     private float field_1986;
-    private float field_22486;
+    private float field_1987;
     private float field_1988;
     private float field_1989;
     private float field_1990;
@@ -113,7 +106,6 @@ public class BlockRenderer {
     private int field_2030;
     private int field_2031;
     private int field_2032;
-    private int field_22499 = 1;
     private int field_2034;
     private int field_2035;
     private int field_2036;
@@ -130,18 +122,6 @@ public class BlockRenderer {
     private float field_2005;
     private float field_2006;
     private float field_2007;
-    private boolean field_22487;
-    private boolean field_22488;
-    private boolean field_22489;
-    private boolean field_22490;
-    private boolean field_22491;
-    private boolean field_22492;
-    private boolean field_22493;
-    private boolean field_22494;
-    private boolean field_22495;
-    private boolean field_22496;
-    private boolean field_22497;
-    private boolean field_22498;
 
     public BlockRenderer(BlockView var1) {
         this.world = var1;
@@ -172,12 +152,15 @@ public class BlockRenderer {
             this.field_5187 = var9;
             this.field_5188 = var5;
             this.field_5189 = var11;
-            this.field_5947 = this.field_5184 > 0.0
-                || this.field_5185 < 1.0
-                || this.field_5186 > 0.0
-                || this.field_5187 < 1.0
-                || this.field_5188 > 0.0
-                || this.field_5189 < 1.0;
+            this.field_5947 = this.field_5948.options.ao >= 2
+                && (
+                    this.field_5184 > 0.0
+                        || this.field_5185 < 1.0
+                        || this.field_5186 > 0.0
+                        || this.field_5187 < 1.0
+                        || this.field_5188 > 0.0
+                        || this.field_5189 < 1.0
+                );
         }
     }
 
@@ -189,12 +172,15 @@ public class BlockRenderer {
             this.field_5187 = var1.getMaxY();
             this.field_5188 = var1.getMinZ();
             this.field_5189 = var1.getMaxZ();
-            this.field_5947 = this.field_5184 > 0.0
-                || this.field_5185 < 1.0
-                || this.field_5186 > 0.0
-                || this.field_5187 < 1.0
-                || this.field_5188 > 0.0
-                || this.field_5189 < 1.0;
+            this.field_5947 = this.field_5948.options.ao >= 2
+                && (
+                    this.field_5184 > 0.0
+                        || this.field_5185 < 1.0
+                        || this.field_5186 > 0.0
+                        || this.field_5187 < 1.0
+                        || this.field_5188 > 0.0
+                        || this.field_5189 < 1.0
+                );
         }
     }
 
@@ -206,12 +192,15 @@ public class BlockRenderer {
         this.field_5188 = var5;
         this.field_5189 = var11;
         this.field_5190 = true;
-        this.field_5947 = this.field_5184 > 0.0
-            || this.field_5185 < 1.0
-            || this.field_5186 > 0.0
-            || this.field_5187 < 1.0
-            || this.field_5188 > 0.0
-            || this.field_5189 < 1.0;
+        this.field_5947 = this.field_5948.options.ao >= 2
+            && (
+                this.field_5184 > 0.0
+                    || this.field_5185 < 1.0
+                    || this.field_5186 > 0.0
+                    || this.field_5187 < 1.0
+                    || this.field_5188 > 0.0
+                    || this.field_5189 < 1.0
+            );
     }
 
     public void method_4322() {
@@ -232,86 +221,90 @@ public class BlockRenderer {
 
     public boolean render(Block var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockType();
-        var1.onRender(this.world, var2, var3, var4);
-        this.method_4320(var1);
-        if (var5 == 0) {
-            return this.renderCube(var1, var2, var3, var4);
-        } else if (var5 == 31) {
-            return this.renderPillar(var1, var2, var3, var4);
-        } else if (var5 == 39) {
-            return this.method_5174(var1, var2, var3, var4);
-        } else if (var5 == 4) {
-            return this.renderFluid(var1, var2, var3, var4);
-        } else if (var5 == 13) {
-            return this.renderCactus(var1, var2, var3, var4);
-        } else if (var5 == 1) {
-            return this.renderCross(var1, var2, var3, var4);
-        } else if (var5 == 19) {
-            return this.renderStem(var1, var2, var3, var4);
-        } else if (var5 == 23) {
-            return this.renderLilyPad(var1, var2, var3, var4);
-        } else if (var5 == 6) {
-            return this.renderCrop(var1, var2, var3, var4);
-        } else if (var5 == 2) {
-            return this.renderTorch(var1, var2, var3, var4);
-        } else if (var5 == 3) {
-            return this.method_5153((FireBlock)var1, var2, var3, var4);
-        } else if (var5 == 5) {
-            return this.renderRedstone(var1, var2, var3, var4);
-        } else if (var5 == 8) {
-            return this.renderLadder(var1, var2, var3, var4);
-        } else if (var5 == 7) {
-            return this.renderDoor(var1, var2, var3, var4);
-        } else if (var5 == 9) {
-            return this.method_5149((AbstractRailBlock)var1, var2, var3, var4);
-        } else if (var5 == 10) {
-            return this.method_4319((StairsBlock)var1, var2, var3, var4);
-        } else if (var5 == 27) {
-            return this.renderDragonEgg((DragonEggBlock)var1, var2, var3, var4);
-        } else if (var5 == 11) {
-            return this.renderFence((FenceBlock)var1, var2, var3, var4);
-        } else if (var5 == 32) {
-            return this.method_4321((WallBlock)var1, var2, var3, var4);
-        } else if (var5 == 12) {
-            return this.renderLever(var1, var2, var3, var4);
-        } else if (var5 == 29) {
-            return this.renderTripwireHook(var1, var2, var3, var4);
-        } else if (var5 == 30) {
-            return this.renderTripwire(var1, var2, var3, var4);
-        } else if (var5 == 14) {
-            return this.renderBed(var1, var2, var3, var4);
-        } else if (var5 == 15) {
-            return this.method_5156((RepeaterBlock)var1, var2, var3, var4);
-        } else if (var5 == 36) {
-            return this.method_5151((AbstractRedstoneGateBlock)var1, var2, var3, var4);
-        } else if (var5 == 37) {
-            return this.method_5150((ComparatorBlock)var1, var2, var3, var4);
-        } else if (var5 == 16) {
-            return this.renderPiston(var1, var2, var3, var4, false);
-        } else if (var5 == 17) {
-            return this.renderPistonHead(var1, var2, var3, var4, true);
-        } else if (var5 == 18) {
-            return this.renderPane((PaneBlock)var1, var2, var3, var4);
-        } else if (var5 == 20) {
-            return this.renderVines(var1, var2, var3, var4);
-        } else if (var5 == 21) {
-            return this.renderFenceGate((FenceGateBlock)var1, var2, var3, var4);
-        } else if (var5 == 24) {
-            return this.renderCauldron((CauldronBlock)var1, var2, var3, var4);
-        } else if (var5 == 33) {
-            return this.method_4318((FlowerPotBlock)var1, var2, var3, var4);
-        } else if (var5 == 35) {
-            return this.method_4313((AnvilBlock)var1, var2, var3, var4);
-        } else if (var5 == 25) {
-            return this.renderBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
-        } else if (var5 == 26) {
-            return this.method_1487((EndPortalFrameBlock)var1, var2, var3, var4);
-        } else if (var5 == 28) {
-            return this.renderCocoa((CocoaBlock)var1, var2, var3, var4);
-        } else if (var5 == 34) {
-            return this.method_4317((BeaconBlock)var1, var2, var3, var4);
+        if (var5 == -1) {
+            return false;
         } else {
-            return var5 == 38 ? this.method_5154((HopperBlock)var1, var2, var3, var4) : false;
+            var1.onRender(this.world, var2, var3, var4);
+            this.method_4320(var1);
+            if (var5 == 0) {
+                return this.renderCube(var1, var2, var3, var4);
+            } else if (var5 == 4) {
+                return this.renderFluid(var1, var2, var3, var4);
+            } else if (var5 == 31) {
+                return this.renderPillar(var1, var2, var3, var4);
+            } else if (var5 == 1) {
+                return this.renderCross(var1, var2, var3, var4);
+            } else if (var5 == 2) {
+                return this.renderTorch(var1, var2, var3, var4);
+            } else if (var5 == 20) {
+                return this.renderVines(var1, var2, var3, var4);
+            } else if (var5 == 11) {
+                return this.renderFence((FenceBlock)var1, var2, var3, var4);
+            } else if (var5 == 39) {
+                return this.method_5174(var1, var2, var3, var4);
+            } else if (var5 == 5) {
+                return this.renderRedstone(var1, var2, var3, var4);
+            } else if (var5 == 13) {
+                return this.renderCactus(var1, var2, var3, var4);
+            } else if (var5 == 9) {
+                return this.method_5149((AbstractRailBlock)var1, var2, var3, var4);
+            } else if (var5 == 19) {
+                return this.renderStem(var1, var2, var3, var4);
+            } else if (var5 == 23) {
+                return this.renderLilyPad(var1, var2, var3, var4);
+            } else if (var5 == 6) {
+                return this.renderCrop(var1, var2, var3, var4);
+            } else if (var5 == 3) {
+                return this.method_5153((FireBlock)var1, var2, var3, var4);
+            } else if (var5 == 8) {
+                return this.renderLadder(var1, var2, var3, var4);
+            } else if (var5 == 7) {
+                return this.renderDoor(var1, var2, var3, var4);
+            } else if (var5 == 10) {
+                return this.method_4319((StairsBlock)var1, var2, var3, var4);
+            } else if (var5 == 27) {
+                return this.renderDragonEgg((DragonEggBlock)var1, var2, var3, var4);
+            } else if (var5 == 32) {
+                return this.method_4321((WallBlock)var1, var2, var3, var4);
+            } else if (var5 == 12) {
+                return this.renderLever(var1, var2, var3, var4);
+            } else if (var5 == 29) {
+                return this.renderTripwireHook(var1, var2, var3, var4);
+            } else if (var5 == 30) {
+                return this.renderTripwire(var1, var2, var3, var4);
+            } else if (var5 == 14) {
+                return this.renderBed(var1, var2, var3, var4);
+            } else if (var5 == 15) {
+                return this.method_5156((RepeaterBlock)var1, var2, var3, var4);
+            } else if (var5 == 36) {
+                return this.method_5151((AbstractRedstoneGateBlock)var1, var2, var3, var4);
+            } else if (var5 == 37) {
+                return this.method_5150((ComparatorBlock)var1, var2, var3, var4);
+            } else if (var5 == 16) {
+                return this.renderPiston(var1, var2, var3, var4, false);
+            } else if (var5 == 17) {
+                return this.renderPistonHead(var1, var2, var3, var4, true);
+            } else if (var5 == 18) {
+                return this.renderPane((PaneBlock)var1, var2, var3, var4);
+            } else if (var5 == 21) {
+                return this.renderFenceGate((FenceGateBlock)var1, var2, var3, var4);
+            } else if (var5 == 24) {
+                return this.renderCauldron((CauldronBlock)var1, var2, var3, var4);
+            } else if (var5 == 33) {
+                return this.method_4318((FlowerPotBlock)var1, var2, var3, var4);
+            } else if (var5 == 35) {
+                return this.method_4313((AnvilBlock)var1, var2, var3, var4);
+            } else if (var5 == 25) {
+                return this.renderBrewingStand((BrewingStandBlock)var1, var2, var3, var4);
+            } else if (var5 == 26) {
+                return this.method_1487((EndPortalFrameBlock)var1, var2, var3, var4);
+            } else if (var5 == 28) {
+                return this.renderCocoa((CocoaBlock)var1, var2, var3, var4);
+            } else if (var5 == 34) {
+                return this.method_4317((BeaconBlock)var1, var2, var3, var4);
+            } else {
+                return var5 == 38 ? this.method_5154((HopperBlock)var1, var2, var3, var4) : false;
+            }
         }
     }
 
@@ -3212,8 +3205,8 @@ public class BlockRenderer {
             }
 
             var5.setLight(var1.getLight(this.world, var2, var3, var4));
-            float var63 = 1.0F;
-            var5.color(var15 * var63 * var7, var15 * var63 * var8, var15 * var63 * var9);
+            float var62 = 1.0F;
+            var5.color(var15 * var62 * var7, var15 * var62 * var8, var15 * var62 * var9);
             var5.vertex(var2 + 0, var3 + var24, var4 + 0, var36, var44);
             var5.vertex(var2 + 0, var3 + var26, var4 + 1, var38, var46);
             var5.vertex(var2 + 1, var3 + var28, var4 + 1, var40, var48);
@@ -3222,55 +3215,55 @@ public class BlockRenderer {
 
         if (this.field_2051 || var11) {
             var5.setLight(var1.getLight(this.world, var2, var3 - 1, var4));
-            float var58 = 1.0F;
-            var5.color(var14 * var58, var14 * var58, var14 * var58);
+            float var57 = 1.0F;
+            var5.color(var14 * var57, var14 * var57, var14 * var57);
             this.method_5159(var1, var2, var3 + var32, var4, this.method_5160(var1, 0));
             var13 = true;
         }
 
-        for (int var59 = 0; var59 < 4; var59++) {
-            int var60 = var2;
-            int var61 = var3;
+        for (int var58 = 0; var58 < 4; var58++) {
+            int var59 = var2;
+            int var60 = var3;
             int var37 = var4;
-            if (var59 == 0) {
+            if (var58 == 0) {
                 var37--;
             }
 
-            if (var59 == 1) {
+            if (var58 == 1) {
                 var37++;
             }
 
-            if (var59 == 2) {
-                var60--;
+            if (var58 == 2) {
+                var59--;
             }
 
-            if (var59 == 3) {
-                var60++;
+            if (var58 == 3) {
+                var59++;
             }
 
-            Texture var62 = this.method_5161(var1, var59 + 2, var23);
-            if (this.field_2051 || var12[var59]) {
+            Texture var61 = this.method_5161(var1, var58 + 2, var23);
+            if (this.field_2051 || var12[var58]) {
                 double var39;
                 double var41;
                 double var43;
                 double var45;
                 double var47;
                 double var49;
-                if (var59 == 0) {
+                if (var58 == 0) {
                     var39 = var24;
                     var41 = var30;
                     var43 = var2;
                     var47 = var2 + 1;
                     var45 = var4 + var32;
                     var49 = var4 + var32;
-                } else if (var59 == 1) {
+                } else if (var58 == 1) {
                     var39 = var28;
                     var41 = var26;
                     var43 = var2 + 1;
                     var47 = var2;
                     var45 = var4 + 1 - var32;
                     var49 = var4 + 1 - var32;
-                } else if (var59 == 2) {
+                } else if (var58 == 2) {
                     var39 = var26;
                     var41 = var24;
                     var43 = var2 + var32;
@@ -3287,25 +3280,24 @@ public class BlockRenderer {
                 }
 
                 var13 = true;
-                float var51 = var62.getFrameU(0.0);
-                float var64 = var62.getFrameU(8.0);
-                int var65 = var62.getHeight();
-                float var54 = var62.getFrameV((1.0 - var39) * 16.0 * 0.5);
-                float var55 = var62.getFrameV((1.0 - var41) * 16.0 * 0.5);
-                float var56 = var62.getFrameV(8.0);
-                var5.setLight(var1.getLight(this.world, var60, var61, var37));
-                float var57 = 1.0F;
-                if (var59 < 2) {
-                    var57 *= var16;
+                float var51 = var61.getFrameU(0.0);
+                float var63 = var61.getFrameU(8.0);
+                float var64 = var61.getFrameV((1.0 - var39) * 16.0 * 0.5);
+                float var54 = var61.getFrameV((1.0 - var41) * 16.0 * 0.5);
+                float var55 = var61.getFrameV(8.0);
+                var5.setLight(var1.getLight(this.world, var59, var60, var37));
+                float var56 = 1.0F;
+                if (var58 < 2) {
+                    var56 *= var16;
                 } else {
-                    var57 *= var17;
+                    var56 *= var17;
                 }
 
-                var5.color(var15 * var57 * var7, var15 * var57 * var8, var15 * var57 * var9);
-                var5.vertex(var43, var3 + var39, var45, var51, var54);
-                var5.vertex(var47, var3 + var41, var49, var64, var55);
-                var5.vertex(var47, var3 + 0, var49, var64, var56);
-                var5.vertex(var43, var3 + 0, var45, var51, var56);
+                var5.color(var15 * var56 * var7, var15 * var56 * var8, var15 * var56 * var9);
+                var5.vertex(var43, var3 + var39, var45, var51, var64);
+                var5.vertex(var47, var3 + var41, var49, var63, var54);
+                var5.vertex(var47, var3 + 0, var49, var63, var55);
+                var5.vertex(var43, var3 + 0, var45, var51, var55);
             }
         }
 
@@ -3413,9 +3405,11 @@ public class BlockRenderer {
             var8 = var11;
         }
 
-        return Minecraft.isAmbientOcclusionEnabled() && Block.field_496[var1.id] == 0
-            ? this.method_5168(var1, var2, var3, var4, var6, var7, var8)
-            : this.renderCubeNoAO(var1, var2, var3, var4, var6, var7, var8);
+        if (!Minecraft.isAmbientOcclusionEnabled() || Block.field_496[var1.id] != 0) {
+            return this.renderCubeNoAO(var1, var2, var3, var4, var6, var7, var8);
+        } else {
+            return this.field_5947 ? this.method_5168(var1, var2, var3, var4, var6, var7, var8) : this.renderCubeAO(var1, var2, var3, var4, var6, var7, var8);
+        }
     }
 
     public boolean renderPillar(Block var1, int var2, int var3, int var4) {
@@ -3463,156 +3457,100 @@ public class BlockRenderer {
         return var6;
     }
 
-    public boolean method_5168(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
+    public boolean renderCubeAO(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
         this.field_2058 = true;
         boolean var8 = false;
-        float var9 = this.field_2067;
-        float var10 = this.field_2067;
-        float var11 = this.field_2067;
-        float var12 = this.field_2067;
+        float var9 = 0.0F;
+        float var10 = 0.0F;
+        float var11 = 0.0F;
+        float var12 = 0.0F;
         boolean var13 = true;
-        boolean var14 = true;
-        boolean var15 = true;
-        boolean var16 = true;
-        boolean var17 = true;
-        boolean var18 = true;
-        this.field_2067 = var1.method_465(this.world, var2, var3, var4);
-        this.field_2068 = var1.method_465(this.world, var2 - 1, var3, var4);
-        this.field_22500 = var1.method_465(this.world, var2, var3 - 1, var4);
-        this.field_1985 = var1.method_465(this.world, var2, var3, var4 - 1);
-        this.field_22481 = var1.method_465(this.world, var2 + 1, var3, var4);
-        this.field_22482 = var1.method_465(this.world, var2, var3 + 1, var4);
-        this.field_1987 = var1.method_465(this.world, var2, var3, var4 + 1);
-        int var19 = var1.getLight(this.world, var2, var3, var4);
-        int var20 = var19;
-        int var21 = var19;
-        int var22 = var19;
-        int var23 = var19;
-        int var24 = var19;
-        int var25 = var19;
-        if (this.field_5186 <= 0.0 || !this.world.isTransparent(var2, var3 - 1, var4)) {
-            var21 = var1.getLight(this.world, var2, var3 - 1, var4);
-        }
-
-        if (this.field_5187 >= 1.0 || !this.world.isTransparent(var2, var3 + 1, var4)) {
-            var24 = var1.getLight(this.world, var2, var3 + 1, var4);
-        }
-
-        if (this.field_5184 <= 0.0 || !this.world.isTransparent(var2 - 1, var3, var4)) {
-            var20 = var1.getLight(this.world, var2 - 1, var3, var4);
-        }
-
-        if (this.field_5185 >= 1.0 || !this.world.isTransparent(var2 + 1, var3, var4)) {
-            var23 = var1.getLight(this.world, var2 + 1, var3, var4);
-        }
-
-        if (this.field_5188 <= 0.0 || !this.world.isTransparent(var2, var3, var4 - 1)) {
-            var22 = var1.getLight(this.world, var2, var3, var4 - 1);
-        }
-
-        if (this.field_5189 >= 1.0 || !this.world.isTransparent(var2, var3, var4 + 1)) {
-            var25 = var1.getLight(this.world, var2, var3, var4 + 1);
-        }
-
-        Tessellator var26 = Tessellator.INSTANCE;
-        var26.setLight(983055);
-        this.field_22488 = Block.field_495[this.world.getBlock(var2 + 1, var3 + 1, var4)];
-        this.field_22496 = Block.field_495[this.world.getBlock(var2 + 1, var3 - 1, var4)];
-        this.field_22492 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 + 1)];
-        this.field_22494 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 - 1)];
-        this.field_22489 = Block.field_495[this.world.getBlock(var2 - 1, var3 + 1, var4)];
-        this.field_22497 = Block.field_495[this.world.getBlock(var2 - 1, var3 - 1, var4)];
-        this.field_22491 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 - 1)];
-        this.field_22493 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 + 1)];
-        this.field_22490 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 + 1)];
-        this.field_22487 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 - 1)];
-        this.field_22498 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 + 1)];
-        this.field_22495 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+        int var14 = var1.getLight(this.world, var2, var3, var4);
+        Tessellator var15 = Tessellator.INSTANCE;
+        var15.setLight(983055);
         if (this.method_5166(var1).getName().equals("grass_top")) {
-            var18 = false;
-            var17 = false;
-            var16 = false;
-            var15 = false;
             var13 = false;
-        }
-
-        if (this.method_5165()) {
-            var18 = false;
-            var17 = false;
-            var16 = false;
-            var15 = false;
+        } else if (this.method_5165()) {
             var13 = false;
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 - 1, var4, 0)) {
-            if (this.field_22499 > 0) {
-                if (this.field_5186 <= 0.0) {
-                    var3--;
-                }
-
-                this.field_1998 = var1.getLight(this.world, var2 - 1, var3, var4);
-                this.field_2000 = var1.getLight(this.world, var2, var3, var4 - 1);
-                this.field_2001 = var1.getLight(this.world, var2, var3, var4 + 1);
-                this.field_2003 = var1.getLight(this.world, var2 + 1, var3, var4);
-                this.field_22483 = var1.method_465(this.world, var2 - 1, var3, var4);
-                this.field_2069 = var1.method_465(this.world, var2, var3, var4 - 1);
-                this.field_2070 = var1.method_465(this.world, var2, var3, var4 + 1);
-                this.field_1983 = var1.method_465(this.world, var2 + 1, var3, var4);
-                if (!this.field_22495 && !this.field_22497) {
-                    this.field_2066 = this.field_22483;
-                    this.field_1997 = this.field_1998;
-                } else {
-                    this.field_2066 = var1.method_465(this.world, var2 - 1, var3, var4 - 1);
-                    this.field_1997 = var1.getLight(this.world, var2 - 1, var3, var4 - 1);
-                }
-
-                if (!this.field_22498 && !this.field_22497) {
-                    this.field_22484 = this.field_22483;
-                    this.field_1999 = this.field_1998;
-                } else {
-                    this.field_22484 = var1.method_465(this.world, var2 - 1, var3, var4 + 1);
-                    this.field_1999 = var1.getLight(this.world, var2 - 1, var3, var4 + 1);
-                }
-
-                if (!this.field_22495 && !this.field_22496) {
-                    this.field_2071 = this.field_1983;
-                    this.field_2002 = this.field_2003;
-                } else {
-                    this.field_2071 = var1.method_465(this.world, var2 + 1, var3, var4 - 1);
-                    this.field_2002 = var1.getLight(this.world, var2 + 1, var3, var4 - 1);
-                }
-
-                if (!this.field_22498 && !this.field_22496) {
-                    this.field_1984 = this.field_1983;
-                    this.field_2004 = this.field_2003;
-                } else {
-                    this.field_1984 = var1.method_465(this.world, var2 + 1, var3, var4 + 1);
-                    this.field_2004 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
-                }
-
-                if (this.field_5186 <= 0.0) {
-                    var3++;
-                }
-
-                var9 = (this.field_22484 + this.field_22483 + this.field_2070 + this.field_22500) / 4.0F;
-                var12 = (this.field_2070 + this.field_22500 + this.field_1984 + this.field_1983) / 4.0F;
-                var11 = (this.field_22500 + this.field_2069 + this.field_1983 + this.field_2071) / 4.0F;
-                var10 = (this.field_22483 + this.field_2066 + this.field_22500 + this.field_2069) / 4.0F;
-                this.field_2034 = this.method_1433(this.field_1999, this.field_1998, this.field_2001, var21);
-                this.field_2037 = this.method_1433(this.field_2001, this.field_2004, this.field_2003, var21);
-                this.field_2036 = this.method_1433(this.field_2000, this.field_2003, this.field_2002, var21);
-                this.field_2035 = this.method_1433(this.field_1998, this.field_1997, this.field_2000, var21);
-            } else {
-                var12 = this.field_22500;
-                var11 = this.field_22500;
-                var10 = this.field_22500;
-                var9 = this.field_22500;
-                this.field_2034 = this.field_2035 = this.field_2036 = this.field_2037 = this.field_1998;
+            if (this.field_5186 <= 0.0) {
+                var3--;
             }
 
-            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = (var13 ? var5 : 1.0F) * 0.5F;
-            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = (var13 ? var6 : 1.0F) * 0.5F;
-            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = (var13 ? var7 : 1.0F) * 0.5F;
+            this.field_1998 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2000 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2001 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_2003 = var1.getLight(this.world, var2 + 1, var3, var4);
+            this.field_2067 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_2069 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_2070 = var1.method_465(this.world, var2, var3, var4 + 1);
+            this.field_1983 = var1.method_465(this.world, var2 + 1, var3, var4);
+            boolean var16 = Block.field_495[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var17 = Block.field_495[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var18 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            boolean var19 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var19 && !var17) {
+                this.field_2066 = this.field_2067;
+                this.field_1997 = this.field_1998;
+            } else {
+                this.field_2066 = var1.method_465(this.world, var2 - 1, var3, var4 - 1);
+                this.field_1997 = var1.getLight(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var17) {
+                this.field_2068 = this.field_2067;
+                this.field_1999 = this.field_1998;
+            } else {
+                this.field_2068 = var1.method_465(this.world, var2 - 1, var3, var4 + 1);
+                this.field_1999 = var1.getLight(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var19 && !var16) {
+                this.field_2071 = this.field_1983;
+                this.field_2002 = this.field_2003;
+            } else {
+                this.field_2071 = var1.method_465(this.world, var2 + 1, var3, var4 - 1);
+                this.field_2002 = var1.getLight(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var16) {
+                this.field_1984 = this.field_1983;
+                this.field_2004 = this.field_2003;
+            } else {
+                this.field_1984 = var1.method_465(this.world, var2 + 1, var3, var4 + 1);
+                this.field_2004 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.field_5186 <= 0.0) {
+                var3++;
+            }
+
+            int var20 = var14;
+            if (this.field_5186 <= 0.0 || !this.world.isTransparent(var2, var3 - 1, var4)) {
+                var20 = var1.getLight(this.world, var2, var3 - 1, var4);
+            }
+
+            float var21 = var1.method_465(this.world, var2, var3 - 1, var4);
+            var9 = (this.field_2068 + this.field_2067 + this.field_2070 + var21) / 4.0F;
+            var12 = (this.field_2070 + var21 + this.field_1984 + this.field_1983) / 4.0F;
+            var11 = (var21 + this.field_2069 + this.field_1983 + this.field_2071) / 4.0F;
+            var10 = (this.field_2067 + this.field_2066 + var21 + this.field_2069) / 4.0F;
+            this.field_2034 = this.method_1433(this.field_1999, this.field_1998, this.field_2001, var20);
+            this.field_2037 = this.method_1433(this.field_2001, this.field_2004, this.field_2003, var20);
+            this.field_2036 = this.method_1433(this.field_2000, this.field_2003, this.field_2002, var20);
+            this.field_2035 = this.method_1433(this.field_1998, this.field_1997, this.field_2000, var20);
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.5F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.5F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.5F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.5F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.5F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.5F;
+            }
+
             this.field_2038 *= var9;
             this.field_2042 *= var9;
             this.field_2046 *= var9;
@@ -3630,74 +3568,75 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 + 1, var4, 1)) {
-            if (this.field_22499 > 0) {
-                if (this.field_5187 >= 1.0) {
-                    var3++;
-                }
-
-                this.field_2022 = var1.getLight(this.world, var2 - 1, var3, var4);
-                this.field_2026 = var1.getLight(this.world, var2 + 1, var3, var4);
-                this.field_2024 = var1.getLight(this.world, var2, var3, var4 - 1);
-                this.field_2027 = var1.getLight(this.world, var2, var3, var4 + 1);
-                this.field_1986 = var1.method_465(this.world, var2 - 1, var3, var4);
-                this.field_1990 = var1.method_465(this.world, var2 + 1, var3, var4);
-                this.field_1988 = var1.method_465(this.world, var2, var3, var4 - 1);
-                this.field_1991 = var1.method_465(this.world, var2, var3, var4 + 1);
-                if (!this.field_22487 && !this.field_22489) {
-                    this.field_22485 = this.field_1986;
-                    this.field_2021 = this.field_2022;
-                } else {
-                    this.field_22485 = var1.method_465(this.world, var2 - 1, var3, var4 - 1);
-                    this.field_2021 = var1.getLight(this.world, var2 - 1, var3, var4 - 1);
-                }
-
-                if (!this.field_22487 && !this.field_22488) {
-                    this.field_1989 = this.field_1990;
-                    this.field_2025 = this.field_2026;
-                } else {
-                    this.field_1989 = var1.method_465(this.world, var2 + 1, var3, var4 - 1);
-                    this.field_2025 = var1.getLight(this.world, var2 + 1, var3, var4 - 1);
-                }
-
-                if (!this.field_22490 && !this.field_22489) {
-                    this.field_22486 = this.field_1986;
-                    this.field_2023 = this.field_2022;
-                } else {
-                    this.field_22486 = var1.method_465(this.world, var2 - 1, var3, var4 + 1);
-                    this.field_2023 = var1.getLight(this.world, var2 - 1, var3, var4 + 1);
-                }
-
-                if (!this.field_22490 && !this.field_22488) {
-                    this.field_1992 = this.field_1990;
-                    this.field_2028 = this.field_2026;
-                } else {
-                    this.field_1992 = var1.method_465(this.world, var2 + 1, var3, var4 + 1);
-                    this.field_2028 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
-                }
-
-                if (this.field_5187 >= 1.0) {
-                    var3--;
-                }
-
-                var12 = (this.field_22486 + this.field_1986 + this.field_1991 + this.field_22482) / 4.0F;
-                var9 = (this.field_1991 + this.field_22482 + this.field_1992 + this.field_1990) / 4.0F;
-                var10 = (this.field_22482 + this.field_1988 + this.field_1990 + this.field_1989) / 4.0F;
-                var11 = (this.field_1986 + this.field_22485 + this.field_22482 + this.field_1988) / 4.0F;
-                this.field_2037 = this.method_1433(this.field_2023, this.field_2022, this.field_2027, var24);
-                this.field_2034 = this.method_1433(this.field_2027, this.field_2028, this.field_2026, var24);
-                this.field_2035 = this.method_1433(this.field_2024, this.field_2026, this.field_2025, var24);
-                this.field_2036 = this.method_1433(this.field_2022, this.field_2021, this.field_2024, var24);
-            } else {
-                var12 = this.field_22482;
-                var11 = this.field_22482;
-                var10 = this.field_22482;
-                var9 = this.field_22482;
-                this.field_2034 = this.field_2035 = this.field_2036 = this.field_2037 = var24;
+            if (this.field_5187 >= 1.0) {
+                var3++;
             }
 
-            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var14 ? var5 : 1.0F;
-            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var14 ? var6 : 1.0F;
-            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var14 ? var7 : 1.0F;
+            this.field_2022 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2026 = var1.getLight(this.world, var2 + 1, var3, var4);
+            this.field_2024 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2027 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_1986 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_1990 = var1.method_465(this.world, var2 + 1, var3, var4);
+            this.field_1988 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_1991 = var1.method_465(this.world, var2, var3, var4 + 1);
+            boolean var47 = Block.field_495[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var52 = Block.field_495[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var57 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var62 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            if (!var62 && !var52) {
+                this.field_1985 = this.field_1986;
+                this.field_2021 = this.field_2022;
+            } else {
+                this.field_1985 = var1.method_465(this.world, var2 - 1, var3, var4 - 1);
+                this.field_2021 = var1.getLight(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var62 && !var47) {
+                this.field_1989 = this.field_1990;
+                this.field_2025 = this.field_2026;
+            } else {
+                this.field_1989 = var1.method_465(this.world, var2 + 1, var3, var4 - 1);
+                this.field_2025 = var1.getLight(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var57 && !var52) {
+                this.field_1987 = this.field_1986;
+                this.field_2023 = this.field_2022;
+            } else {
+                this.field_1987 = var1.method_465(this.world, var2 - 1, var3, var4 + 1);
+                this.field_2023 = var1.getLight(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var57 && !var47) {
+                this.field_1992 = this.field_1990;
+                this.field_2028 = this.field_2026;
+            } else {
+                this.field_1992 = var1.method_465(this.world, var2 + 1, var3, var4 + 1);
+                this.field_2028 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.field_5187 >= 1.0) {
+                var3--;
+            }
+
+            int var67 = var14;
+            if (this.field_5187 >= 1.0 || !this.world.isTransparent(var2, var3 + 1, var4)) {
+                var67 = var1.getLight(this.world, var2, var3 + 1, var4);
+            }
+
+            float var72 = var1.method_465(this.world, var2, var3 + 1, var4);
+            var12 = (this.field_1987 + this.field_1986 + this.field_1991 + var72) / 4.0F;
+            var9 = (this.field_1991 + var72 + this.field_1992 + this.field_1990) / 4.0F;
+            var10 = (var72 + this.field_1988 + this.field_1990 + this.field_1989) / 4.0F;
+            var11 = (this.field_1986 + this.field_1985 + var72 + this.field_1988) / 4.0F;
+            this.field_2037 = this.method_1433(this.field_2023, this.field_2022, this.field_2027, var67);
+            this.field_2034 = this.method_1433(this.field_2027, this.field_2028, this.field_2026, var67);
+            this.field_2035 = this.method_1433(this.field_2024, this.field_2026, this.field_2025, var67);
+            this.field_2036 = this.method_1433(this.field_2022, this.field_2021, this.field_2024, var67);
+            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5;
+            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6;
+            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7;
             this.field_2038 *= var9;
             this.field_2042 *= var9;
             this.field_2046 *= var9;
@@ -3715,149 +3654,82 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 - 1, 2)) {
-            if (this.field_22499 > 0) {
-                if (this.field_5188 <= 0.0) {
-                    var4--;
-                }
-
-                this.field_1993 = var1.method_465(this.world, var2 - 1, var3, var4);
-                this.field_2069 = var1.method_465(this.world, var2, var3 - 1, var4);
-                this.field_1988 = var1.method_465(this.world, var2, var3 + 1, var4);
-                this.field_1994 = var1.method_465(this.world, var2 + 1, var3, var4);
-                this.field_2029 = var1.getLight(this.world, var2 - 1, var3, var4);
-                this.field_2000 = var1.getLight(this.world, var2, var3 - 1, var4);
-                this.field_2024 = var1.getLight(this.world, var2, var3 + 1, var4);
-                this.field_2030 = var1.getLight(this.world, var2 + 1, var3, var4);
-                if (!this.field_22491 && !this.field_22495) {
-                    this.field_2066 = this.field_1993;
-                    this.field_1997 = this.field_2029;
-                } else {
-                    this.field_2066 = var1.method_465(this.world, var2 - 1, var3 - 1, var4);
-                    this.field_1997 = var1.getLight(this.world, var2 - 1, var3 - 1, var4);
-                }
-
-                if (!this.field_22491 && !this.field_22487) {
-                    this.field_22485 = this.field_1993;
-                    this.field_2021 = this.field_2029;
-                } else {
-                    this.field_22485 = var1.method_465(this.world, var2 - 1, var3 + 1, var4);
-                    this.field_2021 = var1.getLight(this.world, var2 - 1, var3 + 1, var4);
-                }
-
-                if (!this.field_22494 && !this.field_22495) {
-                    this.field_2071 = this.field_1994;
-                    this.field_2002 = this.field_2030;
-                } else {
-                    this.field_2071 = var1.method_465(this.world, var2 + 1, var3 - 1, var4);
-                    this.field_2002 = var1.getLight(this.world, var2 + 1, var3 - 1, var4);
-                }
-
-                if (!this.field_22494 && !this.field_22487) {
-                    this.field_1989 = this.field_1994;
-                    this.field_2025 = this.field_2030;
-                } else {
-                    this.field_1989 = var1.method_465(this.world, var2 + 1, var3 + 1, var4);
-                    this.field_2025 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
-                }
-
-                if (this.field_5188 <= 0.0) {
-                    var4++;
-                }
-
-                if (this.field_5947 && this.field_5948.options.ao >= 2) {
-                    float var27 = (this.field_1993 + this.field_22485 + this.field_1985 + this.field_1988) / 4.0F;
-                    float var28 = (this.field_1985 + this.field_1988 + this.field_1994 + this.field_1989) / 4.0F;
-                    float var29 = (this.field_2069 + this.field_1985 + this.field_2071 + this.field_1994) / 4.0F;
-                    float var30 = (this.field_2066 + this.field_1993 + this.field_2069 + this.field_1985) / 4.0F;
-                    var9 = (float)(
-                        var27 * this.field_5187 * (1.0 - this.field_5184)
-                            + var28 * this.field_5186 * this.field_5184
-                            + var29 * (1.0 - this.field_5187) * this.field_5184
-                            + var30 * (1.0 - this.field_5187) * (1.0 - this.field_5184)
-                    );
-                    var10 = (float)(
-                        var27 * this.field_5187 * (1.0 - this.field_5185)
-                            + var28 * this.field_5187 * this.field_5185
-                            + var29 * (1.0 - this.field_5187) * this.field_5185
-                            + var30 * (1.0 - this.field_5187) * (1.0 - this.field_5185)
-                    );
-                    var11 = (float)(
-                        var27 * this.field_5186 * (1.0 - this.field_5185)
-                            + var28 * this.field_5186 * this.field_5185
-                            + var29 * (1.0 - this.field_5186) * this.field_5185
-                            + var30 * (1.0 - this.field_5186) * (1.0 - this.field_5185)
-                    );
-                    var12 = (float)(
-                        var27 * this.field_5186 * (1.0 - this.field_5184)
-                            + var28 * this.field_5186 * this.field_5184
-                            + var29 * (1.0 - this.field_5186) * this.field_5184
-                            + var30 * (1.0 - this.field_5186) * (1.0 - this.field_5184)
-                    );
-                    int var31 = this.method_1433(this.field_2029, this.field_2021, this.field_2024, var22);
-                    int var32 = this.method_1433(this.field_2024, this.field_2030, this.field_2025, var22);
-                    int var33 = this.method_1433(this.field_2000, this.field_2002, this.field_2030, var22);
-                    int var34 = this.method_1433(this.field_1997, this.field_2029, this.field_2000, var22);
-                    this.field_2034 = this.method_5148(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.field_5187 * (1.0 - this.field_5184),
-                        this.field_5187 * this.field_5184,
-                        (1.0 - this.field_5187) * this.field_5184,
-                        (1.0 - this.field_5187) * (1.0 - this.field_5184)
-                    );
-                    this.field_2035 = this.method_5148(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.field_5187 * (1.0 - this.field_5185),
-                        this.field_5187 * this.field_5185,
-                        (1.0 - this.field_5187) * this.field_5185,
-                        (1.0 - this.field_5187) * (1.0 - this.field_5185)
-                    );
-                    this.field_2036 = this.method_5148(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.field_5186 * (1.0 - this.field_5185),
-                        this.field_5186 * this.field_5185,
-                        (1.0 - this.field_5186) * this.field_5185,
-                        (1.0 - this.field_5186) * (1.0 - this.field_5185)
-                    );
-                    this.field_2037 = this.method_5148(
-                        var31,
-                        var32,
-                        var33,
-                        var34,
-                        this.field_5186 * (1.0 - this.field_5184),
-                        this.field_5186 * this.field_5184,
-                        (1.0 - this.field_5186) * this.field_5184,
-                        (1.0 - this.field_5186) * (1.0 - this.field_5184)
-                    );
-                } else {
-                    var9 = (this.field_1993 + this.field_22485 + this.field_1985 + this.field_1988) / 4.0F;
-                    var10 = (this.field_1985 + this.field_1988 + this.field_1994 + this.field_1989) / 4.0F;
-                    var11 = (this.field_2069 + this.field_1985 + this.field_2071 + this.field_1994) / 4.0F;
-                    var12 = (this.field_2066 + this.field_1993 + this.field_2069 + this.field_1985) / 4.0F;
-                    this.field_2034 = this.method_1433(this.field_2029, this.field_2021, this.field_2024, var22);
-                    this.field_2035 = this.method_1433(this.field_2024, this.field_2030, this.field_2025, var22);
-                    this.field_2036 = this.method_1433(this.field_2000, this.field_2002, this.field_2030, var22);
-                    this.field_2037 = this.method_1433(this.field_1997, this.field_2029, this.field_2000, var22);
-                }
-            } else {
-                var12 = this.field_1985;
-                var11 = this.field_1985;
-                var10 = this.field_1985;
-                var9 = this.field_1985;
-                this.field_2034 = this.field_2035 = this.field_2036 = this.field_2037 = var22;
+            if (this.field_5188 <= 0.0) {
+                var4--;
             }
 
-            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = (var15 ? var5 : 1.0F) * 0.8F;
-            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = (var15 ? var6 : 1.0F) * 0.8F;
-            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = (var15 ? var7 : 1.0F) * 0.8F;
+            this.field_1993 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_2069 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1988 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_1994 = var1.method_465(this.world, var2 + 1, var3, var4);
+            this.field_2029 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2000 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2024 = var1.getLight(this.world, var2, var3 + 1, var4);
+            this.field_2030 = var1.getLight(this.world, var2 + 1, var3, var4);
+            boolean var48 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            boolean var53 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var58 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            boolean var63 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var53 && !var63) {
+                this.field_2066 = this.field_1993;
+                this.field_1997 = this.field_2029;
+            } else {
+                this.field_2066 = var1.method_465(this.world, var2 - 1, var3 - 1, var4);
+                this.field_1997 = var1.getLight(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var53 && !var58) {
+                this.field_1985 = this.field_1993;
+                this.field_2021 = this.field_2029;
+            } else {
+                this.field_1985 = var1.method_465(this.world, var2 - 1, var3 + 1, var4);
+                this.field_2021 = var1.getLight(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var48 && !var63) {
+                this.field_2071 = this.field_1994;
+                this.field_2002 = this.field_2030;
+            } else {
+                this.field_2071 = var1.method_465(this.world, var2 + 1, var3 - 1, var4);
+                this.field_2002 = var1.getLight(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var48 && !var58) {
+                this.field_1989 = this.field_1994;
+                this.field_2025 = this.field_2030;
+            } else {
+                this.field_1989 = var1.method_465(this.world, var2 + 1, var3 + 1, var4);
+                this.field_2025 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.field_5188 <= 0.0) {
+                var4++;
+            }
+
+            int var68 = var14;
+            if (this.field_5188 <= 0.0 || !this.world.isTransparent(var2, var3, var4 - 1)) {
+                var68 = var1.getLight(this.world, var2, var3, var4 - 1);
+            }
+
+            float var73 = var1.method_465(this.world, var2, var3, var4 - 1);
+            var9 = (this.field_1993 + this.field_1985 + var73 + this.field_1988) / 4.0F;
+            var10 = (var73 + this.field_1988 + this.field_1994 + this.field_1989) / 4.0F;
+            var11 = (this.field_2069 + var73 + this.field_2071 + this.field_1994) / 4.0F;
+            var12 = (this.field_2066 + this.field_1993 + this.field_2069 + var73) / 4.0F;
+            this.field_2034 = this.method_1433(this.field_2029, this.field_2021, this.field_2024, var68);
+            this.field_2035 = this.method_1433(this.field_2024, this.field_2030, this.field_2025, var68);
+            this.field_2036 = this.method_1433(this.field_2000, this.field_2002, this.field_2030, var68);
+            this.field_2037 = this.method_1433(this.field_1997, this.field_2029, this.field_2000, var68);
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.8F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.8F;
+            }
+
             this.field_2038 *= var9;
             this.field_2042 *= var9;
             this.field_2046 *= var9;
@@ -3870,9 +3742,9 @@ public class BlockRenderer {
             this.field_2041 *= var12;
             this.field_2045 *= var12;
             this.field_2007 *= var12;
-            Texture var59 = this.method_5163(var1, this.world, var2, var3, var4, 2);
-            this.method_5170(var1, var2, var3, var4, var59);
-            if (field_2047 && var59.getName().equals("grass_side") && !this.method_5165()) {
+            Texture var22 = this.method_5163(var1, this.world, var2, var3, var4, 2);
+            this.method_5170(var1, var2, var3, var4, var22);
+            if (field_2047 && var22.getName().equals("grass_side") && !this.method_5165()) {
                 this.field_2038 *= var5;
                 this.field_2039 *= var5;
                 this.field_2040 *= var5;
@@ -3892,149 +3764,82 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 + 1, 3)) {
-            if (this.field_22499 > 0) {
-                if (this.field_5189 >= 1.0) {
-                    var4++;
-                }
-
-                this.field_1995 = var1.method_465(this.world, var2 - 1, var3, var4);
-                this.field_1996 = var1.method_465(this.world, var2 + 1, var3, var4);
-                this.field_2070 = var1.method_465(this.world, var2, var3 - 1, var4);
-                this.field_1991 = var1.method_465(this.world, var2, var3 + 1, var4);
-                this.field_2031 = var1.getLight(this.world, var2 - 1, var3, var4);
-                this.field_2032 = var1.getLight(this.world, var2 + 1, var3, var4);
-                this.field_2001 = var1.getLight(this.world, var2, var3 - 1, var4);
-                this.field_2027 = var1.getLight(this.world, var2, var3 + 1, var4);
-                if (!this.field_22493 && !this.field_22498) {
-                    this.field_22484 = this.field_1995;
-                    this.field_1999 = this.field_2031;
-                } else {
-                    this.field_22484 = var1.method_465(this.world, var2 - 1, var3 - 1, var4);
-                    this.field_1999 = var1.getLight(this.world, var2 - 1, var3 - 1, var4);
-                }
-
-                if (!this.field_22493 && !this.field_22490) {
-                    this.field_22486 = this.field_1995;
-                    this.field_2023 = this.field_2031;
-                } else {
-                    this.field_22486 = var1.method_465(this.world, var2 - 1, var3 + 1, var4);
-                    this.field_2023 = var1.getLight(this.world, var2 - 1, var3 + 1, var4);
-                }
-
-                if (!this.field_22492 && !this.field_22498) {
-                    this.field_1984 = this.field_1996;
-                    this.field_2004 = this.field_2032;
-                } else {
-                    this.field_1984 = var1.method_465(this.world, var2 + 1, var3 - 1, var4);
-                    this.field_2004 = var1.getLight(this.world, var2 + 1, var3 - 1, var4);
-                }
-
-                if (!this.field_22492 && !this.field_22490) {
-                    this.field_1992 = this.field_1996;
-                    this.field_2028 = this.field_2032;
-                } else {
-                    this.field_1992 = var1.method_465(this.world, var2 + 1, var3 + 1, var4);
-                    this.field_2028 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
-                }
-
-                if (this.field_5189 >= 1.0) {
-                    var4--;
-                }
-
-                if (this.field_5947 && this.field_5948.options.ao >= 2) {
-                    float var60 = (this.field_1995 + this.field_22486 + this.field_1987 + this.field_1991) / 4.0F;
-                    float var66 = (this.field_1987 + this.field_1991 + this.field_1996 + this.field_1992) / 4.0F;
-                    float var69 = (this.field_2070 + this.field_1987 + this.field_1984 + this.field_1996) / 4.0F;
-                    float var72 = (this.field_22484 + this.field_1995 + this.field_2070 + this.field_1987) / 4.0F;
-                    var9 = (float)(
-                        var60 * this.field_5187 * (1.0 - this.field_5184)
-                            + var66 * this.field_5187 * this.field_5184
-                            + var69 * (1.0 - this.field_5187) * this.field_5184
-                            + var72 * (1.0 - this.field_5187) * (1.0 - this.field_5184)
-                    );
-                    var10 = (float)(
-                        var60 * this.field_5186 * (1.0 - this.field_5184)
-                            + var66 * this.field_5186 * this.field_5184
-                            + var69 * (1.0 - this.field_5186) * this.field_5184
-                            + var72 * (1.0 - this.field_5186) * (1.0 - this.field_5184)
-                    );
-                    var11 = (float)(
-                        var60 * this.field_5186 * (1.0 - this.field_5185)
-                            + var66 * this.field_5186 * this.field_5185
-                            + var69 * (1.0 - this.field_5186) * this.field_5185
-                            + var72 * (1.0 - this.field_5186) * (1.0 - this.field_5185)
-                    );
-                    var12 = (float)(
-                        var60 * this.field_5187 * (1.0 - this.field_5185)
-                            + var66 * this.field_5187 * this.field_5185
-                            + var69 * (1.0 - this.field_5187) * this.field_5185
-                            + var72 * (1.0 - this.field_5187) * (1.0 - this.field_5185)
-                    );
-                    int var75 = this.method_1433(this.field_2031, this.field_2023, this.field_2027, var25);
-                    int var78 = this.method_1433(this.field_2027, this.field_2032, this.field_2028, var25);
-                    int var81 = this.method_1433(this.field_2001, this.field_2004, this.field_2032, var25);
-                    int var84 = this.method_1433(this.field_1999, this.field_2031, this.field_2001, var25);
-                    this.field_2034 = this.method_5148(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.field_5187 * (1.0 - this.field_5184),
-                        (1.0 - this.field_5187) * (1.0 - this.field_5184),
-                        (1.0 - this.field_5187) * this.field_5184,
-                        this.field_5187 * this.field_5184
-                    );
-                    this.field_2035 = this.method_5148(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.field_5186 * (1.0 - this.field_5184),
-                        (1.0 - this.field_5186) * (1.0 - this.field_5184),
-                        (1.0 - this.field_5186) * this.field_5184,
-                        this.field_5186 * this.field_5184
-                    );
-                    this.field_2036 = this.method_5148(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.field_5186 * (1.0 - this.field_5185),
-                        (1.0 - this.field_5186) * (1.0 - this.field_5185),
-                        (1.0 - this.field_5186) * this.field_5185,
-                        this.field_5186 * this.field_5185
-                    );
-                    this.field_2037 = this.method_5148(
-                        var75,
-                        var84,
-                        var81,
-                        var78,
-                        this.field_5187 * (1.0 - this.field_5185),
-                        (1.0 - this.field_5187) * (1.0 - this.field_5185),
-                        (1.0 - this.field_5187) * this.field_5185,
-                        this.field_5187 * this.field_5185
-                    );
-                } else {
-                    var9 = (this.field_1995 + this.field_22486 + this.field_1987 + this.field_1991) / 4.0F;
-                    var12 = (this.field_1987 + this.field_1991 + this.field_1996 + this.field_1992) / 4.0F;
-                    var11 = (this.field_2070 + this.field_1987 + this.field_1984 + this.field_1996) / 4.0F;
-                    var10 = (this.field_22484 + this.field_1995 + this.field_2070 + this.field_1987) / 4.0F;
-                    this.field_2034 = this.method_1433(this.field_2031, this.field_2023, this.field_2027, var25);
-                    this.field_2037 = this.method_1433(this.field_2027, this.field_2032, this.field_2028, var25);
-                    this.field_2036 = this.method_1433(this.field_2001, this.field_2004, this.field_2032, var25);
-                    this.field_2035 = this.method_1433(this.field_1999, this.field_2031, this.field_2001, var25);
-                }
-            } else {
-                var12 = this.field_1987;
-                var11 = this.field_1987;
-                var10 = this.field_1987;
-                var9 = this.field_1987;
-                this.field_2034 = this.field_2035 = this.field_2036 = this.field_2037 = var25;
+            if (this.field_5189 >= 1.0) {
+                var4++;
             }
 
-            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = (var16 ? var5 : 1.0F) * 0.8F;
-            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = (var16 ? var6 : 1.0F) * 0.8F;
-            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = (var16 ? var7 : 1.0F) * 0.8F;
+            this.field_1995 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_1996 = var1.method_465(this.world, var2 + 1, var3, var4);
+            this.field_2070 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1991 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_2031 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2032 = var1.getLight(this.world, var2 + 1, var3, var4);
+            this.field_2001 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2027 = var1.getLight(this.world, var2, var3 + 1, var4);
+            boolean var49 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var54 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            boolean var59 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var64 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            if (!var54 && !var64) {
+                this.field_2068 = this.field_1995;
+                this.field_1999 = this.field_2031;
+            } else {
+                this.field_2068 = var1.method_465(this.world, var2 - 1, var3 - 1, var4);
+                this.field_1999 = var1.getLight(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var54 && !var59) {
+                this.field_1987 = this.field_1995;
+                this.field_2023 = this.field_2031;
+            } else {
+                this.field_1987 = var1.method_465(this.world, var2 - 1, var3 + 1, var4);
+                this.field_2023 = var1.getLight(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var49 && !var64) {
+                this.field_1984 = this.field_1996;
+                this.field_2004 = this.field_2032;
+            } else {
+                this.field_1984 = var1.method_465(this.world, var2 + 1, var3 - 1, var4);
+                this.field_2004 = var1.getLight(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var49 && !var59) {
+                this.field_1992 = this.field_1996;
+                this.field_2028 = this.field_2032;
+            } else {
+                this.field_1992 = var1.method_465(this.world, var2 + 1, var3 + 1, var4);
+                this.field_2028 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.field_5189 >= 1.0) {
+                var4--;
+            }
+
+            int var69 = var14;
+            if (this.field_5189 >= 1.0 || !this.world.isTransparent(var2, var3, var4 + 1)) {
+                var69 = var1.getLight(this.world, var2, var3, var4 + 1);
+            }
+
+            float var74 = var1.method_465(this.world, var2, var3, var4 + 1);
+            var9 = (this.field_1995 + this.field_1987 + var74 + this.field_1991) / 4.0F;
+            var12 = (var74 + this.field_1991 + this.field_1996 + this.field_1992) / 4.0F;
+            var11 = (this.field_2070 + var74 + this.field_1984 + this.field_1996) / 4.0F;
+            var10 = (this.field_2068 + this.field_1995 + this.field_2070 + var74) / 4.0F;
+            this.field_2034 = this.method_1433(this.field_2031, this.field_2023, this.field_2027, var69);
+            this.field_2037 = this.method_1433(this.field_2027, this.field_2032, this.field_2028, var69);
+            this.field_2036 = this.method_1433(this.field_2001, this.field_2004, this.field_2032, var69);
+            this.field_2035 = this.method_1433(this.field_1999, this.field_2031, this.field_2001, var69);
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.8F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.8F;
+            }
+
             this.field_2038 *= var9;
             this.field_2042 *= var9;
             this.field_2046 *= var9;
@@ -4047,9 +3852,9 @@ public class BlockRenderer {
             this.field_2041 *= var12;
             this.field_2045 *= var12;
             this.field_2007 *= var12;
-            Texture var61 = this.method_5163(var1, this.world, var2, var3, var4, 3);
+            Texture var77 = this.method_5163(var1, this.world, var2, var3, var4, 3);
             this.method_5171(var1, var2, var3, var4, this.method_5163(var1, this.world, var2, var3, var4, 3));
-            if (field_2047 && var61.getName().equals("grass_side") && !this.method_5165()) {
+            if (field_2047 && var77.getName().equals("grass_side") && !this.method_5165()) {
                 this.field_2038 *= var5;
                 this.field_2039 *= var5;
                 this.field_2040 *= var5;
@@ -4069,149 +3874,82 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 - 1, var3, var4, 4)) {
-            if (this.field_22499 > 0) {
-                if (this.field_5184 <= 0.0) {
-                    var2--;
-                }
-
-                this.field_22483 = var1.method_465(this.world, var2, var3 - 1, var4);
-                this.field_1993 = var1.method_465(this.world, var2, var3, var4 - 1);
-                this.field_1995 = var1.method_465(this.world, var2, var3, var4 + 1);
-                this.field_1986 = var1.method_465(this.world, var2, var3 + 1, var4);
-                this.field_1998 = var1.getLight(this.world, var2, var3 - 1, var4);
-                this.field_2029 = var1.getLight(this.world, var2, var3, var4 - 1);
-                this.field_2031 = var1.getLight(this.world, var2, var3, var4 + 1);
-                this.field_2022 = var1.getLight(this.world, var2, var3 + 1, var4);
-                if (!this.field_22491 && !this.field_22497) {
-                    this.field_2066 = this.field_1993;
-                    this.field_1997 = this.field_2029;
-                } else {
-                    this.field_2066 = var1.method_465(this.world, var2, var3 - 1, var4 - 1);
-                    this.field_1997 = var1.getLight(this.world, var2, var3 - 1, var4 - 1);
-                }
-
-                if (!this.field_22493 && !this.field_22497) {
-                    this.field_22484 = this.field_1995;
-                    this.field_1999 = this.field_2031;
-                } else {
-                    this.field_22484 = var1.method_465(this.world, var2, var3 - 1, var4 + 1);
-                    this.field_1999 = var1.getLight(this.world, var2, var3 - 1, var4 + 1);
-                }
-
-                if (!this.field_22491 && !this.field_22489) {
-                    this.field_22485 = this.field_1993;
-                    this.field_2021 = this.field_2029;
-                } else {
-                    this.field_22485 = var1.method_465(this.world, var2, var3 + 1, var4 - 1);
-                    this.field_2021 = var1.getLight(this.world, var2, var3 + 1, var4 - 1);
-                }
-
-                if (!this.field_22493 && !this.field_22489) {
-                    this.field_22486 = this.field_1995;
-                    this.field_2023 = this.field_2031;
-                } else {
-                    this.field_22486 = var1.method_465(this.world, var2, var3 + 1, var4 + 1);
-                    this.field_2023 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
-                }
-
-                if (this.field_5184 <= 0.0) {
-                    var2++;
-                }
-
-                if (this.field_5947 && this.field_5948.options.ao >= 2) {
-                    float var62 = (this.field_22483 + this.field_22484 + this.field_2068 + this.field_1995) / 4.0F;
-                    float var67 = (this.field_2068 + this.field_1995 + this.field_1986 + this.field_22486) / 4.0F;
-                    float var70 = (this.field_1993 + this.field_2068 + this.field_22485 + this.field_1986) / 4.0F;
-                    float var73 = (this.field_2066 + this.field_22483 + this.field_1993 + this.field_2068) / 4.0F;
-                    var9 = (float)(
-                        var67 * this.field_5187 * this.field_5189
-                            + var70 * this.field_5187 * (1.0 - this.field_5189)
-                            + var73 * (1.0 - this.field_5187) * (1.0 - this.field_5189)
-                            + var62 * (1.0 - this.field_5187) * this.field_5189
-                    );
-                    var10 = (float)(
-                        var67 * this.field_5187 * this.field_5188
-                            + var70 * this.field_5187 * (1.0 - this.field_5188)
-                            + var73 * (1.0 - this.field_5187) * (1.0 - this.field_5188)
-                            + var62 * (1.0 - this.field_5187) * this.field_5188
-                    );
-                    var11 = (float)(
-                        var67 * this.field_5186 * this.field_5188
-                            + var70 * this.field_5186 * (1.0 - this.field_5188)
-                            + var73 * (1.0 - this.field_5186) * (1.0 - this.field_5188)
-                            + var62 * (1.0 - this.field_5186) * this.field_5188
-                    );
-                    var12 = (float)(
-                        var67 * this.field_5186 * this.field_5189
-                            + var70 * this.field_5186 * (1.0 - this.field_5189)
-                            + var73 * (1.0 - this.field_5186) * (1.0 - this.field_5189)
-                            + var62 * (1.0 - this.field_5186) * this.field_5189
-                    );
-                    int var76 = this.method_1433(this.field_1998, this.field_1999, this.field_2031, var20);
-                    int var79 = this.method_1433(this.field_2031, this.field_2022, this.field_2023, var20);
-                    int var82 = this.method_1433(this.field_2029, this.field_2021, this.field_2022, var20);
-                    int var85 = this.method_1433(this.field_1997, this.field_1998, this.field_2029, var20);
-                    this.field_2034 = this.method_5148(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.field_5187 * this.field_5189,
-                        this.field_5187 * (1.0 - this.field_5189),
-                        (1.0 - this.field_5187) * (1.0 - this.field_5189),
-                        (1.0 - this.field_5187) * this.field_5189
-                    );
-                    this.field_2035 = this.method_5148(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.field_5187 * this.field_5188,
-                        this.field_5187 * (1.0 - this.field_5188),
-                        (1.0 - this.field_5187) * (1.0 - this.field_5188),
-                        (1.0 - this.field_5187) * this.field_5188
-                    );
-                    this.field_2036 = this.method_5148(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.field_5186 * this.field_5188,
-                        this.field_5186 * (1.0 - this.field_5188),
-                        (1.0 - this.field_5186) * (1.0 - this.field_5188),
-                        (1.0 - this.field_5186) * this.field_5188
-                    );
-                    this.field_2037 = this.method_5148(
-                        var79,
-                        var82,
-                        var85,
-                        var76,
-                        this.field_5186 * this.field_5189,
-                        this.field_5186 * (1.0 - this.field_5189),
-                        (1.0 - this.field_5186) * (1.0 - this.field_5189),
-                        (1.0 - this.field_5186) * this.field_5189
-                    );
-                } else {
-                    var12 = (this.field_22483 + this.field_22484 + this.field_2068 + this.field_1995) / 4.0F;
-                    var9 = (this.field_2068 + this.field_1995 + this.field_1986 + this.field_22486) / 4.0F;
-                    var10 = (this.field_1993 + this.field_2068 + this.field_22485 + this.field_1986) / 4.0F;
-                    var11 = (this.field_2066 + this.field_22483 + this.field_1993 + this.field_2068) / 4.0F;
-                    this.field_2037 = this.method_1433(this.field_1998, this.field_1999, this.field_2031, var20);
-                    this.field_2034 = this.method_1433(this.field_2031, this.field_2022, this.field_2023, var20);
-                    this.field_2035 = this.method_1433(this.field_2029, this.field_2021, this.field_2022, var20);
-                    this.field_2036 = this.method_1433(this.field_1997, this.field_1998, this.field_2029, var20);
-                }
-            } else {
-                var12 = this.field_2068;
-                var11 = this.field_2068;
-                var10 = this.field_2068;
-                var9 = this.field_2068;
-                this.field_2034 = this.field_2035 = this.field_2036 = this.field_2037 = var20;
+            if (this.field_5184 <= 0.0) {
+                var2--;
             }
 
-            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = (var17 ? var5 : 1.0F) * 0.6F;
-            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = (var17 ? var6 : 1.0F) * 0.6F;
-            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = (var17 ? var7 : 1.0F) * 0.6F;
+            this.field_2067 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1993 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_1995 = var1.method_465(this.world, var2, var3, var4 + 1);
+            this.field_1986 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_1998 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2029 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2031 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_2022 = var1.getLight(this.world, var2, var3 + 1, var4);
+            boolean var50 = Block.field_495[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var55 = Block.field_495[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var60 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var65 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            if (!var60 && !var55) {
+                this.field_2066 = this.field_1993;
+                this.field_1997 = this.field_2029;
+            } else {
+                this.field_2066 = var1.method_465(this.world, var2, var3 - 1, var4 - 1);
+                this.field_1997 = var1.getLight(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var65 && !var55) {
+                this.field_2068 = this.field_1995;
+                this.field_1999 = this.field_2031;
+            } else {
+                this.field_2068 = var1.method_465(this.world, var2, var3 - 1, var4 + 1);
+                this.field_1999 = var1.getLight(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var60 && !var50) {
+                this.field_1985 = this.field_1993;
+                this.field_2021 = this.field_2029;
+            } else {
+                this.field_1985 = var1.method_465(this.world, var2, var3 + 1, var4 - 1);
+                this.field_2021 = var1.getLight(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var65 && !var50) {
+                this.field_1987 = this.field_1995;
+                this.field_2023 = this.field_2031;
+            } else {
+                this.field_1987 = var1.method_465(this.world, var2, var3 + 1, var4 + 1);
+                this.field_2023 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.field_5184 <= 0.0) {
+                var2++;
+            }
+
+            int var70 = var14;
+            if (this.field_5184 <= 0.0 || !this.world.isTransparent(var2 - 1, var3, var4)) {
+                var70 = var1.getLight(this.world, var2 - 1, var3, var4);
+            }
+
+            float var75 = var1.method_465(this.world, var2 - 1, var3, var4);
+            var12 = (this.field_2067 + this.field_2068 + var75 + this.field_1995) / 4.0F;
+            var9 = (var75 + this.field_1995 + this.field_1986 + this.field_1987) / 4.0F;
+            var10 = (this.field_1993 + var75 + this.field_1985 + this.field_1986) / 4.0F;
+            var11 = (this.field_2066 + this.field_2067 + this.field_1993 + var75) / 4.0F;
+            this.field_2037 = this.method_1433(this.field_1998, this.field_1999, this.field_2031, var70);
+            this.field_2034 = this.method_1433(this.field_2031, this.field_2022, this.field_2023, var70);
+            this.field_2035 = this.method_1433(this.field_2029, this.field_2021, this.field_2022, var70);
+            this.field_2036 = this.method_1433(this.field_1997, this.field_1998, this.field_2029, var70);
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.6F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.6F;
+            }
+
             this.field_2038 *= var9;
             this.field_2042 *= var9;
             this.field_2046 *= var9;
@@ -4224,9 +3962,9 @@ public class BlockRenderer {
             this.field_2041 *= var12;
             this.field_2045 *= var12;
             this.field_2007 *= var12;
-            Texture var63 = this.method_5163(var1, this.world, var2, var3, var4, 4);
-            this.method_5172(var1, var2, var3, var4, var63);
-            if (field_2047 && var63.getName().equals("grass_side") && !this.method_5165()) {
+            Texture var78 = this.method_5163(var1, this.world, var2, var3, var4, 4);
+            this.method_5172(var1, var2, var3, var4, var78);
+            if (field_2047 && var78.getName().equals("grass_side") && !this.method_5165()) {
                 this.field_2038 *= var5;
                 this.field_2039 *= var5;
                 this.field_2040 *= var5;
@@ -4246,149 +3984,82 @@ public class BlockRenderer {
         }
 
         if (this.field_2051 || var1.shouldRenderSide(this.world, var2 + 1, var3, var4, 5)) {
-            if (this.field_22499 > 0) {
-                if (this.field_5185 >= 1.0) {
-                    var2++;
-                }
-
-                this.field_1983 = var1.method_465(this.world, var2, var3 - 1, var4);
-                this.field_1994 = var1.method_465(this.world, var2, var3, var4 - 1);
-                this.field_1996 = var1.method_465(this.world, var2, var3, var4 + 1);
-                this.field_1990 = var1.method_465(this.world, var2, var3 + 1, var4);
-                this.field_2003 = var1.getLight(this.world, var2, var3 - 1, var4);
-                this.field_2030 = var1.getLight(this.world, var2, var3, var4 - 1);
-                this.field_2032 = var1.getLight(this.world, var2, var3, var4 + 1);
-                this.field_2026 = var1.getLight(this.world, var2, var3 + 1, var4);
-                if (!this.field_22496 && !this.field_22494) {
-                    this.field_2071 = this.field_1994;
-                    this.field_2002 = this.field_2030;
-                } else {
-                    this.field_2071 = var1.method_465(this.world, var2, var3 - 1, var4 - 1);
-                    this.field_2002 = var1.getLight(this.world, var2, var3 - 1, var4 - 1);
-                }
-
-                if (!this.field_22496 && !this.field_22492) {
-                    this.field_1984 = this.field_1996;
-                    this.field_2004 = this.field_2032;
-                } else {
-                    this.field_1984 = var1.method_465(this.world, var2, var3 - 1, var4 + 1);
-                    this.field_2004 = var1.getLight(this.world, var2, var3 - 1, var4 + 1);
-                }
-
-                if (!this.field_22488 && !this.field_22494) {
-                    this.field_1989 = this.field_1994;
-                    this.field_2025 = this.field_2030;
-                } else {
-                    this.field_1989 = var1.method_465(this.world, var2, var3 + 1, var4 - 1);
-                    this.field_2025 = var1.getLight(this.world, var2, var3 + 1, var4 - 1);
-                }
-
-                if (!this.field_22488 && !this.field_22492) {
-                    this.field_1992 = this.field_1996;
-                    this.field_2028 = this.field_2032;
-                } else {
-                    this.field_1992 = var1.method_465(this.world, var2, var3 + 1, var4 + 1);
-                    this.field_2028 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
-                }
-
-                if (this.field_5185 >= 1.0) {
-                    var2--;
-                }
-
-                if (this.field_5947 && this.field_5948.options.ao >= 2) {
-                    float var64 = (this.field_1983 + this.field_1984 + this.field_22481 + this.field_1996) / 4.0F;
-                    float var68 = (this.field_2071 + this.field_1983 + this.field_1994 + this.field_22481) / 4.0F;
-                    float var71 = (this.field_1994 + this.field_22481 + this.field_1989 + this.field_1990) / 4.0F;
-                    float var74 = (this.field_22481 + this.field_1996 + this.field_1990 + this.field_1992) / 4.0F;
-                    var9 = (float)(
-                        var64 * (1.0 - this.field_5186) * this.field_5189
-                            + var68 * (1.0 - this.field_5186) * (1.0 - this.field_5189)
-                            + var71 * this.field_5186 * (1.0 - this.field_5189)
-                            + var74 * this.field_5186 * this.field_5189
-                    );
-                    var10 = (float)(
-                        var64 * (1.0 - this.field_5186) * this.field_5188
-                            + var68 * (1.0 - this.field_5186) * (1.0 - this.field_5188)
-                            + var71 * this.field_5186 * (1.0 - this.field_5188)
-                            + var74 * this.field_5186 * this.field_5188
-                    );
-                    var11 = (float)(
-                        var64 * (1.0 - this.field_5187) * this.field_5188
-                            + var68 * (1.0 - this.field_5187) * (1.0 - this.field_5188)
-                            + var71 * this.field_5187 * (1.0 - this.field_5188)
-                            + var74 * this.field_5187 * this.field_5188
-                    );
-                    var12 = (float)(
-                        var64 * (1.0 - this.field_5187) * this.field_5189
-                            + var68 * (1.0 - this.field_5187) * (1.0 - this.field_5189)
-                            + var71 * this.field_5187 * (1.0 - this.field_5189)
-                            + var74 * this.field_5187 * this.field_5189
-                    );
-                    int var77 = this.method_1433(this.field_2003, this.field_2004, this.field_2032, var23);
-                    int var80 = this.method_1433(this.field_2032, this.field_2026, this.field_2028, var23);
-                    int var83 = this.method_1433(this.field_2030, this.field_2025, this.field_2026, var23);
-                    int var86 = this.method_1433(this.field_2002, this.field_2003, this.field_2030, var23);
-                    this.field_2034 = this.method_5148(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.field_5186) * this.field_5189,
-                        (1.0 - this.field_5186) * (1.0 - this.field_5189),
-                        this.field_5186 * (1.0 - this.field_5189),
-                        this.field_5186 * this.field_5189
-                    );
-                    this.field_2035 = this.method_5148(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.field_5186) * this.field_5188,
-                        (1.0 - this.field_5186) * (1.0 - this.field_5188),
-                        this.field_5186 * (1.0 - this.field_5188),
-                        this.field_5186 * this.field_5188
-                    );
-                    this.field_2036 = this.method_5148(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.field_5187) * this.field_5188,
-                        (1.0 - this.field_5187) * (1.0 - this.field_5188),
-                        this.field_5187 * (1.0 - this.field_5188),
-                        this.field_5187 * this.field_5188
-                    );
-                    this.field_2037 = this.method_5148(
-                        var77,
-                        var86,
-                        var83,
-                        var80,
-                        (1.0 - this.field_5187) * this.field_5189,
-                        (1.0 - this.field_5187) * (1.0 - this.field_5189),
-                        this.field_5187 * (1.0 - this.field_5189),
-                        this.field_5187 * this.field_5189
-                    );
-                } else {
-                    var9 = (this.field_1983 + this.field_1984 + this.field_22481 + this.field_1996) / 4.0F;
-                    var10 = (this.field_2071 + this.field_1983 + this.field_1994 + this.field_22481) / 4.0F;
-                    var11 = (this.field_1994 + this.field_22481 + this.field_1989 + this.field_1990) / 4.0F;
-                    var12 = (this.field_22481 + this.field_1996 + this.field_1990 + this.field_1992) / 4.0F;
-                    this.field_2034 = this.method_1433(this.field_2003, this.field_2004, this.field_2032, var23);
-                    this.field_2037 = this.method_1433(this.field_2032, this.field_2026, this.field_2028, var23);
-                    this.field_2036 = this.method_1433(this.field_2030, this.field_2025, this.field_2026, var23);
-                    this.field_2035 = this.method_1433(this.field_2002, this.field_2003, this.field_2030, var23);
-                }
-            } else {
-                var12 = this.field_22481;
-                var11 = this.field_22481;
-                var10 = this.field_22481;
-                var9 = this.field_22481;
-                this.field_2034 = this.field_2035 = this.field_2036 = this.field_2037 = var23;
+            if (this.field_5185 >= 1.0) {
+                var2++;
             }
 
-            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = (var18 ? var5 : 1.0F) * 0.6F;
-            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = (var18 ? var6 : 1.0F) * 0.6F;
-            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = (var18 ? var7 : 1.0F) * 0.6F;
+            this.field_1983 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1994 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_1996 = var1.method_465(this.world, var2, var3, var4 + 1);
+            this.field_1990 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_2003 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2030 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2032 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_2026 = var1.getLight(this.world, var2, var3 + 1, var4);
+            boolean var51 = Block.field_495[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var56 = Block.field_495[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var61 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var66 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            if (!var56 && !var66) {
+                this.field_2071 = this.field_1994;
+                this.field_2002 = this.field_2030;
+            } else {
+                this.field_2071 = var1.method_465(this.world, var2, var3 - 1, var4 - 1);
+                this.field_2002 = var1.getLight(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var56 && !var61) {
+                this.field_1984 = this.field_1996;
+                this.field_2004 = this.field_2032;
+            } else {
+                this.field_1984 = var1.method_465(this.world, var2, var3 - 1, var4 + 1);
+                this.field_2004 = var1.getLight(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var51 && !var66) {
+                this.field_1989 = this.field_1994;
+                this.field_2025 = this.field_2030;
+            } else {
+                this.field_1989 = var1.method_465(this.world, var2, var3 + 1, var4 - 1);
+                this.field_2025 = var1.getLight(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var51 && !var61) {
+                this.field_1992 = this.field_1996;
+                this.field_2028 = this.field_2032;
+            } else {
+                this.field_1992 = var1.method_465(this.world, var2, var3 + 1, var4 + 1);
+                this.field_2028 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.field_5185 >= 1.0) {
+                var2--;
+            }
+
+            int var71 = var14;
+            if (this.field_5185 >= 1.0 || !this.world.isTransparent(var2 + 1, var3, var4)) {
+                var71 = var1.getLight(this.world, var2 + 1, var3, var4);
+            }
+
+            float var76 = var1.method_465(this.world, var2 + 1, var3, var4);
+            var9 = (this.field_1983 + this.field_1984 + var76 + this.field_1996) / 4.0F;
+            var10 = (this.field_2071 + this.field_1983 + this.field_1994 + var76) / 4.0F;
+            var11 = (this.field_1994 + var76 + this.field_1989 + this.field_1990) / 4.0F;
+            var12 = (var76 + this.field_1996 + this.field_1990 + this.field_1992) / 4.0F;
+            this.field_2034 = this.method_1433(this.field_2003, this.field_2004, this.field_2032, var71);
+            this.field_2037 = this.method_1433(this.field_2032, this.field_2026, this.field_2028, var71);
+            this.field_2036 = this.method_1433(this.field_2030, this.field_2025, this.field_2026, var71);
+            this.field_2035 = this.method_1433(this.field_2002, this.field_2003, this.field_2030, var71);
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.6F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.6F;
+            }
+
             this.field_2038 *= var9;
             this.field_2042 *= var9;
             this.field_2046 *= var9;
@@ -4401,9 +4072,905 @@ public class BlockRenderer {
             this.field_2041 *= var12;
             this.field_2045 *= var12;
             this.field_2007 *= var12;
-            Texture var65 = this.method_5163(var1, this.world, var2, var3, var4, 5);
-            this.method_5173(var1, var2, var3, var4, var65);
-            if (field_2047 && var65.getName().equals("grass_side") && !this.method_5165()) {
+            Texture var79 = this.method_5163(var1, this.world, var2, var3, var4, 5);
+            this.method_5173(var1, var2, var3, var4, var79);
+            if (field_2047 && var79.getName().equals("grass_side") && !this.method_5165()) {
+                this.field_2038 *= var5;
+                this.field_2039 *= var5;
+                this.field_2040 *= var5;
+                this.field_2041 *= var5;
+                this.field_2042 *= var6;
+                this.field_2043 *= var6;
+                this.field_2044 *= var6;
+                this.field_2045 *= var6;
+                this.field_2046 *= var7;
+                this.field_2005 *= var7;
+                this.field_2006 *= var7;
+                this.field_2007 *= var7;
+                this.method_5173(var1, var2, var3, var4, GrassBlock.method_4773());
+            }
+
+            var8 = true;
+        }
+
+        this.field_2058 = false;
+        return var8;
+    }
+
+    public boolean method_5168(Block var1, int var2, int var3, int var4, float var5, float var6, float var7) {
+        this.field_2058 = true;
+        boolean var8 = false;
+        float var9 = 0.0F;
+        float var10 = 0.0F;
+        float var11 = 0.0F;
+        float var12 = 0.0F;
+        boolean var13 = true;
+        int var14 = var1.getLight(this.world, var2, var3, var4);
+        Tessellator var15 = Tessellator.INSTANCE;
+        var15.setLight(983055);
+        if (this.method_5166(var1).getName().equals("grass_top")) {
+            var13 = false;
+        } else if (this.method_5165()) {
+            var13 = false;
+        }
+
+        if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 - 1, var4, 0)) {
+            if (this.field_5186 <= 0.0) {
+                var3--;
+            }
+
+            this.field_1998 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2000 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2001 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_2003 = var1.getLight(this.world, var2 + 1, var3, var4);
+            this.field_2067 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_2069 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_2070 = var1.method_465(this.world, var2, var3, var4 + 1);
+            this.field_1983 = var1.method_465(this.world, var2 + 1, var3, var4);
+            boolean var16 = Block.field_495[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var17 = Block.field_495[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var18 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            boolean var19 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var19 && !var17) {
+                this.field_2066 = this.field_2067;
+                this.field_1997 = this.field_1998;
+            } else {
+                this.field_2066 = var1.method_465(this.world, var2 - 1, var3, var4 - 1);
+                this.field_1997 = var1.getLight(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var17) {
+                this.field_2068 = this.field_2067;
+                this.field_1999 = this.field_1998;
+            } else {
+                this.field_2068 = var1.method_465(this.world, var2 - 1, var3, var4 + 1);
+                this.field_1999 = var1.getLight(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var19 && !var16) {
+                this.field_2071 = this.field_1983;
+                this.field_2002 = this.field_2003;
+            } else {
+                this.field_2071 = var1.method_465(this.world, var2 + 1, var3, var4 - 1);
+                this.field_2002 = var1.getLight(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var18 && !var16) {
+                this.field_1984 = this.field_1983;
+                this.field_2004 = this.field_2003;
+            } else {
+                this.field_1984 = var1.method_465(this.world, var2 + 1, var3, var4 + 1);
+                this.field_2004 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.field_5186 <= 0.0) {
+                var3++;
+            }
+
+            int var20 = var14;
+            if (this.field_5186 <= 0.0 || !this.world.isTransparent(var2, var3 - 1, var4)) {
+                var20 = var1.getLight(this.world, var2, var3 - 1, var4);
+            }
+
+            float var21 = var1.method_465(this.world, var2, var3 - 1, var4);
+            var9 = (this.field_2068 + this.field_2067 + this.field_2070 + var21) / 4.0F;
+            var12 = (this.field_2070 + var21 + this.field_1984 + this.field_1983) / 4.0F;
+            var11 = (var21 + this.field_2069 + this.field_1983 + this.field_2071) / 4.0F;
+            var10 = (this.field_2067 + this.field_2066 + var21 + this.field_2069) / 4.0F;
+            this.field_2034 = this.method_1433(this.field_1999, this.field_1998, this.field_2001, var20);
+            this.field_2037 = this.method_1433(this.field_2001, this.field_2004, this.field_2003, var20);
+            this.field_2036 = this.method_1433(this.field_2000, this.field_2003, this.field_2002, var20);
+            this.field_2035 = this.method_1433(this.field_1998, this.field_1997, this.field_2000, var20);
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.5F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.5F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.5F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.5F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.5F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.5F;
+            }
+
+            this.field_2038 *= var9;
+            this.field_2042 *= var9;
+            this.field_2046 *= var9;
+            this.field_2039 *= var10;
+            this.field_2043 *= var10;
+            this.field_2005 *= var10;
+            this.field_2040 *= var11;
+            this.field_2044 *= var11;
+            this.field_2006 *= var11;
+            this.field_2041 *= var12;
+            this.field_2045 *= var12;
+            this.field_2007 *= var12;
+            this.method_5159(var1, var2, var3, var4, this.method_5163(var1, this.world, var2, var3, var4, 0));
+            var8 = true;
+        }
+
+        if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3 + 1, var4, 1)) {
+            if (this.field_5187 >= 1.0) {
+                var3++;
+            }
+
+            this.field_2022 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2026 = var1.getLight(this.world, var2 + 1, var3, var4);
+            this.field_2024 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2027 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_1986 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_1990 = var1.method_465(this.world, var2 + 1, var3, var4);
+            this.field_1988 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_1991 = var1.method_465(this.world, var2, var3, var4 + 1);
+            boolean var54 = Block.field_495[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var59 = Block.field_495[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var64 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var69 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            if (!var69 && !var59) {
+                this.field_1985 = this.field_1986;
+                this.field_2021 = this.field_2022;
+            } else {
+                this.field_1985 = var1.method_465(this.world, var2 - 1, var3, var4 - 1);
+                this.field_2021 = var1.getLight(this.world, var2 - 1, var3, var4 - 1);
+            }
+
+            if (!var69 && !var54) {
+                this.field_1989 = this.field_1990;
+                this.field_2025 = this.field_2026;
+            } else {
+                this.field_1989 = var1.method_465(this.world, var2 + 1, var3, var4 - 1);
+                this.field_2025 = var1.getLight(this.world, var2 + 1, var3, var4 - 1);
+            }
+
+            if (!var64 && !var59) {
+                this.field_1987 = this.field_1986;
+                this.field_2023 = this.field_2022;
+            } else {
+                this.field_1987 = var1.method_465(this.world, var2 - 1, var3, var4 + 1);
+                this.field_2023 = var1.getLight(this.world, var2 - 1, var3, var4 + 1);
+            }
+
+            if (!var64 && !var54) {
+                this.field_1992 = this.field_1990;
+                this.field_2028 = this.field_2026;
+            } else {
+                this.field_1992 = var1.method_465(this.world, var2 + 1, var3, var4 + 1);
+                this.field_2028 = var1.getLight(this.world, var2 + 1, var3, var4 + 1);
+            }
+
+            if (this.field_5187 >= 1.0) {
+                var3--;
+            }
+
+            int var74 = var14;
+            if (this.field_5187 >= 1.0 || !this.world.isTransparent(var2, var3 + 1, var4)) {
+                var74 = var1.getLight(this.world, var2, var3 + 1, var4);
+            }
+
+            float var79 = var1.method_465(this.world, var2, var3 + 1, var4);
+            var12 = (this.field_1987 + this.field_1986 + this.field_1991 + var79) / 4.0F;
+            var9 = (this.field_1991 + var79 + this.field_1992 + this.field_1990) / 4.0F;
+            var10 = (var79 + this.field_1988 + this.field_1990 + this.field_1989) / 4.0F;
+            var11 = (this.field_1986 + this.field_1985 + var79 + this.field_1988) / 4.0F;
+            this.field_2037 = this.method_1433(this.field_2023, this.field_2022, this.field_2027, var74);
+            this.field_2034 = this.method_1433(this.field_2027, this.field_2028, this.field_2026, var74);
+            this.field_2035 = this.method_1433(this.field_2024, this.field_2026, this.field_2025, var74);
+            this.field_2036 = this.method_1433(this.field_2022, this.field_2021, this.field_2024, var74);
+            this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5;
+            this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6;
+            this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7;
+            this.field_2038 *= var9;
+            this.field_2042 *= var9;
+            this.field_2046 *= var9;
+            this.field_2039 *= var10;
+            this.field_2043 *= var10;
+            this.field_2005 *= var10;
+            this.field_2040 *= var11;
+            this.field_2044 *= var11;
+            this.field_2006 *= var11;
+            this.field_2041 *= var12;
+            this.field_2045 *= var12;
+            this.field_2007 *= var12;
+            this.method_5167(var1, var2, var3, var4, this.method_5163(var1, this.world, var2, var3, var4, 1));
+            var8 = true;
+        }
+
+        if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 - 1, 2)) {
+            if (this.field_5188 <= 0.0) {
+                var4--;
+            }
+
+            this.field_1993 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_2069 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1988 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_1994 = var1.method_465(this.world, var2 + 1, var3, var4);
+            this.field_2029 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2000 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2024 = var1.getLight(this.world, var2, var3 + 1, var4);
+            this.field_2030 = var1.getLight(this.world, var2 + 1, var3, var4);
+            boolean var55 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            boolean var60 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var65 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            boolean var70 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            if (!var60 && !var70) {
+                this.field_2066 = this.field_1993;
+                this.field_1997 = this.field_2029;
+            } else {
+                this.field_2066 = var1.method_465(this.world, var2 - 1, var3 - 1, var4);
+                this.field_1997 = var1.getLight(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var60 && !var65) {
+                this.field_1985 = this.field_1993;
+                this.field_2021 = this.field_2029;
+            } else {
+                this.field_1985 = var1.method_465(this.world, var2 - 1, var3 + 1, var4);
+                this.field_2021 = var1.getLight(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var55 && !var70) {
+                this.field_2071 = this.field_1994;
+                this.field_2002 = this.field_2030;
+            } else {
+                this.field_2071 = var1.method_465(this.world, var2 + 1, var3 - 1, var4);
+                this.field_2002 = var1.getLight(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var55 && !var65) {
+                this.field_1989 = this.field_1994;
+                this.field_2025 = this.field_2030;
+            } else {
+                this.field_1989 = var1.method_465(this.world, var2 + 1, var3 + 1, var4);
+                this.field_2025 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.field_5188 <= 0.0) {
+                var4++;
+            }
+
+            int var75 = var14;
+            if (this.field_5188 <= 0.0 || !this.world.isTransparent(var2, var3, var4 - 1)) {
+                var75 = var1.getLight(this.world, var2, var3, var4 - 1);
+            }
+
+            float var80 = var1.method_465(this.world, var2, var3, var4 - 1);
+            float var22 = (this.field_1993 + this.field_1985 + var80 + this.field_1988) / 4.0F;
+            float var23 = (var80 + this.field_1988 + this.field_1994 + this.field_1989) / 4.0F;
+            float var24 = (this.field_2069 + var80 + this.field_2071 + this.field_1994) / 4.0F;
+            float var25 = (this.field_2066 + this.field_1993 + this.field_2069 + var80) / 4.0F;
+            var9 = (float)(
+                var22 * this.field_5187 * (1.0 - this.field_5184)
+                    + var23 * this.field_5186 * this.field_5184
+                    + var24 * (1.0 - this.field_5187) * this.field_5184
+                    + var25 * (1.0 - this.field_5187) * (1.0 - this.field_5184)
+            );
+            var10 = (float)(
+                var22 * this.field_5187 * (1.0 - this.field_5185)
+                    + var23 * this.field_5187 * this.field_5185
+                    + var24 * (1.0 - this.field_5187) * this.field_5185
+                    + var25 * (1.0 - this.field_5187) * (1.0 - this.field_5185)
+            );
+            var11 = (float)(
+                var22 * this.field_5186 * (1.0 - this.field_5185)
+                    + var23 * this.field_5186 * this.field_5185
+                    + var24 * (1.0 - this.field_5186) * this.field_5185
+                    + var25 * (1.0 - this.field_5186) * (1.0 - this.field_5185)
+            );
+            var12 = (float)(
+                var22 * this.field_5186 * (1.0 - this.field_5184)
+                    + var23 * this.field_5186 * this.field_5184
+                    + var24 * (1.0 - this.field_5186) * this.field_5184
+                    + var25 * (1.0 - this.field_5186) * (1.0 - this.field_5184)
+            );
+            int var26 = this.method_1433(this.field_2029, this.field_2021, this.field_2024, var75);
+            int var27 = this.method_1433(this.field_2024, this.field_2030, this.field_2025, var75);
+            int var28 = this.method_1433(this.field_2000, this.field_2002, this.field_2030, var75);
+            int var29 = this.method_1433(this.field_1997, this.field_2029, this.field_2000, var75);
+            this.field_2034 = this.method_5148(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.field_5187 * (1.0 - this.field_5184),
+                this.field_5187 * this.field_5184,
+                (1.0 - this.field_5187) * this.field_5184,
+                (1.0 - this.field_5187) * (1.0 - this.field_5184)
+            );
+            this.field_2035 = this.method_5148(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.field_5187 * (1.0 - this.field_5185),
+                this.field_5187 * this.field_5185,
+                (1.0 - this.field_5187) * this.field_5185,
+                (1.0 - this.field_5187) * (1.0 - this.field_5185)
+            );
+            this.field_2036 = this.method_5148(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.field_5186 * (1.0 - this.field_5185),
+                this.field_5186 * this.field_5185,
+                (1.0 - this.field_5186) * this.field_5185,
+                (1.0 - this.field_5186) * (1.0 - this.field_5185)
+            );
+            this.field_2037 = this.method_5148(
+                var26,
+                var27,
+                var28,
+                var29,
+                this.field_5186 * (1.0 - this.field_5184),
+                this.field_5186 * this.field_5184,
+                (1.0 - this.field_5186) * this.field_5184,
+                (1.0 - this.field_5186) * (1.0 - this.field_5184)
+            );
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.8F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.8F;
+            }
+
+            this.field_2038 *= var9;
+            this.field_2042 *= var9;
+            this.field_2046 *= var9;
+            this.field_2039 *= var10;
+            this.field_2043 *= var10;
+            this.field_2005 *= var10;
+            this.field_2040 *= var11;
+            this.field_2044 *= var11;
+            this.field_2006 *= var11;
+            this.field_2041 *= var12;
+            this.field_2045 *= var12;
+            this.field_2007 *= var12;
+            Texture var84 = this.method_5163(var1, this.world, var2, var3, var4, 2);
+            this.method_5170(var1, var2, var3, var4, var84);
+            if (field_2047 && var84.getName().equals("grass_side") && !this.method_5165()) {
+                this.field_2038 *= var5;
+                this.field_2039 *= var5;
+                this.field_2040 *= var5;
+                this.field_2041 *= var5;
+                this.field_2042 *= var6;
+                this.field_2043 *= var6;
+                this.field_2044 *= var6;
+                this.field_2045 *= var6;
+                this.field_2046 *= var7;
+                this.field_2005 *= var7;
+                this.field_2006 *= var7;
+                this.field_2007 *= var7;
+                this.method_5170(var1, var2, var3, var4, GrassBlock.method_4773());
+            }
+
+            var8 = true;
+        }
+
+        if (this.field_2051 || var1.shouldRenderSide(this.world, var2, var3, var4 + 1, 3)) {
+            if (this.field_5189 >= 1.0) {
+                var4++;
+            }
+
+            this.field_1995 = var1.method_465(this.world, var2 - 1, var3, var4);
+            this.field_1996 = var1.method_465(this.world, var2 + 1, var3, var4);
+            this.field_2070 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1991 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_2031 = var1.getLight(this.world, var2 - 1, var3, var4);
+            this.field_2032 = var1.getLight(this.world, var2 + 1, var3, var4);
+            this.field_2001 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2027 = var1.getLight(this.world, var2, var3 + 1, var4);
+            boolean var56 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var61 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            boolean var66 = Block.field_495[this.world.getBlock(var2, var3 + 1, var4 + 1)];
+            boolean var71 = Block.field_495[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            if (!var61 && !var71) {
+                this.field_2068 = this.field_1995;
+                this.field_1999 = this.field_2031;
+            } else {
+                this.field_2068 = var1.method_465(this.world, var2 - 1, var3 - 1, var4);
+                this.field_1999 = var1.getLight(this.world, var2 - 1, var3 - 1, var4);
+            }
+
+            if (!var61 && !var66) {
+                this.field_1987 = this.field_1995;
+                this.field_2023 = this.field_2031;
+            } else {
+                this.field_1987 = var1.method_465(this.world, var2 - 1, var3 + 1, var4);
+                this.field_2023 = var1.getLight(this.world, var2 - 1, var3 + 1, var4);
+            }
+
+            if (!var56 && !var71) {
+                this.field_1984 = this.field_1996;
+                this.field_2004 = this.field_2032;
+            } else {
+                this.field_1984 = var1.method_465(this.world, var2 + 1, var3 - 1, var4);
+                this.field_2004 = var1.getLight(this.world, var2 + 1, var3 - 1, var4);
+            }
+
+            if (!var56 && !var66) {
+                this.field_1992 = this.field_1996;
+                this.field_2028 = this.field_2032;
+            } else {
+                this.field_1992 = var1.method_465(this.world, var2 + 1, var3 + 1, var4);
+                this.field_2028 = var1.getLight(this.world, var2 + 1, var3 + 1, var4);
+            }
+
+            if (this.field_5189 >= 1.0) {
+                var4--;
+            }
+
+            int var76 = var14;
+            if (this.field_5189 >= 1.0 || !this.world.isTransparent(var2, var3, var4 + 1)) {
+                var76 = var1.getLight(this.world, var2, var3, var4 + 1);
+            }
+
+            float var81 = var1.method_465(this.world, var2, var3, var4 + 1);
+            float var85 = (this.field_1995 + this.field_1987 + var81 + this.field_1991) / 4.0F;
+            float var91 = (var81 + this.field_1991 + this.field_1996 + this.field_1992) / 4.0F;
+            float var94 = (this.field_2070 + var81 + this.field_1984 + this.field_1996) / 4.0F;
+            float var97 = (this.field_2068 + this.field_1995 + this.field_2070 + var81) / 4.0F;
+            var9 = (float)(
+                var85 * this.field_5187 * (1.0 - this.field_5184)
+                    + var91 * this.field_5187 * this.field_5184
+                    + var94 * (1.0 - this.field_5187) * this.field_5184
+                    + var97 * (1.0 - this.field_5187) * (1.0 - this.field_5184)
+            );
+            var10 = (float)(
+                var85 * this.field_5186 * (1.0 - this.field_5184)
+                    + var91 * this.field_5186 * this.field_5184
+                    + var94 * (1.0 - this.field_5186) * this.field_5184
+                    + var97 * (1.0 - this.field_5186) * (1.0 - this.field_5184)
+            );
+            var11 = (float)(
+                var85 * this.field_5186 * (1.0 - this.field_5185)
+                    + var91 * this.field_5186 * this.field_5185
+                    + var94 * (1.0 - this.field_5186) * this.field_5185
+                    + var97 * (1.0 - this.field_5186) * (1.0 - this.field_5185)
+            );
+            var12 = (float)(
+                var85 * this.field_5187 * (1.0 - this.field_5185)
+                    + var91 * this.field_5187 * this.field_5185
+                    + var94 * (1.0 - this.field_5187) * this.field_5185
+                    + var97 * (1.0 - this.field_5187) * (1.0 - this.field_5185)
+            );
+            int var100 = this.method_1433(this.field_2031, this.field_2023, this.field_2027, var76);
+            int var103 = this.method_1433(this.field_2027, this.field_2032, this.field_2028, var76);
+            int var106 = this.method_1433(this.field_2001, this.field_2004, this.field_2032, var76);
+            int var109 = this.method_1433(this.field_1999, this.field_2031, this.field_2001, var76);
+            this.field_2034 = this.method_5148(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.field_5187 * (1.0 - this.field_5184),
+                (1.0 - this.field_5187) * (1.0 - this.field_5184),
+                (1.0 - this.field_5187) * this.field_5184,
+                this.field_5187 * this.field_5184
+            );
+            this.field_2035 = this.method_5148(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.field_5186 * (1.0 - this.field_5184),
+                (1.0 - this.field_5186) * (1.0 - this.field_5184),
+                (1.0 - this.field_5186) * this.field_5184,
+                this.field_5186 * this.field_5184
+            );
+            this.field_2036 = this.method_5148(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.field_5186 * (1.0 - this.field_5185),
+                (1.0 - this.field_5186) * (1.0 - this.field_5185),
+                (1.0 - this.field_5186) * this.field_5185,
+                this.field_5186 * this.field_5185
+            );
+            this.field_2037 = this.method_5148(
+                var100,
+                var109,
+                var106,
+                var103,
+                this.field_5187 * (1.0 - this.field_5185),
+                (1.0 - this.field_5187) * (1.0 - this.field_5185),
+                (1.0 - this.field_5187) * this.field_5185,
+                this.field_5187 * this.field_5185
+            );
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.8F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.8F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.8F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.8F;
+            }
+
+            this.field_2038 *= var9;
+            this.field_2042 *= var9;
+            this.field_2046 *= var9;
+            this.field_2039 *= var10;
+            this.field_2043 *= var10;
+            this.field_2005 *= var10;
+            this.field_2040 *= var11;
+            this.field_2044 *= var11;
+            this.field_2006 *= var11;
+            this.field_2041 *= var12;
+            this.field_2045 *= var12;
+            this.field_2007 *= var12;
+            Texture var86 = this.method_5163(var1, this.world, var2, var3, var4, 3);
+            this.method_5171(var1, var2, var3, var4, this.method_5163(var1, this.world, var2, var3, var4, 3));
+            if (field_2047 && var86.getName().equals("grass_side") && !this.method_5165()) {
+                this.field_2038 *= var5;
+                this.field_2039 *= var5;
+                this.field_2040 *= var5;
+                this.field_2041 *= var5;
+                this.field_2042 *= var6;
+                this.field_2043 *= var6;
+                this.field_2044 *= var6;
+                this.field_2045 *= var6;
+                this.field_2046 *= var7;
+                this.field_2005 *= var7;
+                this.field_2006 *= var7;
+                this.field_2007 *= var7;
+                this.method_5171(var1, var2, var3, var4, GrassBlock.method_4773());
+            }
+
+            var8 = true;
+        }
+
+        if (this.field_2051 || var1.shouldRenderSide(this.world, var2 - 1, var3, var4, 4)) {
+            if (this.field_5184 <= 0.0) {
+                var2--;
+            }
+
+            this.field_2067 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1993 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_1995 = var1.method_465(this.world, var2, var3, var4 + 1);
+            this.field_1986 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_1998 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2029 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2031 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_2022 = var1.getLight(this.world, var2, var3 + 1, var4);
+            boolean var57 = Block.field_495[this.world.getBlock(var2 - 1, var3 + 1, var4)];
+            boolean var62 = Block.field_495[this.world.getBlock(var2 - 1, var3 - 1, var4)];
+            boolean var67 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 - 1)];
+            boolean var72 = Block.field_495[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            if (!var67 && !var62) {
+                this.field_2066 = this.field_1993;
+                this.field_1997 = this.field_2029;
+            } else {
+                this.field_2066 = var1.method_465(this.world, var2, var3 - 1, var4 - 1);
+                this.field_1997 = var1.getLight(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var72 && !var62) {
+                this.field_2068 = this.field_1995;
+                this.field_1999 = this.field_2031;
+            } else {
+                this.field_2068 = var1.method_465(this.world, var2, var3 - 1, var4 + 1);
+                this.field_1999 = var1.getLight(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var67 && !var57) {
+                this.field_1985 = this.field_1993;
+                this.field_2021 = this.field_2029;
+            } else {
+                this.field_1985 = var1.method_465(this.world, var2, var3 + 1, var4 - 1);
+                this.field_2021 = var1.getLight(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var72 && !var57) {
+                this.field_1987 = this.field_1995;
+                this.field_2023 = this.field_2031;
+            } else {
+                this.field_1987 = var1.method_465(this.world, var2, var3 + 1, var4 + 1);
+                this.field_2023 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.field_5184 <= 0.0) {
+                var2++;
+            }
+
+            int var77 = var14;
+            if (this.field_5184 <= 0.0 || !this.world.isTransparent(var2 - 1, var3, var4)) {
+                var77 = var1.getLight(this.world, var2 - 1, var3, var4);
+            }
+
+            float var82 = var1.method_465(this.world, var2 - 1, var3, var4);
+            float var87 = (this.field_2067 + this.field_2068 + var82 + this.field_1995) / 4.0F;
+            float var92 = (var82 + this.field_1995 + this.field_1986 + this.field_1987) / 4.0F;
+            float var95 = (this.field_1993 + var82 + this.field_1985 + this.field_1986) / 4.0F;
+            float var98 = (this.field_2066 + this.field_2067 + this.field_1993 + var82) / 4.0F;
+            var9 = (float)(
+                var92 * this.field_5187 * this.field_5189
+                    + var95 * this.field_5187 * (1.0 - this.field_5189)
+                    + var98 * (1.0 - this.field_5187) * (1.0 - this.field_5189)
+                    + var87 * (1.0 - this.field_5187) * this.field_5189
+            );
+            var10 = (float)(
+                var92 * this.field_5187 * this.field_5188
+                    + var95 * this.field_5187 * (1.0 - this.field_5188)
+                    + var98 * (1.0 - this.field_5187) * (1.0 - this.field_5188)
+                    + var87 * (1.0 - this.field_5187) * this.field_5188
+            );
+            var11 = (float)(
+                var92 * this.field_5186 * this.field_5188
+                    + var95 * this.field_5186 * (1.0 - this.field_5188)
+                    + var98 * (1.0 - this.field_5186) * (1.0 - this.field_5188)
+                    + var87 * (1.0 - this.field_5186) * this.field_5188
+            );
+            var12 = (float)(
+                var92 * this.field_5186 * this.field_5189
+                    + var95 * this.field_5186 * (1.0 - this.field_5189)
+                    + var98 * (1.0 - this.field_5186) * (1.0 - this.field_5189)
+                    + var87 * (1.0 - this.field_5186) * this.field_5189
+            );
+            int var101 = this.method_1433(this.field_1998, this.field_1999, this.field_2031, var77);
+            int var104 = this.method_1433(this.field_2031, this.field_2022, this.field_2023, var77);
+            int var107 = this.method_1433(this.field_2029, this.field_2021, this.field_2022, var77);
+            int var110 = this.method_1433(this.field_1997, this.field_1998, this.field_2029, var77);
+            this.field_2034 = this.method_5148(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.field_5187 * this.field_5189,
+                this.field_5187 * (1.0 - this.field_5189),
+                (1.0 - this.field_5187) * (1.0 - this.field_5189),
+                (1.0 - this.field_5187) * this.field_5189
+            );
+            this.field_2035 = this.method_5148(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.field_5187 * this.field_5188,
+                this.field_5187 * (1.0 - this.field_5188),
+                (1.0 - this.field_5187) * (1.0 - this.field_5188),
+                (1.0 - this.field_5187) * this.field_5188
+            );
+            this.field_2036 = this.method_5148(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.field_5186 * this.field_5188,
+                this.field_5186 * (1.0 - this.field_5188),
+                (1.0 - this.field_5186) * (1.0 - this.field_5188),
+                (1.0 - this.field_5186) * this.field_5188
+            );
+            this.field_2037 = this.method_5148(
+                var104,
+                var107,
+                var110,
+                var101,
+                this.field_5186 * this.field_5189,
+                this.field_5186 * (1.0 - this.field_5189),
+                (1.0 - this.field_5186) * (1.0 - this.field_5189),
+                (1.0 - this.field_5186) * this.field_5189
+            );
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.6F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.6F;
+            }
+
+            this.field_2038 *= var9;
+            this.field_2042 *= var9;
+            this.field_2046 *= var9;
+            this.field_2039 *= var10;
+            this.field_2043 *= var10;
+            this.field_2005 *= var10;
+            this.field_2040 *= var11;
+            this.field_2044 *= var11;
+            this.field_2006 *= var11;
+            this.field_2041 *= var12;
+            this.field_2045 *= var12;
+            this.field_2007 *= var12;
+            Texture var88 = this.method_5163(var1, this.world, var2, var3, var4, 4);
+            this.method_5172(var1, var2, var3, var4, var88);
+            if (field_2047 && var88.getName().equals("grass_side") && !this.method_5165()) {
+                this.field_2038 *= var5;
+                this.field_2039 *= var5;
+                this.field_2040 *= var5;
+                this.field_2041 *= var5;
+                this.field_2042 *= var6;
+                this.field_2043 *= var6;
+                this.field_2044 *= var6;
+                this.field_2045 *= var6;
+                this.field_2046 *= var7;
+                this.field_2005 *= var7;
+                this.field_2006 *= var7;
+                this.field_2007 *= var7;
+                this.method_5172(var1, var2, var3, var4, GrassBlock.method_4773());
+            }
+
+            var8 = true;
+        }
+
+        if (this.field_2051 || var1.shouldRenderSide(this.world, var2 + 1, var3, var4, 5)) {
+            if (this.field_5185 >= 1.0) {
+                var2++;
+            }
+
+            this.field_1983 = var1.method_465(this.world, var2, var3 - 1, var4);
+            this.field_1994 = var1.method_465(this.world, var2, var3, var4 - 1);
+            this.field_1996 = var1.method_465(this.world, var2, var3, var4 + 1);
+            this.field_1990 = var1.method_465(this.world, var2, var3 + 1, var4);
+            this.field_2003 = var1.getLight(this.world, var2, var3 - 1, var4);
+            this.field_2030 = var1.getLight(this.world, var2, var3, var4 - 1);
+            this.field_2032 = var1.getLight(this.world, var2, var3, var4 + 1);
+            this.field_2026 = var1.getLight(this.world, var2, var3 + 1, var4);
+            boolean var58 = Block.field_495[this.world.getBlock(var2 + 1, var3 + 1, var4)];
+            boolean var63 = Block.field_495[this.world.getBlock(var2 + 1, var3 - 1, var4)];
+            boolean var68 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 + 1)];
+            boolean var73 = Block.field_495[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            if (!var63 && !var73) {
+                this.field_2071 = this.field_1994;
+                this.field_2002 = this.field_2030;
+            } else {
+                this.field_2071 = var1.method_465(this.world, var2, var3 - 1, var4 - 1);
+                this.field_2002 = var1.getLight(this.world, var2, var3 - 1, var4 - 1);
+            }
+
+            if (!var63 && !var68) {
+                this.field_1984 = this.field_1996;
+                this.field_2004 = this.field_2032;
+            } else {
+                this.field_1984 = var1.method_465(this.world, var2, var3 - 1, var4 + 1);
+                this.field_2004 = var1.getLight(this.world, var2, var3 - 1, var4 + 1);
+            }
+
+            if (!var58 && !var73) {
+                this.field_1989 = this.field_1994;
+                this.field_2025 = this.field_2030;
+            } else {
+                this.field_1989 = var1.method_465(this.world, var2, var3 + 1, var4 - 1);
+                this.field_2025 = var1.getLight(this.world, var2, var3 + 1, var4 - 1);
+            }
+
+            if (!var58 && !var68) {
+                this.field_1992 = this.field_1996;
+                this.field_2028 = this.field_2032;
+            } else {
+                this.field_1992 = var1.method_465(this.world, var2, var3 + 1, var4 + 1);
+                this.field_2028 = var1.getLight(this.world, var2, var3 + 1, var4 + 1);
+            }
+
+            if (this.field_5185 >= 1.0) {
+                var2--;
+            }
+
+            int var78 = var14;
+            if (this.field_5185 >= 1.0 || !this.world.isTransparent(var2 + 1, var3, var4)) {
+                var78 = var1.getLight(this.world, var2 + 1, var3, var4);
+            }
+
+            float var83 = var1.method_465(this.world, var2 + 1, var3, var4);
+            float var89 = (this.field_1983 + this.field_1984 + var83 + this.field_1996) / 4.0F;
+            float var93 = (this.field_2071 + this.field_1983 + this.field_1994 + var83) / 4.0F;
+            float var96 = (this.field_1994 + var83 + this.field_1989 + this.field_1990) / 4.0F;
+            float var99 = (var83 + this.field_1996 + this.field_1990 + this.field_1992) / 4.0F;
+            var9 = (float)(
+                var89 * (1.0 - this.field_5186) * this.field_5189
+                    + var93 * (1.0 - this.field_5186) * (1.0 - this.field_5189)
+                    + var96 * this.field_5186 * (1.0 - this.field_5189)
+                    + var99 * this.field_5186 * this.field_5189
+            );
+            var10 = (float)(
+                var89 * (1.0 - this.field_5186) * this.field_5188
+                    + var93 * (1.0 - this.field_5186) * (1.0 - this.field_5188)
+                    + var96 * this.field_5186 * (1.0 - this.field_5188)
+                    + var99 * this.field_5186 * this.field_5188
+            );
+            var11 = (float)(
+                var89 * (1.0 - this.field_5187) * this.field_5188
+                    + var93 * (1.0 - this.field_5187) * (1.0 - this.field_5188)
+                    + var96 * this.field_5187 * (1.0 - this.field_5188)
+                    + var99 * this.field_5187 * this.field_5188
+            );
+            var12 = (float)(
+                var89 * (1.0 - this.field_5187) * this.field_5189
+                    + var93 * (1.0 - this.field_5187) * (1.0 - this.field_5189)
+                    + var96 * this.field_5187 * (1.0 - this.field_5189)
+                    + var99 * this.field_5187 * this.field_5189
+            );
+            int var102 = this.method_1433(this.field_2003, this.field_2004, this.field_2032, var78);
+            int var105 = this.method_1433(this.field_2032, this.field_2026, this.field_2028, var78);
+            int var108 = this.method_1433(this.field_2030, this.field_2025, this.field_2026, var78);
+            int var111 = this.method_1433(this.field_2002, this.field_2003, this.field_2030, var78);
+            this.field_2034 = this.method_5148(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.field_5186) * this.field_5189,
+                (1.0 - this.field_5186) * (1.0 - this.field_5189),
+                this.field_5186 * (1.0 - this.field_5189),
+                this.field_5186 * this.field_5189
+            );
+            this.field_2035 = this.method_5148(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.field_5186) * this.field_5188,
+                (1.0 - this.field_5186) * (1.0 - this.field_5188),
+                this.field_5186 * (1.0 - this.field_5188),
+                this.field_5186 * this.field_5188
+            );
+            this.field_2036 = this.method_5148(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.field_5187) * this.field_5188,
+                (1.0 - this.field_5187) * (1.0 - this.field_5188),
+                this.field_5187 * (1.0 - this.field_5188),
+                this.field_5187 * this.field_5188
+            );
+            this.field_2037 = this.method_5148(
+                var102,
+                var111,
+                var108,
+                var105,
+                (1.0 - this.field_5187) * this.field_5189,
+                (1.0 - this.field_5187) * (1.0 - this.field_5189),
+                this.field_5187 * (1.0 - this.field_5189),
+                this.field_5187 * this.field_5189
+            );
+            if (var13) {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = var5 * 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = var6 * 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = var7 * 0.6F;
+            } else {
+                this.field_2038 = this.field_2039 = this.field_2040 = this.field_2041 = 0.6F;
+                this.field_2042 = this.field_2043 = this.field_2044 = this.field_2045 = 0.6F;
+                this.field_2046 = this.field_2005 = this.field_2006 = this.field_2007 = 0.6F;
+            }
+
+            this.field_2038 *= var9;
+            this.field_2042 *= var9;
+            this.field_2046 *= var9;
+            this.field_2039 *= var10;
+            this.field_2043 *= var10;
+            this.field_2005 *= var10;
+            this.field_2040 *= var11;
+            this.field_2044 *= var11;
+            this.field_2006 *= var11;
+            this.field_2041 *= var12;
+            this.field_2045 *= var12;
+            this.field_2007 *= var12;
+            Texture var90 = this.method_5163(var1, this.world, var2, var3, var4, 5);
+            this.method_5173(var1, var2, var3, var4, var90);
+            if (field_2047 && var90.getName().equals("grass_side") && !this.method_5165()) {
                 this.field_2038 *= var5;
                 this.field_2039 *= var5;
                 this.field_2040 *= var5;

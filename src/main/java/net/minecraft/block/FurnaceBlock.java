@@ -209,6 +209,8 @@ public class FurnaceBlock extends BlockWithEntity {
                         }
                     }
                 }
+
+                var1.method_4725(var2, var3, var4, var5);
             }
         }
 

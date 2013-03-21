@@ -17,6 +17,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.recipe.SmeltingRecipeRegistry;
 
 public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
+    private static final int[] inputs = new int[]{0};
+    private static final int[] outputs = new int[]{2, 1};
+    private static final int[] fuelInputs = new int[]{1};
     private ItemStack[] stacks = new ItemStack[3];
     public int fuelTime = 0;
     public int totalFuelTime = 0;
@@ -297,17 +300,22 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     }
 
     @Override
-    public int method_5355(int var1) {
+    public int[] method_5355(int var1) {
         if (var1 == 0) {
-            return 2;
+            return outputs;
         } else {
-            return var1 == 1 ? 0 : 1;
+            return var1 == 1 ? inputs : fuelInputs;
         }
     }
 
     @Override
-    public int method_21872(int var1) {
-        return 1;
+    public boolean method_5353(int var1, ItemStack var2, int var3) {
+        return this.isValidInvStack(var1, var2);
+    }
+
+    @Override
+    public boolean method_5354(int var1, ItemStack var2, int var3) {
+        return var3 != 0 || var1 != 1 || var2.id == Item.BUCKET.id;
     }
 }
 

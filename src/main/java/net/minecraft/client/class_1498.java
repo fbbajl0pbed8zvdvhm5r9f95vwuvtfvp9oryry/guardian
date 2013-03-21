@@ -36,8 +36,9 @@ public class class_1498 extends Screen {
     private class_1491 field_5860;
     private boolean field_5861;
     private List field_5862 = Collections.emptyList();
-    private String field_5865 = "http://minecraft.net";
+    private String field_5865 = "http://realms.minecraft.net/";
     private volatile int field_5863;
+    private Long field_5864;
 
     public class_1498(Screen var1) {
         this.field_5850 = var1;
@@ -84,6 +85,10 @@ public class class_1498 extends Screen {
                 for (class_1513 var5 : this.field_5862) {
                     if (var3.field_5904 == var5.field_5904) {
                         var3.method_5114(var5);
+                        if (this.field_5864 != null && this.field_5864 == var3.field_5904) {
+                            this.field_5864 = null;
+                            var3.field_5916 = false;
+                        }
                         break;
                     }
                 }
@@ -125,6 +130,11 @@ public class class_1498 extends Screen {
                 this.field_5851.buttonClicked(var1);
             }
         }
+    }
+
+    public void method_5028(long var1) {
+        this.field_5854 = -1;
+        this.field_5864 = var1;
     }
 
     private class_1513 method_5038(long var1) {

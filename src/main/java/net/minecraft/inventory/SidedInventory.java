@@ -1,8 +1,12 @@
 package net.minecraft.inventory;
 
-public interface SidedInventory extends Inventory {
-    int method_5355(int i);
+import net.minecraft.item.ItemStack;
 
-    int method_21872(int i);
+public interface SidedInventory extends Inventory {
+    int[] method_5355(int i);
+
+    boolean method_5353(int i, ItemStack stack, int j);
+
+    boolean method_5354(int i, ItemStack stack, int j);
 }
 

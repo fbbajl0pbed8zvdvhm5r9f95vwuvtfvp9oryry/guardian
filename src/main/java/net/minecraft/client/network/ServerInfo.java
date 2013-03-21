@@ -12,7 +12,7 @@ public class ServerInfo {
     public String label;
     public long ping;
     public int protocolVersion = 60;
-    public String version = "1.5";
+    public String version = "1.5.1";
     public boolean online = false;
     private boolean field_1692 = true;
     private boolean field_1693 = false;

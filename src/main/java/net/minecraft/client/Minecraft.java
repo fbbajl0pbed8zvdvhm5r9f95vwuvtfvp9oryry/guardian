@@ -152,7 +152,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
     private int tempWidth;
     private int tempHeight;
     private IntegratedServer server;
-    public AchievementNotification notification = new AchievementNotification(this);
+    public AchievementNotification notification;
     public InGameHud inGameHud;
     public boolean skipGameRender = false;
     public BlockHitResult result = null;
@@ -200,6 +200,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
         this.windowFocused = var5;
         instance = this;
         net.minecraft.client.texture.TextureManager.method_5226();
+        this.notification = new AchievementNotification(this);
     }
 
     private void initializeTimerHackThread() {
@@ -250,7 +251,7 @@ public abstract class Minecraft implements Runnable, Snoopable {
             Display.setDisplayMode(new DisplayMode(this.width, this.height));
         }
 
-        Display.setTitle("Minecraft Minecraft 1.5");
+        Display.setTitle("Minecraft Minecraft 1.5.1");
         this.getLogManager().info("LWJGL Version: " + Sys.getVersion());
 
         try {

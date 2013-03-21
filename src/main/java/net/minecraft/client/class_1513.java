@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class class_1513 extends class_1519 implements Comparable {
+public class class_1513 extends class_1519 {
     public long field_5904;
     public String field_5905;
     public String field_5906;
@@ -18,10 +18,10 @@ public class class_1513 extends class_1519 implements Comparable {
     public String field_5910;
     public boolean field_5911;
     public int field_5913;
-    public int field_22501;
     public String field_5914 = "";
     public String field_5915 = "";
     public boolean field_5916;
+    public boolean field_5917 = false;
     public long field_5918;
     private String field_5919 = null;
     private String field_5920 = null;
@@ -63,10 +63,10 @@ public class class_1513 extends class_1519 implements Comparable {
     public void method_5114(class_1513 var1) {
         this.field_5915 = var1.field_5915;
         this.field_5914 = var1.field_5914;
-        this.field_22501 = var1.field_22501;
         this.field_5918 = var1.field_5918;
         this.field_5916 = var1.field_5916;
         this.field_5913 = var1.field_5913;
+        this.field_5917 = true;
     }
 
     public static class_1513 method_5113(class_287 var0) {
@@ -111,32 +111,6 @@ public class class_1513 extends class_1519 implements Comparable {
         }
 
         return var1;
-    }
-
-    public int compareTo(class_1513 var1) {
-        if (this.field_5908.equals(var1.field_5908)) {
-            if (this.field_5904 < var1.field_5904) {
-                return 1;
-            } else {
-                return this.field_5904 > var1.field_5904 ? -1 : 0;
-            }
-        } else {
-            if (this.field_5907.equals("CLOSED") || var1.field_5907.equals("CLOSED")) {
-                if (this.field_5907.equals("CLOSED")) {
-                    return 1;
-                }
-
-                if (var1.field_5907.equals("CLOSED")) {
-                    return 0;
-                }
-            }
-
-            if (this.field_5904 < var1.field_5904) {
-                return 1;
-            } else {
-                return this.field_5904 > var1.field_5904 ? -1 : 0;
-            }
-        }
     }
 }
 

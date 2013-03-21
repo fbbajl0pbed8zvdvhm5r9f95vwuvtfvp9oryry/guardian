@@ -1,7 +1,6 @@
 package net.minecraft.client;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.TimerTask;
@@ -36,22 +35,7 @@ class class_1493 extends TimerTask {
     }
 
     private void method_5010(List var1) {
-        ArrayList var2 = new ArrayList();
-        ArrayList var3 = new ArrayList();
-
-        for (class_1513 var5 : var1) {
-            if (var5.field_5908.equals(class_1491.method_5001(this.field_5828).username)) {
-                var2.add(var5);
-            } else {
-                var3.add(var5);
-            }
-        }
-
-        Collections.sort(var2);
-        Collections.sort(var3);
-        var1.clear();
-        var1.addAll(var2);
-        var1.addAll(var3);
+        Collections.sort(var1, new class_1494(this, class_1491.method_5001(this.field_5828).username, null));
     }
 }
 

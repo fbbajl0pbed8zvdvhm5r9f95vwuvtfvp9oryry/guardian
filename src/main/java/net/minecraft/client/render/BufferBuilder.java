@@ -115,7 +115,7 @@ public class BufferBuilder {
             var21.addAll(this.field_1802);
             this.field_1802.clear();
             byte var8 = 1;
-            ChunkCache var9 = new ChunkCache(this.world, var1 - var8, var2 - var8, var3 - var8, var4 + var8, var5 + var8, var6 + var8);
+            ChunkCache var9 = new ChunkCache(this.world, var1 - var8, var2 - var8, var3 - var8, var4 + var8, var5 + var8, var6 + var8, var8);
             if (!var9.isEmpty()) {
                 field_1780++;
                 BlockRenderer var10 = new BlockRenderer(var9);

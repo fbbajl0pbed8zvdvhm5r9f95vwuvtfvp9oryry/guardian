@@ -21,7 +21,7 @@ public class WoolBlockOld extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return this.field_5533[var2];
+        return this.field_5533[var2 % this.field_5533.length];
     }
 
     @Override

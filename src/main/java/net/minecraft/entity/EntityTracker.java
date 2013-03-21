@@ -123,13 +123,21 @@ public class EntityTracker {
             this.trackedEntities.add(var5);
             this.trackedEntityIds.set(var1.id, var5);
             var5.method_2185(this.world.playerEntities);
-        } catch (Throwable var8) {
-            CrashReport var6 = CrashReport.create(var8, "Adding entity to track");
+        } catch (Throwable var11) {
+            CrashReport var6 = CrashReport.create(var11, "Adding entity to track");
             CrashReportSection var7 = var6.addElement("Entity To Track");
             var7.add("Tracking range", var2 + " blocks");
             var7.add("Update interval", new UpdateIntervalProvider(this, var3));
             var1.populateCrashReport(var7);
-            throw new CrashException(var6);
+            CrashReportSection var8 = var6.addElement("Entity That Is Already Tracked");
+            ((TrackedEntityInstance)this.trackedEntityIds.get(var1.id)).trackedEntity.populateCrashReport(var8);
+
+            try {
+                throw new CrashException(var6);
+            } catch (CrashException var10) {
+                System.err.println("\"Silently\" catching entity tracking error.");
+                var10.printStackTrace();
+            }
         }
     }
 

@@ -13,6 +13,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class BrewingStandBlockEntity extends BlockEntity implements SidedInventory {
+    private static final int[] inputs = new int[]{3};
+    private static final int[] outputs = new int[]{0, 1, 2};
     private ItemStack[] stacks = new ItemStack[4];
     private int brewTime;
     private int field_515;
@@ -258,13 +260,18 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     }
 
     @Override
-    public int method_5355(int var1) {
-        return var1 == 1 ? 3 : 0;
+    public int[] method_5355(int var1) {
+        return var1 == 1 ? inputs : outputs;
     }
 
     @Override
-    public int method_21872(int var1) {
-        return var1 == 1 ? 1 : 3;
+    public boolean method_5353(int var1, ItemStack var2, int var3) {
+        return this.isValidInvStack(var1, var2);
+    }
+
+    @Override
+    public boolean method_5354(int var1, ItemStack var2, int var3) {
+        return true;
     }
 }
 

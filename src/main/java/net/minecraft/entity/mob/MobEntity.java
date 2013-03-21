@@ -42,6 +42,15 @@ import net.minecraft.network.packet.s2c.play.EntityEquipmentUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCollectS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.MobEntityEffectAmplifierProvider;
+import net.minecraft.util.crash.provider.MobEntityEffectDurationProvider;
+import net.minecraft.util.crash.provider.MobEntityEffectIDProvider;
+import net.minecraft.util.crash.provider.MobEntityEffectIsAmbientProvider;
+import net.minecraft.util.crash.provider.MobEntityEffectIsSplashProvider;
+import net.minecraft.util.crash.provider.MobEntityEffectNameProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -1633,13 +1642,26 @@ public abstract class MobEntity extends Entity {
         while (var1.hasNext()) {
             Integer var2 = (Integer)var1.next();
             StatusEffectInstance var3 = (StatusEffectInstance)this.effects.get(var2);
-            if (!var3.method_2452(this)) {
-                if (!this.world.isClient) {
-                    var1.remove();
-                    this.method_2649(var3);
+
+            try {
+                if (!var3.method_2452(this)) {
+                    if (!this.world.isClient) {
+                        var1.remove();
+                        this.method_2649(var3);
+                    }
+                } else if (var3.getDuration() % 600 == 0) {
+                    this.method_2628(var3);
                 }
-            } else if (var3.getDuration() % 600 == 0) {
-                this.method_2628(var3);
+            } catch (Throwable var11) {
+                CrashReport var5 = CrashReport.create(var11, "Ticking mob effect instance");
+                CrashReportSection var6 = var5.addElement("Mob effect being ticked");
+                var6.add("Effect Name", new MobEntityEffectNameProvider(this, var3));
+                var6.add("Effect ID", new MobEntityEffectIDProvider(this, var3));
+                var6.add("Effect Duration", new MobEntityEffectDurationProvider(this, var3));
+                var6.add("Effect Amplifier", new MobEntityEffectAmplifierProvider(this, var3));
+                var6.add("Effect is Splash", new MobEntityEffectIsSplashProvider(this, var3));
+                var6.add("Effect is Ambient", new MobEntityEffectIsAmbientProvider(this, var3));
+                throw new CrashException(var5);
             }
         }
 
@@ -1650,9 +1672,9 @@ public abstract class MobEntity extends Entity {
                     this.dataTracker.setProperty(8, 0);
                     this.setInvisible(false);
                 } else {
-                    int var11 = StatusEffectStrings.method_3475(this.effects.values());
+                    int var12 = StatusEffectStrings.method_3475(this.effects.values());
                     this.dataTracker.setProperty(9, Byte.valueOf((byte)(StatusEffectStrings.method_4633(this.effects.values()) ? 1 : 0)));
-                    this.dataTracker.setProperty(8, var11);
+                    this.dataTracker.setProperty(8, var12);
                     this.setInvisible(this.method_4481(StatusEffect.INVISIBILITY.id));
                 }
             }
@@ -1660,9 +1682,9 @@ public abstract class MobEntity extends Entity {
             this.field_3358 = false;
         }
 
-        int var12 = this.dataTracker.getInt(8);
-        boolean var13 = this.dataTracker.getByte(9) > 0;
-        if (var12 > 0) {
+        int var13 = this.dataTracker.getInt(8);
+        boolean var14 = this.dataTracker.getByte(9) > 0;
+        if (var13 > 0) {
             boolean var4 = false;
             if (!this.isInvisible()) {
                 var4 = this.random.nextBoolean();
@@ -1670,21 +1692,21 @@ public abstract class MobEntity extends Entity {
                 var4 = this.random.nextInt(15) == 0;
             }
 
-            if (var13) {
+            if (var14) {
                 var4 &= this.random.nextInt(5) == 0;
             }
 
-            if (var4 && var12 > 0) {
-                double var5 = (var12 >> 16 & 0xFF) / 255.0;
-                double var7 = (var12 >> 8 & 0xFF) / 255.0;
-                double var9 = (var12 >> 0 & 0xFF) / 255.0;
+            if (var4 && var13 > 0) {
+                double var16 = (var13 >> 16 & 0xFF) / 255.0;
+                double var7 = (var13 >> 8 & 0xFF) / 255.0;
+                double var9 = (var13 >> 0 & 0xFF) / 255.0;
                 this.world
                     .spawnParticle(
-                        var13 ? "mobSpellAmbient" : "mobSpell",
+                        var14 ? "mobSpellAmbient" : "mobSpell",
                         this.x + (this.random.nextDouble() - 0.5) * this.width,
                         this.y + this.random.nextDouble() * this.height - this.heightOffset,
                         this.z + (this.random.nextDouble() - 0.5) * this.width,
-                        var5,
+                        var16,
                         var7,
                         var9
                     );

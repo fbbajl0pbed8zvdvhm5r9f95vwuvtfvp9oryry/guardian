@@ -21,35 +21,37 @@ public class FallingBlockEntityRenderer extends EntityRenderer {
     }
 
     public void render(FallingBlockEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-        this.method_1529("/terrain.png");
-        Block var10 = Block.BLOCKS[var1.field_3888];
-        World var11 = var1.method_3056();
-        GL11.glDisable(2896);
-        if (var10 instanceof AnvilBlock && var10.getBlockType() == 35) {
-            this.field_2118.world = var11;
-            Tessellator var13 = Tessellator.INSTANCE;
-            var13.begin();
-            var13.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
-            this.field_2118.method_4314((AnvilBlock)var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.field_3889);
-            var13.offset(0.0, 0.0, 0.0);
-            var13.end();
-        } else if (var10.getBlockType() == 27) {
-            this.field_2118.world = var11;
-            Tessellator var12 = Tessellator.INSTANCE;
-            var12.begin();
-            var12.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
-            this.field_2118.renderDragonEgg((DragonEggBlock)var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
-            var12.offset(0.0, 0.0, 0.0);
-            var12.end();
-        } else if (var10 != null) {
-            this.field_2118.method_4320(var10);
-            this.field_2118.method_1453(var10, var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.field_3889);
-        }
+        World var10 = var1.method_3056();
+        Block var11 = Block.BLOCKS[var1.field_3888];
+        if (var10.getBlock(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z)) != var1.field_3888) {
+            GL11.glPushMatrix();
+            GL11.glTranslatef((float)var2, (float)var4, (float)var6);
+            this.method_1529("/terrain.png");
+            GL11.glDisable(2896);
+            if (var11 instanceof AnvilBlock && var11.getBlockType() == 35) {
+                this.field_2118.world = var10;
+                Tessellator var13 = Tessellator.INSTANCE;
+                var13.begin();
+                var13.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
+                this.field_2118.method_4314((AnvilBlock)var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.field_3889);
+                var13.offset(0.0, 0.0, 0.0);
+                var13.end();
+            } else if (var11.getBlockType() == 27) {
+                this.field_2118.world = var10;
+                Tessellator var12 = Tessellator.INSTANCE;
+                var12.begin();
+                var12.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
+                this.field_2118.renderDragonEgg((DragonEggBlock)var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
+                var12.offset(0.0, 0.0, 0.0);
+                var12.end();
+            } else if (var11 != null) {
+                this.field_2118.method_4320(var11);
+                this.field_2118.method_1453(var11, var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.field_3889);
+            }
 
-        GL11.glEnable(2896);
-        GL11.glPopMatrix();
+            GL11.glEnable(2896);
+            GL11.glPopMatrix();
+        }
     }
 }
 
