@@ -9,7 +9,7 @@ public class AxeItem extends ToolItem {
     };
 
     protected AxeItem(int var1, Item__Tier var2) {
-        super(var1, 3, var2, EFFECTIVE_BLOCKS);
+        super(var1, 3.0F, var2, EFFECTIVE_BLOCKS);
     }
 
     @Override

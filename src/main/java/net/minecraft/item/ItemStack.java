@@ -13,8 +13,8 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.UnbreakingEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -207,7 +207,7 @@ public final class ItemStack {
         return this.metadata > this.getMaxDamage();
     }
 
-    public void takeDamageAndBreak(int var1, MobEntity var2) {
+    public void takeDamageAndBreak(int var1, LivingEntity var2) {
         if (!(var2 instanceof PlayerEntity) || !((PlayerEntity)var2).abilities.creativeMode) {
             if (this.isDamageable()) {
                 if (this.takeDamage(var1, var2.getRandom())) {
@@ -227,7 +227,7 @@ public final class ItemStack {
         }
     }
 
-    public void attack(MobEntity var1, PlayerEntity var2) {
+    public void attack(LivingEntity var1, PlayerEntity var2) {
         boolean var3 = Item.BY_ID[this.id].attack(this, var1, var2);
         if (var3) {
             var2.incrementStat(Stats.ITEMS_USED[this.id], 1);
@@ -241,7 +241,7 @@ public final class ItemStack {
         }
     }
 
-    public int getAttackDamage(Entity var1) {
+    public float getAttackDamage(Entity var1) {
         return Item.BY_ID[this.id].getAttackDamage(var1);
     }
 
@@ -249,8 +249,8 @@ public final class ItemStack {
         return Item.BY_ID[this.id].canMineBlock(var1);
     }
 
-    public boolean interact(MobEntity var1) {
-        return Item.BY_ID[this.id].interact(this, var1);
+    public boolean interact(PlayerEntity var1, LivingEntity var2) {
+        return Item.BY_ID[this.id].interact(this, var1, var2);
     }
 
     public ItemStack copy() {

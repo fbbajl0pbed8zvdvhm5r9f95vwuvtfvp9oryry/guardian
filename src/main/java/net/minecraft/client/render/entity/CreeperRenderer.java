@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.CreeperModel;
-import net.minecraft.entity.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 

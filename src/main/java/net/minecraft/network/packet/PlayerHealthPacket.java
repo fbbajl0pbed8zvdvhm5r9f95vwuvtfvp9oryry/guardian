@@ -1,33 +1,33 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class PlayerHealthPacket extends Packet {
-    public int health;
+    public float health;
     public int hunger;
     public float saturation;
 
     public PlayerHealthPacket() {
     }
 
-    public PlayerHealthPacket(int var1, int var2, float var3) {
+    public PlayerHealthPacket(float var1, int var2, float var3) {
         this.health = var1;
         this.hunger = var2;
         this.saturation = var3;
     }
 
     @Override
-    public void read(DataInputStream var1) {
-        this.health = var1.readShort();
+    public void read(DataInput var1) {
+        this.health = var1.readFloat();
         this.hunger = var1.readShort();
         this.saturation = var1.readFloat();
     }
 
     @Override
-    public void write(DataOutputStream var1) {
-        var1.writeShort(this.health);
+    public void write(DataOutput var1) {
+        var1.writeFloat(this.health);
         var1.writeShort(this.hunger);
         var1.writeFloat(this.saturation);
     }

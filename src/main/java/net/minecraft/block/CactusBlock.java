@@ -120,7 +120,7 @@ public class CactusBlock extends Block {
 
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        var5.takeDamage(DamageSource.CACTUS, 1);
+        var5.takeDamage(DamageSource.CACTUS, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)

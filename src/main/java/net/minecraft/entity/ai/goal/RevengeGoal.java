@@ -1,14 +1,15 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
     boolean callOthersForRevenge;
-    MobEntity attacker;
+    LivingEntity attacker;
 
-    public RevengeGoal(MobEntity var1, boolean var2) {
+    public RevengeGoal(PathFinderMobEntity var1, boolean var2) {
         super(var1, 16.0F, false);
         this.callOthersForRevenge = var2;
         this.setControls(1);
@@ -29,7 +30,7 @@ public class RevengeGoal extends TrackTargetGoal {
         this.mob.setAttackTarget(this.mob.getAttacker());
         this.attacker = this.mob.getAttacker();
         if (this.callOthersForRevenge) {
-            for (MobEntity var3 : this.mob
+            for (PathFinderMobEntity var3 : this.mob
                 .world
                 .getEntitiesOfType(
                     this.mob.getClass(),

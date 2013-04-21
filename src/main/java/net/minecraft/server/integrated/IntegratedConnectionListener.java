@@ -4,7 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.LocalConnection;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.network.ListenThread;
 import net.minecraft.util.HttpUtil;

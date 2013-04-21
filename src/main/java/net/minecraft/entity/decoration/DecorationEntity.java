@@ -3,7 +3,7 @@ package net.minecraft.entity.decoration;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
@@ -101,6 +101,9 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void tick() {
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
         if (this.ticksSinceValidation++ == 100 && !this.world.isMultiplayer) {
             this.ticksSinceValidation = 0;
             if (!this.removed && !this.canSurvive()) {
@@ -169,16 +172,17 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public boolean onPunched(Entity var1) {
-        return var1 instanceof PlayerEntity ? this.takeDamage(DamageSource.player((PlayerEntity)var1), 0) : false;
+        return var1 instanceof PlayerEntity ? this.takeDamage(DamageSource.player((PlayerEntity)var1), 0.0F) : false;
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;
         }
 
         if (!this.removed && !this.world.isMultiplayer) {
+            System.out.println("remove hanging");
             this.remove();
             this.markDamaged();
             PlayerEntity var3 = null;

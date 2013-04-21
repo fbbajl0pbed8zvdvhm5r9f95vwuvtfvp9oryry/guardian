@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemModel extends Model {
@@ -73,7 +73,7 @@ public class IronGolemModel extends Model {
     }
 
     @Override
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         IronGolemEntity var5 = (IronGolemEntity)var1;
         int var6 = var5.getAttackTicksLeft();
         if (var6 > 0) {

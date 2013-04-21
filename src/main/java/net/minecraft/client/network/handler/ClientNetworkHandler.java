@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigInteger;
 import java.net.InetAddress;
@@ -32,8 +33,8 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
-import net.minecraft.client.entity.mob.player.RemoteClientPlayerEntity;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.ChatScreen;
@@ -63,12 +64,14 @@ import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
@@ -86,6 +89,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.network.Connection;
 import net.minecraft.network.LocalConnection;
@@ -98,6 +102,7 @@ import net.minecraft.network.packet.AddGlobalEntityPacket;
 import net.minecraft.network.packet.AddMobPacket;
 import net.minecraft.network.packet.AddPaintingPacket;
 import net.minecraft.network.packet.AddPlayerPacket;
+import net.minecraft.network.packet.AttachEntityPacket;
 import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.BlockEventPacket;
 import net.minecraft.network.packet.BlockMiningProgressPacket;
@@ -142,7 +147,6 @@ import net.minecraft.network.packet.PlayerRespawnPacket;
 import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.RemoveEntitiesPacket;
-import net.minecraft.network.packet.RideEntityPacket;
 import net.minecraft.network.packet.ScoreboardDisplayPacket;
 import net.minecraft.network.packet.ScoreboardObjectivePacket;
 import net.minecraft.network.packet.ScoreboardScorePacket;
@@ -206,7 +210,7 @@ public class ClientNetworkHandler extends PacketHandler {
     public ClientNetworkHandler(Minecraft var1, IntegratedServer var2) {
         this.minecraft = var1;
         this.connection = new LocalConnection(var1.getLogger(), this);
-        var2.getConnection().setConnection((LocalConnection)this.connection, var1.session.username);
+        var2.getConnection().setConnection((LocalConnection)this.connection, var1.getSession().getUsername());
     }
 
     public void closeWorld() {
@@ -235,7 +239,7 @@ public class ClientNetworkHandler extends PacketHandler {
         SecretKey var4 = EncryptionUtils.generateSecretKey();
         if (!"-".equals(var2)) {
             String var5 = new BigInteger(EncryptionUtils.digest(var2, var3, var4)).toString(16);
-            String var6 = this.checkSession(this.minecraft.session.username, this.minecraft.session.id, var5);
+            String var6 = this.checkSession(this.minecraft.getSession().getUsername(), this.minecraft.getSession().getId(), var5);
             if (!"ok".equalsIgnoreCase(var6)) {
                 this.connection.disconnect("disconnect.loginFailedInfo", var6);
                 return;
@@ -255,12 +259,13 @@ public class ClientNetworkHandler extends PacketHandler {
                     + "&serverId="
                     + encodeUTF8(var3)
             );
-            BufferedReader var5 = new BufferedReader(new InputStreamReader(var4.openStream()));
-            String var6 = var5.readLine();
-            var5.close();
-            return var6;
-        } catch (IOException var7) {
-            return var7.toString();
+            InputStream var5 = var4.openConnection(this.minecraft.getNetworkProxy()).getInputStream();
+            BufferedReader var6 = new BufferedReader(new InputStreamReader(var5));
+            String var7 = var6.readLine();
+            var6.close();
+            return var7;
+        } catch (IOException var8) {
+            return var8.toString();
         }
     }
 
@@ -316,6 +321,9 @@ public class ClientNetworkHandler extends PacketHandler {
             var8 = new SnowballEntity(this.world, var2, var4, var6);
         } else if (var1.type == 71) {
             var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.data);
+            var1.data = 0;
+        } else if (var1.type == 77) {
+            var8 = new LeadKnotEntity(this.world, (int)var2, (int)var4, (int)var6);
             var1.data = 0;
         } else if (var1.type == 65) {
             var8 = new EnderPearlEntity(this.world, var2, var4, var6);
@@ -373,7 +381,7 @@ public class ClientNetworkHandler extends PacketHandler {
             if (var1.data > 0) {
                 if (var1.type == 60) {
                     Entity var13 = this.getEntity(var1.data);
-                    if (var13 instanceof MobEntity) {
+                    if (var13 instanceof LivingEntity) {
                         ArrowEntity var14 = (ArrowEntity)var8;
                         var14.shooter = var13;
                     }
@@ -655,7 +663,7 @@ public class ClientNetworkHandler extends PacketHandler {
     @Override
     public void handleEntityPickup(EntityPickupPacket var1) {
         Entity var2 = this.getEntity(var1.id);
-        MobEntity var3 = (MobEntity)this.getEntity(var1.collectorId);
+        LivingEntity var3 = (LivingEntity)this.getEntity(var1.collectorId);
         if (var3 == null) {
             var3 = this.minecraft.player;
         }
@@ -682,7 +690,7 @@ public class ClientNetworkHandler extends PacketHandler {
         Entity var2 = this.getEntity(var1.id);
         if (var2 != null) {
             if (var1.action == 1) {
-                MobEntity var3 = (MobEntity)var2;
+                LivingEntity var3 = (LivingEntity)var2;
                 var3.swingArm();
             } else if (var1.action == 2) {
                 var2.animateDamage();
@@ -725,7 +733,7 @@ public class ClientNetworkHandler extends PacketHandler {
         double var6 = var1.z / 32.0;
         float var8 = var1.yaw * 360 / 256.0F;
         float var9 = var1.pitch * 360 / 256.0F;
-        MobEntity var10 = (MobEntity)Entities.create(var1.type, this.minecraft.world);
+        LivingEntity var10 = (LivingEntity)Entities.create(var1.type, this.minecraft.world);
         var10.lastKnownX = var1.x;
         var10.lastKnownY = var1.y;
         var10.lastKnownZ = var1.z;
@@ -764,20 +772,37 @@ public class ClientNetworkHandler extends PacketHandler {
     }
 
     @Override
-    public void handleRideEntity(RideEntityPacket var1) {
+    public void handleAttachEntity(AttachEntityPacket var1) {
         Entity var2 = this.getEntity(var1.id);
-        Entity var3 = this.getEntity(var1.mountId);
-        if (var1.id == this.minecraft.player.networkId) {
-            var2 = this.minecraft.player;
-            if (var3 instanceof BoatEntity) {
-                ((BoatEntity)var3).setEmpty(false);
-            }
-        } else if (var3 instanceof BoatEntity) {
-            ((BoatEntity)var3).setEmpty(true);
-        }
+        Entity var3 = this.getEntity(var1.attachedId);
+        if (var1.type == 0) {
+            boolean var4 = false;
+            if (var1.id == this.minecraft.player.networkId) {
+                var2 = this.minecraft.player;
+                if (var3 instanceof BoatEntity) {
+                    ((BoatEntity)var3).setEmpty(false);
+                }
 
-        if (var2 != null) {
+                var4 = var2.vehicle == null && var3 != null;
+            } else if (var3 instanceof BoatEntity) {
+                ((BoatEntity)var3).setEmpty(true);
+            }
+
+            if (var2 == null) {
+                return;
+            }
+
             var2.startRiding(var3);
+            if (var4) {
+                GameOptions var5 = this.minecraft.options;
+                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", Keyboard.getKeyName(var5.sneakKey.keyCode)), false);
+            }
+        } else if (var1.type == 1 && var2 != null && var2 instanceof MobEntity) {
+            if (var3 != null) {
+                ((MobEntity)var2).attachLeash(var3, false);
+            } else {
+                ((MobEntity)var2).detachLeash(false);
+            }
         }
     }
 
@@ -1143,18 +1168,18 @@ public class ClientNetworkHandler extends PacketHandler {
     @Override
     public void handleEntityStatusEffect(EntityStatusEffectPacket var1) {
         Entity var2 = this.getEntity(var1.id);
-        if (var2 instanceof MobEntity) {
+        if (var2 instanceof LivingEntity) {
             StatusEffectInstance var3 = new StatusEffectInstance(var1.effect, var1.duration, var1.amplifier);
             var3.setPermanent(var1.isPermanent());
-            ((MobEntity)var2).addStatusEffect(var3);
+            ((LivingEntity)var2).addStatusEffect(var3);
         }
     }
 
     @Override
     public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectPacket var1) {
         Entity var2 = this.getEntity(var1.id);
-        if (var2 instanceof MobEntity) {
-            ((MobEntity)var2).removeEffect(var1.effect);
+        if (var2 instanceof LivingEntity) {
+            ((LivingEntity)var2).removeEffect(var1.effect);
         }
     }
 

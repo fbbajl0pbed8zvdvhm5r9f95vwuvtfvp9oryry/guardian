@@ -11,8 +11,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
@@ -74,7 +74,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         super.onPlaced(var1, var2, var3, var4, var5, var6);
         if (var6.hasCustomHoverName()) {
             HopperBlockEntity var7 = getHopperBlockEntity(var1, var2, var3, var4);

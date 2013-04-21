@@ -2,7 +2,7 @@ package net.minecraft.server;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.ChunkPos;
@@ -11,9 +11,11 @@ import net.minecraft.world.dimension.Dimension;
 public class ChunkMap {
     private final ServerWorld world;
     private final List players = new ArrayList();
-    private final Long2ObjectHashMap chunks = new Long2ObjectHashMap();
+    private final Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
     private final List dirty = new ArrayList();
+    private final List chunks = new ArrayList();
     private final int chunkViewDistance;
+    private long lastUpdateTime = 0L;
     private final int[][] adjacentChunkCoords = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     public ChunkMap(ServerWorld var1, int var2) {
@@ -34,14 +36,26 @@ public class ChunkMap {
     }
 
     public void tick() {
-        for (int var1 = 0; var1 < this.dirty.size(); var1++) {
-            ((ChunkMap__ChunkHolder)this.dirty.get(var1)).sendChanges();
+        long var1 = this.world.getTime();
+        if (var1 - this.lastUpdateTime > 8000L) {
+            this.lastUpdateTime = var1;
+
+            for (int var3 = 0; var3 < this.chunks.size(); var3++) {
+                ChunkMap__ChunkHolder var4 = (ChunkMap__ChunkHolder)this.chunks.get(var3);
+                var4.sendChanges();
+                var4.updateInhabitedTime();
+            }
+        } else {
+            for (int var5 = 0; var5 < this.dirty.size(); var5++) {
+                ChunkMap__ChunkHolder var7 = (ChunkMap__ChunkHolder)this.dirty.get(var5);
+                var7.sendChanges();
+            }
         }
 
         this.dirty.clear();
         if (this.players.isEmpty()) {
-            Dimension var2 = this.world.dimension;
-            if (!var2.hasSpawnPoint()) {
+            Dimension var6 = this.world.dimension;
+            if (!var6.hasSpawnPoint()) {
                 this.world.chunkCache.unloadAllChunks();
             }
         }
@@ -49,10 +63,11 @@ public class ChunkMap {
 
     private ChunkMap__ChunkHolder getChunk(int var1, int var2, boolean var3) {
         long var4 = var1 + 2147483647L | var2 + 2147483647L << 32;
-        ChunkMap__ChunkHolder var6 = (ChunkMap__ChunkHolder)this.chunks.get(var4);
+        ChunkMap__ChunkHolder var6 = (ChunkMap__ChunkHolder)this.chunksByPos.get(var4);
         if (var6 == null && var3) {
             var6 = new ChunkMap__ChunkHolder(this, var1, var2);
-            this.chunks.put(var4, var6);
+            this.chunksByPos.put(var4, var6);
+            this.chunks.add(var6);
         }
 
         return var6;

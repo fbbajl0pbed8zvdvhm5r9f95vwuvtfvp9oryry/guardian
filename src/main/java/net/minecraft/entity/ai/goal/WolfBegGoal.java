@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -54,7 +54,7 @@ public class WolfBegGoal extends Goal {
         this.wolfEntity
             .getLookControl()
             .lookAt(
-                this.playerEntity.x, this.playerEntity.y + this.playerEntity.getEyeHeight(), this.playerEntity.z, 10.0F, this.wolfEntity.verticleLookSpeed()
+                this.playerEntity.x, this.playerEntity.y + this.playerEntity.getEyeHeight(), this.playerEntity.z, 10.0F, this.wolfEntity.getLookPitchSpeed()
             );
         this.timer--;
     }

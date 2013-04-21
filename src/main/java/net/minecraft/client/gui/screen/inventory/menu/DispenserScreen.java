@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.DispenserBlockEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.locale.I18n;
 import org.lwjgl.opengl.GL11;

@@ -2,7 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;

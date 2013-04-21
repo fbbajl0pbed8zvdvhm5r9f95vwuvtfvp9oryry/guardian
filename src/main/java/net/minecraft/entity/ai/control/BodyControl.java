@@ -1,14 +1,14 @@
 package net.minecraft.entity.ai.control;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class BodyControl {
-    private MobEntity entity;
+    private LivingEntity entity;
     private int activeTicks = 0;
     private float lastHeadYaw = 0.0F;
 
-    public BodyControl(MobEntity var1) {
+    public BodyControl(LivingEntity var1) {
         this.entity = var1;
     }
 
@@ -27,6 +27,7 @@ public class BodyControl {
                 this.lastHeadYaw = this.entity.headYaw;
             } else {
                 this.activeTicks++;
+                byte var6 = 10;
                 if (this.activeTicks > 10) {
                     var5 = Math.max(1.0F - (this.activeTicks - 10) / 10.0F, 0.0F) * 75.0F;
                 }

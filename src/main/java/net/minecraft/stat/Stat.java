@@ -19,6 +19,7 @@ public class Stat {
     private static DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00");
     public static StatFormatter TIME_FORMATTER = new Stat__2640824();
     public static StatFormatter DISTANCE_FORMATTER = new Stat__5565947();
+    public static StatFormatter DIVIDE_BY_TEN_FORMATTER = new Stat__8242981();
 
     public Stat(int var1, String var2, StatFormatter var3) {
         this.id = var1;

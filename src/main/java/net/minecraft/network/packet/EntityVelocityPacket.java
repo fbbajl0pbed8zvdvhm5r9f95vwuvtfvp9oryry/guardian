@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketHandler;
 
@@ -51,7 +51,7 @@ public class EntityVelocityPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.velocityX = var1.readShort();
         this.velocityY = var1.readShort();
@@ -59,7 +59,7 @@ public class EntityVelocityPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         var1.writeShort(this.velocityX);
         var1.writeShort(this.velocityY);

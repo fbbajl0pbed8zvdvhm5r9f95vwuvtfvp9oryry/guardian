@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 
 public class GoToEntityGoal extends LookAtEntityGoal {
     public GoToEntityGoal(MobEntity var1, Class var2, float var3, float var4) {

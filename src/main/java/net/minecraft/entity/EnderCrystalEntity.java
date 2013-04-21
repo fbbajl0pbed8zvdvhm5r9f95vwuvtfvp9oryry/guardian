@@ -72,7 +72,7 @@ public class EnderCrystalEntity extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;
         }

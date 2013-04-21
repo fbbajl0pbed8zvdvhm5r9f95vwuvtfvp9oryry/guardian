@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.FallingBlock;
-import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -411,6 +411,10 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public boolean save(boolean var1, ProgressListener var2) {
         return true;
+    }
+
+    @Override
+    public void flush() {
     }
 
     @Override

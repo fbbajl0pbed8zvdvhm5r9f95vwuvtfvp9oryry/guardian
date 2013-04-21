@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 
 public class BreakDoorGoal extends AbstractDoorInteractGoal {
     private int breakProgress;

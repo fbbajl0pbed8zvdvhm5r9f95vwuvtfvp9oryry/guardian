@@ -7,7 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
@@ -46,7 +46,7 @@ public class BoatEntity extends Entity {
     protected void registerSyncedData() {
         this.syncedData.register(17, new Integer(0));
         this.syncedData.register(18, new Integer(1));
-        this.syncedData.register(19, new Integer(0));
+        this.syncedData.register(19, new Float(0.0F));
     }
 
     @Override
@@ -81,7 +81,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;
         }
@@ -89,10 +89,10 @@ public class BoatEntity extends Entity {
         if (!this.world.isMultiplayer && !this.removed) {
             this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
             this.setDamagedTimer(10);
-            this.setDamage(this.getDamage() + var2 * 10);
+            this.setDamage(this.getDamage() + var2 * 10.0F);
             this.markDamaged();
             boolean var3 = var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode;
-            if (var3 || this.getDamage() > 40) {
+            if (var3 || this.getDamage() > 40.0F) {
                 if (this.rider != null) {
                     this.rider.startRiding(this);
                 }
@@ -115,7 +115,7 @@ public class BoatEntity extends Entity {
     public void animateDamage() {
         this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
         this.setDamagedTimer(10);
-        this.setDamage(this.getDamage() * 11);
+        this.setDamage(this.getDamage() * 11.0F);
     }
 
     @Override
@@ -130,8 +130,8 @@ public class BoatEntity extends Entity {
             this.setDamagedTimer(this.getDamagedTimer() - 1);
         }
 
-        if (this.getDamage() > 0) {
-            this.setDamage(this.getDamage() - 1);
+        if (this.getDamage() > 0.0F) {
+            this.setDamage(this.getDamage() - 1.0F);
         }
 
         this.lastX = this.x;
@@ -378,12 +378,12 @@ public class BoatEntity extends Entity {
         return 0.0F;
     }
 
-    public void setDamage(int var1) {
+    public void setDamage(float var1) {
         this.syncedData.update(19, var1);
     }
 
-    public int getDamage() {
-        return this.syncedData.getInt(19);
+    public float getDamage() {
+        return this.syncedData.getFloat(19);
     }
 
     public void setDamagedTimer(int var1) {

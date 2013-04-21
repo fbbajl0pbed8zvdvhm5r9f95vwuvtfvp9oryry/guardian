@@ -3,30 +3,29 @@ package net.minecraft.client.realms.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-class RealmsMainScreen__SelectionList extends ListWidget {
+class RealmsMainScreen__SelectionList extends RealmsListWidget {
     public RealmsMainScreen__SelectionList(RealmsMainScreen var1) {
         super(RealmsMainScreen.m_9327436(var1), var1.width, var1.height, 32, var1.height - 64, 36);
         this.f_8503798 = var1;
     }
 
     @Override
-    protected int size() {
+    protected int getInviteListSize() {
         return RealmsMainScreen.m_2424240(this.f_8503798).size() + 1;
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void m_8363668(int var1, boolean var2) {
         if (var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()) {
             RealmsMainScreen.m_2144305(this.f_8503798, var1);
             RealmsServer var3 = (RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(RealmsMainScreen.m_2254088(this.f_8503798));
-            RealmsMainScreen.m_6732955(this.f_8503798).active = RealmsMainScreen.m_1652139(this.f_8503798).session.username.equals(var3.owner);
+            RealmsMainScreen.m_6732955(this.f_8503798).active = RealmsMainScreen.m_1652139(this.f_8503798).getSession().getUsername().equals(var3.owner);
             RealmsMainScreen.m_8930105(this.f_8503798).active = var3.state.equals("OPEN") && !var3.expired;
             if (var2 && RealmsMainScreen.m_8930105(this.f_8503798).active) {
                 RealmsMainScreen.m_7078237(this.f_8503798, RealmsMainScreen.m_2254088(this.f_8503798));
@@ -35,13 +34,22 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
+    protected boolean m_8048603(int var1) {
         return var1 == RealmsMainScreen.m_2254088(this.f_8503798);
     }
 
     @Override
-    protected int getHeight() {
-        return this.size() * 36;
+    protected boolean m_9702198(int var1) {
+        return var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()
+            && ((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(var1))
+                .owner
+                .toLowerCase()
+                .equals(RealmsMainScreen.m_8516262(this.f_8503798).getSession().getUsername());
+    }
+
+    @Override
+    protected int getListSize() {
+        return this.getInviteListSize() * 36;
     }
 
     @Override
@@ -50,7 +58,7 @@ class RealmsMainScreen__SelectionList extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+    protected void m_6859405(int var1, int var2, int var3, int var4, Tesselator var5) {
         if (var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()) {
             this.m_9884927(var1, var2, var3, var4, var5);
         }
@@ -65,7 +73,10 @@ class RealmsMainScreen__SelectionList extends ListWidget {
             RealmsMainScreen.m_8323426(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         } else if (var6.state.equals("CLOSED")) {
             RealmsMainScreen.m_9149036(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
-        } else {
+        } else if (var6.owner.equals(RealmsMainScreen.m_5497668(this.f_8503798).getSession().getUsername()) && var6.daysLeft < 7) {
+            this.m_7139581(var1, var2 - 14, var3, var6);
+            RealmsMainScreen.m_1150307(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY, var6.daysLeft);
+        } else if (var6.state.equals("OPEN")) {
             RealmsMainScreen.m_7640052(this.f_8503798, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
             this.m_7139581(var1, var2 - 14, var3, var6);
         }
@@ -82,8 +93,8 @@ class RealmsMainScreen__SelectionList extends ListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 60;
-            boolean var6 = var4.serverId < 60;
+            boolean var5 = var4.serverId > 62;
+            boolean var6 = var4.serverId < 62;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_8503798

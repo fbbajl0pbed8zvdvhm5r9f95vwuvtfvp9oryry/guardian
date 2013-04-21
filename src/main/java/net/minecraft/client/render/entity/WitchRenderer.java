@@ -6,7 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.entity.WitchModel;
-import net.minecraft.entity.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;

@@ -3,12 +3,12 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.world.World;
 
 public class OcelotSitOnBlockGoal extends Goal {
     private final OcelotEntity ocelot;
-    private final float speed;
+    private final double speed;
     private int timer = 0;
     private int sittingTimer = 0;
     private int maxStayTime = 0;
@@ -16,7 +16,7 @@ public class OcelotSitOnBlockGoal extends Goal {
     private int targetBlockY = 0;
     private int targetBlockZ = 0;
 
-    public OcelotSitOnBlockGoal(OcelotEntity var1, float var2) {
+    public OcelotSitOnBlockGoal(OcelotEntity var1, double var2) {
         this.ocelot = var1;
         this.speed = var2;
         this.setControls(5);
@@ -36,7 +36,7 @@ public class OcelotSitOnBlockGoal extends Goal {
 
     @Override
     public void start() {
-        this.ocelot.getPathNavigation().moveTo(this.targetBlockX + 0.5, this.targetBlockY + 1, this.targetBlockZ + 0.5, this.speed);
+        this.ocelot.getNavigation().moveTo(this.targetBlockX + 0.5, this.targetBlockY + 1, this.targetBlockZ + 0.5, this.speed);
         this.timer = 0;
         this.sittingTimer = 0;
         this.maxStayTime = this.ocelot.getRandom().nextInt(this.ocelot.getRandom().nextInt(1200) + 1200) + 1200;
@@ -54,7 +54,7 @@ public class OcelotSitOnBlockGoal extends Goal {
         this.ocelot.getSitGoal().setEnabledWithOwner(false);
         if (this.ocelot.squaredDistanceTo(this.targetBlockX, this.targetBlockY + 1, this.targetBlockZ) > 1.0) {
             this.ocelot.setSitting(false);
-            this.ocelot.getPathNavigation().moveTo(this.targetBlockX + 0.5, this.targetBlockY + 1, this.targetBlockZ + 0.5, this.speed);
+            this.ocelot.getNavigation().moveTo(this.targetBlockX + 0.5, this.targetBlockY + 1, this.targetBlockZ + 0.5, this.speed);
             this.sittingTimer++;
         } else if (!this.ocelot.isSitting()) {
             this.ocelot.setSitting(true);

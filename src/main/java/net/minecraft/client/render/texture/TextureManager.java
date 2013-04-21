@@ -17,6 +17,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.resource.pack.TexturePack;
 import net.minecraft.client.resource.pack.TexturePacks;
+import net.minecraft.unmapped.C_5794480;
 import net.minecraft.util.Int2ObjectHashMap;
 import org.lwjgl.opengl.GL11;
 
@@ -27,6 +28,7 @@ public class TextureManager {
     private Int2ObjectHashMap textureImages = new Int2ObjectHashMap();
     private IntBuffer imageBuffer = MemoryTracker.createIntBuffer(4194304);
     private Map httpTextures = new HashMap();
+    private Map f_0762048 = new HashMap();
     private GameOptions options;
     private TexturePacks texturePacks;
     private BufferedImage image = new BufferedImage(64, 64, 2);
@@ -239,15 +241,18 @@ public class TextureManager {
     }
 
     public int loadHttpTexture(String var1, String var2) {
-        HttpTexture var3 = (HttpTexture)this.httpTextures.get(var1);
-        if (var3 != null && var3.image != null && !var3.uploaded) {
-            if (var3.id < 0) {
-                var3.id = this.load(var3.image);
-            } else {
-                this.load(var3.image, var3.id);
-            }
+        HttpTexture var3 = null;
+        if (var1 != null) {
+            var3 = (HttpTexture)this.httpTextures.get(var1);
+            if (var3 != null && var3.image != null && !var3.uploaded) {
+                if (var3.id < 0) {
+                    var3.id = this.load(var3.image);
+                } else {
+                    this.load(var3.image, var3.id);
+                }
 
-            var3.uploaded = true;
+                var3.uploaded = true;
+            }
         }
 
         if (var3 != null && var3.id >= 0) {
@@ -286,6 +291,54 @@ public class TextureManager {
         }
     }
 
+    public void m_6482592(String var1, String[] var2) {
+        C_5794480 var3 = (C_5794480)this.f_0762048.get(var1);
+        if (var3 == null) {
+            var3 = new C_5794480();
+            this.f_0762048.put(var1, var3);
+        }
+
+        if (!var3.m_8272565()) {
+            System.out.println("Creating " + var1);
+            TexturePack var4 = this.texturePacks.getSelected();
+            BufferedImage var5 = null;
+
+            try {
+                for (String var9 : var2) {
+                    if (var9 != null) {
+                        InputStream var10 = var4.getResource(var9);
+                        BufferedImage var11 = null;
+                        if (var10 == null) {
+                            var11 = this.image;
+                        } else {
+                            var11 = this.readImage(var10);
+                        }
+
+                        if (var5 == null) {
+                            var5 = new BufferedImage(var11.getWidth(), var11.getHeight(), 2);
+                            var5.createGraphics();
+                        }
+
+                        var5.getGraphics().drawImage(var11, 0, 0, null);
+                    }
+                }
+            } catch (IOException var12) {
+                var12.printStackTrace();
+                return;
+            }
+
+            if (var3.m_3110584() < 0) {
+                var3.m_4906873(this.load(var5));
+            } else {
+                this.load(var5, var3.m_3110584());
+            }
+
+            var3.m_3306761(true);
+        }
+
+        this.bind(var3.m_3110584());
+    }
+
     public void tick() {
         this.blocksAtlas.tick();
         this.itemsAtlas.tick();
@@ -300,34 +353,38 @@ public class TextureManager {
             this.load(var4, var3);
         }
 
-        for (HttpTexture var13 : this.httpTextures.values()) {
-            var13.uploaded = false;
+        for (HttpTexture var14 : this.httpTextures.values()) {
+            var14.uploaded = false;
         }
 
-        for (String var14 : this.textureIds.keySet()) {
+        for (C_5794480 var15 : this.f_0762048.values()) {
+            var15.m_3306761(false);
+        }
+
+        for (String var16 : this.textureIds.keySet()) {
             try {
-                int var16 = (Integer)this.textureIds.get(var14);
-                boolean var6 = var14.startsWith("%blur%");
+                int var18 = (Integer)this.textureIds.get(var16);
+                boolean var6 = var16.startsWith("%blur%");
                 if (var6) {
-                    var14 = var14.substring(6);
+                    var16 = var16.substring(6);
                 }
 
-                boolean var7 = var14.startsWith("%clamp%");
+                boolean var7 = var16.startsWith("%clamp%");
                 if (var7) {
-                    var14 = var14.substring(7);
+                    var16 = var16.substring(7);
                 }
 
-                BufferedImage var5 = this.readImage(var1.getResource(var14));
-                this.load(var5, var16, var6, var7);
+                BufferedImage var5 = this.readImage(var1.getResource(var16));
+                this.load(var5, var18, var6, var7);
             } catch (IOException var9) {
                 var9.printStackTrace();
             }
         }
 
-        for (String var15 : this.colors.keySet()) {
+        for (String var17 : this.colors.keySet()) {
             try {
-                BufferedImage var17 = this.readImage(var1.getResource(var15));
-                this.readColors(var17, (int[])this.colors.get(var15));
+                BufferedImage var19 = this.readImage(var1.getResource(var17));
+                this.readColors(var19, (int[])this.colors.get(var17));
             } catch (IOException var8) {
                 var8.printStackTrace();
             }

@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 
 public class LookAroundGoal extends Goal {
     private MobEntity entity;
@@ -37,7 +37,7 @@ public class LookAroundGoal extends Goal {
         this.entity
             .getLookControl()
             .lookAt(
-                this.entity.x + this.deltaX, this.entity.y + this.entity.getEyeHeight(), this.entity.z + this.deltaZ, 10.0F, this.entity.verticleLookSpeed()
+                this.entity.x + this.deltaX, this.entity.y + this.entity.getEyeHeight(), this.entity.z + this.deltaZ, 10.0F, this.entity.getLookPitchSpeed()
             );
     }
 }

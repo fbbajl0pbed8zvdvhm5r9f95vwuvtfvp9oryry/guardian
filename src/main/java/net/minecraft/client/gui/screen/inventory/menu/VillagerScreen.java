@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;

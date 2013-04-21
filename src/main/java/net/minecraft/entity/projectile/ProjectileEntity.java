@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtList;
@@ -21,7 +21,7 @@ public abstract class ProjectileEntity extends Entity {
     private int blockZ = -1;
     private int block = 0;
     private boolean inGround = false;
-    public MobEntity shooter;
+    public LivingEntity shooter;
     private int inBlockTicks;
     private int inAirTicks = 0;
     public double accelerationX;
@@ -56,7 +56,7 @@ public abstract class ProjectileEntity extends Entity {
         this.accelerationZ = var12 / var14 * 0.1;
     }
 
-    public ProjectileEntity(World var1, MobEntity var2, double var3, double var5, double var7) {
+    public ProjectileEntity(World var1, LivingEntity var2, double var3, double var5, double var7) {
         super(var1);
         this.shooter = var2;
         this.setSize(1.0F, 1.0F);
@@ -237,7 +237,7 @@ public abstract class ProjectileEntity extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;
         }
@@ -254,8 +254,8 @@ public abstract class ProjectileEntity extends Entity {
                 this.accelerationZ = this.velocityZ * 0.1;
             }
 
-            if (var1.getAttacker() instanceof MobEntity) {
-                this.shooter = (MobEntity)var1.getAttacker();
+            if (var1.getAttacker() instanceof LivingEntity) {
+                this.shooter = (LivingEntity)var1.getAttacker();
             }
 
             return true;

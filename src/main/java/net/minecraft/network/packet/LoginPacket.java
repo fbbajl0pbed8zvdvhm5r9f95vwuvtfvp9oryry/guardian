@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -31,7 +31,7 @@ public class LoginPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.gameVersion = var1.readInt();
         String var2 = readString(var1, 16);
         this.generatorType = WorldGeneratorType.byKey(var2);
@@ -50,7 +50,7 @@ public class LoginPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.gameVersion);
         writeString(this.generatorType == null ? "" : this.generatorType.getKey(), var1);
         int var2 = this.gameMode.getId();

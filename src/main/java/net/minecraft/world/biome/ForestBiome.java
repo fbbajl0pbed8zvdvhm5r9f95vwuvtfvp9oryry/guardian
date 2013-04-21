@@ -1,7 +1,7 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.world.gen.feature.Feature;
 
 public class ForestBiome extends Biome {

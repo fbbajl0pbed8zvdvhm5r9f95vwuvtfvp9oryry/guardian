@@ -3,7 +3,7 @@ package net.minecraft.entity;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
@@ -163,7 +163,7 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;
         }
@@ -173,7 +173,7 @@ public class ItemEntity extends Entity {
         }
 
         this.markDamaged();
-        this.health -= var2;
+        this.health = (int)(this.health - var2);
         if (this.health <= 0) {
             this.remove();
         }

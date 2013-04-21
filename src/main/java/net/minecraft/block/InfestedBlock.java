@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.monster.SilverfishEntity;
+import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;

@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.SnowGolemEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
@@ -119,7 +119,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
         var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }

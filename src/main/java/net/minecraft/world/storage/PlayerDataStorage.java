@@ -1,6 +1,6 @@
 package net.minecraft.world.storage;
 
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 
 public interface PlayerDataStorage {

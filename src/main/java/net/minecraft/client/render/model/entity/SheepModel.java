@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 
 @Environment(EnvType.CLIENT)
 public class SheepModel extends QuadrupedModel {
@@ -22,7 +22,7 @@ public class SheepModel extends QuadrupedModel {
     }
 
     @Override
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         super.prepare(var1, var2, var3, var4);
         this.head.y = 6.0F + ((SheepEntity)var1).getNeckAngle(var4) * 9.0F;
         this.headAngle = ((SheepEntity)var1).getHeadAngle(var4);

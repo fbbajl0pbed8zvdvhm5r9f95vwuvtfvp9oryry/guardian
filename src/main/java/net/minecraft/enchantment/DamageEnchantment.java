@@ -1,10 +1,9 @@
 package net.minecraft.enchantment;
 
 import net.minecraft.entity.MobType;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TARGET_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -34,13 +33,13 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public int getExtraDamage(int var1, MobEntity var2) {
+    public float getExtraDamage(int var1, LivingEntity var2) {
         if (this.target == 0) {
-            return MathHelper.floor(var1 * 2.75F);
+            return var1 * 1.25F;
         } else if (this.target == 1 && var2.getMobType() == MobType.UNDEAD) {
-            return MathHelper.floor(var1 * 4.5F);
+            return var1 * 2.5F;
         } else {
-            return this.target == 2 && var2.getMobType() == MobType.ARTHROPOD ? MathHelper.floor(var1 * 4.5F) : 0;
+            return this.target == 2 && var2.getMobType() == MobType.ARTHROPOD ? var1 * 2.5F : 0.0F;
         }
     }
 

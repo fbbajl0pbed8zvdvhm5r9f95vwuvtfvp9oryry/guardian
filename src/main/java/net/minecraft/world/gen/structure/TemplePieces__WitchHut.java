@@ -2,7 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.world.World;
 
 public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiece {
@@ -62,7 +62,7 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
                 this.hasWitch = true;
                 WitchEntity var11 = new WitchEntity(var1);
                 var11.setPositionAndAngles(var12 + 0.5, var13, var10 + 0.5, 0.0F, 0.0F);
-                var11.setEntityVariety();
+                var11.initialize();
                 var1.addEntity(var11);
             }
         }

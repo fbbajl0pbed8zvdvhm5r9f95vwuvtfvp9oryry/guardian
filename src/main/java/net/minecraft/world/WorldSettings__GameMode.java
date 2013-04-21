@@ -2,7 +2,7 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.player.PlayerAbilities;
+import net.minecraft.entity.living.player.PlayerAbilities;
 
 public enum WorldSettings__GameMode {
     NOT_SET(-1, ""),

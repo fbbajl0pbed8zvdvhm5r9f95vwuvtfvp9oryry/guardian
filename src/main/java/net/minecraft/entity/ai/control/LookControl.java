@@ -1,7 +1,8 @@
 package net.minecraft.entity.ai.control;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class LookControl {
@@ -19,7 +20,7 @@ public class LookControl {
 
     public void setLookatValues(Entity var1, float var2, float var3) {
         this.lookX = var1.x;
-        if (var1 instanceof MobEntity) {
+        if (var1 instanceof LivingEntity) {
             this.lookY = var1.y + var1.getEyeHeight();
         } else {
             this.lookY = (var1.shape.minY + var1.shape.maxY) / 2.0;
@@ -57,7 +58,7 @@ public class LookControl {
         }
 
         float var11 = MathHelper.wrapDegrees(this.mob.headYaw - this.mob.bodyYaw);
-        if (!this.mob.getPathNavigation().isDone()) {
+        if (!this.mob.getNavigation().isDone()) {
             if (var11 < -75.0F) {
                 this.mob.headYaw = this.mob.bodyYaw - 75.0F;
             }

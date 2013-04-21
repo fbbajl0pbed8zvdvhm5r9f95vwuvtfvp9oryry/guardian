@@ -2,6 +2,7 @@ package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -128,7 +129,7 @@ public class TextureAtlas implements SpriteRegistry {
             var30.set(this.missingSprite);
         }
 
-        this.texture.write("debug.stitched_" + this.name + ".png");
+        this.texture.write(new File(Minecraft.getInstance().gameDir, "debug.stitched_" + this.name + ".png"));
         this.texture.upload();
     }
 

@@ -5,12 +5,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class SwordItem extends Item {
-    private int attackDamage;
+    private float attackDamage;
     private final Item__Tier tier;
 
     public SwordItem(int var1, Item__Tier var2) {
@@ -19,10 +19,10 @@ public class SwordItem extends Item {
         this.maxStackSize = 1;
         this.setMaxDamage(var2.getDurability());
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
-        this.attackDamage = 4 + var2.getAttackDamage();
+        this.attackDamage = 4.0F + var2.getAttackDamage();
     }
 
-    public int getAttackDamage() {
+    public float getAttackDamage() {
         return this.tier.getAttackDamage();
     }
 
@@ -39,13 +39,13 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public boolean attack(ItemStack var1, MobEntity var2, MobEntity var3) {
+    public boolean attack(ItemStack var1, LivingEntity var2, LivingEntity var3) {
         var1.takeDamageAndBreak(1, var3);
         return true;
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
         if (Block.BY_ID[var3].getMiningTime(var2, var4, var5, var6) != 0.0) {
             var1.takeDamageAndBreak(2, var7);
         }
@@ -54,7 +54,7 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public int getAttackDamage(Entity var1) {
+    public float getAttackDamage(Entity var1) {
         return this.attackDamage;
     }
 

@@ -7,9 +7,9 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -84,7 +84,7 @@ public abstract class MinecartEntity extends Entity {
     protected void registerSyncedData() {
         this.syncedData.register(17, new Integer(0));
         this.syncedData.register(18, new Integer(1));
-        this.syncedData.register(19, new Integer(0));
+        this.syncedData.register(19, new Float(0.0F));
         this.syncedData.register(20, new Integer(0));
         this.syncedData.register(21, new Integer(6));
         this.syncedData.register(22, (byte)0);
@@ -122,7 +122,7 @@ public abstract class MinecartEntity extends Entity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.world.isMultiplayer || this.removed) {
             return true;
         }
@@ -134,9 +134,9 @@ public abstract class MinecartEntity extends Entity {
         this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
         this.setDamagedTimer(10);
         this.markDamaged();
-        this.setDamage(this.getDamage() + var2 * 10);
+        this.setDamage(this.getDamage() + var2 * 10.0F);
         boolean var3 = var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode;
-        if (var3 || this.getDamage() > 40) {
+        if (var3 || this.getDamage() > 40.0F) {
             if (this.rider != null) {
                 this.rider.startRiding(this);
             }
@@ -166,7 +166,7 @@ public abstract class MinecartEntity extends Entity {
     public void animateDamage() {
         this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
         this.setDamagedTimer(10);
-        this.setDamage(this.getDamage() + this.getDamage() * 10);
+        this.setDamage(this.getDamage() + this.getDamage() * 10.0F);
     }
 
     @Override
@@ -192,8 +192,8 @@ public abstract class MinecartEntity extends Entity {
             this.setDamagedTimer(this.getDamagedTimer() - 1);
         }
 
-        if (this.getDamage() > 0) {
-            this.setDamage(this.getDamage() - 1);
+        if (this.getDamage() > 0.0F) {
+            this.setDamage(this.getDamage() - 1.0F);
         }
 
         if (this.y < -64.0) {
@@ -402,13 +402,17 @@ public abstract class MinecartEntity extends Entity {
 
         this.velocityX = var22 * var14 / var18;
         this.velocityZ = var22 * var16 / var18;
-        if (this.rider != null) {
-            double var24 = this.rider.velocityX * this.rider.velocityX + this.rider.velocityZ * this.rider.velocityZ;
-            double var26 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-            if (var24 > 1.0E-4 && var26 < 0.01) {
-                this.velocityX = this.velocityX + this.rider.velocityX * 0.1;
-                this.velocityZ = this.velocityZ + this.rider.velocityZ * 0.1;
-                var12 = false;
+        if (this.rider != null && this.rider instanceof LivingEntity) {
+            double var24 = ((LivingEntity)this.rider).forwardSpeed;
+            if (var24 > 0.0) {
+                double var26 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
+                double var28 = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
+                double var30 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+                if (var30 < 0.01) {
+                    this.velocityX += var26 * 0.1;
+                    this.velocityZ += var28 * 0.1;
+                    var12 = false;
+                }
             }
         }
 
@@ -427,11 +431,11 @@ public abstract class MinecartEntity extends Entity {
 
         double var50 = 0.0;
         double var52 = var1 + 0.5 + var13[0][0] * 0.5;
-        double var28 = var3 + 0.5 + var13[0][2] * 0.5;
-        double var30 = var1 + 0.5 + var13[1][0] * 0.5;
+        double var53 = var3 + 0.5 + var13[0][2] * 0.5;
+        double var54 = var1 + 0.5 + var13[1][0] * 0.5;
         double var32 = var3 + 0.5 + var13[1][2] * 0.5;
-        var14 = var30 - var52;
-        var16 = var32 - var28;
+        var14 = var54 - var52;
+        var16 = var32 - var53;
         if (var14 == 0.0) {
             this.x = var1 + 0.5;
             var50 = this.z - var3;
@@ -440,37 +444,37 @@ public abstract class MinecartEntity extends Entity {
             var50 = this.x - var1;
         } else {
             double var34 = this.x - var52;
-            double var36 = this.z - var28;
+            double var36 = this.z - var53;
             var50 = (var34 * var14 + var36 * var16) * 2.0;
         }
 
         this.x = var52 + var14 * var50;
-        this.z = var28 + var16 * var50;
+        this.z = var53 + var16 * var50;
         this.setPosition(this.x, this.y + this.eyeHeight, this.z);
-        double var53 = this.velocityX;
-        double var54 = this.velocityZ;
+        double var55 = this.velocityX;
+        double var56 = this.velocityZ;
         if (this.rider != null) {
-            var53 *= 0.75;
-            var54 *= 0.75;
+            var55 *= 0.75;
+            var56 *= 0.75;
         }
 
-        if (var53 < -var4) {
-            var53 = -var4;
+        if (var55 < -var4) {
+            var55 = -var4;
         }
 
-        if (var53 > var4) {
-            var53 = var4;
+        if (var55 > var4) {
+            var55 = var4;
         }
 
-        if (var54 < -var4) {
-            var54 = -var4;
+        if (var56 < -var4) {
+            var56 = -var4;
         }
 
-        if (var54 > var4) {
-            var54 = var4;
+        if (var56 > var4) {
+            var56 = var4;
         }
 
-        this.move(var53, 0.0, var54);
+        this.move(var55, 0.0, var56);
         if (var13[0][1] != 0 && MathHelper.floor(this.x) - var1 == var13[0][0] && MathHelper.floor(this.z) - var3 == var13[0][2]) {
             this.setPosition(this.x, this.y + var13[0][1], this.z);
         } else if (var13[1][1] != 0 && MathHelper.floor(this.x) - var1 == var13[1][0] && MathHelper.floor(this.z) - var3 == var13[1][2]) {
@@ -490,11 +494,11 @@ public abstract class MinecartEntity extends Entity {
             this.setPosition(this.x, var38.y, this.z);
         }
 
-        int var55 = MathHelper.floor(this.x);
+        int var57 = MathHelper.floor(this.x);
         int var40 = MathHelper.floor(this.z);
-        if (var55 != var1 || var40 != var3) {
+        if (var57 != var1 || var40 != var3) {
             var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.velocityX = var22 * (var55 - var1);
+            this.velocityX = var22 * (var57 - var1);
             this.velocityZ = var22 * (var40 - var3);
         }
 
@@ -670,7 +674,7 @@ public abstract class MinecartEntity extends Entity {
     public void push(Entity var1) {
         if (!this.world.isMultiplayer) {
             if (var1 != this.rider) {
-                if (var1 instanceof MobEntity
+                if (var1 instanceof LivingEntity
                     && !(var1 instanceof PlayerEntity)
                     && !(var1 instanceof IronGolemEntity)
                     && this.getMinecartType() == 0
@@ -746,7 +750,7 @@ public abstract class MinecartEntity extends Entity {
         }
     }
 
-    public void setDamage(int var1) {
+    public void setDamage(float var1) {
         this.syncedData.update(19, var1);
     }
 
@@ -772,8 +776,8 @@ public abstract class MinecartEntity extends Entity {
         this.lerpVelocityZ = this.velocityZ = var5;
     }
 
-    public int getDamage() {
-        return this.syncedData.getInt(19);
+    public float getDamage() {
+        return this.syncedData.getFloat(19);
     }
 
     public void setDamagedTimer(int var1) {

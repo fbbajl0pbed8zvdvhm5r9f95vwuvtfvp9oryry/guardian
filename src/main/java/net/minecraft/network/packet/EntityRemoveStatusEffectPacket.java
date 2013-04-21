@@ -1,8 +1,8 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import java.io.DataInput;
+import java.io.DataOutput;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.network.PacketHandler;
 
 public class EntityRemoveStatusEffectPacket extends Packet {
@@ -18,13 +18,13 @@ public class EntityRemoveStatusEffectPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.effect = var1.readByte();
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         var1.writeByte(this.effect);
     }

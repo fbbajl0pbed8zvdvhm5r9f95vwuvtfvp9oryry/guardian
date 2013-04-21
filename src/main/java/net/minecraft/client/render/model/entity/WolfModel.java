@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -87,7 +87,7 @@ public class WolfModel extends Model {
     }
 
     @Override
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         WolfEntity var5 = (WolfEntity)var1;
         if (var5.isAngry()) {
             this.tail.rotationY = 0.0F;

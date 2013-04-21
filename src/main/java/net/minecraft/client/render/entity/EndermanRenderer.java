@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.model.entity.EndermanModel;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.entity.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

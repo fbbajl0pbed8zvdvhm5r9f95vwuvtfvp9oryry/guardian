@@ -1,7 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class EnderChestBlockEntity extends BlockEntity {
     public float animationProgress;

@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft__9629381 extends Thread {
-    public Minecraft__9629381(Minecraft var1, String var2) {
+class Minecraft__9629381 extends Thread {
+    Minecraft__9629381(Minecraft var1, String var2) {
         super(var2);
         this.f_0519636 = var1;
     }

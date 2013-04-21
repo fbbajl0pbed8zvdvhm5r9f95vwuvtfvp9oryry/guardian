@@ -10,6 +10,7 @@ import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ChickenModel;
 import net.minecraft.client.render.model.entity.CowModel;
+import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.model.entity.PigModel;
@@ -33,37 +34,40 @@ import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.SnowGolemEntity;
-import net.minecraft.entity.mob.ambient.BatEntity;
-import net.minecraft.entity.mob.monster.BlazeEntity;
-import net.minecraft.entity.mob.monster.CaveSpiderEntity;
-import net.minecraft.entity.mob.monster.CreeperEntity;
-import net.minecraft.entity.mob.monster.EndermanEntity;
-import net.minecraft.entity.mob.monster.GhastEntity;
-import net.minecraft.entity.mob.monster.GiantEntity;
-import net.minecraft.entity.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.mob.monster.SilverfishEntity;
-import net.minecraft.entity.mob.monster.SkeletonEntity;
-import net.minecraft.entity.mob.monster.SlimeEntity;
-import net.minecraft.entity.mob.monster.SpiderEntity;
-import net.minecraft.entity.mob.monster.WitchEntity;
-import net.minecraft.entity.mob.monster.ZombieEntity;
-import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.mob.monster.boss.WitherEntity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
-import net.minecraft.entity.mob.passive.animal.ChickenEntity;
-import net.minecraft.entity.mob.passive.animal.CowEntity;
-import net.minecraft.entity.mob.passive.animal.MooshroomEntity;
-import net.minecraft.entity.mob.passive.animal.PigEntity;
-import net.minecraft.entity.mob.passive.animal.SheepEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.WolfEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.entity.mob.water.SquidEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.SnowGolemEntity;
+import net.minecraft.entity.living.mob.ambient.BatEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.GhastEntity;
+import net.minecraft.entity.living.mob.monster.GiantEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.SilverfishEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.living.mob.passive.animal.CowEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
@@ -96,8 +100,8 @@ public class EntityRenderDispatcher {
     public TextureManager textureManager;
     public ItemInHandRenderer itemInHandRenderer;
     public World world;
-    public MobEntity camera;
-    public MobEntity targetEntity;
+    public LivingEntity camera;
+    public LivingEntity targetEntity;
     public float cameraYaw;
     public float cameraPitch;
     public GameOptions options;
@@ -140,6 +144,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(Entity.class, new DefaultRenderer());
         this.renderers.put(PaintingEntity.class, new PaintingRenderer());
         this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer());
+        this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer());
         this.renderers.put(ArrowEntity.class, new ArrowRenderer());
         this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Item.SNOWBALL));
         this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(Item.ENDER_PEARL));
@@ -160,6 +165,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(MinecartEntity.class, new MinecartRenderer());
         this.renderers.put(BoatEntity.class, new BoatRenderer());
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer());
+        this.renderers.put(HorseBaseEntity.class, new HorseRenderer(new HorseModel(), 0.75F));
         this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer());
 
         for (EntityRenderer var2 : this.renderers.values()) {
@@ -181,7 +187,7 @@ public class EntityRenderDispatcher {
         return this.getRenderer(var1.getClass());
     }
 
-    public void prepare(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, MobEntity var5, GameOptions var6, float var7) {
+    public void prepare(World var1, TextureManager var2, TextRenderer var3, LivingEntity var4, LivingEntity var5, GameOptions var6, float var7) {
         this.world = var1;
         this.textureManager = var2;
         this.options = var6;
@@ -281,7 +287,12 @@ public class EntityRenderDispatcher {
         GL11.glPushMatrix();
         Tesselator var10 = Tesselator.INSTANCE;
         var10.begin();
-        var10.color(255, 255, 255, 32);
+        if (var1 == this.targetEntity) {
+            var10.color(32, 255, 32, 32);
+        } else {
+            var10.color(255, 255, 255, 32);
+        }
+
         double var11 = -var1.width / 2.0F;
         double var13 = -var1.width / 2.0F;
         double var15 = var1.width / 2.0F;

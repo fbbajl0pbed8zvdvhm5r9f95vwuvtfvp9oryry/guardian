@@ -11,10 +11,10 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.effect.PotionHelper;
-import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.PotionHelper;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.stat.Stats;
@@ -195,6 +195,11 @@ public class Item {
     public static Item QUARTZ = new Item(150).setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item TNT_MINECART = new MinecartItem(151, 3).setKey("minecartTnt");
     public static Item HOPPER_MINECART = new MinecartItem(152, 5).setKey("minecartHopper");
+    public static Item HORSE_SADDLE = new HorseSaddleItem(160).setKey("horsesaddle");
+    public static Item IRON_HORSE_ARMOR = new HorseArmorItem(161).setKey("horsearmormetal");
+    public static Item GOLDEN_HORSE_ARMOR = new HorseArmorItem(162).setKey("horsearmorgold");
+    public static Item DIAMOND_HORSE_ARMOR = new HorseArmorItem(163).setKey("horsearmordiamond");
+    public static Item LEAD = new LeadItem(164).setKey("leash");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setKey("record");
@@ -293,23 +298,23 @@ public class Item {
         return this.maxDamage > 0 && !this.hasCustomData;
     }
 
-    public boolean attack(ItemStack var1, MobEntity var2, MobEntity var3) {
+    public boolean attack(ItemStack var1, LivingEntity var2, LivingEntity var3) {
         return false;
     }
 
-    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
         return false;
     }
 
-    public int getAttackDamage(Entity var1) {
-        return 1;
+    public float getAttackDamage(Entity var1) {
+        return 1.0F;
     }
 
     public boolean canMineBlock(Block var1) {
         return false;
     }
 
-    public boolean interact(ItemStack var1, MobEntity var2) {
+    public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
         return false;
     }
 

@@ -11,12 +11,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
 import paulscode.sound.codecs.CodecJOrbis;
-import paulscode.sound.codecs.CodecMus;
 import paulscode.sound.codecs.CodecWav;
 import paulscode.sound.libraries.LibraryLWJGLOpenAL;
 
@@ -51,7 +50,6 @@ public class SoundEngine {
             this.options.save();
             SoundSystemConfig.addLibrary(LibraryLWJGLOpenAL.class);
             SoundSystemConfig.setCodec("ogg", CodecJOrbis.class);
-            SoundSystemConfig.setCodec("mus", CodecMus.class);
             SoundSystemConfig.setCodec("wav", CodecWav.class);
             system = new SoundSystem();
             this.options.soundVolume = var1;
@@ -116,7 +114,7 @@ public class SoundEngine {
         }
     }
 
-    public void update(MobEntity var1, float var2) {
+    public void update(LivingEntity var1, float var2) {
         if (started && this.options.soundVolume != 0.0F) {
             if (var1 != null) {
                 float var3 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;

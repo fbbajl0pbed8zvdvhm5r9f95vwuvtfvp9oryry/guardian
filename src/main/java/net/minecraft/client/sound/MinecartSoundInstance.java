@@ -2,7 +2,7 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;

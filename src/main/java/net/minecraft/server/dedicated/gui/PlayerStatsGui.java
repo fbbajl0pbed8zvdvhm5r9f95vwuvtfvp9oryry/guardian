@@ -60,6 +60,7 @@ public class PlayerStatsGui extends JComponent {
             }
         }
 
+        double var5 = 12500.0;
         this.memoryUsePercentage[this.memoryUsage++ & 0xFF] = (int)(this.average(this.server.averageSentPacketSize) * 100.0 / 12500.0);
         this.repaint();
     }

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketHandler;
@@ -28,7 +28,7 @@ public class ClientSettingsPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.language = readString(var1, 7);
         this.viewDistance = var1.readByte();
         byte var2 = var1.readByte();
@@ -39,7 +39,7 @@ public class ClientSettingsPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         writeString(this.language, var1);
         var1.writeByte(this.viewDistance);
         var1.writeByte(this.chatVisibility | (this.chatColors ? 1 : 0) << 3);

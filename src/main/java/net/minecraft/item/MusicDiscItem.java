@@ -9,7 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {

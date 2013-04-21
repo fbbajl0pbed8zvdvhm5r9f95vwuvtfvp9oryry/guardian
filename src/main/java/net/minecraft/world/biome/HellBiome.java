@@ -1,8 +1,8 @@
 package net.minecraft.world.biome;
 
-import net.minecraft.entity.mob.monster.GhastEntity;
-import net.minecraft.entity.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.living.mob.monster.GhastEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 
 public class HellBiome extends Biome {
     public HellBiome(int var1) {

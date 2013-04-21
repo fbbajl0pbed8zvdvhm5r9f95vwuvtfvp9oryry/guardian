@@ -1,8 +1,8 @@
 package net.minecraft.world.village;
 
-import net.minecraft.entity.mob.MobCategory;
-import net.minecraft.entity.mob.monster.ZombieEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
@@ -129,7 +129,7 @@ public class VillageSiege {
         ZombieEntity var2;
         try {
             var2 = new ZombieEntity(this.world);
-            var2.setEntityVariety();
+            var2.initialize();
             var2.setType(false);
         } catch (Exception var4) {
             var4.printStackTrace();
@@ -139,7 +139,7 @@ public class VillageSiege {
         var2.setPositionAndAngles(var1.x, var1.y, var1.z, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.addEntity(var2);
         Vec3i var3 = this.village.getCenter();
-        var2.setVillagerHousePos(var3.x, var3.y, var3.z, this.village.getRadius());
+        var2.setVillagePosAndRadius(var3.x, var3.y, var3.z, this.village.getRadius());
         return true;
     }
 

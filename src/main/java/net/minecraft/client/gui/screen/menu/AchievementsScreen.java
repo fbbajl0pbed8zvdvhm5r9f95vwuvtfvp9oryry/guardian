@@ -178,6 +178,11 @@ public class AchievementsScreen extends Screen {
         int var11 = var5 + 288 >> 4;
         int var12 = (var4 + 288) % 16;
         int var13 = (var5 + 288) % 16;
+        byte var14 = 4;
+        byte var15 = 8;
+        byte var16 = 10;
+        byte var17 = 22;
+        byte var18 = 37;
         Random var19 = new Random();
 
         for (int var20 = 0; var20 * 16 - var13 < 155; var20++) {

@@ -1,6 +1,6 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.Trader;

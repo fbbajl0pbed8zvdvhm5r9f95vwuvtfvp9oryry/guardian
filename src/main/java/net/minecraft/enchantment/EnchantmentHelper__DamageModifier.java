@@ -1,10 +1,10 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 
 final class EnchantmentHelper__DamageModifier implements EnchantmentHelper__AttackModifier {
-    public int damage;
-    public MobEntity entity;
+    public float damage;
+    public LivingEntity entity;
 
     private EnchantmentHelper__DamageModifier() {
     }

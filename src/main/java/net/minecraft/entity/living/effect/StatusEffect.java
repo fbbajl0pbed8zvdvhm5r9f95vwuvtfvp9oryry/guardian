@@ -1,0 +1,182 @@
+package net.minecraft.entity.living.effect;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.text.StringUtils;
+
+public class StatusEffect {
+    public static final StatusEffect[] BY_ID = new StatusEffect[32];
+    public static final StatusEffect UNKNOWN = null;
+    public static final StatusEffect SPEED = new StatusEffect(1, false, 8171462).setKey("potion.moveSpeed").setIcon(0, 0);
+    public static final StatusEffect SLOWNESS = new StatusEffect(2, true, 5926017).setKey("potion.moveSlowdown").setIcon(1, 0);
+    public static final StatusEffect HASTE = new StatusEffect(3, false, 14270531).setKey("potion.digSpeed").setIcon(2, 0).setDurationMultiplier(1.5);
+    public static final StatusEffect MINING_FATIGUE = new StatusEffect(4, true, 4866583).setKey("potion.digSlowDown").setIcon(3, 0);
+    public static final StatusEffect STRENGTH = new StatusEffect(5, false, 9643043).setKey("potion.damageBoost").setIcon(4, 0);
+    public static final StatusEffect INSTANT_HEALTH = new InstantStatusEffect(6, false, 16262179).setKey("potion.heal");
+    public static final StatusEffect INSTANT_DAMAGE = new InstantStatusEffect(7, true, 4393481).setKey("potion.harm");
+    public static final StatusEffect JUMP_BOOST = new StatusEffect(8, false, 7889559).setKey("potion.jump").setIcon(2, 1);
+    public static final StatusEffect NAUSEA = new StatusEffect(9, true, 5578058).setKey("potion.confusion").setIcon(3, 1).setDurationMultiplier(0.25);
+    public static final StatusEffect REGENERATION = new StatusEffect(10, false, 13458603)
+        .setKey("potion.regeneration")
+        .setIcon(7, 0)
+        .setDurationMultiplier(0.25);
+    public static final StatusEffect RESISTANCE = new StatusEffect(11, false, 10044730).setKey("potion.resistance").setIcon(6, 1);
+    public static final StatusEffect FIRE_RESISTANCE = new StatusEffect(12, false, 14981690).setKey("potion.fireResistance").setIcon(7, 1);
+    public static final StatusEffect WATER_BREATHING = new StatusEffect(13, false, 3035801).setKey("potion.waterBreathing").setIcon(0, 2);
+    public static final StatusEffect INVISIBILITY = new StatusEffect(14, false, 8356754).setKey("potion.invisibility").setIcon(0, 1);
+    public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setKey("potion.blindness").setIcon(5, 1).setDurationMultiplier(0.25);
+    public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setKey("potion.nightVision").setIcon(4, 1);
+    public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setKey("potion.hunger").setIcon(1, 1);
+    public static final StatusEffect WEAKNESS = new StatusEffect(18, true, 4738376).setKey("potion.weakness").setIcon(5, 0);
+    public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);
+    public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setKey("potion.wither").setIcon(1, 2).setDurationMultiplier(0.25);
+    public static final StatusEffect f_1671420 = null;
+    public static final StatusEffect f_6259213 = null;
+    public static final StatusEffect f_1286878 = null;
+    public static final StatusEffect f_7316943 = null;
+    public static final StatusEffect f_1102586 = null;
+    public static final StatusEffect f_2839167 = null;
+    public static final StatusEffect f_0817405 = null;
+    public static final StatusEffect f_6765913 = null;
+    public static final StatusEffect f_7424866 = null;
+    public static final StatusEffect f_4501076 = null;
+    public static final StatusEffect f_4557420 = null;
+    public final int id;
+    private String key = "";
+    private int iconIndex = -1;
+    private final boolean harmful;
+    private double durationMultiplier;
+    private boolean usable;
+    private final int potionColor;
+
+    protected StatusEffect(int var1, boolean var2, int var3) {
+        this.id = var1;
+        BY_ID[var1] = this;
+        this.harmful = var2;
+        if (var2) {
+            this.durationMultiplier = 0.5;
+        } else {
+            this.durationMultiplier = 1.0;
+        }
+
+        this.potionColor = var3;
+    }
+
+    protected StatusEffect setIcon(int var1, int var2) {
+        this.iconIndex = var1 + var2 * 8;
+        return this;
+    }
+
+    public int getId() {
+        return this.id;
+    }
+
+    public void apply(LivingEntity var1, int var2) {
+        if (this.id == REGENERATION.id) {
+            if (var1.getHealth() < var1.getMaxHealth()) {
+                var1.heal(1.0F);
+            }
+        } else if (this.id == POISON.id) {
+            if (var1.getHealth() > 1.0F) {
+                var1.takeDamage(DamageSource.MAGIC, 1.0F);
+            }
+        } else if (this.id == WITHER.id) {
+            var1.takeDamage(DamageSource.WITHER, 1.0F);
+        } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
+            ((PlayerEntity)var1).addFatigue(0.025F * (var2 + 1));
+        } else if ((this.id != INSTANT_HEALTH.id || var1.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var1.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !var1.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var1.isAffectedBySmite()) {
+                var1.takeDamage(DamageSource.MAGIC, 6 << var2);
+            }
+        } else {
+            var1.heal(6 << var2);
+        }
+    }
+
+    public void affectHealth(LivingEntity var1, LivingEntity var2, int var3, double var4) {
+        if ((this.id != INSTANT_HEALTH.id || var2.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var2.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !var2.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var2.isAffectedBySmite()) {
+                int var7 = (int)(var4 * (6 << var3) + 0.5);
+                if (var1 == null) {
+                    var2.takeDamage(DamageSource.MAGIC, var7);
+                } else {
+                    var2.takeDamage(DamageSource.magic(var2, var1), var7);
+                }
+            }
+        } else {
+            int var6 = (int)(var4 * (6 << var3) + 0.5);
+            var2.heal(var6);
+        }
+    }
+
+    public boolean isInstant() {
+        return false;
+    }
+
+    public boolean shouldApply(int var1, int var2) {
+        if (this.id == REGENERATION.id || this.id == POISON.id) {
+            int var4 = 25 >> var2;
+            return var4 > 0 ? var1 % var4 == 0 : true;
+        } else if (this.id == WITHER.id) {
+            int var3 = 40 >> var2;
+            return var3 > 0 ? var1 % var3 == 0 : true;
+        } else {
+            return this.id == HUNGER.id;
+        }
+    }
+
+    public StatusEffect setKey(String var1) {
+        this.key = var1;
+        return this;
+    }
+
+    public String getTranslationKey() {
+        return this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasIcon() {
+        return this.iconIndex >= 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getIconIndex() {
+        return this.iconIndex;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isHarmful() {
+        return this.harmful;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String getDurationString(StatusEffectInstance var0) {
+        if (var0.isPermanent()) {
+            return "**:**";
+        }
+
+        int var1 = var0.getDuration();
+        return StringUtils.getDurationString(var1);
+    }
+
+    protected StatusEffect setDurationMultiplier(double var1) {
+        this.durationMultiplier = var1;
+        return this;
+    }
+
+    public double getDurationMultiplier() {
+        return this.durationMultiplier;
+    }
+
+    public boolean isUsable() {
+        return this.usable;
+    }
+
+    public int getPotionColor() {
+        return this.potionColor;
+    }
+}
+

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class PlayerXpPacket extends Packet {
@@ -19,14 +19,14 @@ public class PlayerXpPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.levelProgress = var1.readFloat();
         this.level = var1.readShort();
         this.xp = var1.readShort();
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeFloat(this.levelProgress);
         var1.writeShort(this.level);
         var1.writeShort(this.xp);

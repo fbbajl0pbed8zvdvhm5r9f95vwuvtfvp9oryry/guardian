@@ -1,8 +1,8 @@
 package net.minecraft.entity.projectile;
 
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -11,7 +11,7 @@ public class SnowballEntity extends ThrownEntity {
         super(var1);
     }
 
-    public SnowballEntity(World var1, MobEntity var2) {
+    public SnowballEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }
 

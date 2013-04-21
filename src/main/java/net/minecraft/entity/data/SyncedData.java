@@ -1,7 +1,7 @@
 package net.minecraft.entity.data;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -65,6 +65,10 @@ public class SyncedData {
         return (Integer)this.getEntry(var1).getValue();
     }
 
+    public float getFloat(int var1) {
+        return (Float)this.getEntry(var1).getValue();
+    }
+
     public String getString(int var1) {
         return (String)this.getEntry(var1).getValue();
     }
@@ -108,10 +112,10 @@ public class SyncedData {
         return this.dirty;
     }
 
-    public static void writeEntries(List var0, DataOutputStream var1) {
+    public static void serialize(List var0, DataOutput var1) {
         if (var0 != null) {
             for (SyncedData__Entry var3 : var0) {
-                writeEntry(var1, var3);
+                serialize(var1, var3);
             }
         }
 
@@ -141,11 +145,11 @@ public class SyncedData {
         return var1;
     }
 
-    public void serialize(DataOutputStream var1) {
+    public void serialize(DataOutput var1) {
         this.lock.readLock().lock();
 
         for (SyncedData__Entry var3 : this.entries.values()) {
-            writeEntry(var1, var3);
+            serialize(var1, var3);
         }
 
         this.lock.readLock().unlock();
@@ -168,7 +172,7 @@ public class SyncedData {
         return var1;
     }
 
-    private static void writeEntry(DataOutputStream var0, SyncedData__Entry var1) {
+    private static void serialize(DataOutput var0, SyncedData__Entry var1) {
         int var2 = (var1.getType() << 5 | var1.getId() & 31) & 0xFF;
         var0.writeByte(var2);
         switch (var1.getType()) {
@@ -199,7 +203,7 @@ public class SyncedData {
         }
     }
 
-    public static List readEntries(DataInputStream var0) {
+    public static List deserialize(DataInput var0) {
         ArrayList var1 = null;
 
         for (byte var2 = var0.readByte(); var2 != 127; var2 = var0.readByte()) {
@@ -254,10 +258,15 @@ public class SyncedData {
         }
 
         this.lock.writeLock().unlock();
+        this.dirty = true;
     }
 
     public boolean isEmpty() {
         return this.empty;
+    }
+
+    public void markClean() {
+        this.dirty = false;
     }
 
     static {

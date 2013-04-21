@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -23,7 +23,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private int inBlock = 0;
     protected boolean inGround = false;
     public int shake = 0;
-    private MobEntity thrower;
+    private LivingEntity thrower;
     private String throwerName = null;
     private int ticksInBlock;
     private int ticksInAir = 0;
@@ -45,7 +45,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         return var1 < var3 * var3;
     }
 
-    public ThrownEntity(World var1, MobEntity var2) {
+    public ThrownEntity(World var1, LivingEntity var2) {
         super(var1);
         this.thrower = var2;
         this.setSize(0.25F, 0.25F);
@@ -143,7 +143,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             Entity var4 = null;
             List var5 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var6 = 0.0;
-            MobEntity var8 = this.getThrower();
+            LivingEntity var8 = this.getThrower();
 
             for (int var9 = 0; var9 < var5.size(); var9++) {
                 Entity var10 = (Entity)var5.get(var9);
@@ -280,7 +280,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         return 0.0F;
     }
 
-    public MobEntity getThrower() {
+    public LivingEntity getThrower() {
         if (this.thrower == null && this.throwerName != null && this.throwerName.length() > 0) {
             this.thrower = this.world.getPlayer(this.throwerName);
         }

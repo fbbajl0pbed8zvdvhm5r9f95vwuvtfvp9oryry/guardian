@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
 import java.util.Comparator;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3i;
 
 public class DistancePlayerSorter implements Comparator {

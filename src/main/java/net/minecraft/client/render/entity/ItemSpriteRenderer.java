@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.effect.PotionHelper;
+import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.PotionItem;

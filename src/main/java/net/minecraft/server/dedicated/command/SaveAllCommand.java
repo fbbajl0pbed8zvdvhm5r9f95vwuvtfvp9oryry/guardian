@@ -35,6 +35,22 @@ public class SaveAllCommand extends AbstractCommand {
                     var5.savingDisabled = var6;
                 }
             }
+
+            if (var2.length > 0 && "flush".equals(var2[0])) {
+                var1.sendMessage(var1.sendMessage("commands.save.flushStart"));
+
+                for (int var8 = 0; var8 < var3.worlds.length; var8++) {
+                    if (var3.worlds[var8] != null) {
+                        ServerWorld var9 = var3.worlds[var8];
+                        boolean var10 = var9.savingDisabled;
+                        var9.savingDisabled = false;
+                        var9.flushChunks();
+                        var9.savingDisabled = var10;
+                    }
+                }
+
+                var1.sendMessage(var1.sendMessage("commands.save.flushEnd"));
+            }
         } catch (SessionLockException var7) {
             sendSuccess(var1, "commands.save.failed", var7.getMessage());
             return;

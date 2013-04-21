@@ -1,17 +1,17 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.TargetFinder;
-import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class EscapeDangerGoal extends Goal {
     private PathFinderMobEntity entity;
-    private float speed;
+    private double speed;
     private double targetX;
     private double targetY;
     private double targetZ;
 
-    public EscapeDangerGoal(PathFinderMobEntity var1, float var2) {
+    public EscapeDangerGoal(PathFinderMobEntity var1, double var2) {
         this.entity = var1;
         this.speed = var2;
         this.setControls(1);
@@ -36,12 +36,12 @@ public class EscapeDangerGoal extends Goal {
 
     @Override
     public void start() {
-        this.entity.getPathNavigation().moveTo(this.targetX, this.targetY, this.targetZ, this.speed);
+        this.entity.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 
     @Override
     public boolean shouldContinue() {
-        return !this.entity.getPathNavigation().isDone();
+        return !this.entity.getNavigation().isDone();
     }
 }
 

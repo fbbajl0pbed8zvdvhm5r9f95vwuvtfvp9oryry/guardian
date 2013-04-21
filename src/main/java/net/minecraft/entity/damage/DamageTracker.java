@@ -4,21 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.MathHelper;
 
 public class DamageTracker {
     private final List records = new ArrayList();
-    private final MobEntity entity;
+    private final LivingEntity entity;
     private int lastDamageTime = 0;
     private boolean inCombatWithMob = false;
     private boolean takingDamage = false;
     private String nextFallLocation;
 
-    public DamageTracker(MobEntity var1) {
+    public DamageTracker(LivingEntity var1) {
         this.entity = var1;
     }
 
@@ -36,7 +36,7 @@ public class DamageTracker {
         }
     }
 
-    public void recordDamage(DamageSource var1, int var2, int var3) {
+    public void recordDamage(DamageSource var1, float var2, float var3) {
         this.resetStatus();
         this.prepareForNextDamage();
         DamageRecord var4 = new DamageRecord(var1, this.entity.ticks, var2, var3, this.nextFallLocation, this.entity.fallDistance);
@@ -62,14 +62,14 @@ public class DamageTracker {
                 var3 = I18n.translate("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
             } else if (var6 != null && (var4 == null || !var6.equals(var4))) {
                 Entity var10 = var1.getSource().getAttacker();
-                ItemStack var8 = var10 instanceof MobEntity ? ((MobEntity)var10).getDisplayItemInHand() : null;
+                ItemStack var8 = var10 instanceof LivingEntity ? ((LivingEntity)var10).getDisplayItemInHand() : null;
                 if (var8 != null && var8.hasCustomHoverName()) {
                     var3 = I18n.translate("death.fell.assist.item", this.entity.getDisplayName(), var4, var8.getHoverName());
                 } else {
                     var3 = I18n.translate("death.fell.assist", this.entity.getDisplayName(), var6);
                 }
             } else if (var4 != null) {
-                ItemStack var7 = var5 instanceof MobEntity ? ((MobEntity)var5).getDisplayItemInHand() : null;
+                ItemStack var7 = var5 instanceof LivingEntity ? ((LivingEntity)var5).getDisplayItemInHand() : null;
                 if (var7 != null && var7.hasCustomHoverName()) {
                     var3 = I18n.translate("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getHoverName());
                 } else {
@@ -85,11 +85,11 @@ public class DamageTracker {
         return var3;
     }
 
-    public MobEntity getInitialAttacker() {
-        MobEntity var1 = null;
+    public LivingEntity getInitialAttacker() {
+        LivingEntity var1 = null;
         PlayerEntity var2 = null;
-        int var3 = 0;
-        int var4 = 0;
+        float var3 = 0.0F;
+        float var4 = 0.0F;
 
         for (DamageRecord var6 : this.records) {
             if (var6.getSource().getAttacker() instanceof PlayerEntity && (var2 == null || var6.getDamage() > var4)) {
@@ -97,13 +97,13 @@ public class DamageTracker {
                 var2 = (PlayerEntity)var6.getSource().getAttacker();
             }
 
-            if (var6.getSource().getAttacker() instanceof MobEntity && (var1 == null || var6.getDamage() > var3)) {
+            if (var6.getSource().getAttacker() instanceof LivingEntity && (var1 == null || var6.getDamage() > var3)) {
                 var3 = var6.getDamage();
-                var1 = (MobEntity)var6.getSource().getAttacker();
+                var1 = (LivingEntity)var6.getSource().getAttacker();
             }
         }
 
-        return var2 != null && var4 >= var3 / 3 ? var2 : var1;
+        return var2 != null && var4 >= var3 / 3.0F ? var2 : var1;
     }
 
     private DamageRecord getDamageBeforeLargestFall() {

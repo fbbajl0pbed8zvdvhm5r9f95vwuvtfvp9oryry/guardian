@@ -1,8 +1,8 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
@@ -100,7 +100,7 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = var1.getBlockMetadata(var2, var3, var4);
         int var8 = var7 & 7;
         int var9 = var7 & 8;

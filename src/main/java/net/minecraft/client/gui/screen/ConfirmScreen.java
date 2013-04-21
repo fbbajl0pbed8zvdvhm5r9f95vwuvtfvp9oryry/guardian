@@ -9,7 +9,7 @@ import net.minecraft.locale.Language;
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
     protected Screen listener;
-    private String title;
+    protected String title;
     private String description;
     protected String confirmText;
     protected String abortText;

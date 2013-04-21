@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.BlazeModel;
-import net.minecraft.entity.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
 
 @Environment(EnvType.CLIENT)
 public class BlazeRenderer extends MobRenderer {

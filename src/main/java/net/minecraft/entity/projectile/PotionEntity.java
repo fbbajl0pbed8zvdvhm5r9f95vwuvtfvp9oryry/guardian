@@ -3,9 +3,9 @@ package net.minecraft.entity.projectile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -20,11 +20,11 @@ public class PotionEntity extends ThrownEntity {
         super(var1);
     }
 
-    public PotionEntity(World var1, MobEntity var2, int var3) {
+    public PotionEntity(World var1, LivingEntity var2, int var3) {
         this(var1, var2, new ItemStack(Item.POTION, 1, var3));
     }
 
-    public PotionEntity(World var1, MobEntity var2, ItemStack var3) {
+    public PotionEntity(World var1, LivingEntity var2, ItemStack var3) {
         super(var1, var2);
         this.statusEffect = var3;
     }
@@ -76,9 +76,9 @@ public class PotionEntity extends ThrownEntity {
             List var2 = Item.POTION.getPotionEffects(this.statusEffect);
             if (var2 != null && !var2.isEmpty()) {
                 Box var3 = this.shape.grown(4.0, 2.0, 4.0);
-                List var4 = this.world.getEntitiesOfType(MobEntity.class, var3);
+                List var4 = this.world.getEntitiesOfType(LivingEntity.class, var3);
                 if (var4 != null && !var4.isEmpty()) {
-                    for (MobEntity var6 : var4) {
+                    for (LivingEntity var6 : var4) {
                         double var7 = this.squaredDistanceTo(var6);
                         if (var7 < 16.0) {
                             double var9 = 1.0 - Math.sqrt(var7) / 4.0;

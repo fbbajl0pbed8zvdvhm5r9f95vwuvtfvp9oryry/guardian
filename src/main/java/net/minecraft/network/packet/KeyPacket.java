@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.security.PublicKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,14 +23,14 @@ public class KeyPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.key = readString(var1, 20);
         this.publicKey = EncryptionUtils.generatePublicKey(readData(var1));
         this.nonce = readData(var1);
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         writeString(this.key, var1);
         writeData(var1, this.publicKey.getEncoded());
         writeData(var1, this.nonce);

@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
-import net.minecraft.entity.mob.monster.SlimeEntity;
+import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.world.gen.feature.Feature;
 
 public class SwampBiome extends Biome {

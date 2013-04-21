@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class BlockEventPacket extends Packet {
@@ -25,17 +25,17 @@ public class BlockEventPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readInt();
         this.y = var1.readShort();
         this.z = var1.readInt();
-        this.type = var1.read();
-        this.data = var1.read();
+        this.type = var1.readUnsignedByte();
+        this.data = var1.readUnsignedByte();
         this.block = var1.readShort() & 4095;
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.x);
         var1.writeShort(this.y);
         var1.writeInt(this.z);

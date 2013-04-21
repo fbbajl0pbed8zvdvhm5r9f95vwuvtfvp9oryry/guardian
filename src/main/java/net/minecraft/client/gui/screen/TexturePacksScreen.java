@@ -5,12 +5,12 @@ import java.io.IOException;
 import java.net.URI;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Minecraft__OS;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.locale.Language;
+import net.minecraft.util.Utils;
+import net.minecraft.util.Utils__OS;
 import org.lwjgl.Sys;
 
 @Environment(EnvType.CLIENT)
@@ -32,7 +32,7 @@ public class TexturePacksScreen extends Screen {
         this.buttons.add(new OptionButtonWidget(5, this.width / 2 - 154, this.height - 48, var1.translate("texturePack.openFolder")));
         this.buttons.add(new OptionButtonWidget(6, this.width / 2 + 4, this.height - 48, var1.translate("gui.done")));
         this.minecraft.texturePacks.reload();
-        this.texturePacksDir = new File(Minecraft.getWorkingDirectory(), "texturepacks").getAbsolutePath();
+        this.texturePacksDir = new File(this.minecraft.gameDir, "texturepacks").getAbsolutePath();
         this.texturePacks = new TexturePacksScreen__TexturePackList(this);
         this.texturePacks.setScrollButtonIds(this.buttons, 7, 8);
     }
@@ -41,7 +41,7 @@ public class TexturePacksScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 5) {
-                if (Minecraft.getOs() == Minecraft__OS.MACOS) {
+                if (Utils.getOS() == Utils__OS.MACOS) {
                     try {
                         this.minecraft.getLogger().info(this.texturePacksDir);
                         Runtime.getRuntime().exec(new String[]{"/usr/bin/open", this.texturePacksDir});
@@ -49,7 +49,7 @@ public class TexturePacksScreen extends Screen {
                     } catch (IOException var7) {
                         var7.printStackTrace();
                     }
-                } else if (Minecraft.getOs() == Minecraft__OS.WINDOWS) {
+                } else if (Utils.getOS() == Utils__OS.WINDOWS) {
                     String var2 = String.format("cmd.exe /C start \"Open file\" \"%s\"", this.texturePacksDir);
 
                     try {
@@ -65,7 +65,7 @@ public class TexturePacksScreen extends Screen {
                 try {
                     Class var3 = Class.forName("java.awt.Desktop");
                     Object var4 = var3.getMethod("getDesktop").invoke(null);
-                    var3.getMethod("browse", URI.class).invoke(var4, new File(Minecraft.getWorkingDirectory(), "texturepacks").toURI());
+                    var3.getMethod("browse", URI.class).invoke(var4, new File(this.minecraft.gameDir, "texturepacks").toURI());
                 } catch (Throwable var5) {
                     var5.printStackTrace();
                     var8 = true;

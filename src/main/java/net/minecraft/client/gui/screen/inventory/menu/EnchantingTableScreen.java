@@ -7,14 +7,14 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
+import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class EnchantingTableScreen extends InventoryMenuScreen {
@@ -79,7 +79,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             (var6.getWidth() - 320) / 2 * var6.getScale(), (var6.getHeight() - 240) / 2 * var6.getScale(), 320 * var6.getScale(), 240 * var6.getScale()
         );
         GL11.glTranslatef(-0.34F, 0.23F, 0.0F);
-        GLU.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
+        Project.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
         float var7 = 1.0F;
         GL11.glMatrixMode(5888);
         GL11.glLoadIdentity();

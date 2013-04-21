@@ -5,6 +5,8 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -12,7 +14,8 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -43,6 +46,7 @@ import net.minecraft.network.packet.MenuClickButtonPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerHandActionPacket;
+import net.minecraft.network.packet.PlayerInputPacket;
 import net.minecraft.network.packet.PlayerInteractEntityPacket;
 import net.minecraft.network.packet.PlayerMovePacket;
 import net.minecraft.network.packet.PlayerMovePacket__PositionAndAngles;
@@ -53,7 +57,7 @@ import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.server.BanEntry;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.Int2ObjectHashMap;
@@ -124,6 +128,12 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             this.server.getPlayerManager().remove(this.player);
             this.disconnected = true;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void handlePlayerInput(PlayerInputPacket var1) {
+        this.player.setPlayerInput(var1.getSidewaysSpeed(), var1.getForwardSpeed(), var1.getJumping(), var1.getSneaking(), var1.m_9153816(), var1.m_6548874());
     }
 
     @Override
@@ -560,6 +570,8 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         } else if (var1.action == 3) {
             this.player.wakeUp(false, true, true);
             this.teleported = false;
+        } else if (var1.action == 6 && this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+            ((HorseBaseEntity)this.player.vehicle).setJumpStrength(var1.data);
         }
     }
 
@@ -609,7 +621,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
                 }
             } else {
-                if (this.player.getHealth() > 0) {
+                if (this.player.getHealth() > 0.0F) {
                     return;
                 }
 

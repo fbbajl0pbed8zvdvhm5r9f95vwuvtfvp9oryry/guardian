@@ -3,8 +3,8 @@ package net.minecraft.entity.ai.goal;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.entity.mob.passive.PassiveEntity;
-import net.minecraft.entity.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.living.mob.passive.PassiveEntity;
+import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
@@ -12,9 +12,9 @@ public class AnimalBreedGoal extends Goal {
     World world;
     private AnimalEntity mate;
     int breedTimer = 0;
-    float speedModifier;
+    double speedModifier;
 
-    public AnimalBreedGoal(AnimalEntity var1, float var2) {
+    public AnimalBreedGoal(AnimalEntity var1, double var2) {
         this.animal = var1;
         this.world = var1.world;
         this.speedModifier = var2;
@@ -44,8 +44,8 @@ public class AnimalBreedGoal extends Goal {
 
     @Override
     public void tick() {
-        this.animal.getLookControl().setLookatValues(this.mate, 10.0F, this.animal.verticleLookSpeed());
-        this.animal.getPathNavigation().moveTo(this.mate, this.speedModifier);
+        this.animal.getLookControl().setLookatValues(this.mate, 10.0F, this.animal.getLookPitchSpeed());
+        this.animal.getNavigation().moveTo(this.mate, this.speedModifier);
         this.breedTimer++;
         if (this.breedTimer >= 60 && this.animal.squaredDistanceTo(this.mate) < 9.0) {
             this.breed();

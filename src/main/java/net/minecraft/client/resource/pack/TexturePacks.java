@@ -72,8 +72,8 @@ public class TexturePacks {
     private void downloadServerPack(String var1, File var2) {
         HashMap var3 = new HashMap();
         ServerTexturePackScreen var4 = new ServerTexturePackScreen();
-        var3.put("X-Minecraft-Username", this.minecraft.session.username);
-        var3.put("X-Minecraft-Version", "1.5.1");
+        var3.put("X-Minecraft-Username", this.minecraft.getSession().getUsername());
+        var3.put("X-Minecraft-Version", "13w16a");
         var3.put("X-Minecraft-Supported-Resolutions", "16");
         this.hasServerTextures = true;
         this.minecraft.openScreen(var4);

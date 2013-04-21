@@ -14,9 +14,9 @@ import net.minecraft.block.WheatBlock;
 import net.minecraft.block.WoolBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.SheepEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -229,12 +229,12 @@ public class DyeItem extends Item {
     }
 
     @Override
-    public boolean interact(ItemStack var1, MobEntity var2) {
-        if (var2 instanceof SheepEntity) {
-            SheepEntity var3 = (SheepEntity)var2;
-            int var4 = WoolBlock.getBlockMetadataForItemMetadata(var1.getMetadata());
-            if (!var3.isSheared() && var3.getColor() != var4) {
-                var3.setColor(var4);
+    public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
+        if (var3 instanceof SheepEntity) {
+            SheepEntity var4 = (SheepEntity)var3;
+            int var5 = WoolBlock.getBlockMetadataForItemMetadata(var1.getMetadata());
+            if (!var4.isSheared() && var4.getColor() != var5) {
+                var4.setColor(var5);
                 var1.size--;
             }
 

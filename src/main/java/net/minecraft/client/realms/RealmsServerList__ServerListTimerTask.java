@@ -35,7 +35,7 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
     }
 
     private void sortServerList(List var1) {
-        Collections.sort(var1, new RealmsServerList__ServerComparator(this, RealmsServerList.m_9772908(this.f_5041085).username, null));
+        Collections.sort(var1, new RealmsServerList__ServerComparator(this, RealmsServerList.m_9772908(this.f_5041085).getUsername(), null));
     }
 }
 

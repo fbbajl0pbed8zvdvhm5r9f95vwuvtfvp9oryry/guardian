@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 
 public class IronGolemLookGoal extends Goal {
     private IronGolemEntity golem;

@@ -7,16 +7,15 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.ServerSocket;
 import java.net.URL;
 import java.net.URLEncoder;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.logging.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 
 public class HttpUtil {
     public static String buildString(Map var0) {
@@ -51,9 +50,9 @@ public class HttpUtil {
         return post(var0, var1, buildString(var2), var3);
     }
 
-    public static String post(Logger var0, URL var1, String var2, boolean var3) {
+    private static String post(Logger var0, URL var1, String var2, boolean var3) {
         try {
-            HttpURLConnection var4 = (HttpURLConnection)var1.openConnection();
+            HttpURLConnection var4 = (HttpURLConnection)var1.openConnection(MinecraftServer.getInstance().getProxy());
             var4.setRequestMethod("POST");
             var4.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             var4.setRequestProperty("Content-Length", "" + var2.getBytes().length);
@@ -117,42 +116,20 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String[] checkLogin(Logger var0, String var1, String var2) {
-        HashMap var3 = new HashMap();
-        var3.put("user", var1);
-        var3.put("password", var2);
-        var3.put("version", 13);
+    public static String get(URL var0) {
+        HttpURLConnection var1 = (HttpURLConnection)var0.openConnection();
+        var1.setRequestMethod("GET");
+        BufferedReader var2 = new BufferedReader(new InputStreamReader(var1.getInputStream()));
+        StringBuilder var4 = new StringBuilder();
 
-        String var4;
-        try {
-            var4 = post(var0, new URL("http://login.minecraft.net/"), var3, false);
-        } catch (MalformedURLException var6) {
-            var6.printStackTrace();
-            return null;
+        String var3;
+        while ((var3 = var2.readLine()) != null) {
+            var4.append(var3);
+            var4.append('\r');
         }
 
-        if (var4 != null && var4.length() != 0) {
-            if (!var4.contains(":")) {
-                if (var0 == null) {
-                    System.out.println("Failed to authenticate: " + var4);
-                } else {
-                    var0.warning("Failed to authenticae: " + var4);
-                }
-
-                return null;
-            } else {
-                String[] var5 = var4.split(":");
-                return new String[]{var5[2], var5[3]};
-            }
-        } else {
-            if (var0 == null) {
-                System.out.println("Failed to authenticate: Can't connect to minecraft.net");
-            } else {
-                var0.warning("Failed to authenticate: Can't connect to minecraft.net");
-            }
-
-            return null;
-        }
+        var2.close();
+        return var4.toString();
     }
 }
 

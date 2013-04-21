@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -33,19 +33,19 @@ public class PlayerUsePacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readInt();
-        this.y = var1.read();
+        this.y = var1.readUnsignedByte();
         this.z = var1.readInt();
-        this.face = var1.read();
+        this.face = var1.readUnsignedByte();
         this.itemInHand = readItem(var1);
-        this.faceX = var1.read() / 16.0F;
-        this.faceY = var1.read() / 16.0F;
-        this.faceZ = var1.read() / 16.0F;
+        this.faceX = var1.readUnsignedByte() / 16.0F;
+        this.faceY = var1.readUnsignedByte() / 16.0F;
+        this.faceZ = var1.readUnsignedByte() / 16.0F;
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.x);
         var1.write(this.y);
         var1.writeInt(this.z);

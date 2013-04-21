@@ -22,7 +22,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -1180,8 +1180,13 @@ public abstract class World implements WorldView {
         return this.getVec3dPool().create(var10, var11, var12);
     }
 
+    @Environment(EnvType.CLIENT)
     public int getMoonPhase() {
         return this.dimension.getMoonPhase(this.data.getTimeOfDay());
+    }
+
+    public float getMoonSize() {
+        return Dimension.MOON_PHASE_TO_SIZE[this.dimension.getMoonPhase(this.data.getTimeOfDay())];
     }
 
     public float getSunAngle(float var1) {
@@ -2891,6 +2896,26 @@ public abstract class World implements WorldView {
 
     public Logger getLogger() {
         return this.logger;
+    }
+
+    public float getLocalDifficulty(double var1, double var3, double var5) {
+        return this.getLocalDifficulty(MathHelper.floor(var1), MathHelper.floor(var3), MathHelper.floor(var5));
+    }
+
+    public float getLocalDifficulty(int var1, int var2, int var3) {
+        float var4 = 0.0F;
+        boolean var5 = this.difficulty == 3;
+        if (this.isChunkLoaded(var1, var2, var3)) {
+            float var6 = this.getMoonSize();
+            var4 += MathHelper.clamp((float)this.getChunk(var1, var3).inhabitedTime / 3600000.0F, 0.0F, 1.0F) * (var5 ? 1.0F : 0.75F);
+            var4 += var6 * 0.25F;
+        }
+
+        if (this.difficulty < 2) {
+            var4 *= this.difficulty / 2.0F;
+        }
+
+        return MathHelper.clamp(var4, 0.0F, var5 ? 1.5F : 1.0F);
     }
 }
 

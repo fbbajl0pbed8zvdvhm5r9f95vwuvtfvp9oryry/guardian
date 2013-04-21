@@ -14,22 +14,24 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
     private final String worldName;
     private final String motd;
     private final String location;
+    private final String f_1986948;
 
-    public CreateRealmsServerScreen__CreateWorldTask(CreateRealmsServerScreen var1, String var2, String var3, String var4) {
+    public CreateRealmsServerScreen__CreateWorldTask(CreateRealmsServerScreen var1, String var2, String var3, String var4, String var5) {
         this.f_8854603 = var1;
         this.worldName = var2;
         this.motd = var3;
         this.location = var4;
+        this.f_1986948 = var5;
     }
 
     @Override
     public void run() {
         String var1 = Language.getInstance().translate("mco.create.world.wait");
         this.setTitle(var1);
-        RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_0307712(this.f_8854603).session);
+        RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_0307712(this.f_8854603).getSession());
 
         try {
-            var2.getWorldByTemplate(this.worldName, this.motd, this.location);
+            var2.getWorldByTemplate(this.worldName, this.motd, this.location, this.f_1986948);
             CreateRealmsServerScreen.m_2678188(this.f_8854603).openScreen(CreateRealmsServerScreen.m_0034303(this.f_8854603));
         } catch (RealmsException var4) {
             this.setMessage(var4.error);

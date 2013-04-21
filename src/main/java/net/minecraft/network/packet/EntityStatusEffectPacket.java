@@ -1,10 +1,10 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.network.PacketHandler;
 
 public class EntityStatusEffectPacket extends Packet {
@@ -28,7 +28,7 @@ public class EntityStatusEffectPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.effect = var1.readByte();
         this.amplifier = var1.readByte();
@@ -36,7 +36,7 @@ public class EntityStatusEffectPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         var1.writeByte(this.effect);
         var1.writeByte(this.amplifier);

@@ -159,7 +159,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     }
 
     private void openWorld() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.session);
+        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
 
         try {
             Boolean var2 = var1.open(this.server.id);
@@ -174,7 +174,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     }
 
     private void close() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.session);
+        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
 
         try {
             boolean var2 = var1.close(this.server.id);
@@ -201,7 +201,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     public void confirmResult(boolean var1, int var2) {
         if (var2 == 3) {
             if (var1) {
-                RealmsClient var3 = new RealmsClient(this.minecraft.session);
+                RealmsClient var3 = new RealmsClient(this.minecraft.getSession());
 
                 try {
                     var3.deleteInvite(this.server.id, this.playerName);
@@ -247,10 +247,19 @@ public class ConfigureRealmsWorldScreen extends Screen {
         this.drawString(this.textRenderer, this.server.getName(), this.halfWidthOffset, this.lineairFunc(2), 16777215);
         this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.halfWidthOffset, this.lineairFunc(4), 10526880);
         this.drawString(this.textRenderer, this.server.getMotd(), this.halfWidthOffset, this.lineairFunc(5), 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.owner"), this.halfWidthOffset, this.lineairFunc(7), 10526880);
-        this.drawString(this.textRenderer, this.server.owner, this.halfWidthOffset, this.lineairFunc(8), 16777215);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.status"), this.halfWidthOffset, this.lineairFunc(7), 10526880);
+        this.drawString(this.textRenderer, this.getServerState(), this.halfWidthOffset, this.lineairFunc(8), 16777215);
         this.drawString(this.textRenderer, var4.translate("mco.configure.world.invited"), this.halfWidth, this.lineairFunc(1), 10526880);
         super.render(var1, var2, var3);
+    }
+
+    private String getServerState() {
+        if (this.server.expired) {
+            return "Expired";
+        }
+
+        String var1 = this.server.state.toLowerCase();
+        return Character.toUpperCase(var1.charAt(0)) + var1.substring(1);
     }
 }
 

@@ -2,8 +2,8 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.passive.animal.CowEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.passive.animal.CowEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
@@ -20,31 +20,27 @@ public class BucketItem extends Item {
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        float var4 = 1.0F;
-        double var5 = var3.lastX + (var3.x - var3.lastX) * var4;
-        double var7 = var3.lastY + (var3.y - var3.lastY) * var4 + 1.62 - var3.eyeHeight;
-        double var9 = var3.lastZ + (var3.z - var3.lastZ) * var4;
-        boolean var11 = this.liquid == 0;
-        HitResult var12 = this.getUseTarget(var2, var3, var11);
-        if (var12 == null) {
+        boolean var4 = this.liquid == 0;
+        HitResult var5 = this.getUseTarget(var2, var3, var4);
+        if (var5 == null) {
             return var1;
         }
 
-        if (var12.type == HitResult__Type.BLOCK) {
-            int var13 = var12.x;
-            int var14 = var12.y;
-            int var15 = var12.z;
-            if (!var2.canModify(var3, var13, var14, var15)) {
+        if (var5.type == HitResult__Type.BLOCK) {
+            int var6 = var5.x;
+            int var7 = var5.y;
+            int var8 = var5.z;
+            if (!var2.canModify(var3, var6, var7, var8)) {
                 return var1;
             }
 
             if (this.liquid == 0) {
-                if (!var3.canUseItemOn(var13, var14, var15, var12.face, var1)) {
+                if (!var3.canUseItemOn(var6, var7, var8, var5.face, var1)) {
                     return var1;
                 }
 
-                if (var2.getMaterial(var13, var14, var15) == Material.WATER && var2.getBlockMetadata(var13, var14, var15) == 0) {
-                    var2.removeBlock(var13, var14, var15);
+                if (var2.getMaterial(var6, var7, var8) == Material.WATER && var2.getBlockMetadata(var6, var7, var8) == 0) {
+                    var2.removeBlock(var6, var7, var8);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -60,8 +56,8 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                if (var2.getMaterial(var13, var14, var15) == Material.LAVA && var2.getBlockMetadata(var13, var14, var15) == 0) {
-                    var2.removeBlock(var13, var14, var15);
+                if (var2.getMaterial(var6, var7, var8) == Material.LAVA && var2.getBlockMetadata(var6, var7, var8) == 0) {
+                    var2.removeBlock(var6, var7, var8);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -81,62 +77,62 @@ public class BucketItem extends Item {
                     return new ItemStack(Item.BUCKET);
                 }
 
-                if (var12.face == 0) {
-                    var14--;
+                if (var5.face == 0) {
+                    var7--;
                 }
 
-                if (var12.face == 1) {
-                    var14++;
+                if (var5.face == 1) {
+                    var7++;
                 }
 
-                if (var12.face == 2) {
-                    var15--;
+                if (var5.face == 2) {
+                    var8--;
                 }
 
-                if (var12.face == 3) {
-                    var15++;
+                if (var5.face == 3) {
+                    var8++;
                 }
 
-                if (var12.face == 4) {
-                    var13--;
+                if (var5.face == 4) {
+                    var6--;
                 }
 
-                if (var12.face == 5) {
-                    var13++;
+                if (var5.face == 5) {
+                    var6++;
                 }
 
-                if (!var3.canUseItemOn(var13, var14, var15, var12.face, var1)) {
+                if (!var3.canUseItemOn(var6, var7, var8, var5.face, var1)) {
                     return var1;
                 }
 
-                if (this.place(var2, var5, var7, var9, var13, var14, var15) && !var3.abilities.creativeMode) {
+                if (this.place(var2, var6, var7, var8) && !var3.abilities.creativeMode) {
                     return new ItemStack(Item.BUCKET);
                 }
             }
-        } else if (this.liquid == 0 && var12.entity instanceof CowEntity) {
+        } else if (this.liquid == 0 && var5.entity instanceof CowEntity) {
             return new ItemStack(Item.MILK_BUCKET);
         }
 
         return var1;
     }
 
-    public boolean place(World var1, double var2, double var4, double var6, int var8, int var9, int var10) {
+    public boolean place(World var1, int var2, int var3, int var4) {
         if (this.liquid <= 0) {
             return false;
         }
 
-        if (!var1.isAir(var8, var9, var10) && var1.getMaterial(var8, var9, var10).isSolid()) {
+        if (!var1.isAir(var2, var3, var4) && var1.getMaterial(var2, var3, var4).isSolid()) {
             return false;
         }
 
         if (var1.dimension.yeetsWater && this.liquid == Block.FLOWING_WATER.id) {
-            var1.playSound(var2 + 0.5, var4 + 0.5, var6 + 0.5, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+            var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
 
-            for (int var11 = 0; var11 < 8; var11++) {
-                var1.addParticle("largesmoke", var8 + Math.random(), var9 + Math.random(), var10 + Math.random(), 0.0, 0.0, 0.0);
+            for (int var5 = 0; var5 < 8; var5++) {
+                var1.addParticle("largesmoke", var2 + Math.random(), var3 + Math.random(), var4 + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
-            var1.setBlockWithMetadata(var8, var9, var10, this.liquid, 0, 3);
+            var1.setBlockWithMetadata(var2, var3, var4, this.liquid, 0, 3);
         }
 
         return true;

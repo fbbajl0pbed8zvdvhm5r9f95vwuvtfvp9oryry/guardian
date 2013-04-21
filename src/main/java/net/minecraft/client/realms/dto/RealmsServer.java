@@ -20,6 +20,7 @@ public class RealmsServer extends ValueObject {
     public List invites;
     public String ip;
     public boolean expired;
+    public int daysLeft;
     public int serverId;
     public String f_7995000 = "";
     public String serverName = "";
@@ -87,6 +88,7 @@ public class RealmsServer extends ValueObject {
                 var1.invites = new ArrayList();
             }
 
+            var1.daysLeft = Integer.parseInt(var0.getNumberValue("daysLeft"));
             var1.ip = var0.getStringValue("ip");
             var1.expired = var0.getBooleanValue("expired");
         } catch (IllegalArgumentException var3) {

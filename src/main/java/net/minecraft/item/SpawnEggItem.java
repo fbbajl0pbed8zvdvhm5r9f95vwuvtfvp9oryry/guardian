@@ -9,8 +9,9 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.Directions;
 import net.minecraft.util.math.MathHelper;
@@ -77,7 +78,7 @@ public class SpawnEggItem extends Item {
 
         Entity var14 = spawnEntity(var3, var1.getMetadata(), var4 + 0.5, var5 + var12, var6 + 0.5);
         if (var14 != null) {
-            if (var14 instanceof MobEntity && var1.hasCustomHoverName()) {
+            if (var14 instanceof LivingEntity && var1.hasCustomHoverName()) {
                 ((MobEntity)var14).setCustomName(var1.getHoverName());
             }
 
@@ -98,14 +99,14 @@ public class SpawnEggItem extends Item {
 
         for (int var9 = 0; var9 < 1; var9++) {
             var8 = Entities.create(var1, var0);
-            if (var8 != null && var8 instanceof MobEntity) {
+            if (var8 != null && var8 instanceof LivingEntity) {
                 MobEntity var10 = (MobEntity)var8;
                 var8.setPositionAndAngles(var2, var4, var6, MathHelper.wrapDegrees(var0.random.nextFloat() * 360.0F), 0.0F);
                 var10.headYaw = var10.yaw;
                 var10.bodyYaw = var10.yaw;
-                var10.setEntityVariety();
+                var10.initialize();
                 var0.addEntity(var8);
-                var10.makeSound();
+                var10.playAmbientSound();
             }
         }
 

@@ -167,6 +167,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     @Override
     public void flush() {
+        while (this.run()) {
+        }
     }
 
     private void writeChunkToNbt(WorldChunk var1, World var2, NbtCompound var3) {
@@ -175,6 +177,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         var3.putLong("LastUpdate", var2.getTime());
         var3.putIntArray("HeightMap", var1.heightMap);
         var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
+        var3.putLong("InhabitedTime", var1.inhabitedTime);
         WorldChunkSection[] var4 = var1.getSections();
         NbtList var5 = new NbtList("Sections");
         boolean var6 = !var2.dimension.noSky;
@@ -251,6 +254,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         WorldChunk var5 = new WorldChunk(var1, var3, var4);
         var5.heightMap = var2.getIntArray("HeightMap");
         var5.terrainPopulated = var2.getBoolean("TerrainPopulated");
+        var5.inhabitedTime = var2.getLong("InhabitedTime");
         NbtList var6 = var2.getList("Sections");
         byte var7 = 16;
         WorldChunkSection[] var8 = new WorldChunkSection[var7];

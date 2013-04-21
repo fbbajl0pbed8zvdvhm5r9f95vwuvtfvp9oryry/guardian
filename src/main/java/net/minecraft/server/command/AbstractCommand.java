@@ -8,7 +8,7 @@ import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.handler.CommandListener;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener = null;

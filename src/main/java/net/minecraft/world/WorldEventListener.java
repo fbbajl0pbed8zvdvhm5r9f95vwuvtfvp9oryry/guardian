@@ -1,7 +1,7 @@
 package net.minecraft.world;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public interface WorldEventListener {
     void notifyBlockChanged(int i, int j, int k);

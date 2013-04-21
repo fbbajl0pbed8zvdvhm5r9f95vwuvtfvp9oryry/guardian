@@ -12,7 +12,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -108,7 +108,7 @@ public abstract class EntityRenderer {
         float var11 = this.shadowSize;
         if (var1 instanceof MobEntity) {
             MobEntity var12 = (MobEntity)var1;
-            var11 *= var12.getShadowSizeModifier();
+            var11 *= var12.getShadowScale();
             if (var12.isBaby()) {
                 var11 *= 0.5F;
             }

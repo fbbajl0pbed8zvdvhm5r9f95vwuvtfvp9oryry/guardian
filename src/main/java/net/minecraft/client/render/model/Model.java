@@ -8,7 +8,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public abstract class Model {
@@ -26,7 +26,7 @@ public abstract class Model {
     public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
     }
 
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
     }
 
     public ModelPart pickPart(Random var1) {

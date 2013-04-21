@@ -58,7 +58,9 @@ public class ConfigureRealmsServerScreen extends Screen {
             if (var1.id == 2) {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 1) {
-                ConfigureRealmsServerScreen__ResetWorldTask var2 = new ConfigureRealmsServerScreen__ResetWorldTask(this, this.server.id);
+                ConfigureRealmsServerScreen__ResetWorldTask var2 = new ConfigureRealmsServerScreen__ResetWorldTask(
+                    this, this.server.id, this.nameField.getText()
+                );
                 RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
                 var3.start();
                 this.minecraft.openScreen(var3);

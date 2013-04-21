@@ -3,11 +3,11 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.CreativeMenuSlotPacket;
@@ -283,7 +283,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public LocalClientPlayerEntity createPlayer(World var1) {
-        return new LocalClientPlayerEntity(this.minecraft, var1, this.minecraft.session, this.networkHandler);
+        return new LocalClientPlayerEntity(this.minecraft, var1, this.minecraft.getSession(), this.networkHandler);
     }
 
     public void attackEntity(PlayerEntity var1, Entity var2) {

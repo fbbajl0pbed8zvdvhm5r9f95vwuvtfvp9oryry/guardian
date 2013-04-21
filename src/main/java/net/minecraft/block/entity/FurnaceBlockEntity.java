@@ -6,7 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.crafting.SmeltingManager;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;

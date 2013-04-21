@@ -1,7 +1,7 @@
 package net.minecraft.inventory;
 
 import net.minecraft.block.entity.EnderChestBlockEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;

@@ -62,7 +62,7 @@ public class CreditsScreen extends Screen {
                 Random var5 = new Random(8124371L);
 
                 while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.session.username);
+                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
 
                     while (var1.contains(var2)) {
                         int var6 = var1.indexOf(var2);
@@ -82,7 +82,7 @@ public class CreditsScreen extends Screen {
                 var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/credits.txt"), Charset.forName("UTF-8")));
 
                 while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.session.username);
+                    var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
                     var1 = var1.replaceAll("\t", "    ");
                     this.creditTextLines.addAll(this.minecraft.textRenderer.split(var1, var3));
                     this.creditTextLines.add("");

@@ -1,15 +1,15 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
-import net.minecraft.entity.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 
 public class FollowParentGoal extends Goal {
     AnimalEntity childAnimal;
     AnimalEntity parentAnimalEntity;
-    float speed;
+    double speed;
     private int delay;
 
-    public FollowParentGoal(AnimalEntity var1, float var2) {
+    public FollowParentGoal(AnimalEntity var1, double var2) {
         this.childAnimal = var1;
         this.speed = var2;
     }
@@ -70,7 +70,7 @@ public class FollowParentGoal extends Goal {
     public void tick() {
         if (--this.delay <= 0) {
             this.delay = 10;
-            this.childAnimal.getPathNavigation().moveTo(this.parentAnimalEntity, this.speed);
+            this.childAnimal.getNavigation().moveTo(this.parentAnimalEntity, this.speed);
         }
     }
 }

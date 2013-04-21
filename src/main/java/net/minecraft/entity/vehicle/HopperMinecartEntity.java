@@ -6,7 +6,7 @@ import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Hopper;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;

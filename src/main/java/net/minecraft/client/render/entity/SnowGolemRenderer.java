@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.entity.SnowGolemModel;
-import net.minecraft.entity.mob.SnowGolemEntity;
+import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 

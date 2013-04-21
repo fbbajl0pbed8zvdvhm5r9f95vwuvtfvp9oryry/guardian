@@ -154,6 +154,10 @@ public class MineshaftPieces__Corridor extends StructurePiece {
             return false;
         }
 
+        boolean var4 = false;
+        byte var5 = 2;
+        boolean var6 = false;
+        byte var7 = 2;
         int var8 = this.sections * 5 - 1;
         this.fillWithOutline(var1, var3, 0, 0, 0, 2, 1, var8, 0, 0, false);
         this.fillRandomlyWithOutline(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, 0, 0, false);

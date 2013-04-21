@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.GameEventPacket;
 import net.minecraft.world.World;

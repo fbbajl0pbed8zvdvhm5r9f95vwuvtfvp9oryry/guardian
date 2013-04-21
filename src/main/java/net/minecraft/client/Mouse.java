@@ -1,21 +1,13 @@
 package net.minecraft.client;
 
-import java.awt.Component;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.options.GameOptions;
+import org.lwjgl.opengl.Display;
 
 @Environment(EnvType.CLIENT)
 public class Mouse {
-    private final Component component;
-    private final GameOptions options;
     public int x;
     public int y;
-
-    public Mouse(Component var1, GameOptions var2) {
-        this.component = var1;
-        this.options = var2;
-    }
 
     public void lock() {
         org.lwjgl.input.Mouse.setGrabbed(true);
@@ -24,14 +16,7 @@ public class Mouse {
     }
 
     public void unlock() {
-        int var1 = this.component.getWidth();
-        int var2 = this.component.getHeight();
-        if (this.component.getParent() != null) {
-            var1 = this.component.getParent().getWidth();
-            var2 = this.component.getParent().getHeight();
-        }
-
-        org.lwjgl.input.Mouse.setCursorPosition(var1 / 2, var2 / 2);
+        org.lwjgl.input.Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
         org.lwjgl.input.Mouse.setGrabbed(false);
     }
 

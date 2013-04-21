@@ -10,7 +10,7 @@ class FleeEntityGoal__8513396 implements EntityFilter {
 
     @Override
     public boolean apply(Entity var1) {
-        return var1.isAlive() && FleeEntityGoal.getMob(this.fleeGoal).getVisibilityCache().canSee(var1);
+        return var1.isAlive() && FleeEntityGoal.getMob(this.fleeGoal).getMobVisibilityCache().canSee(var1);
     }
 }
 

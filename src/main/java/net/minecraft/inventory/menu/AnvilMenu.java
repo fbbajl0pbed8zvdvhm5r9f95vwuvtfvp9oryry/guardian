@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -173,7 +173,10 @@ public class AnvilMenu extends InventoryMenu {
                 }
             }
 
-            if (this.itemName != null && !this.itemName.equalsIgnoreCase(var1.getHoverName()) && this.itemName.length() > 0) {
+            if (this.itemName != null
+                && this.itemName.length() > 0
+                && !this.itemName.equalsIgnoreCase(this.player.getLanguage().translateName(var1.getTranslationKey()))
+                && !this.itemName.equals(var1.getHoverName())) {
                 var4 = (byte)(var1.isDamageable() ? 7 : var1.size * 5);
                 var2 += var4;
                 if (var1.hasCustomHoverName()) {

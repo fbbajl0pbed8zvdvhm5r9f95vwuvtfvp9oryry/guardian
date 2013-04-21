@@ -1,6 +1,6 @@
 package net.minecraft.world.map;
 
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
 public class SavedMapData__Holder {

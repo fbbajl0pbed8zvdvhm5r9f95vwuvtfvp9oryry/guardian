@@ -11,22 +11,15 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
-public class LogBlock extends Block {
+public class LogBlock extends AxisBlock {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
     public static final String[] SPRITE_NAMES = new String[]{"tree_side", "tree_spruce", "tree_birch", "tree_jungle"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sideSprites;
-    @Environment(EnvType.CLIENT)
-    private Sprite topSprite;
 
     protected LogBlock(int var1) {
         super(var1, Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public int getRenderType() {
-        return 31;
     }
 
     @Override
@@ -60,46 +53,10 @@ public class LogBlock extends Block {
         }
     }
 
-    @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        int var10 = var9 & 3;
-        byte var11 = 0;
-        switch (var5) {
-            case 0:
-            case 1:
-                var11 = 0;
-                break;
-            case 2:
-            case 3:
-                var11 = 8;
-                break;
-            case 4:
-            case 5:
-                var11 = 4;
-        }
-
-        return var10 | var11;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        int var3 = var2 & 12;
-        int var4 = var2 & 3;
-        if (var3 != 0 || var1 != 1 && var1 != 0) {
-            if (var3 != 4 || var1 != 5 && var1 != 4) {
-                return var3 != 8 || var1 != 2 && var1 != 3 ? this.sideSprites[var4] : this.topSprite;
-            } else {
-                return this.topSprite;
-            }
-        } else {
-            return this.topSprite;
-        }
-    }
-
-    @Override
-    public int getDropItemMetadata(int var1) {
-        return var1 & 3;
+    protected Sprite getSideSprite(int var1) {
+        return this.sideSprites[var1];
     }
 
     public static int getLogAxis(int var0) {
@@ -113,11 +70,6 @@ public class LogBlock extends Block {
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
-    }
-
-    @Override
-    protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(this.id, 1, getLogAxis(var1));
     }
 
     @Environment(EnvType.CLIENT)

@@ -3,7 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 

@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft__5100772 implements Callable {
-    public Minecraft__5100772(Minecraft var1) {
+class Minecraft__5100772 implements Callable {
+    Minecraft__5100772(Minecraft var1) {
         this.f_0886493 = var1;
     }
 

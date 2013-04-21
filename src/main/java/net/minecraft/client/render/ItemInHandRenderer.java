@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
-import net.minecraft.client.entity.mob.player.LocalClientPlayerEntity;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -15,7 +15,7 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.UseAction;
@@ -38,7 +38,7 @@ public class ItemInHandRenderer {
         this.mapRenderer = new MapRenderer(var1.textRenderer, var1.options, var1.textureManager);
     }
 
-    public void render(MobEntity var1, ItemStack var2, int var3) {
+    public void render(LivingEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
         if (var2.getAtlasType() == 0 && Block.BY_ID[var2.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
             this.minecraft.textureManager.bind("/terrain.png");

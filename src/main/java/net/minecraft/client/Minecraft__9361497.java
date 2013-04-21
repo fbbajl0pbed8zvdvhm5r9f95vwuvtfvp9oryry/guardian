@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft__9361497 implements Callable {
-    public Minecraft__9361497(Minecraft var1) {
+class Minecraft__9361497 implements Callable {
+    Minecraft__9361497(Minecraft var1) {
         this.f_3182187 = var1;
     }
 

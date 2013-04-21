@@ -102,6 +102,11 @@ public class PistonHeadBlock extends Block {
     @Override
     public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         int var8 = var1.getBlockMetadata(var2, var3, var4);
+        float var9 = 0.25F;
+        float var10 = 0.375F;
+        float var11 = 0.625F;
+        float var12 = 0.25F;
+        float var13 = 0.75F;
         switch (getFacing(var8)) {
             case 0:
                 this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
@@ -146,6 +151,7 @@ public class PistonHeadBlock extends Block {
     @Override
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
+        float var6 = 0.25F;
         switch (getFacing(var5)) {
             case 0:
                 this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);

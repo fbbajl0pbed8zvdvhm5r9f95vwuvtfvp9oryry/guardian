@@ -13,12 +13,11 @@ import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.SpawnableEntity;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.entity.decoration.PaintingEntity;
-import net.minecraft.entity.mob.ambient.BatEntity;
-import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.mob.monster.boss.WitherEntity;
-import net.minecraft.entity.mob.water.SquidEntity;
+import net.minecraft.entity.decoration.DecorationEntity;
+import net.minecraft.entity.living.mob.ambient.BatEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
@@ -30,7 +29,7 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
@@ -101,14 +100,12 @@ public class EntityMap {
             this.startTracking(var1, 160, 10, true);
         } else if (var1 instanceof FallingBlockEntity) {
             this.startTracking(var1, 160, 20, true);
-        } else if (var1 instanceof PaintingEntity) {
+        } else if (var1 instanceof DecorationEntity) {
             this.startTracking(var1, 160, Integer.MAX_VALUE, false);
         } else if (var1 instanceof ExperienceOrbEntity) {
             this.startTracking(var1, 160, 20, true);
         } else if (var1 instanceof EnderCrystalEntity) {
             this.startTracking(var1, 256, Integer.MAX_VALUE, false);
-        } else if (var1 instanceof ItemFrameEntity) {
-            this.startTracking(var1, 160, Integer.MAX_VALUE, false);
         }
     }
 

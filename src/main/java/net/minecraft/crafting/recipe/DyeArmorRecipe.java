@@ -2,7 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import java.util.ArrayList;
 import net.minecraft.block.WoolBlock;
-import net.minecraft.entity.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;

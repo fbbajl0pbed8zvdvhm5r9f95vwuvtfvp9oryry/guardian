@@ -103,6 +103,7 @@ public class ParticleManager {
     }
 
     public void renderLit(Entity var1, float var2) {
+        float var3 = (float) (Math.PI / 180.0);
         float var4 = MathHelper.cos(var1.yaw * (float) (Math.PI / 180.0));
         float var5 = MathHelper.sin(var1.yaw * (float) (Math.PI / 180.0));
         float var6 = -var5 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));

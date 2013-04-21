@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
@@ -310,7 +310,7 @@ public abstract class InventoryMenu {
             }
         } else if (var3 == 4 && var6.getCursorItem() == null && var1 >= 0) {
             InventorySlot var17 = (InventorySlot)this.slots.get(var1);
-            if (var17 != null && var17.hasItem()) {
+            if (var17 != null && var17.hasItem() && var17.canPickUp(var4)) {
                 ItemStack var24 = var17.removeItem(var2 == 0 ? 1 : var17.getItem().size);
                 var17.onItemRemoved(var4, var24);
                 var4.dropItem(var24);

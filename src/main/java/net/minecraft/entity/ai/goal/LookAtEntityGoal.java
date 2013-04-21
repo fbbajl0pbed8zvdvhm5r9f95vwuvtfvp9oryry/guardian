@@ -1,8 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class LookAtEntityGoal extends Goal {
     private MobEntity mob;
@@ -66,7 +66,7 @@ public class LookAtEntityGoal extends Goal {
     public void tick() {
         this.mob
             .getLookControl()
-            .lookAt(this.targetEntity.x, this.targetEntity.y + this.targetEntity.getEyeHeight(), this.targetEntity.z, 10.0F, this.mob.verticleLookSpeed());
+            .lookAt(this.targetEntity.x, this.targetEntity.y + this.targetEntity.getEyeHeight(), this.targetEntity.z, 10.0F, this.mob.getLookPitchSpeed());
         this.lookTime--;
     }
 }

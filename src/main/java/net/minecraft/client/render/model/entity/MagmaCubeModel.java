@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 
 @Environment(EnvType.CLIENT)
 public class MagmaCubeModel extends Model {
@@ -38,7 +38,7 @@ public class MagmaCubeModel extends Model {
     }
 
     @Override
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         MagmaCubeEntity var5 = (MagmaCubeEntity)var1;
         float var6 = var5.lastStretch + (var5.stretch - var5.lastStretch) * var4;
         if (var6 < 0.0F) {

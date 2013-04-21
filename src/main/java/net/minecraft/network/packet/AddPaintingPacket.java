@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.decoration.PaintingEntity__Motive;
 import net.minecraft.network.PacketHandler;
@@ -27,7 +27,7 @@ public class AddPaintingPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.motive = readString(var1, PaintingEntity__Motive.SKULL_AND_ROSES_LENGTH);
         this.x = var1.readInt();
@@ -37,7 +37,7 @@ public class AddPaintingPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         writeString(this.motive, var1);
         var1.writeInt(this.x);

@@ -1,8 +1,8 @@
 package net.minecraft.item;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class FoodItem extends Item {

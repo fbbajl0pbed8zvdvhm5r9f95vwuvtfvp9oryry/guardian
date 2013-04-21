@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.Collection;
 import net.minecraft.network.PacketHandler;
@@ -49,7 +49,7 @@ public class TeamPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.name = readString(var1, 16);
         this.action = var1.readByte();
         if (this.action == 0 || this.action == 2) {
@@ -69,7 +69,7 @@ public class TeamPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         writeString(this.name, var1);
         var1.writeByte(this.action);
         if (this.action == 0 || this.action == 2) {

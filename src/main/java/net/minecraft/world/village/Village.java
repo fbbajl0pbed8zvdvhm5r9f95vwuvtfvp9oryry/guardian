@@ -5,10 +5,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Box;
@@ -230,7 +230,7 @@ public class Village {
         return this.doors.isEmpty();
     }
 
-    public void addOrUpdateAttacker(MobEntity var1) {
+    public void addOrUpdateAttacker(LivingEntity var1) {
         for (Village__Attacker var3 : this.attackers) {
             if (var3.attacker == var1) {
                 var3.lastUpdateTick = this.ticks;
@@ -241,7 +241,7 @@ public class Village {
         this.attackers.add(new Village__Attacker(this, var1, this.ticks));
     }
 
-    public MobEntity getNearestAttacker(MobEntity var1) {
+    public LivingEntity getNearestAttacker(LivingEntity var1) {
         double var2 = Double.MAX_VALUE;
         Village__Attacker var4 = null;
 
@@ -257,7 +257,7 @@ public class Village {
         return var4 != null ? var4.attacker : null;
     }
 
-    public PlayerEntity getNearestPlayer(MobEntity var1) {
+    public PlayerEntity getNearestPlayer(LivingEntity var1) {
         double var2 = Double.MAX_VALUE;
         PlayerEntity var4 = null;
 

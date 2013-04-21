@@ -1,7 +1,7 @@
 package net.minecraft.scoreboard.criterion;
 
 import java.util.List;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class HealthCriterion extends GenericCriterion {
@@ -14,10 +14,10 @@ public class HealthCriterion extends GenericCriterion {
         float var2 = 0.0F;
 
         for (PlayerEntity var4 : var1) {
-            int var5 = var4.getHealth();
+            float var5 = var4.getHealth();
             float var6 = var4.getMaxHealth();
-            if (var5 < 0) {
-                var5 = 0;
+            if (var5 < 0.0F) {
+                var5 = 0.0F;
             }
 
             if (var5 > var6) {

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.SkeletonModel;
-import net.minecraft.entity.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 
 public class SwimGoal extends Goal {
     private MobEntity entity;
@@ -8,7 +8,7 @@ public class SwimGoal extends Goal {
     public SwimGoal(MobEntity var1) {
         this.entity = var1;
         this.setControls(4);
-        var1.getPathNavigation().setCanSwim(true);
+        var1.getNavigation().setCanSwim(true);
     }
 
     @Override

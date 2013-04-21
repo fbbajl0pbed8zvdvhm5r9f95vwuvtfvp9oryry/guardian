@@ -2,7 +2,7 @@ package net.minecraft.world.village.trade;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public interface Trader {
     void setCustomer(PlayerEntity playerEntity);

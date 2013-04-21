@@ -2,7 +2,7 @@ package net.minecraft.enchantment;
 
 import java.util.ArrayList;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 
@@ -71,8 +71,8 @@ public abstract class Enchantment {
         return 0;
     }
 
-    public int getExtraDamage(int var1, MobEntity var2) {
-        return 0;
+    public float getExtraDamage(int var1, LivingEntity var2) {
+        return 0.0F;
     }
 
     public boolean isCompatible(Enchantment var1) {

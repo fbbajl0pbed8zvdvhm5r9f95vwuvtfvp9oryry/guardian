@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -205,7 +205,7 @@ public class FishingBobberEntity extends Entity {
 
             if (var3 != null) {
                 if (var3.entity != null) {
-                    if (var3.entity.takeDamage(DamageSource.thrown(this, this.thrower), 0)) {
+                    if (var3.entity.takeDamage(DamageSource.thrown(this, this.thrower), 0.0F)) {
                         this.hookedEntity = var3.entity;
                     }
                 } else {

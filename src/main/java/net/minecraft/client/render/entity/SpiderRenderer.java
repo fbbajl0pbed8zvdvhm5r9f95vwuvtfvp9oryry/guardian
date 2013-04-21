@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.SpiderModel;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.entity.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

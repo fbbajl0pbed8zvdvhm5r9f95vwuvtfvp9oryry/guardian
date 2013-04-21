@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonModel extends ZombieModel {
@@ -32,7 +32,7 @@ public class SkeletonModel extends ZombieModel {
     }
 
     @Override
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         this.aimingBow = ((SkeletonEntity)var1).getType() == 1;
         super.prepare(var1, var2, var3, var4);
     }

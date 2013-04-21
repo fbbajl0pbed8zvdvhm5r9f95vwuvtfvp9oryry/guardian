@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.control;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class MovementControl {
@@ -8,7 +8,7 @@ public class MovementControl {
     private double x;
     private double y;
     private double z;
-    private float speed;
+    private double speed;
     private boolean moving = false;
 
     public MovementControl(MobEntity var1) {
@@ -22,11 +22,11 @@ public class MovementControl {
         return this.moving;
     }
 
-    public float getSpeed() {
+    public double getSpeed() {
         return this.speed;
     }
 
-    public void update(double var1, double var3, double var5, float var7) {
+    public void update(double var1, double var3, double var5, double var7) {
         this.x = var1;
         this.y = var3;
         this.z = var5;
@@ -35,7 +35,7 @@ public class MovementControl {
     }
 
     public void tick() {
-        this.mob.setForwardSpeed(0.0F);
+        this.mob.setForwardsSpeed(0.0F);
         if (this.moving) {
             this.moving = false;
             int var1 = MathHelper.floor(this.mob.shape.minY + 0.5);
@@ -46,7 +46,7 @@ public class MovementControl {
             if (!(var8 < 2.5000003E-7F)) {
                 float var10 = (float)(Math.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
                 this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, var10, 30.0F);
-                this.mob.setSpeed(this.speed * this.mob.getSpeedModifier());
+                this.mob.setSpeed((float)this.speed * this.mob.getMovementSpeed() * this.mob.getSpeedModifier());
                 if (var6 > 0.0 && var2 * var2 + var4 * var4 < 1.0) {
                     this.mob.getJumpControl().setActive();
                 }

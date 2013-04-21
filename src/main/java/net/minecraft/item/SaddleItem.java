@@ -1,7 +1,8 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class SaddleItem extends Item {
     public SaddleItem(int var1) {
@@ -11,11 +12,11 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean interact(ItemStack var1, MobEntity var2) {
-        if (var2 instanceof PigEntity) {
-            PigEntity var3 = (PigEntity)var2;
-            if (!var3.isSaddled() && !var3.isBaby()) {
-                var3.setSaddled(true);
+    public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
+        if (var3 instanceof PigEntity) {
+            PigEntity var4 = (PigEntity)var3;
+            if (!var4.isSaddled() && !var4.isBaby()) {
+                var4.setSaddled(true);
                 var1.size--;
             }
 
@@ -26,8 +27,8 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean attack(ItemStack var1, MobEntity var2, MobEntity var3) {
-        this.interact(var1, var2);
+    public boolean attack(ItemStack var1, LivingEntity var2, LivingEntity var3) {
+        this.interact(var1, null, var2);
         return true;
     }
 }

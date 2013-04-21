@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.model.entity.IronGolemModel;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.entity.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

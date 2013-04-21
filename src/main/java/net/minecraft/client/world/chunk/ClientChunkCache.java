@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -58,6 +58,10 @@ public class ClientChunkCache implements ChunkSource {
     @Override
     public boolean save(boolean var1, ProgressListener var2) {
         return true;
+    }
+
+    @Override
+    public void flush() {
     }
 
     @Override

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketHandler;
@@ -27,7 +27,7 @@ public class WorldEventPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.event = var1.readInt();
         this.x = var1.readInt();
         this.y = var1.readByte() & 255;
@@ -37,7 +37,7 @@ public class WorldEventPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.event);
         var1.writeInt(this.x);
         var1.writeByte(this.y & 0xFF);

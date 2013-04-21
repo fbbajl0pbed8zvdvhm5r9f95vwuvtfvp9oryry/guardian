@@ -20,7 +20,7 @@ import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.dedicated.DedicatedConnectionListener;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.StringUtils;
 
 public class ServerLoginNetworkHandler extends PacketHandler {
@@ -72,8 +72,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 60) {
-                if (var1.getVersion() > 60) {
+            if (var1.getVersion() != 62) {
+                if (var1.getVersion() > 62) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -145,7 +145,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             PlayerManager var2 = this.server.getPlayerManager();
             String var3 = null;
             if (var1.ping == 1) {
-                for (Object var6 : Arrays.asList(1, 60, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 62, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {

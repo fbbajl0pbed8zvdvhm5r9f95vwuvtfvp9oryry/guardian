@@ -11,7 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
-import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.gui.BossBar;
@@ -22,10 +22,11 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -38,7 +39,7 @@ import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
-import org.lwjgl.util.glu.GLU;
+import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class GameRenderer {
@@ -199,11 +200,14 @@ public class GameRenderer {
                                 this.targetEntity = var14;
                                 var11 = 0.0;
                             }
-                        } else if (var17 != null) {
-                            double var18 = var6.distanceTo(var17.facePos);
-                            if (var18 < var11 || var11 == 0.0) {
-                                this.targetEntity = var14;
-                                var11 = var18;
+                        } else {
+                            Vec3d var18 = var16.m_3770184(var6, var8);
+                            if (var18 != null) {
+                                double var19 = var6.distanceTo(var18);
+                                if (var19 < var11 || var11 == 0.0) {
+                                    this.targetEntity = var14;
+                                    var11 = var19;
+                                }
                             }
                         }
                     }
@@ -211,8 +215,8 @@ public class GameRenderer {
 
                 if (this.targetEntity != null && (var11 < var4 || this.minecraft.crosshairTarget == null)) {
                     this.minecraft.crosshairTarget = new HitResult(this.targetEntity);
-                    if (this.targetEntity instanceof MobEntity) {
-                        this.minecraft.targetEntity = (MobEntity)this.targetEntity;
+                    if (this.targetEntity instanceof LivingEntity) {
+                        this.minecraft.targetEntity = (LivingEntity)this.targetEntity;
                     }
                 }
             }
@@ -245,7 +249,7 @@ public class GameRenderer {
             var4 *= this.lastFov + (this.movementFovMultiplier - this.lastFov) * var1;
         }
 
-        if (var3.getHealth() <= 0) {
+        if (var3.getHealth() <= 0.0F) {
             float var5 = var3.deathTicks + var1;
             var4 /= (1.0F - 500.0F / (var5 + 500.0F)) * 2.0F + 1.0F;
         }
@@ -259,9 +263,9 @@ public class GameRenderer {
     }
 
     private void applyHurtCam(float var1) {
-        MobEntity var2 = this.minecraft.camera;
+        LivingEntity var2 = this.minecraft.camera;
         float var3 = var2.damagedTimer - var1;
-        if (var2.getHealth() <= 0) {
+        if (var2.getHealth() <= 0.0F) {
             float var4 = var2.deathTicks + var1;
             GL11.glRotatef(40.0F - 8000.0F / (var4 + 200.0F), 0.0F, 0.0F, 1.0F);
         }
@@ -291,7 +295,7 @@ public class GameRenderer {
     }
 
     private void transformCamera(float var1) {
-        MobEntity var2 = this.minecraft.camera;
+        LivingEntity var2 = this.minecraft.camera;
         float var3 = var2.eyeHeight - 1.62F;
         double var4 = var2.lastX + (var2.x - var2.lastX) * var1;
         double var6 = var2.lastY + (var2.y - var2.lastY) * var1 - var3;
@@ -391,7 +395,7 @@ public class GameRenderer {
             GL11.glScaled(this.zoom, this.zoom, 1.0);
         }
 
-        GLU.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+        Project.gluPerspective(this.getFov(var1, true), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
         if (this.minecraft.interactionManager.hidesGui()) {
             float var4 = 0.6666667F;
             GL11.glScalef(1.0F, var4, 1.0F);
@@ -461,7 +465,7 @@ public class GameRenderer {
                 GL11.glScaled(this.zoom, this.zoom, 1.0);
             }
 
-            GLU.gluPerspective(this.getFov(var1, false), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
+            Project.gluPerspective(this.getFov(var1, false), (float)this.minecraft.width / this.minecraft.height, 0.05F, this.renderDistance * 2.0F);
             if (this.minecraft.interactionManager.hidesGui()) {
                 float var4 = 0.6666667F;
                 GL11.glScalef(1.0F, var4, 1.0F);
@@ -764,7 +768,7 @@ public class GameRenderer {
 
         this.minecraft.profiler.swap("pick");
         this.pick(var1);
-        MobEntity var4 = this.minecraft.camera;
+        LivingEntity var4 = this.minecraft.camera;
         WorldRenderer var5 = this.minecraft.worldRenderer;
         ParticleManager var6 = this.minecraft.particleManager;
         double var7 = var4.prevX + (var4.x - var4.prevX) * var1;
@@ -957,7 +961,7 @@ public class GameRenderer {
 
         if (var1 != 0.0F) {
             this.random.setSeed(this.ticks * 312987231L);
-            MobEntity var2 = this.minecraft.camera;
+            LivingEntity var2 = this.minecraft.camera;
             ClientWorld var3 = this.minecraft.world;
             int var4 = MathHelper.floor(var2.x);
             int var5 = MathHelper.floor(var2.y);
@@ -1033,7 +1037,7 @@ public class GameRenderer {
                 }
             }
 
-            MobEntity var41 = this.minecraft.camera;
+            LivingEntity var41 = this.minecraft.camera;
             ClientWorld var42 = this.minecraft.world;
             int var43 = MathHelper.floor(var41.x);
             int var44 = MathHelper.floor(var41.y);
@@ -1173,7 +1177,7 @@ public class GameRenderer {
 
     private void setupClearColor(float var1) {
         ClientWorld var2 = this.minecraft.world;
-        MobEntity var3 = this.minecraft.camera;
+        LivingEntity var3 = this.minecraft.camera;
         float var4 = 1.0F / (4 - this.minecraft.options.viewDistance);
         var4 = 1.0F - (float)Math.pow(var4, 0.25);
         Vec3d var5 = var2.getSkyColor(this.minecraft.camera, var1);
@@ -1231,19 +1235,20 @@ public class GameRenderer {
             this.fogGreen = (float)var13.y;
             this.fogBlue = (float)var13.z;
         } else if (var26 != 0 && Block.BY_ID[var26].material == Material.WATER) {
-            this.fogRed = 0.02F;
-            this.fogGreen = 0.02F;
-            this.fogBlue = 0.2F;
+            float var27 = EnchantmentHelper.getRespirationLevel(var3) * 0.2F;
+            this.fogRed = 0.02F + var27;
+            this.fogGreen = 0.02F + var27;
+            this.fogBlue = 0.2F + var27;
         } else if (var26 != 0 && Block.BY_ID[var26].material == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
         }
 
-        float var27 = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * var1;
-        this.fogRed *= var27;
-        this.fogGreen *= var27;
-        this.fogBlue *= var27;
+        float var28 = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * var1;
+        this.fogRed *= var28;
+        this.fogGreen *= var28;
+        this.fogBlue *= var28;
         double var14 = (var3.prevY + (var3.y - var3.prevY) * var1) * var2.dimension.getFogSize();
         if (var3.hasStatusEffect(StatusEffect.BLINDNESS)) {
             int var16 = var3.getEffectInstance(StatusEffect.BLINDNESS).getDuration();
@@ -1266,14 +1271,14 @@ public class GameRenderer {
         }
 
         if (this.skyDarkness > 0.0F) {
-            float var29 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
-            this.fogRed = this.fogRed * (1.0F - var29) + this.fogRed * 0.7F * var29;
-            this.fogGreen = this.fogGreen * (1.0F - var29) + this.fogGreen * 0.6F * var29;
-            this.fogBlue = this.fogBlue * (1.0F - var29) + this.fogBlue * 0.6F * var29;
+            float var30 = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * var1;
+            this.fogRed = this.fogRed * (1.0F - var30) + this.fogRed * 0.7F * var30;
+            this.fogGreen = this.fogGreen * (1.0F - var30) + this.fogGreen * 0.6F * var30;
+            this.fogBlue = this.fogBlue * (1.0F - var30) + this.fogBlue * 0.6F * var30;
         }
 
         if (var3.hasStatusEffect(StatusEffect.NIGHTVISION)) {
-            float var30 = this.getNightVisionScale(this.minecraft.player, var1);
+            float var31 = this.getNightVisionScale(this.minecraft.player, var1);
             float var17 = 1.0F / this.fogRed;
             if (var17 > 1.0F / this.fogGreen) {
                 var17 = 1.0F / this.fogGreen;
@@ -1283,17 +1288,17 @@ public class GameRenderer {
                 var17 = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - var30) + this.fogRed * var17 * var30;
-            this.fogGreen = this.fogGreen * (1.0F - var30) + this.fogGreen * var17 * var30;
-            this.fogBlue = this.fogBlue * (1.0F - var30) + this.fogBlue * var17 * var30;
+            this.fogRed = this.fogRed * (1.0F - var31) + this.fogRed * var17 * var31;
+            this.fogGreen = this.fogGreen * (1.0F - var31) + this.fogGreen * var17 * var31;
+            this.fogBlue = this.fogBlue * (1.0F - var31) + this.fogBlue * var17 * var31;
         }
 
         if (this.minecraft.options.anaglyph) {
-            float var31 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
-            float var32 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
+            float var32 = (this.fogRed * 30.0F + this.fogGreen * 59.0F + this.fogBlue * 11.0F) / 100.0F;
+            float var33 = (this.fogRed * 30.0F + this.fogGreen * 70.0F) / 100.0F;
             float var18 = (this.fogRed * 30.0F + this.fogBlue * 70.0F) / 100.0F;
-            this.fogRed = var31;
-            this.fogGreen = var32;
+            this.fogRed = var32;
+            this.fogGreen = var33;
             this.fogBlue = var18;
         }
 
@@ -1301,7 +1306,7 @@ public class GameRenderer {
     }
 
     private void setupFog(int var1, float var2) {
-        MobEntity var3 = this.minecraft.camera;
+        LivingEntity var3 = this.minecraft.camera;
         boolean var4 = false;
         if (var3 instanceof PlayerEntity) {
             var4 = ((PlayerEntity)var3).abilities.creativeMode;
@@ -1357,7 +1362,7 @@ public class GameRenderer {
                 if (var3.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
                     GL11.glFogf(2914, 0.05F);
                 } else {
-                    GL11.glFogf(2914, 0.1F);
+                    GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
                 }
 
                 float var15 = 0.4F;

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.QuadrupedModel;
-import net.minecraft.entity.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

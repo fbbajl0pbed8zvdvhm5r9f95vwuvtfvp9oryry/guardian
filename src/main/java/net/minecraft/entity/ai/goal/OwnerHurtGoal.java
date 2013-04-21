@@ -1,11 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
 public class OwnerHurtGoal extends TrackTargetGoal {
     TameableEntity pet;
-    MobEntity target;
+    LivingEntity target;
 
     public OwnerHurtGoal(TameableEntity var1) {
         super(var1, 32.0F, false);
@@ -19,7 +19,7 @@ public class OwnerHurtGoal extends TrackTargetGoal {
             return false;
         }
 
-        MobEntity var1 = this.pet.getOwner();
+        LivingEntity var1 = this.pet.getOwner();
         if (var1 == null) {
             return false;
         }

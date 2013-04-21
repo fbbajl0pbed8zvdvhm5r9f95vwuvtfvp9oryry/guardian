@@ -27,19 +27,21 @@ public class StatsSyncer {
     private int saveUnsentCooldown = 0;
 
     public StatsSyncer(Session var1, PlayerStats var2, File var3) {
-        this.unsentStatsFile = new File(var3, "stats_" + var1.username.toLowerCase() + "_unsent.dat");
-        this.statsFile = new File(var3, "stats_" + var1.username.toLowerCase() + ".dat");
-        this.oldUnsentStatsFile = new File(var3, "stats_" + var1.username.toLowerCase() + "_unsent.old");
-        this.oldStatsFile = new File(var3, "stats_" + var1.username.toLowerCase() + ".old");
-        this.tempUnsentStatsFile = new File(var3, "stats_" + var1.username.toLowerCase() + "_unsent.tmp");
-        this.tempStatsFile = new File(var3, "stats_" + var1.username.toLowerCase() + ".tmp");
-        if (!var1.username.toLowerCase().equals(var1.username)) {
-            this.renameFile(var3, "stats_" + var1.username + "_unsent.dat", this.unsentStatsFile);
-            this.renameFile(var3, "stats_" + var1.username + ".dat", this.statsFile);
-            this.renameFile(var3, "stats_" + var1.username + "_unsent.old", this.oldUnsentStatsFile);
-            this.renameFile(var3, "stats_" + var1.username + ".old", this.oldStatsFile);
-            this.renameFile(var3, "stats_" + var1.username + "_unsent.tmp", this.tempUnsentStatsFile);
-            this.renameFile(var3, "stats_" + var1.username + ".tmp", this.tempStatsFile);
+        String var4 = var1.getUsername();
+        String var5 = var4.toLowerCase();
+        this.unsentStatsFile = new File(var3, "stats_" + var5 + "_unsent.dat");
+        this.statsFile = new File(var3, "stats_" + var5 + ".dat");
+        this.oldUnsentStatsFile = new File(var3, "stats_" + var5 + "_unsent.old");
+        this.oldStatsFile = new File(var3, "stats_" + var5 + ".old");
+        this.tempUnsentStatsFile = new File(var3, "stats_" + var5 + "_unsent.tmp");
+        this.tempStatsFile = new File(var3, "stats_" + var5 + ".tmp");
+        if (!var5.equals(var4)) {
+            this.renameFile(var3, "stats_" + var4 + "_unsent.dat", this.unsentStatsFile);
+            this.renameFile(var3, "stats_" + var4 + ".dat", this.statsFile);
+            this.renameFile(var3, "stats_" + var4 + "_unsent.old", this.oldUnsentStatsFile);
+            this.renameFile(var3, "stats_" + var4 + ".old", this.oldStatsFile);
+            this.renameFile(var3, "stats_" + var4 + "_unsent.tmp", this.tempUnsentStatsFile);
+            this.renameFile(var3, "stats_" + var4 + ".tmp", this.tempStatsFile);
         }
 
         this.statHandler = var2;
@@ -100,7 +102,7 @@ public class StatsSyncer {
         PrintWriter var5 = new PrintWriter(new FileWriter(var3, false));
 
         try {
-            var5.print(PlayerStats.serialize(this.session.username, "local", var1));
+            var5.print(PlayerStats.serialize(this.session.getUsername(), "local", var1));
         } finally {
             var5.close();
         }

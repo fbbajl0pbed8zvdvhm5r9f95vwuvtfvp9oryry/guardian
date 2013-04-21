@@ -1,7 +1,7 @@
 package net.minecraft.world.biome;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 
 public class MushroomBiome extends Biome {
     public MushroomBiome(int var1) {

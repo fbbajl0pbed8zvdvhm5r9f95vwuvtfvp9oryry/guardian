@@ -1,12 +1,12 @@
 package net.minecraft.server.world;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.BlockMiningProgressPacket;
 import net.minecraft.network.packet.SoundEventPacket;
 import net.minecraft.network.packet.WorldEventPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.WorldEventListener;
 
 public class ServerWorldEventListener implements WorldEventListener {

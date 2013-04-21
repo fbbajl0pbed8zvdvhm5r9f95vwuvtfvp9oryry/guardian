@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 
 @Environment(EnvType.CLIENT)
 final class HttpUtil__7458415 implements Runnable {
@@ -37,7 +38,7 @@ final class HttpUtil__7458415 implements Runnable {
             try {
                 byte[] var4 = new byte[4096];
                 URL var5 = new URL(this.f_3575589);
-                var1 = var5.openConnection();
+                var1 = var5.openConnection(MinecraftServer.getInstance().getProxy());
                 float var6 = 0.0F;
                 float var7 = this.f_1997651.entrySet().size();
 
