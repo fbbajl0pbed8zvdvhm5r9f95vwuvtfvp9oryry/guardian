@@ -7,7 +7,9 @@ import java.net.Proxy;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import javax.imageio.ImageIO;
@@ -196,8 +198,15 @@ public class Minecraft implements SnooperPopulator {
     }
 
     public void gameCrashed(CrashReport var1) {
-        this.crashed = true;
-        System.out.println(var1);
+        File var2 = new File(getInstance().gameDir, "crash-reports");
+        File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
+        if (var1.writeToFile(var3, this.getLogger())) {
+            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
+            System.exit(-1);
+        } else {
+            System.out.println("#@?@# Game crashed! Crash report could not be saved. #@?@#");
+            System.exit(-2);
+        }
     }
 
     public void setStartupServer(String var1, int var2) {
@@ -228,22 +237,8 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w16a");
+        Display.setTitle("Minecraft 13w16b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
-
-        try {
-            Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var5) {
-            var5.printStackTrace();
-
-            try {
-                Thread.sleep(1000L);
-            } catch (InterruptedException var4) {
-            }
-
-            this.updateDisplayMode();
-            Display.create();
-        }
 
         try {
             Display.setIcon(
@@ -252,8 +247,22 @@ public class Minecraft implements SnooperPopulator {
                     this.readImageBuffer(new File(this.gameDir, "assets/icons/icon_32x32.png"))
                 }
             );
-        } catch (IOException var3) {
-            var3.printStackTrace();
+        } catch (IOException var5) {
+            var5.printStackTrace();
+        }
+
+        try {
+            Display.create(new PixelFormat().withDepthBits(24));
+        } catch (LWJGLException var4) {
+            var4.printStackTrace();
+
+            try {
+                Thread.sleep(1000L);
+            } catch (InterruptedException var3) {
+            }
+
+            this.updateDisplayMode();
+            Display.create();
         }
 
         GLX.init();

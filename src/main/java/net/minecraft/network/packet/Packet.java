@@ -253,6 +253,7 @@ public abstract class Packet {
         register(24, true, false, AddMobPacket.class);
         register(25, true, false, AddPaintingPacket.class);
         register(26, true, false, AddExperienceOrbPacket.class);
+        register(27, false, true, PlayerInputPacket.class);
         register(28, true, false, EntityVelocityPacket.class);
         register(29, true, false, RemoveEntitiesPacket.class);
         register(30, true, false, EntityMovePacket.class);

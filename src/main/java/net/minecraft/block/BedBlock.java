@@ -202,7 +202,9 @@ public class BedBlock extends HorizontalFacingBlock {
 
             for (int var12 = var8; var12 <= var10; var12++) {
                 for (int var13 = var9; var13 <= var11; var13++) {
-                    if (var0.hasSolidTop(var12, var2 - 1, var13) && var0.isAir(var12, var2, var13) && var0.isAir(var12, var2 + 1, var13)) {
+                    if (var0.hasSolidTop(var12, var2 - 1, var13)
+                        && !var0.getMaterial(var12, var2, var13).isSolidBlocking()
+                        && !var0.getMaterial(var12, var2 + 1, var13).isSolidBlocking()) {
                         if (var4 <= 0) {
                             return new Vec3i(var12, var2, var13);
                         }

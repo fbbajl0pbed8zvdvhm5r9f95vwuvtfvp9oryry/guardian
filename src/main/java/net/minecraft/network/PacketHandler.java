@@ -1,7 +1,5 @@
 package net.minecraft.network;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.network.packet.AddExperienceOrbPacket;
 import net.minecraft.network.packet.AddGlobalEntityPacket;
@@ -266,7 +264,6 @@ public abstract class PacketHandler {
         this.handleUnknownPacket(var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public void handlePlayerInput(PlayerInputPacket var1) {
         this.handleUnknownPacket(var1);
     }

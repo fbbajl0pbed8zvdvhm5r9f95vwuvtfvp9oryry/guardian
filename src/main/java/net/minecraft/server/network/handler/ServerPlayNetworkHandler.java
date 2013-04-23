@@ -5,8 +5,6 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -130,10 +128,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void handlePlayerInput(PlayerInputPacket var1) {
-        this.player.setPlayerInput(var1.getSidewaysSpeed(), var1.getForwardSpeed(), var1.getJumping(), var1.getSneaking(), var1.m_9153816(), var1.m_6548874());
+        this.player.setPlayerInput(var1.getSidewaysSpeed(), var1.getForwardSpeed(), var1.getJumping(), var1.getSneaking());
     }
 
     @Override

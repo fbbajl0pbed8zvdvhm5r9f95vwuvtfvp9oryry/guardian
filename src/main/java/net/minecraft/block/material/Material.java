@@ -18,6 +18,7 @@ public class Material {
     public static final Material FIRE = new AirMaterial(MapColor.AIR).setDestroyOnPistonMove();
     public static final Material SAND = new Material(MapColor.SAND);
     public static final Material DECORATION = new PlantMaterial(MapColor.AIR).setDestroyOnPistonMove();
+    public static final Material CARPET = new PlantMaterial(MapColor.WEB).setFlammable();
     public static final Material GLASS = new Material(MapColor.AIR).setTranslucent().setCanBeBrokenInAdventureMode();
     public static final Material REDSTONE_LAMP = new Material(MapColor.AIR).setCanBeBrokenInAdventureMode();
     public static final Material TNT = new Material(MapColor.LAVA).setFlammable().setTranslucent();

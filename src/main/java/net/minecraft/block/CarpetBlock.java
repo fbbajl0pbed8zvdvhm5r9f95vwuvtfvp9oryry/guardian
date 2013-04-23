@@ -14,7 +14,7 @@ import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
     protected CarpetBlock(int var1) {
-        super(var1, Material.WOOL);
+        super(var1, Material.CARPET);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);

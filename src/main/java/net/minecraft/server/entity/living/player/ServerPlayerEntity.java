@@ -8,8 +8,6 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
@@ -569,14 +567,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.menu = this.playerMenu;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setPlayerInput(float var1, float var2, boolean var3, boolean var4, float var5, float var6) {
-        this.sidewaysSpeed = var1;
-        this.forwardSpeed = var2;
+    public void setPlayerInput(float var1, float var2, boolean var3, boolean var4) {
+        if (var1 >= -1.0F && var1 <= 1.0F) {
+            this.sidewaysSpeed = var1;
+        }
+
+        if (var2 >= -1.0F && var2 <= 1.0F) {
+            this.forwardSpeed = var2;
+        }
+
         this.jumping = var3;
         this.setSneaking(var4);
-        this.pitch = var5;
-        this.yaw = var6;
     }
 
     @Override

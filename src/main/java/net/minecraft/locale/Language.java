@@ -162,17 +162,19 @@ public class Language {
             var1 = var1.substring(0, var3);
         }
 
-        this.languageFilePaths.put(var1, var2);
-        Properties var4 = new Properties();
+        if (!var1.equals("en_US")) {
+            this.languageFilePaths.put(var1, var2);
+            Properties var4 = new Properties();
 
-        try {
-            this.loadTranslations(var4, var1);
-            this.languageNames.put(var1, String.format("%s (%s)", var4.getProperty("language.name"), var1));
-        } catch (IOException var6) {
-        }
+            try {
+                this.loadTranslations(var4, var1);
+                this.languageNames.put(var1, String.format("%s (%s)", var4.getProperty("language.name"), var1));
+            } catch (IOException var6) {
+            }
 
-        if (var1.contains(this.currentCode)) {
-            this.loadLanguage(this.currentCode, true);
+            if (var1.contains(this.currentCode)) {
+                this.loadLanguage(this.currentCode, true);
+            }
         }
     }
 }

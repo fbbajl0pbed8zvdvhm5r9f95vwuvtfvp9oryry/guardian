@@ -58,12 +58,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             super.tick();
             if (this.isRiding()) {
                 this.networkHandler.sendPacket(new PlayerMovePacket__Angles(this.yaw, this.pitch, this.onGround));
-                this.networkHandler
-                    .sendPacket(
-                        new PlayerInputPacket(
-                            this.input.movementSideways, this.input.movementForward, this.input.jumping, this.input.sneaking, this.pitch, this.yaw
-                        )
-                    );
+                this.networkHandler.sendPacket(new PlayerInputPacket(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
             } else {
                 this.sendMovement();
             }

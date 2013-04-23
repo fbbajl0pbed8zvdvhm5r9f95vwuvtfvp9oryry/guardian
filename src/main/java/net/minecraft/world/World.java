@@ -22,6 +22,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
@@ -2393,7 +2394,7 @@ public abstract class World implements WorldView {
 
         for (int var3 = 0; var3 < this.entities.size(); var3++) {
             Entity var4 = (Entity)this.entities.get(var3);
-            if (var1.isAssignableFrom(var4.getClass())) {
+            if ((!(var4 instanceof MobEntity) || !((MobEntity)var4).isPersistent()) && var1.isAssignableFrom(var4.getClass())) {
                 var2++;
             }
         }

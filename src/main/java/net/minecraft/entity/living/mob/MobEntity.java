@@ -730,6 +730,10 @@ public abstract class MobEntity extends LivingEntity {
         return this.hasCustomName() ? this.getCustomName() : super.getName();
     }
 
+    public void setPersistent() {
+        this.persistent = true;
+    }
+
     public void setCustomName(String var1) {
         this.syncedData.update(10, var1);
     }
@@ -750,14 +754,14 @@ public abstract class MobEntity extends LivingEntity {
         return this.syncedData.getByte(11) == 1;
     }
 
+    public void setInventoryDropChances(int var1, float var2) {
+        this.inventoryDropChances[var1] = var2;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.getCustomNameVisibility();
-    }
-
-    public void setInventoryDropChances(int var1, float var2) {
-        this.inventoryDropChances[var1] = var2;
     }
 
     public boolean canPickupLoot() {
@@ -863,6 +867,10 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.leashNbt = null;
+    }
+
+    public boolean isPersistent() {
+        return this.persistent;
     }
 }
 

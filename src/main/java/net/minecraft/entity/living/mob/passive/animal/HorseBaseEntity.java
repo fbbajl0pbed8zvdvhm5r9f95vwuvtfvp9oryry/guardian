@@ -928,7 +928,7 @@ public class HorseBaseEntity extends AnimalEntity {
 
     private void dropSaddle(HorseBaseEntity var1, World var2) {
         if (var1.isSaddled() && !var2.isMultiplayer) {
-            ItemEntity var3 = new ItemEntity(var2, var1.x, var1.y, var1.z, new ItemStack(Item.SADDLE, 1));
+            ItemEntity var3 = new ItemEntity(var2, var1.x, var1.y, var1.z, new ItemStack(Item.HORSE_SADDLE, 1));
             float var4 = 0.05F;
             var3.velocityX = (float)var2.random.nextGaussian() * var4;
             var3.velocityY = (float)var2.random.nextGaussian() * var4 + 0.2F;

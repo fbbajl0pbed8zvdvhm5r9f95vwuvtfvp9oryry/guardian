@@ -200,6 +200,7 @@ public class Item {
     public static Item GOLDEN_HORSE_ARMOR = new HorseArmorItem(162).setKey("horsearmorgold");
     public static Item DIAMOND_HORSE_ARMOR = new HorseArmorItem(163).setKey("horsearmordiamond");
     public static Item LEAD = new LeadItem(164).setKey("leash");
+    public static Item NAME_TAG = new NameTagItem(165).setKey("nameTag");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record");
     public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setKey("record");
     public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setKey("record");
