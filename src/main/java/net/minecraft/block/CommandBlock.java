@@ -77,5 +77,10 @@ public class CommandBlock extends BlockWithBlockEntity {
             var7.setName(var6.getHoverName());
         }
     }
+
+    @Override
+    protected boolean hasSilkTouchDrops() {
+        return false;
+    }
 }
 

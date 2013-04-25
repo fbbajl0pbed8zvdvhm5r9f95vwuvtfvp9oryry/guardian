@@ -15,7 +15,7 @@ public class Achievements {
     public static AchievementStat GET_LOG = new AchievementStat(1, "mineWood", 2, 1, Block.LOG, OPEN_INVENTORY).register();
     public static AchievementStat CRAFT_CRAFTING_TABLE = new AchievementStat(2, "buildWorkBench", 4, -1, Block.CRAFTING_TABLE, GET_LOG).register();
     public static AchievementStat CRAFT_PICKAXE = new AchievementStat(3, "buildPickaxe", 4, 2, Item.WOODEN_PICKAXE, CRAFT_CRAFTING_TABLE).register();
-    public static AchievementStat CRAFT_FURNACE = new AchievementStat(4, "buildFurnace", 3, 4, Block.LIT_FURNACE, CRAFT_PICKAXE).register();
+    public static AchievementStat CRAFT_FURNACE = new AchievementStat(4, "buildFurnace", 3, 4, Block.FURNACE, CRAFT_PICKAXE).register();
     public static AchievementStat GET_IRON_INGOT = new AchievementStat(5, "acquireIron", 1, 4, Item.IRON_INGOT, CRAFT_FURNACE).register();
     public static AchievementStat CRAFT_WOODEN_HOE = new AchievementStat(6, "buildHoe", 2, -3, Item.WOODEN_HOE, CRAFT_CRAFTING_TABLE).register();
     public static AchievementStat CRAFT_BREAD = new AchievementStat(7, "makeBread", -1, -3, Item.BREAD, CRAFT_WOODEN_HOE).register();

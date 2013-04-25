@@ -38,7 +38,7 @@ public class DyeRecipes {
         );
 
         for (int var3 = 0; var3 < 16; var3++) {
-            var1.registerShaped(new ItemStack(Block.CARPET, 1, var3), "##", '#', new ItemStack(Block.WOOL, 1, var3));
+            var1.registerShaped(new ItemStack(Block.CARPET, 3, var3), "##", '#', new ItemStack(Block.WOOL, 1, var3));
         }
     }
 }

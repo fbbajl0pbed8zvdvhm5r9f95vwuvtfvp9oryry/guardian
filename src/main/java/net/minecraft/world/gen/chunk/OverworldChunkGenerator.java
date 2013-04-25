@@ -363,7 +363,7 @@ public class OverworldChunkGenerator implements ChunkSource {
             this.witchHut.place(this.world, this.random, var2, var3);
         }
 
-        if (!var11 && this.random.nextInt(4) == 0) {
+        if (var6 != Biome.DESERT && var6 != Biome.DESERT_HILLS && !var11 && this.random.nextInt(4) == 0) {
             int var12 = var4 + this.random.nextInt(16) + 8;
             int var13 = this.random.nextInt(128);
             int var14 = var5 + this.random.nextInt(16) + 8;

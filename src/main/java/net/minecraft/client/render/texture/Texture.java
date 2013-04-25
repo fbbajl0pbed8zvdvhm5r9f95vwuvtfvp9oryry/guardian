@@ -198,6 +198,14 @@ public class Texture {
         }
     }
 
+    public void m_9873575(int var1, int var2, Texture var3) {
+        GL11.glBindTexture(this.glTarget, this.glId);
+        GL11.glTexSubImage2D(
+            this.glTarget, 0, var1, var2, var3.getWidth(), var3.getHeight(), this.glTexFormat, 5121, (ByteBuffer)((Buffer)var3.getPixels()).position(0)
+        );
+        this.uploaded = true;
+    }
+
     public void transferFromImage(BufferedImage var1) {
         if (this.glTarget != 32879) {
             int var2 = var1.getWidth();

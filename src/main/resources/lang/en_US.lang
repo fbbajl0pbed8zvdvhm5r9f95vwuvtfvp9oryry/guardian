@@ -418,6 +418,7 @@ tile.woolCarpet.white.name=Carpet
 tile.ice.name=Ice
 tile.cactus.name=Cactus
 tile.clay.name=Clay
+tile.clayHardened.name=Hardened Clay
 tile.reeds.name=Sugar cane
 tile.jukebox.name=Jukebox
 tile.fence.name=Fence

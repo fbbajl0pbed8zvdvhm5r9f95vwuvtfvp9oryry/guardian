@@ -100,10 +100,6 @@ public class TitleScreen extends Screen {
             this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
             this.warningInfoLink = "http://tinyurl.com/javappc";
         }
-
-        if (this.outdatedGpuWarning.length() == 0) {
-            new Thread(new TitleScreen__8960339(this), "1.6 Update Check Thread").start();
-        }
     }
 
     @Override
@@ -419,7 +415,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w16b";
+        String var9 = "Minecraft 13w17a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

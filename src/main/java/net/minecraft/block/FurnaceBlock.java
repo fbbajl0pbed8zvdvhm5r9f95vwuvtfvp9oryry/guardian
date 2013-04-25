@@ -226,5 +226,11 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Block.FURNACE.id;
+    }
 }
 

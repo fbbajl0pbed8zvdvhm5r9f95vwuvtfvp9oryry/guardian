@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Lists;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -75,6 +76,8 @@ import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.FileLogger;
 import net.minecraft.util.Logger;
+import net.minecraft.util.Utils;
+import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -103,6 +106,7 @@ import org.lwjgl.util.glu.GLU;
 @Environment(EnvType.CLIENT)
 public class Minecraft implements SnooperPopulator {
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
+    private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final Logger logger;
     private ServerListEntry currentServerEntry;
     private static Minecraft INSTANCE;
@@ -237,7 +241,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w16b");
+        Display.setTitle("Minecraft 13w17a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -337,21 +341,23 @@ public class Minecraft implements SnooperPopulator {
         HashSet var1 = new HashSet();
         Collections.addAll(var1, Display.getAvailableDisplayModes());
         DisplayMode var2 = Display.getDesktopDisplayMode();
-        if (!var1.contains(var2)) {
-            boolean var3 = false;
+        if (!var1.contains(var2) && Utils.getOS().equals(Utils__OS.MACOS)) {
+            for (DisplayMode var4 : DISPLAY_MODES) {
+                boolean var5 = false;
 
-            for (DisplayMode var5 : var1) {
-                if (var5.getWidth() == 2880 && var5.getHeight() == 1800) {
-                    var3 = true;
-                    break;
-                }
-            }
-
-            if (var3) {
                 for (DisplayMode var7 : var1) {
-                    if (var7.getWidth() == 1440 && var7.getHeight() == 900) {
-                        var2 = var7;
+                    if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
+                        var5 = true;
                         break;
+                    }
+                }
+
+                if (var5) {
+                    for (DisplayMode var9 : var1) {
+                        if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
+                            var2 = var9;
+                            break;
+                        }
                     }
                 }
             }

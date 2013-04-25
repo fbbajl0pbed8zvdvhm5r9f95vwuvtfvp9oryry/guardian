@@ -50,6 +50,9 @@ public class ConfigureRealmsServerScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.nameField.keyPressed(var1, var2);
+        if (var1 == '\r') {
+            this.buttonClicked(this.resetButton);
+        }
     }
 
     @Override

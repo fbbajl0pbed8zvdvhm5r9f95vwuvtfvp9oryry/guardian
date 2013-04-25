@@ -266,6 +266,11 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void m_9735897(RealmsServer var1) {
+        if (var1.serverName.equals("")) {
+            var1.serverName = Formatting.GRAY + "" + 0;
+        }
+
+        var1.serverId = 64;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -309,7 +314,7 @@ public class RealmsMainScreen extends Screen {
                     }
                 } else {
                     var1.f_7995000 = "???";
-                    var1.serverId = 64;
+                    var1.serverId = 65;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -332,7 +337,7 @@ public class RealmsMainScreen extends Screen {
                 }
 
                 var1.f_7995000 = "1.3";
-                var1.serverId = 62;
+                var1.serverId = 63;
             }
         } finally {
             try {

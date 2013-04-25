@@ -407,6 +407,12 @@ public class Block {
         .setKey("hayBlock")
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     public static final Block CARPET = new CarpetBlock(171).setStrength(0.1F).setSounds(CLOTH_SOUNDS).setKey("woolCarpet").setOpacity(0);
+    public static final Block HARDENED_CLAY = new Block(172, Material.STONE)
+        .setStrength(1.25F)
+        .setBlastResistance(7.0F)
+        .setSounds(STONE_SOUNDS)
+        .setKey("clayHardened")
+        .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     public final int id;
     protected float miningTime;
     protected float blastResistance;

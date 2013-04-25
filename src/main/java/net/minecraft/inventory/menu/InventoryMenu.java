@@ -283,7 +283,7 @@ public abstract class InventoryMenu {
 
                 if (var19.hasItem() && var31) {
                     ItemStack var41 = var19.getItem();
-                    var6.setItem(var2, var41);
+                    var6.setItem(var2, var41.copy());
                     if ((var19.inventory != var6 || !var19.isItemAllowed(var26)) && var26 != null) {
                         if (var35 > -1) {
                             var6.addItem(var26);

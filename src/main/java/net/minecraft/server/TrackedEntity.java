@@ -157,7 +157,7 @@ public class TrackedEntity {
                 Packet var10 = null;
                 boolean var11 = Math.abs(var7) >= 4 || Math.abs(var8) >= 4 || Math.abs(var9) >= 4 || this.ticks % 60 == 0;
                 boolean var12 = Math.abs(var31 - this.lastYaw) >= 4 || Math.abs(var6 - this.lastPitch) >= 4;
-                if (this.ticks > 0) {
+                if (this.ticks > 0 || this.entity instanceof ArrowEntity) {
                     if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.ticksWithoutVehicle > 400 || this.riding
                         )
                      {

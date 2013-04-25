@@ -26,6 +26,7 @@ public class SmeltingManager {
         this.register(Item.FISH.id, new ItemStack(Item.COOKED_FISH), 0.35F);
         this.register(Block.COBBLESTONE.id, new ItemStack(Block.STONE), 0.1F);
         this.register(Item.CLAY.id, new ItemStack(Item.BRICK), 0.3F);
+        this.register(Block.CLAY.id, new ItemStack(Block.HARDENED_CLAY), 0.35F);
         this.register(Block.CACTUS.id, new ItemStack(Item.DYE, 1, 2), 0.2F);
         this.register(Block.LOG.id, new ItemStack(Item.COAL, 1, 1), 0.15F);
         this.register(Block.EMERALD_ORE.id, new ItemStack(Item.EMERALD), 1.0F);

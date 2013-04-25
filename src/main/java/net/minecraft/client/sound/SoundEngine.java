@@ -71,8 +71,10 @@ public class SoundEngine {
         if (started) {
             if (this.options.musicVolume == 0.0F) {
                 system.stop("BgMusic");
+                system.stop("streaming");
             } else {
                 system.setVolume("BgMusic", this.options.musicVolume);
+                system.setVolume("streaming", this.options.musicVolume);
             }
         }
     }

@@ -122,7 +122,7 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     protected boolean canDespawn() {
-        return this.isAngry();
+        return this.isAngry() && !this.isTamed();
     }
 
     @Override

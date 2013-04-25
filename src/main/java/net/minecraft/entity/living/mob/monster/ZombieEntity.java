@@ -16,9 +16,12 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -30,6 +33,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ZombieEntity extends MonsterEntity {
+    private static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute("Spawn Reinforcements Chance", 0.0, 0.0, 1.0);
     private int ticksUntilConversion = 0;
 
     public ZombieEntity(World var1) {
@@ -55,6 +59,7 @@ public class ZombieEntity extends MonsterEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttributes().get(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
+        this.getAttributes().register(REINFORCEMENTS_ATTRIBUTE).setBase(this.random.nextDouble() * 0.1F);
     }
 
     @Override
@@ -136,6 +141,40 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         super.mobTick();
+    }
+
+    @Override
+    public boolean takeDamage(DamageSource var1, float var2) {
+        if (!super.takeDamage(var1, var2)) {
+            return false;
+        }
+
+        if (this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
+            int var3 = MathHelper.floor(this.x);
+            int var4 = MathHelper.floor(this.y);
+            int var5 = MathHelper.floor(this.z);
+
+            for (int var6 = 0; var6 < 100; var6++) {
+                int var7 = MathHelper.nextInt(this.random, var3 - 20, var3 + 20);
+                int var8 = MathHelper.nextInt(this.random, var4 - 20, var4 + 20);
+                int var9 = MathHelper.nextInt(this.random, var5 - 20, var5 + 20);
+                if (this.world.getBrightness(var7, var8, var9) < 10.0F) {
+                    ZombieEntity var10 = new ZombieEntity(this.world);
+                    var10.setPosition(var7, var8, var9);
+                    if (this.world.isUnobstructed(var10.shape)
+                        && this.world.getCollisions(var10, var10.shape).isEmpty()
+                        && !this.world.containsLiquid(var10.shape)) {
+                        this.world.addEntity(var10);
+                        var10.setAttackTarget(this.getAttackTarget());
+                        var10.initialize();
+                        this.getAttributes().get(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Zombie reinforcement charge", -0.05F, 0));
+                        break;
+                    }
+                }
+            }
+        }
+
+        return true;
     }
 
     @Override
@@ -285,7 +324,8 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public void initialize() {
         super.initialize();
-        this.setCanPickupLoot(this.random.nextFloat() < 0.55F * this.world.getLocalDifficulty(this.x, this.y, this.z));
+        float var1 = this.world.getLocalDifficulty(this.x, this.y, this.z);
+        this.setCanPickupLoot(this.random.nextFloat() < 0.55F * var1);
         if (this.world.random.nextFloat() < 0.05F) {
             this.setType(true);
         }
@@ -293,8 +333,8 @@ public class ZombieEntity extends MonsterEntity {
         this.addRandomEquipment();
         this.enchantEquipment();
         if (this.getEquipment(4) == null) {
-            Calendar var1 = this.world.getCalendar();
-            if (var1.get(2) + 1 == 10 && var1.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+            Calendar var2 = this.world.getCalendar();
+            if (var2.get(2) + 1 == 10 && var2.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.LIT_PUMPKIN : Block.PUMPKIN));
                 this.inventoryDropChances[4] = 0.0F;
             }
@@ -302,7 +342,18 @@ public class ZombieEntity extends MonsterEntity {
 
         this.getAttributes()
             .get(EntityAttributes.KNOCKBACK_RESISTANCE)
-            .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05, 0));
+            .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
+        this.getAttributes()
+            .get(EntityAttributes.FOLLOW_RANGE)
+            .addModifier(new AttributeModifier("Random zombie-spawn bonus", this.random.nextDouble() * 1.5, 2));
+        if (this.random.nextFloat() < var1 * 0.25F) {
+            this.getAttributes()
+                .get(REINFORCEMENTS_ATTRIBUTE)
+                .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
+            this.getAttributes()
+                .get(EntityAttributes.MAX_HEALTH)
+                .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
+        }
     }
 
     @Override
@@ -335,6 +386,10 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
+    public boolean isConverting() {
+        return this.getSyncedData().getByte(14) == 1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -346,10 +401,6 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(var1);
         }
-    }
-
-    public boolean isConverting() {
-        return this.getSyncedData().getByte(14) == 1;
     }
 
     protected void convertToVillager() {

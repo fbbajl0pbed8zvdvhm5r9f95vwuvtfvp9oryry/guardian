@@ -108,7 +108,22 @@ public class SilverfishEntity extends MonsterEntity {
                             for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
                                 int var8 = this.world.getBlock(var1 + var6, var2 + var5, var3 + var7);
                                 if (var8 == Block.MONSTER_EGG.id) {
-                                    this.world.breakBlock(var1 + var6, var2 + var5, var3 + var7, false);
+                                    if (!this.world.getGameRules().getBoolean("mobGriefing")) {
+                                        int var9 = this.world.getBlockMetadata(var1 + var6, var2 + var5, var3 + var7);
+                                        Block var10 = Block.STONE;
+                                        if (var9 == 1) {
+                                            var10 = Block.COBBLESTONE;
+                                        }
+
+                                        if (var9 == 2) {
+                                            var10 = Block.STONE_BRICKS;
+                                        }
+
+                                        this.world.setBlockWithMetadata(var1 + var6, var2 + var5, var3 + var7, var10.id, 0, 3);
+                                    } else {
+                                        this.world.breakBlock(var1 + var6, var2 + var5, var3 + var7, false);
+                                    }
+
                                     Block.MONSTER_EGG.onBroken(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
                                     if (this.random.nextBoolean()) {
                                         var4 = true;
@@ -122,19 +137,19 @@ public class SilverfishEntity extends MonsterEntity {
             }
 
             if (this.walkTarget == null && !this.hasPath()) {
-                int var9 = MathHelper.floor(this.x);
-                int var10 = MathHelper.floor(this.y + 0.5);
-                int var11 = MathHelper.floor(this.z);
-                int var12 = this.random.nextInt(6);
-                int var13 = this.world.getBlock(var9 + Directions.X_OFFSET[var12], var10 + Directions.Y_OFFSET[var12], var11 + Directions.Z_OFFSET[var12]);
-                if (InfestedBlock.canBeInfested(var13)) {
+                int var11 = MathHelper.floor(this.x);
+                int var12 = MathHelper.floor(this.y + 0.5);
+                int var13 = MathHelper.floor(this.z);
+                int var14 = this.random.nextInt(6);
+                int var15 = this.world.getBlock(var11 + Directions.X_OFFSET[var14], var12 + Directions.Y_OFFSET[var14], var13 + Directions.Z_OFFSET[var14]);
+                if (InfestedBlock.canBeInfested(var15)) {
                     this.world
                         .setBlockWithMetadata(
-                            var9 + Directions.X_OFFSET[var12],
-                            var10 + Directions.Y_OFFSET[var12],
-                            var11 + Directions.Z_OFFSET[var12],
+                            var11 + Directions.X_OFFSET[var14],
+                            var12 + Directions.Y_OFFSET[var14],
+                            var13 + Directions.Z_OFFSET[var14],
                             Block.MONSTER_EGG.id,
-                            InfestedBlock.getVariant(var13),
+                            InfestedBlock.getVariant(var15),
                             3
                         );
                     this.animateSpawn();

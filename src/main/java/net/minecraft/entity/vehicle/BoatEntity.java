@@ -249,7 +249,7 @@ public class BoatEntity extends Entity {
                 this.velocityX *= 0.99F;
                 this.velocityY *= 0.95F;
                 this.velocityZ *= 0.99F;
-            } else if (!this.world.isMultiplayer) {
+            } else if (!this.world.isMultiplayer && !this.removed) {
                 this.remove();
 
                 for (int var31 = 0; var31 < 3; var31++) {

@@ -2,7 +2,6 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.Formatting;
@@ -93,8 +92,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 63;
-            boolean var6 = var4.serverId < 63;
+            boolean var5 = var4.serverId > 64;
+            boolean var6 = var4.serverId < 64;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_8503798
@@ -102,7 +101,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                         RealmsMainScreen.m_4305609(this.f_8503798),
                         var4.serverName,
                         var2 + 215 - RealmsMainScreen.m_9524003(this.f_8503798).getWidth(var4.serverName),
-                        var3 + 12,
+                        var3 + 1,
                         8421504
                     );
             }
@@ -122,43 +121,14 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             RealmsMainScreen.m_0722096(this.f_8503798).textureManager.bind("/gui/icons.png");
             byte var13 = 0;
-            int var9 = 0;
-            String var10 = "";
+            byte var9 = 0;
+            String var10 = null;
             if (var7) {
                 var10 = var5 ? "Client out of date!" : "Server out of date!";
                 var9 = 5;
-            } else if (var4.f_4974212 && var4.f_8809800 != -2L) {
-                if (var4.f_8809800 < 0L) {
-                    var9 = 5;
-                } else if (var4.f_8809800 < 150L) {
-                    var9 = 0;
-                } else if (var4.f_8809800 < 300L) {
-                    var9 = 1;
-                } else if (var4.f_8809800 < 600L) {
-                    var9 = 2;
-                } else if (var4.f_8809800 < 1000L) {
-                    var9 = 3;
-                } else {
-                    var9 = 4;
-                }
-
-                if (var4.f_8809800 < 0L) {
-                    var10 = "(no connection)";
-                    var4.f_4974212 = false;
-                } else {
-                    var10 = var4.f_8809800 + "ms";
-                }
-            } else {
-                var13 = 1;
-                var9 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
-                if (var9 > 4) {
-                    var9 = 8 - var9;
-                }
-
-                var10 = "Polling..";
+                this.f_8503798.drawTexture(var2 + 205, var3, var13 * 10, 176 + var9 * 8, 10, 8);
             }
 
-            this.f_8503798.drawTexture(var2 + 205, var3, var13 * 10, 176 + var9 * 8, 10, 8);
             byte var11 = 4;
             if (this.mouseX >= var2 + 205 - var11 && this.mouseY >= var3 - var11 && this.mouseX <= var2 + 205 + 10 + var11 && this.mouseY <= var3 + 8 + var11) {
                 RealmsMainScreen.m_4513109(this.f_8503798, var10);
