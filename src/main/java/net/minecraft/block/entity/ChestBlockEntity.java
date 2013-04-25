@@ -2,7 +2,7 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;

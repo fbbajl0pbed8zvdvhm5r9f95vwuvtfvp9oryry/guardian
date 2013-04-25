@@ -3,13 +3,13 @@ package net.minecraft.client.render.world;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class DirtyChunkSorter implements Comparator {
-    private MobEntity camera;
+    private LivingEntity camera;
 
-    public DirtyChunkSorter(MobEntity var1) {
+    public DirtyChunkSorter(LivingEntity var1) {
         this.camera = var1;
     }
 

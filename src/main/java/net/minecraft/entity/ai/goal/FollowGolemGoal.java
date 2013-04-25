@@ -1,8 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 
 public class FollowGolemGoal extends Goal {
     private VillagerEntity villager;
@@ -49,26 +49,26 @@ public class FollowGolemGoal extends Goal {
     public void start() {
         this.golemLookingTicks = this.villager.getRandom().nextInt(320);
         this.isFollowingGolem = false;
-        this.golem.getPathNavigation().stop();
+        this.golem.getNavigation().stop();
     }
 
     @Override
     public void stop() {
         this.golem = null;
-        this.villager.getPathNavigation().stop();
+        this.villager.getNavigation().stop();
     }
 
     @Override
     public void tick() {
         this.villager.getLookControl().setLookatValues(this.golem, 30.0F, 30.0F);
         if (this.golem.getLookingAtVillagerTicks() == this.golemLookingTicks) {
-            this.villager.getPathNavigation().moveTo(this.golem, 0.15F);
+            this.villager.getNavigation().moveTo(this.golem, 0.5);
             this.isFollowingGolem = true;
         }
 
         if (this.isFollowingGolem && this.villager.squaredDistanceTo(this.golem) < 4.0) {
             this.golem.setLookingAtVillager(false);
-            this.villager.getPathNavigation().stop();
+            this.villager.getNavigation().stop();
         }
     }
 }

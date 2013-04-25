@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.entity.mob.player.PlayerEntity__SleepAllowedStatus;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.Vec3i;
@@ -202,7 +202,9 @@ public class BedBlock extends HorizontalFacingBlock {
 
             for (int var12 = var8; var12 <= var10; var12++) {
                 for (int var13 = var9; var13 <= var11; var13++) {
-                    if (var0.hasSolidTop(var12, var2 - 1, var13) && var0.isAir(var12, var2, var13) && var0.isAir(var12, var2 + 1, var13)) {
+                    if (var0.hasSolidTop(var12, var2 - 1, var13)
+                        && !var0.getMaterial(var12, var2, var13).isSolidBlocking()
+                        && !var0.getMaterial(var12, var2 + 1, var13).isSolidBlocking()) {
                         if (var4 <= 0) {
                             return new Vec3i(var12, var2, var13);
                         }

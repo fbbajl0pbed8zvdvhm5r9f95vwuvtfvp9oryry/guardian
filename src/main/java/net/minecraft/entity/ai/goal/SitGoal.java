@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
 public class SitGoal extends Goal {
     private TameableEntity pet;
@@ -21,7 +21,7 @@ public class SitGoal extends Goal {
         } else if (!this.pet.onGround) {
             return false;
         } else {
-            MobEntity var1 = this.pet.getOwner();
+            LivingEntity var1 = this.pet.getOwner();
             if (var1 == null) {
                 return true;
             } else {
@@ -32,7 +32,7 @@ public class SitGoal extends Goal {
 
     @Override
     public void start() {
-        this.pet.getPathNavigation().stop();
+        this.pet.getNavigation().stop();
         this.pet.setSitting(true);
     }
 

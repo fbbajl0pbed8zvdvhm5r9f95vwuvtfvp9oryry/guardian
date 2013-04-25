@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;

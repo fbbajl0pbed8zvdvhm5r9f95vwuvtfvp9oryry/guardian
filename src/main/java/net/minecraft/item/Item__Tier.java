@@ -3,19 +3,19 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 
 public enum Item__Tier {
-    WOOD(0, 59, 2.0F, 0, 15),
-    STONE(1, 131, 4.0F, 1, 5),
-    IRON(2, 250, 6.0F, 2, 14),
-    DIAMOND(3, 1561, 8.0F, 3, 10),
-    GOLD(0, 32, 12.0F, 0, 22);
+    WOOD(0, 59, 2.0F, 0.0F, 15),
+    STONE(1, 131, 4.0F, 1.0F, 5),
+    IRON(2, 250, 6.0F, 2.0F, 14),
+    DIAMOND(3, 1561, 8.0F, 3.0F, 10),
+    GOLD(0, 32, 12.0F, 0.0F, 22);
 
     private final int level;
     private final int durability;
     private final float miningSpeed;
-    private final int attackDamage;
+    private final float attackDamage;
     private final int enchantability;
 
-    Item__Tier(int var3, int var4, float var5, int var6, int var7) {
+    Item__Tier(int var3, int var4, float var5, float var6, int var7) {
         this.level = var3;
         this.durability = var4;
         this.miningSpeed = var5;
@@ -31,7 +31,7 @@ public enum Item__Tier {
         return this.miningSpeed;
     }
 
-    public int getAttackDamage() {
+    public float getAttackDamage() {
         return this.attackDamage;
     }
 

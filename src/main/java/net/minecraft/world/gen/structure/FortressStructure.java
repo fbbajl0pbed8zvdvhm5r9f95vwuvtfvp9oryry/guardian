@@ -2,10 +2,10 @@ package net.minecraft.world.gen.structure;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.entity.mob.monster.BlazeEntity;
-import net.minecraft.entity.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.mob.monster.SkeletonEntity;
-import net.minecraft.entity.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 
 public class FortressStructure extends StructureFeature {

@@ -1,7 +1,7 @@
 package net.minecraft.world.chunk;
 
 import java.util.List;
-import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -30,5 +30,7 @@ public interface ChunkSource {
     int size();
 
     void placeStructures(int i, int j);
+
+    void flush();
 }
 

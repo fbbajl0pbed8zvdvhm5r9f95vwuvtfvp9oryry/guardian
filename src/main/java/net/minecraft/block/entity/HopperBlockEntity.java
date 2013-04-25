@@ -6,7 +6,7 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
@@ -169,7 +169,8 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     public boolean transferItems() {
         if (this.world != null && !this.world.isMultiplayer) {
             if (!this.isOnCooldown() && HopperBlock.isEnabled(this.getBlockMetadata())) {
-                boolean var1 = this.pushItem() | pullItem(this);
+                boolean var1 = this.pushItem();
+                var1 = pullItem(this) || var1;
                 if (var1) {
                     this.setCooldown(8);
                     this.markDirty();
@@ -321,6 +322,7 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
             if (var5) {
                 if (var0 instanceof HopperBlockEntity) {
                     ((HopperBlockEntity)var0).setCooldown(8);
+                    var0.markDirty();
                 }
 
                 var0.markDirty();

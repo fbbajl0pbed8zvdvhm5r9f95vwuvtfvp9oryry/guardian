@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.passive.VillagerEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 
 public class StopFollowingCustomerGoal extends Goal {
@@ -34,7 +34,7 @@ public class StopFollowingCustomerGoal extends Goal {
 
     @Override
     public void start() {
-        this.villager.getPathNavigation().stop();
+        this.villager.getNavigation().stop();
     }
 
     @Override

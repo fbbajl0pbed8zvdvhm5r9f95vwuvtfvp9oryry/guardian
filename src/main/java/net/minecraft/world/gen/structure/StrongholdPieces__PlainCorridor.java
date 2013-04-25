@@ -16,6 +16,7 @@ public class StrongholdPieces__PlainCorridor extends StrongholdPieces__Stronghol
     }
 
     public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, int var5) {
+        byte var6 = 3;
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -1, 0, 5, 5, 4, var5);
         StructurePiece var8 = StructurePiece.getIntersectingPiece(var0, var7);
         if (var8 == null) {

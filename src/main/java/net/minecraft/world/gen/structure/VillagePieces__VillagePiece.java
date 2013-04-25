@@ -3,7 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.world.World;
 
 abstract class VillagePieces__VillagePiece extends StructurePiece {

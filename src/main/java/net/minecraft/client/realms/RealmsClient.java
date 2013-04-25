@@ -1,12 +1,13 @@
 package net.minecraft.client.realms;
 
 import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Session;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
-import net.minecraft.client.realms.dto.RealmsWorldLocationsValueObject;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
 import net.minecraft.client.realms.request.Cookie;
 import net.minecraft.client.realms.request.RealmsRequest;
@@ -22,8 +23,8 @@ public class RealmsClient {
     private static String realmsApiUrl = "https://mcoapi.minecraft.net/";
 
     public RealmsClient(Session var1) {
-        this.sessionId = var1.id;
-        this.username = var1.username;
+        this.sessionId = var1.getId();
+        this.username = var1.getUsername();
     }
 
     public net.minecraft.client.realms.dto.RealmsServerList listWorlds() {
@@ -42,13 +43,34 @@ public class RealmsClient {
         return ServerAdressValueObject.getServerAdress(var4);
     }
 
-    public void getWorldByTemplate(String var1, String var2, String var3) {
-        String var4 = realmsApiUrl + "worlds" + "/$NAME/$LOCATION_ID".replace("$NAME", this.encode(var1)).replace("$LOCATION_ID", var3);
+    public void getWorldByTemplate(String var1, String var2, String var3, String var4) {
+        StringBuilder var5 = new StringBuilder();
+        var5.append(realmsApiUrl).append("worlds").append("/$NAME/$LOCATION_ID".replace("$NAME", this.encode(var1)).replace("$LOCATION_ID", var3));
+        HashMap var6 = new HashMap();
         if (var2 != null && !var2.trim().equals("")) {
-            var4 = var4 + "?motd=" + this.encode(var2);
+            var6.put("motd", var2);
         }
 
-        this.execute(RealmsRequest.post(var4, ""));
+        if (var4 != null && !var4.equals("")) {
+            var6.put("seed", var4);
+        }
+
+        if (!var6.isEmpty()) {
+            boolean var7 = true;
+
+            for (Entry var9 : var6.entrySet()) {
+                if (var7) {
+                    var5.append("?");
+                    var7 = false;
+                } else {
+                    var5.append("&");
+                }
+
+                var5.append((String)var9.getKey()).append("=").append(this.encode((String)var9.getValue()));
+            }
+        }
+
+        this.execute(RealmsRequest.post(var5.toString(), "", 5000, 30000));
     }
 
     public Boolean mcoEnabled() {
@@ -74,13 +96,15 @@ public class RealmsClient {
         return RealmsServer.createServer(var5);
     }
 
-    public void setServerInfo(long var1, String var3, String var4) {
-        String var5 = realmsApiUrl + "worlds" + "/$WORLD_ID/$NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$NAME", this.encode(var3));
+    public void setServerInfo(long var1, String var3, String var4, int var5, int var6) {
+        StringBuilder var7 = new StringBuilder();
+        var7.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/$NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$NAME", this.encode(var3)));
         if (var4 != null && !var4.trim().equals("")) {
-            var5 = var5 + "?motd=" + this.encode(var4);
+            var7.append("?motd=").append(this.encode(var4));
         }
 
-        this.execute(RealmsRequest.put(var5, ""));
+        var7.append("&difficulty=").append(var5).append("&gameMode=").append(var6);
+        this.execute(RealmsRequest.put(var7.toString(), ""));
     }
 
     public Boolean open(long var1) {
@@ -95,15 +119,15 @@ public class RealmsClient {
         return Boolean.valueOf(var4);
     }
 
-    public Boolean setSeed(long var1) {
-        String var3 = realmsApiUrl + "worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(var1));
-        String var4 = this.execute(RealmsRequest.put(var3, "", 30000, 80000));
-        return Boolean.valueOf(var4);
-    }
+    public Boolean setSeed(long var1, String var3) {
+        StringBuilder var4 = new StringBuilder();
+        var4.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(var1)));
+        if (var3 != null && var3.length() > 0) {
+            var4.append("?seed=").append(this.encode(var3));
+        }
 
-    public RealmsWorldLocationsValueObject getWorldsLocation() {
-        String var1 = this.execute(RealmsRequest.get(realmsApiUrl + "worlds" + "/locations"));
-        return RealmsWorldLocationsValueObject.parse(var1);
+        String var5 = this.execute(RealmsRequest.put(var4.toString(), "", 30000, 80000));
+        return Boolean.valueOf(var5);
     }
 
     public RealmsSubscriptionValueObject executeSubscriptions(long var1) {

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.entity.mob.water.SquidEntity;
+import net.minecraft.entity.living.mob.water.SquidEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

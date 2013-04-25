@@ -39,8 +39,8 @@ public class Stats {
     public static Stat CM_PIG = new DistanceStat(2008, "stat.pigOneCm", Stat.DISTANCE_FORMATTER).setLocal().register();
     public static Stat JUMPS = new DistanceStat(2010, "stat.jump").setLocal().register();
     public static Stat DROPS = new DistanceStat(2011, "stat.drop").setLocal().register();
-    public static Stat DAMAGE_DEALT = new DistanceStat(2020, "stat.damageDealt").register();
-    public static Stat DAMAGE_TAKEN = new DistanceStat(2021, "stat.damageTaken").register();
+    public static Stat DAMAGE_DEALT = new DistanceStat(2020, "stat.damageDealt", Stat.DIVIDE_BY_TEN_FORMATTER).register();
+    public static Stat DAMAGE_TAKEN = new DistanceStat(2021, "stat.damageTaken", Stat.DIVIDE_BY_TEN_FORMATTER).register();
     public static Stat DEATHS = new DistanceStat(2022, "stat.deaths").register();
     public static Stat MOBS_KILLED = new DistanceStat(2023, "stat.mobKills").register();
     public static Stat PLAYERS_KILLED = new DistanceStat(2024, "stat.playerKills").register();

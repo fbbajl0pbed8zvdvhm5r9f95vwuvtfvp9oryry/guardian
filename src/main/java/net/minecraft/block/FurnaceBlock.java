@@ -9,8 +9,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
@@ -154,7 +154,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
         if (var7 == 0) {
             var1.setBlockMetadata(var2, var3, var4, 2, 2);
@@ -225,6 +225,12 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getPickItem(World var1, int var2, int var3, int var4) {
+        return Block.FURNACE.id;
     }
 }
 

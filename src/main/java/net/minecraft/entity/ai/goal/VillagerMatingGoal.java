@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
@@ -72,7 +72,7 @@ public class VillagerMatingGoal extends Goal {
         this.breedTimer--;
         this.villager.getLookControl().setLookatValues(this.mate, 10.0F, 30.0F);
         if (this.villager.squaredDistanceTo(this.mate) > 2.25) {
-            this.villager.getPathNavigation().moveTo(this.mate, 0.25F);
+            this.villager.getNavigation().moveTo(this.mate, 0.25);
         } else if (this.breedTimer == 0 && this.mate.getMating()) {
             this.breed();
         }

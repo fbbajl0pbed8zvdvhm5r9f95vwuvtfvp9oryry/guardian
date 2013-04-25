@@ -8,9 +8,9 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.boss.WitherEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SkullItem;
@@ -70,7 +70,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
         var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }

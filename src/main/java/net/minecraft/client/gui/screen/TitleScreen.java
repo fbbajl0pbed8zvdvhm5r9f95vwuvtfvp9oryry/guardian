@@ -28,7 +28,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
+import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
@@ -41,7 +41,9 @@ public class TitleScreen extends Screen {
     private boolean realmsEnabled = true;
     private static boolean isRealmsChecked = false;
     private static boolean isRealmsAvailable = false;
+    private final Object threadedLock = new Object();
     private String outdatedGpuWarning;
+    private String warningInfoLink;
     private static final String[] PANORAMA_LOCATIONS = new String[]{
         "/title/bg/panorama0.png",
         "/title/bg/panorama1.png",
@@ -88,6 +90,16 @@ public class TitleScreen extends Screen {
         }
 
         this.ticks = RANDOM.nextFloat();
+        this.outdatedGpuWarning = "";
+        String var14 = System.getProperty("os_architecture");
+        String var16 = System.getProperty("java_version");
+        if ("ppc".equalsIgnoreCase(var14)) {
+            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " PowerPC compatibility will be dropped in Minecraft 1.6";
+            this.warningInfoLink = "http://tinyurl.com/javappc";
+        } else if (var16 != null && var16.startsWith("1.5")) {
+            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
+            this.warningInfoLink = "http://tinyurl.com/javappc";
+        }
     }
 
     @Override
@@ -122,6 +134,7 @@ public class TitleScreen extends Screen {
         }
 
         Language var2 = Language.getInstance();
+        byte var3 = 24;
         int var4 = this.height / 4 + 48;
         if (this.minecraft.isDemo()) {
             this.initWidgetsDemo(var4, 24, var2);
@@ -130,30 +143,18 @@ public class TitleScreen extends Screen {
         }
 
         this.checkRealmsAvailability(var2, var4, 24);
-        if (this.minecraft.appletMode) {
-            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72, var2.translate("menu.options")));
-        } else {
-            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72 + 12, 98, 20, var2.translate("menu.options")));
-            this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var4 + 72 + 12, 98, 20, var2.translate("menu.quit")));
-        }
-
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72 + 12, 98, 20, var2.translate("menu.options")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var4 + 72 + 12, 98, 20, var2.translate("menu.quit")));
         this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var4 + 72 + 12));
-        this.outdatedGpuWarning = "";
-        String var5 = System.getProperty("os_architecture");
-        String var6 = System.getProperty("java_version");
-        if ("ppc".equalsIgnoreCase(var5)) {
-            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " PowerPC compatibility will be dropped in Minecraft 1.6";
-        } else if (var6 != null && var6.startsWith("1.5")) {
-            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
+        synchronized (this.threadedLock) {
+            this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
+            this.warningTextWidth = this.textRenderer.getWidth(MORE_INFO);
+            int var6 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
+            this.x1 = (this.width - var6) / 2;
+            this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
+            this.x2 = this.x1 + var6;
+            this.y2 = this.y1 + 24;
         }
-
-        this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
-        this.warningTextWidth = this.textRenderer.getWidth(MORE_INFO);
-        int var7 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
-        this.x1 = (this.width - var7) / 2;
-        this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
-        this.x2 = this.x1 + var7;
-        this.y2 = this.y1 + 24;
     }
 
     private void checkRealmsAvailability(Language var1, int var2, int var3) {
@@ -238,7 +239,7 @@ public class TitleScreen extends Screen {
                 try {
                     Class var3 = Class.forName("java.awt.Desktop");
                     Object var4 = var3.getMethod("getDesktop").invoke(null);
-                    var3.getMethod("browse", URI.class).invoke(var4, new URI("http://tinyurl.com/javappc"));
+                    var3.getMethod("browse", URI.class).invoke(var4, new URI(this.warningInfoLink));
                 } catch (Throwable var5) {
                     var5.printStackTrace();
                 }
@@ -253,7 +254,7 @@ public class TitleScreen extends Screen {
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
-        GLU.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
         GL11.glMatrixMode(5888);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
@@ -414,7 +415,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.5.1";
+        String var9 = "Minecraft 13w17a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }
@@ -434,10 +435,12 @@ public class TitleScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        if (this.outdatedGpuWarning.length() > 0 && var1 >= this.x1 && var1 <= this.x2 && var2 >= this.y1 && var2 <= this.y2) {
-            ConfirmChatLinkScreen var4 = new ConfirmChatLinkScreen(this, "http://tinyurl.com/javappc", 13);
-            var4.noWarning();
-            this.minecraft.openScreen(var4);
+        synchronized (this.threadedLock) {
+            if (this.outdatedGpuWarning.length() > 0 && var1 >= this.x1 && var1 <= this.x2 && var2 >= this.y1 && var2 <= this.y2) {
+                ConfirmChatLinkScreen var5 = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
+                var5.noWarning();
+                this.minecraft.openScreen(var5);
+            }
         }
     }
 }

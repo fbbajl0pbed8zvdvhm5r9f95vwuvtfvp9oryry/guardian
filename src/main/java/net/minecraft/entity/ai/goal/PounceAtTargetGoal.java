@@ -1,11 +1,12 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class PounceAtTargetGoal extends Goal {
     MobEntity mob;
-    MobEntity targetEntity;
+    LivingEntity targetEntity;
     float speed;
 
     public PounceAtTargetGoal(MobEntity var1, float var2) {

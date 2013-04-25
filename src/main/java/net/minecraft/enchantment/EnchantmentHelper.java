@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -126,50 +126,50 @@ public class EnchantmentHelper {
         return (PROTECTION_MODIFIER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_MODIFIER.protection >> 1) + 1);
     }
 
-    public static int modifyDamage(MobEntity var0, MobEntity var1) {
-        DAMAGE_MODIFIER.damage = 0;
+    public static float modifyDamage(LivingEntity var0, LivingEntity var1) {
+        DAMAGE_MODIFIER.damage = 0.0F;
         DAMAGE_MODIFIER.entity = var1;
         applyAttackModifier(DAMAGE_MODIFIER, var0.getDisplayItemInHand());
-        return DAMAGE_MODIFIER.damage > 0 ? 1 + RANDOM.nextInt(DAMAGE_MODIFIER.damage) : 0;
+        return DAMAGE_MODIFIER.damage;
     }
 
-    public static int getKnockbackLevel(MobEntity var0, MobEntity var1) {
+    public static int getKnockbackLevel(LivingEntity var0, LivingEntity var1) {
         return getLevel(Enchantment.KNOCKBACK.id, var0.getDisplayItemInHand());
     }
 
-    public static int getFireAspectLevel(MobEntity var0) {
+    public static int getFireAspectLevel(LivingEntity var0) {
         return getLevel(Enchantment.FIRE_ASPECT.id, var0.getDisplayItemInHand());
     }
 
-    public static int getRespirationLevel(MobEntity var0) {
+    public static int getRespirationLevel(LivingEntity var0) {
         return getHighestEnchantmentLevel(Enchantment.RESPIRATION.id, var0.getEquipment());
     }
 
-    public static int getEfficiencyLevel(MobEntity var0) {
+    public static int getEfficiencyLevel(LivingEntity var0) {
         return getLevel(Enchantment.EFFICIENCY.id, var0.getDisplayItemInHand());
     }
 
-    public static boolean hasSilkTouch(MobEntity var0) {
+    public static boolean hasSilkTouch(LivingEntity var0) {
         return getLevel(Enchantment.SILK_TOUCH.id, var0.getDisplayItemInHand()) > 0;
     }
 
-    public static int getFortuneLevel(MobEntity var0) {
+    public static int getFortuneLevel(LivingEntity var0) {
         return getLevel(Enchantment.FORTUNE.id, var0.getDisplayItemInHand());
     }
 
-    public static int getLootingLevel(MobEntity var0) {
+    public static int getLootingLevel(LivingEntity var0) {
         return getLevel(Enchantment.LOOTING.id, var0.getDisplayItemInHand());
     }
 
-    public static boolean getAquaAffinityLevel(MobEntity var0) {
+    public static boolean getAquaAffinityLevel(LivingEntity var0) {
         return getHighestEnchantmentLevel(Enchantment.AQUA_AFFINITY.id, var0.getEquipment()) > 0;
     }
 
-    public static int getLureLevel(MobEntity var0) {
+    public static int getLureLevel(LivingEntity var0) {
         return getHighestEnchantmentLevel(Enchantment.THORNS.id, var0.getEquipment());
     }
 
-    public static ItemStack getEquipmentWithEnchantment(Enchantment var0, MobEntity var1) {
+    public static ItemStack getEquipmentWithEnchantment(Enchantment var0, LivingEntity var1) {
         for (ItemStack var5 : var1.getEquipment()) {
             if (var5 != null && getLevel(var0.id, var5) > 0) {
                 return var5;

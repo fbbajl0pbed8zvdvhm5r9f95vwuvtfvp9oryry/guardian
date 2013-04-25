@@ -12,8 +12,8 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.mob.player.PlayerEntity;
-import net.minecraft.entity.mob.player.PlayerInventory;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -22,6 +22,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.Language;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.Formatting;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -457,6 +458,29 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(2896);
+    }
+
+    @Override
+    protected void renderTooltip(ItemStack var1, int var2, int var3) {
+        if (selectedTab == CreativeModeTab.SEARCH.getId()) {
+            List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
+            CreativeModeTab var5 = var1.getItem().getCreativeModeTab();
+            if (var5 != null) {
+                var4.add(1, "" + Formatting.BOLD + Formatting.BLUE + var5.getDisplayName());
+            }
+
+            for (int var6 = 0; var6 < var4.size(); var6++) {
+                if (var6 == 0) {
+                    var4.set(var6, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var6));
+                } else {
+                    var4.set(var6, Formatting.GRAY + (String)var4.get(var6));
+                }
+            }
+
+            this.renderTooltip(var4, var2, var3);
+        } else {
+            super.renderTooltip(var1, var2, var3);
+        }
     }
 
     @Override

@@ -3,8 +3,8 @@ package net.minecraft.entity.projectile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -13,7 +13,7 @@ public class EnderPearlEntity extends ThrownEntity {
         super(var1);
     }
 
-    public EnderPearlEntity(World var1, MobEntity var2) {
+    public EnderPearlEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }
 
@@ -25,7 +25,7 @@ public class EnderPearlEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult var1) {
         if (var1.entity != null) {
-            var1.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0);
+            var1.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0.0F);
         }
 
         for (int var2 = 0; var2 < 32; var2++) {
@@ -39,7 +39,7 @@ public class EnderPearlEntity extends ThrownEntity {
                 if (!var3.networkHandler.disconnected && var3.world == this.world) {
                     this.getThrower().teleport(this.x, this.y, this.z);
                     this.getThrower().fallDistance = 0.0F;
-                    this.getThrower().takeDamage(DamageSource.FALL, 5);
+                    this.getThrower().takeDamage(DamageSource.FALL, 5.0F);
                 }
             }
 

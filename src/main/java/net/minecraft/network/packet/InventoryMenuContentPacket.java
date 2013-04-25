@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketHandler;
@@ -24,7 +24,7 @@ public class InventoryMenuContentPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.menuId = var1.readByte();
         short var2 = var1.readShort();
         this.items = new ItemStack[var2];
@@ -35,7 +35,7 @@ public class InventoryMenuContentPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.menuId);
         var1.writeShort(this.items.length);
 

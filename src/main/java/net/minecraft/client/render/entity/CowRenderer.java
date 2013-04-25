@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
-import net.minecraft.entity.mob.passive.animal.CowEntity;
+import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 
 @Environment(EnvType.CLIENT)
 public class CowRenderer extends MobRenderer {

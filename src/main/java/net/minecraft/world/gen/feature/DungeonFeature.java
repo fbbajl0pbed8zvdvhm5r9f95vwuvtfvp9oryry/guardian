@@ -118,7 +118,7 @@ public class DungeonFeature extends Feature {
     }
 
     private ItemStack pickLoot(Random var1) {
-        int var2 = var1.nextInt(12);
+        int var2 = var1.nextInt(13);
         if (var2 == 0) {
             return new ItemStack(Item.SADDLE);
         } else if (var2 == 1) {
@@ -141,8 +141,10 @@ public class DungeonFeature extends Feature {
             return new ItemStack(Item.BY_ID[Item.RECORD_13.id + var1.nextInt(2)]);
         } else if (var2 == 10) {
             return new ItemStack(Item.DYE, 1, 3);
+        } else if (var2 == 11) {
+            return Item.ENCHANTED_BOOK.withRandomEnchantment(var1);
         } else {
-            return var2 == 11 ? Item.ENCHANTED_BOOK.withRandomEnchantment(var1) : null;
+            return var2 == 12 ? new ItemStack(Item.NAME_TAG) : null;
         }
     }
 

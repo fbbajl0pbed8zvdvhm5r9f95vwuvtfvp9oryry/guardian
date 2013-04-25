@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.FallingBlock;
-import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -363,7 +363,7 @@ public class OverworldChunkGenerator implements ChunkSource {
             this.witchHut.place(this.world, this.random, var2, var3);
         }
 
-        if (!var11 && this.random.nextInt(4) == 0) {
+        if (var6 != Biome.DESERT && var6 != Biome.DESERT_HILLS && !var11 && this.random.nextInt(4) == 0) {
             int var12 = var4 + this.random.nextInt(16) + 8;
             int var13 = this.random.nextInt(128);
             int var14 = var5 + this.random.nextInt(16) + 8;
@@ -411,6 +411,10 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public boolean save(boolean var1, ProgressListener var2) {
         return true;
+    }
+
+    @Override
+    public void flush() {
     }
 
     @Override

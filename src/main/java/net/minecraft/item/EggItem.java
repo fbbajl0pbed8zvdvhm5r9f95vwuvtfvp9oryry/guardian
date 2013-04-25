@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.world.World;
 

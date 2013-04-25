@@ -6,6 +6,7 @@ import net.minecraft.network.packet.AddGlobalEntityPacket;
 import net.minecraft.network.packet.AddMobPacket;
 import net.minecraft.network.packet.AddPaintingPacket;
 import net.minecraft.network.packet.AddPlayerPacket;
+import net.minecraft.network.packet.AttachEntityPacket;
 import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.BlockEventPacket;
 import net.minecraft.network.packet.BlockMiningProgressPacket;
@@ -52,6 +53,7 @@ import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerHandActionPacket;
 import net.minecraft.network.packet.PlayerHealthPacket;
 import net.minecraft.network.packet.PlayerInfoPacket;
+import net.minecraft.network.packet.PlayerInputPacket;
 import net.minecraft.network.packet.PlayerInteractEntityPacket;
 import net.minecraft.network.packet.PlayerMovePacket;
 import net.minecraft.network.packet.PlayerMovementActionPacket;
@@ -60,7 +62,6 @@ import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.network.packet.PlayerUsePacket;
 import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.RemoveEntitiesPacket;
-import net.minecraft.network.packet.RideEntityPacket;
 import net.minecraft.network.packet.ScoreboardDisplayPacket;
 import net.minecraft.network.packet.ScoreboardObjectivePacket;
 import net.minecraft.network.packet.ScoreboardScorePacket;
@@ -187,7 +188,7 @@ public abstract class PacketHandler {
         this.handleUnknownPacket(var1);
     }
 
-    public void handleRideEntity(RideEntityPacket var1) {
+    public void handleAttachEntity(AttachEntityPacket var1) {
         this.handleUnknownPacket(var1);
     }
 
@@ -260,6 +261,10 @@ public abstract class PacketHandler {
     }
 
     public void handlePlayerSleep(PlayerSleepPacket var1) {
+        this.handleUnknownPacket(var1);
+    }
+
+    public void handlePlayerInput(PlayerInputPacket var1) {
         this.handleUnknownPacket(var1);
     }
 

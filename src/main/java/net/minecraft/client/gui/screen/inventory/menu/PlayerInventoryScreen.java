@@ -3,8 +3,8 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.locale.I18n;
 import org.lwjgl.opengl.GL11;
@@ -37,6 +37,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
     private void drawStatusEffects() {
         int var1 = this.x - 124;
         int var2 = this.y;
+        short var3 = 166;
         Collection var4 = this.minecraft.player.getStatusEffects();
         if (!var4.isEmpty()) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

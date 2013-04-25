@@ -2,8 +2,9 @@ package net.minecraft.locale;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Enumeration;
 import java.util.IllegalFormatException;
@@ -34,16 +35,19 @@ public class Language {
         TreeMap var1 = new TreeMap();
 
         try {
-            BufferedReader var2 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/languages.txt"), "UTF-8"));
+            InputStream var2 = Language.class.getResourceAsStream("/lang/languages.txt");
+            if (var2 != null) {
+                BufferedReader var3 = new BufferedReader(new InputStreamReader(var2, "UTF-8"));
 
-            for (String var3 = var2.readLine(); var3 != null; var3 = var2.readLine()) {
-                String[] var4 = var3.trim().split("=");
-                if (var4 != null && var4.length == 2) {
-                    var1.put(var4[0], var4[1]);
+                for (String var4 = var3.readLine(); var4 != null; var4 = var3.readLine()) {
+                    String[] var5 = var4.trim().split("=");
+                    if (var5 != null && var5.length == 2) {
+                        var1.put(var5[0], var5[1]);
+                    }
                 }
             }
-        } catch (IOException var5) {
-            var5.printStackTrace();
+        } catch (IOException var6) {
+            var6.printStackTrace();
             return;
         }
 
@@ -58,7 +62,7 @@ public class Language {
     private void loadTranslations(Properties var1, String var2) {
         BufferedReader var3 = null;
         if (this.languageFilePaths.containsKey(var2)) {
-            var3 = new BufferedReader(new FileReader((File)this.languageFilePaths.get(var2)));
+            var3 = new BufferedReader(new InputStreamReader(new FileInputStream((File)this.languageFilePaths.get(var2)), "UTF-8"));
         } else {
             var3 = new BufferedReader(new InputStreamReader(Language.class.getResourceAsStream("/lang/" + var2 + ".lang"), "UTF-8"));
         }
@@ -158,9 +162,19 @@ public class Language {
             var1 = var1.substring(0, var3);
         }
 
-        this.languageFilePaths.put(var1, var2);
-        if (var1.contains(this.currentCode)) {
-            this.loadLanguage(this.currentCode, true);
+        if (!var1.equals("en_US")) {
+            this.languageFilePaths.put(var1, var2);
+            Properties var4 = new Properties();
+
+            try {
+                this.loadTranslations(var4, var1);
+                this.languageNames.put(var1, String.format("%s (%s)", var4.getProperty("language.name"), var1));
+            } catch (IOException var6) {
+            }
+
+            if (var1.contains(this.currentCode)) {
+                this.loadLanguage(this.currentCode, true);
+            }
         }
     }
 }

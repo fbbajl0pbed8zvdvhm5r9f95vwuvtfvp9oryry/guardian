@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.scoreboard.ScoreboardScore;
 
@@ -29,7 +29,7 @@ public class ScoreboardScorePacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.owner = readString(var1, 16);
         this.updateMode = var1.readByte();
         if (this.updateMode != 1) {
@@ -39,7 +39,7 @@ public class ScoreboardScorePacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         writeString(this.owner, var1);
         var1.writeByte(this.updateMode);
         if (this.updateMode != 1) {

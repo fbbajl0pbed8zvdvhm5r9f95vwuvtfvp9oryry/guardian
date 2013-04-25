@@ -2,13 +2,13 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
     public int fuseTimer = 0;
-    private MobEntity igniter;
+    private LivingEntity igniter;
 
     public PrimedTntEntity(World var1) {
         super(var1);
@@ -17,7 +17,7 @@ public class PrimedTntEntity extends Entity {
         this.eyeHeight = this.height / 2.0F;
     }
 
-    public PrimedTntEntity(World var1, double var2, double var4, double var6, MobEntity var8) {
+    public PrimedTntEntity(World var1, double var2, double var4, double var6, LivingEntity var8) {
         this(var1);
         this.setPosition(var2, var4, var6);
         float var9 = (float)(Math.random() * (float) Math.PI * 2.0);
@@ -92,7 +92,7 @@ public class PrimedTntEntity extends Entity {
         return 0.0F;
     }
 
-    public MobEntity getIgniter() {
+    public LivingEntity getIgniter() {
         return this.igniter;
     }
 }

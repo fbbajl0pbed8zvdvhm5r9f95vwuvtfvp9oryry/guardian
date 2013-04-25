@@ -40,6 +40,10 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
     private void renderIcon(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.parent.minecraft.textureManager.bind("/gui/slot.png");
+        float var5 = 0.0078125F;
+        float var6 = 0.0078125F;
+        byte var7 = 18;
+        byte var8 = 18;
         Tesselator var9 = Tesselator.INSTANCE;
         var9.begin();
         var9.vertex(var1 + 0, var2 + 18, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);

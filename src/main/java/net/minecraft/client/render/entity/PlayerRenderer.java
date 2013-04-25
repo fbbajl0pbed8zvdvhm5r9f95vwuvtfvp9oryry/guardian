@@ -3,11 +3,11 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class PlayerRenderer extends MobRenderer {
+public class PlayerRenderer extends LivingEntityRenderer {
     private HumanoidModel player = (HumanoidModel)this.model;
     private HumanoidModel armor1 = new HumanoidModel(1.0F);
     private HumanoidModel armor2 = new HumanoidModel(0.5F);

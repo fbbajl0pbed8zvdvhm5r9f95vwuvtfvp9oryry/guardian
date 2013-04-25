@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class CustomPayloadPacket extends Packet {
@@ -24,7 +24,7 @@ public class CustomPayloadPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.channel = readString(var1, 20);
         this.size = var1.readShort();
         if (this.size > 0 && this.size < 32767) {
@@ -34,7 +34,7 @@ public class CustomPayloadPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         writeString(this.channel, var1);
         var1.writeShort((short)this.size);
         if (this.data != null) {

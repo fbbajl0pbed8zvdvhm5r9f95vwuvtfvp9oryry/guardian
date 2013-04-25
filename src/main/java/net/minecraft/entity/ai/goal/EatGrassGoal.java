@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -34,7 +34,7 @@ public class EatGrassGoal extends Goal {
     public void start() {
         this.timer = 40;
         this.world.doEntityEvent(this.mob, (byte)10);
-        this.mob.getPathNavigation().stop();
+        this.mob.getNavigation().stop();
     }
 
     @Override
@@ -60,11 +60,11 @@ public class EatGrassGoal extends Goal {
             int var3 = MathHelper.floor(this.mob.z);
             if (this.world.getBlock(var1, var2, var3) == Block.TALLGRASS.id) {
                 this.world.breakBlock(var1, var2, var3, false);
-                this.mob.eatGrass();
+                this.mob.onEatingGrass();
             } else if (this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS.id) {
                 this.world.doEvent(2001, var1, var2 - 1, var3, Block.GRASS.id);
                 this.world.setBlockWithMetadata(var1, var2 - 1, var3, Block.DIRT.id, 0, 2);
-                this.mob.eatGrass();
+                this.mob.onEatingGrass();
             }
         }
     }

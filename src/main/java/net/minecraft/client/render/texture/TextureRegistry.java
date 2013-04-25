@@ -60,6 +60,11 @@ public class TextureRegistry {
         TexturePack var3 = Minecraft.getInstance().texturePacks.getSelected();
 
         try {
+            byte var4 = 2;
+            short var5 = 10496;
+            short var6 = 6408;
+            short var7 = 9728;
+            short var8 = 9728;
             BufferedImage var9 = ImageIO.read(var3.getResource("/" + var1));
             int var10 = var9.getHeight();
             int var11 = var9.getWidth();

@@ -7,8 +7,8 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -70,7 +70,7 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         super.onPlaced(var1, var2, var3, var4, var5, var6);
         if (var6.hasCustomHoverName()) {
             ((BeaconBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());

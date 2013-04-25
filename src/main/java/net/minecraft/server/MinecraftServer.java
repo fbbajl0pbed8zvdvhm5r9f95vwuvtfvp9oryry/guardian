@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import java.awt.GraphicsEnvironment;
 import java.io.File;
+import java.net.Proxy;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ import java.util.logging.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldTimePacket;
@@ -62,6 +63,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private boolean running = true;
     private boolean stopped = false;
     private int ticks = 0;
+    protected Proxy proxy = Proxy.NO_PROXY;
     public String progressType;
     public int progress;
     private boolean onlineMode;
@@ -94,6 +96,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private long lastWarnTime;
     private String loadingStage;
     private boolean profiling;
+    private boolean forceGameMode = false;
 
     public MinecraftServer(File var1) {
         instance = this;
@@ -178,6 +181,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     protected void prepareWorlds() {
+        byte var1 = 16;
+        byte var2 = 4;
+        short var3 = 192;
+        short var4 = 625;
         int var5 = 0;
         this.setLoadingStage("menu.generatingTerrain");
         byte var6 = 0;
@@ -594,7 +601,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.5.1";
+        return "13w17a";
     }
 
     public int getPlayerCount() {
@@ -987,5 +994,17 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     @Override
     public abstract Logger getLogger();
+
+    public void setForceGameMode(boolean var1) {
+        this.forceGameMode = var1;
+    }
+
+    public boolean shouldForceGameMode() {
+        return this.forceGameMode;
+    }
+
+    public Proxy getProxy() {
+        return this.proxy;
+    }
 }
 

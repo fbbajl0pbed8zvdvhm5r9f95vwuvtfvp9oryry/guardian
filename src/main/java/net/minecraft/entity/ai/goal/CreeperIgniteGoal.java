@@ -1,11 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
 
 public class CreeperIgniteGoal extends Goal {
     CreeperEntity creeper;
-    MobEntity target;
+    LivingEntity target;
 
     public CreeperIgniteGoal(CreeperEntity var1) {
         this.creeper = var1;
@@ -14,13 +14,13 @@ public class CreeperIgniteGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        MobEntity var1 = this.creeper.getAttackTarget();
+        LivingEntity var1 = this.creeper.getAttackTarget();
         return this.creeper.getFuseDirection() > 0 || var1 != null && this.creeper.squaredDistanceTo(var1) < 9.0;
     }
 
     @Override
     public void start() {
-        this.creeper.getPathNavigation().stop();
+        this.creeper.getNavigation().stop();
         this.target = this.creeper.getAttackTarget();
     }
 
@@ -35,7 +35,7 @@ public class CreeperIgniteGoal extends Goal {
             this.creeper.setFuseDirection(-1);
         } else if (this.creeper.squaredDistanceTo(this.target) > 49.0) {
             this.creeper.setFuseDirection(-1);
-        } else if (!this.creeper.getVisibilityCache().canSee(this.target)) {
+        } else if (!this.creeper.getMobVisibilityCache().canSee(this.target)) {
             this.creeper.setFuseDirection(-1);
         } else {
             this.creeper.setFuseDirection(1);

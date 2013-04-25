@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.entity.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.ProgressListener;
@@ -185,15 +185,14 @@ public class ServerChunkCache implements ChunkSource {
             }
         }
 
-        if (var1) {
-            if (this.storage == null) {
-                return true;
-            }
+        return true;
+    }
 
+    @Override
+    public void flush() {
+        if (this.storage != null) {
             this.storage.flush();
         }
-
-        return true;
     }
 
     @Override

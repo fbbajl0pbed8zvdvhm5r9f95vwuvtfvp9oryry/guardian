@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class RemoveEntitiesPacket extends Packet {
@@ -15,7 +15,7 @@ public class RemoveEntitiesPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.ids = new int[var1.readByte()];
 
         for (int var2 = 0; var2 < this.ids.length; var2++) {
@@ -24,7 +24,7 @@ public class RemoveEntitiesPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.ids.length);
 
         for (int var2 = 0; var2 < this.ids.length; var2++) {

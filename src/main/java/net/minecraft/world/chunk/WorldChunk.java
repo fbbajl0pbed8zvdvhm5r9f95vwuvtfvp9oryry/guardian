@@ -43,6 +43,7 @@ public class WorldChunk {
     public long lastSaveTime = 0L;
     public boolean full = false;
     public int lowestHeight = 0;
+    public long inhabitedTime = 0L;
     private int nextBorderLightCheck = 4096;
     boolean doLighting = false;
 
@@ -610,6 +611,10 @@ public class WorldChunk {
         this.world.loadBlockEntities(this.blockEntities.values());
 
         for (int var1 = 0; var1 < this.entities.length; var1++) {
+            for (Entity var3 : this.entities[var1]) {
+                var3.load();
+            }
+
             this.world.loadEntities(this.entities[var1]);
         }
     }

@@ -6,7 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -153,8 +154,8 @@ public abstract class MobSpawner {
                 var9 = var5;
                 var2 = var10;
             }
-        } else if (var1 instanceof MobEntity && var1.world != null) {
-            ((MobEntity)var1).setEntityVariety();
+        } else if (var1 instanceof LivingEntity && var1.world != null) {
+            ((MobEntity)var1).initialize();
             this.getWorld().addEntity(var1);
         }
 

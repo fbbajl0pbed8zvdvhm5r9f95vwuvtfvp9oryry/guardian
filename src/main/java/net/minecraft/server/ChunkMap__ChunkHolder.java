@@ -7,8 +7,9 @@ import net.minecraft.network.packet.BlockUpdatePacket;
 import net.minecraft.network.packet.BlocksUpdatePacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldChunkPacket;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.WorldChunk;
 
 class ChunkMap__ChunkHolder {
     private final List players;
@@ -16,6 +17,7 @@ class ChunkMap__ChunkHolder {
     private short[] dirtyBlocks;
     private int blocksChanged;
     private int dirtySections;
+    private long lastUpdateTime;
 
     public ChunkMap__ChunkHolder(ChunkMap var1, int var2, int var3) {
         this.f_46746473 = var1;
@@ -31,18 +33,25 @@ class ChunkMap__ChunkHolder {
             throw new IllegalStateException("Failed to add player. " + var1 + " already is in chunk " + this.pos.x + ", " + this.pos.z);
         }
 
+        if (this.players.isEmpty()) {
+            this.lastUpdateTime = ChunkMap.m_13109868(this.f_46746473).getTime();
+        }
+
         this.players.add(var1);
         var1.pendingChunks.add(this.pos);
     }
 
     public void removePlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
-            var1.networkHandler.sendPacket(new WorldChunkPacket(ChunkMap.m_13109868(this.f_46746473).getChunkAt(this.pos.x, this.pos.z), true, 0));
+            WorldChunk var2 = ChunkMap.m_13109868(this.f_46746473).getChunkAt(this.pos.x, this.pos.z);
+            var1.networkHandler.sendPacket(new WorldChunkPacket(var2, true, 0));
             this.players.remove(var1);
             var1.pendingChunks.remove(this.pos);
             if (this.players.isEmpty()) {
-                long var2 = this.pos.x + 2147483647L | this.pos.z + 2147483647L << 32;
-                ChunkMap.m_37805459(this.f_46746473).remove(var2);
+                long var3 = this.pos.x + 2147483647L | this.pos.z + 2147483647L << 32;
+                this.updateInhabitedTime(var2);
+                ChunkMap.m_37805459(this.f_46746473).remove(var3);
+                ChunkMap.m_31266169(this.f_46746473).remove(this);
                 if (this.blocksChanged > 0) {
                     ChunkMap.m_79544610(this.f_46746473).remove(this);
                 }
@@ -50,6 +59,15 @@ class ChunkMap__ChunkHolder {
                 this.f_46746473.getWorld().chunkCache.unloadChunk(this.pos.x, this.pos.z);
             }
         }
+    }
+
+    public void updateInhabitedTime() {
+        this.updateInhabitedTime(ChunkMap.m_13109868(this.f_46746473).getChunkAt(this.pos.x, this.pos.z));
+    }
+
+    private void updateInhabitedTime(WorldChunk var1) {
+        var1.inhabitedTime = var1.inhabitedTime + (ChunkMap.m_13109868(this.f_46746473).getTime() - this.lastUpdateTime);
+        this.lastUpdateTime = ChunkMap.m_13109868(this.f_46746473).getTime();
     }
 
     public void onBlockChanged(int var1, int var2, int var3) {

@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.TargetFinder;
-import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.village.Village;
@@ -46,7 +46,7 @@ public class StayIndoorsGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return !this.entity.getPathNavigation().isDone();
+        return !this.entity.getNavigation().isDone();
     }
 
     @Override
@@ -60,10 +60,10 @@ public class StayIndoorsGoal extends Goal {
                 this.entity.world.getVec3dPool().create(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5)
             );
             if (var1 != null) {
-                this.entity.getPathNavigation().moveTo(var1.x, var1.y, var1.z, 0.3F);
+                this.entity.getNavigation().moveTo(var1.x, var1.y, var1.z, 1.0);
             }
         } else {
-            this.entity.getPathNavigation().moveTo(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5, 0.3F);
+            this.entity.getNavigation().moveTo(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5, 1.0);
         }
     }
 

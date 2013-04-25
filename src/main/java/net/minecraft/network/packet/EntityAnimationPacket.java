@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketHandler;
 
@@ -18,13 +18,13 @@ public class EntityAnimationPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.action = var1.readByte();
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         var1.writeByte(this.action);
     }

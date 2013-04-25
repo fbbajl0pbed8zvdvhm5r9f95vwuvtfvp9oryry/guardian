@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.passive.VillagerEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class LookAtCustomerGoal extends LookAtEntityGoal {
     private final VillagerEntity villager;

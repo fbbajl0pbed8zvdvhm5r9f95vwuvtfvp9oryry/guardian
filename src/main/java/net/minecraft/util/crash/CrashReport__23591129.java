@@ -33,11 +33,14 @@ class CrashReport__23591129 implements Callable {
                     && !var10.startsWith("argo.")
                     && !var10.startsWith("com.jcraft.")
                     && !var10.startsWith("com.fasterxml.")
+                    && !var10.startsWith("com.google.")
+                    && !var10.startsWith("joptsimple.")
+                    && !var10.startsWith("org.apache.")
                     && !var10.equals("util.GLX")
                     && (
                         var5
                             ? var10.length() > 3
-                                && !var10.equals("net.minecraft.client.MinecraftApplet")
+                                && !var10.equals("net.minecraft.client.main.Main")
                                 && !var10.equals("net.minecraft.client.Minecraft")
                                 && !var10.equals("net.minecraft.client.ClientBrandRetriever")
                                 && !var10.equals("net.minecraft.server.MinecraftServer")

@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 

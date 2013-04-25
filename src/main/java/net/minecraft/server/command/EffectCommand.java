@@ -1,15 +1,15 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.entity.mob.effect.StatusEffect;
-import net.minecraft.entity.mob.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.locale.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class EffectCommand extends AbstractCommand {
     @Override

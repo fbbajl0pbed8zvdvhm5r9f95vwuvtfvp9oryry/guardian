@@ -8,14 +8,14 @@ import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.EndermanEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.GameEventPacket;
-import net.minecraft.server.entity.mob.player.ServerPlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -51,7 +51,7 @@ public class ArrowEntity extends Entity implements Dispensable {
         this.eyeHeight = 0.0F;
     }
 
-    public ArrowEntity(World var1, MobEntity var2, MobEntity var3, float var4, float var5) {
+    public ArrowEntity(World var1, LivingEntity var2, LivingEntity var3, float var4, float var5) {
         super(var1);
         this.viewDistanceScaling = 10.0;
         this.shooter = var2;
@@ -76,7 +76,7 @@ public class ArrowEntity extends Entity implements Dispensable {
         }
     }
 
-    public ArrowEntity(World var1, MobEntity var2, float var3) {
+    public ArrowEntity(World var1, LivingEntity var2, float var3) {
         super(var1);
         this.viewDistanceScaling = 10.0;
         this.shooter = var2;
@@ -247,8 +247,8 @@ public class ArrowEntity extends Entity implements Dispensable {
                     }
 
                     if (var4.entity.takeDamage(var29, var27)) {
-                        if (var4.entity instanceof MobEntity) {
-                            MobEntity var32 = (MobEntity)var4.entity;
+                        if (var4.entity instanceof LivingEntity) {
+                            LivingEntity var32 = (LivingEntity)var4.entity;
                             if (!this.world.isMultiplayer) {
                                 var32.setStuckArrows(var32.getStuckArrows() + 1);
                             }

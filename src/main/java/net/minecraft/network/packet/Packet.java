@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.Socket;
@@ -60,12 +60,12 @@ public abstract class Packet {
         }
     }
 
-    public static void writeData(DataOutputStream var0, byte[] var1) {
+    public static void writeData(DataOutput var0, byte[] var1) {
         var0.writeShort(var1.length);
         var0.write(var1);
     }
 
-    public static byte[] readData(DataInputStream var0) {
+    public static byte[] readData(DataInput var0) {
         short var1 = var0.readShort();
         if (var1 < 0) {
             throw new IOException("Key was smaller than nothing!  Weird key!");
@@ -80,17 +80,13 @@ public abstract class Packet {
         return (Integer)TYPE_TO_ID.get(this.getClass());
     }
 
-    public static Packet deserialize(Logger var0, DataInputStream var1, boolean var2, Socket var3) {
+    public static Packet deserialize(Logger var0, DataInput var1, boolean var2, Socket var3) {
         int var4 = 0;
         Packet var5 = null;
         int var6 = var3.getSoTimeout();
 
         try {
-            var4 = var1.read();
-            if (var4 == -1) {
-                return null;
-            }
-
+            var4 = var1.readUnsignedByte();
             if (var2 && !C2S.contains(var4) || !var2 && !S2C.contains(var4)) {
                 throw new IOException("Bad packet id " + var4);
             }
@@ -120,14 +116,14 @@ public abstract class Packet {
         return var5;
     }
 
-    public static void serialize(Packet var0, DataOutputStream var1) {
+    public static void serialize(Packet var0, DataOutput var1) {
         var1.write(var0.getId());
         var0.write(var1);
         serialized++;
         serializedSize = serializedSize + var0.getSize();
     }
 
-    public static void writeString(String var0, DataOutputStream var1) {
+    public static void writeString(String var0, DataOutput var1) {
         if (var0.length() > 32767) {
             throw new IOException("String too big");
         }
@@ -136,7 +132,7 @@ public abstract class Packet {
         var1.writeChars(var0);
     }
 
-    public static String readString(DataInputStream var0, int var1) {
+    public static String readString(DataInput var0, int var1) {
         short var2 = var0.readShort();
         if (var2 > var1) {
             throw new IOException("Received string length longer than maximum allowed (" + var2 + " > " + var1 + ")");
@@ -155,9 +151,9 @@ public abstract class Packet {
         return var3.toString();
     }
 
-    public abstract void read(DataInputStream dataInputStream);
+    public abstract void read(DataInput dataInput);
 
-    public abstract void write(DataOutputStream dataOutputStream);
+    public abstract void write(DataOutput dataOutput);
 
     public abstract void handle(PacketHandler packetHandler);
 
@@ -180,7 +176,7 @@ public abstract class Packet {
         return this.getClass().getSimpleName();
     }
 
-    public static ItemStack readItem(DataInputStream var0) {
+    public static ItemStack readItem(DataInput var0) {
         ItemStack var1 = null;
         short var2 = var0.readShort();
         if (var2 >= 0) {
@@ -193,7 +189,7 @@ public abstract class Packet {
         return var1;
     }
 
-    public static void writeItem(ItemStack var0, DataOutputStream var1) {
+    public static void writeItem(ItemStack var0, DataOutput var1) {
         if (var0 == null) {
             var1.writeShort(-1);
         } else {
@@ -209,7 +205,7 @@ public abstract class Packet {
         }
     }
 
-    public static NbtCompound readCompound(DataInputStream var0) {
+    public static NbtCompound readCompound(DataInput var0) {
         short var1 = var0.readShort();
         if (var1 < 0) {
             return null;
@@ -220,7 +216,7 @@ public abstract class Packet {
         return NbtIo.read(var2);
     }
 
-    protected static void writeCompound(NbtCompound var0, DataOutputStream var1) {
+    protected static void writeCompound(NbtCompound var0, DataOutput var1) {
         if (var0 == null) {
             var1.writeShort(-1);
         } else {
@@ -257,6 +253,7 @@ public abstract class Packet {
         register(24, true, false, AddMobPacket.class);
         register(25, true, false, AddPaintingPacket.class);
         register(26, true, false, AddExperienceOrbPacket.class);
+        register(27, false, true, PlayerInputPacket.class);
         register(28, true, false, EntityVelocityPacket.class);
         register(29, true, false, RemoveEntitiesPacket.class);
         register(30, true, false, EntityMovePacket.class);
@@ -266,7 +263,7 @@ public abstract class Packet {
         register(34, true, false, EntityTeleportPacket.class);
         register(35, true, false, EntityHeadAnglesPacket.class);
         register(38, true, false, EntityEventPacket.class);
-        register(39, true, false, RideEntityPacket.class);
+        register(39, true, false, AttachEntityPacket.class);
         register(40, true, false, EntityDataPacket.class);
         register(41, true, false, EntityStatusEffectPacket.class);
         register(42, true, false, EntityRemoveStatusEffectPacket.class);

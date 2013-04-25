@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.ambient.BatEntity;
+import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -58,6 +58,7 @@ public class BatModel extends Model {
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         BatEntity var8 = (BatEntity)var1;
         if (var8.isRoosting()) {
+            float var9 = 180.0F / (float)Math.PI;
             this.head.rotationX = var6 / (180.0F / (float)Math.PI);
             this.head.rotationY = (float) Math.PI - var5 / (180.0F / (float)Math.PI);
             this.head.rotationZ = (float) Math.PI;
@@ -72,6 +73,7 @@ public class BatModel extends Model {
             this.leftWing.rotationY = -this.rightWing.rotationY;
             this.leftWingTip.rotationY = -this.rightWingTip.rotationY;
         } else {
+            float var10 = 180.0F / (float)Math.PI;
             this.head.rotationX = var6 / (180.0F / (float)Math.PI);
             this.head.rotationY = var5 / (180.0F / (float)Math.PI);
             this.head.rotationZ = 0.0F;

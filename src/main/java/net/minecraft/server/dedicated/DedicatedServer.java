@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 1.5.1");
+        this.getLogger().info("Starting minecraft server version 13w17a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -70,6 +70,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
         this.setResourcePack(this.properties.getString("texture-pack", ""));
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
+        this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
         if (this.properties.getInt("difficulty", 1) < 0) {
             this.properties.set("difficulty", 0);
         } else if (this.properties.getInt("difficulty", 1) > 3) {

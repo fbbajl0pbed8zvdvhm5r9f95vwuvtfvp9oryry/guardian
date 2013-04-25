@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature.decorator;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.Feature;

@@ -1,16 +1,16 @@
 package net.minecraft.entity.damage;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 
 public class DamageRecord {
     private final DamageSource source;
     private final int time;
-    private final int damage;
-    private final int health;
+    private final float damage;
+    private final float health;
     private final String fallLocation;
     private final float fallDistance;
 
-    public DamageRecord(DamageSource var1, int var2, int var3, int var4, String var5, float var6) {
+    public DamageRecord(DamageSource var1, int var2, float var3, float var4, String var5, float var6) {
         this.source = var1;
         this.time = var2;
         this.damage = var4;
@@ -23,12 +23,12 @@ public class DamageRecord {
         return this.source;
     }
 
-    public int getDamage() {
+    public float getDamage() {
         return this.damage;
     }
 
     public boolean isCombat() {
-        return this.source.getAttacker() instanceof MobEntity;
+        return this.source.getAttacker() instanceof LivingEntity;
     }
 
     public String getFallLocation() {

@@ -2,7 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;

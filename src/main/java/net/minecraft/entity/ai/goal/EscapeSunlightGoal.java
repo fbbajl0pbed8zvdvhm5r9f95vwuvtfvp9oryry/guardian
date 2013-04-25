@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
-import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -11,10 +11,10 @@ public class EscapeSunlightGoal extends Goal {
     private double targetX;
     private double targetY;
     private double targetZ;
-    private float speed;
+    private double speed;
     private World world;
 
-    public EscapeSunlightGoal(PathFinderMobEntity var1, float var2) {
+    public EscapeSunlightGoal(PathFinderMobEntity var1, double var2) {
         this.entity = var1;
         this.speed = var2;
         this.world = var1.world;
@@ -48,12 +48,12 @@ public class EscapeSunlightGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return !this.entity.getPathNavigation().isDone();
+        return !this.entity.getNavigation().isDone();
     }
 
     @Override
     public void start() {
-        this.entity.getPathNavigation().moveTo(this.targetX, this.targetY, this.targetZ, this.speed);
+        this.entity.getNavigation().moveTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 
     private Vec3d getShadedLocationPos() {

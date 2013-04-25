@@ -4,7 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.HitResult;

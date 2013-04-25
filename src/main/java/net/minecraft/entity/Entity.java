@@ -13,8 +13,8 @@ import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -313,7 +313,7 @@ public abstract class Entity {
                 }
             } else {
                 if (this.onFireTimer % 20 == 0) {
-                    this.takeDamage(DamageSource.ON_FIRE, 1);
+                    this.takeDamage(DamageSource.ON_FIRE, 1.0F);
                 }
 
                 this.onFireTimer--;
@@ -344,7 +344,7 @@ public abstract class Entity {
 
     protected void takeLavaDamage() {
         if (!this.immuneToFire) {
-            this.takeDamage(DamageSource.LAVA, 4);
+            this.takeDamage(DamageSource.LAVA, 4.0F);
             this.setOnFireFor(15);
         }
     }
@@ -924,7 +924,7 @@ public abstract class Entity {
         this.damaged = true;
     }
 
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;
         }
@@ -1071,6 +1071,9 @@ public abstract class Entity {
 
     protected abstract void writeCustomNbt(NbtCompound nbtCompound);
 
+    public void load() {
+    }
+
     protected NbtList toNbtList(double... var1) {
         NbtList var2 = new NbtList();
 
@@ -1091,13 +1094,13 @@ public abstract class Entity {
         return var2;
     }
 
+    public ItemEntity dropItem(int var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
-    }
-
-    public ItemEntity dropItem(int var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(int var1, int var2, float var3) {
@@ -1197,10 +1200,7 @@ public abstract class Entity {
 
     public void updateRiderPositon() {
         if (this.rider != null) {
-            if (!(this.rider instanceof PlayerEntity) || !((PlayerEntity)this.rider).isClientPlayer()) {
-                this.rider.prevX = this.prevX;
-                this.rider.prevY = this.prevY + this.getMountHeight() + this.rider.getRideHeight();
-                this.rider.prevZ = this.prevZ;
+            if (this.rider instanceof PlayerEntity && !((PlayerEntity)this.rider).isClientPlayer()) {
             }
 
             this.rider.setPosition(this.x, this.y + this.getMountHeight() + this.rider.getRideHeight(), this.z);
@@ -1235,43 +1235,8 @@ public abstract class Entity {
         }
     }
 
-    public void dismount(Entity var1) {
-        double var3 = this.x;
-        double var5 = this.y;
-        double var7 = this.z;
-        if (var1 != null) {
-            var3 = var1.x;
-            var5 = var1.shape.minY + var1.height;
-            var7 = var1.z;
-        }
-
-        for (double var9 = -1.5; var9 < 2.0; var9 += 1.5) {
-            for (double var11 = -1.5; var11 < 2.0; var11 += 1.5) {
-                if (var9 != 0.0 || var11 != 0.0) {
-                    int var13 = (int)(this.x + var9);
-                    int var14 = (int)(this.z + var11);
-                    Box var2 = this.shape.moved(var9, 1.0, var11);
-                    if (this.world.getBlockCollisions(var2).isEmpty()) {
-                        if (this.world.hasSolidTop(var13, (int)this.y, var14)) {
-                            this.setPositionAndAngles(this.x + var9, this.y + 1.0, this.z + var11, this.yaw, this.pitch);
-                            return;
-                        }
-
-                        if (this.world.hasSolidTop(var13, (int)this.y - 1, var14) || this.world.getMaterial(var13, (int)this.y - 1, var14) == Material.WATER) {
-                            var3 = this.x + var9;
-                            var5 = this.y + 1.0;
-                            var7 = this.z + var11;
-                        }
-                    }
-                }
-            }
-        }
-
-        this.setPositionAndAngles(var3, var5, var7, this.yaw, this.pitch);
-    }
-
     public float getPickRadius() {
-        return 0.1F;
+        return 0.01F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1417,7 +1382,7 @@ public abstract class Entity {
         }
     }
 
-    public void onKill(MobEntity var1) {
+    public void onKill(LivingEntity var1) {
     }
 
     protected boolean pushAwayFrom(double var1, double var3, double var5) {
@@ -1617,13 +1582,17 @@ public abstract class Entity {
         var1.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
     }
 
-    public boolean hasLiquidCollision() {
-        return true;
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public boolean hasLiquidCollision() {
+        return true;
     }
 
     public String getDisplayName() {

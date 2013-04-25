@@ -6,29 +6,29 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
-import net.minecraft.entity.mob.PathFinderMobEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.TameableEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal extends Goal {
     public final EntityFilter entityFilter = new FleeEntityGoal__08596603(this);
     private PathFinderMobEntity mob;
-    private float speedWhenFar;
-    private float speedWhenClose;
+    private double speedWhenFar;
+    private double speedWhenClose;
     private Entity target;
     private float range;
     private Path path;
     private PathNavigation navigation;
     private Class targetType;
 
-    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, float var3, float var4, float var5) {
+    public FleeEntityGoal(PathFinderMobEntity var1, Class var2, float var3, double var4, double var6) {
         this.mob = var1;
         this.targetType = var2;
         this.range = var3;
         this.speedWhenFar = var4;
-        this.speedWhenClose = var5;
-        this.navigation = var1.getPathNavigation();
+        this.speedWhenClose = var6;
+        this.navigation = var1.getNavigation();
         this.setControls(1);
     }
 
@@ -83,9 +83,9 @@ public class FleeEntityGoal extends Goal {
     @Override
     public void tick() {
         if (this.mob.squaredDistanceTo(this.target) < 49.0) {
-            this.mob.getPathNavigation().setSpeed(this.speedWhenClose);
+            this.mob.getNavigation().setSpeed(this.speedWhenClose);
         } else {
-            this.mob.getPathNavigation().setSpeed(this.speedWhenFar);
+            this.mob.getNavigation().setSpeed(this.speedWhenFar);
         }
     }
 }

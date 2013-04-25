@@ -3,7 +3,7 @@ package net.minecraft.enchantment;
 import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 
@@ -41,7 +41,7 @@ public class ThornsEnchantment extends Enchantment {
         return var0 > 10 ? var0 - 10 : 1 + var1.nextInt(4);
     }
 
-    public static void applyDamageWildcard(Entity var0, MobEntity var1, Random var2) {
+    public static void applyDamageWildcard(Entity var0, LivingEntity var1, Random var2) {
         int var3 = EnchantmentHelper.getLureLevel(var1);
         ItemStack var4 = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, var1);
         if (shouldDamageAttacker(var3, var2)) {

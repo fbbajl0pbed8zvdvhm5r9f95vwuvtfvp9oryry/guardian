@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.VillageDoor;
@@ -42,14 +42,14 @@ public class RestrictOpenDoorGoal extends Goal {
 
     @Override
     public void start() {
-        this.entity.getPathNavigation().setCanOpenDoors(false);
-        this.entity.getPathNavigation().setCanWalkThroughDoors(false);
+        this.entity.getNavigation().setCanOpenDoors(false);
+        this.entity.getNavigation().setCanWalkThroughDoors(false);
     }
 
     @Override
     public void stop() {
-        this.entity.getPathNavigation().setCanOpenDoors(true);
-        this.entity.getPathNavigation().setCanWalkThroughDoors(true);
+        this.entity.getNavigation().setCanOpenDoors(true);
+        this.entity.getNavigation().setCanWalkThroughDoors(true);
         this.door = null;
     }
 

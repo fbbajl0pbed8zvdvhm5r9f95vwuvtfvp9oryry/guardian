@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.io.IOException;
 import java.util.List;
 import java.util.zip.DataFormatException;
@@ -67,7 +67,7 @@ public class WorldChunksPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         short var2 = var1.readShort();
         this.size = var1.readInt();
         this.light = var1.readBoolean();
@@ -121,7 +121,7 @@ public class WorldChunksPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeShort(this.chunkX.length);
         var1.writeInt(this.size);
         var1.writeBoolean(this.light);

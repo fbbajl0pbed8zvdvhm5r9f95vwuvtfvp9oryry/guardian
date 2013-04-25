@@ -9,8 +9,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Logger;
 
 public class CrashReport {
@@ -46,13 +44,6 @@ public class CrashReport {
 
     public Throwable getException() {
         return this.exception;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDetails() {
-        StringBuilder var1 = new StringBuilder();
-        this.addDetails(var1);
-        return var1.toString();
     }
 
     public void addDetails(StringBuilder var1) {
@@ -145,11 +136,6 @@ public class CrashReport {
             var2.severe("Could not save crash report to " + var1, var4);
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public File getFile() {
-        return this.file;
     }
 
     public CrashReportCategory getSystemDetails() {

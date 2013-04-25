@@ -1,37 +1,38 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class MeleeAttackGoal extends Goal {
     World world;
-    MobEntity entity;
-    MobEntity target;
+    PathFinderMobEntity entity;
+    LivingEntity target;
     int attackCooldown = 0;
-    float speed;
+    double speed;
     boolean pauseWhenMobIdle;
     Path path;
     Class targetType;
     private int updateCountdownTicks;
 
-    public MeleeAttackGoal(MobEntity var1, Class var2, float var3, boolean var4) {
-        this(var1, var3, var4);
+    public MeleeAttackGoal(PathFinderMobEntity var1, Class var2, double var3, boolean var5) {
+        this(var1, var3, var5);
         this.targetType = var2;
     }
 
-    public MeleeAttackGoal(MobEntity var1, float var2, boolean var3) {
+    public MeleeAttackGoal(PathFinderMobEntity var1, double var2, boolean var4) {
         this.entity = var1;
         this.world = var1.world;
         this.speed = var2;
-        this.pauseWhenMobIdle = var3;
+        this.pauseWhenMobIdle = var4;
         this.setControls(3);
     }
 
     @Override
     public boolean canStart() {
-        MobEntity var1 = this.entity.getAttackTarget();
+        LivingEntity var1 = this.entity.getAttackTarget();
         if (var1 == null) {
             return false;
         }
@@ -41,42 +42,42 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.target = var1;
-        this.path = this.entity.getPathNavigation().findPath(this.target);
+        this.path = this.entity.getNavigation().findPath(this.target);
         return this.path != null;
     }
 
     @Override
     public boolean shouldContinue() {
-        MobEntity var1 = this.entity.getAttackTarget();
+        LivingEntity var1 = this.entity.getAttackTarget();
         if (var1 == null) {
             return false;
         } else if (!this.target.isAlive()) {
             return false;
         } else {
             return !this.pauseWhenMobIdle
-                ? !this.entity.getPathNavigation().isDone()
-                : this.entity.canReachHouse(MathHelper.floor(this.target.x), MathHelper.floor(this.target.y), MathHelper.floor(this.target.z));
+                ? !this.entity.getNavigation().isDone()
+                : this.entity.isValidGoalTarget(MathHelper.floor(this.target.x), MathHelper.floor(this.target.y), MathHelper.floor(this.target.z));
         }
     }
 
     @Override
     public void start() {
-        this.entity.getPathNavigation().moveAlong(this.path, this.speed);
+        this.entity.getNavigation().moveAlong(this.path, this.speed);
         this.updateCountdownTicks = 0;
     }
 
     @Override
     public void stop() {
         this.target = null;
-        this.entity.getPathNavigation().stop();
+        this.entity.getNavigation().stop();
     }
 
     @Override
     public void tick() {
         this.entity.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
-        if ((this.pauseWhenMobIdle || this.entity.getVisibilityCache().canSee(this.target)) && --this.updateCountdownTicks <= 0) {
+        if ((this.pauseWhenMobIdle || this.entity.getMobVisibilityCache().canSee(this.target)) && --this.updateCountdownTicks <= 0) {
             this.updateCountdownTicks = 4 + this.entity.getRandom().nextInt(7);
-            this.entity.getPathNavigation().moveTo(this.target, this.speed);
+            this.entity.getNavigation().moveTo(this.target, this.speed);
         }
 
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);

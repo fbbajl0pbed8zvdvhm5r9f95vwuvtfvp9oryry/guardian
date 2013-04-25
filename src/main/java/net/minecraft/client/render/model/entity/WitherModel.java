@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -69,7 +69,7 @@ public class WitherModel extends Model {
     }
 
     @Override
-    public void prepare(MobEntity var1, float var2, float var3, float var4) {
+    public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         WitherEntity var5 = (WitherEntity)var1;
 
         for (int var6 = 1; var6 < 3; var6++) {

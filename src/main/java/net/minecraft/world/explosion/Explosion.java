@@ -11,8 +11,8 @@ import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -194,13 +194,13 @@ public class Explosion {
         return this.damagedPlayers;
     }
 
-    public MobEntity getSource() {
+    public LivingEntity getSource() {
         if (this.source == null) {
             return null;
         } else if (this.source instanceof PrimedTntEntity) {
             return ((PrimedTntEntity)this.source).getIgniter();
         } else {
-            return this.source instanceof MobEntity ? (MobEntity)this.source : null;
+            return this.source instanceof LivingEntity ? (LivingEntity)this.source : null;
         }
     }
 }

@@ -2,13 +2,14 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.TameableEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class TrackTargetGoal extends Goal {
-    protected MobEntity mob;
+    protected PathFinderMobEntity mob;
     protected float range;
     protected boolean checkVisibility;
     private boolean checkCanNavigate;
@@ -16,11 +17,11 @@ public abstract class TrackTargetGoal extends Goal {
     private int checkCanNavigateCooldown = 0;
     private int timeWithoutVisibility = 0;
 
-    public TrackTargetGoal(MobEntity var1, float var2, boolean var3) {
+    public TrackTargetGoal(PathFinderMobEntity var1, float var2, boolean var3) {
         this(var1, var2, var3, false);
     }
 
-    public TrackTargetGoal(MobEntity var1, float var2, boolean var3, boolean var4) {
+    public TrackTargetGoal(PathFinderMobEntity var1, float var2, boolean var3, boolean var4) {
         this.mob = var1;
         this.range = var2;
         this.checkVisibility = var3;
@@ -29,7 +30,7 @@ public abstract class TrackTargetGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        MobEntity var1 = this.mob.getAttackTarget();
+        LivingEntity var1 = this.mob.getAttackTarget();
         if (var1 == null) {
             return false;
         }
@@ -43,7 +44,7 @@ public abstract class TrackTargetGoal extends Goal {
         }
 
         if (this.checkVisibility) {
-            if (this.mob.getVisibilityCache().canSee(var1)) {
+            if (this.mob.getMobVisibilityCache().canSee(var1)) {
                 this.timeWithoutVisibility = 0;
             } else if (++this.timeWithoutVisibility > 60) {
                 return false;
@@ -65,7 +66,7 @@ public abstract class TrackTargetGoal extends Goal {
         this.mob.setAttackTarget(null);
     }
 
-    protected boolean canTarget(MobEntity var1, boolean var2) {
+    protected boolean canTarget(LivingEntity var1, boolean var2) {
         if (var1 == null) {
             return false;
         }
@@ -78,7 +79,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.canExplode(var1.getClass())) {
+        if (!this.mob.canAttack(var1.getClass())) {
             return false;
         }
 
@@ -94,11 +95,11 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.canReachHouse(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+        if (!this.mob.isValidGoalTarget(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
             return false;
         }
 
-        if (this.checkVisibility && !this.mob.getVisibilityCache().canSee(var1)) {
+        if (this.checkVisibility && !this.mob.getMobVisibilityCache().canSee(var1)) {
             return false;
         }
 
@@ -119,9 +120,9 @@ public abstract class TrackTargetGoal extends Goal {
         return true;
     }
 
-    private boolean canNavigateToTarget(MobEntity var1) {
+    private boolean canNavigateToTarget(LivingEntity var1) {
         this.checkCanNavigateCooldown = 10 + this.mob.getRandom().nextInt(5);
-        Path var2 = this.mob.getPathNavigation().findPath(var1);
+        Path var2 = this.mob.getNavigation().findPath(var1);
         if (var2 == null) {
             return false;
         }

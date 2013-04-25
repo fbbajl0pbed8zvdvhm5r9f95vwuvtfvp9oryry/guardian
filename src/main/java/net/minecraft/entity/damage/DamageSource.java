@@ -1,8 +1,8 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.locale.I18n;
@@ -33,7 +33,7 @@ public class DamageSource {
     private boolean explosive = false;
     public String name;
 
-    public static DamageSource mob(MobEntity var0) {
+    public static DamageSource mob(LivingEntity var0) {
         return new EntityDamageSource("mob", var0);
     }
 
@@ -127,8 +127,8 @@ public class DamageSource {
         return this;
     }
 
-    public String getDeathMessage(MobEntity var1) {
-        MobEntity var2 = var1.getLastAttacker();
+    public String getDeathMessage(LivingEntity var1) {
+        LivingEntity var2 = var1.getLastAttacker();
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".player";
         return var2 != null && I18n.hasTranslation(var4)

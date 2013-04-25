@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.model.entity.ZombieVillagerModel;
-import net.minecraft.entity.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
 
 @Environment(EnvType.CLIENT)
 public class ZombieRenderer extends UndeadMobRenderer {

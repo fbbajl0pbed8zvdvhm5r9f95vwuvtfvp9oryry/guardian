@@ -2,7 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -12,7 +12,7 @@ public class SmallFireballEntity extends ProjectileEntity {
         this.setSize(0.3125F, 0.3125F);
     }
 
-    public SmallFireballEntity(World var1, MobEntity var2, double var3, double var5, double var7) {
+    public SmallFireballEntity(World var1, LivingEntity var2, double var3, double var5, double var7) {
         super(var1, var2, var3, var5, var7);
         this.setSize(0.3125F, 0.3125F);
     }
@@ -26,7 +26,7 @@ public class SmallFireballEntity extends ProjectileEntity {
     protected void onHit(HitResult var1) {
         if (!this.world.isMultiplayer) {
             if (var1.entity != null) {
-                if (!var1.entity.isImmuneToFire() && var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 5)) {
+                if (!var1.entity.isImmuneToFire() && var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 5.0F)) {
                     var1.entity.setOnFireFor(5);
                 }
             } else {
@@ -68,7 +68,7 @@ public class SmallFireballEntity extends ProjectileEntity {
     }
 
     @Override
-    public boolean takeDamage(DamageSource var1, int var2) {
+    public boolean takeDamage(DamageSource var1, float var2) {
         return false;
     }
 }

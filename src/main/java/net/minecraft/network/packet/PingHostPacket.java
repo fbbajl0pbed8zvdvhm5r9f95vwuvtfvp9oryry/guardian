@@ -1,14 +1,14 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class PingHostPacket extends Packet {
     public int ping = 0;
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         try {
             this.ping = var1.readByte();
         } catch (Throwable var3) {
@@ -17,7 +17,7 @@ public class PingHostPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
     }
 
     @Override

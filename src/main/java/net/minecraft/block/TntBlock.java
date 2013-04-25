@@ -8,8 +8,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -73,7 +73,7 @@ public class TntBlock extends Block {
         this.ignite(var1, var2, var3, var4, var5, null);
     }
 
-    public void ignite(World var1, int var2, int var3, int var4, int var5, MobEntity var6) {
+    public void ignite(World var1, int var2, int var3, int var4, int var5, LivingEntity var6) {
         if (!var1.isMultiplayer) {
             if ((var5 & 1) == 1) {
                 PrimedTntEntity var7 = new PrimedTntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var6);
@@ -99,7 +99,7 @@ public class TntBlock extends Block {
         if (var5 instanceof ArrowEntity && !var1.isMultiplayer) {
             ArrowEntity var6 = (ArrowEntity)var5;
             if (var6.isOnFire()) {
-                this.ignite(var1, var2, var3, var4, 1, var6.shooter instanceof MobEntity ? (MobEntity)var6.shooter : null);
+                this.ignite(var1, var2, var3, var4, 1, var6.shooter instanceof LivingEntity ? (LivingEntity)var6.shooter : null);
                 var1.removeBlock(var2, var3, var4);
             }
         }

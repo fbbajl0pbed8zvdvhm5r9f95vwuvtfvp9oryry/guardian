@@ -3,7 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.world.World;
 

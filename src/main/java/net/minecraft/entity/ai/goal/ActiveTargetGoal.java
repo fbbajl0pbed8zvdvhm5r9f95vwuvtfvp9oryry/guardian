@@ -4,25 +4,26 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class ActiveTargetGoal extends TrackTargetGoal {
-    MobEntity target;
+    LivingEntity target;
     Class targetType;
     int chanceToStartGoal;
     private final EntityFilter targetFilter;
     private ActiveTargetGoal__EntityDistanceComparator comparator;
 
-    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5) {
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, float var3, int var4, boolean var5) {
         this(var1, var2, var3, var4, var5, false);
     }
 
-    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6) {
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6) {
         this(var1, var2, var3, var4, var5, var6, null);
     }
 
-    public ActiveTargetGoal(MobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6, EntityFilter var7) {
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6, EntityFilter var7) {
         super(var1, var3, var5, var6);
         this.targetType = var2;
         this.range = var3;
@@ -49,7 +50,7 @@ public class ActiveTargetGoal extends TrackTargetGoal {
             Collections.sort(var5, this.comparator);
 
             for (Entity var3 : var5) {
-                MobEntity var4 = (MobEntity)var3;
+                LivingEntity var4 = (LivingEntity)var3;
                 if (this.canTarget(var4, false)) {
                     this.target = var4;
                     return true;

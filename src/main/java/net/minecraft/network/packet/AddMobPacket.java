@@ -1,13 +1,13 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.util.math.MathHelper;
 
@@ -29,7 +29,7 @@ public class AddMobPacket extends Packet {
     public AddMobPacket() {
     }
 
-    public AddMobPacket(MobEntity var1) {
+    public AddMobPacket(LivingEntity var1) {
         this.id = var1.networkId;
         this.type = (byte)Entities.getId(var1);
         this.x = var1.size.roundCoordinate(var1.x);
@@ -73,7 +73,7 @@ public class AddMobPacket extends Packet {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.type = var1.readByte() & 255;
         this.x = var1.readInt();
@@ -85,11 +85,11 @@ public class AddMobPacket extends Packet {
         this.velocityX = var1.readShort();
         this.velocityY = var1.readShort();
         this.velocityZ = var1.readShort();
-        this.dataEntries = SyncedData.readEntries(var1);
+        this.dataEntries = SyncedData.deserialize(var1);
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         var1.writeByte(this.type & 0xFF);
         var1.writeInt(this.x);

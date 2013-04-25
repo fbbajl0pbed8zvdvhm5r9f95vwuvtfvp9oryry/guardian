@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.MobCategory;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.SkeletonEntity;
-import net.minecraft.entity.mob.monster.SpiderEntity;
-import net.minecraft.entity.mob.monster.ZombieEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
@@ -117,7 +117,7 @@ public final class NaturalSpawner {
                                                     var16++;
                                                     var0.addEntity(var41);
                                                     postSpawnEntity(var41, var0, var24, var25, var26);
-                                                    if (var16 >= var41.maxSpawnedPerChunk()) {
+                                                    if (var16 >= var41.getLimitPerChunk()) {
                                                         continue label128;
                                                     }
                                                 }
@@ -156,7 +156,7 @@ public final class NaturalSpawner {
     }
 
     private static void postSpawnEntity(MobEntity var0, World var1, float var2, float var3, float var4) {
-        var0.setEntityVariety();
+        var0.initialize();
     }
 
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {

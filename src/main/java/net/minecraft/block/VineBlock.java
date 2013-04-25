@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.world.color.FoliageColors;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -44,6 +44,7 @@ public class VineBlock extends Block {
 
     @Override
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
+        float var5 = 0.0625F;
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         float var7 = 1.0F;
         float var8 = 1.0F;

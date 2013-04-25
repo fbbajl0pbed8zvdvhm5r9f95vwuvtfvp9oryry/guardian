@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -19,14 +19,14 @@ public class PlayerMovePacket__Angles extends PlayerMovePacket {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.yaw = var1.readFloat();
         this.pitch = var1.readFloat();
         super.read(var1);
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeFloat(this.yaw);
         var1.writeFloat(this.pitch);
         super.write(var1);

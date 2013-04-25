@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
 public class UntamedActiveTargetGoal extends ActiveTargetGoal {
     private TameableEntity pet;

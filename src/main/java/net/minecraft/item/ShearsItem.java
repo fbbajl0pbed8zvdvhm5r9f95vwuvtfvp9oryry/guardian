@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.World;
 
 public class ShearsItem extends Item {
@@ -13,7 +13,7 @@ public class ShearsItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
         if (var3 != Block.LEAVES.id && var3 != Block.WEB.id && var3 != Block.TALLGRASS.id && var3 != Block.VINE.id && var3 != Block.TRIPWIRE.id) {
             return super.mineBlock(var1, var2, var3, var4, var5, var6, var7);
         }

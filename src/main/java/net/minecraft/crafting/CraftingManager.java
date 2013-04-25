@@ -147,6 +147,7 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
         this.registerShaped(new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS, 'Q', Item.QUARTZ, 'W', Block.WOODEN_SLAB);
         this.registerShaped(new ItemStack(Block.HOPPER), "I I", "ICI", " I ", 'I', Item.IRON_INGOT, 'C', Block.CHEST);
+        this.registerShaped(new ItemStack(Item.HORSE_SADDLE), "LLL", "LIL", "I I", 'I', Item.IRON_INGOT, 'L', Item.LEATHER);
         Collections.sort(this.recipes, new CraftingManager__57536588(this));
         System.out.println(this.recipes.size() + " recipes");
     }

@@ -133,7 +133,7 @@ public class Texture {
         }
     }
 
-    public void write(String var1) {
+    public void write(File var1) {
         BufferedImage var2 = new BufferedImage(this.width, this.height, 2);
         ByteBuffer var3 = this.getPixels();
         byte[] var4 = new byte[this.width * this.height * 4];
@@ -155,7 +155,7 @@ public class Texture {
         ((Buffer)this.pixels).position(this.width * this.height * 4);
 
         try {
-            ImageIO.write(var2, "png", new File(Minecraft.getWorkingDirectory(), var1));
+            ImageIO.write(var2, "png", var1);
         } catch (IOException var9) {
             var9.printStackTrace();
         }
@@ -172,14 +172,14 @@ public class Texture {
                 int var8 = var6 * var3.getWidth() * 4;
                 int var9 = var7 * this.width * 4;
                 if (var4) {
-                    var7 = var2 + (var3.getHeight() - var6);
+                    var7 = var1 + (var3.getHeight() - var6 - 1);
                 }
 
                 for (int var10 = 0; var10 < var3.getWidth(); var10++) {
                     int var11 = var9 + (var10 + var1) * 4;
                     int var12 = var8 + var10 * 4;
                     if (var4) {
-                        var11 = var1 + var10 * this.width * 4 + var7 * 4;
+                        var11 = (var2 + var10) * this.width * 4 + var7 * 4;
                     }
 
                     this.pixels.put(var11 + 0, var5.get(var12 + 0));
@@ -196,6 +196,14 @@ public class Texture {
                 this.uploaded = false;
             }
         }
+    }
+
+    public void m_26955160(int var1, int var2, Texture var3) {
+        GL11.glBindTexture(this.glTarget, this.glId);
+        GL11.glTexSubImage2D(
+            this.glTarget, 0, var1, var2, var3.getWidth(), var3.getHeight(), this.glTexFormat, 5121, (ByteBuffer)((Buffer)var3.getPixels()).position(0)
+        );
+        this.uploaded = true;
     }
 
     public void transferFromImage(BufferedImage var1) {

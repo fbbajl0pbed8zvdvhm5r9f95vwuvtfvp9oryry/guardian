@@ -3,11 +3,10 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.entity.mob.player.ClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
@@ -38,7 +37,6 @@ public class UndeadMobRenderer extends MobRenderer {
         this.model2 = new HumanoidModel(0.5F);
     }
 
-    @Override
     protected int bindTexture(MobEntity var1, int var2, float var3) {
         ItemStack var4 = var1.getArmor(3 - var2);
         if (var4 != null) {
@@ -93,7 +91,6 @@ public class UndeadMobRenderer extends MobRenderer {
         return -1;
     }
 
-    @Override
     protected void renderArmorPiece(MobEntity var1, int var2, float var3) {
         ItemStack var4 = var1.getArmor(3 - var2);
         if (var4 != null) {
@@ -114,7 +111,7 @@ public class UndeadMobRenderer extends MobRenderer {
         ItemStack var11 = var1.getDisplayItemInHand();
         this.setupAnimation(var1, var11);
         double var12 = var4 - var1.eyeHeight;
-        if (var1.isSneaking() && !(var1 instanceof ClientPlayerEntity)) {
+        if (var1.isSneaking()) {
             var12 -= 0.125;
         }
 
@@ -129,7 +126,6 @@ public class UndeadMobRenderer extends MobRenderer {
         this.model1.sneaking = this.model2.sneaking = this.model.sneaking = var1.isSneaking();
     }
 
-    @Override
     protected void renderMore(MobEntity var1, float var2) {
         float var3 = 1.0F;
         GL11.glColor3f(var3, var3, var3);

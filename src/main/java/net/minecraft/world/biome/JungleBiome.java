@@ -2,8 +2,8 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.passive.animal.ChickenEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.BushFeature;
 import net.minecraft.world.gen.feature.Feature;

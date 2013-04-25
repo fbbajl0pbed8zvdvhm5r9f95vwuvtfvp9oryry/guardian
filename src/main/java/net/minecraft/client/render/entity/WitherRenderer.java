@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.model.entity.WitherModel;
-import net.minecraft.entity.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 

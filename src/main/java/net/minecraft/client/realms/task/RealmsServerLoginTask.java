@@ -27,7 +27,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     @Override
     public void run() {
         this.setTitle(Language.getInstance().translate("mco.connect.connecting"));
-        RealmsClient var1 = new RealmsClient(this.getMinecraft().session);
+        RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
         boolean var2 = false;
         boolean var3 = false;
         ServerAdressValueObject var4 = null;

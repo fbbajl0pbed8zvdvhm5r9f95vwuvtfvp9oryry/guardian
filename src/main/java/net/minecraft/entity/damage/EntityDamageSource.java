@@ -1,8 +1,8 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 
@@ -20,8 +20,8 @@ public class EntityDamageSource extends DamageSource {
     }
 
     @Override
-    public String getDeathMessage(MobEntity var1) {
-        ItemStack var2 = this.source instanceof MobEntity ? ((MobEntity)this.source).getDisplayItemInHand() : null;
+    public String getDeathMessage(LivingEntity var1) {
+        ItemStack var2 = this.source instanceof LivingEntity ? ((LivingEntity)this.source).getDisplayItemInHand() : null;
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".item";
         return var2 != null && var2.hasCustomHoverName() && I18n.hasTranslation(var4)
@@ -31,7 +31,7 @@ public class EntityDamageSource extends DamageSource {
 
     @Override
     public boolean isScaledWithDifficulty() {
-        return this.source != null && this.source instanceof MobEntity && !(this.source instanceof PlayerEntity);
+        return this.source != null && this.source instanceof LivingEntity && !(this.source instanceof PlayerEntity);
     }
 }
 

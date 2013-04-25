@@ -50,6 +50,8 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
         this.fill(var1, var3, 0, 0, 0, 13, var4 - 1, 14, true, var2, StrongholdPieces.m_89238063());
         this.generateEntrance(var1, var2, var3, this.entranceType, 4, 1, 0);
         this.fillRandomlyWithOutline(var1, var3, var2, 0.07F, 2, 1, 1, 11, 4, 13, Block.WEB.id, Block.WEB.id, false);
+        boolean var5 = true;
+        byte var6 = 12;
 
         for (int var7 = 1; var7 <= 13; var7++) {
             if ((var7 - 1) % 4 == 0) {

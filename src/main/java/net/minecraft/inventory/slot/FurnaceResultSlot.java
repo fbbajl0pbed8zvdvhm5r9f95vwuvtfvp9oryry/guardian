@@ -2,7 +2,7 @@ package net.minecraft.inventory.slot;
 
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;

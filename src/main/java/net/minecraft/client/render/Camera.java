@@ -7,8 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -51,7 +51,7 @@ public class Camera {
         dy = MathHelper.cos(var5 * (float) Math.PI / 180.0F);
     }
 
-    public static Vec3d getEntityPosVec3d(MobEntity var0, double var1) {
+    public static Vec3d getEntityPosVec3d(LivingEntity var0, double var1) {
         double var3 = var0.lastX + (var0.x - var0.lastX) * var1;
         double var5 = var0.lastY + (var0.y - var0.lastY) * var1 + var0.getEyeHeight();
         double var7 = var0.lastZ + (var0.z - var0.lastZ) * var1;
@@ -61,7 +61,7 @@ public class Camera {
         return var0.world.getVec3dPool().create(var9, var11, var13);
     }
 
-    public static int getLiquidInside(World var0, MobEntity var1, float var2) {
+    public static int getLiquidInside(World var0, LivingEntity var1, float var2) {
         Vec3d var3 = getEntityPosVec3d(var1, var2);
         BlockPos var4 = new BlockPos(var3);
         int var5 = var0.getBlock(var4.x, var4.y, var4.z);

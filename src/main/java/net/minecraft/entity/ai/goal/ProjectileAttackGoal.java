@@ -1,43 +1,44 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.monster.RangedAttackMob;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.util.math.MathHelper;
 
 public class ProjectileAttackGoal extends Goal {
     private final MobEntity mob;
     private final RangedAttackMob rangedAttackMob;
-    private MobEntity target;
+    private LivingEntity target;
     private int ticksUntilNextAttack = -1;
-    private float speed;
+    private double speed;
     private int seenTargetTicks = 0;
     private int minCooldown;
     private int maxCooldown;
     private float attackRange;
     private float squaredAttackRange;
 
-    public ProjectileAttackGoal(RangedAttackMob var1, float var2, int var3, float var4) {
-        this(var1, var2, var3, var3, var4);
+    public ProjectileAttackGoal(RangedAttackMob var1, double var2, int var4, float var5) {
+        this(var1, var2, var4, var4, var5);
     }
 
-    public ProjectileAttackGoal(RangedAttackMob var1, float var2, int var3, int var4, float var5) {
-        if (!(var1 instanceof MobEntity)) {
+    public ProjectileAttackGoal(RangedAttackMob var1, double var2, int var4, int var5, float var6) {
+        if (!(var1 instanceof LivingEntity)) {
             throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
         }
 
         this.rangedAttackMob = var1;
         this.mob = (MobEntity)var1;
         this.speed = var2;
-        this.minCooldown = var3;
-        this.maxCooldown = var4;
-        this.attackRange = var5;
-        this.squaredAttackRange = var5 * var5;
+        this.minCooldown = var4;
+        this.maxCooldown = var5;
+        this.attackRange = var6;
+        this.squaredAttackRange = var6 * var6;
         this.setControls(3);
     }
 
     @Override
     public boolean canStart() {
-        MobEntity var1 = this.mob.getAttackTarget();
+        LivingEntity var1 = this.mob.getAttackTarget();
         if (var1 == null) {
             return false;
         }
@@ -48,7 +49,7 @@ public class ProjectileAttackGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.canStart() || !this.mob.getPathNavigation().isDone();
+        return this.canStart() || !this.mob.getNavigation().isDone();
     }
 
     @Override
@@ -61,7 +62,7 @@ public class ProjectileAttackGoal extends Goal {
     @Override
     public void tick() {
         double var1 = this.mob.squaredDistanceTo(this.target.x, this.target.shape.minY, this.target.z);
-        boolean var3 = this.mob.getVisibilityCache().canSee(this.target);
+        boolean var3 = this.mob.getMobVisibilityCache().canSee(this.target);
         if (var3) {
             this.seenTargetTicks++;
         } else {
@@ -69,9 +70,9 @@ public class ProjectileAttackGoal extends Goal {
         }
 
         if (!(var1 > this.squaredAttackRange) && this.seenTargetTicks >= 20) {
-            this.mob.getPathNavigation().stop();
+            this.mob.getNavigation().stop();
         } else {
-            this.mob.getPathNavigation().moveTo(this.target, this.speed);
+            this.mob.getNavigation().moveTo(this.target, this.speed);
         }
 
         this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);

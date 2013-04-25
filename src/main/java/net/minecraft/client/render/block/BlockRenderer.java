@@ -966,6 +966,7 @@ public class BlockRenderer {
         int var6 = this.world.getBlockMetadata(var2, var3, var4);
         boolean var7 = var5 || (var6 & 8) != 0;
         int var8 = PistonBaseBlock.getFacing(var6);
+        float var9 = 0.25F;
         if (var7) {
             switch (var8) {
                 case 0:
@@ -1125,6 +1126,9 @@ public class BlockRenderer {
     private boolean tesselatePistonHead(Block var1, int var2, int var3, int var4, boolean var5) {
         int var6 = this.world.getBlockMetadata(var2, var3, var4);
         int var7 = PistonHeadBlock.getFacing(var6);
+        float var8 = 0.25F;
+        float var9 = 0.375F;
+        float var10 = 0.625F;
         float var11 = var1.getBrightness(this.world, var2, var3, var4);
         float var12 = var5 ? 1.0F : 0.5F;
         double var13 = var5 ? 16.0 : 8.0;
@@ -2044,6 +2048,8 @@ public class BlockRenderer {
         }
 
         var5.color(var13, var14, var15);
+        double var16 = 0.015625;
+        double var18 = 0.015625;
         boolean var20 = RedstoneWireBlock.shouldConnectTo(this.world, var2 - 1, var3, var4, 1)
             || !this.world.isSolidBlock(var2 - 1, var3, var4) && RedstoneWireBlock.shouldConnectTo(this.world, var2 - 1, var3 - 1, var4, -1);
         boolean var21 = RedstoneWireBlock.shouldConnectTo(this.world, var2 + 1, var3, var4, 3)
@@ -2088,6 +2094,7 @@ public class BlockRenderer {
             byte var30 = 0;
             byte var31 = 16;
             byte var32 = 16;
+            byte var33 = 5;
             if (!var20) {
                 var24 += 0.3125F;
             }
@@ -2152,6 +2159,7 @@ public class BlockRenderer {
         }
 
         if (!this.world.isSolidBlock(var2, var3 + 1, var4)) {
+            float var34 = 0.021875F;
             if (this.world.isSolidBlock(var2 - 1, var3, var4) && this.world.getBlock(var2 - 1, var3 + 1, var4) == Block.REDSTONE_WIRE.id) {
                 var5.color(var11 * var13, var11 * var14, var11 * var15);
                 var5.vertex(var2 + 0.015625, var3 + 1 + 0.021875F, var4 + 1, var8.getUMax(), var8.getVMin());
@@ -2457,6 +2465,8 @@ public class BlockRenderer {
         boolean var61 = var1.shouldConnectTo(this.world.getBlock(var2 + 1, var3, var4));
         boolean var62 = var1.shouldRenderFace(this.world, var2, var3 + 1, var4, 1);
         boolean var63 = var1.shouldRenderFace(this.world, var2, var3 - 1, var4, 0);
+        double var64 = 0.01;
+        double var66 = 0.005;
         if ((!var60 || !var61) && (var60 || var61 || var58 || var59)) {
             if (var60 && !var61) {
                 var6.vertex(var38, var3 + 1, var46, var16, var22);
@@ -3166,6 +3176,7 @@ public class BlockRenderer {
             } else {
                 float var52 = MathHelper.sin(var35) * 0.25F;
                 float var53 = MathHelper.cos(var35) * 0.25F;
+                float var54 = 8.0F;
                 var36 = var34.getU(8.0F + (-var53 - var52) * 16.0F);
                 var44 = var34.getV(8.0F + (-var53 + var52) * 16.0F);
                 var38 = var34.getU(8.0F + (-var53 + var52) * 16.0F);
@@ -3255,7 +3266,7 @@ public class BlockRenderer {
                 float var51 = var61.getU(0.0);
                 float var63 = var61.getU(8.0);
                 float var64 = var61.getV((1.0 - var39) * 16.0 * 0.5);
-                float var54 = var61.getV((1.0 - var41) * 16.0 * 0.5);
+                float var65 = var61.getV((1.0 - var41) * 16.0 * 0.5);
                 float var55 = var61.getV(8.0);
                 var5.brightness(var1.getLightColor(this.world, var59, var60, var37));
                 float var56 = 1.0F;
@@ -3267,7 +3278,7 @@ public class BlockRenderer {
 
                 var5.color(var15 * var56 * var7, var15 * var56 * var8, var15 * var56 * var9);
                 var5.vertex(var43, var3 + var39, var45, var51, var64);
-                var5.vertex(var47, var3 + var41, var49, var63, var54);
+                var5.vertex(var47, var3 + var41, var49, var63, var65);
                 var5.vertex(var47, var3 + 0, var49, var63, var55);
                 var5.vertex(var43, var3 + 0, var45, var51, var55);
             }
@@ -5772,14 +5783,14 @@ public class BlockRenderer {
         this.renderFaceAlways = true;
         if (var8 != 3 && var8 != 1) {
             float var22 = 0.0F;
-            float var29 = 0.125F;
-            float var37 = 0.4375F;
-            float var44 = 0.5625F;
-            this.prepare(var22, var13, var37, var29, var14, var44);
+            float var33 = 0.125F;
+            float var45 = 0.4375F;
+            float var56 = 0.5625F;
+            this.prepare(var22, var13, var45, var33, var14, var56);
             this.tesselateBlock(var1, var2, var3, var4);
             var22 = 0.875F;
-            var29 = 1.0F;
-            this.prepare(var22, var13, var37, var29, var14, var44);
+            var33 = 1.0F;
+            this.prepare(var22, var13, var45, var33, var14, var56);
             this.tesselateBlock(var1, var2, var3, var4);
         } else {
             this.topFaceRotation = 1;
@@ -5802,6 +5813,13 @@ public class BlockRenderer {
             }
 
             if (var8 == 3) {
+                float var24 = 0.0F;
+                float var35 = 0.125F;
+                float var46 = 0.875F;
+                float var57 = 1.0F;
+                float var19 = 0.5625F;
+                float var20 = 0.8125F;
+                float var21 = 0.9375F;
                 this.prepare(0.8125, var9, 0.0, 0.9375, var12, 0.125);
                 this.tesselateBlock(var1, var2, var3, var4);
                 this.prepare(0.8125, var9, 0.875, 0.9375, var12, 1.0);
@@ -5815,6 +5833,13 @@ public class BlockRenderer {
                 this.prepare(0.5625, var11, 0.875, 0.8125, var12, 1.0);
                 this.tesselateBlock(var1, var2, var3, var4);
             } else if (var8 == 1) {
+                float var25 = 0.0F;
+                float var36 = 0.125F;
+                float var47 = 0.875F;
+                float var58 = 1.0F;
+                float var66 = 0.0625F;
+                float var69 = 0.1875F;
+                float var72 = 0.4375F;
                 this.prepare(0.0625, var9, 0.0, 0.1875, var12, 0.125);
                 this.tesselateBlock(var1, var2, var3, var4);
                 this.prepare(0.0625, var9, 0.875, 0.1875, var12, 1.0);
@@ -5828,6 +5853,13 @@ public class BlockRenderer {
                 this.prepare(0.1875, var11, 0.875, 0.4375, var12, 1.0);
                 this.tesselateBlock(var1, var2, var3, var4);
             } else if (var8 == 0) {
+                float var26 = 0.0F;
+                float var37 = 0.125F;
+                float var48 = 0.875F;
+                float var59 = 1.0F;
+                float var67 = 0.5625F;
+                float var70 = 0.8125F;
+                float var73 = 0.9375F;
                 this.prepare(0.0, var9, 0.8125, 0.125, var12, 0.9375);
                 this.tesselateBlock(var1, var2, var3, var4);
                 this.prepare(0.875, var9, 0.8125, 1.0, var12, 0.9375);
@@ -5841,6 +5873,13 @@ public class BlockRenderer {
                 this.prepare(0.875, var11, 0.5625, 1.0, var12, 0.8125);
                 this.tesselateBlock(var1, var2, var3, var4);
             } else if (var8 == 2) {
+                float var27 = 0.0F;
+                float var38 = 0.125F;
+                float var49 = 0.875F;
+                float var60 = 1.0F;
+                float var68 = 0.0625F;
+                float var71 = 0.1875F;
+                float var74 = 0.4375F;
                 this.prepare(0.0, var9, 0.0625, 0.125, var12, 0.1875);
                 this.tesselateBlock(var1, var2, var3, var4);
                 this.prepare(0.875, var9, 0.0625, 1.0, var12, 0.1875);
@@ -5855,51 +5894,51 @@ public class BlockRenderer {
                 this.tesselateBlock(var1, var2, var3, var4);
             }
         } else if (var8 != 3 && var8 != 1) {
-            float var25 = 0.375F;
-            float var32 = 0.5F;
-            float var42 = 0.4375F;
-            float var49 = 0.5625F;
-            this.prepare(var25, var9, var42, var32, var12, var49);
+            float var29 = 0.375F;
+            float var40 = 0.5F;
+            float var54 = 0.4375F;
+            float var65 = 0.5625F;
+            this.prepare(var29, var9, var54, var40, var12, var65);
             this.tesselateBlock(var1, var2, var3, var4);
-            var25 = 0.5F;
-            var32 = 0.625F;
-            this.prepare(var25, var9, var42, var32, var12, var49);
+            var29 = 0.5F;
+            var40 = 0.625F;
+            this.prepare(var29, var9, var54, var40, var12, var65);
             this.tesselateBlock(var1, var2, var3, var4);
-            var25 = 0.625F;
-            var32 = 0.875F;
-            this.prepare(var25, var9, var42, var32, var10, var49);
+            var29 = 0.625F;
+            var40 = 0.875F;
+            this.prepare(var29, var9, var54, var40, var10, var65);
             this.tesselateBlock(var1, var2, var3, var4);
-            this.prepare(var25, var11, var42, var32, var12, var49);
+            this.prepare(var29, var11, var54, var40, var12, var65);
             this.tesselateBlock(var1, var2, var3, var4);
-            var25 = 0.125F;
-            var32 = 0.375F;
-            this.prepare(var25, var9, var42, var32, var10, var49);
+            var29 = 0.125F;
+            var40 = 0.375F;
+            this.prepare(var29, var9, var54, var40, var10, var65);
             this.tesselateBlock(var1, var2, var3, var4);
-            this.prepare(var25, var11, var42, var32, var12, var49);
+            this.prepare(var29, var11, var54, var40, var12, var65);
             this.tesselateBlock(var1, var2, var3, var4);
         } else {
             this.topFaceRotation = 1;
-            float var24 = 0.4375F;
-            float var31 = 0.5625F;
-            float var38 = 0.375F;
-            float var45 = 0.5F;
-            this.prepare(var24, var9, var38, var31, var12, var45);
+            float var28 = 0.4375F;
+            float var39 = 0.5625F;
+            float var50 = 0.375F;
+            float var61 = 0.5F;
+            this.prepare(var28, var9, var50, var39, var12, var61);
             this.tesselateBlock(var1, var2, var3, var4);
-            var38 = 0.5F;
-            var45 = 0.625F;
-            this.prepare(var24, var9, var38, var31, var12, var45);
+            var50 = 0.5F;
+            var61 = 0.625F;
+            this.prepare(var28, var9, var50, var39, var12, var61);
             this.tesselateBlock(var1, var2, var3, var4);
-            var38 = 0.625F;
-            var45 = 0.875F;
-            this.prepare(var24, var9, var38, var31, var10, var45);
+            var50 = 0.625F;
+            var61 = 0.875F;
+            this.prepare(var28, var9, var50, var39, var10, var61);
             this.tesselateBlock(var1, var2, var3, var4);
-            this.prepare(var24, var11, var38, var31, var12, var45);
+            this.prepare(var28, var11, var50, var39, var12, var61);
             this.tesselateBlock(var1, var2, var3, var4);
-            var38 = 0.125F;
-            var45 = 0.375F;
-            this.prepare(var24, var9, var38, var31, var10, var45);
+            var50 = 0.125F;
+            var61 = 0.375F;
+            this.prepare(var28, var9, var50, var39, var10, var61);
             this.tesselateBlock(var1, var2, var3, var4);
-            this.prepare(var24, var11, var38, var31, var12, var45);
+            this.prepare(var28, var11, var50, var39, var12, var61);
             this.tesselateBlock(var1, var2, var3, var4);
         }
 

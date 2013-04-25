@@ -6,6 +6,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.util.Pair;
 
 @Environment(EnvType.CLIENT)
@@ -17,7 +18,7 @@ public abstract class RealmsRequest {
     public RealmsRequest(String var1, int var2, int var3) {
         try {
             this.url = var1;
-            this.connection = (HttpURLConnection)new URL(var1).openConnection();
+            this.connection = (HttpURLConnection)new URL(var1).openConnection(Minecraft.getInstance().getNetworkProxy());
             this.connection.setConnectTimeout(var2);
             this.connection.setReadTimeout(var3);
         } catch (Exception var5) {
@@ -117,19 +118,23 @@ public abstract class RealmsRequest {
     protected abstract RealmsRequest init();
 
     public static RealmsRequest get(String var0) {
-        return new GetRequest(var0, 5000, 5000);
+        return new GetRequest(var0, 5000, 10000);
     }
 
     public static RealmsRequest post(String var0, String var1) {
-        return new PostRequest(var0, var1.getBytes(), 5000, 5000);
+        return new PostRequest(var0, var1.getBytes(), 5000, 10000);
+    }
+
+    public static RealmsRequest post(String var0, String var1, int var2, int var3) {
+        return new PostRequest(var0, var1.getBytes(), var2, var3);
     }
 
     public static RealmsRequest delete(String var0) {
-        return new DeleteRequest(var0, 5000, 5000);
+        return new DeleteRequest(var0, 5000, 10000);
     }
 
     public static RealmsRequest put(String var0, String var1) {
-        return new PutRequest(var0, var1.getBytes(), 5000, 5000);
+        return new PutRequest(var0, var1.getBytes(), 5000, 10000);
     }
 
     public static RealmsRequest put(String var0, String var1, int var2, int var3) {

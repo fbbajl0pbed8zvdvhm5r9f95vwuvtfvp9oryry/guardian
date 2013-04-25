@@ -18,6 +18,10 @@ public class EditRealmsWorldScreen extends Screen {
     private TextFieldWidget serverNameTextField;
     private RealmsServer server;
     private ButtonWidget doneButton;
+    private int width;
+    private int buttonLeft;
+    private int buttonRight;
+    private EditWorldScreenHelper editWorldScreenHelper;
 
     public EditRealmsWorldScreen(Screen var1, Screen var2, RealmsServer var3) {
         this.parent = var1;
@@ -34,18 +38,27 @@ public class EditRealmsWorldScreen extends Screen {
     @Override
     public void init() {
         Language var1 = Language.getInstance();
+        this.width /= 4;
+        this.buttonLeft = this.width / 4 - 2;
+        this.buttonRight = this.width / 2 + 4;
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
         this.buttons
-            .add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("mco.configure.world.buttons.done")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
-        this.serverNameTextField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
+            .add(
+                this.doneButton = new ButtonWidget(
+                    0, this.width, this.height / 4 + 120 + 22, this.buttonLeft, 20, var1.translate("mco.configure.world.buttons.done")
+                )
+            );
+        this.buttons.add(new ButtonWidget(1, this.buttonRight, this.height / 4 + 120 + 22, this.buttonLeft, 20, var1.translate("gui.cancel")));
+        this.serverNameTextField = new TextFieldWidget(this.textRenderer, this.width, 56, 212, 20);
         this.serverNameTextField.setFocused(true);
         this.serverNameTextField.setMaxLength(32);
         this.serverNameTextField.setText(this.server.getName());
-        this.serverMotdTextWidget = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
+        this.serverMotdTextWidget = new TextFieldWidget(this.textRenderer, this.width, 96, 212, 20);
         this.serverMotdTextWidget.setMaxLength(32);
         this.serverMotdTextWidget.setText(this.server.getMotd());
+        this.editWorldScreenHelper = new EditWorldScreenHelper(this.width, this.height, this.width, 122);
+        this.buttons.addAll(this.editWorldScreenHelper.buttonList);
     }
 
     @Override
@@ -60,18 +73,24 @@ public class EditRealmsWorldScreen extends Screen {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 0) {
                 this.applyChangesToServer();
+            } else if (var1.id == 2) {
+                this.minecraft.openScreen(new ConfigureRealmsServerScreen(this, this.server));
+            } else {
+                this.editWorldScreenHelper.buttonClicked(var1);
             }
         }
     }
 
     private void applyChangesToServer() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.session);
+        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
 
         try {
             String var2 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
                 ? this.serverMotdTextWidget.getText()
                 : "";
-            var1.setServerInfo(this.server.id, this.serverNameTextField.getText(), var2);
+            var1.setServerInfo(
+                this.server.id, this.serverNameTextField.getText(), var2, this.editWorldScreenHelper.difficulty, this.editWorldScreenHelper.gameMode
+            );
             this.server.setName(this.serverNameTextField.getText());
             this.server.setMotd(this.serverMotdTextWidget.getText());
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
@@ -112,10 +131,11 @@ public class EditRealmsWorldScreen extends Screen {
         Language var4 = Language.getInstance();
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, var4.translate("mco.configure.world.edit.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.name"), this.width / 2 - 100, 53, 10526880);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.width / 2 - 100, 94, 10526880);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.name"), this.width, 43, 10526880);
+        this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.width, 84, 10526880);
         this.serverNameTextField.render();
         this.serverMotdTextWidget.render();
+        this.editWorldScreenHelper.drawGamemodeDescription(this, this.textRenderer);
         super.render(var1, var2, var3);
     }
 }

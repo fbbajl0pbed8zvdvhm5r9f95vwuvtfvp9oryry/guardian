@@ -5,6 +5,7 @@ import java.net.URL;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 class HttpTexture__34366662 extends Thread {
@@ -20,7 +21,7 @@ class HttpTexture__34366662 extends Thread {
 
         try {
             URL var2 = new URL(this.f_17044395);
-            var1 = (HttpURLConnection)var2.openConnection();
+            var1 = (HttpURLConnection)var2.openConnection(Minecraft.getInstance().getNetworkProxy());
             var1.setDoInput(true);
             var1.setDoOutput(false);
             var1.connect();

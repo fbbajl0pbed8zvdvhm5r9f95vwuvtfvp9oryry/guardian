@@ -10,8 +10,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
@@ -106,7 +106,7 @@ public class PistonBaseBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = getFacingForPlacement(var1, var2, var3, var4, var5);
         var1.setBlockMetadata(var2, var3, var4, var7, 2);
         if (!var1.isMultiplayer) {
@@ -248,6 +248,7 @@ public class PistonBaseBlock extends Block {
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
         if (isExtended(var5)) {
+            float var6 = 0.25F;
             switch (getFacing(var5)) {
                 case 0:
                     this.setShape(0.0F, 0.25F, 0.0F, 1.0F, 1.0F, 1.0F);
@@ -302,7 +303,7 @@ public class PistonBaseBlock extends Block {
         return (var0 & 8) != 0;
     }
 
-    public static int getFacingForPlacement(World var0, int var1, int var2, int var3, MobEntity var4) {
+    public static int getFacingForPlacement(World var0, int var1, int var2, int var3, LivingEntity var4) {
         if (MathHelper.abs((float)var4.x - var1) < 2.0F && MathHelper.abs((float)var4.z - var3) < 2.0F) {
             double var5 = var4.y + 1.82 - var4.eyeHeight;
             if (var5 - var2 > 2.0) {

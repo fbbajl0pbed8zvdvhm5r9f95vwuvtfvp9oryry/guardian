@@ -1,7 +1,7 @@
 package net.minecraft.network.packet;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 
 public class EntityMovePacket__PositionAndAngles extends EntityMovePacket {
     public EntityMovePacket__PositionAndAngles() {
@@ -19,7 +19,7 @@ public class EntityMovePacket__PositionAndAngles extends EntityMovePacket {
     }
 
     @Override
-    public void read(DataInputStream var1) {
+    public void read(DataInput var1) {
         super.read(var1);
         this.dx = var1.readByte();
         this.dy = var1.readByte();
@@ -29,7 +29,7 @@ public class EntityMovePacket__PositionAndAngles extends EntityMovePacket {
     }
 
     @Override
-    public void write(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         super.write(var1);
         var1.writeByte(this.dx);
         var1.writeByte(this.dy);

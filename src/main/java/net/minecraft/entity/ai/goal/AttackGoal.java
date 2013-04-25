@@ -1,12 +1,13 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.World;
 
 public class AttackGoal extends Goal {
     World world;
     MobEntity mob;
-    MobEntity target;
+    LivingEntity target;
     int cooldown = 0;
 
     public AttackGoal(MobEntity var1) {
@@ -17,7 +18,7 @@ public class AttackGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        MobEntity var1 = this.mob.getAttackTarget();
+        LivingEntity var1 = this.mob.getAttackTarget();
         if (var1 == null) {
             return false;
         }
@@ -31,14 +32,14 @@ public class AttackGoal extends Goal {
         if (!this.target.isAlive()) {
             return false;
         } else {
-            return this.mob.squaredDistanceTo(this.target) > 225.0 ? false : !this.mob.getPathNavigation().isDone() || this.canStart();
+            return this.mob.squaredDistanceTo(this.target) > 225.0 ? false : !this.mob.getNavigation().isDone() || this.canStart();
         }
     }
 
     @Override
     public void stop() {
         this.target = null;
-        this.mob.getPathNavigation().stop();
+        this.mob.getNavigation().stop();
     }
 
     @Override
@@ -46,14 +47,14 @@ public class AttackGoal extends Goal {
         this.mob.getLookControl().setLookatValues(this.target, 30.0F, 30.0F);
         double var1 = this.mob.width * 2.0F * (this.mob.width * 2.0F);
         double var3 = this.mob.squaredDistanceTo(this.target.x, this.target.shape.minY, this.target.z);
-        float var5 = 0.23F;
+        double var5 = 0.8;
         if (var3 > var1 && var3 < 16.0) {
-            var5 = 0.4F;
+            var5 = 1.33;
         } else if (var3 < 225.0) {
-            var5 = 0.18F;
+            var5 = 0.6;
         }
 
-        this.mob.getPathNavigation().moveTo(this.target, var5);
+        this.mob.getNavigation().moveTo(this.target, var5);
         this.cooldown = Math.max(this.cooldown - 1, 0);
         if (!(var3 > var1)) {
             if (this.cooldown <= 0) {

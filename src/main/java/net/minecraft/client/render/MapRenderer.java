@@ -7,7 +7,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.map.SavedMapData__Decoration;
 import org.lwjgl.opengl.GL11;

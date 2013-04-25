@@ -29,7 +29,9 @@ class ServerLoginNetworkHandler__15575233 extends Thread {
                     + "&serverId="
                     + URLEncoder.encode(var1, "UTF-8")
             );
-            BufferedReader var3 = new BufferedReader(new InputStreamReader(var2.openStream()));
+            BufferedReader var3 = new BufferedReader(
+                new InputStreamReader(var2.openConnection(ServerLoginNetworkHandler.m_60634586(this.f_55814992).getProxy()).getInputStream())
+            );
             String var4 = var3.readLine();
             var3.close();
             if (!"YES".equals(var4)) {

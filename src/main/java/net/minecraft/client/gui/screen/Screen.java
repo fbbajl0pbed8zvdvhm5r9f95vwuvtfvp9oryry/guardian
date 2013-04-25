@@ -9,19 +9,20 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Minecraft__OS;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.ParticlesGui;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.Utils;
+import net.minecraft.util.Utils__OS;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends GuiElement {
-    public static final boolean IS_MAC_OS = Minecraft.getOs() == Minecraft__OS.MACOS;
+    public static final boolean IS_MAC_OS = Utils.getOS() == Utils__OS.MACOS;
     protected Minecraft minecraft;
     public int width;
     public int height;

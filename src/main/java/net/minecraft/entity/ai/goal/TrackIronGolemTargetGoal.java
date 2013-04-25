@@ -1,12 +1,12 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.IronGolemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.world.village.Village;
 
 public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     IronGolemEntity golem;
-    MobEntity target;
+    LivingEntity target;
 
     public TrackIronGolemTargetGoal(IronGolemEntity var1) {
         super(var1, 16.0F, false, true);

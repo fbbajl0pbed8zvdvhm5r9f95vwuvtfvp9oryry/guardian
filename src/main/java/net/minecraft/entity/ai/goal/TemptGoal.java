@@ -1,12 +1,12 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.PathFinderMobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
     private PathFinderMobEntity mob;
-    private float speed;
+    private double speed;
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -19,11 +19,11 @@ public class TemptGoal extends Goal {
     private boolean scaredByMovement;
     private boolean inWater;
 
-    public TemptGoal(PathFinderMobEntity var1, float var2, int var3, boolean var4) {
+    public TemptGoal(PathFinderMobEntity var1, double var2, int var4, boolean var5) {
         this.mob = var1;
         this.speed = var2;
-        this.temptItem = var3;
-        this.scaredByMovement = var4;
+        this.temptItem = var4;
+        this.scaredByMovement = var5;
         this.setControls(3);
     }
 
@@ -73,26 +73,26 @@ public class TemptGoal extends Goal {
         this.targetY = this.player.y;
         this.targetZ = this.player.z;
         this.active = true;
-        this.inWater = this.mob.getPathNavigation().canFloat();
-        this.mob.getPathNavigation().setCanFloat(false);
+        this.inWater = this.mob.getNavigation().canFloat();
+        this.mob.getNavigation().setCanFloat(false);
     }
 
     @Override
     public void stop() {
         this.player = null;
-        this.mob.getPathNavigation().stop();
+        this.mob.getNavigation().stop();
         this.delay = 100;
         this.active = false;
-        this.mob.getPathNavigation().setCanFloat(this.inWater);
+        this.mob.getNavigation().setCanFloat(this.inWater);
     }
 
     @Override
     public void tick() {
-        this.mob.getLookControl().setLookatValues(this.player, 30.0F, this.mob.verticleLookSpeed());
+        this.mob.getLookControl().setLookatValues(this.player, 30.0F, this.mob.getLookPitchSpeed());
         if (this.mob.squaredDistanceTo(this.player) < 6.25) {
-            this.mob.getPathNavigation().stop();
+            this.mob.getNavigation().stop();
         } else {
-            this.mob.getPathNavigation().moveTo(this.player, this.speed);
+            this.mob.getNavigation().moveTo(this.player, this.speed);
         }
     }
 

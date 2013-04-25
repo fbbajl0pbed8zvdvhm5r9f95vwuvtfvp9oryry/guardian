@@ -129,14 +129,14 @@ public class TextureAtlasSprite implements Sprite {
                 var1 = (Pair)this.animation.get(this.activeFrame);
                 int var3 = (Integer)var1.getLeft();
                 if (var2 != var3 && var3 >= 0 && var3 < this.frames.size()) {
-                    this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(var3), this.rotated);
+                    this.meta.m_26955160(this.x, this.y, (Texture)this.frames.get(var3));
                 }
             }
         } else {
             int var5 = this.activeFrame;
             this.activeFrame = (this.activeFrame + 1) % this.frames.size();
             if (var5 != this.activeFrame) {
-                this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(this.activeFrame), this.rotated);
+                this.meta.m_26955160(this.x, this.y, (Texture)this.frames.get(this.activeFrame));
             }
         }
     }

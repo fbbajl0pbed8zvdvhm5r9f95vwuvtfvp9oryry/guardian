@@ -5,12 +5,20 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Session {
-    public String username;
-    public String id;
+    private final String username;
+    private final String id;
 
     public Session(String var1, String var2) {
         this.username = var1;
         this.id = var2;
+    }
+
+    public String getUsername() {
+        return this.username;
+    }
+
+    public String getId() {
+        return this.id;
     }
 }
 

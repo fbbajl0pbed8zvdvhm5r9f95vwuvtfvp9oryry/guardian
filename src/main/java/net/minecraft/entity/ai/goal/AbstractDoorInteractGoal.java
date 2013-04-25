@@ -5,7 +5,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class AbstractDoorInteractGoal extends Goal {
@@ -28,7 +28,7 @@ public abstract class AbstractDoorInteractGoal extends Goal {
             return false;
         }
 
-        PathNavigation var1 = this.mob.getPathNavigation();
+        PathNavigation var1 = this.mob.getNavigation();
         Path var2 = var1.getPath();
         if (var2 != null && !var2.isDone() && var1.canOpenDoors()) {
             for (int var3 = 0; var3 < Math.min(var2.getCurrentIndex() + 2, var2.length()); var3++) {

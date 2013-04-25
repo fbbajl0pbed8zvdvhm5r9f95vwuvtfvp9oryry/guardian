@@ -56,8 +56,8 @@ import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -310,7 +310,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             if (this.world != null) {
-                MobEntity var9 = this.minecraft.camera;
+                LivingEntity var9 = this.minecraft.camera;
                 if (var9 != null) {
                     this.sortChunks(MathHelper.floor(var9.x), MathHelper.floor(var9.y), MathHelper.floor(var9.z));
                     Arrays.sort(this.sortedChunks, new DistanceChunkSorter(var9));
@@ -340,7 +340,7 @@ public class WorldRenderer implements WorldEventListener {
             this.entityCount = 0;
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
-            MobEntity var4 = this.minecraft.camera;
+            LivingEntity var4 = this.minecraft.camera;
             EntityRenderDispatcher.offsetX = var4.prevX + (var4.x - var4.prevX) * var3;
             EntityRenderDispatcher.offsetY = var4.prevY + (var4.y - var4.prevY) * var3;
             EntityRenderDispatcher.offsetZ = var4.prevZ + (var4.z - var4.prevZ) * var3;
@@ -477,7 +477,7 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public int render(MobEntity var1, int var2, double var3) {
+    public int render(LivingEntity var1, int var2, double var3) {
         this.world.profiler.push("sortchunks");
 
         for (int var5 = 0; var5 < 10; var5++) {
@@ -657,7 +657,7 @@ public class WorldRenderer implements WorldEventListener {
             }
         }
 
-        MobEntity var19 = this.minecraft.camera;
+        LivingEntity var19 = this.minecraft.camera;
         double var20 = var19.prevX + (var19.x - var19.prevX) * var4;
         double var10 = var19.prevY + (var19.y - var19.prevY) * var4;
         double var12 = var19.prevZ + (var19.z - var19.prevZ) * var4;
@@ -1183,7 +1183,7 @@ public class WorldRenderer implements WorldEventListener {
         GL11.glEnable(2884);
     }
 
-    public boolean compileChunks(MobEntity var1, boolean var2) {
+    public boolean compileChunks(LivingEntity var1, boolean var2) {
         byte var3 = 2;
         DirtyChunkSorter var4 = new DirtyChunkSorter(var1);
         RenderChunk[] var5 = new RenderChunk[var3];

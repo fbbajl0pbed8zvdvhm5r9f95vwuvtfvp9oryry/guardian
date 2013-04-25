@@ -4,16 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.World;
 
 public class ToolItem extends Item {
     private Block[] effectiveBlocks;
     protected float miningSpeed = 4.0F;
-    private int attackDamage;
+    private float attackDamage;
     protected Item__Tier tier;
 
-    protected ToolItem(int var1, int var2, Item__Tier var3, Block[] var4) {
+    protected ToolItem(int var1, float var2, Item__Tier var3, Block[] var4) {
         super(var1);
         this.tier = var3;
         this.effectiveBlocks = var4;
@@ -36,13 +36,13 @@ public class ToolItem extends Item {
     }
 
     @Override
-    public boolean attack(ItemStack var1, MobEntity var2, MobEntity var3) {
+    public boolean attack(ItemStack var1, LivingEntity var2, LivingEntity var3) {
         var1.takeDamageAndBreak(2, var3);
         return true;
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
         if (Block.BY_ID[var3].getMiningTime(var2, var4, var5, var6) != 0.0) {
             var1.takeDamageAndBreak(1, var7);
         }
@@ -51,7 +51,7 @@ public class ToolItem extends Item {
     }
 
     @Override
-    public int getAttackDamage(Entity var1) {
+    public float getAttackDamage(Entity var1) {
         return this.attackDamage;
     }
 

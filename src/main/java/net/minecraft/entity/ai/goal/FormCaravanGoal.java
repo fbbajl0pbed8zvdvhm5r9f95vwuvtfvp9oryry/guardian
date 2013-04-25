@@ -2,17 +2,17 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.List;
 import net.minecraft.entity.ai.TargetFinder;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.util.math.Vec3d;
 
 public class FormCaravanGoal extends Goal {
     private VillagerEntity villager;
-    private MobEntity target;
-    private float speed;
+    private LivingEntity target;
+    private double speed;
     private int actionCountdown;
 
-    public FormCaravanGoal(VillagerEntity var1, float var2) {
+    public FormCaravanGoal(VillagerEntity var1, double var2) {
         this.villager = var1;
         this.speed = var2;
         this.setControls(1);
@@ -76,15 +76,15 @@ public class FormCaravanGoal extends Goal {
         this.actionCountdown--;
         if (this.target != null) {
             if (this.villager.squaredDistanceTo(this.target) > 4.0) {
-                this.villager.getPathNavigation().moveTo(this.target, this.speed);
+                this.villager.getNavigation().moveTo(this.target, this.speed);
             }
-        } else if (this.villager.getPathNavigation().isDone()) {
+        } else if (this.villager.getNavigation().isDone()) {
             Vec3d var1 = TargetFinder.getTarget(this.villager, 16, 3);
             if (var1 == null) {
                 return;
             }
 
-            this.villager.getPathNavigation().moveTo(var1.x, var1.y, var1.z, this.speed);
+            this.villager.getNavigation().moveTo(var1.x, var1.y, var1.z, this.speed);
         }
     }
 }

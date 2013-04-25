@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.entity.MagmaCubeModel;
-import net.minecraft.entity.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

@@ -12,8 +12,8 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.AnvilItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
@@ -401,6 +401,18 @@ public class Block {
     public static final Block QUARTZ_STAIRS = new StairsBlock(156, QUARTZ_BLOCK, 0).setKey("stairsQuartz");
     public static final Block ACTIVATOR_RAIL = new PoweredRailBlock(157).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("activatorRail");
     public static final Block DROPPER = new DropperBlock(158).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dropper");
+    public static final Block HAY = new HayBlock(170)
+        .setStrength(0.5F)
+        .setSounds(GRASS_SOUNDS)
+        .setKey("hayBlock")
+        .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    public static final Block CARPET = new CarpetBlock(171).setStrength(0.1F).setSounds(CLOTH_SOUNDS).setKey("woolCarpet").setOpacity(0);
+    public static final Block HARDENED_CLAY = new Block(172, Material.STONE)
+        .setStrength(1.25F)
+        .setBlastResistance(7.0F)
+        .setSounds(STONE_SOUNDS)
+        .setKey("clayHardened")
+        .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     public final int id;
     protected float miningTime;
     protected float blastResistance;
@@ -915,7 +927,7 @@ public class Block {
         return true;
     }
 
-    public void onPlaced(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
     }
 
     public void onPlaced(World var1, int var2, int var3, int var4, int var5) {
@@ -1042,6 +1054,7 @@ public class Block {
 
     static {
         Item.BY_ID[WOOL.id] = new WoolBlockItem(WOOL.id - 256).setKey("cloth");
+        Item.BY_ID[CARPET.id] = new WoolBlockItem(CARPET.id - 256).setKey("woolCarpet");
         Item.BY_ID[LOG.id] = new VariantBlockItem(LOG.id - 256, LOG, LogBlock.VARIANTS).setKey("log");
         Item.BY_ID[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS, PlanksBlock.VARIANTS).setKey("wood");
         Item.BY_ID[MONSTER_EGG.id] = new VariantBlockItem(MONSTER_EGG.id - 256, MONSTER_EGG, InfestedBlock.VARIANTS).setKey("monsterStoneEgg");

@@ -2,7 +2,10 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.attribute.ModifiableEntityAttributeInstance;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -11,8 +14,8 @@ public class PathNavigation {
     private MobEntity mob;
     private World world;
     private Path path;
-    private float speed;
-    private float followRange;
+    private double speed;
+    private ModifiableEntityAttributeInstance followRange;
     private boolean avoidSunlight = false;
     private int ticks;
     private int lastStuckCheckTime;
@@ -22,10 +25,10 @@ public class PathNavigation {
     private boolean canFloat = false;
     private boolean canSwim = false;
 
-    public PathNavigation(MobEntity var1, World var2, float var3) {
+    public PathNavigation(MobEntity var1, World var2) {
         this.mob = var1;
         this.world = var2;
-        this.followRange = var3;
+        this.followRange = var1.getAttributes().get(EntityAttributes.FOLLOW_RANGE);
     }
 
     public void setCanFloat(boolean var1) {
@@ -52,12 +55,16 @@ public class PathNavigation {
         this.avoidSunlight = var1;
     }
 
-    public void setSpeed(float var1) {
+    public void setSpeed(double var1) {
         this.speed = var1;
     }
 
     public void setCanSwim(boolean var1) {
         this.canSwim = var1;
+    }
+
+    public float getFollowRange() {
+        return (float)this.followRange.get();
     }
 
     public Path findPath(double var1, double var3, double var5) {
@@ -69,7 +76,7 @@ public class PathNavigation {
                     MathHelper.floor(var1),
                     (int)var3,
                     MathHelper.floor(var5),
-                    this.followRange,
+                    this.getFollowRange(),
                     this.canWalkThroughDoors,
                     this.canOpenDoors,
                     this.canFloat,
@@ -77,23 +84,23 @@ public class PathNavigation {
                 );
     }
 
-    public boolean moveTo(double var1, double var3, double var5, float var7) {
-        Path var8 = this.findPath(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5));
-        return this.moveAlong(var8, var7);
+    public boolean moveTo(double var1, double var3, double var5, double var7) {
+        Path var9 = this.findPath(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5));
+        return this.moveAlong(var9, var7);
     }
 
-    public Path findPath(MobEntity var1) {
+    public Path findPath(Entity var1) {
         return !this.canUpdatePath()
             ? null
-            : this.world.findPath(this.mob, var1, this.followRange, this.canWalkThroughDoors, this.canOpenDoors, this.canFloat, this.canSwim);
+            : this.world.findPath(this.mob, var1, this.getFollowRange(), this.canWalkThroughDoors, this.canOpenDoors, this.canFloat, this.canSwim);
     }
 
-    public boolean moveTo(MobEntity var1, float var2) {
-        Path var3 = this.findPath(var1);
-        return var3 != null ? this.moveAlong(var3, var2) : false;
+    public boolean moveTo(Entity var1, double var2) {
+        Path var4 = this.findPath(var1);
+        return var4 != null ? this.moveAlong(var4, var2) : false;
     }
 
-    public boolean moveAlong(Path var1, float var2) {
+    public boolean moveAlong(Path var1, double var2) {
         if (var1 == null) {
             this.path = null;
             return false;
@@ -112,11 +119,11 @@ public class PathNavigation {
         }
 
         this.speed = var2;
-        Vec3d var3 = this.getTempPos();
+        Vec3d var4 = this.getTempPos();
         this.lastStuckCheckTime = this.ticks;
-        this.lastStuckCheckPos.x = var3.x;
-        this.lastStuckCheckPos.y = var3.y;
-        this.lastStuckCheckPos.z = var3.z;
+        this.lastStuckCheckPos.x = var4.x;
+        this.lastStuckCheckPos.y = var4.y;
+        this.lastStuckCheckPos.z = var4.z;
         return true;
     }
 

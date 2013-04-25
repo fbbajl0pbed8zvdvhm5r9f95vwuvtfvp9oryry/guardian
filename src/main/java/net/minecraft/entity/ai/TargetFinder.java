@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai;
 
 import java.util.Random;
-import net.minecraft.entity.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
@@ -34,9 +34,9 @@ public class TargetFinder {
         int var8 = 0;
         float var9 = -99999.0F;
         boolean var10;
-        if (var0.hasHouse()) {
-            double var11 = var0.getHousePosition().squaredDistanceTo(MathHelper.floor(var0.x), MathHelper.floor(var0.y), MathHelper.floor(var0.z)) + 4.0F;
-            double var13 = var0.getMaxHouseDistance() + var1;
+        if (var0.inVillage()) {
+            double var11 = var0.getPos().squaredDistanceTo(MathHelper.floor(var0.x), MathHelper.floor(var0.y), MathHelper.floor(var0.z)) + 4.0F;
+            double var13 = var0.getVillageRadius() + var1;
             var10 = var11 < var13 * var13;
         } else {
             var10 = false;
@@ -50,7 +50,7 @@ public class TargetFinder {
                 var12 += MathHelper.floor(var0.x);
                 var18 += MathHelper.floor(var0.y);
                 var14 += MathHelper.floor(var0.z);
-                if (!var10 || var0.canReachHouse(var12, var18, var14)) {
+                if (!var10 || var0.isValidGoalTarget(var12, var18, var14)) {
                     float var15 = var0.getPathfindingFavor(var12, var18, var14);
                     if (var15 > var9) {
                         var9 = var15;

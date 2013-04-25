@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.control;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 
 public class JumpControl {
     private MobEntity mob;

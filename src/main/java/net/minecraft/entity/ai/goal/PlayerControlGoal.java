@@ -4,9 +4,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.PathFinderMobEntity;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
@@ -38,7 +38,7 @@ public class PlayerControlGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.mob.isAlive() && this.mob.rider != null && this.mob.rider instanceof PlayerEntity && (this.moving || this.mob.isLuredByCarrotOnStick());
+        return this.mob.isAlive() && this.mob.rider != null && this.mob.rider instanceof PlayerEntity && (this.moving || this.mob.canBeControlledByRider());
     }
 
     @Override

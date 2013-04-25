@@ -3,7 +3,7 @@ package net.minecraft.world.biome;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
 public class TheEndBiome extends Biome {

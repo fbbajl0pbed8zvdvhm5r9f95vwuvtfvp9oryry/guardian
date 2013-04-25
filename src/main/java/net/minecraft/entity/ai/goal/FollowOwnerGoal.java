@@ -1,35 +1,35 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.pathing.PathNavigation;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FollowOwnerGoal extends Goal {
     private TameableEntity pet;
-    private MobEntity owner;
+    private LivingEntity owner;
     World world;
-    private float speed;
+    private double speed;
     private PathNavigation navigation;
     private int updateTimer;
     float maxDistance;
     float minDistance;
     private boolean isInWater;
 
-    public FollowOwnerGoal(TameableEntity var1, float var2, float var3, float var4) {
+    public FollowOwnerGoal(TameableEntity var1, double var2, float var4, float var5) {
         this.pet = var1;
         this.world = var1.world;
         this.speed = var2;
-        this.navigation = var1.getPathNavigation();
-        this.minDistance = var3;
-        this.maxDistance = var4;
+        this.navigation = var1.getNavigation();
+        this.minDistance = var4;
+        this.maxDistance = var5;
         this.setControls(3);
     }
 
     @Override
     public boolean canStart() {
-        MobEntity var1 = this.pet.getOwner();
+        LivingEntity var1 = this.pet.getOwner();
         if (var1 == null) {
             return false;
         }
@@ -54,20 +54,20 @@ public class FollowOwnerGoal extends Goal {
     @Override
     public void start() {
         this.updateTimer = 0;
-        this.isInWater = this.pet.getPathNavigation().canFloat();
-        this.pet.getPathNavigation().setCanFloat(false);
+        this.isInWater = this.pet.getNavigation().canFloat();
+        this.pet.getNavigation().setCanFloat(false);
     }
 
     @Override
     public void stop() {
         this.owner = null;
         this.navigation.stop();
-        this.pet.getPathNavigation().setCanFloat(this.isInWater);
+        this.pet.getNavigation().setCanFloat(this.isInWater);
     }
 
     @Override
     public void tick() {
-        this.pet.getLookControl().setLookatValues(this.owner, 10.0F, this.pet.verticleLookSpeed());
+        this.pet.getLookControl().setLookatValues(this.owner, 10.0F, this.pet.getLookPitchSpeed());
         if (!this.pet.isSitting()) {
             if (--this.updateTimer <= 0) {
                 this.updateTimer = 10;

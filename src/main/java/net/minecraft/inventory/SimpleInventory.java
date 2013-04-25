@@ -1,7 +1,7 @@
 package net.minecraft.inventory;
 
 import java.util.List;
-import net.minecraft.entity.mob.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 
 public class SimpleInventory implements Inventory {
