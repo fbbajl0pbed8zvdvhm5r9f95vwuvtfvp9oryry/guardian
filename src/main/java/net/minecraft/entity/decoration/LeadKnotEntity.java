@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -48,7 +49,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public void onAttack() {
+    public void onAttack(Entity var1) {
     }
 
     @Override

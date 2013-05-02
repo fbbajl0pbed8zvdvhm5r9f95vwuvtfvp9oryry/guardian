@@ -73,7 +73,7 @@ public class TexturePacks {
         HashMap var3 = new HashMap();
         ServerTexturePackScreen var4 = new ServerTexturePackScreen();
         var3.put("X-Minecraft-Username", this.minecraft.getSession().getUsername());
-        var3.put("X-Minecraft-Version", "13w17a");
+        var3.put("X-Minecraft-Version", "13w18a");
         var3.put("X-Minecraft-Supported-Resolutions", "16");
         this.hasServerTextures = true;
         this.minecraft.openScreen(var4);
@@ -115,7 +115,7 @@ public class TexturePacks {
         this.availablePacks.removeAll(var1);
 
         for (TexturePack var7 : this.availablePacks) {
-            var7.unload(this.minecraft.textureManager);
+            var7.unload(this.minecraft.getTextureManager());
             this.availablePacksByKey.remove(var7.getKey());
         }
 

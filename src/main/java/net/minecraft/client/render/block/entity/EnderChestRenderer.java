@@ -16,7 +16,7 @@ public class EnderChestRenderer extends BlockEntityRenderer {
             var9 = var1.getBlockMetadata();
         }
 
-        this.bindTexture("/item/enderchest.png");
+        this.bindTexture("item/enderchest.png");
         GL11.glPushMatrix();
         GL11.glEnable(32826);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

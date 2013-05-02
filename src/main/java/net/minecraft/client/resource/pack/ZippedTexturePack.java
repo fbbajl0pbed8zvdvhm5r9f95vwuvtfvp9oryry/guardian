@@ -36,7 +36,7 @@ public class ZippedTexturePack extends AbstractTexturePack {
     @Override
     protected InputStream openResource(String var1) {
         this.open();
-        ZipEntry var2 = this.zip.getEntry(var1.substring(1));
+        ZipEntry var2 = this.zip.getEntry(var1);
         if (var2 == null) {
             throw new FileNotFoundException(var1);
         } else {
@@ -48,7 +48,7 @@ public class ZippedTexturePack extends AbstractTexturePack {
     public boolean hasResource(String var1) {
         try {
             this.open();
-            return this.zip.getEntry(var1.substring(1)) != null;
+            return this.zip.getEntry(var1) != null;
         } catch (Exception var3) {
             return false;
         }

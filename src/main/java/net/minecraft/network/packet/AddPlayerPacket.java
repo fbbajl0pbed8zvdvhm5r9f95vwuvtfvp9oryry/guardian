@@ -28,7 +28,7 @@ public class AddPlayerPacket extends Packet {
 
     public AddPlayerPacket(PlayerEntity var1) {
         this.id = var1.networkId;
-        this.name = var1.name;
+        this.name = var1.getCommandSourceName();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);

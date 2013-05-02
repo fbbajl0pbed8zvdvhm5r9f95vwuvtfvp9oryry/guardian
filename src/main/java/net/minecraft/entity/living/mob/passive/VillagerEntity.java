@@ -68,7 +68,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public VillagerEntity(World var1, int var2) {
         super(var1);
         this.setProfession(var2);
-        this.texture = "/mob/villager/villager.png";
+        this.texture = "mob/villager/villager.png";
         this.movementSpeed = 0.5F;
         this.setSize(0.6F, 1.8F);
         this.getNavigation().setCanOpenDoors(true);
@@ -188,15 +188,15 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public String getTexture() {
         switch (this.getProfession()) {
             case 0:
-                return "/mob/villager/farmer.png";
+                return "mob/villager/farmer.png";
             case 1:
-                return "/mob/villager/librarian.png";
+                return "mob/villager/librarian.png";
             case 2:
-                return "/mob/villager/priest.png";
+                return "mob/villager/priest.png";
             case 3:
-                return "/mob/villager/smith.png";
+                return "mob/villager/smith.png";
             case 4:
-                return "/mob/villager/butcher.png";
+                return "mob/villager/butcher.png";
             default:
                 return super.getTexture();
         }

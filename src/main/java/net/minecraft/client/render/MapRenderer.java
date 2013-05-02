@@ -1,10 +1,10 @@
 package net.minecraft.client.render;
 
-import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -14,17 +14,18 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MapRenderer {
+    private final DynamicTexture texture;
     private int[] colors = new int[16384];
-    private int texture;
     private GameOptions options;
-    private TextRenderer textRenderer;
+    private final String texturePath;
 
-    public MapRenderer(TextRenderer var1, GameOptions var2, TextureManager var3) {
-        this.options = var2;
-        this.textRenderer = var1;
-        this.texture = var3.load(new BufferedImage(128, 128, 2));
+    public MapRenderer(GameOptions var1, TextureManager var2) {
+        this.options = var1;
+        this.texture = new DynamicTexture(128, 128);
+        this.texturePath = var2.register(this.texture, "map");
+        this.colors = this.texture.getPixels();
 
-        for (int var4 = 0; var4 < 16384; var4++) {
+        for (int var4 = 0; var4 < this.colors.length; var4++) {
             this.colors[var4] = 0;
         }
     }
@@ -49,25 +50,16 @@ public class MapRenderer {
                 int var9 = (var6 >> 16 & 0xFF) * var8 / 255;
                 int var10 = (var6 >> 8 & 0xFF) * var8 / 255;
                 int var11 = (var6 & 0xFF) * var8 / 255;
-                if (this.options.anaglyph) {
-                    int var12 = (var9 * 30 + var10 * 59 + var11 * 11) / 100;
-                    int var13 = (var9 * 30 + var10 * 70) / 100;
-                    int var14 = (var9 * 30 + var11 * 70) / 100;
-                    var9 = var12;
-                    var10 = var13;
-                    var11 = var14;
-                }
-
                 this.colors[var4] = 0xFF000000 | var9 << 16 | var10 << 8 | var11;
             }
         }
 
-        var2.bind(this.colors, 128, 128, this.texture);
+        this.texture.upload();
         byte var15 = 0;
         byte var16 = 0;
         Tesselator var17 = Tesselator.INSTANCE;
         float var18 = 0.0F;
-        GL11.glBindTexture(3553, this.texture);
+        var2.bind(this.texturePath);
         GL11.glEnable(3042);
         GL11.glBlendFunc(1, 771);
         GL11.glDisable(3008);
@@ -79,8 +71,7 @@ public class MapRenderer {
         var17.end();
         GL11.glEnable(3008);
         GL11.glDisable(3042);
-        var2.clear();
-        var2.bind("/misc/mapicons.png");
+        var2.bind("misc/mapicons.png");
         int var19 = 0;
 
         for (SavedMapData__Decoration var21 : var3.decorations.values()) {
@@ -90,14 +81,14 @@ public class MapRenderer {
             GL11.glScalef(4.0F, 4.0F, 3.0F);
             GL11.glTranslatef(-0.125F, 0.125F, 0.0F);
             float var22 = (var21.type % 4 + 0) / 4.0F;
-            float var23 = (var21.type / 4 + 0) / 4.0F;
-            float var24 = (var21.type % 4 + 1) / 4.0F;
-            float var25 = (var21.type / 4 + 1) / 4.0F;
+            float var12 = (var21.type / 4 + 0) / 4.0F;
+            float var13 = (var21.type % 4 + 1) / 4.0F;
+            float var14 = (var21.type / 4 + 1) / 4.0F;
             var17.begin();
-            var17.vertex(-1.0, 1.0, var19 * 0.001F, var22, var23);
-            var17.vertex(1.0, 1.0, var19 * 0.001F, var24, var23);
-            var17.vertex(1.0, -1.0, var19 * 0.001F, var24, var25);
-            var17.vertex(-1.0, -1.0, var19 * 0.001F, var22, var25);
+            var17.vertex(-1.0, 1.0, var19 * 0.001F, var22, var12);
+            var17.vertex(1.0, 1.0, var19 * 0.001F, var13, var12);
+            var17.vertex(1.0, -1.0, var19 * 0.001F, var13, var14);
+            var17.vertex(-1.0, -1.0, var19 * 0.001F, var22, var14);
             var17.end();
             GL11.glPopMatrix();
             var19++;

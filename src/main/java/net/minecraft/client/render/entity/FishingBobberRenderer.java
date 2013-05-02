@@ -18,7 +18,7 @@ public class FishingBobberRenderer extends EntityRenderer {
         GL11.glScalef(0.5F, 0.5F, 0.5F);
         byte var10 = 1;
         byte var11 = 2;
-        this.bindTexture("/particles.png");
+        this.bindTexture("particles.png");
         Tesselator var12 = Tesselator.INSTANCE;
         float var13 = (var10 * 8 + 0) / 128.0F;
         float var14 = (var10 * 8 + 8) / 128.0F;

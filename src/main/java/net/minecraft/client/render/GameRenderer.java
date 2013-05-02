@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import java.awt.image.BufferedImage;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
@@ -11,13 +10,14 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.util.SmoothUtil;
@@ -71,8 +71,9 @@ public class GameRenderer {
     private float newFov = 0.0F;
     private float oldCamRoll = 0.0F;
     private float newCamRoll = 0.0F;
-    public int lightMapTexture;
-    private int[] lightMapPixels;
+    private final DynamicTexture lightmapTexture;
+    private final int[] lightMapPixels;
+    private final String lightMapTexturePath;
     private float movementFovMultiplier;
     private float lastFov;
     private float fov;
@@ -106,8 +107,9 @@ public class GameRenderer {
     public GameRenderer(Minecraft var1) {
         this.minecraft = var1;
         this.itemInHandRenderer = new ItemInHandRenderer(var1);
-        this.lightMapTexture = var1.textureManager.load(new BufferedImage(16, 16, 1));
-        this.lightMapPixels = new int[256];
+        this.lightmapTexture = new DynamicTexture(16, 16);
+        this.lightMapTexturePath = var1.getTextureManager().register(this.lightmapTexture, "lightMap");
+        this.lightMapPixels = this.lightmapTexture.getPixels();
     }
 
     public void tick() {
@@ -200,14 +202,11 @@ public class GameRenderer {
                                 this.targetEntity = var14;
                                 var11 = 0.0;
                             }
-                        } else {
-                            Vec3d var18 = var16.m_30243849(var6, var8);
-                            if (var18 != null) {
-                                double var19 = var6.distanceTo(var18);
-                                if (var19 < var11 || var11 == 0.0) {
-                                    this.targetEntity = var14;
-                                    var11 = var19;
-                                }
+                        } else if (var17 != null) {
+                            double var18 = var6.distanceTo(var17.facePos);
+                            if (var18 < var11 || var11 == 0.0) {
+                                this.targetEntity = var14;
+                                var11 = var18;
                             }
                         }
                     }
@@ -224,7 +223,7 @@ public class GameRenderer {
     }
 
     private void tickFov() {
-        ClientPlayerEntity var1 = (ClientPlayerEntity)this.minecraft.camera;
+        InputClientPlayerEntity var1 = (InputClientPlayerEntity)this.minecraft.camera;
         this.fov = var1.getAdjustedMovementSpeed();
         this.lastFov = this.movementFovMultiplier;
         this.movementFovMultiplier = this.movementFovMultiplier + (this.fov - this.movementFovMultiplier) * 0.5F;
@@ -518,7 +517,7 @@ public class GameRenderer {
         GL11.glScalef(var3, var3, var3);
         GL11.glTranslatef(8.0F, 8.0F, 8.0F);
         GL11.glMatrixMode(5888);
-        GL11.glBindTexture(3553, this.lightMapTexture);
+        this.minecraft.getTextureManager().bind(this.lightMapTexturePath);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10241, 9729);
@@ -527,7 +526,6 @@ public class GameRenderer {
         GL11.glTexParameteri(3553, 10243, 10496);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(3553);
-        this.minecraft.textureManager.clear();
         GLX.activeTexture(GLX.GL_TEXTURE0);
     }
 
@@ -649,7 +647,8 @@ public class GameRenderer {
                 this.lightMapPixels[var3] = var20 << 24 | var21 << 16 | var22 << 8 | var23;
             }
 
-            this.minecraft.textureManager.bind(this.lightMapPixels, 16, 16, this.lightMapTexture);
+            this.lightmapTexture.upload();
+            this.lightMapDirty = false;
         }
     }
 
@@ -830,7 +829,7 @@ public class GameRenderer {
             this.minecraft.profiler.swap("prepareterrain");
             this.setupFog(0, var1);
             GL11.glEnable(2912);
-            this.minecraft.textureManager.bind("/terrain.png");
+            this.minecraft.getTextureManager().bind("terrain.png");
             Lighting.turnOff();
             this.minecraft.profiler.swap("terrain");
             var5.render(var4, 0, var1);
@@ -867,7 +866,7 @@ public class GameRenderer {
             this.setupFog(0, var1);
             GL11.glEnable(3042);
             GL11.glDisable(2884);
-            this.minecraft.textureManager.bind("/terrain.png");
+            this.minecraft.getTextureManager().bind("terrain.png");
             if (this.minecraft.options.fancyGraphics) {
                 this.minecraft.profiler.swap("water");
                 if (this.minecraft.options.ambientOcclusion != 0) {
@@ -1048,7 +1047,7 @@ public class GameRenderer {
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 771);
             GL11.glAlphaFunc(516, 0.01F);
-            this.minecraft.textureManager.bind("/environment/snow.png");
+            this.minecraft.getTextureManager().bind("environment/snow.png");
             double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
             double var11 = var41.prevY + (var41.y - var41.prevY) * var1;
             double var13 = var41.prevZ + (var41.z - var41.prevZ) * var1;
@@ -1102,7 +1101,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 0;
-                                    this.minecraft.textureManager.bind("/environment/rain.png");
+                                    this.minecraft.getTextureManager().bind("environment/rain.png");
                                     var8.begin();
                                 }
 
@@ -1128,7 +1127,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 1;
-                                    this.minecraft.textureManager.bind("/environment/snow.png");
+                                    this.minecraft.getTextureManager().bind("environment/snow.png");
                                     var8.begin();
                                 }
 

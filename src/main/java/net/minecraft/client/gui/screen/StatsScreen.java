@@ -87,7 +87,7 @@ public class StatsScreen extends Screen {
         this.renderSlot(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         Lighting.turnOnGui();
-        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.textureManager, new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         Lighting.turnOff();
         GL11.glDisable(32826);
     }
@@ -98,7 +98,7 @@ public class StatsScreen extends Screen {
 
     private void renderSlot(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind("/gui/slot.png");
+        this.minecraft.getTextureManager().bind("gui/slot.png");
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;

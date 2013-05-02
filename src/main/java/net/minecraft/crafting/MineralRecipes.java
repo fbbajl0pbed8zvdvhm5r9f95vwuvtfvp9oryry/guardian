@@ -11,7 +11,8 @@ public class MineralRecipes {
         {Block.DIAMOND_BLOCK, new ItemStack(Item.DIAMOND, 9)},
         {Block.EMERALD_BLOCK, new ItemStack(Item.EMERALD, 9)},
         {Block.LAPIS_BLOCK, new ItemStack(Item.DYE, 9, 4)},
-        {Block.REDSTONE_BLOCK, new ItemStack(Item.REDSTONE, 9)}
+        {Block.REDSTONE_BLOCK, new ItemStack(Item.REDSTONE, 9)},
+        {Block.COAL_BLOCK, new ItemStack(Item.COAL, 9, 0)}
     };
 
     public void register(CraftingManager var1) {

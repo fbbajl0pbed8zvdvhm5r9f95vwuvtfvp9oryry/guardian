@@ -17,7 +17,9 @@ public class MineshaftPieces {
         new LootEntry(Item.IRON_PICKAXE.id, 0, 1, 1, 1),
         new LootEntry(Block.RAIL.id, 0, 4, 8, 1),
         new LootEntry(Item.MELON_SEEDS.id, 0, 2, 4, 10),
-        new LootEntry(Item.PUMPKIN_SEEDS.id, 0, 2, 4, 10)
+        new LootEntry(Item.PUMPKIN_SEEDS.id, 0, 2, 4, 10),
+        new LootEntry(Item.SADDLE.id, 0, 1, 1, 3),
+        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
 
     private static StructurePiece createPiece(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {

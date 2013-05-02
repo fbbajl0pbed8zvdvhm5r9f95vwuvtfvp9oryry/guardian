@@ -21,7 +21,11 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         new LootEntry(Item.IRON_HELMET.id, 0, 1, 1, 5),
         new LootEntry(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
         new LootEntry(Item.IRON_BOOTS.id, 0, 1, 1, 5),
-        new LootEntry(Item.GOLDEN_APPLE.id, 0, 1, 1, 1)
+        new LootEntry(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
+        new LootEntry(Item.SADDLE.id, 0, 1, 1, 1),
+        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
     private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
     private boolean hasChest;

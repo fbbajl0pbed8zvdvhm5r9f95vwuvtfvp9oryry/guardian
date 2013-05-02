@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 
 public interface Sprite {
     @Environment(EnvType.CLIENT)
-    int getX();
+    int getWidth();
 
     @Environment(EnvType.CLIENT)
-    int getY();
+    int getHeight();
 
     @Environment(EnvType.CLIENT)
     float getUMin();
@@ -30,11 +30,5 @@ public interface Sprite {
 
     @Environment(EnvType.CLIENT)
     String getName();
-
-    @Environment(EnvType.CLIENT)
-    int getWidth();
-
-    @Environment(EnvType.CLIENT)
-    int getHeight();
 }
 

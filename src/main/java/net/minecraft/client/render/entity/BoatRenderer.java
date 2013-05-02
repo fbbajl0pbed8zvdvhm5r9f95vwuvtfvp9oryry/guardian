@@ -31,11 +31,11 @@ public class BoatRenderer extends EntityRenderer {
             GL11.glRotatef(MathHelper.sin(var10) * var10 * var11 / 10.0F * var1.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
-        this.bindTexture("/terrain.png");
+        this.bindTexture("terrain.png");
         float var12 = 0.75F;
         GL11.glScalef(var12, var12, var12);
         GL11.glScalef(1.0F / var12, 1.0F / var12, 1.0F / var12);
-        this.bindTexture("/item/boat.png");
+        this.bindTexture("item/boat.png");
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         this.model.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GL11.glPopMatrix();

@@ -86,7 +86,7 @@ public class ProgressRenderer implements ProgressListener {
                 GL11.glTranslatef(0.0F, 0.0F, -200.0F);
                 GL11.glClear(16640);
                 Tesselator var7 = Tesselator.INSTANCE;
-                this.minecraft.textureManager.bind("/gui/background.png");
+                this.minecraft.getTextureManager().bind("gui/background.png");
                 float var8 = 32.0F;
                 var7.begin();
                 var7.color(4210752);

@@ -6,22 +6,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class TextureRegion {
+public class Stitcher__Region {
     private final int originX;
     private final int originY;
     private final int width;
     private final int height;
     private List subSlots;
-    private SpriteHolder sprite;
+    private Stitcher__Holder sprite;
 
-    public TextureRegion(int var1, int var2, int var3, int var4) {
+    public Stitcher__Region(int var1, int var2, int var3, int var4) {
         this.originX = var1;
         this.originY = var2;
         this.width = var3;
         this.height = var4;
     }
 
-    public SpriteHolder getSprite() {
+    public Stitcher__Holder getSprite() {
         return this.sprite;
     }
 
@@ -33,7 +33,7 @@ public class TextureRegion {
         return this.originY;
     }
 
-    public boolean add(SpriteHolder var1) {
+    public boolean add(Stitcher__Holder var1) {
         if (this.sprite != null) {
             return false;
         }
@@ -48,27 +48,27 @@ public class TextureRegion {
 
             if (this.subSlots == null) {
                 this.subSlots = new ArrayList(1);
-                this.subSlots.add(new TextureRegion(this.originX, this.originY, var2, var3));
+                this.subSlots.add(new Stitcher__Region(this.originX, this.originY, var2, var3));
                 int var4 = this.width - var2;
                 int var5 = this.height - var3;
                 if (var5 > 0 && var4 > 0) {
                     int var6 = Math.max(this.height, var4);
                     int var7 = Math.max(this.width, var5);
                     if (var6 >= var7) {
-                        this.subSlots.add(new TextureRegion(this.originX, this.originY + var3, var2, var5));
-                        this.subSlots.add(new TextureRegion(this.originX + var2, this.originY, var4, this.height));
+                        this.subSlots.add(new Stitcher__Region(this.originX, this.originY + var3, var2, var5));
+                        this.subSlots.add(new Stitcher__Region(this.originX + var2, this.originY, var4, this.height));
                     } else {
-                        this.subSlots.add(new TextureRegion(this.originX + var2, this.originY, var4, var3));
-                        this.subSlots.add(new TextureRegion(this.originX, this.originY + var3, this.width, var5));
+                        this.subSlots.add(new Stitcher__Region(this.originX + var2, this.originY, var4, var3));
+                        this.subSlots.add(new Stitcher__Region(this.originX, this.originY + var3, this.width, var5));
                     }
                 } else if (var4 == 0) {
-                    this.subSlots.add(new TextureRegion(this.originX, this.originY + var3, var2, var5));
+                    this.subSlots.add(new Stitcher__Region(this.originX, this.originY + var3, var2, var5));
                 } else if (var5 == 0) {
-                    this.subSlots.add(new TextureRegion(this.originX + var2, this.originY, var4, var3));
+                    this.subSlots.add(new Stitcher__Region(this.originX + var2, this.originY, var4, var3));
                 }
             }
 
-            for (TextureRegion var9 : this.subSlots) {
+            for (Stitcher__Region var9 : this.subSlots) {
                 if (var9.add(var1)) {
                     return true;
                 }
@@ -84,7 +84,7 @@ public class TextureRegion {
         if (this.sprite != null) {
             var1.add(this);
         } else if (this.subSlots != null) {
-            for (TextureRegion var3 : this.subSlots) {
+            for (Stitcher__Region var3 : this.subSlots) {
                 var3.collectRegions(var1);
             }
         }

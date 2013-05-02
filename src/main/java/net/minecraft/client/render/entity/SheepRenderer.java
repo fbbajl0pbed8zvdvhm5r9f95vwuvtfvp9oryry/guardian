@@ -15,7 +15,7 @@ public class SheepRenderer extends MobRenderer {
 
     protected int bindTexture(SheepEntity var1, int var2, float var3) {
         if (var2 == 0 && !var1.isSheared()) {
-            this.bindTexture("/mob/sheep_fur.png");
+            this.bindTexture("mob/sheep_fur.png");
             float var4 = 1.0F;
             int var5 = var1.getColor();
             GL11.glColor3f(var4 * SheepEntity.DYE_COLORS[var5][0], var4 * SheepEntity.DYE_COLORS[var5][1], var4 * SheepEntity.DYE_COLORS[var5][2]);

@@ -89,5 +89,16 @@ public class EndPortalFrameBlock extends Block {
         int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
         var1.setBlockMetadata(var2, var3, var4, var7, 2);
     }
+
+    @Override
+    public boolean isAnalogSignalSource() {
+        return true;
+    }
+
+    @Override
+    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        return hasEye(var6) ? 15 : 0;
+    }
 }
 

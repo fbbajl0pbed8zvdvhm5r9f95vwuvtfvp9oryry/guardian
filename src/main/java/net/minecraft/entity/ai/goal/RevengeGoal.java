@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
@@ -17,12 +16,7 @@ public class RevengeGoal extends TrackTargetGoal {
 
     @Override
     public boolean canStart() {
-        return this.canTarget(this.mob.getAttacker(), true);
-    }
-
-    @Override
-    public boolean shouldContinue() {
-        return this.mob.getAttacker() != null && this.mob.getAttacker() != this.attacker;
+        return this.canTarget(this.mob.getAttacker(), false);
     }
 
     @Override
@@ -48,11 +42,9 @@ public class RevengeGoal extends TrackTargetGoal {
     }
 
     @Override
-    public void stop() {
-        if (this.mob.getAttackTarget() != null
-            && this.mob.getAttackTarget() instanceof PlayerEntity
-            && ((PlayerEntity)this.mob.getAttackTarget()).abilities.invulnerable) {
-            super.stop();
+    public void tick() {
+        if (this.mob.getAttacker() != null && this.mob.getAttacker() != this.attacker) {
+            this.start();
         }
     }
 }

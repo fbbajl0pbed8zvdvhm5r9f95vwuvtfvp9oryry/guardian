@@ -9,6 +9,7 @@ import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.ItemEntity;
@@ -65,7 +66,7 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                this.bindTexture("/terrain.png");
+                this.bindTexture("terrain.png");
                 float var24 = 0.25F;
                 int var26 = var22.getRenderType();
                 if (var26 == 1 || var26 == 19 || var26 == 12 || var26 == 2) {
@@ -95,7 +96,7 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glScalef(0.5F, 0.5F, 0.5F);
                 }
 
-                this.bindTexture("/gui/items.png");
+                this.bindTexture("gui/items.png");
 
                 for (int var14 = 0; var14 <= 1; var14++) {
                     this.random.setSeed(187L);
@@ -122,9 +123,9 @@ public class ItemRenderer extends EntityRenderer {
 
                 Sprite var21 = var10.getSprite();
                 if (var10.getAtlasType() == 0) {
-                    this.bindTexture("/terrain.png");
+                    this.bindTexture("terrain.png");
                 } else {
-                    this.bindTexture("/gui/items.png");
+                    this.bindTexture("gui/items.png");
                 }
 
                 if (this.useCustomDisplayColor) {
@@ -147,10 +148,15 @@ public class ItemRenderer extends EntityRenderer {
     private void render(ItemEntity var1, Sprite var2, int var3, float var4, float var5, float var6, float var7) {
         Tesselator var8 = Tesselator.INSTANCE;
         if (var2 == null) {
-            var2 = this.dispatcher.textureManager.getMissingTextureSprite(var1.getItem().getAtlasType());
+            String var9 = "gui/items.png";
+            if (var1.getItem().getAtlasType() == 0) {
+                var9 = "terrain.png";
+            }
+
+            var2 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var9)).getSprite("missingno");
         }
 
-        float var9 = var2.getUMin();
+        float var25 = var2.getUMin();
         float var10 = var2.getUMax();
         float var11 = var2.getVMin();
         float var12 = var2.getVMax();
@@ -185,17 +191,17 @@ public class ItemRenderer extends EntityRenderer {
             for (int var20 = 0; var20 < var24; var20++) {
                 GL11.glTranslatef(0.0F, 0.0F, var16 + var17);
                 if (var18.getAtlasType() == 0 && Block.BY_ID[var18.id] != null) {
-                    this.bindTexture("/terrain.png");
+                    this.bindTexture("terrain.png");
                 } else {
-                    this.bindTexture("/gui/items.png");
+                    this.bindTexture("gui/items.png");
                 }
 
                 GL11.glColor4f(var5, var6, var7, 1.0F);
-                ItemInHandRenderer.draw(var8, var10, var11, var9, var12, var2.getWidth(), var2.getHeight(), var16);
+                ItemInHandRenderer.draw(var8, var10, var11, var25, var12, var2.getWidth(), var2.getHeight(), var16);
                 if (var18 != null && var18.hasEnchantmentGlint()) {
                     GL11.glDepthFunc(514);
                     GL11.glDisable(2896);
-                    this.dispatcher.textureManager.bind("%blur%/misc/glint.png");
+                    this.dispatcher.textureManager.bind("misc/glint.png");
                     GL11.glEnable(3042);
                     GL11.glBlendFunc(768, 1);
                     float var21 = 0.76F;
@@ -225,13 +231,13 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glPopMatrix();
         } else {
-            for (int var25 = 0; var25 < var3; var25++) {
+            for (int var26 = 0; var26 < var3; var26++) {
                 GL11.glPushMatrix();
-                if (var25 > 0) {
-                    float var26 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                if (var26 > 0) {
                     float var27 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
                     float var28 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                    GL11.glTranslatef(var26, var27, var28);
+                    float var29 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    GL11.glTranslatef(var27, var28, var29);
                 }
 
                 if (!forceRotation) {
@@ -241,10 +247,10 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glColor4f(var5, var6, var7, 1.0F);
                 var8.begin();
                 var8.normal(0.0F, 1.0F, 0.0F);
-                var8.vertex(0.0F - var14, 0.0F - var15, 0.0, var9, var12);
+                var8.vertex(0.0F - var14, 0.0F - var15, 0.0, var25, var12);
                 var8.vertex(var13 - var14, 0.0F - var15, 0.0, var10, var12);
                 var8.vertex(var13 - var14, 1.0F - var15, 0.0, var10, var11);
-                var8.vertex(0.0F - var14, 1.0F - var15, 0.0, var9, var11);
+                var8.vertex(0.0F - var14, 1.0F - var15, 0.0, var25, var11);
                 var8.end();
                 GL11.glPopMatrix();
             }
@@ -256,7 +262,7 @@ public class ItemRenderer extends EntityRenderer {
         int var7 = var3.getMetadata();
         Sprite var8 = var3.getSprite();
         if (var3.getAtlasType() == 0 && BlockRenderer.isItem3d(Block.BY_ID[var6].getRenderType())) {
-            var2.bind("/terrain.png");
+            var2.bind("terrain.png");
             Block var16 = Block.BY_ID[var6];
             GL11.glPushMatrix();
             GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
@@ -268,9 +274,9 @@ public class ItemRenderer extends EntityRenderer {
             int var18 = Item.BY_ID[var6].getDisplayColor(var3, 0);
             float var20 = (var18 >> 16 & 0xFF) / 255.0F;
             float var22 = (var18 >> 8 & 0xFF) / 255.0F;
-            float var23 = (var18 & 0xFF) / 255.0F;
+            float var24 = (var18 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var20, var22, var23, 1.0F);
+                GL11.glColor4f(var20, var22, var24, 1.0F);
             }
 
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
@@ -280,7 +286,7 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glPopMatrix();
         } else if (Item.BY_ID[var6].isLayered()) {
             GL11.glDisable(2896);
-            var2.bind("/gui/items.png");
+            var2.bind("gui/items.png");
 
             for (int var9 = 0; var9 <= 1; var9++) {
                 Sprite var10 = Item.BY_ID[var6].getSprite(var7, var9);
@@ -298,22 +304,22 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glEnable(2896);
         } else {
             GL11.glDisable(2896);
+            String var15 = "gui/items.png";
             if (var3.getAtlasType() == 0) {
-                var2.bind("/terrain.png");
-            } else {
-                var2.bind("/gui/items.png");
+                var15 = "terrain.png";
             }
 
+            var2.bind(var15);
             if (var8 == null) {
-                var8 = var2.getMissingTextureSprite(var3.getAtlasType());
+                var8 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var15)).getSprite("missingno");
             }
 
-            int var15 = Item.BY_ID[var6].getDisplayColor(var3, 0);
-            float var17 = (var15 >> 16 & 0xFF) / 255.0F;
-            float var19 = (var15 >> 8 & 0xFF) / 255.0F;
-            float var21 = (var15 & 0xFF) / 255.0F;
+            int var17 = Item.BY_ID[var6].getDisplayColor(var3, 0);
+            float var19 = (var17 >> 16 & 0xFF) / 255.0F;
+            float var21 = (var17 >> 8 & 0xFF) / 255.0F;
+            float var23 = (var17 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var17, var19, var21, 1.0F);
+                GL11.glColor4f(var19, var21, var23, 1.0F);
             }
 
             this.drawTexture(var4, var5, var8, 16, 16);
@@ -330,7 +336,7 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glDepthFunc(516);
                 GL11.glDisable(2896);
                 GL11.glDepthMask(false);
-                var2.bind("%blur%/misc/glint.png");
+                var2.bind("misc/glint.png");
                 this.zOffset -= 50.0F;
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(774, 774);

@@ -20,7 +20,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
         Block var9 = Block.BY_ID[var1.getMovedBlock()];
         if (var9 != null && var1.getProgress(var8) < 1.0F) {
             Tesselator var10 = Tesselator.INSTANCE;
-            this.bindTexture("/terrain.png");
+            this.bindTexture("terrain.png");
             Lighting.turnOff();
             GL11.glBlendFunc(770, 771);
             GL11.glEnable(3042);

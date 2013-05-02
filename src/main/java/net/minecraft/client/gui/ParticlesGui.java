@@ -28,7 +28,7 @@ public class ParticlesGui extends GuiElement {
     }
 
     public void render(float var1) {
-        this.minecraft.textureManager.bind("/gui/particles.png");
+        this.minecraft.getTextureManager().bind("gui/particles.png");
 
         for (int var2 = 0; var2 < this.particles.size(); var2++) {
             GuiParticle var3 = (GuiParticle)this.particles.get(var2);

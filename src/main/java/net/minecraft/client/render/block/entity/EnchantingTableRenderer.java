@@ -29,7 +29,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
         float var11 = var1.lastPageRotation + var10 * var8;
         GL11.glRotatef(-var11 * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(80.0F, 0.0F, 0.0F, 1.0F);
-        this.bindTexture("/item/book.png");
+        this.bindTexture("item/book.png");
         float var12 = var1.lastPageAngle + (var1.pageAngle - var1.lastPageAngle) * var8 + 0.25F;
         float var13 = var1.lastPageAngle + (var1.pageAngle - var1.lastPageAngle) * var8 + 0.75F;
         var12 = (var12 - MathHelper.fastFloor(var12)) * 1.6F - 0.3F;

@@ -25,7 +25,7 @@ public class PigEntity extends AnimalEntity {
 
     public PigEntity(World var1) {
         super(var1);
-        this.texture = "/mob/pig.png";
+        this.texture = "mob/pig.png";
         this.setSize(0.9F, 0.9F);
         this.getNavigation().setCanFloat(true);
         this.movementSpeed = 0.25F;

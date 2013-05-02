@@ -490,20 +490,20 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         CreativeModeTab var4 = CreativeModeTab.ALL[selectedTab];
 
         for (CreativeModeTab var8 : CreativeModeTab.ALL) {
-            this.minecraft.textureManager.bind("/gui/allitems.png");
+            this.minecraft.getTextureManager().bind("gui/allitems.png");
             if (var8.getId() != selectedTab) {
                 this.renderTabIcon(var8);
             }
         }
 
-        this.minecraft.textureManager.bind("/gui/creative_inv/" + var4.getTexture());
+        this.minecraft.getTextureManager().bind("gui/creative_inv/" + var4.getTexture());
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         int var9 = this.x + 175;
         int var10 = this.y + 18;
         int var11 = var10 + 112;
-        this.minecraft.textureManager.bind("/gui/allitems.png");
+        this.minecraft.getTextureManager().bind("gui/allitems.png");
         if (var4.hasScrollbar()) {
             this.drawTexture(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
@@ -592,8 +592,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         GL11.glEnable(2896);
         GL11.glEnable(32826);
         ItemStack var10 = new ItemStack(var1.getIcon());
-        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var10, var7, var8);
-        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var10, var7, var8);
+        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var10, var7, var8);
+        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var10, var7, var8);
         GL11.glDisable(2896);
         itemRenderer.zOffset = 0.0F;
         this.drawOffset = 0.0F;

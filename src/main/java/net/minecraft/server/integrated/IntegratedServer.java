@@ -88,7 +88,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        this.logger.info("Starting integrated minecraft server version 13w17a");
+        this.logger.info("Starting integrated minecraft server version 13w18a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -227,6 +227,11 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean areCommandBlocksEnabled() {
         return true;
+    }
+
+    @Override
+    public int getOpPermissionLevel() {
+        return 4;
     }
 }
 

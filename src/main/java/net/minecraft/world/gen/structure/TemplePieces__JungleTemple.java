@@ -17,7 +17,11 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         new LootEntry(Item.GOLD_INGOT.id, 0, 2, 7, 15),
         new LootEntry(Item.EMERALD.id, 0, 1, 3, 2),
         new LootEntry(Item.BONE.id, 0, 4, 6, 20),
-        new LootEntry(Item.ROTTEN_FLESH.id, 0, 3, 7, 16)
+        new LootEntry(Item.ROTTEN_FLESH.id, 0, 3, 7, 16),
+        new LootEntry(Item.SADDLE.id, 0, 1, 1, 3),
+        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
     private static final LootEntry[] TRAP_LOOT_ENTRIES = new LootEntry[]{new LootEntry(Item.ARROW.id, 0, 2, 7, 30)};
     private static TemplePieces__JungleTemple__CobblestonePicker COBBLESTONE_PICKER = new TemplePieces__JungleTemple__CobblestonePicker(null);

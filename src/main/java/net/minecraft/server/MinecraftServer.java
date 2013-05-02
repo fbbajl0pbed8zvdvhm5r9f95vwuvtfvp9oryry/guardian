@@ -217,6 +217,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public abstract boolean isHardcore();
 
+    public abstract int getOpPermissionLevel();
+
     protected void logProgress(String var1, int var2) {
         this.progressType = var1;
         this.progress = var2;
@@ -480,6 +482,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.tickables.add(var1);
     }
 
+    public void start() {
+        new MinecraftServer__98761130(this, "Server thread").start();
+    }
+
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
         Stats.init();
@@ -564,10 +570,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
     }
 
-    public void start() {
-        new MinecraftServer__98761130(this, "Server thread").start();
-    }
-
     public File getFile(String var1) {
         return new File(this.getRunDir(), var1);
     }
@@ -601,7 +603,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w17a";
+        return "13w18a";
     }
 
     public int getPlayerCount() {
@@ -748,10 +750,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.worldSaveName = var1;
     }
 
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String var1) {
         this.worldName = var1;
@@ -760,6 +758,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair var1) {
+        this.keyPair = var1;
     }
 
     public void setDifficulty(int var1) {
@@ -955,13 +957,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public abstract ConnectionListener getConnection();
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -974,14 +976,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.snooper;
-    }
-
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(0, 0, 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 
     public int getSpawnProtectionRadius() {

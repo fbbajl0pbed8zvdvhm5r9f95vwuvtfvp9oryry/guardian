@@ -229,7 +229,7 @@ public class GameOptions {
 
         if (var1 == GameOptions__Option.ANAGLYPH) {
             this.anaglyph = !this.anaglyph;
-            this.minecraft.textureManager.reload();
+            this.minecraft.getTextureManager().reload(this.minecraft.texturePacks.getSelected());
         }
 
         if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {

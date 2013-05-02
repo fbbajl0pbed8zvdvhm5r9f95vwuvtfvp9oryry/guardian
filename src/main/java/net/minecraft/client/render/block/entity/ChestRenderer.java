@@ -43,20 +43,20 @@ public class ChestRenderer extends BlockEntityRenderer {
             if (var1.eastNeighbor == null && var1.southNeighbor == null) {
                 var14 = this.singleChestModel;
                 if (var1.getChestType() == 1) {
-                    this.bindTexture("/item/chests/trap_small.png");
+                    this.bindTexture("item/chests/trap_small.png");
                 } else if (this.isChristmas) {
-                    this.bindTexture("/item/xmaschest.png");
+                    this.bindTexture("item/xmaschest.png");
                 } else {
-                    this.bindTexture("/item/chest.png");
+                    this.bindTexture("item/chest.png");
                 }
             } else {
                 var14 = this.doubleChestModel;
                 if (var1.getChestType() == 1) {
-                    this.bindTexture("/item/chests/trap_large.png");
+                    this.bindTexture("item/chests/trap_large.png");
                 } else if (this.isChristmas) {
-                    this.bindTexture("/item/largexmaschest.png");
+                    this.bindTexture("item/largexmaschest.png");
                 } else {
-                    this.bindTexture("/item/largechest.png");
+                    this.bindTexture("item/largechest.png");
                 }
             }
 

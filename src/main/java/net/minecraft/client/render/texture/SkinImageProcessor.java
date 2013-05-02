@@ -28,28 +28,6 @@ public class SkinImageProcessor implements HttpImageProcessor {
         this.setOpaque(0, 0, 32, 16);
         this.setTransparent(32, 0, 64, 32);
         this.setOpaque(0, 16, 64, 32);
-        boolean var4 = false;
-
-        for (int var5 = 32; var5 < 64; var5++) {
-            for (int var6 = 0; var6 < 16; var6++) {
-                int var7 = this.data[var5 + var6 * 64];
-                if ((var7 >> 24 & 0xFF) < 128) {
-                    var4 = true;
-                }
-            }
-        }
-
-        if (!var4) {
-            for (int var9 = 32; var9 < 64; var9++) {
-                for (int var10 = 0; var10 < 16; var10++) {
-                    int var11 = this.data[var9 + var10 * 64];
-                    if ((var11 >> 24 & 0xFF) < 128) {
-                        var4 = true;
-                    }
-                }
-            }
-        }
-
         return var2;
     }
 

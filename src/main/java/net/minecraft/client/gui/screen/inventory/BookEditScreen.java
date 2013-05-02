@@ -131,7 +131,7 @@ public class BookEditScreen extends Screen {
                 String var8 = "MC|BEdit";
                 if (var1) {
                     var8 = "MC|BSign";
-                    this.book.addToNbt("author", new NbtString("author", this.reader.name));
+                    this.book.addToNbt("author", new NbtString("author", this.reader.getCommandSourceName()));
                     this.book.addToNbt("title", new NbtString("title", this.title.trim()));
                     this.book.id = Item.WRITTEN_BOOK.id;
                 }
@@ -280,7 +280,7 @@ public class BookEditScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind("/gui/book.png");
+        this.minecraft.getTextureManager().bind("gui/book.png");
         int var4 = (this.width - this.widthOffset) / 2;
         byte var5 = 2;
         this.drawTexture(var4, var5, 0, 0, this.widthOffset, this.horizontalMargin);
@@ -299,7 +299,7 @@ public class BookEditScreen extends Screen {
             this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
             int var9 = this.textRenderer.getWidth(var6);
             this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
-            Serializable var10 = String.format(I18n.translate("book.byAuthor"), this.reader.name);
+            Serializable var10 = String.format(I18n.translate("book.byAuthor"), this.reader.getCommandSourceName());
             int var11 = this.textRenderer.getWidth(var10);
             this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
             String var12 = I18n.translate("book.finalizeWarning");

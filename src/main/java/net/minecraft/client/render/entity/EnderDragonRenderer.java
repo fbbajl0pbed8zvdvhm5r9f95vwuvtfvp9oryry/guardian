@@ -45,7 +45,7 @@ public class EnderDragonRenderer extends MobRenderer {
             GL11.glDepthFunc(515);
             GL11.glEnable(3008);
             GL11.glAlphaFunc(516, var8);
-            this.bindTexture("/mob/enderdragon/shuffle.png");
+            this.bindTexture("mob/enderdragon/shuffle.png");
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
             GL11.glAlphaFunc(516, 0.1F);
             GL11.glDepthFunc(514);
@@ -90,7 +90,7 @@ public class EnderDragonRenderer extends MobRenderer {
             Tesselator var17 = Tesselator.INSTANCE;
             Lighting.turnOff();
             GL11.glDisable(2884);
-            this.bindTexture("/mob/enderdragon/beam.png");
+            this.bindTexture("mob/enderdragon/beam.png");
             GL11.glShadeModel(7425);
             float var18 = 0.0F - (var1.ticks + var9) * 0.01F;
             float var19 = MathHelper.sqrt(var12 * var12 + var13 * var13 + var14 * var14) / 32.0F - (var1.ticks + var9) * 0.01F;
@@ -178,7 +178,7 @@ public class EnderDragonRenderer extends MobRenderer {
             return -1;
         }
 
-        this.bindTexture("/mob/enderdragon/ender_eyes.png");
+        this.bindTexture("mob/enderdragon/ender_eyes.png");
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);

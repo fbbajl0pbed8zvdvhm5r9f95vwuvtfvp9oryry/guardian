@@ -40,7 +40,7 @@ public class ChestScreen extends InventoryMenuScreen {
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind("/gui/container.png");
+        this.minecraft.getTextureManager().bind("gui/container.png");
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.rows * 18 + 17);

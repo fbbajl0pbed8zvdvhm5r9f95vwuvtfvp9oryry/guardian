@@ -17,7 +17,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     public SilverfishEntity(World var1) {
         super(var1);
-        this.texture = "/mob/silverfish.png";
+        this.texture = "mob/silverfish.png";
         this.setSize(0.3F, 0.7F);
         this.movementSpeed = 0.6F;
     }

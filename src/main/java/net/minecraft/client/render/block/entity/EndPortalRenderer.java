@@ -30,7 +30,7 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             float var16 = 0.0625F;
             float var17 = 1.0F / (var15 + 1.0F);
             if (var14 == 0) {
-                this.bindTexture("/misc/tunnel.png");
+                this.bindTexture("misc/tunnel.png");
                 var17 = 0.1F;
                 var15 = 65.0F;
                 var16 = 0.125F;
@@ -39,7 +39,7 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             }
 
             if (var14 == 1) {
-                this.bindTexture("/misc/particlefield.png");
+                this.bindTexture("misc/particlefield.png");
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(1, 1);
                 var16 = 0.5F;

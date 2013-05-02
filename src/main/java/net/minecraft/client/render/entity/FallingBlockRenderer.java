@@ -26,7 +26,7 @@ public class FallingBlockRenderer extends EntityRenderer {
         if (var10.getBlock(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z)) != var1.block) {
             GL11.glPushMatrix();
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-            this.bindTexture("/terrain.png");
+            this.bindTexture("terrain.png");
             GL11.glDisable(2896);
             if (var11 instanceof AnvilBlock && var11.getRenderType() == 35) {
                 this.blockRenderer.world = var10;

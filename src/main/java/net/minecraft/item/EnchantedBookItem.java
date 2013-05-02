@@ -97,14 +97,6 @@ public class EnchantedBookItem extends Item {
         }
     }
 
-    public ItemStack withRandomEnchantment(Random var1) {
-        Enchantment var2 = Enchantment.ALL[var1.nextInt(Enchantment.ALL.length)];
-        ItemStack var3 = new ItemStack(this.id, 1, 0);
-        int var4 = MathHelper.nextInt(var1, var2.getMinLevel(), var2.getMaxLevel());
-        this.addEnchantment(var3, new EnchantmentEntry(var2, var4));
-        return var3;
-    }
-
     public LootEntry createLoot(Random var1) {
         return this.createLoot(var1, 1, 1, 1);
     }

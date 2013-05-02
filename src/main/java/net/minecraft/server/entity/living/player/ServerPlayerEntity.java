@@ -111,7 +111,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public boolean leavingTheEnd = false;
 
     public ServerPlayerEntity(MinecraftServer var1, World var2, String var3, ServerPlayerInteractionManager var4) {
-        super(var2);
+        super(var2, var3);
         var4.player = this;
         this.interactionManager = var4;
         this.chunkViewDistance = var1.getPlayerManager().getChunkViewDistance();
@@ -128,7 +128,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.server = var1;
         this.stepHeight = 0.0F;
-        this.name = var3;
         this.eyeHeight = 0.0F;
         this.setPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
 
@@ -697,8 +696,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public boolean canUseCommand(int var1, String var2) {
         if ("seed".equals(var2) && !this.server.isDedicated()) {
             return true;
+        } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2)) {
+            return this.server.getPlayerManager().isOp(this.name) ? this.server.getOpPermissionLevel() >= var1 : false;
         } else {
-            return !"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) ? this.server.getPlayerManager().isOp(this.name) : true;
+            return true;
         }
     }
 

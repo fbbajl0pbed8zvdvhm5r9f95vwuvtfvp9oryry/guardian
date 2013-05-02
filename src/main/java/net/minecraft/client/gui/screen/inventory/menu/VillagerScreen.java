@@ -86,7 +86,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind("/gui/trading.png");
+        this.minecraft.getTextureManager().bind("gui/trading.png");
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
@@ -95,7 +95,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             int var7 = this.currentPage;
             TradeOffer var8 = (TradeOffer)var6.get(var7);
             if (var8.isDisabled()) {
-                this.minecraft.textureManager.bind("/gui/trading.png");
+                this.minecraft.getTextureManager().bind("gui/trading.png");
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDisable(2896);
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
@@ -123,15 +123,15 @@ public class VillagerScreen extends InventoryMenuScreen {
             GL11.glEnable(2903);
             GL11.glEnable(2896);
             itemRenderer.zOffset = 100.0F;
-            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var9, var5 + 36, var6 + 24);
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var9, var5 + 36, var6 + 24);
+            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var9, var5 + 36, var6 + 24);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var9, var5 + 36, var6 + 24);
             if (var10 != null) {
-                itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var10, var5 + 62, var6 + 24);
-                itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var10, var5 + 62, var6 + 24);
+                itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var10, var5 + 62, var6 + 24);
+                itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var10, var5 + 62, var6 + 24);
             }
 
-            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var11, var5 + 120, var6 + 24);
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var11, var5 + 120, var6 + 24);
+            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
             itemRenderer.zOffset = 0.0F;
             GL11.glDisable(2896);
             if (this.isMouseInRegion(36, 24, 16, 16, var1, var2)) {

@@ -122,7 +122,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             this.player.onDisconnect();
             this.sendPacket(new DisconnectPacket(var1));
             this.connection.close();
-            this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.name + " left the game."));
+            this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.getCommandSourceName() + " left the game."));
             this.server.getPlayerManager().remove(this.player);
             this.disconnected = true;
         }
@@ -162,7 +162,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
                     if (var1.hasPos && var1.minY == -999.0 && var1.y == -999.0) {
                         if (Math.abs(var1.x) > 1.0 || Math.abs(var1.z) > 1.0) {
-                            System.err.println(this.player.name + " was caught trying to crash the server with an invalid position.");
+                            System.err.println(this.player.getCommandSourceName() + " was caught trying to crash the server with an invalid position.");
                             this.disconnect("Nope!");
                             return;
                         }
@@ -220,7 +220,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     double var13 = var1.y - var1.minY;
                     if (!this.player.isSleeping() && (var13 > 1.65 || var13 < 0.1)) {
                         this.disconnect("Illegal stance");
-                        this.server.getLogger().warning(this.player.name + " had an illegal stance: " + var13);
+                        this.server.getLogger().warning(this.player.getCommandSourceName() + " had an illegal stance: " + var13);
                         return;
                     }
 
@@ -249,11 +249,24 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 double var21 = Math.min(Math.abs(var15), Math.abs(this.player.velocityY));
                 double var23 = Math.min(Math.abs(var17), Math.abs(this.player.velocityZ));
                 double var25 = var19 * var19 + var21 * var21 + var23 * var23;
-                if (var25 > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.name))) {
+                if (var25 > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getCommandSourceName()))) {
                     this.server
                         .getLogger()
                         .warning(
-                            this.player.name + " moved too quickly! " + var40 + "," + var15 + "," + var17 + " (" + var19 + ", " + var21 + ", " + var23 + ")"
+                            this.player.getCommandSourceName()
+                                + " moved too quickly! "
+                                + var40
+                                + ","
+                                + var15
+                                + ","
+                                + var17
+                                + " ("
+                                + var19
+                                + ", "
+                                + var21
+                                + ", "
+                                + var23
+                                + ")"
                         );
                     this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
                     return;
@@ -280,7 +293,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 boolean var31 = false;
                 if (var25 > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
                     var31 = true;
-                    this.server.getLogger().warning(this.player.name + " moved wrongly!");
+                    this.server.getLogger().warning(this.player.getCommandSourceName() + " moved wrongly!");
                 }
 
                 this.player.updatePositionAndAngles(var5, var7, var9, var11, var12);
@@ -296,7 +309,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 } else if (var29 >= -0.03125) {
                     this.floatingTime++;
                     if (this.floatingTime > 80) {
-                        this.server.getLogger().warning(this.player.name + " was kicked for floating too long!");
+                        this.server.getLogger().warning(this.player.getCommandSourceName() + " was kicked for floating too long!");
                         this.disconnect("Flying is not enabled on this server");
                         return;
                     }
@@ -455,11 +468,11 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void onDisconnect(String var1, Object[] var2) {
-        this.server.getLogger().info(this.player.name + " lost connection: " + var1);
+        this.server.getLogger().info(this.player.getCommandSourceName() + " lost connection: " + var1);
         this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.getDisplayName() + " left the game."));
         this.server.getPlayerManager().remove(this.player);
         this.disconnected = true;
-        if (this.server.isSingleplayer() && this.player.name.equals(this.server.getUsername())) {
+        if (this.server.isSingleplayer() && this.player.getCommandSourceName().equals(this.server.getUsername())) {
             this.server.getLogger().info("Stopping singleplayer server as player logged out");
             this.server.stop();
         }
@@ -500,7 +513,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         if (var1.slot >= 0 && var1.slot < PlayerInventory.getHotbarSize()) {
             this.player.inventory.selectedSlot = var1.slot;
         } else {
-            this.server.getLogger().warning(this.player.name + " tried to set an invalid carried item");
+            this.server.getLogger().warning(this.player.getCommandSourceName() + " tried to set an invalid carried item");
         }
     }
 
@@ -536,7 +549,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 }
 
                 this.messageCooldown += 20;
-                if (this.messageCooldown > 200 && !this.server.getPlayerManager().isOp(this.player.name)) {
+                if (this.messageCooldown > 200 && !this.server.getPlayerManager().isOp(this.player.getCommandSourceName())) {
                     this.disconnect("disconnect.spam");
                 }
             }
@@ -608,11 +621,11 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             if (this.player.leavingTheEnd) {
                 this.player = this.server.getPlayerManager().respawn(this.player, 0, true);
             } else if (this.player.getServerWorld().getData().isHardcore()) {
-                if (this.server.isSingleplayer() && this.player.name.equals(this.server.getUsername())) {
+                if (this.server.isSingleplayer() && this.player.getCommandSourceName().equals(this.server.getUsername())) {
                     this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
                     this.server.deleteWorldAndStop();
                 } else {
-                    BanEntry var2 = new BanEntry(this.player.name);
+                    BanEntry var2 = new BanEntry(this.player.getCommandSourceName());
                     var2.setReason("Death in Hardcore");
                     this.server.getPlayerManager().getBans().add(var2);
                     this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
@@ -716,7 +729,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             if (var3 instanceof SignBlockEntity) {
                 SignBlockEntity var4 = (SignBlockEntity)var3;
                 if (!var4.isEditable()) {
-                    this.server.warn("Player " + this.player.name + " just tried to change non-editable sign");
+                    this.server.warn("Player " + this.player.getCommandSourceName() + " just tried to change non-editable sign");
                     return;
                 }
             }
@@ -815,7 +828,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
                 ItemStack var23 = this.player.inventory.getSelectedItem();
                 if (var18 != null && var18.id == Item.WRITTEN_BOOK.id && var23.id == Item.BOOK_AND_QUILL.id) {
-                    var23.addToNbt("author", new NbtString("author", this.player.name));
+                    var23.addToNbt("author", new NbtString("author", this.player.getCommandSourceName()));
                     var23.addToNbt("title", new NbtString("title", var18.getNbt().getString("title")));
                     var23.addToNbt("pages", var18.getNbt().getList("pages"));
                     var23.id = Item.WRITTEN_BOOK.id;

@@ -32,7 +32,7 @@ public class OcelotEntity extends TameableEntity {
 
     public OcelotEntity(World var1) {
         super(var1);
-        this.texture = "/mob/ozelot.png";
+        this.texture = "mob/ozelot.png";
         this.setSize(0.6F, 0.8F);
         this.movementSpeed = 0.3F;
         this.getNavigation().setCanFloat(true);
@@ -76,23 +76,18 @@ public class OcelotEntity extends TameableEntity {
         }
     }
 
-    @Override
-    protected boolean canDespawn() {
-        return !this.isTamed();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
         switch (this.getVariant()) {
             case 0:
-                return "/mob/ozelot.png";
+                return "mob/ozelot.png";
             case 1:
-                return "/mob/cat_black.png";
+                return "mob/cat_black.png";
             case 2:
-                return "/mob/cat_red.png";
+                return "mob/cat_red.png";
             case 3:
-                return "/mob/cat_siamese.png";
+                return "mob/cat_siamese.png";
             default:
                 return super.getTexture();
         }
@@ -181,7 +176,7 @@ public class OcelotEntity extends TameableEntity {
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (this.isTamed()) {
-            if (var1.name.equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
+            if (var1.getCommandSourceName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
         } else if (this.temptGoal.isActive() && var2 != null && var2.id == Item.FISH.id && var1.squaredDistanceTo(this) < 9.0) {
@@ -197,7 +192,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.setOwnerName(var1.name);
+                    this.setOwnerName(var1.getCommandSourceName());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.doEntityEvent(this, (byte)7);

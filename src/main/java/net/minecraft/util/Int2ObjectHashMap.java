@@ -2,8 +2,6 @@ package net.minecraft.util;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class Int2ObjectHashMap {
     private transient Int2ObjectHashMap__Node[] nodes;
@@ -158,11 +156,6 @@ public class Int2ObjectHashMap {
         if (this.size++ >= this.threshold) {
             this.resize(2 * this.nodes.length);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Set getIds() {
-        return this.ids;
     }
 }
 

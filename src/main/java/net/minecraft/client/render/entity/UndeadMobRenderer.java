@@ -43,7 +43,7 @@ public class UndeadMobRenderer extends MobRenderer {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
                 ArmorItem var6 = (ArmorItem)var5;
-                this.bindTexture("/armor/" + MATERIALS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + ".png");
+                this.bindTexture("armor/" + MATERIALS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + ".png");
                 HumanoidModel var7 = var2 == 2 ? this.model2 : this.model1;
                 var7.head.visible = var2 == 0;
                 var7.hat.visible = var2 == 0;
@@ -97,7 +97,7 @@ public class UndeadMobRenderer extends MobRenderer {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
                 ArmorItem var6 = (ArmorItem)var5;
-                this.bindTexture("/armor/" + MATERIALS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + "_b.png");
+                this.bindTexture("armor/" + MATERIALS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + "_b.png");
                 float var7 = 1.0F;
                 GL11.glColor3f(var7, var7, var7);
             }

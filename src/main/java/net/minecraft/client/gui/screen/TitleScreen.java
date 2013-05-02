@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screen;
 
-import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -20,6 +19,7 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
+import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.locale.Language;
 import net.minecraft.server.world.DemoServerWorld;
@@ -37,7 +37,7 @@ public class TitleScreen extends Screen {
     private String splashText;
     private ButtonWidget buttonResetDemo;
     private int time = 0;
-    private int backgroundTexture;
+    private DynamicTexture defualtBackgroundImage;
     private boolean realmsEnabled = true;
     private static boolean isRealmsChecked = false;
     private static boolean isRealmsAvailable = false;
@@ -45,12 +45,12 @@ public class TitleScreen extends Screen {
     private String outdatedGpuWarning;
     private String warningInfoLink;
     private static final String[] PANORAMA_LOCATIONS = new String[]{
-        "/title/bg/panorama0.png",
-        "/title/bg/panorama1.png",
-        "/title/bg/panorama2.png",
-        "/title/bg/panorama3.png",
-        "/title/bg/panorama4.png",
-        "/title/bg/panorama5.png"
+        "title/bg/panorama0.png",
+        "title/bg/panorama1.png",
+        "title/bg/panorama2.png",
+        "title/bg/panorama3.png",
+        "title/bg/panorama4.png",
+        "title/bg/panorama5.png"
     };
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int warningTextWidth;
@@ -59,6 +59,7 @@ public class TitleScreen extends Screen {
     private int y1;
     private int x2;
     private int y2;
+    private String backgroundLocation;
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -118,7 +119,8 @@ public class TitleScreen extends Screen {
 
     @Override
     public void init() {
-        this.backgroundTexture = this.minecraft.textureManager.load(new BufferedImage(256, 256, 2));
+        this.defualtBackgroundImage = new DynamicTexture(256, 256);
+        this.backgroundLocation = this.minecraft.getTextureManager().register(this.defualtBackgroundImage, "background");
         Calendar var1 = Calendar.getInstance();
         var1.setTime(new Date());
         if (var1.get(2) + 1 == 11 && var1.get(5) == 9) {
@@ -298,7 +300,7 @@ public class TitleScreen extends Screen {
                     GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                this.minecraft.textureManager.bind(PANORAMA_LOCATIONS[var10]);
+                this.minecraft.getTextureManager().bind(PANORAMA_LOCATIONS[var10]);
                 var4.begin();
                 var4.color(16777215, 255 / (var6 + 1));
                 float var11 = 0.0F;
@@ -327,8 +329,7 @@ public class TitleScreen extends Screen {
     }
 
     private void drawBackgroundImage(float var1) {
-        GL11.glBindTexture(3553, this.backgroundTexture);
-        this.minecraft.textureManager.clear();
+        this.minecraft.getTextureManager().bind(this.backgroundLocation);
         GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
@@ -350,7 +351,6 @@ public class TitleScreen extends Screen {
 
         var2.end();
         GL11.glColorMask(true, true, true, true);
-        this.minecraft.textureManager.clear();
     }
 
     private void drawBackground(int var1, int var2, float var3) {
@@ -393,7 +393,7 @@ public class TitleScreen extends Screen {
         byte var7 = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
-        this.minecraft.textureManager.bind("/title/mclogo.png");
+        this.minecraft.getTextureManager().bind("title/mclogo.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
             this.drawTexture(var6 + 0, var7 + 0, 0, 0, 99, 44);
@@ -415,7 +415,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w17a";
+        String var9 = "Minecraft 13w18a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

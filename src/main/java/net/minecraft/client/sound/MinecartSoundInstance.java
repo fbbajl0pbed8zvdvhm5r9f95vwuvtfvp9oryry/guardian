@@ -2,7 +2,7 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
@@ -11,7 +11,7 @@ import net.minecraft.util.math.MathHelper;
 public class MinecartSoundInstance implements Tickable {
     private final SoundEngine soundSystem;
     private final MinecartEntity minecart;
-    private final ClientPlayerEntity player;
+    private final InputClientPlayerEntity player;
     private boolean playerIsRidingMinecart = false;
     private boolean minecartIsRemoved = false;
     private boolean minecartIsMoving = false;
@@ -21,7 +21,7 @@ public class MinecartSoundInstance implements Tickable {
     private float volumeInside = 0.0F;
     private double minecartVelocity = 0.0;
 
-    public MinecartSoundInstance(SoundEngine var1, MinecartEntity var2, ClientPlayerEntity var3) {
+    public MinecartSoundInstance(SoundEngine var1, MinecartEntity var2, InputClientPlayerEntity var3) {
         this.soundSystem = var1;
         this.minecart = var2;
         this.player = var3;

@@ -20,7 +20,7 @@ class BookEditScreen__BookButton extends ButtonWidget {
         if (this.visible) {
             boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            var1.textureManager.bind("/gui/book.png");
+            var1.getTextureManager().bind("gui/book.png");
             byte var5 = 0;
             short var6 = 192;
             if (var4) {

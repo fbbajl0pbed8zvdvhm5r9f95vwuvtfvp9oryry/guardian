@@ -14,7 +14,7 @@ public class PigRenderer extends MobRenderer {
 
     protected int bindTexture(PigEntity var1, int var2, float var3) {
         if (var2 == 0 && var1.isSaddled()) {
-            this.bindTexture("/mob/saddle.png");
+            this.bindTexture("mob/saddle.png");
             return 1;
         } else {
             return -1;

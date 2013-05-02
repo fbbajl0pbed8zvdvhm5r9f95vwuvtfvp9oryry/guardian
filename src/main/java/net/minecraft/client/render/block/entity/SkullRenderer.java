@@ -3,9 +3,8 @@ package net.minecraft.client.render.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.block.entity.SkullModel;
-import net.minecraft.client.render.texture.SkinImageProcessor;
-import net.minecraft.text.StringUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -29,29 +28,26 @@ public class SkullRenderer extends BlockEntityRenderer {
         switch (var6) {
             case 0:
             default:
-                this.bindTexture("/mob/skeleton.png");
+                this.bindTexture("mob/skeleton.png");
                 break;
             case 1:
-                this.bindTexture("/mob/skeleton_wither.png");
+                this.bindTexture("mob/skeleton_wither.png");
                 break;
             case 2:
-                this.bindTexture("/mob/zombie.png");
+                this.bindTexture("mob/zombie.png");
                 var8 = this.humanoidModel;
                 break;
             case 3:
+                String var9 = "mob/char.png";
                 if (var7 != null && var7.length() > 0) {
-                    String var9 = "http://skins.minecraft.net/MinecraftSkins/" + StringUtils.stripFormatting(var7) + ".png";
-                    if (!INSTANCE.dispatcher.textureManager.hasHttpTexture(var9)) {
-                        INSTANCE.dispatcher.textureManager.addHttpTexture(var9, new SkinImageProcessor());
-                    }
-
-                    this.bindHttpTexture(var9, "/mob/char.png");
-                } else {
-                    this.bindTexture("/mob/char.png");
+                    var9 = ClientPlayerEntity.getSkinTextureLocation(var7);
+                    ClientPlayerEntity.loadSkinTexture(var9, var7);
                 }
+
+                this.bindTexture(var9);
                 break;
             case 4:
-                this.bindTexture("/mob/creeper.png");
+                this.bindTexture("mob/creeper.png");
         }
 
         GL11.glPushMatrix();

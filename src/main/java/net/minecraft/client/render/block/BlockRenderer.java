@@ -37,6 +37,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.entity.BlockEntityItemRenderer;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
@@ -2424,365 +2425,361 @@ public class BlockRenderer {
         }
 
         var6.color(var7 * var9, var7 * var10, var7 * var11);
-        Sprite var68;
-        Sprite var69;
+        Sprite var64;
+        Sprite var65;
         if (this.hasForcedSprite()) {
-            var68 = this.forcedSprite;
-            var69 = this.forcedSprite;
+            var64 = this.forcedSprite;
+            var65 = this.forcedSprite;
         } else {
-            int var70 = this.world.getBlockMetadata(var2, var3, var4);
-            var68 = this.getSprite(var1, 0, var70);
-            var69 = var1.getTopSprite();
+            int var66 = this.world.getBlockMetadata(var2, var3, var4);
+            var64 = this.getSprite(var1, 0, var66);
+            var65 = var1.getTopSprite();
         }
 
-        int var71 = var68.getX();
-        int var15 = var68.getY();
-        double var16 = var68.getUMin();
-        double var18 = var68.getU(8.0);
-        double var20 = var68.getUMax();
-        double var22 = var68.getVMin();
-        double var24 = var68.getVMax();
-        int var26 = var69.getX();
-        int var27 = var69.getY();
-        double var28 = var69.getU(7.0);
-        double var30 = var69.getU(9.0);
-        double var32 = var69.getVMin();
-        double var34 = var69.getV(8.0);
-        double var36 = var69.getVMax();
-        double var38 = var2;
-        double var40 = var2 + 0.5;
-        double var42 = var2 + 1;
-        double var44 = var4;
-        double var46 = var4 + 0.5;
-        double var48 = var4 + 1;
-        double var50 = var2 + 0.5 - 0.0625;
-        double var52 = var2 + 0.5 + 0.0625;
-        double var54 = var4 + 0.5 - 0.0625;
-        double var56 = var4 + 0.5 + 0.0625;
-        boolean var58 = var1.shouldConnectTo(this.world.getBlock(var2, var3, var4 - 1));
-        boolean var59 = var1.shouldConnectTo(this.world.getBlock(var2, var3, var4 + 1));
-        boolean var60 = var1.shouldConnectTo(this.world.getBlock(var2 - 1, var3, var4));
-        boolean var61 = var1.shouldConnectTo(this.world.getBlock(var2 + 1, var3, var4));
-        boolean var62 = var1.shouldRenderFace(this.world, var2, var3 + 1, var4, 1);
-        boolean var63 = var1.shouldRenderFace(this.world, var2, var3 - 1, var4, 0);
-        double var64 = 0.01;
-        double var66 = 0.005;
-        if ((!var60 || !var61) && (var60 || var61 || var58 || var59)) {
-            if (var60 && !var61) {
-                var6.vertex(var38, var3 + 1, var46, var16, var22);
-                var6.vertex(var38, var3 + 0, var46, var16, var24);
-                var6.vertex(var40, var3 + 0, var46, var18, var24);
-                var6.vertex(var40, var3 + 1, var46, var18, var22);
-                var6.vertex(var40, var3 + 1, var46, var16, var22);
-                var6.vertex(var40, var3 + 0, var46, var16, var24);
-                var6.vertex(var38, var3 + 0, var46, var18, var24);
-                var6.vertex(var38, var3 + 1, var46, var18, var22);
-                if (!var59 && !var58) {
-                    var6.vertex(var40, var3 + 1, var56, var28, var32);
-                    var6.vertex(var40, var3 + 0, var56, var28, var36);
-                    var6.vertex(var40, var3 + 0, var54, var30, var36);
-                    var6.vertex(var40, var3 + 1, var54, var30, var32);
-                    var6.vertex(var40, var3 + 1, var54, var28, var32);
-                    var6.vertex(var40, var3 + 0, var54, var28, var36);
-                    var6.vertex(var40, var3 + 0, var56, var30, var36);
-                    var6.vertex(var40, var3 + 1, var56, var30, var32);
+        double var67 = var64.getUMin();
+        double var16 = var64.getU(8.0);
+        double var18 = var64.getUMax();
+        double var20 = var64.getVMin();
+        double var22 = var64.getVMax();
+        double var24 = var65.getU(7.0);
+        double var26 = var65.getU(9.0);
+        double var28 = var65.getVMin();
+        double var30 = var65.getV(8.0);
+        double var32 = var65.getVMax();
+        double var34 = var2;
+        double var36 = var2 + 0.5;
+        double var38 = var2 + 1;
+        double var40 = var4;
+        double var42 = var4 + 0.5;
+        double var44 = var4 + 1;
+        double var46 = var2 + 0.5 - 0.0625;
+        double var48 = var2 + 0.5 + 0.0625;
+        double var50 = var4 + 0.5 - 0.0625;
+        double var52 = var4 + 0.5 + 0.0625;
+        boolean var54 = var1.shouldConnectTo(this.world.getBlock(var2, var3, var4 - 1));
+        boolean var55 = var1.shouldConnectTo(this.world.getBlock(var2, var3, var4 + 1));
+        boolean var56 = var1.shouldConnectTo(this.world.getBlock(var2 - 1, var3, var4));
+        boolean var57 = var1.shouldConnectTo(this.world.getBlock(var2 + 1, var3, var4));
+        boolean var58 = var1.shouldRenderFace(this.world, var2, var3 + 1, var4, 1);
+        boolean var59 = var1.shouldRenderFace(this.world, var2, var3 - 1, var4, 0);
+        double var60 = 0.01;
+        double var62 = 0.005;
+        if ((!var56 || !var57) && (var56 || var57 || var54 || var55)) {
+            if (var56 && !var57) {
+                var6.vertex(var34, var3 + 1, var42, var67, var20);
+                var6.vertex(var34, var3 + 0, var42, var67, var22);
+                var6.vertex(var36, var3 + 0, var42, var16, var22);
+                var6.vertex(var36, var3 + 1, var42, var16, var20);
+                var6.vertex(var36, var3 + 1, var42, var67, var20);
+                var6.vertex(var36, var3 + 0, var42, var67, var22);
+                var6.vertex(var34, var3 + 0, var42, var16, var22);
+                var6.vertex(var34, var3 + 1, var42, var16, var20);
+                if (!var55 && !var54) {
+                    var6.vertex(var36, var3 + 1, var52, var24, var28);
+                    var6.vertex(var36, var3 + 0, var52, var24, var32);
+                    var6.vertex(var36, var3 + 0, var50, var26, var32);
+                    var6.vertex(var36, var3 + 1, var50, var26, var28);
+                    var6.vertex(var36, var3 + 1, var50, var24, var28);
+                    var6.vertex(var36, var3 + 0, var50, var24, var32);
+                    var6.vertex(var36, var3 + 0, var52, var26, var32);
+                    var6.vertex(var36, var3 + 1, var52, var26, var28);
                 }
 
-                if (var62 || var3 < var5 - 1 && this.world.isAir(var2 - 1, var3 + 1, var4)) {
-                    var6.vertex(var38, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var36);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var36);
-                    var6.vertex(var38, var3 + 1 + 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var38, var3 + 1 + 0.01, var56, var30, var36);
-                    var6.vertex(var38, var3 + 1 + 0.01, var54, var28, var36);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var34);
+                if (var58 || var3 < var5 - 1 && this.world.isAir(var2 - 1, var3 + 1, var4)) {
+                    var6.vertex(var34, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var32);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var32);
+                    var6.vertex(var34, var3 + 1 + 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var34, var3 + 1 + 0.01, var52, var26, var32);
+                    var6.vertex(var34, var3 + 1 + 0.01, var50, var24, var32);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var30);
                 }
 
-                if (var63 || var3 > 1 && this.world.isAir(var2 - 1, var3 - 1, var4)) {
-                    var6.vertex(var38, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var36);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var36);
-                    var6.vertex(var38, var3 - 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var38, var3 - 0.01, var56, var30, var36);
-                    var6.vertex(var38, var3 - 0.01, var54, var28, var36);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var34);
+                if (var59 || var3 > 1 && this.world.isAir(var2 - 1, var3 - 1, var4)) {
+                    var6.vertex(var34, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var32);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var32);
+                    var6.vertex(var34, var3 - 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var34, var3 - 0.01, var52, var26, var32);
+                    var6.vertex(var34, var3 - 0.01, var50, var24, var32);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var30);
                 }
-            } else if (!var60 && var61) {
-                var6.vertex(var40, var3 + 1, var46, var18, var22);
-                var6.vertex(var40, var3 + 0, var46, var18, var24);
-                var6.vertex(var42, var3 + 0, var46, var20, var24);
-                var6.vertex(var42, var3 + 1, var46, var20, var22);
-                var6.vertex(var42, var3 + 1, var46, var18, var22);
-                var6.vertex(var42, var3 + 0, var46, var18, var24);
-                var6.vertex(var40, var3 + 0, var46, var20, var24);
-                var6.vertex(var40, var3 + 1, var46, var20, var22);
-                if (!var59 && !var58) {
-                    var6.vertex(var40, var3 + 1, var54, var28, var32);
-                    var6.vertex(var40, var3 + 0, var54, var28, var36);
-                    var6.vertex(var40, var3 + 0, var56, var30, var36);
-                    var6.vertex(var40, var3 + 1, var56, var30, var32);
-                    var6.vertex(var40, var3 + 1, var56, var28, var32);
-                    var6.vertex(var40, var3 + 0, var56, var28, var36);
-                    var6.vertex(var40, var3 + 0, var54, var30, var36);
-                    var6.vertex(var40, var3 + 1, var54, var30, var32);
-                }
-
-                if (var62 || var3 < var5 - 1 && this.world.isAir(var2 + 1, var3 + 1, var4)) {
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var32);
-                    var6.vertex(var42, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var42, var3 + 1 + 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var32);
-                    var6.vertex(var42, var3 + 1 + 0.01, var56, var30, var32);
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var34);
-                    var6.vertex(var42, var3 + 1 + 0.01, var54, var28, var32);
+            } else if (!var56 && var57) {
+                var6.vertex(var36, var3 + 1, var42, var16, var20);
+                var6.vertex(var36, var3 + 0, var42, var16, var22);
+                var6.vertex(var38, var3 + 0, var42, var18, var22);
+                var6.vertex(var38, var3 + 1, var42, var18, var20);
+                var6.vertex(var38, var3 + 1, var42, var16, var20);
+                var6.vertex(var38, var3 + 0, var42, var16, var22);
+                var6.vertex(var36, var3 + 0, var42, var18, var22);
+                var6.vertex(var36, var3 + 1, var42, var18, var20);
+                if (!var55 && !var54) {
+                    var6.vertex(var36, var3 + 1, var50, var24, var28);
+                    var6.vertex(var36, var3 + 0, var50, var24, var32);
+                    var6.vertex(var36, var3 + 0, var52, var26, var32);
+                    var6.vertex(var36, var3 + 1, var52, var26, var28);
+                    var6.vertex(var36, var3 + 1, var52, var24, var28);
+                    var6.vertex(var36, var3 + 0, var52, var24, var32);
+                    var6.vertex(var36, var3 + 0, var50, var26, var32);
+                    var6.vertex(var36, var3 + 1, var50, var26, var28);
                 }
 
-                if (var63 || var3 > 1 && this.world.isAir(var2 + 1, var3 - 1, var4)) {
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var32);
-                    var6.vertex(var42, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var42, var3 - 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var32);
-                    var6.vertex(var42, var3 - 0.01, var56, var30, var32);
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var34);
-                    var6.vertex(var42, var3 - 0.01, var54, var28, var32);
+                if (var58 || var3 < var5 - 1 && this.world.isAir(var2 + 1, var3 + 1, var4)) {
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var28);
+                    var6.vertex(var38, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var38, var3 + 1 + 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var28);
+                    var6.vertex(var38, var3 + 1 + 0.01, var52, var26, var28);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var30);
+                    var6.vertex(var38, var3 + 1 + 0.01, var50, var24, var28);
+                }
+
+                if (var59 || var3 > 1 && this.world.isAir(var2 + 1, var3 - 1, var4)) {
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var28);
+                    var6.vertex(var38, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var38, var3 - 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var28);
+                    var6.vertex(var38, var3 - 0.01, var52, var26, var28);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var30);
+                    var6.vertex(var38, var3 - 0.01, var50, var24, var28);
                 }
             }
         } else {
-            var6.vertex(var38, var3 + 1, var46, var16, var22);
-            var6.vertex(var38, var3 + 0, var46, var16, var24);
-            var6.vertex(var42, var3 + 0, var46, var20, var24);
-            var6.vertex(var42, var3 + 1, var46, var20, var22);
-            var6.vertex(var42, var3 + 1, var46, var16, var22);
-            var6.vertex(var42, var3 + 0, var46, var16, var24);
-            var6.vertex(var38, var3 + 0, var46, var20, var24);
-            var6.vertex(var38, var3 + 1, var46, var20, var22);
-            if (var62) {
-                var6.vertex(var38, var3 + 1 + 0.01, var56, var30, var36);
-                var6.vertex(var42, var3 + 1 + 0.01, var56, var30, var32);
-                var6.vertex(var42, var3 + 1 + 0.01, var54, var28, var32);
-                var6.vertex(var38, var3 + 1 + 0.01, var54, var28, var36);
-                var6.vertex(var42, var3 + 1 + 0.01, var56, var30, var36);
-                var6.vertex(var38, var3 + 1 + 0.01, var56, var30, var32);
-                var6.vertex(var38, var3 + 1 + 0.01, var54, var28, var32);
-                var6.vertex(var42, var3 + 1 + 0.01, var54, var28, var36);
+            var6.vertex(var34, var3 + 1, var42, var67, var20);
+            var6.vertex(var34, var3 + 0, var42, var67, var22);
+            var6.vertex(var38, var3 + 0, var42, var18, var22);
+            var6.vertex(var38, var3 + 1, var42, var18, var20);
+            var6.vertex(var38, var3 + 1, var42, var67, var20);
+            var6.vertex(var38, var3 + 0, var42, var67, var22);
+            var6.vertex(var34, var3 + 0, var42, var18, var22);
+            var6.vertex(var34, var3 + 1, var42, var18, var20);
+            if (var58) {
+                var6.vertex(var34, var3 + 1 + 0.01, var52, var26, var32);
+                var6.vertex(var38, var3 + 1 + 0.01, var52, var26, var28);
+                var6.vertex(var38, var3 + 1 + 0.01, var50, var24, var28);
+                var6.vertex(var34, var3 + 1 + 0.01, var50, var24, var32);
+                var6.vertex(var38, var3 + 1 + 0.01, var52, var26, var32);
+                var6.vertex(var34, var3 + 1 + 0.01, var52, var26, var28);
+                var6.vertex(var34, var3 + 1 + 0.01, var50, var24, var28);
+                var6.vertex(var38, var3 + 1 + 0.01, var50, var24, var32);
             } else {
                 if (var3 < var5 - 1 && this.world.isAir(var2 - 1, var3 + 1, var4)) {
-                    var6.vertex(var38, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var36);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var36);
-                    var6.vertex(var38, var3 + 1 + 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var38, var3 + 1 + 0.01, var56, var30, var36);
-                    var6.vertex(var38, var3 + 1 + 0.01, var54, var28, var36);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var34);
+                    var6.vertex(var34, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var32);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var32);
+                    var6.vertex(var34, var3 + 1 + 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var34, var3 + 1 + 0.01, var52, var26, var32);
+                    var6.vertex(var34, var3 + 1 + 0.01, var50, var24, var32);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var30);
                 }
 
                 if (var3 < var5 - 1 && this.world.isAir(var2 + 1, var3 + 1, var4)) {
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var32);
-                    var6.vertex(var42, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var42, var3 + 1 + 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var32);
-                    var6.vertex(var42, var3 + 1 + 0.01, var56, var30, var32);
-                    var6.vertex(var40, var3 + 1 + 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 + 1 + 0.01, var54, var28, var34);
-                    var6.vertex(var42, var3 + 1 + 0.01, var54, var28, var32);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var28);
+                    var6.vertex(var38, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var38, var3 + 1 + 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var28);
+                    var6.vertex(var38, var3 + 1 + 0.01, var52, var26, var28);
+                    var6.vertex(var36, var3 + 1 + 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 + 1 + 0.01, var50, var24, var30);
+                    var6.vertex(var38, var3 + 1 + 0.01, var50, var24, var28);
                 }
             }
 
-            if (var63) {
-                var6.vertex(var38, var3 - 0.01, var56, var30, var36);
-                var6.vertex(var42, var3 - 0.01, var56, var30, var32);
-                var6.vertex(var42, var3 - 0.01, var54, var28, var32);
-                var6.vertex(var38, var3 - 0.01, var54, var28, var36);
-                var6.vertex(var42, var3 - 0.01, var56, var30, var36);
-                var6.vertex(var38, var3 - 0.01, var56, var30, var32);
-                var6.vertex(var38, var3 - 0.01, var54, var28, var32);
-                var6.vertex(var42, var3 - 0.01, var54, var28, var36);
+            if (var59) {
+                var6.vertex(var34, var3 - 0.01, var52, var26, var32);
+                var6.vertex(var38, var3 - 0.01, var52, var26, var28);
+                var6.vertex(var38, var3 - 0.01, var50, var24, var28);
+                var6.vertex(var34, var3 - 0.01, var50, var24, var32);
+                var6.vertex(var38, var3 - 0.01, var52, var26, var32);
+                var6.vertex(var34, var3 - 0.01, var52, var26, var28);
+                var6.vertex(var34, var3 - 0.01, var50, var24, var28);
+                var6.vertex(var38, var3 - 0.01, var50, var24, var32);
             } else {
                 if (var3 > 1 && this.world.isAir(var2 - 1, var3 - 1, var4)) {
-                    var6.vertex(var38, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var36);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var36);
-                    var6.vertex(var38, var3 - 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var38, var3 - 0.01, var56, var30, var36);
-                    var6.vertex(var38, var3 - 0.01, var54, var28, var36);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var34);
+                    var6.vertex(var34, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var32);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var32);
+                    var6.vertex(var34, var3 - 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var34, var3 - 0.01, var52, var26, var32);
+                    var6.vertex(var34, var3 - 0.01, var50, var24, var32);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var30);
                 }
 
                 if (var3 > 1 && this.world.isAir(var2 + 1, var3 - 1, var4)) {
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var32);
-                    var6.vertex(var42, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var42, var3 - 0.01, var54, var28, var34);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var32);
-                    var6.vertex(var42, var3 - 0.01, var56, var30, var32);
-                    var6.vertex(var40, var3 - 0.01, var56, var30, var34);
-                    var6.vertex(var40, var3 - 0.01, var54, var28, var34);
-                    var6.vertex(var42, var3 - 0.01, var54, var28, var32);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var28);
+                    var6.vertex(var38, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var38, var3 - 0.01, var50, var24, var30);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var28);
+                    var6.vertex(var38, var3 - 0.01, var52, var26, var28);
+                    var6.vertex(var36, var3 - 0.01, var52, var26, var30);
+                    var6.vertex(var36, var3 - 0.01, var50, var24, var30);
+                    var6.vertex(var38, var3 - 0.01, var50, var24, var28);
                 }
             }
         }
 
-        if ((!var58 || !var59) && (var60 || var61 || var58 || var59)) {
-            if (var58 && !var59) {
-                var6.vertex(var40, var3 + 1, var44, var16, var22);
-                var6.vertex(var40, var3 + 0, var44, var16, var24);
-                var6.vertex(var40, var3 + 0, var46, var18, var24);
-                var6.vertex(var40, var3 + 1, var46, var18, var22);
-                var6.vertex(var40, var3 + 1, var46, var16, var22);
-                var6.vertex(var40, var3 + 0, var46, var16, var24);
-                var6.vertex(var40, var3 + 0, var44, var18, var24);
-                var6.vertex(var40, var3 + 1, var44, var18, var22);
-                if (!var61 && !var60) {
-                    var6.vertex(var50, var3 + 1, var46, var28, var32);
-                    var6.vertex(var50, var3 + 0, var46, var28, var36);
-                    var6.vertex(var52, var3 + 0, var46, var30, var36);
-                    var6.vertex(var52, var3 + 1, var46, var30, var32);
-                    var6.vertex(var52, var3 + 1, var46, var28, var32);
-                    var6.vertex(var52, var3 + 0, var46, var28, var36);
-                    var6.vertex(var50, var3 + 0, var46, var30, var36);
-                    var6.vertex(var50, var3 + 1, var46, var30, var32);
+        if ((!var54 || !var55) && (var56 || var57 || var54 || var55)) {
+            if (var54 && !var55) {
+                var6.vertex(var36, var3 + 1, var40, var67, var20);
+                var6.vertex(var36, var3 + 0, var40, var67, var22);
+                var6.vertex(var36, var3 + 0, var42, var16, var22);
+                var6.vertex(var36, var3 + 1, var42, var16, var20);
+                var6.vertex(var36, var3 + 1, var42, var67, var20);
+                var6.vertex(var36, var3 + 0, var42, var67, var22);
+                var6.vertex(var36, var3 + 0, var40, var16, var22);
+                var6.vertex(var36, var3 + 1, var40, var16, var20);
+                if (!var57 && !var56) {
+                    var6.vertex(var46, var3 + 1, var42, var24, var28);
+                    var6.vertex(var46, var3 + 0, var42, var24, var32);
+                    var6.vertex(var48, var3 + 0, var42, var26, var32);
+                    var6.vertex(var48, var3 + 1, var42, var26, var28);
+                    var6.vertex(var48, var3 + 1, var42, var24, var28);
+                    var6.vertex(var48, var3 + 0, var42, var24, var32);
+                    var6.vertex(var46, var3 + 0, var42, var26, var32);
+                    var6.vertex(var46, var3 + 1, var42, var26, var28);
                 }
 
-                if (var62 || var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 - 1)) {
-                    var6.vertex(var50, var3 + 1 + 0.005, var44, var30, var32);
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var30, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var28, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var44, var28, var32);
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var30, var32);
-                    var6.vertex(var50, var3 + 1 + 0.005, var44, var30, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var44, var28, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var28, var32);
+                if (var58 || var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 - 1)) {
+                    var6.vertex(var46, var3 + 1 + 0.005, var40, var26, var28);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var26, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var24, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var40, var24, var28);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var26, var28);
+                    var6.vertex(var46, var3 + 1 + 0.005, var40, var26, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var40, var24, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var24, var28);
                 }
 
-                if (var63 || var3 > 1 && this.world.isAir(var2, var3 - 1, var4 - 1)) {
-                    var6.vertex(var50, var3 - 0.005, var44, var30, var32);
-                    var6.vertex(var50, var3 - 0.005, var46, var30, var34);
-                    var6.vertex(var52, var3 - 0.005, var46, var28, var34);
-                    var6.vertex(var52, var3 - 0.005, var44, var28, var32);
-                    var6.vertex(var50, var3 - 0.005, var46, var30, var32);
-                    var6.vertex(var50, var3 - 0.005, var44, var30, var34);
-                    var6.vertex(var52, var3 - 0.005, var44, var28, var34);
-                    var6.vertex(var52, var3 - 0.005, var46, var28, var32);
+                if (var59 || var3 > 1 && this.world.isAir(var2, var3 - 1, var4 - 1)) {
+                    var6.vertex(var46, var3 - 0.005, var40, var26, var28);
+                    var6.vertex(var46, var3 - 0.005, var42, var26, var30);
+                    var6.vertex(var48, var3 - 0.005, var42, var24, var30);
+                    var6.vertex(var48, var3 - 0.005, var40, var24, var28);
+                    var6.vertex(var46, var3 - 0.005, var42, var26, var28);
+                    var6.vertex(var46, var3 - 0.005, var40, var26, var30);
+                    var6.vertex(var48, var3 - 0.005, var40, var24, var30);
+                    var6.vertex(var48, var3 - 0.005, var42, var24, var28);
                 }
-            } else if (!var58 && var59) {
-                var6.vertex(var40, var3 + 1, var46, var18, var22);
-                var6.vertex(var40, var3 + 0, var46, var18, var24);
-                var6.vertex(var40, var3 + 0, var48, var20, var24);
-                var6.vertex(var40, var3 + 1, var48, var20, var22);
-                var6.vertex(var40, var3 + 1, var48, var18, var22);
-                var6.vertex(var40, var3 + 0, var48, var18, var24);
-                var6.vertex(var40, var3 + 0, var46, var20, var24);
-                var6.vertex(var40, var3 + 1, var46, var20, var22);
-                if (!var61 && !var60) {
-                    var6.vertex(var52, var3 + 1, var46, var28, var32);
-                    var6.vertex(var52, var3 + 0, var46, var28, var36);
-                    var6.vertex(var50, var3 + 0, var46, var30, var36);
-                    var6.vertex(var50, var3 + 1, var46, var30, var32);
-                    var6.vertex(var50, var3 + 1, var46, var28, var32);
-                    var6.vertex(var50, var3 + 0, var46, var28, var36);
-                    var6.vertex(var52, var3 + 0, var46, var30, var36);
-                    var6.vertex(var52, var3 + 1, var46, var30, var32);
-                }
-
-                if (var62 || var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 + 1)) {
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var28, var34);
-                    var6.vertex(var50, var3 + 1 + 0.005, var48, var28, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var48, var30, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var30, var34);
-                    var6.vertex(var50, var3 + 1 + 0.005, var48, var28, var34);
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var28, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var30, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var48, var30, var34);
+            } else if (!var54 && var55) {
+                var6.vertex(var36, var3 + 1, var42, var16, var20);
+                var6.vertex(var36, var3 + 0, var42, var16, var22);
+                var6.vertex(var36, var3 + 0, var44, var18, var22);
+                var6.vertex(var36, var3 + 1, var44, var18, var20);
+                var6.vertex(var36, var3 + 1, var44, var16, var20);
+                var6.vertex(var36, var3 + 0, var44, var16, var22);
+                var6.vertex(var36, var3 + 0, var42, var18, var22);
+                var6.vertex(var36, var3 + 1, var42, var18, var20);
+                if (!var57 && !var56) {
+                    var6.vertex(var48, var3 + 1, var42, var24, var28);
+                    var6.vertex(var48, var3 + 0, var42, var24, var32);
+                    var6.vertex(var46, var3 + 0, var42, var26, var32);
+                    var6.vertex(var46, var3 + 1, var42, var26, var28);
+                    var6.vertex(var46, var3 + 1, var42, var24, var28);
+                    var6.vertex(var46, var3 + 0, var42, var24, var32);
+                    var6.vertex(var48, var3 + 0, var42, var26, var32);
+                    var6.vertex(var48, var3 + 1, var42, var26, var28);
                 }
 
-                if (var63 || var3 > 1 && this.world.isAir(var2, var3 - 1, var4 + 1)) {
-                    var6.vertex(var50, var3 - 0.005, var46, var28, var34);
-                    var6.vertex(var50, var3 - 0.005, var48, var28, var36);
-                    var6.vertex(var52, var3 - 0.005, var48, var30, var36);
-                    var6.vertex(var52, var3 - 0.005, var46, var30, var34);
-                    var6.vertex(var50, var3 - 0.005, var48, var28, var34);
-                    var6.vertex(var50, var3 - 0.005, var46, var28, var36);
-                    var6.vertex(var52, var3 - 0.005, var46, var30, var36);
-                    var6.vertex(var52, var3 - 0.005, var48, var30, var34);
+                if (var58 || var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 + 1)) {
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var24, var30);
+                    var6.vertex(var46, var3 + 1 + 0.005, var44, var24, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var44, var26, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var26, var30);
+                    var6.vertex(var46, var3 + 1 + 0.005, var44, var24, var30);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var24, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var26, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var44, var26, var30);
+                }
+
+                if (var59 || var3 > 1 && this.world.isAir(var2, var3 - 1, var4 + 1)) {
+                    var6.vertex(var46, var3 - 0.005, var42, var24, var30);
+                    var6.vertex(var46, var3 - 0.005, var44, var24, var32);
+                    var6.vertex(var48, var3 - 0.005, var44, var26, var32);
+                    var6.vertex(var48, var3 - 0.005, var42, var26, var30);
+                    var6.vertex(var46, var3 - 0.005, var44, var24, var30);
+                    var6.vertex(var46, var3 - 0.005, var42, var24, var32);
+                    var6.vertex(var48, var3 - 0.005, var42, var26, var32);
+                    var6.vertex(var48, var3 - 0.005, var44, var26, var30);
                 }
             }
         } else {
-            var6.vertex(var40, var3 + 1, var48, var16, var22);
-            var6.vertex(var40, var3 + 0, var48, var16, var24);
-            var6.vertex(var40, var3 + 0, var44, var20, var24);
-            var6.vertex(var40, var3 + 1, var44, var20, var22);
-            var6.vertex(var40, var3 + 1, var44, var16, var22);
-            var6.vertex(var40, var3 + 0, var44, var16, var24);
-            var6.vertex(var40, var3 + 0, var48, var20, var24);
-            var6.vertex(var40, var3 + 1, var48, var20, var22);
-            if (var62) {
-                var6.vertex(var52, var3 + 1 + 0.005, var48, var30, var36);
-                var6.vertex(var52, var3 + 1 + 0.005, var44, var30, var32);
-                var6.vertex(var50, var3 + 1 + 0.005, var44, var28, var32);
-                var6.vertex(var50, var3 + 1 + 0.005, var48, var28, var36);
-                var6.vertex(var52, var3 + 1 + 0.005, var44, var30, var36);
-                var6.vertex(var52, var3 + 1 + 0.005, var48, var30, var32);
-                var6.vertex(var50, var3 + 1 + 0.005, var48, var28, var32);
-                var6.vertex(var50, var3 + 1 + 0.005, var44, var28, var36);
+            var6.vertex(var36, var3 + 1, var44, var67, var20);
+            var6.vertex(var36, var3 + 0, var44, var67, var22);
+            var6.vertex(var36, var3 + 0, var40, var18, var22);
+            var6.vertex(var36, var3 + 1, var40, var18, var20);
+            var6.vertex(var36, var3 + 1, var40, var67, var20);
+            var6.vertex(var36, var3 + 0, var40, var67, var22);
+            var6.vertex(var36, var3 + 0, var44, var18, var22);
+            var6.vertex(var36, var3 + 1, var44, var18, var20);
+            if (var58) {
+                var6.vertex(var48, var3 + 1 + 0.005, var44, var26, var32);
+                var6.vertex(var48, var3 + 1 + 0.005, var40, var26, var28);
+                var6.vertex(var46, var3 + 1 + 0.005, var40, var24, var28);
+                var6.vertex(var46, var3 + 1 + 0.005, var44, var24, var32);
+                var6.vertex(var48, var3 + 1 + 0.005, var40, var26, var32);
+                var6.vertex(var48, var3 + 1 + 0.005, var44, var26, var28);
+                var6.vertex(var46, var3 + 1 + 0.005, var44, var24, var28);
+                var6.vertex(var46, var3 + 1 + 0.005, var40, var24, var32);
             } else {
                 if (var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 - 1)) {
-                    var6.vertex(var50, var3 + 1 + 0.005, var44, var30, var32);
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var30, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var28, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var44, var28, var32);
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var30, var32);
-                    var6.vertex(var50, var3 + 1 + 0.005, var44, var30, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var44, var28, var34);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var28, var32);
+                    var6.vertex(var46, var3 + 1 + 0.005, var40, var26, var28);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var26, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var24, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var40, var24, var28);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var26, var28);
+                    var6.vertex(var46, var3 + 1 + 0.005, var40, var26, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var40, var24, var30);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var24, var28);
                 }
 
                 if (var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 + 1)) {
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var28, var34);
-                    var6.vertex(var50, var3 + 1 + 0.005, var48, var28, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var48, var30, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var30, var34);
-                    var6.vertex(var50, var3 + 1 + 0.005, var48, var28, var34);
-                    var6.vertex(var50, var3 + 1 + 0.005, var46, var28, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var46, var30, var36);
-                    var6.vertex(var52, var3 + 1 + 0.005, var48, var30, var34);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var24, var30);
+                    var6.vertex(var46, var3 + 1 + 0.005, var44, var24, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var44, var26, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var26, var30);
+                    var6.vertex(var46, var3 + 1 + 0.005, var44, var24, var30);
+                    var6.vertex(var46, var3 + 1 + 0.005, var42, var24, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var42, var26, var32);
+                    var6.vertex(var48, var3 + 1 + 0.005, var44, var26, var30);
                 }
             }
 
-            if (var63) {
-                var6.vertex(var52, var3 - 0.005, var48, var30, var36);
-                var6.vertex(var52, var3 - 0.005, var44, var30, var32);
-                var6.vertex(var50, var3 - 0.005, var44, var28, var32);
-                var6.vertex(var50, var3 - 0.005, var48, var28, var36);
-                var6.vertex(var52, var3 - 0.005, var44, var30, var36);
-                var6.vertex(var52, var3 - 0.005, var48, var30, var32);
-                var6.vertex(var50, var3 - 0.005, var48, var28, var32);
-                var6.vertex(var50, var3 - 0.005, var44, var28, var36);
+            if (var59) {
+                var6.vertex(var48, var3 - 0.005, var44, var26, var32);
+                var6.vertex(var48, var3 - 0.005, var40, var26, var28);
+                var6.vertex(var46, var3 - 0.005, var40, var24, var28);
+                var6.vertex(var46, var3 - 0.005, var44, var24, var32);
+                var6.vertex(var48, var3 - 0.005, var40, var26, var32);
+                var6.vertex(var48, var3 - 0.005, var44, var26, var28);
+                var6.vertex(var46, var3 - 0.005, var44, var24, var28);
+                var6.vertex(var46, var3 - 0.005, var40, var24, var32);
             } else {
                 if (var3 > 1 && this.world.isAir(var2, var3 - 1, var4 - 1)) {
-                    var6.vertex(var50, var3 - 0.005, var44, var30, var32);
-                    var6.vertex(var50, var3 - 0.005, var46, var30, var34);
-                    var6.vertex(var52, var3 - 0.005, var46, var28, var34);
-                    var6.vertex(var52, var3 - 0.005, var44, var28, var32);
-                    var6.vertex(var50, var3 - 0.005, var46, var30, var32);
-                    var6.vertex(var50, var3 - 0.005, var44, var30, var34);
-                    var6.vertex(var52, var3 - 0.005, var44, var28, var34);
-                    var6.vertex(var52, var3 - 0.005, var46, var28, var32);
+                    var6.vertex(var46, var3 - 0.005, var40, var26, var28);
+                    var6.vertex(var46, var3 - 0.005, var42, var26, var30);
+                    var6.vertex(var48, var3 - 0.005, var42, var24, var30);
+                    var6.vertex(var48, var3 - 0.005, var40, var24, var28);
+                    var6.vertex(var46, var3 - 0.005, var42, var26, var28);
+                    var6.vertex(var46, var3 - 0.005, var40, var26, var30);
+                    var6.vertex(var48, var3 - 0.005, var40, var24, var30);
+                    var6.vertex(var48, var3 - 0.005, var42, var24, var28);
                 }
 
                 if (var3 > 1 && this.world.isAir(var2, var3 - 1, var4 + 1)) {
-                    var6.vertex(var50, var3 - 0.005, var46, var28, var34);
-                    var6.vertex(var50, var3 - 0.005, var48, var28, var36);
-                    var6.vertex(var52, var3 - 0.005, var48, var30, var36);
-                    var6.vertex(var52, var3 - 0.005, var46, var30, var34);
-                    var6.vertex(var50, var3 - 0.005, var48, var28, var34);
-                    var6.vertex(var50, var3 - 0.005, var46, var28, var36);
-                    var6.vertex(var52, var3 - 0.005, var46, var30, var36);
-                    var6.vertex(var52, var3 - 0.005, var48, var30, var34);
+                    var6.vertex(var46, var3 - 0.005, var42, var24, var30);
+                    var6.vertex(var46, var3 - 0.005, var44, var24, var32);
+                    var6.vertex(var48, var3 - 0.005, var44, var26, var32);
+                    var6.vertex(var48, var3 - 0.005, var42, var26, var30);
+                    var6.vertex(var46, var3 - 0.005, var44, var24, var30);
+                    var6.vertex(var46, var3 - 0.005, var42, var24, var32);
+                    var6.vertex(var48, var3 - 0.005, var42, var26, var32);
+                    var6.vertex(var48, var3 - 0.005, var44, var26, var30);
                 }
             }
         }
@@ -7183,7 +7180,11 @@ public class BlockRenderer {
     }
 
     public Sprite getSpriteOrMissing(Sprite var1) {
-        return var1 == null ? this.minecraft.textureManager.getMissingTextureSprite(0) : var1;
+        if (var1 == null) {
+            var1 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get("terrain.png")).getSprite("missingno");
+        }
+
+        return var1;
     }
 }
 

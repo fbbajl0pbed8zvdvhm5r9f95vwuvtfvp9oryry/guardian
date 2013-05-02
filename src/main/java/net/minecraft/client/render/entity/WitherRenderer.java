@@ -47,7 +47,7 @@ public class WitherRenderer extends MobRenderer {
 
             if (var2 == 1) {
                 float var4 = var1.ticks + var3;
-                this.bindTexture("/armor/witherarmor.png");
+                this.bindTexture("armor/witherarmor.png");
                 GL11.glMatrixMode(5890);
                 GL11.glLoadIdentity();
                 float var5 = MathHelper.cos(var4 * 0.02F) * 3.0F;

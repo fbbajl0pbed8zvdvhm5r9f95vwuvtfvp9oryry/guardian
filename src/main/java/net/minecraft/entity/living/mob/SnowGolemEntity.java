@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public SnowGolemEntity(World var1) {
         super(var1);
-        this.texture = "/mob/snowman.png";
+        this.texture = "mob/snowman.png";
         this.setSize(0.4F, 1.8F);
         this.movementSpeed = 0.2F;
         this.getNavigation().setCanFloat(true);

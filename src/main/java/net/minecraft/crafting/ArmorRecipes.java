@@ -23,10 +23,6 @@ public class ArmorRecipes {
                 var1.registerShaped(new ItemStack(var5), this.patterns[var4], 'X', var3);
             }
         }
-
-        var1.registerShaped(new ItemStack(Item.IRON_HORSE_ARMOR, 1), "  I", "IXI", "III", 'I', Item.IRON_INGOT, 'X', Block.WOOL);
-        var1.registerShaped(new ItemStack(Item.GOLDEN_HORSE_ARMOR, 1), "  I", "IXI", "III", 'I', Item.GOLD_INGOT, 'X', Block.WOOL);
-        var1.registerShaped(new ItemStack(Item.DIAMOND_HORSE_ARMOR, 1), "  I", "IXI", "III", 'I', Item.DIAMOND, 'X', Block.WOOL);
     }
 }
 

@@ -27,7 +27,7 @@ public class LargeExplosionParticle extends Particle {
     public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         int var8 = (int)((this.age + var2) * 15.0F / this.maxAge);
         if (var8 <= 15) {
-            this.textureManager.bind("/misc/explosion.png");
+            this.textureManager.bind("misc/explosion.png");
             float var9 = var8 % 4 / 4.0F;
             float var10 = var9 + 0.24975F;
             float var11 = var8 / 4 / 4.0F;

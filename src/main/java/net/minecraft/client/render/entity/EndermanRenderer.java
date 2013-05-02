@@ -49,7 +49,7 @@ public class EndermanRenderer extends MobRenderer {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.bindTexture("/terrain.png");
+            this.bindTexture("terrain.png");
             this.blockRenderer.renderAsItem(Block.BY_ID[var1.getCarriedBlock()], var1.getCarriedBlockMetadata(), 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
@@ -61,7 +61,7 @@ public class EndermanRenderer extends MobRenderer {
             return -1;
         }
 
-        this.bindTexture("/mob/enderman_eyes.png");
+        this.bindTexture("mob/enderman_eyes.png");
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);

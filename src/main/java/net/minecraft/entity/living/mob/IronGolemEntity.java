@@ -35,7 +35,7 @@ public class IronGolemEntity extends GolemEntity {
 
     public IronGolemEntity(World var1) {
         super(var1);
-        this.texture = "/mob/villager_golem.png";
+        this.texture = "mob/villager_golem.png";
         this.setSize(1.4F, 2.9F);
         this.movementSpeed = 0.25F;
         this.getNavigation().setCanFloat(true);

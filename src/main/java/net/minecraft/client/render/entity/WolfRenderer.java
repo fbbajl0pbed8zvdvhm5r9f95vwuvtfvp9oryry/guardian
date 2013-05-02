@@ -25,7 +25,7 @@ public class WolfRenderer extends MobRenderer {
             GL11.glColor3f(var6, var6, var6);
             return 1;
         } else if (var2 == 1 && var1.isTamed()) {
-            this.bindTexture("/mob/wolf_collar.png");
+            this.bindTexture("mob/wolf_collar.png");
             float var4 = 1.0F;
             int var5 = var1.getCollarColor();
             GL11.glColor3f(var4 * SheepEntity.DYE_COLORS[var5][0], var4 * SheepEntity.DYE_COLORS[var5][1], var4 * SheepEntity.DYE_COLORS[var5][2]);
