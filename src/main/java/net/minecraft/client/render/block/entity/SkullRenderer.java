@@ -40,7 +40,7 @@ public class SkullRenderer extends BlockEntityRenderer {
             case 3:
                 String var9 = "mob/char.png";
                 if (var7 != null && var7.length() > 0) {
-                    var9 = ClientPlayerEntity.getSkinTextureLocation(var7);
+                    var9 = ClientPlayerEntity.getHeadTextureLocation(var7);
                     ClientPlayerEntity.loadSkinTexture(var9, var7);
                 }
 

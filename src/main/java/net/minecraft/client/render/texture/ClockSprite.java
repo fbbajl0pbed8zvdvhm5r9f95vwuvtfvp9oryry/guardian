@@ -54,7 +54,6 @@ public class ClockSprite extends TextureAtlasSprite {
 
         if (var6 != this.activeFrame) {
             this.activeFrame = var6;
-            System.out.println("Uploading frame: " + this.activeFrame);
             TextureUtil.upload((int[])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
         }
     }

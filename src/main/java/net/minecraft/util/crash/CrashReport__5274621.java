@@ -8,7 +8,7 @@ class CrashReport__5274621 implements Callable {
     }
 
     public String call() {
-        return "13w18a";
+        return "13w18b";
     }
 }
 

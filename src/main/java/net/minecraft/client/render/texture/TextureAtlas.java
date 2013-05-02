@@ -23,7 +23,7 @@ import net.minecraft.client.resource.pack.TexturePack;
 import net.minecraft.item.Item;
 
 @Environment(EnvType.CLIENT)
-public class TextureAtlas extends AbstractTexture implements SpriteRegistry {
+public class TextureAtlas extends AbstractTexture implements TickableTexture, SpriteRegistry {
     private final List animatedSprites = Lists.newArrayList();
     private final Map sourcedSprites = Maps.newHashMap();
     private final HashMap stitchedSprites = Maps.newHashMap();
@@ -136,6 +136,14 @@ public class TextureAtlas extends AbstractTexture implements SpriteRegistry {
         return var2;
     }
 
+    public void bindAndTick() {
+        TextureUtil.bind(this.getGlId());
+
+        for (TextureAtlasSprite var2 : this.animatedSprites) {
+            var2.tick();
+        }
+    }
+
     @Override
     public Sprite registerSprite(String var1) {
         if (var1 == null) {
@@ -213,6 +221,11 @@ public class TextureAtlas extends AbstractTexture implements SpriteRegistry {
         String var2 = var0.substring(0, var0.lastIndexOf(46)) + ".txt";
         boolean var3 = var1.hasResource(var0, false);
         return var1.hasResource(var2, !var3);
+    }
+
+    @Override
+    public void tick() {
+        this.bindAndTick();
     }
 }
 

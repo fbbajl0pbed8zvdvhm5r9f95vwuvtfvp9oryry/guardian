@@ -266,7 +266,7 @@ public class HorseBaseEntity extends AnimalEntity {
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         Entity var3 = var1.getAttacker();
-        if (this.rider != null && var3.equals(this.rider)) {
+        if (this.rider != null && this.rider.equals(var3)) {
             return false;
         } else if (var3 instanceof WolfEntity) {
             ((WolfEntity)var3).setWalkTarget(null);
@@ -634,6 +634,7 @@ public class HorseBaseEntity extends AnimalEntity {
         int var5 = this.getArmorTier();
         this.armoredTexturePaths[2] = HORSE_ARMOR_TEXTURE_PATHS[var5];
         this.baseTexturePath = this.baseTexturePath + HORSE_ARMOR_HASHES[var5];
+        this.texture = this.baseTexturePath;
     }
 
     @Environment(EnvType.CLIENT)
@@ -648,6 +649,10 @@ public class HorseBaseEntity extends AnimalEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
+        if (this.baseTexturePath == null) {
+            this.updateTexturePaths();
+        }
+
         if (this.hasArmor()) {
             return this.texture;
         }

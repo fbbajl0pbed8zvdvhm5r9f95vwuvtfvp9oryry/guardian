@@ -16,7 +16,7 @@ public class DirectoryTexturePack extends AbstractTexturePack {
 
     @Override
     protected InputStream openResource(String var1) {
-        File var2 = new File(this.file, var1.substring(1));
+        File var2 = new File(this.file, var1);
         if (!var2.exists()) {
             throw new FileNotFoundException(var1);
         } else {

@@ -9,8 +9,8 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.Tickable;
 import net.minecraft.client.resource.pack.TexturePack;
-import net.minecraft.util.Tickable;
 
 @Environment(EnvType.CLIENT)
 public class TextureManager implements Tickable {
@@ -39,6 +39,11 @@ public class TextureManager implements Tickable {
         }
 
         TextureUtil.bind(var2.getGlId());
+    }
+
+    public void register(String var1, TickableTexture var2) {
+        this.tickableTextures.add(var2);
+        this.register(var1, (Texture)var2);
     }
 
     public void register(String var1, Texture var2) {
