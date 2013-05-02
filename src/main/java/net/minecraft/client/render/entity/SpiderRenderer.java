@@ -23,7 +23,7 @@ public class SpiderRenderer extends MobRenderer {
             return -1;
         }
 
-        this.bindTexture("/mob/spider_eyes.png");
+        this.bindTexture("mob/spider_eyes.png");
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);

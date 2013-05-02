@@ -22,7 +22,7 @@ public class EndermanEntity extends MonsterEntity {
 
     public EndermanEntity(World var1) {
         super(var1);
-        this.texture = "/mob/enderman.png";
+        this.texture = "mob/enderman.png";
         this.movementSpeed = 0.2F;
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;

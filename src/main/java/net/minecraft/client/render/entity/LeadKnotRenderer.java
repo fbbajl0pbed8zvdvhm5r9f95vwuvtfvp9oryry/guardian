@@ -18,7 +18,7 @@ public class LeadKnotRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        this.bindTexture("/item/knot.png");
+        this.bindTexture("item/knot.png");
         this.model.render(var1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, var10);
         GL11.glPopMatrix();
     }

@@ -76,7 +76,7 @@ public class MinecartRenderer extends EntityRenderer {
         int var29 = var1.getDisplayBlockMetadata();
         if (var28 != null) {
             GL11.glPushMatrix();
-            this.bindTexture("/terrain.png");
+            this.bindTexture("terrain.png");
             float var30 = 0.75F;
             GL11.glScalef(var30, var30, var30);
             GL11.glTranslatef(0.0F, var35 / 16.0F, 0.0F);
@@ -85,7 +85,7 @@ public class MinecartRenderer extends EntityRenderer {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        this.bindTexture("/item/cart.png");
+        this.bindTexture("item/cart.png");
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         this.model.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GL11.glPopMatrix();

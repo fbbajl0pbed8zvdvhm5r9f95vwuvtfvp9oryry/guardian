@@ -16,13 +16,13 @@ public class FlippedSprite implements Sprite {
     }
 
     @Override
-    public int getX() {
-        return this.delegate.getX();
+    public int getWidth() {
+        return this.delegate.getWidth();
     }
 
     @Override
-    public int getY() {
-        return this.delegate.getY();
+    public int getHeight() {
+        return this.delegate.getHeight();
     }
 
     @Override
@@ -60,16 +60,6 @@ public class FlippedSprite implements Sprite {
     @Override
     public String getName() {
         return this.delegate.getName();
-    }
-
-    @Override
-    public int getWidth() {
-        return this.delegate.getWidth();
-    }
-
-    @Override
-    public int getHeight() {
-        return this.delegate.getHeight();
     }
 }
 

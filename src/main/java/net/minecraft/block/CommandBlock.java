@@ -79,8 +79,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    protected boolean hasSilkTouchDrops() {
-        return false;
+    public int getBaseDropCount(Random var1) {
+        return 0;
     }
 }
 

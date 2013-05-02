@@ -32,7 +32,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
 
             this.realmsServerLoginTask.setTitle(Language.getInstance().translate("mco.connect.authorizing"));
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .sendPacket(new HandshakePacket(64, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
+                .sendPacket(new HandshakePacket(65, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
         } catch (UnknownHostException var2) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;

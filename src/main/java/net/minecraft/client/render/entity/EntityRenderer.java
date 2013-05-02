@@ -9,7 +9,6 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -32,18 +31,6 @@ public abstract class EntityRenderer {
         this.dispatcher.textureManager.bind(var1);
     }
 
-    protected boolean bindHttpTexture(String var1, String var2) {
-        TextureManager var3 = this.dispatcher.textureManager;
-        int var4 = var3.loadHttpTexture(var1, var2);
-        if (var4 >= 0) {
-            GL11.glBindTexture(3553, var4);
-            var3.clear();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     private void renderOnFire(Entity var1, double var2, double var4, double var6, float var8) {
         GL11.glDisable(2896);
         Sprite var9 = Block.FIRE.get(0);
@@ -52,7 +39,7 @@ public abstract class EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var11 = var1.width * 1.4F;
         GL11.glScalef(var11, var11, var11);
-        this.bindTexture("/terrain.png");
+        this.bindTexture("terrain.png");
         Tesselator var12 = Tesselator.INSTANCE;
         float var13 = 0.5F;
         float var14 = 0.0F;
@@ -102,7 +89,7 @@ public abstract class EntityRenderer {
     private void renderShadow(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
-        this.dispatcher.textureManager.bind("%clamp%/misc/shadow.png");
+        this.dispatcher.textureManager.bind("misc/shadow.png");
         World var10 = this.getWorld();
         GL11.glDepthMask(false);
         float var11 = this.shadowSize;

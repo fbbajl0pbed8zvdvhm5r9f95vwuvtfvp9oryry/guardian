@@ -97,7 +97,7 @@ public class CreditsScreen extends Screen {
 
     private void renderBackground(int var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
-        this.minecraft.textureManager.bind("%blur%/gui/background.png");
+        this.minecraft.getTextureManager().bind("gui/background.png");
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var5 = this.width;
@@ -135,7 +135,7 @@ public class CreditsScreen extends Screen {
         float var8 = -(this.ticksOpen + var3) * this.speed;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var8, 0.0F);
-        this.minecraft.textureManager.bind("/title/mclogo.png");
+        this.minecraft.getTextureManager().bind("title/mclogo.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.drawTexture(var6, var7, 0, 0, 155, 44);
         this.drawTexture(var6 + 155, var7, 0, 45, 155, 44);
@@ -164,7 +164,7 @@ public class CreditsScreen extends Screen {
         }
 
         GL11.glPopMatrix();
-        this.minecraft.textureManager.bind("%blur%/misc/vignette.png");
+        this.minecraft.getTextureManager().bind("misc/vignette.png");
         GL11.glEnable(3042);
         GL11.glBlendFunc(0, 769);
         var4.begin();

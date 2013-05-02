@@ -46,7 +46,7 @@ public class IronGolemRenderer extends MobRenderer {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.bindTexture("/terrain.png");
+            this.bindTexture("terrain.png");
             this.blockRenderer.renderAsItem(Block.RED_FLOWER, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);

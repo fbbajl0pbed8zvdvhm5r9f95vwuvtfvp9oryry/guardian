@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -35,13 +35,13 @@ public class ItemInHandRenderer {
 
     public ItemInHandRenderer(Minecraft var1) {
         this.minecraft = var1;
-        this.mapRenderer = new MapRenderer(var1.textRenderer, var1.options, var1.textureManager);
+        this.mapRenderer = new MapRenderer(var1.options, var1.getTextureManager());
     }
 
     public void render(LivingEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
         if (var2.getAtlasType() == 0 && Block.BY_ID[var2.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
-            this.minecraft.textureManager.bind("/terrain.png");
+            this.minecraft.getTextureManager().bind("terrain.png");
             this.blockRenderer.renderAsItem(Block.BY_ID[var2.id], var2.getMetadata(), 1.0F);
         } else {
             Sprite var4 = var1.getItemSprite(var2, var3);
@@ -51,9 +51,9 @@ public class ItemInHandRenderer {
             }
 
             if (var2.getAtlasType() == 0) {
-                this.minecraft.textureManager.bind("/terrain.png");
+                this.minecraft.getTextureManager().bind("terrain.png");
             } else {
-                this.minecraft.textureManager.bind("/gui/items.png");
+                this.minecraft.getTextureManager().bind("gui/items.png");
             }
 
             Tesselator var5 = Tesselator.INSTANCE;
@@ -71,10 +71,10 @@ public class ItemInHandRenderer {
             GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
             draw(var5, var7, var8, var6, var9, var4.getWidth(), var4.getHeight(), 0.0625F);
-            if (var2 != null && var2.hasEnchantmentGlint() && var3 == 0) {
+            if (var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
-                this.minecraft.textureManager.bind("%blur%/misc/glint.png");
+                this.minecraft.getTextureManager().bind("misc/glint.png");
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(768, 1);
                 float var13 = 0.76F;
@@ -122,14 +122,14 @@ public class ItemInHandRenderer {
         var0.vertex(1.0, 0.0, 0.0F - var7, var3, var4);
         var0.vertex(0.0, 0.0, 0.0F - var7, var1, var4);
         var0.end();
-        float var8 = var5 * (var1 - var3);
-        float var9 = var6 * (var4 - var2);
+        float var8 = 0.5F * (var1 - var3) / var5;
+        float var9 = 0.5F * (var4 - var2) / var6;
         var0.begin();
         var0.normal(-1.0F, 0.0F, 0.0F);
 
-        for (int var10 = 0; var10 < var8; var10++) {
-            float var11 = var10 / var8;
-            float var12 = var1 + (var3 - var1) * var11 - 0.5F / var5;
+        for (int var10 = 0; var10 < var5; var10++) {
+            float var11 = (float)var10 / var5;
+            float var12 = var1 + (var3 - var1) * var11 - var8;
             float var13 = var11;
             var0.vertex(var13, 0.0, 0.0F - var7, var12, var4);
             var0.vertex(var13, 0.0, 0.0, var12, var4);
@@ -141,10 +141,10 @@ public class ItemInHandRenderer {
         var0.begin();
         var0.normal(1.0F, 0.0F, 0.0F);
 
-        for (int var14 = 0; var14 < var8; var14++) {
-            float var17 = var14 / var8;
-            float var20 = var1 + (var3 - var1) * var17 - 0.5F / var5;
-            float var23 = var17 + 1.0F / var8;
+        for (int var14 = 0; var14 < var5; var14++) {
+            float var17 = (float)var14 / var5;
+            float var20 = var1 + (var3 - var1) * var17 - var8;
+            float var23 = var17 + 1.0F / var5;
             var0.vertex(var23, 1.0, 0.0F - var7, var20, var2);
             var0.vertex(var23, 1.0, 0.0, var20, var2);
             var0.vertex(var23, 0.0, 0.0, var20, var4);
@@ -155,10 +155,10 @@ public class ItemInHandRenderer {
         var0.begin();
         var0.normal(0.0F, 1.0F, 0.0F);
 
-        for (int var15 = 0; var15 < var9; var15++) {
-            float var18 = var15 / var9;
-            float var21 = var4 + (var2 - var4) * var18 - 0.5F / var6;
-            float var24 = var18 + 1.0F / var9;
+        for (int var15 = 0; var15 < var6; var15++) {
+            float var18 = (float)var15 / var6;
+            float var21 = var4 + (var2 - var4) * var18 - var9;
+            float var24 = var18 + 1.0F / var6;
             var0.vertex(0.0, var24, 0.0, var1, var21);
             var0.vertex(1.0, var24, 0.0, var3, var21);
             var0.vertex(1.0, var24, 0.0F - var7, var3, var21);
@@ -169,9 +169,9 @@ public class ItemInHandRenderer {
         var0.begin();
         var0.normal(0.0F, -1.0F, 0.0F);
 
-        for (int var16 = 0; var16 < var9; var16++) {
-            float var19 = var16 / var9;
-            float var22 = var4 + (var2 - var4) * var19 - 0.5F / var6;
+        for (int var16 = 0; var16 < var6; var16++) {
+            float var19 = (float)var16 / var6;
+            float var22 = var4 + (var2 - var4) * var19 - var9;
             float var25 = var19;
             var0.vertex(1.0, var25, 0.0, var3, var22);
             var0.vertex(0.0, var25, 0.0, var1, var22);
@@ -191,33 +191,30 @@ public class ItemInHandRenderer {
         GL11.glRotatef(var3.lastYaw + (var3.yaw - var3.lastYaw) * var1, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
         GL11.glPopMatrix();
-        if (var3 instanceof ClientPlayerEntity) {
-            ClientPlayerEntity var5 = var3;
-            float var6 = var5.lastEasedPitch + (var5.easedPitch - var5.lastEasedPitch) * var1;
-            float var7 = var5.lastEasedYaw + (var5.easedYaw - var5.lastEasedYaw) * var1;
-            GL11.glRotatef((var3.pitch - var6) * 0.1F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef((var3.yaw - var7) * 0.1F, 0.0F, 1.0F, 0.0F);
-        }
-
-        ItemStack var17 = this.itemInHand;
-        float var18 = this.minecraft.world.getBrightness(MathHelper.floor(var3.x), MathHelper.floor(var3.y), MathHelper.floor(var3.z));
-        var18 = 1.0F;
-        int var20 = this.minecraft.world.getLightColor(MathHelper.floor(var3.x), MathHelper.floor(var3.y), MathHelper.floor(var3.z), 0);
-        int var8 = var20 % 65536;
-        int var9 = var20 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var8 / 1.0F, var9 / 1.0F);
+        InputClientPlayerEntity var5 = var3;
+        float var6 = var5.lastEasedPitch + (var5.easedPitch - var5.lastEasedPitch) * var1;
+        float var7 = var5.lastEasedYaw + (var5.easedYaw - var5.lastEasedYaw) * var1;
+        GL11.glRotatef((var3.pitch - var6) * 0.1F, 1.0F, 0.0F, 0.0F);
+        GL11.glRotatef((var3.yaw - var7) * 0.1F, 0.0F, 1.0F, 0.0F);
+        ItemStack var8 = this.itemInHand;
+        float var9 = this.minecraft.world.getBrightness(MathHelper.floor(var3.x), MathHelper.floor(var3.y), MathHelper.floor(var3.z));
+        var9 = 1.0F;
+        int var10 = this.minecraft.world.getLightColor(MathHelper.floor(var3.x), MathHelper.floor(var3.y), MathHelper.floor(var3.z), 0);
+        int var11 = var10 % 65536;
+        int var12 = var10 / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var11 / 1.0F, var12 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        if (var17 != null) {
-            var20 = Item.BY_ID[var17.id].getDisplayColor(var17, 0);
-            float var25 = (var20 >> 16 & 0xFF) / 255.0F;
-            float var34 = (var20 >> 8 & 0xFF) / 255.0F;
-            float var10 = (var20 & 0xFF) / 255.0F;
-            GL11.glColor4f(var18 * var25, var18 * var34, var18 * var10, 1.0F);
+        if (var8 != null) {
+            var10 = Item.BY_ID[var8.id].getDisplayColor(var8, 0);
+            float var25 = (var10 >> 16 & 0xFF) / 255.0F;
+            float var34 = (var10 >> 8 & 0xFF) / 255.0F;
+            float var13 = (var10 & 0xFF) / 255.0F;
+            GL11.glColor4f(var9 * var25, var9 * var34, var9 * var13, 1.0F);
         } else {
-            GL11.glColor4f(var18, var18, var18, 1.0F);
+            GL11.glColor4f(var9, var9, var9, 1.0F);
         }
 
-        if (var17 != null && var17.id == Item.FILLED_MAP.id) {
+        if (var8 != null && var8.id == Item.FILLED_MAP.id) {
             GL11.glPushMatrix();
             float var24 = 0.8F;
             float var31 = var3.getAttackAnimationProgress(var1);
@@ -238,8 +235,7 @@ public class ItemInHandRenderer {
             GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(var33 * -85.0F, 0.0F, 0.0F, 1.0F);
             GL11.glEnable(32826);
-            GL11.glBindTexture(3553, this.minecraft.textureManager.loadHttpTexture(this.minecraft.player.skin, this.minecraft.player.getTexture()));
-            this.minecraft.textureManager.clear();
+            this.minecraft.getTextureManager().bind(var3.getSkinTextureLocation());
 
             for (int var41 = 0; var41 < 2; var41++) {
                 int var49 = var41 * 2 - 1;
@@ -270,7 +266,7 @@ public class ItemInHandRenderer {
             GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
             float var66 = 0.015625F;
             GL11.glScalef(var66, var66, var66);
-            this.minecraft.textureManager.bind("/misc/mapbg.png");
+            this.minecraft.getTextureManager().bind("misc/mapbg.png");
             Tesselator var69 = Tesselator.INSTANCE;
             GL11.glNormal3f(0.0F, 0.0F, -1.0F);
             var69.begin();
@@ -280,30 +276,30 @@ public class ItemInHandRenderer {
             var69.vertex(128 + var71, 0 - var71, 0.0, 1.0, 0.0);
             var69.vertex(0 - var71, 0 - var71, 0.0, 0.0, 0.0);
             var69.end();
-            SavedMapData var16 = Item.FILLED_MAP.getSavedMapData(var17, this.minecraft.world);
-            if (var16 != null) {
-                this.mapRenderer.render(this.minecraft.player, this.minecraft.textureManager, var16);
+            SavedMapData var19 = Item.FILLED_MAP.getSavedMapData(var8, this.minecraft.world);
+            if (var19 != null) {
+                this.mapRenderer.render(this.minecraft.player, this.minecraft.getTextureManager(), var19);
             }
 
             GL11.glPopMatrix();
-        } else if (var17 != null) {
+        } else if (var8 != null) {
             GL11.glPushMatrix();
             float var22 = 0.8F;
             if (var3.getItemUseTimer() > 0) {
-                UseAction var27 = var17.getUseAction();
+                UseAction var27 = var8.getUseAction();
                 if (var27 == UseAction.EAT || var27 == UseAction.DRINK) {
                     float var36 = var3.getItemUseTimer() - var1 + 1.0F;
-                    float var44 = 1.0F - var36 / var17.getUseDuration();
-                    float var11 = 1.0F - var44;
-                    var11 = var11 * var11 * var11;
-                    var11 = var11 * var11 * var11;
-                    var11 = var11 * var11 * var11;
-                    float var12 = 1.0F - var11;
+                    float var44 = 1.0F - var36 / var8.getUseDuration();
+                    float var14 = 1.0F - var44;
+                    var14 = var14 * var14 * var14;
+                    var14 = var14 * var14 * var14;
+                    var14 = var14 * var14 * var14;
+                    float var15 = 1.0F - var14;
                     GL11.glTranslatef(0.0F, MathHelper.abs(MathHelper.cos(var36 / 4.0F * (float) Math.PI) * 0.1F) * (var44 > 0.2 ? 1 : 0), 0.0F);
-                    GL11.glTranslatef(var12 * 0.6F, -var12 * 0.5F, 0.0F);
-                    GL11.glRotatef(var12 * 90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glRotatef(var12 * 10.0F, 1.0F, 0.0F, 0.0F);
-                    GL11.glRotatef(var12 * 30.0F, 0.0F, 0.0F, 1.0F);
+                    GL11.glTranslatef(var15 * 0.6F, -var15 * 0.5F, 0.0F);
+                    GL11.glRotatef(var15 * 90.0F, 0.0F, 1.0F, 0.0F);
+                    GL11.glRotatef(var15 * 10.0F, 1.0F, 0.0F, 0.0F);
+                    GL11.glRotatef(var15 * 30.0F, 0.0F, 0.0F, 1.0F);
                 }
             } else {
                 float var26 = var3.getAttackAnimationProgress(var1);
@@ -324,7 +320,7 @@ public class ItemInHandRenderer {
             float var54 = 0.4F;
             GL11.glScalef(var54, var54, var54);
             if (var3.getItemUseTimer() > 0) {
-                UseAction var58 = var17.getUseAction();
+                UseAction var58 = var8.getUseAction();
                 if (var58 == UseAction.BLOCK) {
                     GL11.glTranslatef(-0.5F, 0.2F, 0.0F);
                     GL11.glRotatef(30.0F, 0.0F, 1.0F, 0.0F);
@@ -335,43 +331,43 @@ public class ItemInHandRenderer {
                     GL11.glRotatef(-12.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(-8.0F, 1.0F, 0.0F, 0.0F);
                     GL11.glTranslatef(-0.9F, 0.2F, 0.0F);
-                    float var13 = var17.getUseDuration() - (var3.getItemUseTimer() - var1 + 1.0F);
-                    float var14 = var13 / 20.0F;
-                    var14 = (var14 * var14 + var14 * 2.0F) / 3.0F;
-                    if (var14 > 1.0F) {
-                        var14 = 1.0F;
+                    float var16 = var8.getUseDuration() - (var3.getItemUseTimer() - var1 + 1.0F);
+                    float var17 = var16 / 20.0F;
+                    var17 = (var17 * var17 + var17 * 2.0F) / 3.0F;
+                    if (var17 > 1.0F) {
+                        var17 = 1.0F;
                     }
 
-                    if (var14 > 0.1F) {
-                        GL11.glTranslatef(0.0F, MathHelper.sin((var13 - 0.1F) * 1.3F) * 0.01F * (var14 - 0.1F), 0.0F);
+                    if (var17 > 0.1F) {
+                        GL11.glTranslatef(0.0F, MathHelper.sin((var16 - 0.1F) * 1.3F) * 0.01F * (var17 - 0.1F), 0.0F);
                     }
 
-                    GL11.glTranslatef(0.0F, 0.0F, var14 * 0.1F);
+                    GL11.glTranslatef(0.0F, 0.0F, var17 * 0.1F);
                     GL11.glRotatef(-335.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glRotatef(-50.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glTranslatef(0.0F, 0.5F, 0.0F);
-                    float var15 = 1.0F + var14 * 0.2F;
-                    GL11.glScalef(1.0F, 1.0F, var15);
+                    float var18 = 1.0F + var17 * 0.2F;
+                    GL11.glScalef(1.0F, 1.0F, var18);
                     GL11.glTranslatef(0.0F, -0.5F, 0.0F);
                     GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
                 }
             }
 
-            if (var17.getItem().shouldRotate()) {
+            if (var8.getItem().shouldRotate()) {
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
             }
 
-            if (var17.getItem().isLayered()) {
-                this.render(var3, var17, 0);
-                int var59 = Item.BY_ID[var17.id].getDisplayColor(var17, 1);
+            if (var8.getItem().isLayered()) {
+                this.render(var3, var8, 0);
+                int var59 = Item.BY_ID[var8.id].getDisplayColor(var8, 1);
                 float var63 = (var59 >> 16 & 0xFF) / 255.0F;
                 float var68 = (var59 >> 8 & 0xFF) / 255.0F;
                 float var70 = (var59 & 0xFF) / 255.0F;
-                GL11.glColor4f(var18 * var63, var18 * var68, var18 * var70, 1.0F);
-                this.render(var3, var17, 1);
+                GL11.glColor4f(var9 * var63, var9 * var68, var9 * var70, 1.0F);
+                this.render(var3, var8, 1);
             } else {
-                this.render(var3, var17, 0);
+                this.render(var3, var8, 0);
             }
 
             GL11.glPopMatrix();
@@ -390,8 +386,7 @@ public class ItemInHandRenderer {
             var46 = MathHelper.sin(MathHelper.sqrt(var30) * (float) Math.PI);
             GL11.glRotatef(var46 * 70.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-var39 * 20.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glBindTexture(3553, this.minecraft.textureManager.loadHttpTexture(this.minecraft.player.skin, this.minecraft.player.getTexture()));
-            this.minecraft.textureManager.clear();
+            this.minecraft.getTextureManager().bind(var3.getSkinTextureLocation());
             GL11.glTranslatef(-1.0F, 3.6F, 3.5F);
             GL11.glRotatef(120.0F, 0.0F, 0.0F, 1.0F);
             GL11.glRotatef(200.0F, 1.0F, 0.0F, 0.0F);
@@ -413,7 +408,7 @@ public class ItemInHandRenderer {
     public void renderScreenEffects(float var1) {
         GL11.glDisable(3008);
         if (this.minecraft.player.isOnFire()) {
-            this.minecraft.textureManager.bind("/terrain.png");
+            this.minecraft.getTextureManager().bind("terrain.png");
             this.renderOnFireEffect(var1);
         }
 
@@ -421,7 +416,7 @@ public class ItemInHandRenderer {
             int var2 = MathHelper.floor(this.minecraft.player.x);
             int var3 = MathHelper.floor(this.minecraft.player.y);
             int var4 = MathHelper.floor(this.minecraft.player.z);
-            this.minecraft.textureManager.bind("/terrain.png");
+            this.minecraft.getTextureManager().bind("terrain.png");
             int var5 = this.minecraft.world.getBlock(var2, var3, var4);
             if (this.minecraft.world.isSolidBlock(var2, var3, var4)) {
                 this.renderInWallEffect(var1, Block.BY_ID[var5].getSprite(2));
@@ -445,7 +440,7 @@ public class ItemInHandRenderer {
         }
 
         if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
-            this.minecraft.textureManager.bind("/misc/water.png");
+            this.minecraft.getTextureManager().bind("misc/water.png");
             this.renderInWaterEffect(var1);
         }
 

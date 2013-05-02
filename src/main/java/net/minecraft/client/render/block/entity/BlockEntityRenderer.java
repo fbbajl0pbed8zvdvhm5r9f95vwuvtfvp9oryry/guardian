@@ -6,7 +6,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class BlockEntityRenderer {
@@ -19,15 +18,6 @@ public abstract class BlockEntityRenderer {
         if (var2 != null) {
             var2.bind(var1);
         }
-    }
-
-    protected void bindHttpTexture(String var1, String var2) {
-        TextureManager var3 = this.dispatcher.textureManager;
-        if (var3 != null) {
-            GL11.glBindTexture(3553, var3.loadHttpTexture(var1, var2));
-        }
-
-        var3.clear();
     }
 
     public void init(BlockEntityRenderDispatcher var1) {

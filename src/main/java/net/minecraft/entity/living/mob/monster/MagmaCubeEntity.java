@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public class MagmaCubeEntity extends SlimeEntity {
     public MagmaCubeEntity(World var1) {
         super(var1);
-        this.texture = "/mob/lava.png";
+        this.texture = "mob/lava.png";
         this.immuneToFire = true;
         this.landSpeed = 0.2F;
     }

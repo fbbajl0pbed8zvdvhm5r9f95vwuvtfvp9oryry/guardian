@@ -45,7 +45,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     public WitherEntity(World var1) {
         super(var1);
         this.setHealth(this.getMaxHealth());
-        this.texture = "/mob/wither.png";
+        this.texture = "mob/wither.png";
         this.setSize(0.9F, 4.0F);
         this.immuneToFire = true;
         this.movementSpeed = 0.6F;
@@ -212,7 +212,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Override
     public String getTexture() {
         int var1 = this.getInvulnerabilityTimer();
-        return var1 > 0 && (var1 > 80 || var1 / 5 % 2 != 1) ? "/mob/wither_invul.png" : "/mob/wither.png";
+        return var1 > 0 && (var1 > 80 || var1 / 5 % 2 != 1) ? "mob/wither_invul.png" : "mob/wither.png";
     }
 
     @Override

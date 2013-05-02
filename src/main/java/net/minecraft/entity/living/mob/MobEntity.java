@@ -772,6 +772,10 @@ public abstract class MobEntity extends LivingEntity {
         this.canPickupLoot = var1;
     }
 
+    public boolean isPersistent() {
+        return this.persistent;
+    }
+
     @Override
     public final boolean interact(PlayerEntity var1) {
         if (this.isLeashed() && this.getLeashHolder() == var1) {
@@ -867,10 +871,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.leashNbt = null;
-    }
-
-    public boolean isPersistent() {
-        return this.persistent;
     }
 }
 

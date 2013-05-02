@@ -3,7 +3,6 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -157,15 +156,15 @@ public class Particle extends Entity {
     public void readCustomNbt(NbtCompound var1) {
     }
 
-    public void setTexture(TextureManager var1, Sprite var2) {
+    public void setTexture(Sprite var1) {
         if (this.getAtlasType() == 1) {
-            this.sprite = var2;
+            this.sprite = var1;
         } else {
             if (this.getAtlasType() != 2) {
                 throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
             }
 
-            this.sprite = var2;
+            this.sprite = var1;
         }
     }
 

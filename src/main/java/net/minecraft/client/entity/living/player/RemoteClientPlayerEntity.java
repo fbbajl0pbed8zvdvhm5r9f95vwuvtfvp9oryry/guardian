@@ -4,16 +4,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class RemoteClientPlayerEntity extends PlayerEntity {
+public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     private boolean usingItem = false;
     private int lerpSteps;
     private double lerpX;
@@ -23,14 +21,9 @@ public class RemoteClientPlayerEntity extends PlayerEntity {
     private double lerpPitch;
 
     public RemoteClientPlayerEntity(World var1, String var2) {
-        super(var1);
-        this.name = var2;
+        super(var1, var2);
         this.eyeHeight = 0.0F;
         this.stepHeight = 0.0F;
-        if (var2 != null && var2.length() > 0) {
-            this.skin = "http://skins.minecraft.net/MinecraftSkins/" + StringUtils.stripFormatting(var2) + ".png";
-        }
-
         this.noClip = true;
         this.sleepingCameraOffsetY = 0.25F;
         this.viewDistanceScaling = 10.0;
@@ -54,11 +47,6 @@ public class RemoteClientPlayerEntity extends PlayerEntity {
         this.lerpYaw = var7;
         this.lerpPitch = var8;
         this.lerpSteps = var9;
-    }
-
-    @Override
-    public void prepareCape() {
-        this.cape = "http://skins.minecraft.net/MinecraftCloaks/" + StringUtils.stripFormatting(this.name) + ".png";
     }
 
     @Override

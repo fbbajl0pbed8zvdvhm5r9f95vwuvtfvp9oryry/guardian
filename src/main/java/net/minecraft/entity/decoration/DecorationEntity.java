@@ -108,7 +108,7 @@ public abstract class DecorationEntity extends Entity {
             this.ticksSinceValidation = 0;
             if (!this.removed && !this.canSurvive()) {
                 this.remove();
-                this.onAttack();
+                this.onAttack(null);
             }
         }
     }
@@ -182,19 +182,9 @@ public abstract class DecorationEntity extends Entity {
         }
 
         if (!this.removed && !this.world.isMultiplayer) {
-            System.out.println("remove hanging");
             this.remove();
             this.markDamaged();
-            PlayerEntity var3 = null;
-            if (var1.getAttacker() instanceof PlayerEntity) {
-                var3 = (PlayerEntity)var1.getAttacker();
-            }
-
-            if (var3 != null && var3.abilities.creativeMode) {
-                return true;
-            }
-
-            this.onAttack();
+            this.onAttack(var1.getAttacker());
         }
 
         return true;
@@ -204,7 +194,7 @@ public abstract class DecorationEntity extends Entity {
     public void move(double var1, double var3, double var5) {
         if (!this.world.isMultiplayer && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
             this.remove();
-            this.onAttack();
+            this.onAttack(null);
         }
     }
 
@@ -212,7 +202,7 @@ public abstract class DecorationEntity extends Entity {
     public void addVelocity(double var1, double var3, double var5) {
         if (!this.world.isMultiplayer && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
             this.remove();
-            this.onAttack();
+            this.onAttack(null);
         }
     }
 
@@ -267,6 +257,6 @@ public abstract class DecorationEntity extends Entity {
 
     public abstract int getHeight();
 
-    public abstract void onAttack();
+    public abstract void onAttack(Entity entity);
 }
 

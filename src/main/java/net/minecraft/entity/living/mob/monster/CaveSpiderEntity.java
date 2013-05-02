@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World var1) {
         super(var1);
-        this.texture = "/mob/cavespider.png";
+        this.texture = "mob/cavespider.png";
         this.setSize(0.7F, 0.5F);
     }
 

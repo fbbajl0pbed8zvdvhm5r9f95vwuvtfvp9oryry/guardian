@@ -23,7 +23,7 @@ public class ProjectileRenderer extends EntityRenderer {
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
         Sprite var11 = Item.FIRE_CHARGE.getSprite(0);
-        this.bindTexture("/gui/items.png");
+        this.bindTexture("gui/items.png");
         Tesselator var12 = Tesselator.INSTANCE;
         float var13 = var11.getUMin();
         float var14 = var11.getUMax();

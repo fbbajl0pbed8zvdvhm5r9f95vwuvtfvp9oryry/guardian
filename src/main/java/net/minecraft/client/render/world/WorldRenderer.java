@@ -16,6 +16,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.CloudParticle;
 import net.minecraft.client.entity.particle.CriticalHitParticle;
@@ -49,7 +50,6 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
@@ -123,19 +123,19 @@ public class WorldRenderer implements WorldEventListener {
     double prevCameraZ = -9999.0;
     int cullStep = 0;
 
-    public WorldRenderer(Minecraft var1, TextureManager var2) {
+    public WorldRenderer(Minecraft var1) {
         this.minecraft = var1;
-        this.textureManager = var2;
-        byte var3 = 34;
-        byte var4 = 32;
-        this.chunksGlList = MemoryTracker.getLists(var3 * var3 * var4 * 3);
+        this.textureManager = var1.getTextureManager();
+        byte var2 = 34;
+        byte var3 = 32;
+        this.chunksGlList = MemoryTracker.getLists(var2 * var2 * var3 * 3);
         this.occlusion = OpenGlCapabilities.glArbOcclusionQuery();
         if (this.occlusion) {
             ((Buffer)this.occlusionQueryBuffer).clear();
-            this.occlusionBuffer = MemoryTracker.createIntBuffer(var3 * var3 * var4);
+            this.occlusionBuffer = MemoryTracker.createIntBuffer(var2 * var2 * var3);
             ((Buffer)this.occlusionBuffer).clear();
             ((Buffer)this.occlusionBuffer).position(0);
-            ((Buffer)this.occlusionBuffer).limit(var3 * var3 * var4);
+            ((Buffer)this.occlusionBuffer).limit(var2 * var2 * var3);
             ARBOcclusionQuery.glGenQueriesARB(this.occlusionBuffer);
         }
 
@@ -145,40 +145,40 @@ public class WorldRenderer implements WorldEventListener {
         this.renderStars();
         GL11.glEndList();
         GL11.glPopMatrix();
-        Tesselator var5 = Tesselator.INSTANCE;
+        Tesselator var4 = Tesselator.INSTANCE;
         this.lightSkyGlList = this.starsGlList + 1;
         GL11.glNewList(this.lightSkyGlList, 4864);
-        byte var7 = 64;
-        int var8 = 256 / var7 + 2;
-        float var6 = 16.0F;
+        byte var6 = 64;
+        int var7 = 256 / var6 + 2;
+        float var5 = 16.0F;
 
-        for (int var9 = -var7 * var8; var9 <= var7 * var8; var9 += var7) {
-            for (int var10 = -var7 * var8; var10 <= var7 * var8; var10 += var7) {
-                var5.begin();
-                var5.vertex(var9 + 0, var6, var10 + 0);
-                var5.vertex(var9 + var7, var6, var10 + 0);
-                var5.vertex(var9 + var7, var6, var10 + var7);
-                var5.vertex(var9 + 0, var6, var10 + var7);
-                var5.end();
+        for (int var8 = -var6 * var7; var8 <= var6 * var7; var8 += var6) {
+            for (int var9 = -var6 * var7; var9 <= var6 * var7; var9 += var6) {
+                var4.begin();
+                var4.vertex(var8 + 0, var5, var9 + 0);
+                var4.vertex(var8 + var6, var5, var9 + 0);
+                var4.vertex(var8 + var6, var5, var9 + var6);
+                var4.vertex(var8 + 0, var5, var9 + var6);
+                var4.end();
             }
         }
 
         GL11.glEndList();
         this.darkSkyGlList = this.starsGlList + 2;
         GL11.glNewList(this.darkSkyGlList, 4864);
-        var6 = -16.0F;
-        var5.begin();
+        var5 = -16.0F;
+        var4.begin();
 
-        for (int var12 = -var7 * var8; var12 <= var7 * var8; var12 += var7) {
-            for (int var13 = -var7 * var8; var13 <= var7 * var8; var13 += var7) {
-                var5.vertex(var12 + var7, var6, var13 + 0);
-                var5.vertex(var12 + 0, var6, var13 + 0);
-                var5.vertex(var12 + 0, var6, var13 + var7);
-                var5.vertex(var12 + var7, var6, var13 + var7);
+        for (int var11 = -var6 * var7; var11 <= var6 * var7; var11 += var6) {
+            for (int var12 = -var6 * var7; var12 <= var6 * var7; var12 += var6) {
+                var4.vertex(var11 + var6, var5, var12 + 0);
+                var4.vertex(var11 + 0, var5, var12 + 0);
+                var4.vertex(var11 + 0, var5, var12 + var6);
+                var4.vertex(var11 + var6, var5, var12 + var6);
             }
         }
 
-        var5.end();
+        var4.end();
         GL11.glEndList();
     }
 
@@ -326,11 +326,12 @@ public class WorldRenderer implements WorldEventListener {
             this.entityRenderCooldown--;
         } else {
             this.world.profiler.push("prepare");
-            BlockEntityRenderDispatcher.INSTANCE.prepare(this.world, this.textureManager, this.minecraft.textRenderer, this.minecraft.camera, var3);
+            BlockEntityRenderDispatcher.INSTANCE
+                .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.camera, var3);
             EntityRenderDispatcher.INSTANCE
                 .prepare(
                     this.world,
-                    this.textureManager,
+                    this.minecraft.getTextureManager(),
                     this.minecraft.textRenderer,
                     this.minecraft.camera,
                     this.minecraft.targetEntity,
@@ -722,7 +723,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glBlendFunc(770, 771);
             Lighting.turnOff();
             GL11.glDepthMask(false);
-            this.textureManager.bind("/misc/tunnel.png");
+            this.textureManager.bind("misc/tunnel.png");
             Tesselator var21 = Tesselator.INSTANCE;
 
             for (int var22 = 0; var22 < 6; var22++) {
@@ -836,7 +837,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(this.world.getTimeOfDay(var1) * 360.0F, 1.0F, 0.0F, 0.0F);
             float var35 = 30.0F;
-            this.textureManager.bind("/environment/sun.png");
+            this.textureManager.bind("environment/sun.png");
             var23.begin();
             var23.vertex(-var35, 100.0, -var35, 0.0, 0.0);
             var23.vertex(var35, 100.0, -var35, 1.0, 0.0);
@@ -844,7 +845,7 @@ public class WorldRenderer implements WorldEventListener {
             var23.vertex(-var35, 100.0, var35, 0.0, 1.0);
             var23.end();
             var35 = 20.0F;
-            this.textureManager.bind("/environment/moon_phases.png");
+            this.textureManager.bind("environment/moon_phases.png");
             int var39 = this.world.getMoonPhase();
             int var41 = var39 % 4;
             int var42 = var39 / 4 % 2;
@@ -932,7 +933,7 @@ public class WorldRenderer implements WorldEventListener {
                 byte var3 = 32;
                 int var4 = 256 / var3;
                 Tesselator var5 = Tesselator.INSTANCE;
-                this.textureManager.bind("/environment/clouds.png");
+                this.textureManager.bind("environment/clouds.png");
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 Vec3d var6 = this.world.getCloudColor(var1);
@@ -997,7 +998,7 @@ public class WorldRenderer implements WorldEventListener {
         int var14 = MathHelper.floor(var10 / 2048.0);
         var8 -= var13 * 2048;
         var10 -= var14 * 2048;
-        this.textureManager.bind("/environment/clouds.png");
+        this.textureManager.bind("environment/clouds.png");
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
         Vec3d var15 = this.world.getCloudColor(var1);
@@ -1310,7 +1311,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glBlendFunc(770, 771);
             float var7 = MathHelper.sin((float)Minecraft.getTime() / 100.0F) * 0.2F + 0.8F;
             GL11.glColor4f(var7, var7, var7, MathHelper.sin((float)Minecraft.getTime() / 200.0F) * 0.2F + 0.5F);
-            this.textureManager.bind("/terrain.png");
+            this.textureManager.bind("terrain.png");
         }
 
         GL11.glDisable(3042);
@@ -1323,7 +1324,7 @@ public class WorldRenderer implements WorldEventListener {
         double var8 = var2.prevZ + (var2.z - var2.prevZ) * var3;
         if (!this.miningProgress.isEmpty()) {
             GL11.glBlendFunc(774, 768);
-            this.textureManager.bind("/terrain.png");
+            this.textureManager.bind("terrain.png");
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
             GL11.glDisable(3008);
@@ -1599,7 +1600,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("reddust")) {
                 var21 = new RedstoneParticle(this.world, var2, var4, var6, (float)var8, (float)var10, (float)var12);
             } else if (var1.equals("snowballpoof")) {
-                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SNOWBALL, this.textureManager);
+                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SNOWBALL);
             } else if (var1.equals("dripWater")) {
                 var21 = new LiquidDripParticle(this.world, var2, var4, var6, Material.WATER);
             } else if (var1.equals("dripLava")) {
@@ -1607,7 +1608,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("snowshovel")) {
                 var21 = new SnowShovelParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("slime")) {
-                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SLIMEBALL, this.textureManager);
+                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("angryVillager")) {
@@ -1620,13 +1621,12 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
                 int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27], this.textureManager);
+                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27]);
             } else if (var1.startsWith("tilecrack_")) {
                 String[] var28 = var1.split("_", 3);
                 int var25 = Integer.parseInt(var28[1]);
                 int var26 = Integer.parseInt(var28[2]);
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], 0, var26, this.textureManager)
-                    .updateColor(var26);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], var26).updateColor(var26);
             }
 
             if (var21 != null) {
@@ -1641,24 +1641,12 @@ public class WorldRenderer implements WorldEventListener {
 
     @Override
     public void notifyEntityAdded(Entity var1) {
-        var1.prepareCape();
-        if (var1.skin != null) {
-            this.textureManager.addHttpTexture(var1.skin, new SkinImageProcessor());
-        }
-
-        if (var1.cape != null) {
-            this.textureManager.addHttpTexture(var1.cape, new SkinImageProcessor());
-        }
     }
 
     @Override
     public void notifyEntityRemoved(Entity var1) {
-        if (var1.skin != null) {
-            this.textureManager.removeHttpTexture(var1.skin);
-        }
-
-        if (var1.cape != null) {
-            this.textureManager.removeHttpTexture(var1.cape);
+        if (var1 instanceof ClientPlayerEntity) {
+            ((ClientPlayerEntity)var1).m_7344337();
         }
     }
 

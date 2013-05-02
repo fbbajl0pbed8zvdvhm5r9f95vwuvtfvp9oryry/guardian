@@ -82,7 +82,7 @@ public abstract class LivingEntity extends Entity {
     protected float walkProgress;
     protected float totalWalkDistance;
     protected float lastTotalWalkDistance;
-    protected String texture = "/mob/char.png";
+    protected String texture = "mob/char.png";
     protected float rotationOffset = 0.0F;
     protected int score = 0;
     protected float lastDamageTaken = 0.0F;

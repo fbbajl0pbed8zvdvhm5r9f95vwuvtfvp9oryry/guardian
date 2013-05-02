@@ -55,7 +55,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             this.leftWing = new EnderDragonPart(this, "wing", 4.0F, 4.0F)
         };
         this.setHealth(this.getMaxHealth());
-        this.texture = "/mob/enderdragon/ender.png";
+        this.texture = "mob/enderdragon/ender.png";
         this.setSize(16.0F, 8.0F);
         this.noClip = true;
         this.immuneToFire = true;

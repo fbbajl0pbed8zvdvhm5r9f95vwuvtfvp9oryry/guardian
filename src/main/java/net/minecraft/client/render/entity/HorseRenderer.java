@@ -2,7 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.texture.LayeredTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import org.lwjgl.opengl.GL11;
@@ -33,13 +35,15 @@ public class HorseRenderer extends MobRenderer {
 
     protected void renderModel(HorseBaseEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         if (!var1.isInvisible()) {
+            String var8 = var1.getTexture();
             if (var1.hasArmor()) {
-                TextureManager var8 = this.dispatcher.textureManager;
-                var8.m_6482592(var1.getBaseTexturePath(), var1.getArmoredTexturePaths());
-            } else {
-                this.bindTexture(var1.getTexture());
+                TextureManager var9 = Minecraft.getInstance().getTextureManager();
+                if (var9.get(var8) != null) {
+                    var9.register(var8, new LayeredTexture(var1.getArmoredTexturePaths()));
+                }
             }
 
+            this.bindTexture(var8);
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
         } else {
             this.model.setupAnimation(var2, var3, var4, var5, var6, var7, var1);

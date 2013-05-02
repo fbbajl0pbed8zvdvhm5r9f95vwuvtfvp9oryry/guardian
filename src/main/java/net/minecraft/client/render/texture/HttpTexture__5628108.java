@@ -1,5 +1,6 @@
 package net.minecraft.client.render.texture;
 
+import java.awt.image.BufferedImage;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import javax.imageio.ImageIO;
@@ -9,10 +10,8 @@ import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 class HttpTexture__5628108 extends Thread {
-    HttpTexture__5628108(HttpTexture var1, String var2, HttpImageProcessor var3) {
+    HttpTexture__5628108(HttpTexture var1) {
         this.f_7124740 = var1;
-        this.f_4140703 = var2;
-        this.f_3368629 = var3;
     }
 
     @Override
@@ -20,25 +19,26 @@ class HttpTexture__5628108 extends Thread {
         HttpURLConnection var1 = null;
 
         try {
-            URL var2 = new URL(this.f_4140703);
-            var1 = (HttpURLConnection)var2.openConnection(Minecraft.getInstance().getNetworkProxy());
+            var1 = (HttpURLConnection)new URL(HttpTexture.getUrl(this.f_7124740)).openConnection(Minecraft.getInstance().getNetworkProxy());
             var1.setDoInput(true);
             var1.setDoOutput(false);
             var1.connect();
-            if (var1.getResponseCode() / 100 != 4) {
-                if (this.f_3368629 == null) {
-                    this.f_7124740.image = ImageIO.read(var1.getInputStream());
-                } else {
-                    this.f_7124740.image = this.f_3368629.process(ImageIO.read(var1.getInputStream()));
+            if (var1.getResponseCode() / 100 == 2) {
+                BufferedImage var2 = ImageIO.read(var1.getInputStream());
+                if (HttpTexture.getSkinProvider(this.f_7124740) != null) {
+                    var2 = HttpTexture.getSkinProvider(this.f_7124740).process(var2);
                 }
 
+                this.f_7124740.setImage(var2);
                 return;
             }
         } catch (Exception var6) {
             var6.printStackTrace();
             return;
         } finally {
-            var1.disconnect();
+            if (var1 != null) {
+                var1.disconnect();
+            }
         }
     }
 }

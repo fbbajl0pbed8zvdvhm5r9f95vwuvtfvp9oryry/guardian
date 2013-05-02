@@ -9,8 +9,8 @@ public class ClockSprite extends TextureAtlasSprite {
     private double angle;
     private double angleDelta;
 
-    public ClockSprite() {
-        super("compass");
+    public ClockSprite(String var1) {
+        super(var1);
     }
 
     @Override
@@ -54,7 +54,8 @@ public class ClockSprite extends TextureAtlasSprite {
 
         if (var6 != this.activeFrame) {
             this.activeFrame = var6;
-            this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(this.activeFrame), this.rotated);
+            System.out.println("Uploading frame: " + this.activeFrame);
+            TextureUtil.upload((int[])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
         }
     }
 }

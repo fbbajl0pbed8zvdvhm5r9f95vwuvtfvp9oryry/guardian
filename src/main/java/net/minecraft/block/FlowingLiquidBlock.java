@@ -33,51 +33,51 @@ public class FlowingLiquidBlock extends LiquidBlock {
         }
 
         boolean var8 = true;
+        int var9 = this.getTickRate(var1);
         if (var6 > 0) {
-            int var9 = -100;
+            int var10 = -100;
             this.adjacentSources = 0;
-            var9 = this.getLowestDepth(var1, var2 - 1, var3, var4, var9);
-            var9 = this.getLowestDepth(var1, var2 + 1, var3, var4, var9);
-            var9 = this.getLowestDepth(var1, var2, var3, var4 - 1, var9);
-            var9 = this.getLowestDepth(var1, var2, var3, var4 + 1, var9);
-            int var10 = var9 + var7;
-            if (var10 >= 8 || var9 < 0) {
-                var10 = -1;
+            var10 = this.getLowestDepth(var1, var2 - 1, var3, var4, var10);
+            var10 = this.getLowestDepth(var1, var2 + 1, var3, var4, var10);
+            var10 = this.getLowestDepth(var1, var2, var3, var4 - 1, var10);
+            var10 = this.getLowestDepth(var1, var2, var3, var4 + 1, var10);
+            int var11 = var10 + var7;
+            if (var11 >= 8 || var10 < 0) {
+                var11 = -1;
             }
 
             if (this.getLiquidState(var1, var2, var3 + 1, var4) >= 0) {
-                int var11 = this.getLiquidState(var1, var2, var3 + 1, var4);
-                if (var11 >= 8) {
-                    var10 = var11;
+                int var12 = this.getLiquidState(var1, var2, var3 + 1, var4);
+                if (var12 >= 8) {
+                    var11 = var12;
                 } else {
-                    var10 = var11 + 8;
+                    var11 = var12 + 8;
                 }
             }
 
             if (this.adjacentSources >= 2 && this.material == Material.WATER) {
                 if (var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
-                    var10 = 0;
+                    var11 = 0;
                 } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockMetadata(var2, var3 - 1, var4) == 0) {
-                    var10 = 0;
+                    var11 = 0;
                 }
             }
 
-            if (this.material == Material.LAVA && var6 < 8 && var10 < 8 && var10 > var6 && var5.nextInt(4) != 0) {
-                var10 = var6;
-                var8 = false;
+            if (this.material == Material.LAVA && var6 < 8 && var11 < 8 && var11 > var6 && var5.nextInt(4) != 0) {
+                var9 *= 4;
             }
 
-            if (var10 == var6) {
+            if (var11 == var6) {
                 if (var8) {
                     this.convertToSource(var1, var2, var3, var4);
                 }
             } else {
-                var6 = var10;
+                var6 = var11;
                 if (var6 < 0) {
                     var1.removeBlock(var2, var3, var4);
                 } else {
                     var1.setBlockMetadata(var2, var3, var4, var6, 2);
-                    var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+                    var1.scheduleTick(var2, var3, var4, this.id, var9);
                     var1.updateNeighbors(var2, var3, var4, this.id);
                 }
             }
@@ -98,30 +98,30 @@ public class FlowingLiquidBlock extends LiquidBlock {
                 this.spreadTo(var1, var2, var3 - 1, var4, var6 + 8);
             }
         } else if (var6 >= 0 && (var6 == 0 || this.isLiquidBlocking(var1, var2, var3 - 1, var4))) {
-            boolean[] var16 = this.getSpread(var1, var2, var3, var4);
-            int var17 = var6 + var7;
+            boolean[] var17 = this.getSpread(var1, var2, var3, var4);
+            int var18 = var6 + var7;
             if (var6 >= 8) {
-                var17 = 1;
+                var18 = 1;
             }
 
-            if (var17 >= 8) {
+            if (var18 >= 8) {
                 return;
             }
 
-            if (var16[0]) {
-                this.spreadTo(var1, var2 - 1, var3, var4, var17);
+            if (var17[0]) {
+                this.spreadTo(var1, var2 - 1, var3, var4, var18);
             }
 
-            if (var16[1]) {
-                this.spreadTo(var1, var2 + 1, var3, var4, var17);
+            if (var17[1]) {
+                this.spreadTo(var1, var2 + 1, var3, var4, var18);
             }
 
-            if (var16[2]) {
-                this.spreadTo(var1, var2, var3, var4 - 1, var17);
+            if (var17[2]) {
+                this.spreadTo(var1, var2, var3, var4 - 1, var18);
             }
 
-            if (var16[3]) {
-                this.spreadTo(var1, var2, var3, var4 + 1, var17);
+            if (var17[3]) {
+                this.spreadTo(var1, var2, var3, var4 + 1, var18);
             }
         }
     }
@@ -281,7 +281,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
     @Override
     public boolean acceptsImmediateTicks() {
-        return false;
+        return true;
     }
 }
 

@@ -2619,7 +2619,7 @@ public abstract class World implements WorldView {
 
     public PlayerEntity getPlayer(String var1) {
         for (int var2 = 0; var2 < this.players.size(); var2++) {
-            if (var1.equals(((PlayerEntity)this.players.get(var2)).name)) {
+            if (var1.equals(((PlayerEntity)this.players.get(var2)).getSourceName())) {
                 return (PlayerEntity)this.players.get(var2);
             }
         }

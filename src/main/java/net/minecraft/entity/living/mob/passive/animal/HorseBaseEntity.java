@@ -1,11 +1,11 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -21,7 +21,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -33,28 +32,28 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 
 public class HorseBaseEntity extends AnimalEntity {
-    public static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute("Jump Strength", 0.7, 0.0, 2.0);
-    public static final EntityAttribute SPEED_ATTRIBUTE = new RangedEntityAttribute("Speed", 0.9, 0.1, 2.0);
+    private static final EntityFilter BREED_FILTER = new HorseBaseEntity__3531475();
+    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute("Jump Strength", 0.7, 0.0, 2.0);
+    private static final EntityAttribute SPEED_ATTRIBUTE = new RangedEntityAttribute("Speed", 0.9, 0.1, 2.0);
     private static final String[] HORSE_ARMOR_TEXTURE_PATHS = new String[]{
-        null, "/mob/horse/armor_metal.png", "/mob/horse/armor_gold.png", "/mob/horse/armor_diamond.png", "/mob/horse/armor_chrystal.png"
+        null, "mob/horse/armor_metal.png", "mob/horse/armor_gold.png", "mob/horse/armor_diamond.png"
     };
-    private static final String[] HORSE_ARMOR_HASHES = new String[]{"", "meo", "goo", "dio", "cho"};
-    private static final int[] HORSE_ARMOR_PROTECTION = new int[]{0, 5, 7, 11, 13};
+    private static final String[] HORSE_ARMOR_HASHES = new String[]{"", "meo", "goo", "dio"};
+    private static final int[] HORSE_ARMOR_PROTECTION = new int[]{0, 5, 7, 11};
     private static final String[] HORSE_VARIANT_TEXTURE_PATHS = new String[]{
-        "/mob/horse/horse_white.png",
-        "/mob/horse/horse_creamy.png",
-        "/mob/horse/horse_chestnut.png",
-        "/mob/horse/horse_brown.png",
-        "/mob/horse/horse_black.png",
-        "/mob/horse/horse_gray.png",
-        "/mob/horse/horse_darkbrown.png"
+        "mob/horse/horse_white.png",
+        "mob/horse/horse_creamy.png",
+        "mob/horse/horse_chestnut.png",
+        "mob/horse/horse_brown.png",
+        "mob/horse/horse_black.png",
+        "mob/horse/horse_gray.png",
+        "mob/horse/horse_darkbrown.png"
     };
     private static final String[] HORSE_VARIANT_HASHES = new String[]{"hwh", "hcr", "hch", "hbr", "hbl", "hgr", "hdb"};
     private static final String[] HORSE_MARKINGS_TEXTURE_PATHS = new String[]{
-        null, "/mob/horse/mark_white.png", "/mob/horse/mark_whitefield.png", "/mob/horse/mark_whitedots.png", "/mob/horse/mark_blackdots.png"
+        null, "mob/horse/mark_white.png", "mob/horse/mark_whitefield.png", "mob/horse/mark_whitedots.png", "mob/horse/mark_blackdots.png"
     };
     private static final String[] HORSE_MARKINGS_HASHES = new String[]{"", "wo_", "wmo", "wdo", "bdo"};
     private int eatingGrassTicks;
@@ -63,7 +62,6 @@ public class HorseBaseEntity extends AnimalEntity {
     public int type;
     public int cooldown;
     protected boolean inAir;
-    public LivingEntity f_4460037;
     public AnimalInventory inventory;
     public ItemStack f_5690457;
     private boolean hasBred;
@@ -84,7 +82,6 @@ public class HorseBaseEntity extends AnimalEntity {
         this.setSize(1.4F, 1.6F);
         this.immuneToFire = false;
         this.setHasChest(false);
-        this.f_4460037 = null;
         this.movementSpeed = 0.23F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
@@ -203,11 +200,6 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     @Override
-    protected boolean canDespawn() {
-        return !this.isTame();
-    }
-
-    @Override
     public boolean isTameable() {
         return this.isTame() && super.isTameable();
     }
@@ -266,13 +258,7 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     public int addTemper(int var1) {
-        int var2 = this.getTemper() + var1;
-        if (var2 < 0) {
-            var2 = 0;
-        } else if (var2 > this.getMaxTemper()) {
-            var2 = this.getMaxTemper();
-        }
-
+        int var2 = MathHelper.clamp(this.getTemper() + var1, 0, this.getMaxTemper());
         this.setTemper(var2);
         return var2;
     }
@@ -280,11 +266,10 @@ public class HorseBaseEntity extends AnimalEntity {
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         Entity var3 = var1.getAttacker();
-        if (this.rider != null && var3 == this.rider) {
+        if (this.rider != null && var3.equals(this.rider)) {
             return false;
         } else if (var3 instanceof WolfEntity) {
-            PathFinderMobEntity var4 = (PathFinderMobEntity)var3;
-            var4.setWalkTarget(null);
+            ((WolfEntity)var3).setWalkTarget(null);
             return false;
         } else {
             return super.takeDamage(var1, var2);
@@ -304,7 +289,7 @@ public class HorseBaseEntity extends AnimalEntity {
     public boolean getSpawnBiome() {
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.z);
-        Biome var3 = this.world.getBiome(var1, var2);
+        this.world.getBiome(var1, var2);
         return true;
     }
 
@@ -313,32 +298,25 @@ public class HorseBaseEntity extends AnimalEntity {
             int var1 = this.getArmorTier();
             if (var1 != 0) {
                 this.world.playSound(this, "armoroff", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
-            }
+                Item var2;
+                if (var1 == 3) {
+                    var2 = Item.DIAMOND_HORSE_ARMOR;
+                } else if (var1 == 2) {
+                    var2 = Item.GOLDEN_HORSE_ARMOR;
+                } else {
+                    var2 = Item.IRON_HORSE_ARMOR;
+                }
 
-            if (var1 == 1) {
-                ItemEntity var2 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Item.IRON_HORSE_ARMOR, 1));
-                var2.pickUpDelay = 10;
-                this.world.addEntity(var2);
-            }
-
-            if (var1 == 2) {
-                ItemEntity var3 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Item.GOLDEN_HORSE_ARMOR, 1));
+                ItemEntity var3 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(var2, 1));
                 var3.pickUpDelay = 10;
                 this.world.addEntity(var3);
+                this.setArmorTier(0);
             }
-
-            if (var1 == 3) {
-                ItemEntity var4 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Item.DIAMOND_HORSE_ARMOR, 1));
-                var4.pickUpDelay = 10;
-                this.world.addEntity(var4);
-            }
-
-            this.setArmorTier(0);
         }
     }
 
     public void dropChest() {
-        if (this.canHaveChest() && this.hasChest() && !this.world.isMultiplayer) {
+        if (!this.world.isMultiplayer && this.canHaveChest() && this.hasChest()) {
             ItemEntity var1 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Block.CHEST, 1));
             float var2 = 0.05F;
             var1.velocityX = (float)this.world.random.nextGaussian() * var2;
@@ -356,10 +334,10 @@ public class HorseBaseEntity extends AnimalEntity {
 
     @Override
     protected void takeFallDamage(float var1) {
-        int var2 = (int)Math.ceil(var1 * 0.5F - 3.0F);
+        int var2 = MathHelper.ceil(var1 * 0.5F - 3.0F);
         if (var2 > 0) {
             this.takeDamage(DamageSource.FALL, var2);
-            if (this.rider != null && var2 > 0) {
+            if (this.rider != null) {
                 this.rider.takeDamage(DamageSource.FALL, var2);
             }
 
@@ -383,22 +361,18 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     protected HorseBaseEntity findNearestEntity(Entity var1, double var2) {
-        double var4 = -1.0;
-        HorseBaseEntity var6 = null;
-        List var7 = this.world.getEntities(var1, var1.shape.expanded(var2, var2, var2));
+        double var4 = Double.MAX_VALUE;
+        Entity var6 = null;
 
-        for (int var8 = 0; var8 < var7.size(); var8++) {
-            Entity var9 = (Entity)var7.get(var8);
-            if (var9 instanceof HorseBaseEntity && (!(var9 instanceof HorseBaseEntity) || ((HorseBaseEntity)var9).isBred())) {
-                double var10 = var9.squaredDistanceTo(var1.x, var1.y, var1.z);
-                if ((var2 < 0.0 || var10 < var2 * var2) && (var4 == -1.0 || var10 < var4)) {
-                    var4 = var10;
-                    var6 = (HorseBaseEntity)var9;
-                }
+        for (Entity var9 : this.world.getEntities(var1, var1.shape.expanded(var2, var2, var2), BREED_FILTER)) {
+            double var10 = var9.squaredDistanceTo(var1.x, var1.y, var1.z);
+            if (var10 < var4) {
+                var6 = var9;
+                var4 = var10;
             }
         }
 
-        return var6;
+        return (HorseBaseEntity)var6;
     }
 
     public double getCustomJumpStrength() {
@@ -617,7 +591,7 @@ public class HorseBaseEntity extends AnimalEntity {
                 var3 = true;
             }
 
-            if (!var3 && this.acceptsFoodFromPassenger() && !this.isSaddled() && var2.id == Item.HORSE_SADDLE.id) {
+            if (!var3 && this.acceptsFoodFromPassenger() && !this.isSaddled() && var2.id == Item.SADDLE.id) {
                 this.setSaddled(true);
                 var3 = true;
             }
@@ -641,34 +615,25 @@ public class HorseBaseEntity extends AnimalEntity {
 
     @Environment(EnvType.CLIENT)
     private void updateTexturePaths() {
-        this.baseTexturePath = "";
+        this.baseTexturePath = "horse/";
         this.armoredTexturePaths[0] = this.armoredTexturePaths[1] = this.armoredTexturePaths[2] = null;
         int var1 = this.getType();
         int var2 = this.getVariant();
-        int var3 = this.getArmorTier();
         if (var1 == 0) {
-            int var4 = var2 & 0xFF;
-            int var5 = (var2 & 0xFF00) >> 8;
-            this.armoredTexturePaths[0] = HORSE_VARIANT_TEXTURE_PATHS[var4];
-            this.baseTexturePath = this.baseTexturePath + HORSE_VARIANT_HASHES[var4];
-            this.armoredTexturePaths[1] = HORSE_MARKINGS_TEXTURE_PATHS[var5];
-            this.baseTexturePath = this.baseTexturePath + HORSE_MARKINGS_HASHES[var5];
+            int var3 = var2 & 0xFF;
+            int var4 = (var2 & 0xFF00) >> 8;
+            this.armoredTexturePaths[0] = HORSE_VARIANT_TEXTURE_PATHS[var3];
+            this.baseTexturePath = this.baseTexturePath + HORSE_VARIANT_HASHES[var3];
+            this.armoredTexturePaths[1] = HORSE_MARKINGS_TEXTURE_PATHS[var4];
+            this.baseTexturePath = this.baseTexturePath + HORSE_MARKINGS_HASHES[var4];
         } else {
             this.armoredTexturePaths[0] = this.getTexture();
             this.baseTexturePath = this.baseTexturePath + "_" + var1 + "_";
         }
 
-        this.armoredTexturePaths[2] = HORSE_ARMOR_TEXTURE_PATHS[var3];
-        this.baseTexturePath = this.baseTexturePath + HORSE_ARMOR_HASHES[var3];
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getBaseTexturePath() {
-        if (this.baseTexturePath == null) {
-            this.updateTexturePaths();
-        }
-
-        return this.baseTexturePath;
+        int var5 = this.getArmorTier();
+        this.armoredTexturePaths[2] = HORSE_ARMOR_TEXTURE_PATHS[var5];
+        this.baseTexturePath = this.baseTexturePath + HORSE_ARMOR_HASHES[var5];
     }
 
     @Environment(EnvType.CLIENT)
@@ -683,18 +648,22 @@ public class HorseBaseEntity extends AnimalEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
+        if (this.hasArmor()) {
+            return this.texture;
+        }
+
         switch (this.getType()) {
             case 0:
             default:
-                return "/mob/horse/horse_white.png";
+                return "mob/horse/horse_white.png";
             case 1:
-                return "/mob/horse/donkey.png";
+                return "mob/horse/donkey.png";
             case 2:
-                return "/mob/horse/mule.png";
+                return "mob/horse/mule.png";
             case 3:
-                return "/mob/horse/undead.png";
+                return "mob/horse/undead.png";
             case 4:
-                return "/mob/horse/skeleton.png";
+                return "mob/horse/skeleton.png";
         }
     }
 
@@ -749,10 +718,6 @@ public class HorseBaseEntity extends AnimalEntity {
             this.setType();
         }
 
-        if (this.getType() == 3 && this.isOldEnoughForBreeding() && this.random.nextInt(20) == 0 && this.world.isMultiplayer) {
-            this.m_5419718();
-        }
-
         super.mobTick();
         if (!this.world.isMultiplayer) {
             if (this.random.nextInt(300) == 0 && this.deathTicks == 0) {
@@ -768,7 +733,7 @@ public class HorseBaseEntity extends AnimalEntity {
                 this.setEatingHay(false);
             }
 
-            if (this.isBred() && !this.isOldEnoughForBreeding() && this.f_4460037 == null && !this.isEatingHay()) {
+            if (this.isBred() && !this.isOldEnoughForBreeding() && !this.isEatingHay()) {
                 HorseBaseEntity var1 = this.findNearestEntity(this, 16.0);
                 if (var1 != null && this.squaredDistanceTo(var1) > 4.0) {
                     Path var2 = this.world.findPath(this, var1, 16.0F, true, false, false, true);
@@ -802,10 +767,6 @@ public class HorseBaseEntity extends AnimalEntity {
 
         if (this.cooldown > 0) {
             this.cooldown++;
-            if (this.cooldown < 150 && this.cooldown % 2 == 0 && this.world.isMultiplayer) {
-                this.m_3217458();
-            }
-
             if (this.cooldown > 300) {
                 this.cooldown = 0;
             }
@@ -874,10 +835,6 @@ public class HorseBaseEntity extends AnimalEntity {
             && this.getHealth() >= this.getMaxHealth();
     }
 
-    public boolean m_1861615() {
-        return true;
-    }
-
     @Override
     public void remove() {
         if (this.world.isMultiplayer || !this.isTame() && !this.isBred() || !(this.getHealth() > 0.0F)) {
@@ -928,7 +885,7 @@ public class HorseBaseEntity extends AnimalEntity {
 
     private void dropSaddle(HorseBaseEntity var1, World var2) {
         if (var1.isSaddled() && !var2.isMultiplayer) {
-            ItemEntity var3 = new ItemEntity(var2, var1.x, var1.y, var1.z, new ItemStack(Item.HORSE_SADDLE, 1));
+            ItemEntity var3 = new ItemEntity(var2, var1.x, var1.y, var1.z, new ItemStack(Item.SADDLE, 1));
             float var4 = 0.05F;
             var3.velocityX = (float)var2.random.nextGaussian() * var4;
             var3.velocityY = (float)var2.random.nextGaussian() * var4 + 0.2F;
@@ -947,23 +904,23 @@ public class HorseBaseEntity extends AnimalEntity {
             for (int var6 = 0; var6 < var2.getSize(); var6++) {
                 ItemStack var7 = var2.getItem(var6);
                 if (var7 != null) {
-                    float var8 = var1.world.random.nextFloat() * 0.8F + 0.1F;
-                    float var9 = var1.world.random.nextFloat() * 0.8F + 0.1F;
-                    float var10 = var1.world.random.nextFloat() * 0.8F + 0.1F;
+                    float var8 = this.world.random.nextFloat() * 0.8F + 0.1F;
+                    float var9 = this.world.random.nextFloat() * 0.8F + 0.1F;
+                    float var10 = this.world.random.nextFloat() * 0.8F + 0.1F;
                     float var11 = 0.05F;
 
                     while (var7.size > 0) {
-                        int var12 = var1.world.random.nextInt(21) + 10;
+                        int var12 = this.world.random.nextInt(21) + 10;
                         if (var12 > var7.size) {
                             var12 = var7.size;
                         }
 
                         var7.size -= var12;
-                        ItemEntity var13 = new ItemEntity(var1.world, var3 + var8, var4 + var9, var5 + var10, new ItemStack(var7.id, var12, var7.getMetadata()));
-                        var13.velocityX = (float)var1.world.random.nextGaussian() * var11;
-                        var13.velocityY = (float)var1.world.random.nextGaussian() * var11 + 0.2F;
-                        var13.velocityZ = (float)var1.world.random.nextGaussian() * var11;
-                        var1.world.addEntity(var13);
+                        ItemEntity var13 = new ItemEntity(this.world, var3 + var8, var4 + var9, var5 + var10, new ItemStack(var7.id, var12, var7.getMetadata()));
+                        var13.velocityX = (float)this.world.random.nextGaussian() * var11;
+                        var13.velocityY = (float)this.world.random.nextGaussian() * var11 + 0.2F;
+                        var13.velocityZ = (float)this.world.random.nextGaussian() * var11;
+                        this.world.addEntity(var13);
                     }
                 }
             }
@@ -971,14 +928,14 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     public boolean bondWithPlayer(PlayerEntity var1) {
-        this.setOwnerName(var1.name);
+        this.setOwnerName(var1.getSourceName());
         this.setTame(true);
         return true;
     }
 
     @Override
     public void moveRelative(float var1, float var2) {
-        if (this.m_1861615() && this.rider != null && this.isSaddled()) {
+        if (this.rider != null && this.isSaddled()) {
             this.lastYaw = this.yaw = this.rider.yaw;
             this.pitch = this.rider.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
@@ -1130,8 +1087,8 @@ public class HorseBaseEntity extends AnimalEntity {
         }
 
         if (var6 == 0) {
-            int var7 = 0;
             int var8 = this.random.nextInt(9);
+            int var7;
             if (var8 < 4) {
                 var7 = this.getVariant() & 0xFF;
             } else if (var8 < 8) {
@@ -1153,55 +1110,39 @@ public class HorseBaseEntity extends AnimalEntity {
         }
 
         var3.setType(var6);
-        double var15 = this.getAttribute(EntityAttributes.MAX_HEALTH).getBase()
+        double var14 = this.getAttribute(EntityAttributes.MAX_HEALTH).getBase()
             + var1.getAttribute(EntityAttributes.MAX_HEALTH).getBase()
             + this.getChildHealthBonus();
-        var3.getAttribute(EntityAttributes.MAX_HEALTH).setBase(var15 * 0.3333);
-        double var16 = this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).getBase()
+        var3.getAttribute(EntityAttributes.MAX_HEALTH).setBase(var14 / 3.0);
+        double var15 = this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).getBase()
             + var1.getAttribute(JUMP_STRENGTH_ATTRIBUTE).getBase()
             + this.getChildJumpStrengthBonus();
-        var3.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(var16 * 0.3333);
+        var3.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(var15 / 3.0);
         double var11 = this.getAttribute(SPEED_ATTRIBUTE).getBase() + var1.getAttribute(SPEED_ATTRIBUTE).getBase() + this.getMovementSpeedBonus();
-        var3.getAttribute(SPEED_ATTRIBUTE).setBase(var11 * 0.3333);
-        System.out
-            .println(
-                "mh: "
-                    + this.getAttribute(EntityAttributes.MAX_HEALTH).getBase()
-                    + ", js: "
-                    + this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).getBase()
-                    + ", sp: "
-                    + this.getAttribute(SPEED_ATTRIBUTE).getBase()
-            );
+        var3.getAttribute(SPEED_ATTRIBUTE).setBase(var11 / 3.0);
         return var3;
-    }
-
-    public void m_3217458() {
-    }
-
-    public void m_5419718() {
     }
 
     @Override
     public void initialize() {
         super.initialize();
-        int var1 = this.random.nextInt(10);
-        if (var1 == 0) {
+        if (this.random.nextInt(10) == 0) {
             this.setType(1);
         } else {
             this.setType(0);
-            int var2 = this.random.nextInt(7);
-            int var3 = this.random.nextInt(5);
-            this.setVariant(var2 | var3 << 8);
+            int var1 = this.random.nextInt(7);
+            int var2 = this.random.nextInt(5);
+            this.setVariant(var1 | var2 << 8);
         }
 
         if (this.random.nextInt(5) == 0) {
             this.setBreedingAge(-24000);
         }
 
-        int var4 = this.getType();
-        if (var4 != 4 && var4 != 3) {
+        int var3 = this.getType();
+        if (var3 != 4 && var3 != 3) {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(this.getChildHealthBonus());
-            if (var4 == 0) {
+            if (var3 == 0) {
                 this.getAttribute(SPEED_ATTRIBUTE).setBase(this.getMovementSpeedBonus());
             } else {
                 this.getAttribute(SPEED_ATTRIBUTE).setBase(0.7);
@@ -1214,6 +1155,11 @@ public class HorseBaseEntity extends AnimalEntity {
         this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(this.getChildJumpStrengthBonus());
         this.setHealth(this.getMaxHealth());
         this.setMountHealth(this.getMaxHealth());
+    }
+
+    @Override
+    protected boolean aiEnabled() {
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1231,11 +1177,6 @@ public class HorseBaseEntity extends AnimalEntity {
         return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * var1;
     }
 
-    @Override
-    protected boolean aiEnabled() {
-        return true;
-    }
-
     public void setJumpStrength(int var1) {
         if (var1 < 0) {
             var1 = 0;
@@ -1251,12 +1192,24 @@ public class HorseBaseEntity extends AnimalEntity {
         }
     }
 
+    @Override
+    public void updateRiderPositon() {
+        super.updateRiderPositon();
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float var1 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
+            float var2 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+            float var3 = 0.7F * this.lastAngryAnimationProgress;
+            float var4 = 0.15F * this.lastAngryAnimationProgress;
+            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
+            if (this.rider instanceof LivingEntity) {
+                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     protected void addTamingParticles(boolean var1) {
-        String var2 = "heart";
-        if (!var1) {
-            var2 = "smoke";
-        }
+        String var2 = var1 ? "heart" : "smoke";
 
         for (int var3 = 0; var3 < 7; var3++) {
             double var4 = this.random.nextGaussian() * 0.02;
@@ -1287,23 +1240,8 @@ public class HorseBaseEntity extends AnimalEntity {
         }
     }
 
-    @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float var1 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-            float var2 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
-            float var3 = 0.7F * this.lastAngryAnimationProgress;
-            float var4 = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
-            }
-        }
-    }
-
     private float getChildHealthBonus() {
-        return 15.0F + (this.random.nextInt(8) + this.random.nextInt(9));
+        return 15.0F + this.random.nextInt(8) + this.random.nextInt(9);
     }
 
     private double getChildJumpStrengthBonus() {

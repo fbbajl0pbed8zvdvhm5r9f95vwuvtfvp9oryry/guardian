@@ -173,7 +173,7 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2896);
         GL11.glEnable(32826);
         GL11.glEnable(2903);
-        this.minecraft.textureManager.bind("/terrain.png");
+        this.minecraft.getTextureManager().bind("terrain.png");
         int var10 = var4 + 288 >> 4;
         int var11 = var5 + 288 >> 4;
         int var12 = (var4 + 288) % 16;
@@ -265,7 +265,7 @@ public class AchievementsScreen extends Screen {
                     GL11.glColor4f(var47, var47, var47, 1.0F);
                 }
 
-                this.minecraft.textureManager.bind("/achievement/bg.png");
+                this.minecraft.getTextureManager().bind("achievement/bg.png");
                 int var48 = var8 + var41;
                 int var51 = var9 + var43;
                 if (var38.isChallenge()) {
@@ -282,7 +282,7 @@ public class AchievementsScreen extends Screen {
 
                 GL11.glEnable(2896);
                 GL11.glEnable(2884);
-                var33.renderGuiItemWithEnchantmentGlint(this.minecraft.textRenderer, this.minecraft.textureManager, var38.icon, var48 + 3, var51 + 3);
+                var33.renderGuiItemWithEnchantmentGlint(this.minecraft.textRenderer, this.minecraft.getTextureManager(), var38.icon, var48 + 3, var51 + 3);
                 GL11.glDisable(2896);
                 if (!this.stats.hasParentAchievement(var38)) {
                     var33.useCustomDisplayColor = true;
@@ -305,7 +305,7 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2929);
         GL11.glEnable(3042);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind("/achievement/bg.png");
+        this.minecraft.getTextureManager().bind("achievement/bg.png");
         this.drawTexture(var6, var7, 0, 0, this.iconWidth, this.iconHeight);
         GL11.glPopMatrix();
         this.drawOffset = 0.0F;

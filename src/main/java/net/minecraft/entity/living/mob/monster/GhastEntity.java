@@ -27,7 +27,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     public GhastEntity(World var1) {
         super(var1);
-        this.texture = "/mob/ghast.png";
+        this.texture = "mob/ghast.png";
         this.setSize(4.0F, 4.0F);
         this.immuneToFire = true;
         this.xpDrop = 5;
@@ -62,7 +62,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     public void tick() {
         super.tick();
         byte var1 = this.syncedData.getByte(16);
-        this.texture = var1 == 1 ? "/mob/ghast_fire.png" : "/mob/ghast.png";
+        this.texture = var1 == 1 ? "mob/ghast_fire.png" : "mob/ghast.png";
     }
 
     @Override

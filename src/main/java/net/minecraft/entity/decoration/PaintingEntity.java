@@ -3,6 +3,8 @@ package net.minecraft.entity.decoration;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -82,7 +84,14 @@ public class PaintingEntity extends DecorationEntity {
     }
 
     @Override
-    public void onAttack() {
+    public void onAttack(Entity var1) {
+        if (var1 instanceof PlayerEntity) {
+            PlayerEntity var2 = (PlayerEntity)var1;
+            if (var2.abilities.creativeMode) {
+                return;
+            }
+        }
+
         this.dropItem(new ItemStack(Item.PAINTING), 0.0F);
     }
 }

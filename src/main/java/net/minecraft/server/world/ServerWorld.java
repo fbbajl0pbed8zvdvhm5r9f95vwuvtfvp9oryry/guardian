@@ -119,61 +119,51 @@ public class ServerWorld extends World {
 
     @Override
     public void tick() {
-        if (!this.m_9087938()) {
-            if (this.players.isEmpty()) {
-                if (this.idleTimeout < Integer.MAX_VALUE) {
-                    this.idleTimeout++;
-                }
-            } else {
-                this.resetIdleTimeout();
-            }
-
-            super.tick();
-            if (this.getData().isHardcore() && this.difficulty < 3) {
-                this.difficulty = 3;
-            }
-
-            this.dimension.biomeSource.tick();
-            if (this.canSkipNight()) {
-                boolean var1 = false;
-                if (this.spawnAnimals && this.difficulty >= 1) {
-                }
-
-                if (!var1) {
-                    long var2 = this.data.getTimeOfDay() + 24000L;
-                    this.data.setTimeOfDay(var2 - var2 % 24000L);
-                    this.wakeSleepingPlayers();
-                }
-            }
-
-            this.profiler.push("mobSpawner");
-            if (this.getGameRules().getBoolean("doMobSpawning")) {
-                NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
-            }
-
-            this.profiler.swap("chunkSource");
-            this.chunkSource.tick();
-            int var4 = this.calculateAmbientDarkness(1.0F);
-            if (var4 != this.ambientDarkness) {
-                this.ambientDarkness = var4;
-            }
-
-            this.data.setTime(this.data.getTime() + 1L);
-            this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
-            this.profiler.swap("tickPending");
-            this.doScheduledTicks(false);
-            this.profiler.swap("tickTiles");
-            this.tickChunks();
-            this.profiler.swap("chunkMap");
-            this.chunkMap.tick();
-            this.profiler.swap("village");
-            this.villages.tick();
-            this.villageSiege.tick();
-            this.profiler.swap("portalForcer");
-            this.portalForcer.tick(this.getTime());
-            this.profiler.pop();
-            this.doBlockEvents();
+        super.tick();
+        if (this.getData().isHardcore() && this.difficulty < 3) {
+            this.difficulty = 3;
         }
+
+        this.dimension.biomeSource.tick();
+        if (this.canSkipNight()) {
+            boolean var1 = false;
+            if (this.spawnAnimals && this.difficulty >= 1) {
+            }
+
+            if (!var1) {
+                long var2 = this.data.getTimeOfDay() + 24000L;
+                this.data.setTimeOfDay(var2 - var2 % 24000L);
+                this.wakeSleepingPlayers();
+            }
+        }
+
+        this.profiler.push("mobSpawner");
+        if (this.getGameRules().getBoolean("doMobSpawning")) {
+            NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
+        }
+
+        this.profiler.swap("chunkSource");
+        this.chunkSource.tick();
+        int var4 = this.calculateAmbientDarkness(1.0F);
+        if (var4 != this.ambientDarkness) {
+            this.ambientDarkness = var4;
+        }
+
+        this.data.setTime(this.data.getTime() + 1L);
+        this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
+        this.profiler.swap("tickPending");
+        this.doScheduledTicks(false);
+        this.profiler.swap("tickTiles");
+        this.tickChunks();
+        this.profiler.swap("chunkMap");
+        this.chunkMap.tick();
+        this.profiler.swap("village");
+        this.villages.tick();
+        this.villageSiege.tick();
+        this.profiler.swap("portalForcer");
+        this.portalForcer.tick(this.getTime());
+        this.profiler.pop();
+        this.doBlockEvents();
     }
 
     public Biome__SpawnEntry pickSpawnEntry(MobCategory var1, int var2, int var3, int var4) {
@@ -343,6 +333,7 @@ public class ServerWorld extends World {
         byte var8 = 0;
         if (this.doTicksImmediately && var4 > 0) {
             if (Block.BY_ID[var4].acceptsImmediateTicks()) {
+                var8 = 8;
                 if (this.isAreaLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
                     int var9 = this.getBlock(var7.x, var7.y, var7.z);
                     if (var9 == var7.block && var9 > 0) {
@@ -383,15 +374,17 @@ public class ServerWorld extends World {
         }
     }
 
-    public boolean m_9087938() {
-        return this.players.isEmpty() && this.idleTimeout >= 1200;
-    }
-
     @Override
     public void tickEntities() {
-        if (!this.m_9087938()) {
-            super.tickEntities();
+        if (this.players.isEmpty()) {
+            if (this.idleTimeout++ >= 1200) {
+                return;
+            }
+        } else {
+            this.resetIdleTimeout();
         }
+
+        super.tickEntities();
     }
 
     public void resetIdleTimeout() {

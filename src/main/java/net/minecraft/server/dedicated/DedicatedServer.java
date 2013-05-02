@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 13w17a");
+        this.getLogger().info("Starting minecraft server version 13w18a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -333,7 +333,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        if (this.getPlayerManager().isOp(var5.name)) {
+        if (this.getPlayerManager().isOp(var5.getSourceName())) {
             return false;
         }
 
@@ -346,6 +346,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         int var8 = MathHelper.abs(var4 - var6.z);
         int var9 = Math.max(var7, var8);
         return var9 <= this.getSpawnProtectionRadius();
+    }
+
+    @Override
+    public int getOpPermissionLevel() {
+        return this.properties.getInt("op-permission-level", 4);
     }
 }
 

@@ -2,11 +2,14 @@ package net.minecraft.entity.decoration;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import net.minecraft.world.map.SavedMapData;
 
 public class ItemFrameEntity extends DecorationEntity {
     private float setDropChance = 1.0F;
@@ -45,14 +48,31 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
-    public void onAttack() {
-        this.dropItem(new ItemStack(Item.ITEM_FRAME), 0.0F);
-        ItemStack var1 = this.getDisplayItem();
-        if (var1 != null && this.random.nextFloat() < this.setDropChance) {
-            var1 = var1.copy();
-            var1.setItemFrame(null);
-            this.dropItem(var1, 0.0F);
+    public void onAttack(Entity var1) {
+        ItemStack var2 = this.getDisplayItem();
+        if (var1 instanceof PlayerEntity) {
+            PlayerEntity var3 = (PlayerEntity)var1;
+            if (var3.abilities.creativeMode) {
+                this.removeItem(var2);
+                return;
+            }
         }
+
+        this.dropItem(new ItemStack(Item.ITEM_FRAME), 0.0F);
+        if (var2 != null && this.random.nextFloat() < this.setDropChance) {
+            var2 = var2.copy();
+            this.removeItem(var2);
+            this.dropItem(var2, 0.0F);
+        }
+    }
+
+    private void removeItem(ItemStack var1) {
+        if (var1.id == Item.FILLED_MAP.id) {
+            SavedMapData var2 = ((FilledMapItem)var1.getItem()).getSavedMapData(var1, this.world);
+            var2.decorations.remove("frame-" + this.networkId);
+        }
+
+        var1.setItemFrame(null);
     }
 
     public ItemStack getDisplayItem() {

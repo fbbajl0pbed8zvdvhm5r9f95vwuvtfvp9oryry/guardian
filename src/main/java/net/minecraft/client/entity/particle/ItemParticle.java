@@ -3,23 +3,22 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemParticle extends Particle {
-    public ItemParticle(World var1, double var2, double var4, double var6, Item var8, TextureManager var9) {
+    public ItemParticle(World var1, double var2, double var4, double var6, Item var8) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.setTexture(var9, var8.getSprite(0));
+        this.setTexture(var8.getSprite(0));
         this.red = this.green = this.blue = 1.0F;
         this.gravity = Block.SNOW.gravity;
         this.size /= 2.0F;
     }
 
-    public ItemParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, TextureManager var15) {
-        this(var1, var2, var4, var6, var14, var15);
+    public ItemParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14) {
+        this(var1, var2, var4, var6, var14);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;

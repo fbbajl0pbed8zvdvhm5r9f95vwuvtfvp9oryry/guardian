@@ -3,7 +3,6 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.world.World;
 
@@ -11,12 +10,10 @@ import net.minecraft.world.World;
 public class BlockParticle extends Particle {
     private Block block;
 
-    public BlockParticle(
-        World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15, int var16, TextureManager var17
-    ) {
+    public BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.block = var14;
-        this.setTexture(var17, var14.getSprite(0, var16));
+        this.setTexture(var14.getSprite(0, var15));
         this.gravity = var14.gravity;
         this.red = this.green = this.blue = 0.6F;
         this.size /= 2.0F;

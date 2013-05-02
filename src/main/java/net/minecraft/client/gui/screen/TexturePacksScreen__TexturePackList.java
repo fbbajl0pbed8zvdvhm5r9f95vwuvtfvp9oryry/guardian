@@ -27,13 +27,16 @@ class TexturePacksScreen__TexturePackList extends ListWidget {
         List var3 = TexturePacksScreen.m_8557662(this.f_4093489).texturePacks.getAvailable();
 
         try {
-            TexturePacksScreen.m_3967972(this.f_4093489).texturePacks.select((TexturePack)var3.get(var1));
-            TexturePacksScreen.m_9269183(this.f_4093489).textureManager.reload();
+            TexturePack var4 = (TexturePack)var3.get(var1);
+            TexturePacksScreen.m_3967972(this.f_4093489).texturePacks.select(var4);
+            TexturePacksScreen.m_9269183(this.f_4093489).getTextureManager().reload(var4);
             TexturePacksScreen.m_7234846(this.f_4093489).worldRenderer.reload();
-        } catch (Exception var5) {
-            TexturePacksScreen.m_4853714(this.f_4093489).texturePacks.select((TexturePack)var3.get(0));
-            TexturePacksScreen.m_8447206(this.f_4093489).textureManager.reload();
+        } catch (Exception var6) {
+            TexturePack var5 = (TexturePack)var3.get(0);
+            TexturePacksScreen.m_4853714(this.f_4093489).texturePacks.select(var5);
+            TexturePacksScreen.m_8447206(this.f_4093489).getTextureManager().reload(var5);
             TexturePacksScreen.m_0545067(this.f_4093489).worldRenderer.reload();
+            TexturePacksScreen.m_3181914(this.f_4093489).worldRenderer.reload();
         }
     }
 
@@ -56,7 +59,7 @@ class TexturePacksScreen__TexturePackList extends ListWidget {
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
         TexturePack var6 = (TexturePack)TexturePacksScreen.m_2363505(this.f_4093489).texturePacks.getAvailable().get(var1);
-        var6.bindIcon(TexturePacksScreen.m_0617012(this.f_4093489).textureManager);
+        var6.bindIcon(TexturePacksScreen.m_0617012(this.f_4093489).getTextureManager());
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         var5.begin();
         var5.color(16777215);

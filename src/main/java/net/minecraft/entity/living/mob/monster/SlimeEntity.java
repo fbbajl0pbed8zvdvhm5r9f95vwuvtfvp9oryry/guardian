@@ -20,7 +20,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     public SlimeEntity(World var1) {
         super(var1);
-        this.texture = "/mob/slime.png";
+        this.texture = "mob/slime.png";
         int var2 = 1 << this.random.nextInt(3);
         this.eyeHeight = 0.0F;
         this.jumpTimer = this.random.nextInt(20) + 10;

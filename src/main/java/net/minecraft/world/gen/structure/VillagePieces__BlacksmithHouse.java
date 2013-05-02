@@ -20,7 +20,11 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
         new LootEntry(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
         new LootEntry(Item.IRON_BOOTS.id, 0, 1, 1, 5),
         new LootEntry(Block.OBSIDIAN.id, 0, 3, 7, 5),
-        new LootEntry(Block.SAPLING.id, 0, 3, 7, 5)
+        new LootEntry(Block.SAPLING.id, 0, 3, 7, 5),
+        new LootEntry(Item.SADDLE.id, 0, 1, 1, 3),
+        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
     private int hpos = -1;
     private boolean hasChest;

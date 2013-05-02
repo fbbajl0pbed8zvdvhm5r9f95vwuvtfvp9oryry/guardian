@@ -92,8 +92,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 64;
-            boolean var6 = var4.serverId < 64;
+            boolean var5 = var4.serverId > 65;
+            boolean var6 = var4.serverId < 65;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_8503798
@@ -119,7 +119,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RealmsMainScreen.m_0722096(this.f_8503798).textureManager.bind("/gui/icons.png");
+            RealmsMainScreen.m_0722096(this.f_8503798).getTextureManager().bind("gui/icons.png");
             byte var13 = 0;
             byte var9 = 0;
             String var10 = null;

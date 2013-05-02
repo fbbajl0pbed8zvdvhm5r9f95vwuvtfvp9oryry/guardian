@@ -67,7 +67,7 @@ public class CreeperRenderer extends MobRenderer {
 
             if (var2 == 1) {
                 float var4 = var1.ticks + var3;
-                this.bindTexture("/armor/power.png");
+                this.bindTexture("armor/power.png");
                 GL11.glMatrixMode(5890);
                 GL11.glLoadIdentity();
                 float var5 = var4 * 0.01F;

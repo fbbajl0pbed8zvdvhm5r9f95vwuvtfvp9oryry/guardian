@@ -83,55 +83,55 @@ public class TextRenderer {
 
     public void reload() {
         this.initGlyphSizes();
-        this.init(this.fontPath);
+        this.init();
     }
 
-    private void init(String var1) {
-        BufferedImage var2;
+    private void init() {
+        BufferedImage var1;
         try {
-            var2 = ImageIO.read(TextureManager.class.getResourceAsStream(var1));
-        } catch (IOException var15) {
-            throw new RuntimeException(var15);
+            var1 = ImageIO.read(TextRenderer.class.getResourceAsStream("/" + this.fontPath));
+        } catch (IOException var14) {
+            throw new RuntimeException(var14);
         }
 
-        int var3 = var2.getWidth();
-        int var4 = var2.getHeight();
-        int[] var5 = new int[var3 * var4];
-        var2.getRGB(0, 0, var3, var4, var5, 0, var3);
+        int var2 = var1.getWidth();
+        int var3 = var1.getHeight();
+        int[] var4 = new int[var2 * var3];
+        var1.getRGB(0, 0, var2, var3, var4, 0, var2);
 
-        for (int var6 = 0; var6 < 256; var6++) {
-            int var7 = var6 % 16;
-            int var8 = var6 / 16;
+        for (int var5 = 0; var5 < 256; var5++) {
+            int var6 = var5 % 16;
+            int var7 = var5 / 16;
 
-            int var9;
-            for (var9 = 7; var9 >= 0; var9--) {
-                int var10 = var7 * 8 + var9;
-                boolean var11 = true;
+            int var8;
+            for (var8 = 7; var8 >= 0; var8--) {
+                int var9 = var6 * 8 + var8;
+                boolean var10 = true;
 
-                for (int var12 = 0; var12 < 8 && var11; var12++) {
-                    int var13 = (var8 * 8 + var12) * var3;
-                    int var14 = var5[var10 + var13] & 0xFF;
-                    if (var14 > 0) {
-                        var11 = false;
+                for (int var11 = 0; var11 < 8 && var10; var11++) {
+                    int var12 = (var7 * 8 + var11) * var2;
+                    int var13 = var4[var9 + var12] & 0xFF;
+                    if (var13 > 0) {
+                        var10 = false;
                     }
                 }
 
-                if (!var11) {
+                if (!var10) {
                     break;
                 }
             }
 
-            if (var6 == 32) {
-                var9 = 2;
+            if (var5 == 32) {
+                var8 = 2;
             }
 
-            this.characterWidths[var6] = var9 + 2;
+            this.characterWidths[var5] = var8 + 2;
         }
     }
 
     private void initGlyphSizes() {
         try {
-            InputStream var1 = Minecraft.getInstance().texturePacks.getSelected().getResource("/font/glyph_sizes.bin");
+            InputStream var1 = Minecraft.getInstance().texturePacks.getSelected().getResource("font/glyph_sizes.bin");
             var1.read(this.glyphSizes);
         } catch (IOException var2) {
             throw new RuntimeException(var2);
@@ -166,7 +166,7 @@ public class TextRenderer {
     }
 
     private void bindFontPageTexture(int var1) {
-        String var2 = String.format("/font/glyph_%02X.png", var1);
+        String var2 = String.format("font/glyph_%02X.png", var1);
         this.textureManager.bind(var2);
     }
 

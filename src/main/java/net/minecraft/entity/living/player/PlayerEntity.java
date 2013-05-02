@@ -72,7 +72,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public byte userType = 0;
     public float lastBob;
     public float bob;
-    public String name;
+    protected final String name;
     public int xpCooldown = 0;
     public double lastCapeX;
     public double lastCapeY;
@@ -101,16 +101,17 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     private int lastXpSoundTime = 0;
     public FishingBobberEntity fishingBobber = null;
 
-    public PlayerEntity(World var1) {
+    public PlayerEntity(World var1, String var2) {
         super(var1);
+        this.name = var2;
         this.playerMenu = new PlayerMenu(this.inventory, !var1.isMultiplayer, this);
         this.menu = this.playerMenu;
         this.eyeHeight = 1.62F;
-        Vec3i var2 = var1.getSpawnPoint();
-        this.setPositionAndAngles(var2.x + 0.5, var2.y + 1, var2.z + 0.5, 0.0F, 0.0F);
+        Vec3i var3 = var1.getSpawnPoint();
+        this.setPositionAndAngles(var3.x + 0.5, var3.y + 1, var3.z + 0.5, 0.0F, 0.0F);
         this.rotationOffset = 180.0F;
         this.safeOnFireTime = 20;
-        this.texture = "/mob/char.png";
+        this.texture = "mob/char.png";
     }
 
     @Override

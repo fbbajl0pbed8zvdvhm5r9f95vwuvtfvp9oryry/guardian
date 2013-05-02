@@ -1,7 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.HitResult;
 
 public class Box {
@@ -309,104 +307,6 @@ public class Box {
         }
 
         return new HitResult(0, 0, 0, var10, var9);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d m_3770184(Vec3d var1, Vec3d var2) {
-        if ((!(var1.x < this.minX) || !(var2.x < this.minX))
-            && (!(var1.x > this.maxX) || !(var2.x > this.maxX))
-            && (!(var1.y < this.minY) || !(var2.y < this.minY))
-            && (!(var1.y > this.maxY) || !(var2.y > this.maxY))
-            && (!(var1.z < this.minZ) || !(var2.z < this.minZ))
-            && (!(var1.z > this.maxZ) || !(var2.z > this.maxZ))) {
-            Vec3d var3 = null;
-            Vec3d var4 = null;
-            Vec3d var5 = null;
-            Vec3d var6 = null;
-            Vec3d var7 = null;
-            Vec3d var8 = null;
-            if (var1.y != var2.y) {
-                double var9 = var2.y - var1.y;
-                double var11 = this.minY - var1.y;
-                double var13 = var1.x + var11 * (var2.x - var1.x) / var9;
-                double var15 = var1.z + var11 * (var2.z - var1.z) / var9;
-                if (var13 <= this.maxX && var13 >= this.minX && var15 <= this.maxZ && var15 >= this.minZ) {
-                    var5 = var1.pool.create(var13, this.minY, var15);
-                }
-
-                var11 = this.maxY - var1.y;
-                var13 = var1.x + var11 * (var2.x - var1.x) / var9;
-                var15 = var1.z + var11 * (var2.z - var1.z) / var9;
-                if (var13 <= this.maxX && var13 >= this.minX && var15 <= this.maxZ && var15 >= this.minZ) {
-                    var6 = var1.pool.create(var13, this.maxY, var15);
-                }
-            }
-
-            if (var1.x != var2.x) {
-                double var17 = var2.x - var1.x;
-                double var21 = this.minX - var1.x;
-                double var30 = var1.y + var21 * (var2.y - var1.y) / var17;
-                double var35 = var1.z + var21 * (var2.z - var1.z) / var17;
-                if (var30 <= this.maxY && var30 >= this.minY && var35 <= this.maxZ && var35 >= this.minZ) {
-                    var3 = var1.pool.create(this.minX, var30, var35);
-                }
-
-                var21 = this.maxX - var1.x;
-                var30 = var1.y + var21 * (var2.y - var1.y) / var17;
-                var35 = var1.z + var21 * (var2.z - var1.z) / var17;
-                if (var30 <= this.maxY && var30 >= this.minY && var35 <= this.maxZ && var35 >= this.minZ) {
-                    var4 = var1.pool.create(this.maxX, var30, var35);
-                }
-            }
-
-            if (var1.z != var2.z) {
-                double var18 = var2.z - var1.z;
-                double var23 = this.minZ - var1.z;
-                double var32 = var1.y + var23 * (var2.y - var1.y) / var18;
-                double var37 = var1.x + var23 * (var2.x - var1.x) / var18;
-                if (var32 <= this.maxY && var32 >= this.minY && var37 <= this.maxX && var37 >= this.minX) {
-                    var7 = var1.pool.create(var37, var32, this.minZ);
-                }
-
-                var23 = this.maxZ - var1.z;
-                var32 = var1.y + var23 * (var2.y - var1.y) / var18;
-                var37 = var1.x + var23 * (var2.x - var1.x) / var18;
-                if (var32 <= this.maxY && var32 >= this.minY && var37 <= this.maxX && var37 >= this.minX) {
-                    var8 = var1.pool.create(var37, var32, this.maxZ);
-                }
-            }
-
-            Vec3d var19 = var5;
-            double var10 = var5 != null ? var1.squaredDistanceTo(var5) : Double.MAX_VALUE;
-            double var12;
-            if (var6 != null && (var12 = var1.squaredDistanceTo(var6)) < var10) {
-                var10 = var12;
-                var19 = var6;
-            }
-
-            if (var3 != null && (var12 = var1.squaredDistanceTo(var3)) < var10) {
-                var10 = var12;
-                var19 = var3;
-            }
-
-            if (var4 != null && (var12 = var1.squaredDistanceTo(var4)) < var10) {
-                var10 = var12;
-                var19 = var4;
-            }
-
-            if (var7 != null && (var12 = var1.squaredDistanceTo(var7)) < var10) {
-                var10 = var12;
-                var19 = var7;
-            }
-
-            if (var8 != null && (var12 = var1.squaredDistanceTo(var8)) < var10) {
-                var19 = var8;
-            }
-
-            return var19;
-        } else {
-            return null;
-        }
     }
 
     private boolean containsYZ(Vec3d var1) {

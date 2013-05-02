@@ -287,12 +287,7 @@ public class EntityRenderDispatcher {
         GL11.glPushMatrix();
         Tesselator var10 = Tesselator.INSTANCE;
         var10.begin();
-        if (var1 == this.targetEntity) {
-            var10.color(32, 255, 32, 32);
-        } else {
-            var10.color(255, 255, 255, 32);
-        }
-
+        var10.color(255, 255, 255, 32);
         double var11 = -var1.width / 2.0F;
         double var13 = -var1.width / 2.0F;
         double var15 = var1.width / 2.0F;

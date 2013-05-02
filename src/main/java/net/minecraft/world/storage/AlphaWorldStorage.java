@@ -169,8 +169,8 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         try {
             NbtCompound var2 = new NbtCompound();
             var1.writeNbtWithoutId(var2);
-            File var3 = new File(this.playerDataDir, var1.name + ".dat.tmp");
-            File var4 = new File(this.playerDataDir, var1.name + ".dat");
+            File var3 = new File(this.playerDataDir, var1.getSourceName() + ".dat.tmp");
+            File var4 = new File(this.playerDataDir, var1.getSourceName() + ".dat");
             NbtIo.writeCompressed(var2, new FileOutputStream(var3));
             if (var4.exists()) {
                 var4.delete();
@@ -178,13 +178,13 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
             var3.renameTo(var4);
         } catch (Exception var5) {
-            MinecraftServer.getInstance().getLogger().warning("Failed to save player data for " + var1.name);
+            MinecraftServer.getInstance().getLogger().warning("Failed to save player data for " + var1.getSourceName());
         }
     }
 
     @Override
     public NbtCompound loadPlayerData(PlayerEntity var1) {
-        NbtCompound var2 = this.loadPlayerData(var1.name);
+        NbtCompound var2 = this.loadPlayerData(var1.getSourceName());
         if (var2 != null) {
             var1.readNbt(var2);
         }

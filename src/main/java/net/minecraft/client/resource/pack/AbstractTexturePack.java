@@ -9,8 +9,9 @@ import java.io.InputStreamReader;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
-import org.lwjgl.opengl.GL11;
+import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexturePack implements TexturePack {
@@ -20,8 +21,9 @@ public abstract class AbstractTexturePack implements TexturePack {
     protected String descriptionLine1;
     protected String descriptionLine2;
     private final TexturePack defaultTextures;
-    protected BufferedImage icon;
-    private int iconGlId = -1;
+    private DynamicTexture icon;
+    private String iconPath = "gui/unknown_pack.png";
+    private int f_6184171 = -1;
 
     protected AbstractTexturePack(String var1, File var2, String var3, TexturePack var4) {
         this.key = var1;
@@ -44,40 +46,28 @@ public abstract class AbstractTexturePack implements TexturePack {
         InputStream var1 = null;
 
         try {
-            var1 = this.getResource("/pack.png", false);
-            this.icon = ImageIO.read(var1);
-        } catch (IOException var11) {
+            var1 = this.getResource("pack.png", false);
+            BufferedImage var2 = ImageIO.read(var1);
+            int var3 = var2.getWidth();
+            int var4 = var2.getHeight();
+            this.icon = new DynamicTexture(var3, var4);
+            var2.getRGB(0, 0, var3, var4, this.icon.getPixels(), 0, var3);
+        } catch (IOException var8) {
         } finally {
-            try {
-                if (var1 != null) {
-                    var1.close();
-                }
-            } catch (IOException var10) {
-            }
+            IOUtils.closeQuietly(var1);
         }
     }
 
     protected void loadDescription() {
-        InputStream var1 = null;
-        BufferedReader var2 = null;
+        BufferedReader var1 = null;
 
         try {
-            var1 = this.openResource("/pack.txt");
-            var2 = new BufferedReader(new InputStreamReader(var1));
-            this.descriptionLine1 = trimDescriptionLine(var2.readLine());
-            this.descriptionLine2 = trimDescriptionLine(var2.readLine());
-        } catch (IOException var12) {
+            var1 = new BufferedReader(new InputStreamReader(this.openResource("/pack.txt")));
+            this.descriptionLine1 = trimDescriptionLine(var1.readLine());
+            this.descriptionLine2 = trimDescriptionLine(var1.readLine());
+        } catch (IOException var6) {
         } finally {
-            try {
-                if (var2 != null) {
-                    var2.close();
-                }
-
-                if (var1 != null) {
-                    var1.close();
-                }
-            } catch (IOException var11) {
-            }
+            IOUtils.closeQuietly(var1);
         }
     }
 
@@ -103,23 +93,19 @@ public abstract class AbstractTexturePack implements TexturePack {
 
     @Override
     public void unload(TextureManager var1) {
-        if (this.icon != null && this.iconGlId != -1) {
-            var1.release(this.iconGlId);
+        if (this.icon != null) {
+            var1.remove(this.iconPath);
         }
     }
 
     @Override
     public void bindIcon(TextureManager var1) {
         if (this.icon != null) {
-            if (this.iconGlId == -1) {
-                this.iconGlId = var1.load(this.icon);
-            }
-
-            GL11.glBindTexture(3553, this.iconGlId);
-            var1.clear();
-        } else {
-            var1.bind("/gui/unknown_pack.png");
+            this.iconPath = var1.register(this.icon, "texturepackicon");
+            this.icon.upload();
         }
+
+        var1.bind(this.iconPath);
     }
 
     @Override

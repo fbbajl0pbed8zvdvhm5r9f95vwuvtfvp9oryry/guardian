@@ -27,7 +27,7 @@ public class ChickenEntity extends AnimalEntity {
 
     public ChickenEntity(World var1) {
         super(var1);
-        this.texture = "/mob/chicken.png";
+        this.texture = "mob/chicken.png";
         this.setSize(0.3F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
         this.movementSpeed = 0.25F;

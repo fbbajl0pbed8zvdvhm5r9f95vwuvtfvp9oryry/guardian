@@ -24,7 +24,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class LocalClientPlayerEntity extends ClientPlayerEntity {
+public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     public ClientNetworkHandler networkHandler;
     private double sentX;
     private double sentMinY;

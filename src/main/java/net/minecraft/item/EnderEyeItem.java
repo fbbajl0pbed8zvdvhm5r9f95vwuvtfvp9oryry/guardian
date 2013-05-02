@@ -30,6 +30,7 @@ public class EnderEyeItem extends Item {
         }
 
         var3.setBlockMetadata(var4, var5, var6, var12 + 4, 2);
+        var3.updateNeighborComparators(var4, var5, var6, Block.END_PORTAL_FRAME.id);
         var1.size--;
 
         for (int var13 = 0; var13 < 16; var13++) {

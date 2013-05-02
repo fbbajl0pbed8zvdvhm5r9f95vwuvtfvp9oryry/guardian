@@ -100,7 +100,7 @@ public class LivingEntityRenderer extends EntityRenderer {
 
                     if ((var18 & 15) == 15) {
                         float var19 = var1.ticks + var9;
-                        this.bindTexture("%blur%/misc/glint.png");
+                        this.bindTexture("misc/glint.png");
                         GL11.glEnable(3042);
                         float var20 = 0.5F;
                         GL11.glColor4f(var20, var20, var20, 1.0F);

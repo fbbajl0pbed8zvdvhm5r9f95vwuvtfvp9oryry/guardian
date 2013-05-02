@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 public class SpiderEntity extends MonsterEntity {
     public SpiderEntity(World var1) {
         super(var1);
-        this.texture = "/mob/spider.png";
+        this.texture = "mob/spider.png";
         this.setSize(1.4F, 0.9F);
         this.movementSpeed = 0.8F;
     }

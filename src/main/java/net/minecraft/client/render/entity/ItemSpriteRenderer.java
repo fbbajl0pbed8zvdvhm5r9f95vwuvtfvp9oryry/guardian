@@ -33,7 +33,7 @@ public class ItemSpriteRenderer extends EntityRenderer {
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
             GL11.glEnable(32826);
             GL11.glScalef(0.5F, 0.5F, 0.5F);
-            this.bindTexture("/gui/items.png");
+            this.bindTexture("gui/items.png");
             Tesselator var11 = Tesselator.INSTANCE;
             if (var10 == PotionItem.getPotionSprite("potion_splash")) {
                 int var12 = PotionHelper.getColor(((PotionEntity)var1).getStatusEffect(), false);

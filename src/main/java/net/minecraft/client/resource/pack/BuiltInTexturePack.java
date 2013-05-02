@@ -18,7 +18,7 @@ public class BuiltInTexturePack extends AbstractTexturePack {
 
     @Override
     public boolean hasResource(String var1) {
-        return BuiltInTexturePack.class.getResourceAsStream(var1) != null;
+        return BuiltInTexturePack.class.getResourceAsStream("/" + var1) != null;
     }
 
     @Override
@@ -28,7 +28,7 @@ public class BuiltInTexturePack extends AbstractTexturePack {
 
     @Override
     protected InputStream openResource(String var1) {
-        InputStream var2 = BuiltInTexturePack.class.getResourceAsStream(var1);
+        InputStream var2 = BuiltInTexturePack.class.getResourceAsStream("/" + var1);
         if (var2 == null) {
             throw new FileNotFoundException(var1);
         } else {

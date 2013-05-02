@@ -1,5 +1,6 @@
 package net.minecraft.client.render.texture;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -18,70 +19,68 @@ public class Stitcher {
     private final int maxHeight;
     private final boolean updateSize;
     private final int holderSize;
-    private Texture texture;
-    private final String name;
 
-    public Stitcher(String var1, int var2, int var3, boolean var4) {
-        this(var1, var2, var3, var4, 0);
+    public Stitcher(int var1, int var2, boolean var3) {
+        this(var1, var2, var3, 0);
     }
 
-    public Stitcher(String var1, int var2, int var3, boolean var4, int var5) {
-        this.name = var1;
-        this.maxWidth = var2;
-        this.maxHeight = var3;
-        this.updateSize = var4;
-        this.holderSize = var5;
+    public Stitcher(int var1, int var2, boolean var3, int var4) {
+        this.maxWidth = var1;
+        this.maxHeight = var2;
+        this.updateSize = var3;
+        this.holderSize = var4;
     }
 
-    public void registerSprite(SpriteHolder var1) {
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
+    public void registerSprite(TextureAtlasSprite var1) {
+        Stitcher__Holder var2 = new Stitcher__Holder(var1);
         if (this.holderSize > 0) {
-            var1.setSize(this.holderSize);
+            var2.setSize(this.holderSize);
         }
 
-        this.sprites.add(var1);
+        this.sprites.add(var2);
     }
 
-    public Texture rebuild() {
+    public void stitch() {
+        Stitcher__Holder[] var1 = this.sprites.toArray(new Stitcher__Holder[this.sprites.size()]);
+        Arrays.sort(var1);
+
+        for (Stitcher__Holder var5 : var1) {
+            if (!this.addSprite(var5)) {
+                throw new StitcherException(var5);
+            }
+        }
+
         if (this.updateSize) {
             this.width = this.smallestEncompassingPowerOfTwo(this.width);
             this.height = this.smallestEncompassingPowerOfTwo(this.height);
         }
-
-        this.texture = TextureRegistry.getInstance().register(this.name, 1, this.width, this.height, 6408);
-        this.texture.move(this.texture.getCoordinates(), -65536);
-        List var1 = this.collectSprites();
-
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            TextureRegion var3 = (TextureRegion)var1.get(var2);
-            SpriteHolder var4 = var3.getSprite();
-            this.texture.transferFromTexture(var3.getX(), var3.getY(), var4.getTexture(), var4.isRotated());
-        }
-
-        TextureRegistry.getInstance().registerAtlas(this.name, this.texture);
-        return this.texture;
-    }
-
-    public void stitch() {
-        SpriteHolder[] var1 = this.sprites.toArray(new SpriteHolder[this.sprites.size()]);
-        Arrays.sort(var1);
-        this.texture = null;
-
-        for (int var2 = 0; var2 < var1.length; var2++) {
-            SpriteHolder var3 = var1[var2];
-            if (!this.addSprite(var3)) {
-                throw new StitcherException(var3);
-            }
-        }
     }
 
     public List collectSprites() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
-        for (TextureRegion var3 : this.regions) {
+        for (Stitcher__Region var3 : this.regions) {
             var3.collectRegions(var1);
         }
 
-        return var1;
+        ArrayList var7 = Lists.newArrayList();
+
+        for (Stitcher__Region var4 : var1) {
+            Stitcher__Holder var5 = var4.getSprite();
+            TextureAtlasSprite var6 = var5.getSprite();
+            var6.init(this.width, this.height, var4.getX(), var4.getY(), var5.isRotated());
+            var7.add(var6);
+        }
+
+        return var7;
     }
 
     private int smallestEncompassingPowerOfTwo(int var1) {
@@ -94,14 +93,14 @@ public class Stitcher {
         return var2 + 1;
     }
 
-    private boolean addSprite(SpriteHolder var1) {
+    private boolean addSprite(Stitcher__Holder var1) {
         for (int var2 = 0; var2 < this.regions.size(); var2++) {
-            if (((TextureRegion)this.regions.get(var2)).add(var1)) {
+            if (((Stitcher__Region)this.regions.get(var2)).add(var1)) {
                 return true;
             }
 
             var1.toggleRotated();
-            if (((TextureRegion)this.regions.get(var2)).add(var1)) {
+            if (((Stitcher__Region)this.regions.get(var2)).add(var1)) {
                 return true;
             }
 
@@ -111,7 +110,7 @@ public class Stitcher {
         return this.expand(var1);
     }
 
-    private boolean expand(SpriteHolder var1) {
+    private boolean expand(Stitcher__Holder var1) {
         int var2 = Math.min(var1.getHeight(), var1.getWidth());
         boolean var3 = this.width == 0 && this.height == 0;
         boolean var4;
@@ -148,7 +147,7 @@ public class Stitcher {
             var4 = (var3 || this.width <= this.height) && var14;
         }
 
-        TextureRegion var15;
+        Stitcher__Region var15;
         if (var4) {
             if (var1.getWidth() > var1.getHeight()) {
                 var1.toggleRotated();
@@ -158,10 +157,10 @@ public class Stitcher {
                 this.height = var1.getHeight();
             }
 
-            var15 = new TextureRegion(this.width, 0, var1.getWidth(), this.height);
+            var15 = new Stitcher__Region(this.width, 0, var1.getWidth(), this.height);
             this.width = this.width + var1.getWidth();
         } else {
-            var15 = new TextureRegion(0, this.height, this.width, var1.getHeight());
+            var15 = new Stitcher__Region(0, this.height, this.width, var1.getHeight());
             this.height = this.height + var1.getHeight();
         }
 

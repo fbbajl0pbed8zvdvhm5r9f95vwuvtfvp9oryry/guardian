@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class StitcherException extends RuntimeException {
-    private final SpriteHolder sprite;
+    private final Stitcher__Holder sprite;
 
-    public StitcherException(SpriteHolder var1) {
+    public StitcherException(Stitcher__Holder var1) {
         this.sprite = var1;
     }
 }

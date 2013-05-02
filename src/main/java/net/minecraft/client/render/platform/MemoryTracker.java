@@ -24,12 +24,6 @@ public class MemoryTracker {
         return var1;
     }
 
-    public static synchronized int genTextures() {
-        int var0 = GL11.glGenTextures();
-        LISTS.add(var0);
-        return var0;
-    }
-
     public static synchronized void releaseList(int var0) {
         GL11.glDeleteLists(var0, (Integer)LIST_RANGES.remove(var0));
     }

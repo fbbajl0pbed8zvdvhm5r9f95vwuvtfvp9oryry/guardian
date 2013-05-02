@@ -252,6 +252,10 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
             if (var3.material == Material.WOOD) {
                 return 300;
             }
+
+            if (var3 == Block.COAL_BLOCK) {
+                return 14400;
+            }
         }
 
         if (var2 instanceof ToolItem && ((ToolItem)var2).getTierName().equals("WOOD")) {
@@ -268,8 +272,10 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
             return 20000;
         } else if (var1 == Block.SAPLING.id) {
             return 100;
+        } else if (var1 == Item.BLAZE_ROD.id) {
+            return 2400;
         } else {
-            return var1 == Item.BLAZE_ROD.id ? 2400 : 0;
+            return var1 == Block.COAL_BLOCK.id ? 16000 : 0;
         }
     }
 

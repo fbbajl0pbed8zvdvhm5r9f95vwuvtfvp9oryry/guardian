@@ -45,8 +45,10 @@ import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.texture.SimpleTexture;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.texture.TextureRegistry;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -109,6 +111,7 @@ public class Minecraft implements SnooperPopulator {
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final Logger logger;
     private ServerListEntry currentServerEntry;
+    private TextureManager textureManager;
     private static Minecraft INSTANCE;
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen = false;
@@ -126,7 +129,6 @@ public class Minecraft implements SnooperPopulator {
     public ParticleManager particleManager;
     private final Session session;
     private boolean paused = false;
-    public TextureManager textureManager;
     public TextRenderer textRenderer;
     public TextRenderer enchantingPhraseRenderer;
     public Screen screen = null;
@@ -186,7 +188,6 @@ public class Minecraft implements SnooperPopulator {
         this.initHeight = var3;
         this.fullscreen = var4;
         INSTANCE = this;
-        TextureRegistry.init();
         this.toast = new ToastGui(this);
     }
 
@@ -241,7 +242,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w17a");
+        Display.setTitle("Minecraft 13w18a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -273,12 +274,12 @@ public class Minecraft implements SnooperPopulator {
         this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
         this.options = new GameOptions(this, this.gameDir);
         this.texturePacks = new TexturePacks(this.gameDir, this);
-        this.textureManager = new TextureManager(this.texturePacks, this.options);
+        this.textureManager = new TextureManager(this.texturePacks.getSelected());
         this.renderLoadingScreen();
-        this.textRenderer = new TextRenderer(this.options, "/font/default.png", this.textureManager, false);
-        this.enchantingPhraseRenderer = new TextRenderer(this.options, "/font/alternate.png", this.textureManager, false);
-        GrassColors.set(this.textureManager.getColors("/misc/grasscolor.png"));
-        FoliageColors.set(this.textureManager.getColors("/misc/foliagecolor.png"));
+        this.textRenderer = new TextRenderer(this.options, "font/default.png", this.textureManager, false);
+        this.enchantingPhraseRenderer = new TextRenderer(this.options, "font/alternate.png", this.textureManager, false);
+        GrassColors.set(TextureUtil.getPixels(this.texturePacks.getSelected(), "misc/grasscolor.png"));
+        FoliageColors.set(TextureUtil.getPixels(this.texturePacks.getSelected(), "misc/foliagecolor.png"));
         this.gameRenderer = new GameRenderer(this);
         EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
         this.stats = new PlayerStats(this.session, this.gameDir);
@@ -299,8 +300,14 @@ public class Minecraft implements SnooperPopulator {
         GL11.glMatrixMode(5888);
         this.logGlError("Startup");
         this.soundEngine.load(this.options);
-        this.worldRenderer = new WorldRenderer(this, this.textureManager);
-        this.textureManager.init();
+        this.worldRenderer = new WorldRenderer(this);
+        this.textureManager.register("terrain.png", new TextureAtlas(0, "textures/blocks/"));
+        this.textureManager.register("gui/items.png", new TextureAtlas(1, "textures/items/"));
+        this.textureManager.register("misc/glint.png", new SimpleTexture("misc/glint.png", true, false));
+        this.textureManager.register("misc/vignette.png", new SimpleTexture("misc/vignette.png", true, false));
+        this.textureManager.register("gui/background.png", new SimpleTexture("gui/background.png", true, false));
+        this.textureManager.register("misc/pumpkinblur.png", new SimpleTexture("misc/pumpkinblur.png", true, false));
+        this.textureManager.register("misc/shadow.png", new SimpleTexture("misc/shadow.png", false, true));
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.loadAssets();
@@ -382,8 +389,8 @@ public class Minecraft implements SnooperPopulator {
         GL11.glDisable(2896);
         GL11.glEnable(3553);
         GL11.glDisable(2912);
+        this.textureManager.bind("title/mojang.png");
         Tesselator var2 = Tesselator.INSTANCE;
-        this.textureManager.bind("/title/mojang.png");
         var2.begin();
         var2.color(16777215);
         var2.vertex(0.0, this.height, 0.0, 0.0, 0.0);
@@ -506,7 +513,7 @@ public class Minecraft implements SnooperPopulator {
 
                     if (this.reloadTextures) {
                         this.reloadTextures = false;
-                        this.textureManager.reload();
+                        this.textureManager.reload(this.texturePacks.getSelected());
                     }
 
                     try {
@@ -1005,7 +1012,7 @@ public class Minecraft implements SnooperPopulator {
             this.interactionManager.tick();
         }
 
-        this.textureManager.bind("/terrain.png");
+        this.textureManager.bind("terrain.png");
         this.profiler.swap("textures");
         if (!this.paused) {
             this.textureManager.tick();
@@ -1133,7 +1140,7 @@ public class Minecraft implements SnooperPopulator {
                             }
 
                             if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
-                                this.textureManager.reload();
+                                this.textureManager.reload(this.texturePacks.getSelected());
                                 this.worldRenderer.reload();
                             }
 
@@ -1746,6 +1753,10 @@ public class Minecraft implements SnooperPopulator {
 
     public Proxy getNetworkProxy() {
         return this.proxy;
+    }
+
+    public TextureManager getTextureManager() {
+        return this.textureManager;
     }
 }
 

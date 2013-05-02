@@ -17,7 +17,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
-        this.texture = "/mob/pigzombie.png";
+        this.texture = "mob/pigzombie.png";
         this.movementSpeed = 0.5F;
         this.immuneToFire = true;
     }
@@ -40,7 +40,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
-        return "/mob/pigzombie.png";
+        return this.texture;
     }
 
     @Override

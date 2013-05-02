@@ -21,7 +21,7 @@ public class MooshroomRenderer extends MobRenderer {
     protected void renderMore(MooshroomEntity var1, float var2) {
         super.renderMore(var1, var2);
         if (!var1.isBaby()) {
-            this.bindTexture("/terrain.png");
+            this.bindTexture("terrain.png");
             GL11.glEnable(2884);
             GL11.glPushMatrix();
             GL11.glScalef(1.0F, -1.0F, 1.0F);

@@ -86,10 +86,6 @@ public abstract class Entity {
     protected boolean inWater = false;
     public int invulnerableTimer = 0;
     private boolean firstTick = true;
-    @Environment(EnvType.CLIENT)
-    public String skin;
-    @Environment(EnvType.CLIENT)
-    public String cape;
     protected boolean immuneToFire = false;
     protected SyncedData syncedData = new SyncedData();
     private double ridingEntityPitchDelta;
@@ -1236,7 +1232,7 @@ public abstract class Entity {
     }
 
     public float getPickRadius() {
-        return 0.01F;
+        return 0.1F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1298,10 +1294,6 @@ public abstract class Entity {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void prepareCape() {
     }
 
     public void setEquipment(int var1, ItemStack var2) {

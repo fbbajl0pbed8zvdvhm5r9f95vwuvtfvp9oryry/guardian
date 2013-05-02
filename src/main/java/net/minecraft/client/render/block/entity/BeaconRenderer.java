@@ -13,7 +13,7 @@ public class BeaconRenderer extends BlockEntityRenderer {
         float var9 = var1.getBeamAngle();
         if (var9 > 0.0F) {
             Tesselator var10 = Tesselator.INSTANCE;
-            this.bindTexture("/misc/beam.png");
+            this.bindTexture("misc/beam.png");
             GL11.glTexParameterf(3553, 10242, 10497.0F);
             GL11.glTexParameterf(3553, 10243, 10497.0F);
             GL11.glDisable(2896);

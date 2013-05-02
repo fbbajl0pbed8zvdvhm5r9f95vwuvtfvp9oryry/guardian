@@ -42,7 +42,7 @@ public class SignRenderer extends BlockEntityRenderer {
             this.model.pole.visible = false;
         }
 
-        this.bindTexture("/item/sign.png");
+        this.bindTexture("item/sign.png");
         GL11.glPushMatrix();
         GL11.glScalef(var10, -var10, -var10);
         this.model.render();

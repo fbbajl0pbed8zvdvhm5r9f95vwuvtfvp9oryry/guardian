@@ -19,7 +19,7 @@ public class ExperienceOrbRenderer extends EntityRenderer {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         int var10 = var1.getSize();
-        this.bindTexture("/item/xporb.png");
+        this.bindTexture("item/xporb.png");
         Tesselator var11 = Tesselator.INSTANCE;
         float var12 = (var10 % 4 * 16 + 0) / 64.0F;
         float var13 = (var10 % 4 * 16 + 16) / 64.0F;

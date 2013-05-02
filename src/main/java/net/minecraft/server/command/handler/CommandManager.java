@@ -101,7 +101,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
 
         if (var5) {
             for (ServerPlayerEntity var7 : MinecraftServer.getInstance().getPlayerManager().players) {
-                if (var7 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var7.name)) {
+                if (var7 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var7.getSourceName())) {
                     var7.sendMessage("" + Formatting.GRAY + "" + Formatting.ITALIC + "[" + var1.getSourceName() + ": " + var7.sendMessage(var3, var4) + "]");
                 }
             }

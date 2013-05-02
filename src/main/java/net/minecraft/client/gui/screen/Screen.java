@@ -181,7 +181,7 @@ public class Screen extends GuiElement {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tesselator var2 = Tesselator.INSTANCE;
-        this.minecraft.textureManager.bind("/gui/background.png");
+        this.minecraft.getTextureManager().bind("gui/background.png");
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var3 = 32.0F;
         var2.begin();

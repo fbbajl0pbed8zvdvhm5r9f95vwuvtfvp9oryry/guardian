@@ -46,6 +46,8 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.NETHER_BRICK_FENCE, 6), "###", "###", '#', Block.NETHER_BRICKS);
         this.registerShaped(new ItemStack(Block.FENCE_GATE, 1), "#W#", "#W#", '#', Item.STICK, 'W', Block.PLANKS);
         this.registerShaped(new ItemStack(Block.JUKEBOX, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.DIAMOND);
+        this.registerShaped(new ItemStack(Item.LEAD, 2), "~~ ", "~O ", "  ~", '~', Item.STRING, 'O', Item.SLIMEBALL);
+        this.registerShaped(new ItemStack(Block.HAY, 1), "###", "###", "###", '#', Item.WHEAT);
         this.registerShaped(new ItemStack(Block.NOTEBLOCK, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Block.BOOKSHELF, 1), "###", "XXX", "###", '#', Block.PLANKS, 'X', Item.BOOK);
         this.registerShaped(new ItemStack(Block.SNOW, 1), "##", "##", '#', Item.SNOWBALL);
@@ -147,7 +149,6 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Item.FIRE_CHARGE, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
         this.registerShaped(new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS, 'Q', Item.QUARTZ, 'W', Block.WOODEN_SLAB);
         this.registerShaped(new ItemStack(Block.HOPPER), "I I", "ICI", " I ", 'I', Item.IRON_INGOT, 'C', Block.CHEST);
-        this.registerShaped(new ItemStack(Item.HORSE_SADDLE), "LLL", "LIL", "I I", 'I', Item.IRON_INGOT, 'L', Item.LEATHER);
         Collections.sort(this.recipes, new CraftingManager__8163995(this));
         System.out.println(this.recipes.size() + " recipes");
     }

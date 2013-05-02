@@ -48,7 +48,7 @@ public class DemoScreen extends Screen {
     public void renderBackground() {
         super.renderBackground();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.textureManager.bind("/gui/demo_bg.png");
+        this.minecraft.getTextureManager().bind("gui/demo_bg.png");
         int var1 = (this.width - 248) / 2;
         int var2 = (this.height - 166) / 2;
         this.drawTexture(var1, var2, 0, 0, 248, 166);

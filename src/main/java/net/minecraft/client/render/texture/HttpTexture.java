@@ -3,16 +3,60 @@ package net.minecraft.client.render.texture;
 import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.pack.TexturePack;
 
 @Environment(EnvType.CLIENT)
-public class HttpTexture {
-    public BufferedImage image;
-    public int count = 1;
-    public int id = -1;
-    public boolean uploaded = false;
+public class HttpTexture extends AbstractTexture {
+    private final String url;
+    private final HttpImageProcessor processor;
+    private BufferedImage image;
+    private Thread downloader;
+    private SimpleTexture texture;
+    private boolean uploaded = false;
 
-    public HttpTexture(String var1, HttpImageProcessor var2) {
-        new HttpTexture__5628108(this, var1, var2).start();
+    public HttpTexture(String var1, String var2, HttpImageProcessor var3) {
+        this.url = var1;
+        this.processor = var3;
+        this.texture = var2 != null ? new SimpleTexture(var2) : null;
+    }
+
+    @Override
+    public int getGlId() {
+        int var1 = super.getGlId();
+        if (!this.uploaded && this.image != null) {
+            TextureUtil.uploadTexture(var1, this.image);
+            this.uploaded = true;
+        }
+
+        return var1;
+    }
+
+    public void setImage(BufferedImage var1) {
+        this.image = var1;
+    }
+
+    @Override
+    public void load(TexturePack var1) {
+        if (this.image == null) {
+            if (this.texture != null) {
+                this.texture.load(var1);
+                this.glId = this.texture.getGlId();
+            }
+        } else {
+            TextureUtil.uploadTexture(this.getGlId(), this.image);
+        }
+
+        if (this.downloader == null) {
+            this.downloader = new HttpTexture__5628108(this);
+            this.downloader.setDaemon(true);
+            this.downloader.setName("Skin downloader: " + this.url);
+            this.downloader.start();
+        }
+    }
+
+    public boolean isUploaded() {
+        this.getGlId();
+        return this.uploaded;
     }
 }
 

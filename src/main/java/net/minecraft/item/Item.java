@@ -195,10 +195,9 @@ public class Item {
     public static Item QUARTZ = new Item(150).setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item TNT_MINECART = new MinecartItem(151, 3).setKey("minecartTnt");
     public static Item HOPPER_MINECART = new MinecartItem(152, 5).setKey("minecartHopper");
-    public static Item HORSE_SADDLE = new HorseSaddleItem(160).setKey("horsesaddle");
-    public static Item IRON_HORSE_ARMOR = new HorseArmorItem(161).setKey("horsearmormetal");
-    public static Item GOLDEN_HORSE_ARMOR = new HorseArmorItem(162).setKey("horsearmorgold");
-    public static Item DIAMOND_HORSE_ARMOR = new HorseArmorItem(163).setKey("horsearmordiamond");
+    public static Item IRON_HORSE_ARMOR = new Item(161).setKey("horsearmormetal").setMaxStackSize(32).setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item GOLDEN_HORSE_ARMOR = new Item(162).setKey("horsearmorgold").setMaxStackSize(32).setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item DIAMOND_HORSE_ARMOR = new Item(163).setKey("horsearmordiamond").setMaxStackSize(32).setCreativeModeTab(CreativeModeTab.MISC);
     public static Item LEAD = new LeadItem(164).setKey("leash");
     public static Item NAME_TAG = new NameTagItem(165).setKey("nameTag");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record");

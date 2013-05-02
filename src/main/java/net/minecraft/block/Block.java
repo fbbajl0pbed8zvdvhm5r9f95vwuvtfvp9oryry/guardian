@@ -413,6 +413,7 @@ public class Block {
         .setSounds(STONE_SOUNDS)
         .setKey("clayHardened")
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    public static final Block COAL_BLOCK = new MineralBlock(173).setStrength(5.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("blockCoal");
     public final int id;
     protected float miningTime;
     protected float blastResistance;

@@ -2,8 +2,23 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.item.Item;
 
 abstract class FortressPieces__FortressPiece extends StructurePiece {
+    protected static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
+        new LootEntry(Item.DIAMOND.id, 0, 1, 3, 5),
+        new LootEntry(Item.IRON_INGOT.id, 0, 1, 5, 5),
+        new LootEntry(Item.GOLD_INGOT.id, 0, 1, 3, 15),
+        new LootEntry(Item.GOLDEN_SWORD.id, 0, 1, 1, 5),
+        new LootEntry(Item.GOLDEN_CHESTPLATE.id, 0, 1, 1, 5),
+        new LootEntry(Item.FLINT_AND_STEEL.id, 0, 1, 1, 5),
+        new LootEntry(Item.NETHER_WART.id, 0, 3, 7, 5),
+        new LootEntry(Item.SADDLE.id, 0, 1, 1, 10),
+        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 8),
+        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
+        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 3)
+    };
+
     protected FortressPieces__FortressPiece(int var1) {
         super(var1);
     }

@@ -87,7 +87,7 @@ public class ToastGui extends GuiElement {
                 int var6 = 0 - (int)(var3 * 36.0);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glEnable(3553);
-                this.minecraft.textureManager.bind("/achievement/bg.png");
+                this.minecraft.getTextureManager().bind("achievement/bg.png");
                 GL11.glDisable(2896);
                 this.drawTexture(var5, var6, 96, 202, 160, 32);
                 if (this.tutorial) {
@@ -103,7 +103,9 @@ public class ToastGui extends GuiElement {
                 GL11.glEnable(2903);
                 GL11.glEnable(2896);
                 this.itemRenderer
-                    .renderGuiItemWithEnchantmentGlint(this.minecraft.textRenderer, this.minecraft.textureManager, this.achievement.icon, var5 + 8, var6 + 8);
+                    .renderGuiItemWithEnchantmentGlint(
+                        this.minecraft.textRenderer, this.minecraft.getTextureManager(), this.achievement.icon, var5 + 8, var6 + 8
+                    );
                 GL11.glDisable(2896);
                 GL11.glDepthMask(true);
                 GL11.glEnable(2929);

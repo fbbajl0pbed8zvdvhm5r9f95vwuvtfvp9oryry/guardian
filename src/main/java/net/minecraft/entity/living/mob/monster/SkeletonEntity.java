@@ -39,7 +39,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     public SkeletonEntity(World var1) {
         super(var1);
-        this.texture = "/mob/skeleton.png";
+        this.texture = "mob/skeleton.png";
         this.movementSpeed = 0.25F;
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new AvoidSunlightGoal(this));
@@ -218,7 +218,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Environment(EnvType.CLIENT)
     @Override
     public String getTexture() {
-        return this.getType() == 1 ? "/mob/skeleton_wither.png" : super.getTexture();
+        return this.getType() == 1 ? "mob/skeleton_wither.png" : super.getTexture();
     }
 
     @Override

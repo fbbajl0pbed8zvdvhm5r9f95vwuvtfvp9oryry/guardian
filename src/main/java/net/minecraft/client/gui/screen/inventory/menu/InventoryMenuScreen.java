@@ -152,8 +152,10 @@ public abstract class InventoryMenuScreen extends Screen {
         GL11.glTranslatef(0.0F, 0.0F, 32.0F);
         this.drawOffset = 200.0F;
         itemRenderer.zOffset = 200.0F;
-        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var1, var2, var3);
-        itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var1, var2, var3 - (this.touchDraggedItem == null ? 0 : 8), var4);
+        itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var1, var2, var3);
+        itemRenderer.renderGuiItemDecoration(
+            this.textRenderer, this.minecraft.getTextureManager(), var1, var2, var3 - (this.touchDraggedItem == null ? 0 : 8), var4
+        );
         this.drawOffset = 0.0F;
         itemRenderer.zOffset = 0.0F;
     }
@@ -287,7 +289,7 @@ public abstract class InventoryMenuScreen extends Screen {
             Sprite var9 = var1.getTexture();
             if (var9 != null) {
                 GL11.glDisable(2896);
-                this.minecraft.textureManager.bind("/gui/items.png");
+                this.minecraft.getTextureManager().bind("gui/items.png");
                 this.drawSprite(var2, var3, var9, 16, 16);
                 GL11.glEnable(2896);
                 var6 = true;
@@ -300,8 +302,8 @@ public abstract class InventoryMenuScreen extends Screen {
             }
 
             GL11.glEnable(2929);
-            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.textureManager, var4, var2, var3);
-            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.textureManager, var4, var2, var3, var8);
+            itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var4, var2, var3);
+            itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var4, var2, var3, var8);
         }
 
         itemRenderer.zOffset = 0.0F;

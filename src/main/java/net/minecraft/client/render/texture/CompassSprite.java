@@ -8,13 +8,11 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class CompassSprite extends TextureAtlasSprite {
-    public static CompassSprite INSTANCE;
     public double angle;
     public double angleDelta;
 
-    public CompassSprite() {
-        super("compass");
-        INSTANCE = this;
+    public CompassSprite(String var1) {
+        super(var1);
     }
 
     @Override
@@ -74,7 +72,7 @@ public class CompassSprite extends TextureAtlasSprite {
 
         if (var19 != this.activeFrame) {
             this.activeFrame = var19;
-            this.meta.transferFromTexture(this.x, this.y, (Texture)this.frames.get(this.activeFrame), this.rotated);
+            TextureUtil.upload((int[])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
         }
     }
 }
