@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 public abstract class ConnectionListener {
     private final MinecraftServer server;
@@ -33,13 +34,15 @@ public abstract class ConnectionListener {
 
             try {
                 var2.tick();
-            } catch (Exception var5) {
+            } catch (Exception var6) {
                 if (var2.connection instanceof LocalConnection) {
-                    CrashReport var4 = CrashReport.of(var5, "Ticking memory connection");
+                    CrashReport var4 = CrashReport.of(var6, "Ticking memory connection");
+                    CrashReportCategory var5 = var4.addCategory("Ticking connection");
+                    var5.add("Connection", new ConnectionListener__43252897(this, var2));
                     throw new CrashException(var4);
                 }
 
-                this.server.getLogger().warning("Failed to handle packet for " + var2.player.getName() + "/" + var2.player.getIp() + ": " + var5, var5);
+                this.server.getLogger().warning("Failed to handle packet for " + var2.player.getName() + "/" + var2.player.getIp() + ": " + var6, var6);
                 var2.disconnect("Internal server error");
             }
 

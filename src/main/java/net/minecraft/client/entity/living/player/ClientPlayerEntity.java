@@ -90,5 +90,9 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     public static String getCapeTextureLocation(String var0) {
         return "cloaks/" + StringUtils.stripFormatting(var0);
     }
+
+    public static String getHeadTextureLocation(String var0) {
+        return "skull/" + StringUtils.stripFormatting(var0);
+    }
 }
 

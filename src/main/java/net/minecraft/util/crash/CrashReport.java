@@ -9,6 +9,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.Logger;
 
 public class CrashReport {
@@ -115,6 +117,11 @@ public class CrashReport {
         var1.append("\n\n");
         this.addDetails(var1);
         return var1.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public File getFile() {
+        return this.file;
     }
 
     public boolean writeToFile(File var1, Logger var2) {

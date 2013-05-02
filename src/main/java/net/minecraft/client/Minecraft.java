@@ -205,7 +205,10 @@ public class Minecraft implements SnooperPopulator {
     public void gameCrashed(CrashReport var1) {
         File var2 = new File(getInstance().gameDir, "crash-reports");
         File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
-        if (var1.writeToFile(var3, this.getLogger())) {
+        if (var1.getFile() != null) {
+            System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
+            System.exit(-1);
+        } else if (var1.writeToFile(var3, this.getLogger())) {
             System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
             System.exit(-1);
         } else {
@@ -242,7 +245,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w18a");
+        Display.setTitle("Minecraft 13w18b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {

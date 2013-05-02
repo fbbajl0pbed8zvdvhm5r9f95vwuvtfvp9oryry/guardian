@@ -62,7 +62,7 @@ public abstract class AbstractTexturePack implements TexturePack {
         BufferedReader var1 = null;
 
         try {
-            var1 = new BufferedReader(new InputStreamReader(this.openResource("/pack.txt")));
+            var1 = new BufferedReader(new InputStreamReader(this.openResource("pack.txt")));
             this.descriptionLine1 = trimDescriptionLine(var1.readLine());
             this.descriptionLine2 = trimDescriptionLine(var1.readLine());
         } catch (IOException var6) {

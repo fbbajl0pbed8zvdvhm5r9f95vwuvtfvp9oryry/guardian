@@ -38,7 +38,7 @@ public class HorseRenderer extends MobRenderer {
             String var8 = var1.getTexture();
             if (var1.hasArmor()) {
                 TextureManager var9 = Minecraft.getInstance().getTextureManager();
-                if (var9.get(var8) != null) {
+                if (var9.get(var8) == null) {
                     var9.register(var8, new LayeredTexture(var1.getArmoredTexturePaths()));
                 }
             }

@@ -22,9 +22,13 @@ public class ServerList {
 
     public void load() {
         try {
-            NbtCompound var1 = NbtIo.read(new File(this.minecraft.gameDir, "servers.dat"));
-            NbtList var2 = var1.getList("servers");
             this.entries.clear();
+            NbtCompound var1 = NbtIo.read(new File(this.minecraft.gameDir, "servers.dat"));
+            if (var1 == null) {
+                return;
+            }
+
+            NbtList var2 = var1.getList("servers");
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 this.entries.add(ServerListEntry.fromNbt((NbtCompound)var2.get(var3)));
