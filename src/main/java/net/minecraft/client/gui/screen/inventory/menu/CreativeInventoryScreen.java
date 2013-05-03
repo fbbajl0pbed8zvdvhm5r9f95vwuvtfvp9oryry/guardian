@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.StatsScreen;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
@@ -465,15 +467,29 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         if (selectedTab == CreativeModeTab.SEARCH.getId()) {
             List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
             CreativeModeTab var5 = var1.getItem().getCreativeModeTab();
+            if (var5 == null && var1.id == Item.ENCHANTED_BOOK.id) {
+                Map var6 = EnchantmentHelper.getEnchantments(var1);
+                if (var6.size() == 1) {
+                    Enchantment var7 = Enchantment.BY_ID[var6.keySet().iterator().next()];
+
+                    for (CreativeModeTab var11 : CreativeModeTab.ALL) {
+                        if (var11.hasEchantmentCategory(var7.category)) {
+                            var5 = var11;
+                            break;
+                        }
+                    }
+                }
+            }
+
             if (var5 != null) {
                 var4.add(1, "" + Formatting.BOLD + Formatting.BLUE + var5.getDisplayName());
             }
 
-            for (int var6 = 0; var6 < var4.size(); var6++) {
-                if (var6 == 0) {
-                    var4.set(var6, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var6));
+            for (int var12 = 0; var12 < var4.size(); var12++) {
+                if (var12 == 0) {
+                    var4.set(var12, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var12));
                 } else {
-                    var4.set(var6, Formatting.GRAY + (String)var4.get(var6));
+                    var4.set(var12, Formatting.GRAY + (String)var4.get(var12));
                 }
             }
 

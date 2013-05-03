@@ -67,12 +67,14 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     private void removeItem(ItemStack var1) {
-        if (var1.id == Item.FILLED_MAP.id) {
-            SavedMapData var2 = ((FilledMapItem)var1.getItem()).getSavedMapData(var1, this.world);
-            var2.decorations.remove("frame-" + this.networkId);
-        }
+        if (var1 != null) {
+            if (var1.id == Item.FILLED_MAP.id) {
+                SavedMapData var2 = ((FilledMapItem)var1.getItem()).getSavedMapData(var1, this.world);
+                var2.decorations.remove("frame-" + this.networkId);
+            }
 
-        var1.setItemFrame(null);
+            var1.setItemFrame(null);
+        }
     }
 
     public ItemStack getDisplayItem() {

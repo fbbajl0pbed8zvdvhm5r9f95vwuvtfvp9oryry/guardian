@@ -55,7 +55,7 @@ public class ScoreboardScorePacket extends Packet {
 
     @Override
     public int getSize() {
-        return 2 + this.owner.length() + 2 + this.objective.length() + 4 + 1;
+        return 2 + (this.owner == null ? 0 : this.owner.length()) + 2 + (this.objective == null ? 0 : this.objective.length()) + 4 + 1;
     }
 }
 
