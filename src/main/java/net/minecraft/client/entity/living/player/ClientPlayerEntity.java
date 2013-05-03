@@ -34,12 +34,6 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         }
     }
 
-    public void m_7344337() {
-        TextureManager var1 = Minecraft.getInstance().getTextureManager();
-        var1.remove(this.skinLocation);
-        var1.remove(this.capeLocation);
-    }
-
     public HttpTexture getSkinTexture() {
         return this.skinTexture;
     }

@@ -254,7 +254,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
             }
 
             if (var3 == Block.COAL_BLOCK) {
-                return 14400;
+                return 16000;
             }
         }
 
@@ -272,10 +272,8 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
             return 20000;
         } else if (var1 == Block.SAPLING.id) {
             return 100;
-        } else if (var1 == Item.BLAZE_ROD.id) {
-            return 2400;
         } else {
-            return var1 == Block.COAL_BLOCK.id ? 16000 : 0;
+            return var1 == Item.BLAZE_ROD.id ? 2400 : 0;
         }
     }
 

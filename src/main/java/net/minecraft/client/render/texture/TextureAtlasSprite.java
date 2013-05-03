@@ -146,6 +146,8 @@ public class TextureAtlasSprite implements Sprite {
 
     public void setAnimation(AnimationMetadata var1) {
         this.animation = var1 != null && var1.getFrameCount() == 0 ? null : var1;
+        this.activeFrame = 0;
+        this.frameTicks = 0;
     }
 
     public void setWidth(int var1) {

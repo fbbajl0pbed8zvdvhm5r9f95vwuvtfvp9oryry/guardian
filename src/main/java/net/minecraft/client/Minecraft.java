@@ -245,7 +245,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w18b");
+        Display.setTitle("Minecraft 13w18c");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -500,9 +500,10 @@ public class Minecraft implements SnooperPopulator {
 
         try {
             this.init();
-        } catch (Exception var11) {
-            var11.printStackTrace();
-            this.gameCrashed(this.populateCrashReport(new CrashReport("Failed to start game", var11)));
+        } catch (Throwable var12) {
+            CrashReport var2 = CrashReport.of(var12, "Initializing game");
+            CrashReportCategory var3 = var2.addCategory("Initialization");
+            this.gameCrashed(this.populateCrashReport(var2));
             return;
         }
 
@@ -521,7 +522,7 @@ public class Minecraft implements SnooperPopulator {
 
                     try {
                         this.runGame();
-                    } catch (OutOfMemoryError var10) {
+                    } catch (OutOfMemoryError var11) {
                         this.cleanHeap();
                         this.openScreen(new OutOfMemoryScreen());
                         System.gc();
@@ -529,17 +530,17 @@ public class Minecraft implements SnooperPopulator {
                 }
 
                 return;
-            } catch (ProgressRenderError var12) {
-            } catch (CrashException var13) {
-                this.populateCrashReport(var13.getReport());
-                this.cleanHeap();
-                var13.printStackTrace();
-                this.gameCrashed(var13.getReport());
-            } catch (Throwable var14) {
-                CrashReport var2 = this.populateCrashReport(new CrashReport("Unexpected error", var14));
+            } catch (ProgressRenderError var13) {
+            } catch (CrashException var14) {
+                this.populateCrashReport(var14.getReport());
                 this.cleanHeap();
                 var14.printStackTrace();
-                this.gameCrashed(var2);
+                this.gameCrashed(var14.getReport());
+            } catch (Throwable var15) {
+                CrashReport var17 = this.populateCrashReport(new CrashReport("Unexpected error", var15));
+                this.cleanHeap();
+                var15.printStackTrace();
+                this.gameCrashed(var17);
             }
         } finally {
             this.shutdown();

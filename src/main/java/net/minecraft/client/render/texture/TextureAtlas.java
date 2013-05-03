@@ -34,6 +34,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     public TextureAtlas(int var1, String var2) {
         this.type = var1;
         this.path = var2;
+        this.registerSprites();
     }
 
     private void loadMissingTexture() {
@@ -49,7 +50,6 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     }
 
     public void loadAndStitch(TexturePack var1) {
-        this.registerSprites();
         int var2 = Minecraft.getMaxTextureSize();
         Stitcher var3 = new Stitcher(var2, var2, true);
         this.stitchedSprites.clear();
@@ -67,43 +67,46 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
         try {
             var3.stitch();
-        } catch (StitcherException var13) {
-            throw var13;
+        } catch (StitcherException var15) {
+            throw var15;
         }
 
         TextureUtil.prepare(this.getGlId(), var3.getWidth(), var3.getHeight());
+        HashMap var16 = Maps.newHashMap(this.sourcedSprites);
 
-        for (TextureAtlasSprite var16 : var3.collectSprites()) {
-            String var18 = var16.getName();
-            this.sourcedSprites.remove(var18);
-            this.stitchedSprites.put(var18, var16);
-            int var19 = var16.getFrameCount();
-            TextureUtil.upload(var16.getFrame(0), var16.getWidth(), var16.getHeight(), var16.getX(), var16.getY(), false, false);
-            AnimationMetadata var8 = null;
-            if (var19 == 1) {
-                var16.setFrames(Collections.emptyList());
+        for (TextureAtlasSprite var19 : var3.collectSprites()) {
+            String var21 = var19.getName();
+            var16.remove(var21);
+            this.stitchedSprites.put(var21, var19);
+            int var8 = var19.getFrameCount();
+            TextureUtil.upload(var19.getFrame(0), var19.getWidth(), var19.getHeight(), var19.getX(), var19.getY(), false, false);
+            AnimationMetadata var9 = null;
+            if (var8 == 1) {
+                var19.setFrames(Collections.emptyList());
             } else {
-                this.animatedSprites.add(var16);
-                String var9 = this.path + var18 + ".txt";
-                boolean var10 = !var1.hasResource(this.path + var18 + ".png", false);
+                this.animatedSprites.add(var19);
+                String var10 = this.path + var21 + ".txt";
+                boolean var11 = !var1.hasResource(this.path + var21 + ".png", false);
 
                 try {
-                    InputStream var11 = var1.getResource(var9, var10);
-                    if (var11 == null) {
-                        throw new FileNotFoundException(var9);
+                    InputStream var12 = var1.getResource(var10, var11);
+                    if (var12 == null) {
+                        throw new FileNotFoundException(var10);
                     }
 
-                    Minecraft.getInstance().getLogger().info("Found animation info for: " + var9);
-                    var8 = new AnimationMetadata().deserialize(var11);
-                } catch (IOException var12) {
+                    Minecraft.getInstance().getLogger().info("Found animation info for: " + var10);
+                    var9 = new AnimationMetadata().deserialize(var12);
+                } catch (RuntimeException var13) {
+                    Minecraft.getInstance().getLogger().severe("Unable to parse animation data from " + var10, var13);
+                } catch (IOException var14) {
                 }
             }
 
-            var16.setAnimation(var8);
+            var19.setAnimation(var9);
         }
 
-        for (TextureAtlasSprite var17 : this.sourcedSprites.values()) {
-            var17.set(this.missingSprite);
+        for (TextureAtlasSprite var20 : var16.values()) {
+            var20.set(this.missingSprite);
         }
     }
 

@@ -1,9 +1,7 @@
 package net.minecraft.item;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.enchantment.EnchantmentCategory;
 
 final class CreativeModeTab__3136790 extends CreativeModeTab {
     CreativeModeTab__3136790(int var1, String var2) {
@@ -14,22 +12,6 @@ final class CreativeModeTab__3136790 extends CreativeModeTab {
     @Override
     public int getIconItem() {
         return Item.GOLDEN_SWORD.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addItems(List var1) {
-        super.addItems(var1);
-        this.addEnchantedBooks(
-            var1,
-            EnchantmentCategory.ARMOR,
-            EnchantmentCategory.ARMOR_FEET,
-            EnchantmentCategory.ARMOR_HEAD,
-            EnchantmentCategory.ARMOR_LEGS,
-            EnchantmentCategory.ARMOR_TORSO,
-            EnchantmentCategory.BOW,
-            EnchantmentCategory.WEAPON
-        );
     }
 }
 

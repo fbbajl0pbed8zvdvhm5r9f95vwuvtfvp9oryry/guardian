@@ -16,7 +16,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.CloudParticle;
 import net.minecraft.client.entity.particle.CriticalHitParticle;
@@ -1645,9 +1644,6 @@ public class WorldRenderer implements WorldEventListener {
 
     @Override
     public void notifyEntityRemoved(Entity var1) {
-        if (var1 instanceof ClientPlayerEntity) {
-            ((ClientPlayerEntity)var1).m_7344337();
-        }
     }
 
     public void releaseGlLists() {
