@@ -526,7 +526,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         this.renderTabIcon(var4);
         if (var4 == CreativeModeTab.INVENTORY) {
-            SurvivalInventoryScreen.renderEntity(this.minecraft, this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3);
+            SurvivalInventoryScreen.renderEntity(this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3, this.minecraft.player);
         }
     }
 

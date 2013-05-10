@@ -92,8 +92,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 65;
-            boolean var6 = var4.serverId < 65;
+            boolean var5 = var4.serverId > 66;
+            boolean var6 = var4.serverId < 66;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_8503798
@@ -106,33 +106,23 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                     );
             }
 
+            String var8 = null;
             if (var7) {
-                String var8 = Formatting.DARK_RED + var4.f_7995000;
-                this.f_8503798
-                    .drawString(
-                        RealmsMainScreen.m_9960539(this.f_8503798),
-                        var8,
-                        var2 + 200 - RealmsMainScreen.m_7739577(this.f_8503798).getWidth(var8),
-                        var3 + 1,
-                        8421504
-                    );
+                String var9 = Formatting.DARK_RED + var4.f_7995000;
+                int var10 = var2 + 230 - RealmsMainScreen.m_9960539(this.f_8503798).getWidth(var9);
+                int var11 = var10 + RealmsMainScreen.m_7739577(this.f_8503798).getWidth(var9);
+                int var12 = var3 + 12;
+                int var13 = var12 + 10;
+                this.f_8503798.drawString(RealmsMainScreen.m_7488527(this.f_8503798), var9, var10, var3 + 12, 8421504);
+                var8 = var5 ? "Client out of date!" : "Server out of date!";
+                byte var14 = 1;
+                if (this.mouseX >= var10 - var14 && this.mouseY >= var12 - var14 && this.mouseX <= var11 + var14 && this.mouseY <= var13 + var14) {
+                    RealmsMainScreen.m_4513109(this.f_8503798, var8);
+                }
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             RealmsMainScreen.m_0722096(this.f_8503798).getTextureManager().bind("gui/icons.png");
-            byte var13 = 0;
-            byte var9 = 0;
-            String var10 = null;
-            if (var7) {
-                var10 = var5 ? "Client out of date!" : "Server out of date!";
-                var9 = 5;
-                this.f_8503798.drawTexture(var2 + 205, var3, var13 * 10, 176 + var9 * 8, 10, 8);
-            }
-
-            byte var11 = 4;
-            if (this.mouseX >= var2 + 205 - var11 && this.mouseY >= var3 - var11 && this.mouseX <= var2 + 205 + 10 + var11 && this.mouseY <= var3 + 8 + var11) {
-                RealmsMainScreen.m_4513109(this.f_8503798, var10);
-            }
         }
     }
 }

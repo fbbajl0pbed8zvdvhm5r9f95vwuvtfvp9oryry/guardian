@@ -2,7 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.WoolBlock;
+import net.minecraft.block.ColoredBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
@@ -102,7 +102,7 @@ public class WolfEntity extends TameableEntity {
         super.registerSyncedData();
         this.syncedData.register(18, new Float(this.getHealth()));
         this.syncedData.register(19, new Byte((byte)0));
-        this.syncedData.register(20, new Byte((byte)WoolBlock.getBlockMetadataForItemMetadata(1)));
+        this.syncedData.register(20, new Byte((byte)ColoredBlock.getBlockMetadataForItemMetadata(1)));
     }
 
     @Override
@@ -314,7 +314,7 @@ public class WolfEntity extends TameableEntity {
                         return true;
                     }
                 } else if (var2.id == Item.DYE.id) {
-                    int var4 = WoolBlock.getBlockMetadataForItemMetadata(var2.getMetadata());
+                    int var4 = ColoredBlock.getBlockMetadataForItemMetadata(var2.getMetadata());
                     if (var4 != this.getCollarColor()) {
                         this.setCollarColor(var4);
                         if (!var1.abilities.creativeMode && --var2.size <= 0) {
@@ -457,6 +457,11 @@ public class WolfEntity extends TameableEntity {
 
     public boolean isBegging() {
         return this.syncedData.getByte(19) == 1;
+    }
+
+    @Override
+    protected boolean canDespawn() {
+        return !this.isTamed() && this.ticks > 2400;
     }
 }
 

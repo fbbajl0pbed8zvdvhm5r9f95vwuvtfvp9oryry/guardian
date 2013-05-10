@@ -9,12 +9,12 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
-public class WoolBlock extends Block {
+public class ColoredBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite[] blockSprite;
 
-    public WoolBlock() {
-        super(35, Material.WOOL);
+    public ColoredBlock(int var1, Material var2) {
+        super(var1, var2);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -51,7 +51,7 @@ public class WoolBlock extends Block {
         this.blockSprite = new Sprite[16];
 
         for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
-            this.blockSprite[var2] = var1.registerSprite("cloth_" + var2);
+            this.blockSprite[var2] = var1.registerSprite(this.getKey() + "_" + var2);
         }
     }
 }

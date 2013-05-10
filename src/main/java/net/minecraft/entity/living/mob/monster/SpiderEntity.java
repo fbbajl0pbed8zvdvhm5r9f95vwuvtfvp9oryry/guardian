@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -142,15 +143,17 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    public void initialize() {
-        super.initialize();
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
         if (this.world.random.nextInt(100) == 0) {
-            SkeletonEntity var1 = new SkeletonEntity(this.world);
-            var1.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            var1.initialize();
-            this.world.addEntity(var1);
-            var1.startRiding(this);
+            SkeletonEntity var2 = new SkeletonEntity(this.world);
+            var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            var2.initialize(null);
+            this.world.addEntity(var2);
+            var2.startRiding(this);
         }
+
+        return var1;
     }
 }
 

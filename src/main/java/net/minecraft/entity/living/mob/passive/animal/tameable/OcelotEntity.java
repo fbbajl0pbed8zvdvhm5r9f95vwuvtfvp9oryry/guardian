@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -74,6 +75,11 @@ public class OcelotEntity extends TameableEntity {
             this.setSneaking(false);
             this.setSprinting(false);
         }
+    }
+
+    @Override
+    protected boolean canDespawn() {
+        return !this.isTamed() && this.ticks > 2400;
     }
 
     @Environment(EnvType.CLIENT)
@@ -283,16 +289,18 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public void initialize() {
-        super.initialize();
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
         if (this.world.random.nextInt(7) == 0) {
-            for (int var1 = 0; var1 < 2; var1++) {
-                OcelotEntity var2 = new OcelotEntity(this.world);
-                var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                var2.setBreedingAge(-24000);
-                this.world.addEntity(var2);
+            for (int var2 = 0; var2 < 2; var2++) {
+                OcelotEntity var3 = new OcelotEntity(this.world);
+                var3.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                var3.setBreedingAge(-24000);
+                this.world.addEntity(var3);
             }
         }
+
+        return var1;
     }
 }
 

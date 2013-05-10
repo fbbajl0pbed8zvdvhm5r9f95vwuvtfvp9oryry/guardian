@@ -245,7 +245,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w18c");
+        Display.setTitle("Minecraft 13w19a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -308,7 +308,6 @@ public class Minecraft implements SnooperPopulator {
         this.textureManager.register("gui/items.png", new TextureAtlas(1, "textures/items/"));
         this.textureManager.register("misc/glint.png", new SimpleTexture("misc/glint.png", true, false));
         this.textureManager.register("misc/vignette.png", new SimpleTexture("misc/vignette.png", true, false));
-        this.textureManager.register("gui/background.png", new SimpleTexture("gui/background.png", true, false));
         this.textureManager.register("misc/pumpkinblur.png", new SimpleTexture("misc/pumpkinblur.png", true, false));
         this.textureManager.register("misc/shadow.png", new SimpleTexture("misc/shadow.png", false, true));
         GL11.glViewport(0, 0, this.width, this.height);

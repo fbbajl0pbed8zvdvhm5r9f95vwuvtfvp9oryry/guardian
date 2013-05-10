@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -149,9 +150,10 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public void initialize() {
-        super.initialize();
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
         this.setType(false);
+        return var1;
     }
 
     @Override

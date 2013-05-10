@@ -39,6 +39,7 @@ public class FireBlock extends Block {
         this.setFlammable(Block.TALLGRASS.id, 60, 100);
         this.setFlammable(Block.WOOL.id, 30, 60);
         this.setFlammable(Block.VINE.id, 15, 100);
+        this.setFlammable(Block.COAL_BLOCK.id, 5, 5);
     }
 
     private void setFlammable(int var1, int var2, int var3) {

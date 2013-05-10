@@ -16,6 +16,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.AnvilItem;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.ColoredBlockItem;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -26,7 +27,6 @@ import net.minecraft.item.PlantBlockItem;
 import net.minecraft.item.SlabItem;
 import net.minecraft.item.SnowLayerItem;
 import net.minecraft.item.VariantBlockItem;
-import net.minecraft.item.WoolBlockItem;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.Box;
@@ -114,7 +114,7 @@ public class Block {
     public static final DeadBushBlock DEADBUSH = (DeadBushBlock)new DeadBushBlock(32).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("deadbush");
     public static final PistonBaseBlock PISTON = (PistonBaseBlock)new PistonBaseBlock(33, false).setKey("pistonBase");
     public static final PistonHeadBlock PISTON_HEAD = new PistonHeadBlock(34);
-    public static final Block WOOL = new WoolBlock().setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth");
+    public static final Block WOOL = new ColoredBlock(35, Material.WOOL).setStrength(0.8F).setSounds(CLOTH_SOUNDS).setKey("cloth");
     public static final MovingBlock MOVING_BLOCK = new MovingBlock(36);
     public static final PlantBlock YELLOW_FLOWER = (PlantBlock)new PlantBlock(37).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("flower");
     public static final PlantBlock RED_FLOWER = (PlantBlock)new PlantBlock(38).setStrength(0.0F).setSounds(GRASS_SOUNDS).setKey("rose");
@@ -353,7 +353,7 @@ public class Block {
     public static final Block SPRUCE_STAIRS = new StairsBlock(134, PLANKS, 1).setKey("stairsWoodSpruce");
     public static final Block BIRCH_STAIRS = new StairsBlock(135, PLANKS, 2).setKey("stairsWoodBirch");
     public static final Block JUNGLE_STAIRS = new StairsBlock(136, PLANKS, 3).setKey("stairsWoodJungle");
-    public static final Block COMMAND_BLOCK = new CommandBlock(137).setKey("commandBlock");
+    public static final Block COMMAND_BLOCK = new CommandBlock(137).setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock");
     public static final BeaconBlock BEACON = (BeaconBlock)new BeaconBlock(138).setKey("beacon").setLight(1.0F);
     public static final Block COBBLESTONE_WALL = new WallBlock(139, COBBLESTONE).setKey("cobbleWall");
     public static final Block FLOWER_POT = new FlowerPotBlock(140).setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("flowerPot");
@@ -401,6 +401,11 @@ public class Block {
     public static final Block QUARTZ_STAIRS = new StairsBlock(156, QUARTZ_BLOCK, 0).setKey("stairsQuartz");
     public static final Block ACTIVATOR_RAIL = new PoweredRailBlock(157).setStrength(0.7F).setSounds(METAL_SOUNDS).setKey("activatorRail");
     public static final Block DROPPER = new DropperBlock(158).setStrength(3.5F).setSounds(STONE_SOUNDS).setKey("dropper");
+    public static final Block STAINED_HARDENED_CLAY = new ColoredBlock(159, Material.STONE)
+        .setStrength(1.25F)
+        .setBlastResistance(7.0F)
+        .setSounds(STONE_SOUNDS)
+        .setKey("clayHardenedStained");
     public static final Block HAY = new HayBlock(170)
         .setStrength(0.5F)
         .setSounds(GRASS_SOUNDS)
@@ -413,7 +418,12 @@ public class Block {
         .setSounds(STONE_SOUNDS)
         .setKey("clayHardened")
         .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-    public static final Block COAL_BLOCK = new MineralBlock(173).setStrength(5.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("blockCoal");
+    public static final Block COAL_BLOCK = new Block(173, Material.STONE)
+        .setStrength(5.0F)
+        .setBlastResistance(10.0F)
+        .setSounds(STONE_SOUNDS)
+        .setKey("blockCoal")
+        .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     public final int id;
     protected float miningTime;
     protected float blastResistance;
@@ -1054,8 +1064,9 @@ public class Block {
     }
 
     static {
-        Item.BY_ID[WOOL.id] = new WoolBlockItem(WOOL.id - 256).setKey("cloth");
-        Item.BY_ID[CARPET.id] = new WoolBlockItem(CARPET.id - 256).setKey("woolCarpet");
+        Item.BY_ID[WOOL.id] = new ColoredBlockItem(WOOL.id - 256).setKey("cloth");
+        Item.BY_ID[STAINED_HARDENED_CLAY.id] = new ColoredBlockItem(STAINED_HARDENED_CLAY.id - 256).setKey("clayHardenedStained");
+        Item.BY_ID[CARPET.id] = new ColoredBlockItem(CARPET.id - 256).setKey("woolCarpet");
         Item.BY_ID[LOG.id] = new VariantBlockItem(LOG.id - 256, LOG, LogBlock.VARIANTS).setKey("log");
         Item.BY_ID[PLANKS.id] = new VariantBlockItem(PLANKS.id - 256, PLANKS, PlanksBlock.VARIANTS).setKey("wood");
         Item.BY_ID[MONSTER_EGG.id] = new VariantBlockItem(MONSTER_EGG.id - 256, MONSTER_EGG, InfestedBlock.VARIANTS).setKey("monsterStoneEgg");

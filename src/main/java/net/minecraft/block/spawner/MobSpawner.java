@@ -155,7 +155,7 @@ public abstract class MobSpawner {
                 var2 = var10;
             }
         } else if (var1 instanceof LivingEntity && var1.world != null) {
-            ((MobEntity)var1).initialize();
+            ((MobEntity)var1).initialize(null);
             this.getWorld().addEntity(var1);
         }
 

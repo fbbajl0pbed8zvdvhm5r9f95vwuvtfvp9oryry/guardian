@@ -214,7 +214,10 @@ public abstract class InventoryMenu {
                                 var39 = var21.getMaxStackSize();
                             }
 
-                            var21.setItem(var33.split(var39));
+                            if (var33.size >= var39) {
+                                var21.setItem(var33.split(var39));
+                            }
+
                             if (var33.size == 0) {
                                 var6.setCursorItem(null);
                             }

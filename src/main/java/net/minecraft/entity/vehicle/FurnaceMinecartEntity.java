@@ -102,7 +102,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     public boolean interact(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (var2 != null && var2.id == Item.COAL.id) {
-            if (--var2.size == 0) {
+            if (!var1.abilities.creativeMode && --var2.size == 0) {
                 var1.inventory.setItem(var1.inventory.selectedSlot, null);
             }
 

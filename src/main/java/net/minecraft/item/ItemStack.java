@@ -212,11 +212,15 @@ public final class ItemStack {
             if (this.isDamageable()) {
                 if (this.takeDamage(var1, var2.getRandom())) {
                     var2.onBrokenItem(this);
+                    this.size--;
                     if (var2 instanceof PlayerEntity) {
-                        ((PlayerEntity)var2).incrementStat(Stats.ITEMS_BROKEN[this.id], 1);
+                        PlayerEntity var3 = (PlayerEntity)var2;
+                        var3.incrementStat(Stats.ITEMS_BROKEN[this.id], 1);
+                        if (this.size == 0) {
+                            var3.clearItemInHand();
+                        }
                     }
 
-                    this.size--;
                     if (this.size < 0) {
                         this.size = 0;
                     }

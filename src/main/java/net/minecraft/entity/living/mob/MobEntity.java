@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.control.JumpControl;
@@ -717,8 +718,9 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public void initialize() {
+    public EntityData initialize(EntityData var1) {
         this.getAttributes().get(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
+        return var1;
     }
 
     public boolean canBeControlledByRider() {

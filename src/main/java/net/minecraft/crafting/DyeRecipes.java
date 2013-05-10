@@ -1,7 +1,7 @@
 package net.minecraft.crafting;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.WoolBlock;
+import net.minecraft.block.ColoredBlock;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -9,9 +9,19 @@ public class DyeRecipes {
     public void register(CraftingManager var1) {
         for (int var2 = 0; var2 < 16; var2++) {
             var1.registerShapeless(
-                new ItemStack(Block.WOOL, 1, WoolBlock.getItemMetadataForBlockMetadata(var2)),
+                new ItemStack(Block.WOOL, 1, ColoredBlock.getItemMetadataForBlockMetadata(var2)),
                 new ItemStack(Item.DYE, 1, var2),
                 new ItemStack(Item.BY_ID[Block.WOOL.id], 1, 0)
+            );
+            var1.registerShaped(
+                new ItemStack(Block.STAINED_HARDENED_CLAY, 8, ColoredBlock.getItemMetadataForBlockMetadata(var2)),
+                "###",
+                "#X#",
+                "###",
+                '#',
+                new ItemStack(Block.HARDENED_CLAY),
+                'X',
+                new ItemStack(Item.DYE, 1, var2)
             );
         }
 

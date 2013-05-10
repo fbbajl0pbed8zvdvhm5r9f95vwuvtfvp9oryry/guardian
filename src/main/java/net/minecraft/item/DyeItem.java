@@ -5,13 +5,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.CocoaBlock;
+import net.minecraft.block.ColoredBlock;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.LogBlock;
 import net.minecraft.block.MushroomPlantBlock;
 import net.minecraft.block.SaplingBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.WheatBlock;
-import net.minecraft.block.WoolBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -232,7 +232,7 @@ public class DyeItem extends Item {
     public boolean interact(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
         if (var3 instanceof SheepEntity) {
             SheepEntity var4 = (SheepEntity)var3;
-            int var5 = WoolBlock.getBlockMetadataForItemMetadata(var1.getMetadata());
+            int var5 = ColoredBlock.getBlockMetadataForItemMetadata(var1.getMetadata());
             if (!var4.isSheared() && var4.getColor() != var5) {
                 var4.setColor(var5);
                 var1.size--;

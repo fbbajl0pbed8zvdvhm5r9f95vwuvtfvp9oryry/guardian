@@ -179,6 +179,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
         this.menu.updateListeners();
+        if (!this.world.isMultiplayer && !this.menu.isValid(this)) {
+            this.closeMenu();
+            this.menu = this.playerMenu;
+        }
 
         while (!this.removedEntities.isEmpty()) {
             int var1 = Math.min(this.removedEntities.size(), 127);
