@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.crafting.CraftingManager;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EatGrassGoal;
@@ -253,9 +254,10 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public void initialize() {
-        super.initialize();
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
         this.setColor(pickColor(this.world.random));
+        return var1;
     }
 
     private int getColorForOffspring(AnimalEntity var1, AnimalEntity var2) {

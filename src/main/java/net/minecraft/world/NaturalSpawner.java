@@ -5,11 +5,9 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.SpiderEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
@@ -23,7 +21,6 @@ import net.minecraft.world.chunk.WorldChunk;
 
 public final class NaturalSpawner {
     private static HashMap mobSpawningChunks = new HashMap();
-    protected static final Class[] MONSTER_TYPES = new Class[]{SpiderEntity.class, ZombieEntity.class, SkeletonEntity.class};
 
     protected static BlockPos getRandomPosInChunk(World var0, int var1, int var2) {
         WorldChunk var3 = var0.getChunkAt(var1, var2);
@@ -59,22 +56,22 @@ public final class NaturalSpawner {
             }
         }
 
-        int var32 = 0;
-        Vec3i var33 = var0.getSpawnPoint();
+        int var33 = 0;
+        Vec3i var34 = var0.getSpawnPoint();
 
-        for (MobCategory var37 : MobCategory.values()) {
-            if ((!var37.isPeaceful() || var2)
-                && (var37.isPeaceful() || var1)
-                && (!var37.isRare() || var3)
-                && var0.getEntityCount(var37.getType()) <= var37.getCap() * mobSpawningChunks.size() / 256) {
+        for (MobCategory var38 : MobCategory.values()) {
+            if ((!var38.isPeaceful() || var2)
+                && (var38.isPeaceful() || var1)
+                && (!var38.isRare() || var3)
+                && var0.getEntityCount(var38.getType()) <= var38.getCap() * mobSpawningChunks.size() / 256) {
                 label128:
-                for (ChunkPos var39 : mobSpawningChunks.keySet()) {
-                    if (!(Boolean)mobSpawningChunks.get(var39)) {
-                        BlockPos var40 = getRandomPosInChunk(var0, var39.x, var39.z);
-                        int var13 = var40.x;
-                        int var14 = var40.y;
-                        int var15 = var40.z;
-                        if (!var0.isSolidBlock(var13, var14, var15) && var0.getMaterial(var13, var14, var15) == var37.getSpawnableMaterial()) {
+                for (ChunkPos var40 : mobSpawningChunks.keySet()) {
+                    if (!(Boolean)mobSpawningChunks.get(var40)) {
+                        BlockPos var41 = getRandomPosInChunk(var0, var40.x, var40.z);
+                        int var13 = var41.x;
+                        int var14 = var41.y;
+                        int var15 = var41.z;
+                        if (!var0.isSolidBlock(var13, var14, var15) && var0.getMaterial(var13, var14, var15) == var38.getSpawnableMaterial()) {
                             int var16 = 0;
 
                             for (int var17 = 0; var17 < 3; var17++) {
@@ -83,46 +80,47 @@ public final class NaturalSpawner {
                                 int var20 = var15;
                                 byte var21 = 6;
                                 Biome__SpawnEntry var22 = null;
+                                EntityData var23 = null;
 
-                                for (int var23 = 0; var23 < 4; var23++) {
+                                for (int var24 = 0; var24 < 4; var24++) {
                                     var18 += var0.random.nextInt(var21) - var0.random.nextInt(var21);
                                     var19 += var0.random.nextInt(1) - var0.random.nextInt(1);
                                     var20 += var0.random.nextInt(var21) - var0.random.nextInt(var21);
-                                    if (isValidSpawnPos(var37, var0, var18, var19, var20)) {
-                                        float var24 = var18 + 0.5F;
-                                        float var25 = var19;
-                                        float var26 = var20 + 0.5F;
-                                        if (var0.getNearestPlayer(var24, var25, var26, 24.0) == null) {
-                                            float var27 = var24 - var33.x;
-                                            float var28 = var25 - var33.y;
-                                            float var29 = var26 - var33.z;
-                                            float var30 = var27 * var27 + var28 * var28 + var29 * var29;
-                                            if (!(var30 < 576.0F)) {
+                                    if (isValidSpawnPos(var38, var0, var18, var19, var20)) {
+                                        float var25 = var18 + 0.5F;
+                                        float var26 = var19;
+                                        float var27 = var20 + 0.5F;
+                                        if (var0.getNearestPlayer(var25, var26, var27, 24.0) == null) {
+                                            float var28 = var25 - var34.x;
+                                            float var29 = var26 - var34.y;
+                                            float var30 = var27 - var34.z;
+                                            float var31 = var28 * var28 + var29 * var29 + var30 * var30;
+                                            if (!(var31 < 576.0F)) {
                                                 if (var22 == null) {
-                                                    var22 = var0.pickSpawnEntry(var37, var18, var19, var20);
+                                                    var22 = var0.pickSpawnEntry(var38, var18, var19, var20);
                                                     if (var22 == null) {
                                                         break;
                                                     }
                                                 }
 
                                                 try {
-                                                    var41 = (MobEntity)var22.type.getConstructor(World.class).newInstance(var0);
-                                                } catch (Exception var31) {
-                                                    var31.printStackTrace();
-                                                    return var32;
+                                                    var42 = (MobEntity)var22.type.getConstructor(World.class).newInstance(var0);
+                                                } catch (Exception var32) {
+                                                    var32.printStackTrace();
+                                                    return var33;
                                                 }
 
-                                                var41.setPositionAndAngles(var24, var25, var26, var0.random.nextFloat() * 360.0F, 0.0F);
-                                                if (var41.canSpawn()) {
+                                                var42.setPositionAndAngles(var25, var26, var27, var0.random.nextFloat() * 360.0F, 0.0F);
+                                                if (var42.canSpawn()) {
                                                     var16++;
-                                                    var0.addEntity(var41);
-                                                    postSpawnEntity(var41, var0, var24, var25, var26);
-                                                    if (var16 >= var41.getLimitPerChunk()) {
+                                                    var0.addEntity(var42);
+                                                    var23 = var42.initialize(var23);
+                                                    if (var16 >= var42.getLimitPerChunk()) {
                                                         continue label128;
                                                     }
                                                 }
 
-                                                var32 += var16;
+                                                var33 += var16;
                                             }
                                         }
                                     }
@@ -134,7 +132,7 @@ public final class NaturalSpawner {
             }
         }
 
-        return var32;
+        return var33;
     }
 
     public static boolean isValidSpawnPos(MobCategory var0, World var1, int var2, int var3, int var4) {
@@ -155,52 +153,49 @@ public final class NaturalSpawner {
             && !var1.isSolidBlock(var2, var3 + 1, var4);
     }
 
-    private static void postSpawnEntity(MobEntity var0, World var1, float var2, float var3, float var4) {
-        var0.initialize();
-    }
-
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {
         List var7 = var1.getSpawnEntries(MobCategory.CREATURE);
         if (!var7.isEmpty()) {
             while (var6.nextFloat() < var1.getAnimalSpawnChance()) {
                 Biome__SpawnEntry var8 = (Biome__SpawnEntry)WeightedPicker.pick(var0.random, var7);
-                int var9 = var8.minGroupSize + var6.nextInt(1 + var8.maxGroupSize - var8.minGroupSize);
-                int var10 = var2 + var6.nextInt(var4);
-                int var11 = var3 + var6.nextInt(var5);
-                int var12 = var10;
+                EntityData var9 = null;
+                int var10 = var8.minGroupSize + var6.nextInt(1 + var8.maxGroupSize - var8.minGroupSize);
+                int var11 = var2 + var6.nextInt(var4);
+                int var12 = var3 + var6.nextInt(var5);
                 int var13 = var11;
+                int var14 = var12;
 
-                for (int var14 = 0; var14 < var9; var14++) {
-                    boolean var15 = false;
+                for (int var15 = 0; var15 < var10; var15++) {
+                    boolean var16 = false;
 
-                    for (int var16 = 0; !var15 && var16 < 4; var16++) {
-                        int var17 = var0.getSurfaceHeight(var10, var11);
-                        if (isValidSpawnPos(MobCategory.CREATURE, var0, var10, var17, var11)) {
-                            float var18 = var10 + 0.5F;
-                            float var19 = var17;
-                            float var20 = var11 + 0.5F;
+                    for (int var17 = 0; !var16 && var17 < 4; var17++) {
+                        int var18 = var0.getSurfaceHeight(var11, var12);
+                        if (isValidSpawnPos(MobCategory.CREATURE, var0, var11, var18, var12)) {
+                            float var19 = var11 + 0.5F;
+                            float var20 = var18;
+                            float var21 = var12 + 0.5F;
 
-                            MobEntity var21;
+                            MobEntity var22;
                             try {
-                                var21 = (MobEntity)var8.type.getConstructor(World.class).newInstance(var0);
-                            } catch (Exception var23) {
-                                var23.printStackTrace();
+                                var22 = (MobEntity)var8.type.getConstructor(World.class).newInstance(var0);
+                            } catch (Exception var24) {
+                                var24.printStackTrace();
                                 continue;
                             }
 
-                            var21.setPositionAndAngles(var18, var19, var20, var6.nextFloat() * 360.0F, 0.0F);
-                            var0.addEntity(var21);
-                            postSpawnEntity(var21, var0, var18, var19, var20);
-                            var15 = true;
+                            var22.setPositionAndAngles(var19, var20, var21, var6.nextFloat() * 360.0F, 0.0F);
+                            var0.addEntity(var22);
+                            var9 = var22.initialize(var9);
+                            var16 = true;
                         }
 
-                        var10 += var6.nextInt(5) - var6.nextInt(5);
+                        var11 += var6.nextInt(5) - var6.nextInt(5);
 
-                        for (var11 += var6.nextInt(5) - var6.nextInt(5);
-                            var10 < var2 || var10 >= var2 + var4 || var11 < var3 || var11 >= var3 + var4;
-                            var11 = var13 + var6.nextInt(5) - var6.nextInt(5)
+                        for (var12 += var6.nextInt(5) - var6.nextInt(5);
+                            var11 < var2 || var11 >= var2 + var4 || var12 < var3 || var12 >= var3 + var4;
+                            var12 = var14 + var6.nextInt(5) - var6.nextInt(5)
                         ) {
-                            var10 = var12 + var6.nextInt(5) - var6.nextInt(5);
+                            var11 = var13 + var6.nextInt(5) - var6.nextInt(5);
                         }
                     }
                 }

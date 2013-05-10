@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -495,121 +496,134 @@ public class HorseBaseEntity extends AnimalEntity {
             return false;
         }
 
-        if (this.acceptsFoodFromPassenger() && this.rider != null) {
-            return super.interactMob(var1);
-        }
-
-        if (var2 != null) {
-            boolean var3 = false;
-            if (this.canHaveArmor()) {
-                byte var4 = -1;
-                if (var2.id == Item.IRON_HORSE_ARMOR.id) {
-                    var4 = 1;
-                } else if (var2.id == Item.GOLDEN_HORSE_ARMOR.id) {
-                    var4 = 2;
-                } else if (var2.id == Item.DIAMOND_HORSE_ARMOR.id) {
-                    var4 = 3;
+        if (this.hasChest() && var1.isSneaking()) {
+            if (!this.world.isMultiplayer) {
+                if (this.inventory == null) {
+                    this.inventory = new AnimalInventory("HorseChest", this.getInventorySize());
                 }
 
-                if (var4 >= 0) {
-                    if (!this.isTame()) {
-                        this.playAngrySound();
-                        return true;
-                    }
-
-                    if (this.getArmorTier() == 0) {
-                        this.playSound("armorput", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
-                    }
-
-                    this.dropArmor();
-                    this.setArmorTier(var4);
-                    var3 = true;
-                }
+                this.inventory.setCustomName(this.getName());
+                var1.openChestMenu(this.inventory);
             }
 
-            if (!var3 && !this.isAngryHorse()) {
-                float var7 = 0.0F;
-                short var5 = 0;
-                byte var6 = 0;
-                if (var2.id == Item.WHEAT.id) {
-                    var7 = 2.0F;
-                    var5 = 60;
-                    var6 = 3;
-                } else if (var2.id == Item.SUGAR.id) {
-                    var7 = 1.0F;
-                    var5 = 30;
-                    var6 = 3;
-                } else if (var2.id == Item.BREAD.id) {
-                    var7 = 7.0F;
-                    var5 = 180;
-                    var6 = 3;
-                } else if (var2.id == Block.HAY.id) {
-                    var7 = 20.0F;
-                    var5 = 180;
-                } else if (var2.id == Item.APPLE.id) {
-                    var7 = 3.0F;
-                    var5 = 60;
-                    var6 = 3;
-                } else if (var2.id == Item.GOLDEN_APPLE.id) {
-                    var7 = 10.0F;
-                    var5 = 240;
-                    var6 = 10;
-                    if (this.isTame() && this.getBreedingAge() == 0) {
+            return true;
+        } else {
+            if (this.acceptsFoodFromPassenger() && this.rider != null) {
+                return super.interactMob(var1);
+            }
+
+            if (var2 != null) {
+                boolean var3 = false;
+                if (this.canHaveArmor()) {
+                    byte var4 = -1;
+                    if (var2.id == Item.IRON_HORSE_ARMOR.id) {
+                        var4 = 1;
+                    } else if (var2.id == Item.GOLDEN_HORSE_ARMOR.id) {
+                        var4 = 2;
+                    } else if (var2.id == Item.DIAMOND_HORSE_ARMOR.id) {
+                        var4 = 3;
+                    }
+
+                    if (var4 >= 0) {
+                        if (!this.isTame()) {
+                            this.playAngrySound();
+                            return true;
+                        }
+
+                        if (this.getArmorTier() == 0) {
+                            this.playSound("armorput", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+                        }
+
+                        this.dropArmor();
+                        this.setArmorTier(var4);
                         var3 = true;
-                        this.lovePlayer();
                     }
                 }
 
-                if (this.getHealth() < this.getMaxHealth() && var7 > 0.0F) {
-                    this.heal(var7);
+                if (!var3 && !this.isAngryHorse()) {
+                    float var7 = 0.0F;
+                    short var5 = 0;
+                    byte var6 = 0;
+                    if (var2.id == Item.WHEAT.id) {
+                        var7 = 2.0F;
+                        var5 = 60;
+                        var6 = 3;
+                    } else if (var2.id == Item.SUGAR.id) {
+                        var7 = 1.0F;
+                        var5 = 30;
+                        var6 = 3;
+                    } else if (var2.id == Item.BREAD.id) {
+                        var7 = 7.0F;
+                        var5 = 180;
+                        var6 = 3;
+                    } else if (var2.id == Block.HAY.id) {
+                        var7 = 20.0F;
+                        var5 = 180;
+                    } else if (var2.id == Item.APPLE.id) {
+                        var7 = 3.0F;
+                        var5 = 60;
+                        var6 = 3;
+                    } else if (var2.id == Item.GOLDEN_APPLE.id) {
+                        var7 = 10.0F;
+                        var5 = 240;
+                        var6 = 10;
+                        if (this.isTame() && this.getBreedingAge() == 0) {
+                            var3 = true;
+                            this.lovePlayer();
+                        }
+                    }
+
+                    if (this.getHealth() < this.getMaxHealth() && var7 > 0.0F) {
+                        this.heal(var7);
+                        var3 = true;
+                    }
+
+                    if (!this.isOldEnoughForBreeding() && var5 > 0) {
+                        this.growUp(var5);
+                        var3 = true;
+                    }
+
+                    if (var6 > 0 && (var3 || !this.isTame())) {
+                        var3 = true;
+                        this.addTemper(var6);
+                    }
+
+                    if (var3) {
+                        this.playEatingAnimation();
+                    }
+                }
+
+                if (!this.isTame() && !var3) {
+                    this.playAngrySound();
+                    return true;
+                }
+
+                if (!var3 && this.canHaveChest() && !this.hasChest() && var2.id == Block.CHEST.id) {
+                    this.setHasChest(true);
+                    this.playSound("mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                     var3 = true;
                 }
 
-                if (!this.isOldEnoughForBreeding() && var5 > 0) {
-                    this.growUp(var5);
+                if (!var3 && this.acceptsFoodFromPassenger() && !this.isSaddled() && var2.id == Item.SADDLE.id) {
+                    this.setSaddled(true);
                     var3 = true;
-                }
-
-                if (var6 > 0 && (var3 || !this.isTame())) {
-                    var3 = true;
-                    this.addTemper(var6);
                 }
 
                 if (var3) {
-                    this.playEatingAnimation();
+                    if (!var1.abilities.creativeMode && --var2.size == 0) {
+                        var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                    }
+
+                    return true;
                 }
             }
 
-            if (!this.isTame() && !var3) {
-                this.playAngrySound();
+            if (this.acceptsFoodFromPassenger() && this.rider == null) {
+                this.putPlayerOnBack(var1);
                 return true;
+            } else {
+                return super.interactMob(var1);
             }
-
-            if (!var3 && this.canHaveChest() && !this.hasChest() && var2.id == Block.CHEST.id) {
-                this.setHasChest(true);
-                this.playSound("mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                var3 = true;
-            }
-
-            if (!var3 && this.acceptsFoodFromPassenger() && !this.isSaddled() && var2.id == Item.SADDLE.id) {
-                this.setSaddled(true);
-                var3 = true;
-            }
-
-            if (var3) {
-                if (!var1.abilities.creativeMode && --var2.size == 0) {
-                    var1.inventory.setItem(var1.inventory.selectedSlot, null);
-                }
-
-                return true;
-            }
-        }
-
-        if (this.acceptsFoodFromPassenger() && this.rider == null) {
-            this.putPlayerOnBack(var1);
-            return true;
-        } else {
-            return super.interactMob(var1);
         }
     }
 
@@ -1129,25 +1143,35 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     @Override
-    public void initialize() {
-        super.initialize();
-        if (this.random.nextInt(10) == 0) {
-            this.setType(1);
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
+        int var2 = 0;
+        int var3 = 0;
+        if (var1 != null && var1 instanceof HorseBaseEntity__Data) {
+            var2 = ((HorseBaseEntity__Data)var1).type;
+            var3 = ((HorseBaseEntity__Data)var1).variant & 0xFF | this.random.nextInt(5) << 8;
         } else {
-            this.setType(0);
-            int var1 = this.random.nextInt(7);
-            int var2 = this.random.nextInt(5);
-            this.setVariant(var1 | var2 << 8);
+            if (this.random.nextInt(10) == 0) {
+                var2 = 1;
+            } else {
+                int var4 = this.random.nextInt(7);
+                int var5 = this.random.nextInt(5);
+                var2 = 0;
+                var3 = var4 | var5 << 8;
+            }
+
+            var1 = new HorseBaseEntity__Data(var2, var3);
         }
 
+        this.setType(var2);
+        this.setVariant(var3);
         if (this.random.nextInt(5) == 0) {
             this.setBreedingAge(-24000);
         }
 
-        int var3 = this.getType();
-        if (var3 != 4 && var3 != 3) {
+        if (var2 != 4 && var2 != 3) {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(this.getChildHealthBonus());
-            if (var3 == 0) {
+            if (var2 == 0) {
                 this.getAttribute(SPEED_ATTRIBUTE).setBase(this.getMovementSpeedBonus());
             } else {
                 this.getAttribute(SPEED_ATTRIBUTE).setBase(0.7);
@@ -1160,6 +1184,7 @@ public class HorseBaseEntity extends AnimalEntity {
         this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(this.getChildJumpStrengthBonus());
         this.setHealth(this.getMaxHealth());
         this.setMountHealth(this.getMaxHealth());
+        return var1;
     }
 
     @Override

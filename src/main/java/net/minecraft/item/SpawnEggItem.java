@@ -104,7 +104,7 @@ public class SpawnEggItem extends Item {
                 var8.setPositionAndAngles(var2, var4, var6, MathHelper.wrapDegrees(var0.random.nextFloat() * 360.0F), 0.0F);
                 var10.headYaw = var10.yaw;
                 var10.bodyYaw = var10.yaw;
-                var10.initialize();
+                var10.initialize(null);
                 var0.addEntity(var8);
                 var10.playAmbientSound();
             }

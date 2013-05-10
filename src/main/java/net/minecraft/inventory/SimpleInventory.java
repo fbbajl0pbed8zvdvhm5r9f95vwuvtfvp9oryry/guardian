@@ -81,6 +81,11 @@ public class SimpleInventory implements Inventory {
         return this.hasCustomName;
     }
 
+    public void setCustomName(String var1) {
+        this.hasCustomName = true;
+        this.name = var1;
+    }
+
     @Override
     public int getMaxStackSize() {
         return 64;

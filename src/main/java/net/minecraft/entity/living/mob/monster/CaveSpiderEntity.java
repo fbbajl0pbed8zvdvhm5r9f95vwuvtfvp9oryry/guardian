@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -53,7 +54,8 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public void initialize() {
+    public EntityData initialize(EntityData var1) {
+        return var1;
     }
 }
 

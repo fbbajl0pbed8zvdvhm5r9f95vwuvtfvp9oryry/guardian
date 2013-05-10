@@ -250,6 +250,10 @@ public class PlayerInventory implements Inventory {
             return false;
         }
 
+        if (var1.size == 0) {
+            return false;
+        }
+
         try {
             if (var1.isDamaged()) {
                 int var6 = this.getEmptySlot();

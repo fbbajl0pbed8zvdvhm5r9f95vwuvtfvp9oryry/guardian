@@ -11,6 +11,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.FollowGolemGoal;
 import net.minecraft.entity.ai.goal.FormCaravanGoal;
@@ -549,9 +550,10 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public void initialize() {
-        super.initialize();
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
         this.setProfession(this.world.random.nextInt(5));
+        return var1;
     }
 
     public void setConvertedZombie() {
@@ -560,7 +562,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
     public VillagerEntity makeChild(PassiveEntity var1) {
         VillagerEntity var2 = new VillagerEntity(this.world);
-        var2.initialize();
+        var2.initialize(null);
         return var2;
     }
 

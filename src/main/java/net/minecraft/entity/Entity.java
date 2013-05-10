@@ -1119,6 +1119,10 @@ public abstract class Entity {
     }
 
     public ItemEntity dropItem(ItemStack var1, float var2) {
+        if (var1.size == 0) {
+            return null;
+        }
+
         ItemEntity var3 = new ItemEntity(this.world, this.x, this.y + var2, this.z, var1);
         var3.pickUpDelay = 10;
         this.world.addEntity(var3);

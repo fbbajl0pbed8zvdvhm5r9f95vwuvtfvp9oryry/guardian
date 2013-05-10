@@ -2,13 +2,13 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.achievement.Achievements;
@@ -61,32 +61,32 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         int var4 = this.x;
         int var5 = this.y;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        renderEntity(this.minecraft, var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY);
+        renderEntity(var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.minecraft.player);
     }
 
-    public static void renderEntity(Minecraft var0, int var1, int var2, int var3, float var4, float var5) {
+    public static void renderEntity(int var0, int var1, int var2, float var3, float var4, LivingEntity var5) {
         GL11.glEnable(2903);
         GL11.glPushMatrix();
-        GL11.glTranslatef(var1, var2, 50.0F);
-        GL11.glScalef(-var3, var3, var3);
+        GL11.glTranslatef(var0, var1, 50.0F);
+        GL11.glScalef(-var2, var2, var2);
         GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-        float var6 = var0.player.bodyYaw;
-        float var7 = var0.player.yaw;
-        float var8 = var0.player.pitch;
+        float var6 = var5.bodyYaw;
+        float var7 = var5.yaw;
+        float var8 = var5.pitch;
         GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
         GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-((float)Math.atan(var5 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
-        var0.player.bodyYaw = (float)Math.atan(var4 / 40.0F) * 20.0F;
-        var0.player.yaw = (float)Math.atan(var4 / 40.0F) * 40.0F;
-        var0.player.pitch = -((float)Math.atan(var5 / 40.0F)) * 20.0F;
-        var0.player.headYaw = var0.player.yaw;
-        GL11.glTranslatef(0.0F, var0.player.eyeHeight, 0.0F);
+        GL11.glRotatef(-((float)Math.atan(var4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        var5.bodyYaw = (float)Math.atan(var3 / 40.0F) * 20.0F;
+        var5.yaw = (float)Math.atan(var3 / 40.0F) * 40.0F;
+        var5.pitch = -((float)Math.atan(var4 / 40.0F)) * 20.0F;
+        var5.headYaw = var5.yaw;
+        GL11.glTranslatef(0.0F, var5.eyeHeight, 0.0F);
         EntityRenderDispatcher.INSTANCE.cameraYaw = 180.0F;
-        EntityRenderDispatcher.INSTANCE.render(var0.player, 0.0, 0.0, 0.0, 0.0F, 1.0F);
-        var0.player.bodyYaw = var6;
-        var0.player.yaw = var7;
-        var0.player.pitch = var8;
+        EntityRenderDispatcher.INSTANCE.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
+        var5.bodyYaw = var6;
+        var5.yaw = var7;
+        var5.pitch = var8;
         GL11.glPopMatrix();
         Lighting.turnOff();
         GL11.glDisable(32826);

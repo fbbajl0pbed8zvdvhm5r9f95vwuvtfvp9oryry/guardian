@@ -512,6 +512,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return null;
         }
 
+        if (var1.size == 0) {
+            return null;
+        }
+
         ItemEntity var3 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
         var3.pickUpDelay = 40;
         float var4 = 0.1F;
