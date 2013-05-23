@@ -1,11 +1,15 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -13,14 +17,25 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class ZombiePigmanEntity extends ZombieEntity {
+    private static final UUID ATTACKING_SPEED_BOOST_ID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
+    private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.45, 0)
+        .setSerialized(false);
     private int angerValue = 0;
     private int angerSoundDelay = 0;
+    private Entity angerTarget = null;
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
         this.texture = "mob/pigzombie.png";
-        this.movementSpeed = 0.5F;
         this.immuneToFire = true;
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(REINFORCEMENTS_ATTRIBUTE).setBase(0.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.5);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
     }
 
     @Override
@@ -30,7 +45,15 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public void tick() {
-        this.movementSpeed = this.walkTarget != null ? 0.95F : 0.5F;
+        if (this.angerTarget != this.walkTarget && !this.world.isMultiplayer) {
+            EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+            var1.removeModifier(ATTACKING_SPEED_BOOST);
+            if (this.walkTarget != null) {
+                var1.addModifier(ATTACKING_SPEED_BOOST);
+            }
+        }
+
+        this.angerTarget = this.walkTarget;
         if (this.angerSoundDelay > 0 && --this.angerSoundDelay == 0) {
             this.playSound("mob.zombiepig.zpigangry", this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F);
         }
@@ -154,17 +177,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
         super.initialize(var1);
         this.setType(false);
         return var1;
-    }
-
-    @Override
-    public int getAttackDamage(Entity var1) {
-        ItemStack var2 = this.getDisplayItemInHand();
-        int var3 = 5;
-        if (var2 != null) {
-            var3 = (int)(var3 + var2.getAttackDamage(this));
-        }
-
-        return var3;
     }
 }
 

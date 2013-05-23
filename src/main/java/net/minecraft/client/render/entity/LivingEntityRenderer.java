@@ -359,7 +359,7 @@ public class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected boolean shouldRenderNameTag(LivingEntity var1) {
-        return Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisibleTo(Minecraft.getInstance().player);
+        return Minecraft.isDisplayGui() && var1 != this.dispatcher.camera && !var1.isInvisibleTo(Minecraft.getInstance().player) && var1.rider == null;
     }
 
     protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {

@@ -35,7 +35,6 @@ public class OcelotEntity extends TameableEntity {
         super(var1);
         this.texture = "mob/ozelot.png";
         this.setSize(0.6F, 0.8F);
-        this.movementSpeed = 0.3F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
@@ -107,7 +106,8 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
@@ -328,7 +329,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean hasXpBar() {
-        return true;
+        return this.gameMode.isSurvival();
     }
 
     public boolean hasAttackCooldown() {
@@ -341,6 +342,10 @@ public class ClientPlayerInteractionManager {
 
     public boolean hasExtendedReach() {
         return this.gameMode.isCreative();
+    }
+
+    public boolean hasRidingInventory() {
+        return this.minecraft.player.isRiding() && this.minecraft.player.vehicle instanceof HorseBaseEntity;
     }
 }
 

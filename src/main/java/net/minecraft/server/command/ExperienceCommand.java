@@ -19,7 +19,7 @@ public class ExperienceCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.xp.usage");
+        return "commands.xp.usage";
     }
 
     @Override

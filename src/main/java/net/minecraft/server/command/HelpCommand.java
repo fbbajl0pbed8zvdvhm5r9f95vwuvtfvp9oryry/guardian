@@ -11,6 +11,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public class HelpCommand extends AbstractCommand {
     @Override
@@ -25,7 +26,7 @@ public class HelpCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.help.usage");
+        return "commands.help.usage";
     }
 
     @Override
@@ -53,15 +54,15 @@ public class HelpCommand extends AbstractCommand {
         }
 
         int var7 = Math.min((var6 + 1) * var4, var3.size());
-        var1.sendMessage(Formatting.DARK_GREEN + var1.sendMessage("commands.help.header", var6 + 1, var5 + 1));
+        var1.sendMessage(Text.translatable("commands.help.header", var6 + 1, var5 + 1).setColor(Formatting.DARK_GREEN));
 
         for (int var12 = var6 * var4; var12 < var7; var12++) {
             Command var13 = (Command)var3.get(var12);
-            var1.sendMessage(var13.getUsage(var1));
+            var1.sendMessage(Text.translatable(var13.getUsage(var1)));
         }
 
         if (var6 == 0 && var1 instanceof PlayerEntity) {
-            var1.sendMessage(Formatting.GREEN + var1.sendMessage("commands.help.footer"));
+            var1.sendMessage(Text.translatable("commands.help.footer").setColor(Formatting.GREEN));
         }
     }
 

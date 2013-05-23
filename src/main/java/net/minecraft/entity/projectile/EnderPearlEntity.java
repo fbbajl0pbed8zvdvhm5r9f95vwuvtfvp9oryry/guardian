@@ -37,6 +37,10 @@ public class EnderPearlEntity extends ThrownEntity {
             if (this.getThrower() != null && this.getThrower() instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var3 = (ServerPlayerEntity)this.getThrower();
                 if (!var3.networkHandler.disconnected && var3.world == this.world) {
+                    if (this.getThrower().isRiding()) {
+                        this.getThrower().startRiding(null);
+                    }
+
                     this.getThrower().teleport(this.x, this.y, this.z);
                     this.getThrower().fallDistance = 0.0F;
                     this.getThrower().takeDamage(DamageSource.FALL, 5.0F);

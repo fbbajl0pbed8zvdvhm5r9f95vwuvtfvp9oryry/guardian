@@ -83,5 +83,10 @@ public class InventorySlot {
     public boolean canPickUp(PlayerEntity var1) {
         return true;
     }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isActive() {
+        return true;
+    }
 }
 

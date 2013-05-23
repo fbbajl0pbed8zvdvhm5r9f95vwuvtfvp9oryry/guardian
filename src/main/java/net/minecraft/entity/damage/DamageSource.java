@@ -6,6 +6,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.text.Text;
 import net.minecraft.world.explosion.Explosion;
 
 public class DamageSource {
@@ -127,13 +128,13 @@ public class DamageSource {
         return this;
     }
 
-    public String getDeathMessage(LivingEntity var1) {
+    public Text getDeathMessage(LivingEntity var1) {
         LivingEntity var2 = var1.getLastAttacker();
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".player";
         return var2 != null && I18n.hasTranslation(var4)
-            ? I18n.translate(var4, var1.getDisplayName(), var2.getDisplayName())
-            : I18n.translate(var3, var1.getDisplayName());
+            ? Text.translatable(var4, var1.getDisplayName(), var2.getDisplayName())
+            : Text.translatable(var3, var1.getDisplayName());
     }
 
     public boolean isFire() {

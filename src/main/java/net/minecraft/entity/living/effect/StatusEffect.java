@@ -1,20 +1,38 @@
 package net.minecraft.entity.living.effect;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.UUID;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttribute;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.StringUtils;
 
 public class StatusEffect {
     public static final StatusEffect[] BY_ID = new StatusEffect[32];
     public static final StatusEffect UNKNOWN = null;
-    public static final StatusEffect SPEED = new StatusEffect(1, false, 8171462).setKey("potion.moveSpeed").setIcon(0, 0);
-    public static final StatusEffect SLOWNESS = new StatusEffect(2, true, 5926017).setKey("potion.moveSlowdown").setIcon(1, 0);
+    public static final StatusEffect SPEED = new StatusEffect(1, false, 8171462)
+        .setKey("potion.moveSpeed")
+        .setIcon(0, 0)
+        .addModifier(EntityAttributes.MOVEMENT_SPEED, "91AEAA56-376B-4498-935B-2F7F68070635", 0.2F, 2);
+    public static final StatusEffect SLOWNESS = new StatusEffect(2, true, 5926017)
+        .setKey("potion.moveSlowdown")
+        .setIcon(1, 0)
+        .addModifier(EntityAttributes.MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -0.15F, 2);
     public static final StatusEffect HASTE = new StatusEffect(3, false, 14270531).setKey("potion.digSpeed").setIcon(2, 0).setDurationMultiplier(1.5);
     public static final StatusEffect MINING_FATIGUE = new StatusEffect(4, true, 4866583).setKey("potion.digSlowDown").setIcon(3, 0);
-    public static final StatusEffect STRENGTH = new StatusEffect(5, false, 9643043).setKey("potion.damageBoost").setIcon(4, 0);
+    public static final StatusEffect STRENGTH = new CombatStatusEffect(5, false, 9643043)
+        .setKey("potion.damageBoost")
+        .setIcon(4, 0)
+        .addModifier(EntityAttributes.ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 3.0, 0);
     public static final StatusEffect INSTANT_HEALTH = new InstantStatusEffect(6, false, 16262179).setKey("potion.heal");
     public static final StatusEffect INSTANT_DAMAGE = new InstantStatusEffect(7, true, 4393481).setKey("potion.harm");
     public static final StatusEffect JUMP_BOOST = new StatusEffect(8, false, 7889559).setKey("potion.jump").setIcon(2, 1);
@@ -30,7 +48,10 @@ public class StatusEffect {
     public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setKey("potion.blindness").setIcon(5, 1).setDurationMultiplier(0.25);
     public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setKey("potion.nightVision").setIcon(4, 1);
     public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setKey("potion.hunger").setIcon(1, 1);
-    public static final StatusEffect WEAKNESS = new StatusEffect(18, true, 4738376).setKey("potion.weakness").setIcon(5, 0);
+    public static final StatusEffect WEAKNESS = new CombatStatusEffect(18, true, 4738376)
+        .setKey("potion.weakness")
+        .setIcon(5, 0)
+        .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 2.0, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);
     public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setKey("potion.wither").setIcon(1, 2).setDurationMultiplier(0.25);
     public static final StatusEffect f_82050192 = null;
@@ -45,12 +66,13 @@ public class StatusEffect {
     public static final StatusEffect f_30589248 = null;
     public static final StatusEffect f_45598098 = null;
     public final int id;
+    private final Map modifiers = Maps.newHashMap();
+    private final boolean harmful;
+    private final int potionColor;
     private String key = "";
     private int iconIndex = -1;
-    private final boolean harmful;
     private double durationMultiplier;
     private boolean usable;
-    private final int potionColor;
 
     protected StatusEffect(int var1, boolean var2, int var3) {
         this.id = var1;
@@ -177,6 +199,41 @@ public class StatusEffect {
 
     public int getPotionColor() {
         return this.potionColor;
+    }
+
+    public StatusEffect addModifier(EntityAttribute var1, String var2, double var3, int var5) {
+        AttributeModifier var6 = new AttributeModifier(UUID.fromString(var2), this.getTranslationKey(), var3, var5);
+        this.modifiers.put(var1, var6);
+        return this;
+    }
+
+    public void removeModifiers(AbstractEntityAttributeContainer var1) {
+        for (Entry var3 : this.modifiers.entrySet()) {
+            EntityAttributeInstance var4 = var1.get((EntityAttribute)var3.getKey());
+            if (var4 != null) {
+                var4.removeModifier((AttributeModifier)var3.getValue());
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Map getModifiers() {
+        return this.modifiers;
+    }
+
+    public void addModifiers(AbstractEntityAttributeContainer var1, int var2) {
+        for (Entry var4 : this.modifiers.entrySet()) {
+            EntityAttributeInstance var5 = var1.get((EntityAttribute)var4.getKey());
+            if (var5 != null) {
+                AttributeModifier var6 = (AttributeModifier)var4.getValue();
+                var5.removeModifier(var6);
+                var5.addModifier(new AttributeModifier(var6.getId(), this.getTranslationKey() + " " + var2, this.getModifier(var2, var6), var6.getOperation()));
+            }
+        }
+    }
+
+    public double getModifier(int var1, AttributeModifier var2) {
+        return var2.get() * (var1 + 1);
     }
 }
 

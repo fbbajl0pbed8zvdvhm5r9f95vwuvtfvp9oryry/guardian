@@ -105,7 +105,7 @@ public abstract class Packet {
             deserialized++;
             deserializedSize = deserializedSize + var5.getSize();
         } catch (EOFException var8) {
-            var0.severe("Reached end of stream");
+            var0.severe("Reached end of stream for " + var3.getInetAddress());
             return null;
         }
 
@@ -268,6 +268,7 @@ public abstract class Packet {
         register(41, true, false, EntityStatusEffectPacket.class);
         register(42, true, false, EntityRemoveStatusEffectPacket.class);
         register(43, true, false, PlayerXpPacket.class);
+        register(44, true, false, EntityAttributesPacket.class);
         register(51, true, false, WorldChunkPacket.class);
         register(52, true, false, BlocksUpdatePacket.class);
         register(53, true, false, BlockUpdatePacket.class);

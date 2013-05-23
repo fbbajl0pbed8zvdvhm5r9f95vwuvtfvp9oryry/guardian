@@ -21,7 +21,7 @@ public class KickCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.kick.usage");
+        return "commands.kick.usage";
     }
 
     @Override

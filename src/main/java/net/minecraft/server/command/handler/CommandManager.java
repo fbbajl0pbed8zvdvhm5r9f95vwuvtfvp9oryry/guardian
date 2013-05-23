@@ -44,6 +44,7 @@ import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public class CommandManager extends CommandRegistry implements CommandListener {
     public CommandManager() {
@@ -99,24 +100,23 @@ public class CommandManager extends CommandRegistry implements CommandListener {
             var5 = false;
         }
 
+        Text var6 = Text.translatable("chat.type.admin", var1.getCommandSourceName(), Text.translatable(var3, var4));
+        var6.setColor(Formatting.GRAY);
+        var6.setItalic(true);
         if (var5) {
-            for (ServerPlayerEntity var7 : MinecraftServer.getInstance().getPlayerManager().players) {
-                if (var7 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var7.getCommandSourceName())) {
-                    var7.sendMessage(
-                        "" + Formatting.GRAY + "" + Formatting.ITALIC + "[" + var1.getCommandSourceName() + ": " + var7.sendMessage(var3, var4) + "]"
-                    );
+            for (ServerPlayerEntity var8 : MinecraftServer.getInstance().getPlayerManager().players) {
+                if (var8 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var8.getCommandSourceName())) {
+                    var8.sendMessage(var6);
                 }
             }
         }
 
         if (var1 != MinecraftServer.getInstance()) {
-            MinecraftServer.getInstance()
-                .getLogger()
-                .info("[" + var1.getCommandSourceName() + ": " + MinecraftServer.getInstance().sendMessage(var3, var4) + "]");
+            MinecraftServer.getInstance().sendMessage(var6);
         }
 
         if ((var2 & 1) != 1) {
-            var1.sendMessage(var1.sendMessage(var3, var4));
+            var1.sendMessage(Text.translatable(var3, var4));
         }
     }
 }

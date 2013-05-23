@@ -3,8 +3,8 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.attribute.ModifiableEntityAttributeInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -15,7 +15,7 @@ public class PathNavigation {
     private World world;
     private Path path;
     private double speed;
-    private ModifiableEntityAttributeInstance followRange;
+    private EntityAttributeInstance followRange;
     private boolean avoidSunlight = false;
     private int ticks;
     private int lastStuckCheckTime;
@@ -28,7 +28,7 @@ public class PathNavigation {
     public PathNavigation(MobEntity var1, World var2) {
         this.mob = var1;
         this.world = var2;
-        this.followRange = var1.getAttributes().get(EntityAttributes.FOLLOW_RANGE);
+        this.followRange = var1.getAttribute(EntityAttributes.FOLLOW_RANGE);
     }
 
     public void setCanFloat(boolean var1) {

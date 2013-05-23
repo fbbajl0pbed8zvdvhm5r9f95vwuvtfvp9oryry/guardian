@@ -48,7 +48,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.texture = "mob/wither.png";
         this.setSize(0.9F, 4.0F);
         this.immuneToFire = true;
-        this.movementSpeed = 0.6F;
         this.getNavigation().setCanSwim(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
@@ -469,7 +468,8 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(300.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(300.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.6F);
     }
 
     public int getInvulnerabilityTimer() {

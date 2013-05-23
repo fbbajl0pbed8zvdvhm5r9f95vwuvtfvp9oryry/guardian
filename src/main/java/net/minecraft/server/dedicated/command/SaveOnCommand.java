@@ -17,6 +17,11 @@ public class SaveOnCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.save-on.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         MinecraftServer var3 = MinecraftServer.getInstance();
 

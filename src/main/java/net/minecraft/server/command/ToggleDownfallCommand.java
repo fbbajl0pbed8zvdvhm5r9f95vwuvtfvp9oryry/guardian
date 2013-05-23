@@ -15,6 +15,11 @@ public class ToggleDownfallCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.downfall.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         this.toggleDownfall();
         sendSuccess(var1, "commands.downfall.success");

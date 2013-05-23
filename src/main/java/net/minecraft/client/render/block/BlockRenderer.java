@@ -7034,7 +7034,7 @@ public class BlockRenderer {
                 this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (var14 == 35) {
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-                this.tesselateAnvil((AnvilBlock)var1, 0, 0, 0, var2, true);
+                this.tesselateAnvil((AnvilBlock)var1, 0, 0, 0, var2 << 2, true);
                 GL11.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (var14 == 34) {
                 for (int var22 = 0; var22 < 3; var22++) {

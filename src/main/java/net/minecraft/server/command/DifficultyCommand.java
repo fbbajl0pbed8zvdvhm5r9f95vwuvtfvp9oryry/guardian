@@ -23,7 +23,7 @@ public class DifficultyCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.difficulty.usage");
+        return "commands.difficulty.usage";
     }
 
     @Override

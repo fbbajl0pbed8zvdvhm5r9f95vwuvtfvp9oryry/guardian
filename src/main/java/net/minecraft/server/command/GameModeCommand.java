@@ -22,7 +22,7 @@ public class GameModeCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.gamemode.usage");
+        return "commands.gamemode.usage";
     }
 
     @Override

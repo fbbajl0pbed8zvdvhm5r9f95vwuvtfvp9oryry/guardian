@@ -21,6 +21,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -41,7 +42,6 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     public SkeletonEntity(World var1) {
         super(var1);
         this.texture = "mob/skeleton.png";
-        this.movementSpeed = 0.25F;
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new AvoidSunlightGoal(this));
         this.goalSelector.addGoal(3, new EscapeSunlightGoal(this, 1.0));
@@ -53,6 +53,12 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         if (var1 != null && !var1.isMultiplayer) {
             this.updateAttackType();
         }
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
     @Override
@@ -96,21 +102,6 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             return true;
         } else {
             return false;
-        }
-    }
-
-    @Override
-    public int getAttackDamage(Entity var1) {
-        if (this.getType() == 1) {
-            ItemStack var2 = this.getDisplayItemInHand();
-            int var3 = 4;
-            if (var2 != null) {
-                var3 = (int)(var3 + var2.getAttackDamage(this));
-            }
-
-            return var3;
-        } else {
-            return super.getAttackDamage(var1);
         }
     }
 
@@ -229,6 +220,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             this.goalSelector.addGoal(4, this.meleeAttackGoal);
             this.setType(1);
             this.setEquipment(0, new ItemStack(Item.STONE_SWORD));
+            this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         } else {
             this.goalSelector.addGoal(4, this.rangeAttackGoal);
             this.addRandomEquipment();

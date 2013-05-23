@@ -18,6 +18,7 @@ import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public class ScoreboardCommand extends AbstractCommand {
     @Override
@@ -28,6 +29,11 @@ public class ScoreboardCommand extends AbstractCommand {
     @Override
     public int getRequiredPermissionLevel() {
         return 2;
+    }
+
+    @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.scoreboard.usage";
     }
 
     @Override
@@ -315,18 +321,18 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandException("commands.scoreboard.teams.list.player.empty", var5.getName());
             }
 
-            var1.sendMessage(Formatting.DARK_GREEN + var1.sendMessage("commands.scoreboard.teams.list.player.count", var6.size(), var5.getName()));
-            var1.sendMessage(listArgs(var6.toArray()));
+            var1.sendMessage(Text.translatable("commands.scoreboard.teams.list.player.count", var6.size(), var5.getName()).setColor(Formatting.DARK_GREEN));
+            var1.sendMessage(Text.literal(listArgs(var6.toArray())));
         } else {
             Collection var9 = var4.getTeams();
             if (var9.size() <= 0) {
                 throw new CommandException("commands.scoreboard.teams.list.empty");
             }
 
-            var1.sendMessage(Formatting.DARK_GREEN + var1.sendMessage("commands.scoreboard.teams.list.count", var9.size()));
+            var1.sendMessage(Text.translatable("commands.scoreboard.teams.list.count", var9.size()).setColor(Formatting.DARK_GREEN));
 
             for (Team var7 : var9) {
-                var1.sendMessage(var1.sendMessage("commands.scoreboard.teams.list.entry", var7.getName(), var7.getDisplayName(), var7.getMembers().size()));
+                var1.sendMessage(Text.translatable("commands.scoreboard.teams.list.entry", var7.getName(), var7.getDisplayName(), var7.getMembers().size()));
             }
         }
     }
@@ -412,11 +418,11 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new CommandException("commands.scoreboard.objectives.list.empty");
         }
 
-        var1.sendMessage(Formatting.DARK_GREEN + var1.sendMessage("commands.scoreboard.objectives.list.count", var3.size()));
+        var1.sendMessage(Text.translatable("commands.scoreboard.objectives.list.count", var3.size()).setColor(Formatting.DARK_GREEN));
 
         for (ScoreboardObjective var5 : var3) {
             var1.sendMessage(
-                var1.sendMessage("commands.scoreboard.objectives.list.entry", var5.getName(), var5.getDisplayName(), var5.getCriterion().getName())
+                Text.translatable("commands.scoreboard.objectives.list.entry", var5.getName(), var5.getDisplayName(), var5.getCriterion().getName())
             );
         }
     }
@@ -451,11 +457,11 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", var5);
             }
 
-            var1.sendMessage(Formatting.DARK_GREEN + var1.sendMessage("commands.scoreboard.players.list.player.count", var6.size(), var5));
+            var1.sendMessage(Text.translatable("commands.scoreboard.players.list.player.count", var6.size(), var5).setColor(Formatting.DARK_GREEN));
 
             for (ScoreboardScore var8 : var6.values()) {
                 var1.sendMessage(
-                    var1.sendMessage(
+                    Text.translatable(
                         "commands.scoreboard.players.list.player.entry", var8.get(), var8.getObjective().getDisplayName(), var8.getObjective().getName()
                     )
                 );
@@ -466,8 +472,8 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandException("commands.scoreboard.players.list.empty");
             }
 
-            var1.sendMessage(Formatting.DARK_GREEN + var1.sendMessage("commands.scoreboard.players.list.count", var10.size()));
-            var1.sendMessage(listArgs(var10.toArray()));
+            var1.sendMessage(Text.translatable("commands.scoreboard.players.list.count", var10.size()).setColor(Formatting.DARK_GREEN));
+            var1.sendMessage(Text.literal(listArgs(var10.toArray())));
         }
     }
 

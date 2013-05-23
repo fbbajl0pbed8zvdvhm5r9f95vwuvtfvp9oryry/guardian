@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -68,8 +69,12 @@ import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.RangedEntityAttribute;
+import net.minecraft.entity.living.attribute.ReadOnlyEntityAttributeContainer;
+import net.minecraft.entity.living.attribute.ReadOnlyEntityAttributeInstance;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -83,6 +88,7 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.inventory.AnimalInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
@@ -116,6 +122,7 @@ import net.minecraft.network.packet.CommandSuggestionsPacket;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.network.packet.EntityAnimationPacket;
+import net.minecraft.network.packet.EntityAttributesPacket;
 import net.minecraft.network.packet.EntityDataPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityEventPacket;
@@ -167,6 +174,7 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldSettings;
@@ -682,7 +690,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleChatMessage(ChatMessagePacket var1) {
-        this.minecraft.gui.getChat().addMessage(var1.message);
+        this.minecraft.gui.getChat().addMessage(Text.deserialize(var1.message).buildString(true));
     }
 
     @Override
@@ -943,6 +951,13 @@ public class ClientNetworkHandler extends PacketHandler {
 
                 var2.openDispenserMenu(var6);
                 var2.menu.networkId = var1.menuId;
+                break;
+            case 11:
+                Entity var9 = this.getEntity(var1.ownerId);
+                if (var9 != null && var9 instanceof HorseBaseEntity) {
+                    var2.openHorseMenu((HorseBaseEntity)var9, new AnimalInventory(var1.displayName, var1.hasCustomName, var1.size));
+                    var2.menu.networkId = var1.menuId;
+                }
         }
     }
 
@@ -1016,7 +1031,7 @@ public class ClientNetworkHandler extends PacketHandler {
         }
 
         if (!var2 && this.minecraft.player != null) {
-            this.minecraft.player.sendMessage("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z);
+            this.minecraft.player.sendMessage(Text.literal("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z));
         }
     }
 
@@ -1357,6 +1372,25 @@ public class ClientNetworkHandler extends PacketHandler {
             double var11 = this.random.nextGaussian() * var1.getVelocityScale();
             double var13 = this.random.nextGaussian() * var1.getVelocityScale();
             this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
+        }
+    }
+
+    @Override
+    public void handleEntityAttributes(EntityAttributesPacket var1) {
+        Entity var2 = this.getEntity(var1.getEntityId());
+        if (!(var2 instanceof LivingEntity)) {
+            throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + var2 + ")");
+        }
+
+        ReadOnlyEntityAttributeContainer var3 = (ReadOnlyEntityAttributeContainer)((LivingEntity)var2).getAttributes();
+
+        for (Entry var5 : var1.getEntries().entrySet()) {
+            ReadOnlyEntityAttributeInstance var6 = var3.get((String)var5.getKey());
+            if (var6 == null) {
+                var6 = var3.register(new RangedEntityAttribute((String)var5.getKey(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+            }
+
+            var6.set((Double)var5.getValue());
         }
     }
 

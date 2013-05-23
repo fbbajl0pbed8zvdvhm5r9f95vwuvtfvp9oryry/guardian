@@ -3,13 +3,21 @@ package net.minecraft.network.packet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
+import net.minecraft.text.Text;
 
 public class ChatMessagePacket extends Packet {
-    public static int MAX_LENGTH = 119;
     public String message;
     private boolean system = true;
 
     public ChatMessagePacket() {
+    }
+
+    public ChatMessagePacket(Text var1) {
+        this(var1.serialize());
+    }
+
+    public ChatMessagePacket(Text var1, boolean var2) {
+        this(var1.serialize(), var2);
     }
 
     public ChatMessagePacket(String var1) {
@@ -17,8 +25,8 @@ public class ChatMessagePacket extends Packet {
     }
 
     public ChatMessagePacket(String var1, boolean var2) {
-        if (var1.length() > MAX_LENGTH) {
-            var1 = var1.substring(0, MAX_LENGTH);
+        if (var1.length() > 32767) {
+            var1 = var1.substring(0, 32767);
         }
 
         this.message = var1;
@@ -27,7 +35,7 @@ public class ChatMessagePacket extends Packet {
 
     @Override
     public void read(DataInput var1) {
-        this.message = readString(var1, MAX_LENGTH);
+        this.message = readString(var1, 32767);
     }
 
     @Override
@@ -47,11 +55,6 @@ public class ChatMessagePacket extends Packet {
 
     public boolean isSystemMessage() {
         return this.system;
-    }
-
-    @Override
-    public boolean canBeHandledOffMainThread() {
-        return !this.message.startsWith("/");
     }
 }
 

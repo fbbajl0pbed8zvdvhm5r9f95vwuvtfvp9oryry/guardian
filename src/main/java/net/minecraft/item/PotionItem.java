@@ -1,16 +1,20 @@
 package net.minecraft.item;
 
+import com.google.common.collect.HashMultimap;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -208,26 +212,76 @@ public class PotionItem extends Item {
     public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.getMetadata() != 0) {
             List var5 = Item.POTION.getPotionEffects(var1);
+            HashMultimap var6 = HashMultimap.create();
             if (var5 != null && !var5.isEmpty()) {
-                for (StatusEffectInstance var7 : var5) {
-                    Serializable var8 = I18n.translate(var7.getName()).trim();
-                    if (var7.getAmplifier() > 0) {
-                        var8 = var8 + " " + I18n.translate("potion.potency." + var7.getAmplifier()).trim();
+                for (StatusEffectInstance var8 : var5) {
+                    Serializable var9 = I18n.translate(var8.getName()).trim();
+                    StatusEffect var10 = StatusEffect.BY_ID[var8.getId()];
+                    Map var11 = var10.getModifiers();
+                    if (var11 != null && var11.size() > 0) {
+                        for (Entry var13 : var11.entrySet()) {
+                            AttributeModifier var14 = (AttributeModifier)var13.getValue();
+                            AttributeModifier var15 = new AttributeModifier(
+                                var14.getName(), var10.getModifier(var8.getAmplifier(), var14), var14.getOperation()
+                            );
+                            var6.put(((EntityAttribute)var13.getKey()).getName(), var15);
+                        }
                     }
 
-                    if (var7.getDuration() > 20) {
-                        var8 = var8 + " (" + StatusEffect.getDurationString(var7) + ")";
+                    if (var8.getAmplifier() > 0) {
+                        var9 = var9 + " " + I18n.translate("potion.potency." + var8.getAmplifier()).trim();
                     }
 
-                    if (StatusEffect.BY_ID[var7.getId()].isHarmful()) {
-                        var3.add(Formatting.RED + var8);
+                    if (var8.getDuration() > 20) {
+                        var9 = var9 + " (" + StatusEffect.getDurationString(var8) + ")";
+                    }
+
+                    if (var10.isHarmful()) {
+                        var3.add(Formatting.RED + var9);
                     } else {
-                        var3.add(Formatting.GRAY + var8);
+                        var3.add(Formatting.GRAY + var9);
                     }
                 }
             } else {
-                Serializable var6 = I18n.translate("potion.empty").trim();
-                var3.add(Formatting.GRAY + var6);
+                Serializable var7 = I18n.translate("potion.empty").trim();
+                var3.add(Formatting.GRAY + var7);
+            }
+
+            if (!var6.isEmpty()) {
+                var3.add("");
+                var3.add(Formatting.DARK_PURPLE + I18n.translate("potion.effects.whenDrank"));
+
+                for (Entry var18 : var6.entries()) {
+                    AttributeModifier var19 = (AttributeModifier)var18.getValue();
+                    double var20 = var19.get();
+                    double var21;
+                    if (var19.getOperation() != 1 && var19.getOperation() != 2) {
+                        var21 = var19.get();
+                    } else {
+                        var21 = var19.get() * 100.0;
+                    }
+
+                    if (var20 > 0.0) {
+                        var3.add(
+                            Formatting.BLUE
+                                + I18n.translate(
+                                    "attribute.modifier.plus." + var19.getOperation(),
+                                    ItemStack.MODIFIER_FORMAT.format(var21),
+                                    I18n.translate("attribute.name." + (String)var18.getKey())
+                                )
+                        );
+                    } else if (var20 < 0.0) {
+                        var21 *= -1.0;
+                        var3.add(
+                            Formatting.RED
+                                + I18n.translate(
+                                    "attribute.modifier.take." + var19.getOperation(),
+                                    ItemStack.MODIFIER_FORMAT.format(var21),
+                                    I18n.translate("attribute.name." + (String)var18.getKey())
+                                )
+                        );
+                    }
+                }
             }
         }
     }

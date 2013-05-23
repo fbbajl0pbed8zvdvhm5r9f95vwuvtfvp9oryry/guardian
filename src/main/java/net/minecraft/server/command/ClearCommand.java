@@ -14,7 +14,7 @@ public class ClearCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.clear.usage");
+        return "commands.clear.usage";
     }
 
     @Override

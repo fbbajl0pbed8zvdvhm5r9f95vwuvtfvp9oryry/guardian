@@ -37,7 +37,6 @@ public class IronGolemEntity extends GolemEntity {
         super(var1);
         this.texture = "mob/villager_golem.png";
         this.setSize(1.4F, 2.9F);
-        this.movementSpeed = 0.25F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(2, new GoToEntityTargetGoal(this, 0.9, 32.0F));
@@ -82,7 +81,8 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(100.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(100.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
     @Override

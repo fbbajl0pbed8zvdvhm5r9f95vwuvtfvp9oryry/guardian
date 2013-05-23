@@ -9,6 +9,7 @@ import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public class TellCommand extends AbstractCommand {
     @Override
@@ -27,6 +28,11 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.message.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length < 2) {
             throw new IncorrectUsageException("commands.message.usage");
@@ -42,8 +48,8 @@ public class TellCommand extends AbstractCommand {
         }
 
         String var4 = parseText(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        var3.sendMessage(Formatting.GRAY + "" + Formatting.ITALIC + var3.sendMessage("commands.message.display.incoming", var1.getCommandSourceName(), var4));
-        var1.sendMessage(Formatting.GRAY + "" + Formatting.ITALIC + var1.sendMessage("commands.message.display.outgoing", var3.getCommandSourceName(), var4));
+        var3.sendMessage(Text.translatable("commands.message.display.incoming", var1.getCommandSourceName(), var4).setColor(Formatting.GRAY).setItalic(true));
+        var1.sendMessage(Text.translatable("commands.message.display.outgoing", var3.getCommandSourceName(), var4).setColor(Formatting.GRAY).setItalic(true));
     }
 
     @Override

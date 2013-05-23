@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 import net.minecraft.world.GameRules;
 
 public class GameRuleCommand extends AbstractCommand {
@@ -19,7 +20,7 @@ public class GameRuleCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.gamerule.usage");
+        return "commands.gamerule.usage";
     }
 
     @Override
@@ -39,13 +40,13 @@ public class GameRuleCommand extends AbstractCommand {
             GameRules var4 = this.getGameRules();
             if (var4.contains(var6)) {
                 String var5 = var4.get(var6);
-                var1.sendMessage(var6 + " = " + var5);
+                var1.sendMessage(Text.literal(var6).appendLiteral(" = ").appendLiteral(var5));
             } else {
                 sendSuccess(var1, "commands.gamerule.norule", var6);
             }
         } else if (var2.length == 0) {
             GameRules var3 = this.getGameRules();
-            var1.sendMessage(listArgs(var3.getAll()));
+            var1.sendMessage(Text.literal(listArgs(var3.getAll())));
         } else {
             throw new IncorrectUsageException("commands.gamerule.usage");
         }

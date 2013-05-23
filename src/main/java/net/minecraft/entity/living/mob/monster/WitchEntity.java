@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -12,6 +13,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -23,6 +26,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WitchEntity extends MonsterEntity implements RangedAttackMob {
+    private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
+    private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, 0)
+        .setSerialized(false);
     private static final int[] LOOT = new int[]{
         Item.GLOWSTONE_DUST.id, Item.SUGAR.id, Item.REDSTONE.id, Item.SPIDER_EYE.id, Item.GLASS_BOTTLE.id, Item.GUNPOWDER.id, Item.STICK.id, Item.STICK.id
     };
@@ -31,7 +37,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     public WitchEntity(World var1) {
         super(var1);
         this.texture = "mob/villager/witch.png";
-        this.movementSpeed = 0.25F;
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
@@ -73,7 +78,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(26.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(26.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
     @Override
@@ -90,13 +96,15 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     ItemStack var5 = this.getDisplayItemInHand();
                     this.setEquipment(0, null);
                     if (var5 != null && var5.id == Item.POTION.id) {
-                        List var2 = Item.POTION.getPotionEffects(var5);
-                        if (var2 != null) {
-                            for (StatusEffectInstance var4 : var2) {
+                        List var6 = Item.POTION.getPotionEffects(var5);
+                        if (var6 != null) {
+                            for (StatusEffectInstance var4 : var6) {
                                 this.addStatusEffect(new StatusEffectInstance(var4));
                             }
                         }
                     }
+
+                    this.getAttribute(EntityAttributes.MOVEMENT_SPEED).removeModifier(DRINKING_SPEED_PENALTY);
                 }
             } else {
                 short var1 = -1;
@@ -120,6 +128,9 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     this.setEquipment(0, new ItemStack(Item.POTION, 1, var1));
                     this.drinkTimeLeft = this.getDisplayItemInHand().getUseDuration();
                     this.setAgressive(true);
+                    EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+                    var2.removeModifier(DRINKING_SPEED_PENALTY);
+                    var2.addModifier(DRINKING_SPEED_PENALTY);
                 }
             }
 
@@ -164,16 +175,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         }
 
         return var2;
-    }
-
-    @Override
-    public float getSpeedModifier() {
-        float var1 = super.getSpeedModifier();
-        if (this.isAgressive()) {
-            var1 *= 0.75F;
-        }
-
-        return var1;
     }
 
     @Override

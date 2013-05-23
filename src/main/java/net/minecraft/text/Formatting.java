@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public enum Formatting {
     BLACK('0'),
@@ -66,6 +68,11 @@ public enum Formatting {
     @Override
     public String toString() {
         return this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String strip(String var0) {
+        return var0 == null ? null : CODE_PATTERN.matcher(var0).replaceAll("");
     }
 
     public static Formatting byName(String var0) {

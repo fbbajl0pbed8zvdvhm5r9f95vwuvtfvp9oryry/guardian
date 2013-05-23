@@ -8,6 +8,7 @@ public class AttributeModifier {
     private final int operation;
     private final String name;
     private final UUID id;
+    private boolean serialized = true;
 
     public AttributeModifier(String var1, double var2, int var4) {
         this(UUID.randomUUID(), var1, var2, var4);
@@ -36,6 +37,15 @@ public class AttributeModifier {
 
     public double get() {
         return this.value;
+    }
+
+    public boolean isSerialized() {
+        return this.serialized;
+    }
+
+    public AttributeModifier setSerialized(boolean var1) {
+        this.serialized = var1;
+        return this;
     }
 
     @Override

@@ -2,7 +2,7 @@ package net.minecraft.client.render.texture;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.pack.TexturePack;
+import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class DynamicTexture extends AbstractTexture {
@@ -18,7 +18,7 @@ public class DynamicTexture extends AbstractTexture {
     }
 
     @Override
-    public void load(TexturePack var1) {
+    public void load(ResourceManager var1) {
     }
 
     public void upload() {

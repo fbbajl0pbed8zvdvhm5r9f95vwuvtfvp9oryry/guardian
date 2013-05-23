@@ -20,7 +20,6 @@ public class CowEntity extends AnimalEntity {
         super(var1);
         this.texture = "mob/cow.png";
         this.setSize(0.9F, 1.3F);
-        this.movementSpeed = 0.2F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 2.0));
@@ -40,7 +39,8 @@ public class CowEntity extends AnimalEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
     }
 
     @Override

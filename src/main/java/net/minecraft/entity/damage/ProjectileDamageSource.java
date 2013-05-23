@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
+import net.minecraft.text.Text;
 
 public class ProjectileDamageSource extends EntityDamageSource {
     private Entity shooter;
@@ -24,14 +25,14 @@ public class ProjectileDamageSource extends EntityDamageSource {
     }
 
     @Override
-    public String getDeathMessage(LivingEntity var1) {
+    public Text getDeathMessage(LivingEntity var1) {
         String var2 = this.shooter == null ? this.source.getDisplayName() : this.shooter.getDisplayName();
         ItemStack var3 = this.shooter instanceof LivingEntity ? ((LivingEntity)this.shooter).getDisplayItemInHand() : null;
         String var4 = "death.attack." + this.name;
         String var5 = var4 + ".item";
         return var3 != null && var3.hasCustomHoverName() && I18n.hasTranslation(var5)
-            ? I18n.translate(var5, var1.getDisplayName(), var2, var3.getHoverName())
-            : I18n.translate(var4, var1.getDisplayName(), var2);
+            ? Text.translatable(var5, var1.getDisplayName(), var2, var3.getHoverName())
+            : Text.translatable(var4, var1.getDisplayName(), var2);
     }
 }
 

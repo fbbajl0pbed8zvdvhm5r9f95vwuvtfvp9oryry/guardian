@@ -21,7 +21,7 @@ public class BanCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.ban.usage");
+        return "commands.ban.usage";
     }
 
     @Override

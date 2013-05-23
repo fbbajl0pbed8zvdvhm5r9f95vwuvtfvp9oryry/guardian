@@ -1,10 +1,12 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Multimap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.world.World;
 
 public class ToolItem extends Item {
@@ -50,11 +52,6 @@ public class ToolItem extends Item {
         return true;
     }
 
-    @Override
-    public float getAttackDamage(Entity var1) {
-        return this.attackDamage;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isHandheld() {
@@ -73,6 +70,13 @@ public class ToolItem extends Item {
     @Override
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
         return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+    }
+
+    @Override
+    public Multimap getDefaultAttributeModifiers() {
+        Multimap var1 = super.getDefaultAttributeModifiers();
+        var1.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", this.attackDamage, 0));
+        return var1;
     }
 }
 

@@ -7,10 +7,5 @@ import net.fabricmc.api.Environment;
 class AnimationMetadata__AnimationFrame {
     private final int index;
     private final int time;
-
-    private AnimationMetadata__AnimationFrame(int var1, int var2) {
-        this.index = var1;
-        this.time = var2;
-    }
 }
 

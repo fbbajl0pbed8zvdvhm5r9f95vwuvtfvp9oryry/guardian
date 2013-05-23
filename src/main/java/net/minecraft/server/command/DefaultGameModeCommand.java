@@ -14,7 +14,7 @@ public class DefaultGameModeCommand extends GameModeCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.defaultgamemode.usage");
+        return "commands.defaultgamemode.usage";
     }
 
     @Override

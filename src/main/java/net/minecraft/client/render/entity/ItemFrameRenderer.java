@@ -9,6 +9,8 @@ import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureAtlasSprite;
+import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -123,24 +125,30 @@ public class ItemFrameRenderer extends EntityRenderer {
                 }
             } else {
                 if (var3.getItem().getItem() == Item.COMPASS) {
-                    CompassSprite var9 = (CompassSprite)((TextureAtlas)Minecraft.getInstance().getTextureManager().get("gui/items.png"))
-                        .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
-                    double var10 = var9.angle;
-                    double var7 = var9.angleDelta;
-                    var9.angle = 0.0;
-                    var9.angleDelta = 0.0;
-                    var9.tick(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir * 90), false, true);
-                    var9.angle = var10;
-                    var9.angleDelta = var7;
+                    TextureManager var11 = Minecraft.getInstance().getTextureManager();
+                    var11.bind("gui/items.png");
+                    TextureAtlasSprite var13 = ((TextureAtlas)var11.get("gui/items.png")).getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
+                    if (var13 instanceof CompassSprite) {
+                        CompassSprite var14 = (CompassSprite)var13;
+                        double var7 = var14.angle;
+                        double var9 = var14.angleDelta;
+                        var14.angle = 0.0;
+                        var14.angleDelta = 0.0;
+                        var14.tick(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir * 90), false, true);
+                        var14.angle = var7;
+                        var14.angleDelta = var9;
+                    }
                 }
 
                 ItemRenderer.forceRotation = true;
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.forceRotation = false;
                 if (var3.getItem().getItem() == Item.COMPASS) {
-                    ((TextureAtlas)Minecraft.getInstance().getTextureManager().get("gui/items.png"))
-                        .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName())
-                        .tick();
+                    TextureAtlasSprite var12 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get("gui/items.png"))
+                        .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
+                    if (var12.getFrameCount() > 0) {
+                        var12.tick();
+                    }
                 }
             }
 

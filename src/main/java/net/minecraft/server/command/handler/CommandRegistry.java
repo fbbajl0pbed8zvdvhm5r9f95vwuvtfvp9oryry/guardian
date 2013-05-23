@@ -16,6 +16,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 public class CommandRegistry implements CommandHandler {
     private final Map commandsByName = new HashMap();
@@ -52,7 +53,7 @@ public class CommandRegistry implements CommandHandler {
                             var5.run(var1, var3);
                             var7++;
                         } catch (CommandException var15) {
-                            var1.sendMessage(Formatting.RED + var1.sendMessage(var15.getMessage(), var15.getArgs()));
+                            var1.sendMessage(Text.translatable(var15.getMessage(), var15.getArgs()).setColor(Formatting.RED));
                         }
                     }
 
@@ -62,14 +63,14 @@ public class CommandRegistry implements CommandHandler {
                     var7++;
                 }
             } else {
-                var1.sendMessage("" + Formatting.RED + "You do not have permission to use this command.");
+                var1.sendMessage(Text.translatable("commands.generic.permission").setColor(Formatting.RED));
             }
         } catch (IncorrectUsageException var16) {
-            var1.sendMessage(Formatting.RED + var1.sendMessage("commands.generic.usage", var1.sendMessage(var16.getMessage(), var16.getArgs())));
+            var1.sendMessage(Text.translatable("commands.generic.usage", Text.translatable(var16.getMessage(), var16.getArgs())).setColor(Formatting.RED));
         } catch (CommandException var17) {
-            var1.sendMessage(Formatting.RED + var1.sendMessage(var17.getMessage(), var17.getArgs()));
+            var1.sendMessage(Text.translatable(var17.getMessage(), var17.getArgs()).setColor(Formatting.RED));
         } catch (Throwable var18) {
-            var1.sendMessage(Formatting.RED + var1.sendMessage("commands.generic.exception"));
+            var1.sendMessage(Text.translatable("commands.generic.exception").setColor(Formatting.RED));
             var18.printStackTrace();
         }
 

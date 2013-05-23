@@ -25,11 +25,14 @@ import net.minecraft.client.gui.screen.inventory.menu.DispenserScreen;
 import net.minecraft.client.gui.screen.inventory.menu.EnchantingTableScreen;
 import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
+import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
@@ -39,6 +42,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -240,17 +244,18 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
             var1 *= 1.1F;
         }
 
-        var1 *= (this.landSpeed * this.getSpeedModifier() / this.speed + 1.0F) / 2.0F;
+        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        var1 = (float)(var1 * ((var2.get() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
         if (this.hasItemInUse() && this.getItemInUse().id == Item.BOW.id) {
-            int var2 = this.getRemainingItemUseDuration();
-            float var3 = var2 / 20.0F;
-            if (var3 > 1.0F) {
-                var3 = 1.0F;
+            int var3 = this.getRemainingItemUseDuration();
+            float var4 = var3 / 20.0F;
+            if (var4 > 1.0F) {
+                var4 = 1.0F;
             } else {
-                var3 *= var3;
+                var4 *= var4;
             }
 
-            var1 *= 1.0F - var3 * 0.15F;
+            var1 *= 1.0F - var4 * 0.15F;
         }
 
         return var1;
@@ -294,6 +299,11 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void openHopperMinecartMenu(HopperMinecartEntity var1) {
         this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void openHorseMenu(HorseBaseEntity var1, Inventory var2) {
+        this.minecraft.openScreen(new HorseScreen(this.inventory, var2, var1));
     }
 
     @Override
@@ -468,8 +478,8 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void sendMessage(String var1) {
-        this.minecraft.gui.getChat().addMessage(var1);
+    public void sendMessage(Text var1) {
+        this.minecraft.gui.getChat().addMessage(var1.buildString(true));
     }
 
     @Override

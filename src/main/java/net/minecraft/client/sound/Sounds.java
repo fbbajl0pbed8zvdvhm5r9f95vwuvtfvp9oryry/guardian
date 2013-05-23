@@ -1,26 +1,36 @@
 package net.minecraft.client.sound;
 
-import java.io.File;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class Sounds {
-    private Random random = new Random();
-    private Map soundsByPath = new HashMap();
-    private List sounds = new ArrayList();
-    public int soundCount = 0;
-    public boolean trimTrailingDigits = true;
+    private final Random random = new Random();
+    private final Map sounds = Maps.newHashMap();
+    private final ResourceManager resourceManager;
+    private final boolean trimTrailingDigits;
 
-    public Sound load(String var1, File var2) {
+    public Sounds(ResourceManager var1) {
+        this(var1, true);
+    }
+
+    public Sounds(ResourceManager var1, boolean var2) {
+        this.resourceManager = var1;
+        this.trimTrailingDigits = var2;
+    }
+
+    public Sound load(String var1) {
         try {
-            String var3 = var1;
+            String var2 = var1;
             var1 = var1.substring(0, var1.indexOf("."));
             if (this.trimTrailingDigits) {
                 while (Character.isDigit(var1.charAt(var1.length() - 1))) {
@@ -29,15 +39,15 @@ public class Sounds {
             }
 
             var1 = var1.replaceAll("/", ".");
-            if (!this.soundsByPath.containsKey(var1)) {
-                this.soundsByPath.put(var1, new ArrayList());
+            List var3 = (List)this.sounds.get(var1);
+            if (var3 == null) {
+                var3 = Lists.newArrayList();
+                this.sounds.put(var1, var3);
             }
 
-            Sound var4 = new Sound(var3, var2.toURI().toURL());
-            ((List)this.soundsByPath.get(var1)).add(var4);
-            this.sounds.add(var4);
-            this.soundCount++;
-            return var4;
+            URL var4 = new URL(null, "minecraft:sound/" + var2, new Sounds__29941098(this));
+            var3.add(new Sound(var2, var4));
+            return new Sound(var2, var4);
         } catch (MalformedURLException var5) {
             var5.printStackTrace();
             throw new RuntimeException(var5);
@@ -45,12 +55,13 @@ public class Sounds {
     }
 
     public Sound getRandom(String var1) {
-        List var2 = (List)this.soundsByPath.get(var1);
+        List var2 = (List)this.sounds.get(var1);
         return var2 == null ? null : (Sound)var2.get(this.random.nextInt(var2.size()));
     }
 
     public Sound getRandom() {
-        return this.sounds.isEmpty() ? null : (Sound)this.sounds.get(this.random.nextInt(this.sounds.size()));
+        ArrayList var1 = Lists.newArrayList(this.sounds.keySet());
+        return this.getRandom((String)var1.get(this.random.nextInt(var1.size())));
     }
 }
 

@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
-import net.minecraft.locale.Language;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3i;
 
 public class Console implements CommandSource {
@@ -22,18 +22,13 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public void sendMessage(String var1) {
-        this.text.append(var1);
+    public void sendMessage(Text var1) {
+        this.text.append(var1.toString());
     }
 
     @Override
     public boolean canUseCommand(int var1, String var2) {
         return true;
-    }
-
-    @Override
-    public String sendMessage(String var1, Object... var2) {
-        return Language.getInstance().translate(var1, var2);
     }
 
     @Override

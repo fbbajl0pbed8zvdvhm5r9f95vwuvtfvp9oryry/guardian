@@ -10,10 +10,13 @@ import java.util.Enumeration;
 import java.util.IllegalFormatException;
 import java.util.Properties;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Language {
+    private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     private static Language INSTANCE = new Language("en_US");
     private Properties translations;
     private TreeMap languageNames;
@@ -72,7 +75,11 @@ public class Language {
             if (!var4.startsWith("#")) {
                 String[] var5 = var4.split("=");
                 if (var5 != null && var5.length == 2) {
-                    var1.setProperty(var5[0], var5[1]);
+                    String var6 = var5[0];
+                    String var7 = var5[1];
+                    Matcher var8 = ILLEGAL_CHARACTERS_PATTERN.matcher(var7);
+                    var7 = var8.replaceAll("%$1s");
+                    var1.setProperty(var6, var7);
                 }
             }
         }

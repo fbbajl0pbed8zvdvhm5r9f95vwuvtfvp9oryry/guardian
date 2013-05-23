@@ -10,6 +10,7 @@ public class OpenInventoryMenuPacket extends Packet {
     public String displayName;
     public int size;
     public boolean hasCustomName;
+    public int ownerId;
 
     public OpenInventoryMenuPacket() {
     }
@@ -20,6 +21,11 @@ public class OpenInventoryMenuPacket extends Packet {
         this.displayName = var3;
         this.size = var4;
         this.hasCustomName = var5;
+    }
+
+    public OpenInventoryMenuPacket(int var1, int var2, String var3, int var4, boolean var5, int var6) {
+        this(var1, var2, var3, var4, var5);
+        this.ownerId = var6;
     }
 
     @Override
@@ -34,6 +40,9 @@ public class OpenInventoryMenuPacket extends Packet {
         this.displayName = readString(var1, 32);
         this.size = var1.readByte() & 255;
         this.hasCustomName = var1.readBoolean();
+        if (this.type == 11) {
+            this.ownerId = var1.readInt();
+        }
     }
 
     @Override
@@ -43,11 +52,14 @@ public class OpenInventoryMenuPacket extends Packet {
         writeString(this.displayName, var1);
         var1.writeByte(this.size & 0xFF);
         var1.writeBoolean(this.hasCustomName);
+        if (this.type == 11) {
+            var1.writeInt(this.ownerId);
+        }
     }
 
     @Override
     public int getSize() {
-        return 4 + this.displayName.length();
+        return this.type == 11 ? 8 + this.displayName.length() : 4 + this.displayName.length();
     }
 }
 

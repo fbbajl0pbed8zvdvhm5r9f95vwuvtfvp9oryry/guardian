@@ -19,7 +19,7 @@ public class PardonCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.unban.usage");
+        return "commands.unban.usage";
     }
 
     @Override

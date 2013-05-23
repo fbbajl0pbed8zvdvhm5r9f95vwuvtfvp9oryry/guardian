@@ -3,7 +3,7 @@ package net.minecraft.client.render.texture;
 import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.pack.TexturePack;
+import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class HttpTexture extends AbstractTexture {
@@ -36,7 +36,7 @@ public class HttpTexture extends AbstractTexture {
     }
 
     @Override
-    public void load(TexturePack var1) {
+    public void load(ResourceManager var1) {
         if (this.image == null) {
             if (this.texture != null) {
                 this.texture.load(var1);

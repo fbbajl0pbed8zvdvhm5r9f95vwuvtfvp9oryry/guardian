@@ -45,6 +45,7 @@ dependencies {
     implementation("commons-io:commons-io:2.4")
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
+    implementation("com.google.code.gson:gson:2.2.2")
     implementation("net.java.jinput:jinput-platform:2.0.5")
 
     if (os_name != "osx") {

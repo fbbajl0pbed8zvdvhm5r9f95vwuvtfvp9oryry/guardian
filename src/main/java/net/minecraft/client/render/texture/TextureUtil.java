@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.resource.pack.TexturePack;
+import net.minecraft.client.resource.manager.ResourceManager;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -122,8 +122,8 @@ public class TextureUtil {
         GL11.glBindTexture(3553, var0);
     }
 
-    public static int[] getPixels(TexturePack var0, String var1) {
-        BufferedImage var2 = ImageIO.read(var0.getResource(var1));
+    public static int[] getPixels(ResourceManager var0, String var1) {
+        BufferedImage var2 = ImageIO.read(var0.getResource(var1).asStream());
         int var3 = var2.getWidth();
         int var4 = var2.getHeight();
         int[] var5 = new int[var3 * var4];

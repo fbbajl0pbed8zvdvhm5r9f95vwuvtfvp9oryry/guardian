@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Calendar;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -21,6 +22,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttribute;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -34,13 +36,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ZombieEntity extends MonsterEntity {
-    private static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute("Spawn Reinforcements Chance", 0.0, 0.0, 1.0);
+    protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute("zombie.spawnReinforcements", 0.0, 0.0, 1.0)
+        .setDisplayName("Spawn Reinforcements Chance");
+    private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
+    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 0);
     private int ticksUntilConversion = 0;
 
     public ZombieEntity(World var1) {
         super(var1);
         this.texture = "mob/zombie.png";
-        this.movementSpeed = 0.23F;
         this.getNavigation().setCanOpenDoors(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new BreakDoorGoal(this));
@@ -59,13 +63,10 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(3.0);
         this.getAttributes().register(REINFORCEMENTS_ATTRIBUTE).setBase(this.random.nextDouble() * 0.1F);
-    }
-
-    @Override
-    public float getSpeedModifier() {
-        return super.getSpeedModifier() * (this.isBaby() ? 1.5F : 1.0F);
     }
 
     @Override
@@ -103,7 +104,12 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public void setBaby(boolean var1) {
-        this.getSyncedData().update(12, (byte)1);
+        this.getSyncedData().update(12, (byte)(var1 ? 1 : 0));
+        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        var2.removeModifier(BABY_SPEED_BOOST_MODIFIER);
+        if (var1) {
+            var2.addModifier(BABY_SPEED_BOOST_MODIFIER);
+        }
     }
 
     public boolean isVillager() {
@@ -209,18 +215,6 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         return var2;
-    }
-
-    @Override
-    public int getAttackDamage(Entity var1) {
-        ItemStack var2 = this.getDisplayItemInHand();
-        float var3 = (this.getMaxHealth() - this.getHealth()) / this.getMaxHealth();
-        int var4 = 3 + MathHelper.floor(var3 * 4.0F);
-        if (var2 != null) {
-            var4 = (int)(var4 + var2.getAttackDamage(this));
-        }
-
-        return var4;
     }
 
     @Override
@@ -351,19 +345,11 @@ public class ZombieEntity extends MonsterEntity {
             }
         }
 
-        this.getAttributes()
-            .get(EntityAttributes.KNOCKBACK_RESISTANCE)
-            .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
-        this.getAttributes()
-            .get(EntityAttributes.FOLLOW_RANGE)
-            .addModifier(new AttributeModifier("Random zombie-spawn bonus", this.random.nextDouble() * 1.5, 2));
+        this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random zombie-spawn bonus", this.random.nextDouble() * 1.5, 2));
         if (this.random.nextFloat() < var2 * 0.05F) {
-            this.getAttributes()
-                .get(REINFORCEMENTS_ATTRIBUTE)
-                .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
-            this.getAttributes()
-                .get(EntityAttributes.MAX_HEALTH)
-                .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
+            this.getAttribute(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
+            this.getAttribute(EntityAttributes.MAX_HEALTH).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
         }
 
         return var1;
@@ -399,11 +385,6 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
-    @Override
-    protected boolean canDespawn() {
-        return !this.isConverting();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -415,6 +396,11 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(var1);
         }
+    }
+
+    @Override
+    protected boolean canDespawn() {
+        return !this.isConverting();
     }
 
     public boolean isConverting() {

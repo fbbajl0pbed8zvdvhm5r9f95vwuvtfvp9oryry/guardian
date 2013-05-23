@@ -110,7 +110,6 @@ public class DungeonFeature extends Feature {
                             ChestBlockEntity var17 = (ChestBlockEntity)var1.getBlockEntity(var24, var25, var14);
                             if (var17 != null) {
                                 LootEntry.addLoot(var2, var16, var17, 8);
-                                System.out.println(var24 + ", " + var25 + ", " + var14);
                             }
                             break;
                         }

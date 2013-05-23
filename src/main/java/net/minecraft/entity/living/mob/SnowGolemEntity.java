@@ -22,7 +22,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         super(var1);
         this.texture = "mob/snowman.png";
         this.setSize(0.4F, 1.8F);
-        this.movementSpeed = 0.2F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new ProjectileAttackGoal(this, 1.25, 20, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
@@ -39,7 +38,8 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(4.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(4.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
     }
 
     @Override

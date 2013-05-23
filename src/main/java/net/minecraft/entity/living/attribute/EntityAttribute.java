@@ -6,5 +6,7 @@ public interface EntityAttribute {
     double clamp(double d);
 
     double getDefault();
+
+    boolean isTrackable();
 }
 

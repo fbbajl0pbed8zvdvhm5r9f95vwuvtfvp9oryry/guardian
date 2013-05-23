@@ -66,7 +66,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(200.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(200.0);
     }
 
     @Override

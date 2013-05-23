@@ -19,7 +19,7 @@ public class TimeCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.time.usage");
+        return "commands.time.usage";
     }
 
     @Override

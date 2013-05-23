@@ -16,7 +16,7 @@ public class CommandSuggestionsPacket extends Packet {
 
     @Override
     public void read(DataInput var1) {
-        this.command = readString(var1, ChatMessagePacket.MAX_LENGTH);
+        this.command = readString(var1, 100);
     }
 
     @Override

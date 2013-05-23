@@ -53,7 +53,6 @@ public class SheepEntity extends AnimalEntity {
         super(var1);
         this.texture = "mob/sheep.png";
         this.setSize(0.9F, 1.3F);
-        this.movementSpeed = 0.23F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
@@ -91,7 +90,8 @@ public class SheepEntity extends AnimalEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(8.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
     }
 
     @Override

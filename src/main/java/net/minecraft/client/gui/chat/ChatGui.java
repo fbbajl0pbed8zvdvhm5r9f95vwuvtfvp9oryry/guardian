@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.Window;
 import net.minecraft.locale.Language;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -119,7 +120,7 @@ public class ChatGui extends GuiElement {
 
     public void addMessage(String var1, int var2) {
         this.addMessage(var1, var2, this.minecraft.gui.getTicks(), false);
-        this.minecraft.getLogger().info("[CHAT] " + var1);
+        this.minecraft.getLogger().info("[CHAT] " + Formatting.strip(var1));
     }
 
     private void addMessage(String var1, int var2, int var3, boolean var4) {

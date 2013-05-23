@@ -7,6 +7,8 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -158,6 +160,13 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         }
 
         this.fastMovementCooldown = 60;
+        if (!this.aiEnabled()) {
+            EntityAttributeInstance var3 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+            if (var3.getModifier(FLEEING_SPEED_BONUS_UUID) == null) {
+                var3.addModifier(FLEEING_SPEED_BONUS);
+            }
+        }
+
         this.walkTarget = null;
         this.inLoveTimer = 0;
         return super.takeDamage(var1, var2);
