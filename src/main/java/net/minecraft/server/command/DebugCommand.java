@@ -26,6 +26,11 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.debug.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             if (var2[0].equals("start")) {

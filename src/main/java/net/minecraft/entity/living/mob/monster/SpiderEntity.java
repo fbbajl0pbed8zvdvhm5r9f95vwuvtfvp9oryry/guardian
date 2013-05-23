@@ -17,7 +17,6 @@ public class SpiderEntity extends MonsterEntity {
         super(var1);
         this.texture = "mob/spider.png";
         this.setSize(1.4F, 0.9F);
-        this.movementSpeed = 0.8F;
     }
 
     @Override
@@ -37,7 +36,8 @@ public class SpiderEntity extends MonsterEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(16.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(16.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.8F);
     }
 
     @Override

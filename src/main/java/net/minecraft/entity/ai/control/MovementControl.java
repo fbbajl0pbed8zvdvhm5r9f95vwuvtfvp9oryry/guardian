@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.control;
 
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -46,7 +47,7 @@ public class MovementControl {
             if (!(var8 < 2.5000003E-7F)) {
                 float var10 = (float)(Math.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
                 this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, var10, 30.0F);
-                this.mob.setSpeed((float)this.speed * this.mob.getMovementSpeed() * this.mob.getSpeedModifier());
+                this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
                 if (var6 > 0.0 && var2 * var2 + var4 * var4 < 1.0) {
                     this.mob.getJumpControl().setActive();
                 }

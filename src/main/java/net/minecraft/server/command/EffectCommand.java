@@ -24,7 +24,7 @@ public class EffectCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.effect.usage");
+        return "commands.effect.usage";
     }
 
     @Override

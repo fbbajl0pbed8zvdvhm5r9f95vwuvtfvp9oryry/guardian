@@ -24,7 +24,7 @@ public class EnchantCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.enchant.usage");
+        return "commands.enchant.usage";
     }
 
     @Override

@@ -40,6 +40,7 @@ import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -102,7 +103,7 @@ public abstract class PlayerManager {
         var7.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
         this.updateScoreboard((ServerScoreboard)var5.getScoreboard(), var2);
         this.sendWorldInfo(var2, var5);
-        this.sendPacket(new ChatMessagePacket(Formatting.YELLOW + var2.getDisplayName() + Formatting.YELLOW + " joined the game."));
+        this.sendSystemMessage(Text.translatable("multiplayer.player.joined", var2.getDisplayName()).setColor(Formatting.YELLOW));
         this.add(var2);
         var7.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.server.getConnection().addConnection(var7);
@@ -725,9 +726,13 @@ public abstract class PlayerManager {
         this.allowCommands = var1;
     }
 
-    public void sendMessage(String var1) {
-        this.server.info(var1);
-        this.sendPacket(new ChatMessagePacket(var1));
+    public void sendMessage(Text var1, boolean var2) {
+        this.server.sendMessage(var1);
+        this.sendPacket(new ChatMessagePacket(var1, var2));
+    }
+
+    public void sendSystemMessage(Text var1) {
+        this.sendMessage(var1, true);
     }
 }
 

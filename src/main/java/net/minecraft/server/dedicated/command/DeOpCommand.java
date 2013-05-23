@@ -19,7 +19,7 @@ public class DeOpCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.deop.usage");
+        return "commands.deop.usage";
     }
 
     @Override

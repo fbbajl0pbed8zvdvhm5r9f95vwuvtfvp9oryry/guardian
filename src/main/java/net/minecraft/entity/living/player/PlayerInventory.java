@@ -3,7 +3,6 @@ package net.minecraft.entity.living.player;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -426,11 +425,6 @@ public class PlayerInventory implements Inventory {
     @Override
     public int getMaxStackSize() {
         return 64;
-    }
-
-    public float getAttackDamage(Entity var1) {
-        ItemStack var2 = this.getItem(this.selectedSlot);
-        return var2 != null ? var2.getAttackDamage(var1) : 1.0F;
     }
 
     public boolean canMineBlock(Block var1) {

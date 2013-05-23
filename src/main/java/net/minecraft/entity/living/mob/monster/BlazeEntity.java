@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.MathHelper;
@@ -19,6 +20,12 @@ public class BlazeEntity extends MonsterEntity {
         this.texture = "mob/fire.png";
         this.immuneToFire = true;
         this.xpDrop = 10;
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6.0);
     }
 
     @Override
@@ -179,11 +186,6 @@ public class BlazeEntity extends MonsterEntity {
     @Override
     protected boolean canSpawnAtLightLevel() {
         return true;
-    }
-
-    @Override
-    public int getAttackDamage(Entity var1) {
-        return 6;
     }
 }
 

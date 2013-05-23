@@ -14,6 +14,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -29,7 +30,6 @@ public class CreeperEntity extends MonsterEntity {
     public CreeperEntity(World var1) {
         super(var1);
         this.texture = "mob/creeper.png";
-        this.movementSpeed = 0.25F;
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new CreeperIgniteGoal(this));
         this.goalSelector.addGoal(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
@@ -39,6 +39,12 @@ public class CreeperEntity extends MonsterEntity {
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
     @Override

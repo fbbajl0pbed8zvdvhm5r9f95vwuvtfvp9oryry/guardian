@@ -20,6 +20,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -34,6 +35,7 @@ import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.HopperMenu;
+import net.minecraft.inventory.menu.HorseMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.menu.TraderMenu;
@@ -75,6 +77,7 @@ import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -273,7 +276,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource var1) {
-        this.server.getPlayerManager().sendMessage(this.getDamageTracker().getDeathMessage());
+        this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
         }
@@ -530,6 +533,20 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public void openHorseMenu(HorseBaseEntity var1, Inventory var2) {
+        if (this.menu != this.playerMenu) {
+            this.closeMenu();
+        }
+
+        this.incrementSyncId();
+        this.networkHandler
+            .sendPacket(new OpenInventoryMenuPacket(this.menuId, 11, var2.getInventoryName(), var2.getSize(), var2.hasCustomName(), var1.networkId));
+        this.menu = new HorseMenu(this.inventory, var2, var1);
+        this.menu.networkId = this.menuId;
+        this.menu.addListener(this);
+    }
+
+    @Override
     public void onSlotChanged(InventoryMenu var1, int var2, ItemStack var3) {
         if (!(var1.getSlot(var2) instanceof CraftingResultSlot)) {
             if (!this.useItemCooldown) {
@@ -613,9 +630,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void addMessage(String var1) {
-        Language var2 = Language.getInstance();
-        String var3 = var2.translate(var1);
-        this.networkHandler.sendPacket(new ChatMessagePacket(var3));
+        this.networkHandler.sendPacket(new ChatMessagePacket(Text.translatable(var1)));
     }
 
     @Override
@@ -692,7 +707,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void sendMessage(String var1) {
+    public void sendMessage(Text var1) {
         this.networkHandler.sendPacket(new ChatMessagePacket(var1));
     }
 

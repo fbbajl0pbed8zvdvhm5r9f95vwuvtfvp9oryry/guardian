@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -16,6 +17,18 @@ public class SimpleInventory implements Inventory {
         this.hasCustomName = var2;
         this.size = var3;
         this.items = new ItemStack[var3];
+    }
+
+    public void addListener(InventoryListener var1) {
+        if (this.listeners == null) {
+            this.listeners = new ArrayList();
+        }
+
+        this.listeners.add(var1);
+    }
+
+    public void removeListener(InventoryListener var1) {
+        this.listeners.remove(var1);
     }
 
     @Override

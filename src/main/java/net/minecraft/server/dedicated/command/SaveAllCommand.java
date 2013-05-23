@@ -4,6 +4,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 public class SaveAllCommand extends AbstractCommand {
@@ -18,9 +19,14 @@ public class SaveAllCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.save.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         MinecraftServer var3 = MinecraftServer.getInstance();
-        var1.sendMessage(var1.sendMessage("commands.save.start"));
+        var1.sendMessage(Text.translatable("commands.save.start"));
         if (var3.getPlayerManager() != null) {
             var3.getPlayerManager().saveAll();
         }
@@ -37,7 +43,7 @@ public class SaveAllCommand extends AbstractCommand {
             }
 
             if (var2.length > 0 && "flush".equals(var2[0])) {
-                var1.sendMessage(var1.sendMessage("commands.save.flushStart"));
+                var1.sendMessage(Text.translatable("commands.save.flushStart"));
 
                 for (int var8 = 0; var8 < var3.worlds.length; var8++) {
                     if (var3.worlds[var8] != null) {
@@ -49,7 +55,7 @@ public class SaveAllCommand extends AbstractCommand {
                     }
                 }
 
-                var1.sendMessage(var1.sendMessage("commands.save.flushEnd"));
+                var1.sendMessage(Text.translatable("commands.save.flushEnd"));
             }
         } catch (SessionLockException var7) {
             sendSuccess(var1, "commands.save.failed", var7.getMessage());

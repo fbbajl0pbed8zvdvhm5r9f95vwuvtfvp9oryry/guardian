@@ -20,12 +20,15 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttribute;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.AnimalInventory;
+import net.minecraft.inventory.InventoryListener;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
@@ -34,10 +37,11 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class HorseBaseEntity extends AnimalEntity {
+public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final EntityFilter BREED_FILTER = new HorseBaseEntity__3531475();
-    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute("Jump Strength", 0.7, 0.0, 2.0);
-    private static final EntityAttribute SPEED_ATTRIBUTE = new RangedEntityAttribute("Speed", 0.9, 0.1, 2.0);
+    private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute("horse.jumpStrength", 0.7, 0.0, 2.0)
+        .setDisplayName("Jump Strength")
+        .setTrackable(true);
     private static final String[] HORSE_ARMOR_TEXTURE_PATHS = new String[]{
         null, "mob/horse/armor_metal.png", "mob/horse/armor_gold.png", "mob/horse/armor_diamond.png"
     };
@@ -63,8 +67,7 @@ public class HorseBaseEntity extends AnimalEntity {
     public int type;
     public int cooldown;
     protected boolean inAir;
-    public AnimalInventory inventory;
-    public ItemStack f_5690457;
+    private AnimalInventory inventory;
     private boolean hasBred;
     protected int temper;
     protected float jumpStrength;
@@ -83,7 +86,6 @@ public class HorseBaseEntity extends AnimalEntity {
         this.setSize(1.4F, 1.6F);
         this.immuneToFire = false;
         this.setHasChest(false);
-        this.movementSpeed = 0.23F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.2));
@@ -93,6 +95,7 @@ public class HorseBaseEntity extends AnimalEntity {
         this.goalSelector.addGoal(6, new WanderAroundGoal(this, 0.7));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
+        this.updateInventory();
     }
 
     @Override
@@ -211,6 +214,18 @@ public class HorseBaseEntity extends AnimalEntity {
 
     public int getArmorTier() {
         return this.syncedData.getInt(22);
+    }
+
+    public int getArmorTier(ItemStack var1) {
+        if (var1 == null) {
+            return 0;
+        } else if (var1.id == Item.IRON_HORSE_ARMOR.id) {
+            return 1;
+        } else if (var1.id == Item.GOLDEN_HORSE_ARMOR.id) {
+            return 2;
+        } else {
+            return var1.id == Item.DIAMOND_HORSE_ARMOR.id ? 3 : 0;
+        }
     }
 
     public boolean isEatingHay() {
@@ -350,9 +365,45 @@ public class HorseBaseEntity extends AnimalEntity {
         }
     }
 
-    public int getInventorySize() {
+    private int getInventorySize() {
         int var1 = this.getType();
-        return var1 != 1 && var1 != 2 ? 9 : 27;
+        return !this.hasChest() || var1 != 1 && var1 != 2 ? 2 : 17;
+    }
+
+    private void updateInventory() {
+        AnimalInventory var1 = this.inventory;
+        this.inventory = new AnimalInventory("HorseChest", this.getInventorySize());
+        this.inventory.setCustomName(this.getName());
+        if (var1 != null) {
+            var1.removeListener(this);
+            int var2 = Math.min(var1.getSize(), this.inventory.getSize());
+
+            for (int var3 = 0; var3 < var2; var3++) {
+                ItemStack var4 = var1.getItem(var3);
+                if (var4 != null) {
+                    this.inventory.setItem(var3, var4.copy());
+                }
+            }
+
+            Object var5 = null;
+        }
+
+        this.inventory.addListener(this);
+        this.updateSaddle();
+    }
+
+    private void updateSaddle() {
+        if (!this.world.isMultiplayer) {
+            this.setSaddled(this.inventory.getItem(0) != null);
+            if (this.canHaveArmor()) {
+                this.setArmorTier(this.getArmorTier(this.inventory.getItem(1)));
+            }
+        }
+    }
+
+    @Override
+    public void onInventoryChanged(SimpleInventory var1) {
+        this.updateSaddle();
     }
 
     @Override
@@ -378,10 +429,6 @@ public class HorseBaseEntity extends AnimalEntity {
 
     public double getCustomJumpStrength() {
         return this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).get();
-    }
-
-    public double getCustomSpeed() {
-        return this.getAttribute(SPEED_ATTRIBUTE).get();
     }
 
     @Override
@@ -457,8 +504,8 @@ public class HorseBaseEntity extends AnimalEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttributes().register(JUMP_STRENGTH_ATTRIBUTE);
-        this.getAttributes().register(SPEED_ATTRIBUTE);
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(53.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(53.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.225F);
     }
 
     @Override
@@ -489,141 +536,10 @@ public class HorseBaseEntity extends AnimalEntity {
         this.baseTexturePath = null;
     }
 
-    @Override
-    public boolean interactMob(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getSelectedItem();
-        if (!this.isTame() && this.isAngryHorse()) {
-            return false;
-        }
-
-        if (this.hasChest() && var1.isSneaking()) {
-            if (!this.world.isMultiplayer) {
-                if (this.inventory == null) {
-                    this.inventory = new AnimalInventory("HorseChest", this.getInventorySize());
-                }
-
-                this.inventory.setCustomName(this.getName());
-                var1.openChestMenu(this.inventory);
-            }
-
-            return true;
-        } else {
-            if (this.acceptsFoodFromPassenger() && this.rider != null) {
-                return super.interactMob(var1);
-            }
-
-            if (var2 != null) {
-                boolean var3 = false;
-                if (this.canHaveArmor()) {
-                    byte var4 = -1;
-                    if (var2.id == Item.IRON_HORSE_ARMOR.id) {
-                        var4 = 1;
-                    } else if (var2.id == Item.GOLDEN_HORSE_ARMOR.id) {
-                        var4 = 2;
-                    } else if (var2.id == Item.DIAMOND_HORSE_ARMOR.id) {
-                        var4 = 3;
-                    }
-
-                    if (var4 >= 0) {
-                        if (!this.isTame()) {
-                            this.playAngrySound();
-                            return true;
-                        }
-
-                        if (this.getArmorTier() == 0) {
-                            this.playSound("armorput", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
-                        }
-
-                        this.dropArmor();
-                        this.setArmorTier(var4);
-                        var3 = true;
-                    }
-                }
-
-                if (!var3 && !this.isAngryHorse()) {
-                    float var7 = 0.0F;
-                    short var5 = 0;
-                    byte var6 = 0;
-                    if (var2.id == Item.WHEAT.id) {
-                        var7 = 2.0F;
-                        var5 = 60;
-                        var6 = 3;
-                    } else if (var2.id == Item.SUGAR.id) {
-                        var7 = 1.0F;
-                        var5 = 30;
-                        var6 = 3;
-                    } else if (var2.id == Item.BREAD.id) {
-                        var7 = 7.0F;
-                        var5 = 180;
-                        var6 = 3;
-                    } else if (var2.id == Block.HAY.id) {
-                        var7 = 20.0F;
-                        var5 = 180;
-                    } else if (var2.id == Item.APPLE.id) {
-                        var7 = 3.0F;
-                        var5 = 60;
-                        var6 = 3;
-                    } else if (var2.id == Item.GOLDEN_APPLE.id) {
-                        var7 = 10.0F;
-                        var5 = 240;
-                        var6 = 10;
-                        if (this.isTame() && this.getBreedingAge() == 0) {
-                            var3 = true;
-                            this.lovePlayer();
-                        }
-                    }
-
-                    if (this.getHealth() < this.getMaxHealth() && var7 > 0.0F) {
-                        this.heal(var7);
-                        var3 = true;
-                    }
-
-                    if (!this.isOldEnoughForBreeding() && var5 > 0) {
-                        this.growUp(var5);
-                        var3 = true;
-                    }
-
-                    if (var6 > 0 && (var3 || !this.isTame())) {
-                        var3 = true;
-                        this.addTemper(var6);
-                    }
-
-                    if (var3) {
-                        this.playEatingAnimation();
-                    }
-                }
-
-                if (!this.isTame() && !var3) {
-                    this.playAngrySound();
-                    return true;
-                }
-
-                if (!var3 && this.canHaveChest() && !this.hasChest() && var2.id == Block.CHEST.id) {
-                    this.setHasChest(true);
-                    this.playSound("mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                    var3 = true;
-                }
-
-                if (!var3 && this.acceptsFoodFromPassenger() && !this.isSaddled() && var2.id == Item.SADDLE.id) {
-                    this.setSaddled(true);
-                    var3 = true;
-                }
-
-                if (var3) {
-                    if (!var1.abilities.creativeMode && --var2.size == 0) {
-                        var1.inventory.setItem(var1.inventory.selectedSlot, null);
-                    }
-
-                    return true;
-                }
-            }
-
-            if (this.acceptsFoodFromPassenger() && this.rider == null) {
-                this.putPlayerOnBack(var1);
-                return true;
-            } else {
-                return super.interactMob(var1);
-            }
+    public void openInventory(PlayerEntity var1) {
+        if (!this.world.isMultiplayer && (this.rider == null || this.rider == var1)) {
+            this.inventory.setCustomName(this.getName());
+            var1.openHorseMenu(this, this.inventory);
         }
     }
 
@@ -684,6 +600,140 @@ public class HorseBaseEntity extends AnimalEntity {
             case 4:
                 return "mob/horse/skeleton.png";
         }
+    }
+
+    @Override
+    public boolean interactMob(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getSelectedItem();
+        if (var2 != null && var2.id == Item.SPAWN_EGG.id) {
+            return super.interactMob(var1);
+        }
+
+        if (!this.isTame() && this.isAngryHorse()) {
+            return false;
+        }
+
+        if (this.isTame() && this.isOldEnoughForBreeding() && var1.isSneaking()) {
+            this.openInventory(var1);
+            return true;
+        }
+
+        if (this.acceptsFoodFromPassenger() && this.rider != null) {
+            return super.interactMob(var1);
+        }
+
+        if (var2 != null) {
+            boolean var3 = false;
+            if (this.canHaveArmor()) {
+                byte var4 = -1;
+                if (var2.id == Item.IRON_HORSE_ARMOR.id) {
+                    var4 = 1;
+                } else if (var2.id == Item.GOLDEN_HORSE_ARMOR.id) {
+                    var4 = 2;
+                } else if (var2.id == Item.DIAMOND_HORSE_ARMOR.id) {
+                    var4 = 3;
+                }
+
+                if (var4 >= 0) {
+                    if (!this.isTame()) {
+                        this.playAngrySound();
+                        return true;
+                    }
+
+                    this.openInventory(var1);
+                    return true;
+                }
+            }
+
+            if (!var3 && !this.isAngryHorse()) {
+                float var7 = 0.0F;
+                short var5 = 0;
+                byte var6 = 0;
+                if (var2.id == Item.WHEAT.id) {
+                    var7 = 2.0F;
+                    var5 = 60;
+                    var6 = 3;
+                } else if (var2.id == Item.SUGAR.id) {
+                    var7 = 1.0F;
+                    var5 = 30;
+                    var6 = 3;
+                } else if (var2.id == Item.BREAD.id) {
+                    var7 = 7.0F;
+                    var5 = 180;
+                    var6 = 3;
+                } else if (var2.id == Block.HAY.id) {
+                    var7 = 20.0F;
+                    var5 = 180;
+                } else if (var2.id == Item.APPLE.id) {
+                    var7 = 3.0F;
+                    var5 = 60;
+                    var6 = 3;
+                } else if (var2.id == Item.GOLDEN_APPLE.id) {
+                    var7 = 10.0F;
+                    var5 = 240;
+                    var6 = 10;
+                    if (this.isTame() && this.getBreedingAge() == 0) {
+                        var3 = true;
+                        this.lovePlayer();
+                    }
+                }
+
+                if (this.getHealth() < this.getMaxHealth() && var7 > 0.0F) {
+                    this.heal(var7);
+                    var3 = true;
+                }
+
+                if (!this.isOldEnoughForBreeding() && var5 > 0) {
+                    this.growUp(var5);
+                    var3 = true;
+                }
+
+                if (var6 > 0 && (var3 || !this.isTame())) {
+                    var3 = true;
+                    this.addTemper(var6);
+                }
+
+                if (var3) {
+                    this.playEatingAnimation();
+                }
+            }
+
+            if (!this.isTame() && !var3) {
+                this.playAngrySound();
+                return true;
+            }
+
+            if (!var3 && this.canHaveChest() && !this.hasChest() && var2.id == Block.CHEST.id) {
+                this.setHasChest(true);
+                this.playSound("mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                var3 = true;
+                this.updateInventory();
+            }
+
+            if (!var3 && this.acceptsFoodFromPassenger() && !this.isSaddled() && var2.id == Item.SADDLE.id) {
+                this.openInventory(var1);
+                return true;
+            }
+
+            if (var3) {
+                if (!var1.abilities.creativeMode && --var2.size == 0) {
+                    var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                }
+
+                return true;
+            }
+        }
+
+        if (!this.acceptsFoodFromPassenger() || this.rider != null) {
+            return super.interactMob(var1);
+        }
+
+        if (var2 != null && var2.interact(var1, this)) {
+            return true;
+        }
+
+        this.putPlayerOnBack(var1);
+        return true;
     }
 
     private void putPlayerOnBack(PlayerEntity var1) {
@@ -1013,65 +1063,85 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     @Override
-    public float getSpeed() {
-        return (float)this.getCustomSpeed() * 0.25F * this.getSpeedModifier();
-    }
-
-    @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.putBoolean("Saddle", this.isSaddled());
         var1.putBoolean("EatingHaystack", this.isEatingHay());
         var1.putBoolean("ChestedHorse", this.hasChest());
         var1.putBoolean("HasReproduced", this.hasBred());
         var1.putBoolean("Bred", this.isBred());
-        var1.putInt("ArmorType", this.getArmorTier());
         var1.putInt("Type", this.getType());
         var1.putInt("Variant", this.getVariant());
         var1.putInt("Temper", this.getTemper());
         var1.putBoolean("Tame", this.isTame());
-        if (this.hasChest() && this.inventory != null) {
+        if (this.hasChest()) {
             NbtList var2 = new NbtList();
 
-            for (int var3 = 0; var3 < this.inventory.getSize(); var3++) {
-                this.f_5690457 = this.inventory.getItem(var3);
-                if (this.f_5690457 != null) {
-                    NbtCompound var4 = new NbtCompound();
-                    var4.putByte("Slot", (byte)var3);
-                    this.f_5690457.writeNbt(var4);
-                    var2.addElement(var4);
+            for (int var3 = 2; var3 < this.inventory.getSize(); var3++) {
+                ItemStack var4 = this.inventory.getItem(var3);
+                if (var4 != null) {
+                    NbtCompound var5 = new NbtCompound();
+                    var5.putByte("Slot", (byte)var3);
+                    var4.writeNbt(var5);
+                    var2.addElement(var5);
                 }
             }
 
             var1.put("Items", var2);
+        }
+
+        if (this.inventory.getItem(1) != null) {
+            var1.put("ArmorItem", this.inventory.getItem(1).writeNbt(new NbtCompound("ArmorItem")));
+        }
+
+        if (this.inventory.getItem(0) != null) {
+            var1.put("SaddleItem", this.inventory.getItem(0).writeNbt(new NbtCompound("SaddleItem")));
         }
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        this.setSaddled(var1.getBoolean("Saddle"));
         this.setEatingHay(var1.getBoolean("EatingHaystack"));
         this.setBred(var1.getBoolean("Bred"));
         this.setHasChest(var1.getBoolean("ChestedHorse"));
         this.setHasBred(var1.getBoolean("HasReproduced"));
-        this.setArmorTier(var1.getInt("ArmorType"));
         this.setType(var1.getInt("Type"));
         this.setVariant(var1.getInt("Variant"));
         this.setTemper(var1.getInt("Temper"));
         this.setTame(var1.getBoolean("Tame"));
-        if (this.hasChest()) {
-            NbtList var2 = var1.getList("Items");
-            this.inventory = new AnimalInventory("HorseChest", this.getInventorySize());
+        EntityAttributeInstance var2 = this.getAttributes().get("Speed");
+        if (var2 != null) {
+            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(var2.getBase() * 0.25);
+        }
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                NbtCompound var4 = (NbtCompound)var2.get(var3);
-                int var5 = var4.getByte("Slot") & 255;
-                if (var5 >= 0 && var5 < this.inventory.getSize()) {
-                    this.inventory.setItem(var5, ItemStack.fromNbt(var4));
+        if (this.hasChest()) {
+            NbtList var3 = var1.getList("Items");
+            this.updateInventory();
+
+            for (int var4 = 0; var4 < var3.size(); var4++) {
+                NbtCompound var5 = (NbtCompound)var3.get(var4);
+                int var6 = var5.getByte("Slot") & 255;
+                if (var6 >= 2 && var6 < this.inventory.getSize()) {
+                    this.inventory.setItem(var6, ItemStack.fromNbt(var5));
                 }
             }
         }
+
+        if (var1.contains("ArmorItem")) {
+            ItemStack var7 = ItemStack.fromNbt(var1.getCompound("ArmorItem"));
+            if (var7 != null && isHorseArmor(var7.id)) {
+                this.inventory.setItem(1, var7);
+            }
+        }
+
+        if (var1.contains("SaddleItem")) {
+            ItemStack var8 = ItemStack.fromNbt(var1.getCompound("SaddleItem"));
+            if (var8 != null && var8.id == Item.SADDLE.id) {
+                this.inventory.setItem(0, var8);
+            }
+        }
+
+        this.updateSaddle();
     }
 
     @Override
@@ -1137,8 +1207,10 @@ public class HorseBaseEntity extends AnimalEntity {
             + var1.getAttribute(JUMP_STRENGTH_ATTRIBUTE).getBase()
             + this.getChildJumpStrengthBonus();
         var3.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(var15 / 3.0);
-        double var11 = this.getAttribute(SPEED_ATTRIBUTE).getBase() + var1.getAttribute(SPEED_ATTRIBUTE).getBase() + this.getMovementSpeedBonus();
-        var3.getAttribute(SPEED_ATTRIBUTE).setBase(var11 / 3.0);
+        double var11 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED).getBase()
+            + var1.getAttribute(EntityAttributes.MOVEMENT_SPEED).getBase()
+            + this.getMovementSpeedBonus();
+        var3.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(var11 / 3.0);
         return var3;
     }
 
@@ -1172,18 +1244,22 @@ public class HorseBaseEntity extends AnimalEntity {
         if (var2 != 4 && var2 != 3) {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(this.getChildHealthBonus());
             if (var2 == 0) {
-                this.getAttribute(SPEED_ATTRIBUTE).setBase(this.getMovementSpeedBonus());
+                this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(this.getMovementSpeedBonus());
             } else {
-                this.getAttribute(SPEED_ATTRIBUTE).setBase(0.7);
+                this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.175F);
             }
         } else {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(15.0);
-            this.getAttribute(SPEED_ATTRIBUTE).setBase(0.8);
+            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
         }
 
-        this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(this.getChildJumpStrengthBonus());
+        if (var2 != 2 && var2 != 1) {
+            this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(this.getChildJumpStrengthBonus());
+        } else {
+            this.getAttribute(JUMP_STRENGTH_ATTRIBUTE).setBase(0.5);
+        }
+
         this.setHealth(this.getMaxHealth());
-        this.setMountHealth(this.getMaxHealth());
         return var1;
     }
 
@@ -1279,7 +1355,11 @@ public class HorseBaseEntity extends AnimalEntity {
     }
 
     private double getMovementSpeedBonus() {
-        return 0.45F + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3;
+        return (0.45F + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3) * 0.25;
+    }
+
+    public static boolean isHorseArmor(int var0) {
+        return var0 == Item.IRON_HORSE_ARMOR.id || var0 == Item.GOLDEN_HORSE_ARMOR.id || var0 == Item.DIAMOND_HORSE_ARMOR.id;
     }
 }
 

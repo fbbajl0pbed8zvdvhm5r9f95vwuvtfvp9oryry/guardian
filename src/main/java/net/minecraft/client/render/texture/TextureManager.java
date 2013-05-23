@@ -10,25 +10,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Tickable;
-import net.minecraft.client.resource.pack.TexturePack;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.manager.ResourceReloadListener;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager implements Tickable {
+public class TextureManager implements Tickable, ResourceReloadListener {
     private final Map textures = Maps.newHashMap();
     private final List tickableTextures = Lists.newArrayList();
     private final Map dynamicIdCounter = Maps.newHashMap();
-    private TexturePack pack;
+    private ResourceManager resourceManager;
 
-    public TextureManager(TexturePack var1) {
-        this.pack = var1;
-    }
-
-    public void reload(TexturePack var1) {
-        this.pack = var1;
-
-        for (Entry var3 : this.textures.entrySet()) {
-            this.register((String)var3.getKey(), (Texture)var3.getValue());
-        }
+    public TextureManager(ResourceManager var1) {
+        this.resourceManager = var1;
     }
 
     public void bind(String var1) {
@@ -48,7 +41,7 @@ public class TextureManager implements Tickable {
 
     public void register(String var1, Texture var2) {
         try {
-            var2.load(this.pack);
+            var2.load(this.resourceManager);
         } catch (IOException var4) {
             Minecraft.getInstance().getLogger().warning("Failed to load texture: " + var1);
             var2 = TextureUtil.MISSING_TEXTURE;
@@ -86,6 +79,13 @@ public class TextureManager implements Tickable {
         Texture var2 = this.get(var1);
         if (var2 != null) {
             TextureUtil.deleteTextures(var2.getGlId());
+        }
+    }
+
+    @Override
+    public void reload(ResourceManager var1) {
+        for (Entry var3 : this.textures.entrySet()) {
+            this.register((String)var3.getKey(), (Texture)var3.getValue());
         }
     }
 }

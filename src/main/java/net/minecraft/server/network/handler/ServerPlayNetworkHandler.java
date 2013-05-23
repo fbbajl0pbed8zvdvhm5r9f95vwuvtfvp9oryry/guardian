@@ -58,6 +58,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -122,7 +123,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             this.player.onDisconnect();
             this.sendPacket(new DisconnectPacket(var1));
             this.connection.close();
-            this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.getSourceName() + " left the game."));
+            this.server
+                .getPlayerManager()
+                .sendSystemMessage(Text.translatable("multiplayer.player.left", this.player.getDisplayName()).setColor(Formatting.YELLOW));
             this.server.getPlayerManager().remove(this.player);
             this.disconnected = true;
         }
@@ -415,7 +418,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
             var4 = true;
         } else {
-            this.player.networkHandler.sendPacket(new ChatMessagePacket("" + Formatting.GRAY + "Height limit for building is " + this.server.getWorldHeight()));
+            this.player
+                .networkHandler
+                .sendPacket(new ChatMessagePacket(Text.translatable("build.tooHigh", this.server.getWorldHeight()).setColor(Formatting.RED)));
             var4 = true;
         }
 
@@ -469,7 +474,9 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     @Override
     public void onDisconnect(String var1, Object[] var2) {
         this.server.getLogger().info(this.player.getSourceName() + " lost connection: " + var1);
-        this.server.getPlayerManager().sendPacket(new ChatMessagePacket(Formatting.YELLOW + this.player.getDisplayName() + " left the game."));
+        this.server
+            .getPlayerManager()
+            .sendSystemMessage(Text.translatable("multiplayer.player.left", this.player.getDisplayName()).setColor(Formatting.YELLOW));
         this.server.getPlayerManager().remove(this.player);
         this.disconnected = true;
         if (this.server.isSingleplayer() && this.player.getSourceName().equals(this.server.getUsername())) {
@@ -520,7 +527,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     @Override
     public void handleChatMessage(ChatMessagePacket var1) {
         if (this.player.getChatVisibility() == 2) {
-            this.sendPacket(new ChatMessagePacket("Cannot send chat message."));
+            this.sendPacket(new ChatMessagePacket(Text.translatable("chat.cannotSend").setColor(Formatting.RED)));
         } else {
             String var2 = var1.message;
             if (var2.length() > 100) {
@@ -539,13 +546,12 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     this.runCommand(var2);
                 } else {
                     if (this.player.getChatVisibility() == 1) {
-                        this.sendPacket(new ChatMessagePacket("Cannot send chat message."));
+                        this.sendPacket(new ChatMessagePacket(Text.translatable("chat.cannotSend").setColor(Formatting.RED)));
                         return;
                     }
 
-                    var2 = "<" + this.player.getDisplayName() + "> " + var2;
-                    this.server.getLogger().info(var2);
-                    this.server.getPlayerManager().sendPacket(new ChatMessagePacket(var2, false));
+                    Text var5 = Text.translatable("chat.type.text", this.player.getDisplayName(), var2);
+                    this.server.getPlayerManager().sendMessage(var5, false);
                 }
 
                 this.messageCooldown += 20;
@@ -580,8 +586,12 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         } else if (var1.action == 3) {
             this.player.wakeUp(false, true, true);
             this.teleported = false;
-        } else if (var1.action == 6 && this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
-            ((HorseBaseEntity)this.player.vehicle).setJumpStrength(var1.data);
+        } else if (var1.action == 6) {
+            if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+                ((HorseBaseEntity)this.player.vehicle).setJumpStrength(var1.data);
+            }
+        } else if (var1.action == 7 && this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+            ((HorseBaseEntity)this.player.vehicle).openInventory(this.player);
         }
     }
 
@@ -849,7 +859,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             }
         } else if ("MC|AdvCdm".equals(var1.channel)) {
             if (!this.server.areCommandBlocksEnabled()) {
-                this.player.sendMessage(this.player.sendMessage("advMode.notEnabled"));
+                this.player.sendMessage(Text.translatable("advMode.notEnabled"));
             } else if (this.player.canUseCommand(2, "") && this.player.abilities.creativeMode) {
                 try {
                     DataInputStream var15 = new DataInputStream(new ByteArrayInputStream(var1.data));
@@ -861,13 +871,13 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     if (var7 != null && var7 instanceof CommandBlockBlockEntity) {
                         ((CommandBlockBlockEntity)var7).setCommand(var6);
                         this.player.world.notifyBlockChanged(var20, var25, var5);
-                        this.player.sendMessage("Command set: " + var6);
+                        this.player.sendMessage(Text.translatable("advMode.setCommand.success", var6));
                     }
                 } catch (Exception var9) {
                     var9.printStackTrace();
                 }
             } else {
-                this.player.sendMessage(this.player.sendMessage("advMode.notAllowed"));
+                this.player.sendMessage(Text.translatable("advMode.notAllowed"));
             }
         } else if ("MC|Beacon".equals(var1.channel)) {
             if (this.player.menu instanceof BeaconMenu) {

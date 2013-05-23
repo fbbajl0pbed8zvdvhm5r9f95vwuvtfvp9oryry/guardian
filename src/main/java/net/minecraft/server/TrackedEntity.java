@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,6 +19,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributeContainer;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
@@ -42,6 +44,7 @@ import net.minecraft.network.packet.AddMobPacket;
 import net.minecraft.network.packet.AddPaintingPacket;
 import net.minecraft.network.packet.AddPlayerPacket;
 import net.minecraft.network.packet.AttachEntityPacket;
+import net.minecraft.network.packet.EntityAttributesPacket;
 import net.minecraft.network.packet.EntityDataPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityHeadAnglesPacket;
@@ -127,48 +130,45 @@ public class TrackedEntity {
             if (var27 != null && var27.getItem() instanceof FilledMapItem) {
                 SavedMapData var29 = Item.FILLED_MAP.getSavedMapData(var27, this.entity.world);
 
-                for (PlayerEntity var33 : var1) {
-                    ServerPlayerEntity var34 = (ServerPlayerEntity)var33;
-                    var29.tickHolder(var34, var27);
-                    if (var34.networkHandler.getBlockDataSendQueueSize() <= 5) {
-                        Packet var35 = Item.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var34);
-                        if (var35 != null) {
-                            var34.networkHandler.sendPacket(var35);
+                for (PlayerEntity var31 : var1) {
+                    ServerPlayerEntity var32 = (ServerPlayerEntity)var31;
+                    var29.tickHolder(var32, var27);
+                    if (var32.networkHandler.getBlockDataSendQueueSize() <= 5) {
+                        Packet var33 = Item.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var32);
+                        if (var33 != null) {
+                            var32.networkHandler.sendPacket(var33);
                         }
                     }
                 }
             }
 
-            SyncedData var30 = this.entity.getSyncedData();
-            if (var30.isDirty()) {
-                this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var30, false));
-            }
+            this.sendDataAndAttributes();
         } else if (this.ticks % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
             if (this.entity.vehicle == null) {
                 this.ticksWithoutVehicle++;
                 int var23 = this.entity.size.roundCoordinate(this.entity.x);
                 int var26 = MathHelper.floor(this.entity.y * 32.0);
                 int var28 = this.entity.size.roundCoordinate(this.entity.z);
-                int var31 = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
+                int var5 = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
                 int var6 = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
                 int var7 = var23 - this.lastX;
                 int var8 = var26 - this.lastY;
                 int var9 = var28 - this.lastZ;
                 Packet var10 = null;
                 boolean var11 = Math.abs(var7) >= 4 || Math.abs(var8) >= 4 || Math.abs(var9) >= 4 || this.ticks % 60 == 0;
-                boolean var12 = Math.abs(var31 - this.lastYaw) >= 4 || Math.abs(var6 - this.lastPitch) >= 4;
+                boolean var12 = Math.abs(var5 - this.lastYaw) >= 4 || Math.abs(var6 - this.lastPitch) >= 4;
                 if (this.ticks > 0 || this.entity instanceof ArrowEntity) {
                     if (var7 < -128 || var7 >= 128 || var8 < -128 || var8 >= 128 || var9 < -128 || var9 >= 128 || this.ticksWithoutVehicle > 400 || this.riding
                         )
                      {
                         this.ticksWithoutVehicle = 0;
-                        var10 = new EntityTeleportPacket(this.entity.networkId, var23, var26, var28, (byte)var31, (byte)var6);
+                        var10 = new EntityTeleportPacket(this.entity.networkId, var23, var26, var28, (byte)var5, (byte)var6);
                     } else if (var11 && var12) {
-                        var10 = new EntityMovePacket__PositionAndAngles(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9, (byte)var31, (byte)var6);
+                        var10 = new EntityMovePacket__PositionAndAngles(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9, (byte)var5, (byte)var6);
                     } else if (var11) {
                         var10 = new EntityMovePacket__Position(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9);
                     } else if (var12) {
-                        var10 = new EntityMovePacket__Angles(this.entity.networkId, (byte)var31, (byte)var6);
+                        var10 = new EntityMovePacket__Angles(this.entity.networkId, (byte)var5, (byte)var6);
                     }
                 }
 
@@ -190,11 +190,7 @@ public class TrackedEntity {
                     this.sendPacket(var10);
                 }
 
-                SyncedData var36 = this.entity.getSyncedData();
-                if (var36.isDirty()) {
-                    this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var36, false));
-                }
-
+                this.sendDataAndAttributes();
                 if (var11) {
                     this.lastX = var23;
                     this.lastY = var26;
@@ -202,7 +198,7 @@ public class TrackedEntity {
                 }
 
                 if (var12) {
-                    this.lastYaw = var31;
+                    this.lastYaw = var5;
                     this.lastPitch = var6;
                 }
 
@@ -220,11 +216,7 @@ public class TrackedEntity {
                 this.lastX = this.entity.size.roundCoordinate(this.entity.x);
                 this.lastY = MathHelper.floor(this.entity.y * 32.0);
                 this.lastZ = this.entity.size.roundCoordinate(this.entity.z);
-                SyncedData var5 = this.entity.getSyncedData();
-                if (var5.isDirty()) {
-                    this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var5, false));
-                }
-
+                this.sendDataAndAttributes();
                 this.riding = true;
             }
 
@@ -241,6 +233,23 @@ public class TrackedEntity {
         if (this.entity.damaged) {
             this.sendPacketToAll(new EntityVelocityPacket(this.entity));
             this.entity.damaged = false;
+        }
+    }
+
+    private void sendDataAndAttributes() {
+        SyncedData var1 = this.entity.getSyncedData();
+        if (var1.isDirty()) {
+            this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var1, false));
+        }
+
+        if (this.entity instanceof LivingEntity) {
+            EntityAttributeContainer var2 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
+            Set var3 = var2.getTracked();
+            if (!var3.isEmpty()) {
+                this.sendPacketToAll(new EntityAttributesPacket(this.entity.networkId, var3));
+            }
+
+            var3.clear();
         }
     }
 
@@ -283,6 +292,14 @@ public class TrackedEntity {
                         var1.networkHandler.sendPacket(new EntityDataPacket(this.entity.networkId, this.entity.getSyncedData(), true));
                     }
 
+                    if (this.entity instanceof LivingEntity) {
+                        EntityAttributeContainer var7 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
+                        Collection var8 = var7.getTrackable();
+                        if (!var8.isEmpty()) {
+                            var1.networkHandler.sendPacket(new EntityAttributesPacket(this.entity.networkId, var8));
+                        }
+                    }
+
                     this.velocityX = this.entity.velocityX;
                     this.velocityY = this.entity.velocityY;
                     this.velocityZ = this.entity.velocityZ;
@@ -300,17 +317,17 @@ public class TrackedEntity {
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        for (int var7 = 0; var7 < 5; var7++) {
-                            ItemStack var8 = ((LivingEntity)this.entity).getEquipment(var7);
-                            if (var8 != null) {
-                                var1.networkHandler.sendPacket(new EntityEquipmentPacket(this.entity.networkId, var7, var8));
+                        for (int var10 = 0; var10 < 5; var10++) {
+                            ItemStack var13 = ((LivingEntity)this.entity).getEquipment(var10);
+                            if (var13 != null) {
+                                var1.networkHandler.sendPacket(new EntityEquipmentPacket(this.entity.networkId, var10, var13));
                             }
                         }
                     }
 
                     if (this.entity instanceof PlayerEntity) {
-                        PlayerEntity var10 = (PlayerEntity)this.entity;
-                        if (var10.isSleeping()) {
+                        PlayerEntity var11 = (PlayerEntity)this.entity;
+                        if (var11.isSleeping()) {
                             var1.networkHandler
                                 .sendPacket(
                                     new PlayerSleepPacket(
@@ -321,9 +338,9 @@ public class TrackedEntity {
                     }
 
                     if (this.entity instanceof LivingEntity) {
-                        LivingEntity var11 = (LivingEntity)this.entity;
+                        LivingEntity var12 = (LivingEntity)this.entity;
 
-                        for (StatusEffectInstance var9 : var11.getStatusEffects()) {
+                        for (StatusEffectInstance var9 : var12.getStatusEffects()) {
                             var1.networkHandler.sendPacket(new EntityStatusEffectPacket(this.entity.networkId, var9));
                         }
                     }

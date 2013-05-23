@@ -1,7 +1,10 @@
 package net.minecraft.item;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import java.util.List;
 import java.util.Random;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -24,6 +27,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class Item {
+    protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     private CreativeModeTab creativeModeTab = null;
     protected static Random random = new Random();
     public static Item[] BY_ID = new Item[32000];
@@ -195,9 +199,9 @@ public class Item {
     public static Item QUARTZ = new Item(150).setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS);
     public static Item TNT_MINECART = new MinecartItem(151, 3).setKey("minecartTnt");
     public static Item HOPPER_MINECART = new MinecartItem(152, 5).setKey("minecartHopper");
-    public static Item IRON_HORSE_ARMOR = new Item(161).setKey("horsearmormetal").setMaxStackSize(32).setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item GOLDEN_HORSE_ARMOR = new Item(162).setKey("horsearmorgold").setMaxStackSize(32).setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item DIAMOND_HORSE_ARMOR = new Item(163).setKey("horsearmordiamond").setMaxStackSize(32).setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item IRON_HORSE_ARMOR = new Item(161).setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item GOLDEN_HORSE_ARMOR = new Item(162).setKey("horsearmorgold").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC);
+    public static Item DIAMOND_HORSE_ARMOR = new Item(163).setKey("horsearmordiamond").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC);
     public static Item LEAD = new LeadItem(164).setKey("leash");
     public static Item NAME_TAG = new NameTagItem(165).setKey("nameTag");
     public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record");
@@ -306,10 +310,6 @@ public class Item {
         return false;
     }
 
-    public float getAttackDamage(Entity var1) {
-        return 1.0F;
-    }
-
     public boolean canMineBlock(Block var1) {
         return false;
     }
@@ -323,11 +323,6 @@ public class Item {
         return this;
     }
 
-    public Item setKey(String var1) {
-        this.key = var1;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isHandheld() {
         return this.handheld;
@@ -336,6 +331,11 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean shouldRotate() {
         return false;
+    }
+
+    public Item setKey(String var1) {
+        this.key = var1;
+        return this;
     }
 
     public String getDescription(ItemStack var1) {
@@ -380,12 +380,12 @@ public class Item {
         return I18n.translate(this.getTranslationKey(var1) + ".name");
     }
 
+    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
+    }
+
     @Environment(EnvType.CLIENT)
     public int getDisplayColor(ItemStack var1, int var2) {
         return 16777215;
-    }
-
-    public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
     }
 
     public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
@@ -419,12 +419,16 @@ public class Item {
         return this.potionIngredient != null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    }
+
     public String getName(ItemStack var1) {
         return ("" + Language.getInstance().translateName(this.getDescription(var1))).trim();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public boolean isEnchantable(ItemStack var1) {
+        return this.getMaxStackSize() == 1 && this.isDamageable();
     }
 
     @Environment(EnvType.CLIENT)
@@ -435,10 +439,6 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity(ItemStack var1) {
         return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
-    }
-
-    public boolean isEnchantable(ItemStack var1) {
-        return this.getMaxStackSize() == 1 && this.isDamageable();
     }
 
     protected HitResult getUseTarget(World var1, PlayerEntity var2, boolean var3) {
@@ -465,11 +465,6 @@ public class Item {
         return 0;
     }
 
-    public Item setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLayered() {
         return false;
@@ -490,12 +485,21 @@ public class Item {
         return this.creativeModeTab;
     }
 
+    public Item setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
+    }
+
     public boolean canUseOnBlockInAdventureMode() {
         return true;
     }
 
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
         return false;
+    }
+
+    public Multimap getDefaultAttributeModifiers() {
+        return HashMultimap.create();
     }
 
     @Environment(EnvType.CLIENT)

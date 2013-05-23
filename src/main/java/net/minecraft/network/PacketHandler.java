@@ -22,6 +22,7 @@ import net.minecraft.network.packet.CreativeMenuSlotPacket;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.network.packet.EntityAnimationPacket;
+import net.minecraft.network.packet.EntityAttributesPacket;
 import net.minecraft.network.packet.EntityDataPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityEventPacket;
@@ -378,6 +379,10 @@ public abstract class PacketHandler {
     }
 
     public void handleParticle(ParticlePacket var1) {
+        this.handleUnknownPacket(var1);
+    }
+
+    public void handleEntityAttributes(EntityAttributesPacket var1) {
         this.handleUnknownPacket(var1);
     }
 }

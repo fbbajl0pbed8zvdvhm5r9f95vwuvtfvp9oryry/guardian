@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 
 public class BanListCommand extends AbstractCommand {
     @Override
@@ -27,17 +28,17 @@ public class BanListCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.banlist.usage");
+        return "commands.banlist.usage";
     }
 
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].equalsIgnoreCase("ips")) {
-            var1.sendMessage(var1.sendMessage("commands.banlist.ips", MinecraftServer.getInstance().getPlayerManager().getIpBans().getBans().size()));
-            var1.sendMessage(listArgs(MinecraftServer.getInstance().getPlayerManager().getIpBans().getBans().keySet().toArray()));
+            var1.sendMessage(Text.translatable("commands.banlist.ips", MinecraftServer.getInstance().getPlayerManager().getIpBans().getBans().size()));
+            var1.sendMessage(Text.literal(listArgs(MinecraftServer.getInstance().getPlayerManager().getIpBans().getBans().keySet().toArray())));
         } else {
-            var1.sendMessage(var1.sendMessage("commands.banlist.players", MinecraftServer.getInstance().getPlayerManager().getBans().getBans().size()));
-            var1.sendMessage(listArgs(MinecraftServer.getInstance().getPlayerManager().getBans().getBans().keySet().toArray()));
+            var1.sendMessage(Text.translatable("commands.banlist.players", MinecraftServer.getInstance().getPlayerManager().getBans().getBans().size()));
+            var1.sendMessage(Text.literal(listArgs(MinecraftServer.getInstance().getPlayerManager().getBans().getBans().keySet().toArray())));
         }
     }
 

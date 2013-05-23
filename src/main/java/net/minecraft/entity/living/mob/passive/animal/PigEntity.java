@@ -28,7 +28,6 @@ public class PigEntity extends AnimalEntity {
         this.texture = "mob/pig.png";
         this.setSize(0.9F, 0.9F);
         this.getNavigation().setCanFloat(true);
-        this.movementSpeed = 0.25F;
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));
@@ -49,7 +48,8 @@ public class PigEntity extends AnimalEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
     @Override

@@ -1,15 +1,22 @@
 package net.minecraft.entity.living.mob;
 
+import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public abstract class PathFinderMobEntity extends MobEntity {
+    public static final UUID FLEEING_SPEED_BONUS_UUID = UUID.fromString("E199AD21-BA8A-4C53-8D13-6182D5C69D3A");
+    public static final AttributeModifier FLEEING_SPEED_BONUS = new AttributeModifier(FLEEING_SPEED_BONUS_UUID, "Fleeing speed bonus", 2.0, 2)
+        .setSerialized(false);
     private Path path;
     protected Entity walkTarget;
     protected boolean stoppedMoving = false;
@@ -30,16 +37,17 @@ public abstract class PathFinderMobEntity extends MobEntity {
     @Override
     protected void aiTick() {
         this.world.profiler.push("ai");
-        if (this.fastMovementCooldown > 0) {
-            this.fastMovementCooldown--;
+        if (this.fastMovementCooldown > 0 && --this.fastMovementCooldown == 0) {
+            EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+            var1.removeModifier(FLEEING_SPEED_BONUS);
         }
 
         this.stoppedMoving = this.hasStoppedMoving();
-        float var1 = 16.0F;
+        float var21 = 16.0F;
         if (this.walkTarget == null) {
             this.walkTarget = this.findTarget();
             if (this.walkTarget != null) {
-                this.path = this.world.findPath(this, this.walkTarget, var1, true, false, false, true);
+                this.path = this.world.findPath(this, this.walkTarget, var21, true, false, false, true);
             }
         } else if (this.walkTarget.isAlive()) {
             float var2 = this.walkTarget.distanceTo(this);
@@ -58,10 +66,10 @@ public abstract class PathFinderMobEntity extends MobEntity {
                 this.updateWanderingPath();
             }
         } else {
-            this.path = this.world.findPath(this, this.walkTarget, var1, true, false, false, true);
+            this.path = this.world.findPath(this, this.walkTarget, var21, true, false, false, true);
         }
 
-        int var21 = MathHelper.floor(this.shape.minY + 0.5);
+        int var22 = MathHelper.floor(this.shape.minY + 0.5);
         boolean var3 = this.isInWater();
         boolean var4 = this.isInLava();
         this.pitch = 0.0F;
@@ -84,10 +92,10 @@ public abstract class PathFinderMobEntity extends MobEntity {
             if (var5 != null) {
                 double var8 = var5.x - this.x;
                 double var10 = var5.z - this.z;
-                double var12 = var5.y - var21;
+                double var12 = var5.y - var22;
                 float var14 = (float)(Math.atan2(var10, var8) * 180.0 / (float) Math.PI) - 90.0F;
                 float var15 = MathHelper.wrapDegrees(var14 - this.yaw);
-                this.forwardSpeed = this.movementSpeed;
+                this.forwardSpeed = (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
                 if (var15 > 30.0F) {
                     var15 = 30.0F;
                 }
@@ -193,16 +201,6 @@ public abstract class PathFinderMobEntity extends MobEntity {
 
     public void setWalkTarget(Entity var1) {
         this.walkTarget = var1;
-    }
-
-    @Override
-    public float getSpeedModifier() {
-        float var1 = super.getSpeedModifier();
-        if (this.fastMovementCooldown > 0 && !this.aiEnabled()) {
-            var1 *= 2.0F;
-        }
-
-        return var1;
     }
 
     public boolean isInVillage() {

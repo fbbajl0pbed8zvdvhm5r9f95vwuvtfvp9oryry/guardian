@@ -13,7 +13,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.server.command.AbstractCommand;
@@ -29,7 +28,7 @@ import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.StringUtils;
+import net.minecraft.text.Text;
 import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -603,7 +602,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w19a";
+        return "13w21a";
     }
 
     public int getPlayerCount() {
@@ -700,18 +699,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Override
-    public void sendMessage(String var1) {
-        this.getLogger().info(StringUtils.stripFormatting(var1));
+    public void sendMessage(Text var1) {
+        this.getLogger().info(var1.toString());
     }
 
     @Override
     public boolean canUseCommand(int var1, String var2) {
         return true;
-    }
-
-    @Override
-    public String sendMessage(String var1, Object... var2) {
-        return Language.getInstance().translate(var1, var2);
     }
 
     public CommandHandler getCommandHandler() {
@@ -750,6 +744,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.worldSaveName = var1;
     }
 
+    public void setKeyPair(KeyPair var1) {
+        this.keyPair = var1;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String var1) {
         this.worldName = var1;
@@ -758,10 +756,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair var1) {
-        this.keyPair = var1;
     }
 
     public void setDifficulty(int var1) {
@@ -957,13 +951,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public abstract ConnectionListener getConnection();
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -976,14 +970,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.profiling = true;
     }
 
-    @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(0, 0, 0);
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(0, 0, 0);
     }
 
     public int getSpawnProtectionRadius() {

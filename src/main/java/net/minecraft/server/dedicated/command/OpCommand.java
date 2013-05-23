@@ -20,7 +20,7 @@ public class OpCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.op.usage");
+        return "commands.op.usage";
     }
 
     @Override

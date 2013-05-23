@@ -20,7 +20,7 @@ public class CaveSpiderEntity extends SpiderEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(12.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(12.0);
     }
 
     @Environment(EnvType.CLIENT)

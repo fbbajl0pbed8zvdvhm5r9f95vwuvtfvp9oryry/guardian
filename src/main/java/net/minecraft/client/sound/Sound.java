@@ -6,12 +6,20 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Sound {
-    public String path;
-    public URL url;
+    private final String path;
+    private final URL url;
 
     public Sound(String var1, URL var2) {
         this.path = var1;
         this.url = var2;
+    }
+
+    public String getPath() {
+        return this.path;
+    }
+
+    public URL getUrl() {
+        return this.url;
     }
 }
 

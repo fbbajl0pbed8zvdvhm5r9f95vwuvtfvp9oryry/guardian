@@ -28,6 +28,7 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -70,7 +71,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         super(var1);
         this.setProfession(var2);
         this.texture = "mob/villager/villager.png";
-        this.movementSpeed = 0.5F;
         this.setSize(0.6F, 1.8F);
         this.getNavigation().setCanOpenDoors(true);
         this.getNavigation().setCanFloat(true);
@@ -89,6 +89,12 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         this.goalSelector.addGoal(9, new GoToEntityGoal(this, VillagerEntity.class, 5.0F, 0.02F));
         this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.5);
     }
 
     @Override

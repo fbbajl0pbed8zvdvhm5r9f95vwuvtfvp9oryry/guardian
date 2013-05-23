@@ -30,7 +30,6 @@ public class ChickenEntity extends AnimalEntity {
         this.texture = "mob/chicken.png";
         this.setSize(0.3F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
-        this.movementSpeed = 0.25F;
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.4));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
@@ -49,7 +48,8 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(4.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(4.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
     }
 
     @Override

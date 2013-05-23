@@ -45,7 +45,6 @@ public class WolfEntity extends TameableEntity {
         super(var1);
         this.texture = "mob/wolf.png";
         this.setSize(0.6F, 0.8F);
-        this.movementSpeed = 0.3F;
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
@@ -62,6 +61,12 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
         this.targetSelector.addGoal(4, new UntamedActiveTargetGoal(this, SheepEntity.class, 16.0F, 200, false));
         this.setTamed(false);
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
     }
 
     @Override
@@ -286,12 +291,10 @@ public class WolfEntity extends TameableEntity {
     public void setTamed(boolean var1) {
         super.setTamed(var1);
         if (var1) {
-            this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(20.0);
+            this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(20.0);
         } else {
-            this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(8.0);
+            this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
         }
-
-        this.setMountHealth(this.getMaxHealth());
     }
 
     @Override

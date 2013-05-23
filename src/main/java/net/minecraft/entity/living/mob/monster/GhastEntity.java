@@ -55,7 +55,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
     }
 
     @Override

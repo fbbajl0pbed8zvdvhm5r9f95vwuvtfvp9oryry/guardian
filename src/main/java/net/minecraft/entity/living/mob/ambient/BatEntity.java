@@ -66,7 +66,7 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(6.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(6.0);
     }
 
     public boolean isRoosting() {

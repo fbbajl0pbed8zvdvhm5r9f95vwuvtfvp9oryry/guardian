@@ -211,5 +211,9 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     protected void startRidingJump() {
         this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 6, (int)(this.getRidingJumpProgress() * 100.0F)));
     }
+
+    public void openRidingInventory() {
+        this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 7));
+    }
 }
 

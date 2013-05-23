@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
@@ -10,7 +11,12 @@ public class MagmaCubeEntity extends SlimeEntity {
         super(var1);
         this.texture = "mob/lava.png";
         this.immuneToFire = true;
-        this.landSpeed = 0.2F;
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
     }
 
     @Override

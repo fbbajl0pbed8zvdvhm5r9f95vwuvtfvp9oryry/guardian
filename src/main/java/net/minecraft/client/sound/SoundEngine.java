@@ -10,6 +10,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
@@ -22,9 +23,9 @@ import paulscode.sound.libraries.LibraryLWJGLOpenAL;
 @Environment(EnvType.CLIENT)
 public class SoundEngine {
     private static SoundSystem system;
-    private Sounds sounds = new Sounds();
-    private Sounds records = new Sounds();
-    private Sounds music = new Sounds();
+    private final Sounds sounds;
+    private final Sounds records;
+    private final Sounds music;
     private int nextSoundEventIndex = 0;
     private GameOptions options;
     private Set movingEvents = new HashSet();
@@ -33,8 +34,13 @@ public class SoundEngine {
     private Random random = new Random();
     private int musicCooldown = this.random.nextInt(12000);
 
+    public SoundEngine(ResourceManager var1) {
+        this.sounds = new Sounds(var1);
+        this.records = new Sounds(var1, false);
+        this.music = new Sounds(var1);
+    }
+
     public void load(GameOptions var1) {
-        this.records.trimTrailingDigits = false;
         this.options = var1;
         if (!started && (var1 == null || var1.soundVolume != 0.0F || var1.musicVolume != 0.0F)) {
             this.start();
@@ -86,15 +92,15 @@ public class SoundEngine {
     }
 
     public void loadSound(String var1, File var2) {
-        this.sounds.load(var1, var2);
+        this.sounds.load(var1);
     }
 
     public void loadRecord(String var1, File var2) {
-        this.records.load(var1, var2);
+        this.records.load(var1);
     }
 
     public void loadMusic(String var1, File var2) {
-        this.music.load(var1, var2);
+        this.music.load(var1);
     }
 
     public void tickMusic() {
@@ -108,7 +114,7 @@ public class SoundEngine {
                 Sound var1 = this.music.getRandom();
                 if (var1 != null) {
                     this.musicCooldown = this.random.nextInt(12000) + 12000;
-                    system.backgroundMusic("BgMusic", var1.url, var1.path, false);
+                    system.backgroundMusic("BgMusic", var1.getUrl(), var1.getPath(), false);
                     system.setVolume("BgMusic", this.options.musicVolume);
                     system.play("BgMusic");
                 }
@@ -161,7 +167,7 @@ public class SoundEngine {
                     }
 
                     float var7 = 16.0F;
-                    system.newStreamingSource(true, var5, var6.url, var6.path, false, var2, var3, var4, 2, var7 * 4.0F);
+                    system.newStreamingSource(true, var5, var6.getUrl(), var6.getPath(), false, var2, var3, var4, 2, var7 * 4.0F);
                     system.setVolume(var5, 0.5F * this.options.soundVolume);
                     system.play(var5);
                 }
@@ -251,7 +257,7 @@ public class SoundEngine {
                             var8 *= var3;
                         }
 
-                        system.newSource(var5, var6, var7.url, var7.path, false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
+                        system.newSource(var5, var6, var7.getUrl(), var7.getPath(), false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
                         system.setLooping(var6, true);
                         system.setPitch(var6, var4);
                         if (var3 > 1.0F) {
@@ -279,7 +285,7 @@ public class SoundEngine {
                     var9 *= var5;
                 }
 
-                system.newSource(var5 > 1.0F, var8, var7.url, var7.path, false, var2, var3, var4, 2, var9);
+                system.newSource(var5 > 1.0F, var8, var7.getUrl(), var7.getPath(), false, var2, var3, var4, 2, var9);
                 system.setPitch(var8, var6);
                 if (var5 > 1.0F) {
                     var5 = 1.0F;
@@ -297,7 +303,7 @@ public class SoundEngine {
             if (var4 != null) {
                 this.nextSoundEventIndex = (this.nextSoundEventIndex + 1) % 256;
                 String var5 = "sound_" + this.nextSoundEventIndex;
-                system.newSource(false, var5, var4.url, var4.path, false, 0.0F, 0.0F, 0.0F, 0, 0.0F);
+                system.newSource(false, var5, var4.getUrl(), var4.getPath(), false, 0.0F, 0.0F, 0.0F, 0, 0.0F);
                 if (var2 > 1.0F) {
                     var2 = 1.0F;
                 }

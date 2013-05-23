@@ -18,11 +18,6 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public String getUsage(CommandSource var1) {
-        return "/" + this.getName();
-    }
-
-    @Override
     public List getAliases() {
         return null;
     }

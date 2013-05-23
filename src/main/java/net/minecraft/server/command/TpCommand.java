@@ -21,7 +21,7 @@ public class TpCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.tp.usage");
+        return "commands.tp.usage";
     }
 
     @Override

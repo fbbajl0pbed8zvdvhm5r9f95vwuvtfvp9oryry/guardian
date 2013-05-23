@@ -90,7 +90,7 @@ public abstract class InventoryMenuScreen extends Screen {
         for (int var13 = 0; var13 < this.menu.slots.size(); var13++) {
             InventorySlot var15 = (InventorySlot)this.menu.slots.get(var13);
             this.renderSlot(var15);
-            if (this.isMouseOverSlot(var15, var1, var2)) {
+            if (this.isMouseOverSlot(var15, var1, var2) && var15.isActive()) {
                 this.hoveredSlot = var15;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);

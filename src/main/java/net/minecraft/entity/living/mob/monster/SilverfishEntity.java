@@ -19,13 +19,14 @@ public class SilverfishEntity extends MonsterEntity {
         super(var1);
         this.texture = "mob/silverfish.png";
         this.setSize(0.3F, 0.7F);
-        this.movementSpeed = 0.6F;
     }
 
     @Override
     protected void initAttributes() {
         super.initAttributes();
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(8.0);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.6F);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(1.0);
     }
 
     @Override
@@ -181,11 +182,6 @@ public class SilverfishEntity extends MonsterEntity {
         } else {
             return false;
         }
-    }
-
-    @Override
-    public int getAttackDamage(Entity var1) {
-        return 1;
     }
 
     @Override

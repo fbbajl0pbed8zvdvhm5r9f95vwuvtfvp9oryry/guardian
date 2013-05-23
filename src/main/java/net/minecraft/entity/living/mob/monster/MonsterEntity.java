@@ -5,7 +5,7 @@ import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
@@ -67,18 +67,10 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public boolean tryDamage(Entity var1) {
-        int var2 = this.getAttackDamage(var1);
-        if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
-            var2 += 3 << this.getEffectInstance(StatusEffect.STRENGTH).getAmplifier();
-        }
-
-        if (this.hasStatusEffect(StatusEffect.WEAKNESS)) {
-            var2 -= 2 << this.getEffectInstance(StatusEffect.WEAKNESS).getAmplifier();
-        }
-
+        float var2 = (float)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get();
         int var3 = 0;
         if (var1 instanceof LivingEntity) {
-            var2 = (int)(var2 + EnchantmentHelper.modifyDamage(this, (LivingEntity)var1));
+            var2 += EnchantmentHelper.modifyDamage(this, (LivingEntity)var1);
             var3 += EnchantmentHelper.getKnockbackLevel(this, (LivingEntity)var1);
         }
 
@@ -142,8 +134,10 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
         return this.canSpawnAtLightLevel() && super.canSpawn();
     }
 
-    public int getAttackDamage(Entity var1) {
-        return 2;
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
     }
 }
 

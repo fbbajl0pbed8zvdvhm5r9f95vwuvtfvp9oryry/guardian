@@ -31,7 +31,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.AttachEntityPacket;
-import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -50,11 +49,9 @@ public abstract class MobEntity extends LivingEntity {
     private MobVisibilityCache mobVisibilityCache;
     private ItemStack[] equipment = new ItemStack[5];
     protected float[] inventoryDropChances = new float[5];
-    private ItemStack[] sentEquipment = new ItemStack[5];
     private boolean canPickupLoot = false;
     private boolean persistent = false;
     protected float standardPitch = 0.0F;
-    protected float movementSpeed = 0.7F;
     private Entity lookTarget;
     protected int lookTimer = 0;
     private boolean leashed;
@@ -190,14 +187,6 @@ public abstract class MobEntity extends LivingEntity {
         super.tick();
         if (!this.world.isMultiplayer) {
             this.updateLeashStatus();
-
-            for (int var1 = 0; var1 < 5; var1++) {
-                ItemStack var2 = this.getEquipment(var1);
-                if (!ItemStack.matches(var2, this.sentEquipment[var1])) {
-                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentPacket(this.networkId, var1, var2));
-                    this.sentEquipment[var1] = var2 == null ? null : var2.copy();
-                }
-            }
         }
     }
 
@@ -317,10 +306,6 @@ public abstract class MobEntity extends LivingEntity {
     public void setSpeed(float var1) {
         super.setSpeed(var1);
         this.setForwardsSpeed(var1);
-    }
-
-    public float getMovementSpeed() {
-        return this.movementSpeed;
     }
 
     @Override
@@ -719,7 +704,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public EntityData initialize(EntityData var1) {
-        this.getAttributes().get(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
+        this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
         return var1;
     }
 

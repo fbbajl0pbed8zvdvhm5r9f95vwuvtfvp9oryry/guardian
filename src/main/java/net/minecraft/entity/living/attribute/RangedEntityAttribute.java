@@ -3,6 +3,7 @@ package net.minecraft.entity.living.attribute;
 public class RangedEntityAttribute extends BaseEntityAttribute {
     private final double min;
     private final double max;
+    private String displayName;
 
     public RangedEntityAttribute(String var1, double var2, double var4, double var6) {
         super(var1, var2);
@@ -19,6 +20,15 @@ public class RangedEntityAttribute extends BaseEntityAttribute {
         if (var2 > var6) {
             throw new IllegalArgumentException("Default value cannot be bigger than maximum value!");
         }
+    }
+
+    public RangedEntityAttribute setDisplayName(String var1) {
+        this.displayName = var1;
+        return this;
+    }
+
+    public String getDisplayName() {
+        return this.displayName;
     }
 
     @Override

@@ -26,7 +26,7 @@ public class PardonIpCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.unbanip.usage");
+        return "commands.unbanip.usage";
     }
 
     @Override

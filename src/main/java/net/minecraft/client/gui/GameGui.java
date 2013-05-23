@@ -149,7 +149,7 @@ public class GameGui extends GuiElement {
             }
 
             this.minecraft.profiler.pop();
-        } else if (this.minecraft.interactionManager.hasXpBar() && this.minecraft.player.xpLevel > 0) {
+        } else if (this.minecraft.interactionManager.hasXpBar()) {
             this.minecraft.profiler.push("expBar");
             this.minecraft.getTextureManager().bind("gui/icons.png");
             int var38 = this.minecraft.player.getNextLevelExperience();
@@ -164,19 +164,21 @@ public class GameGui extends GuiElement {
             }
 
             this.minecraft.profiler.pop();
-            this.minecraft.profiler.push("expLevel");
-            boolean var48 = false;
-            int var54 = var48 ? 16777215 : 8453920;
-            String var60 = "" + this.minecraft.player.xpLevel;
-            int var16 = (var6 - var8.getWidth(var60)) / 2;
-            int var17 = var7 - 31 - 4;
-            boolean var18 = false;
-            var8.draw(var60, var16 + 1, var17, 0);
-            var8.draw(var60, var16 - 1, var17, 0);
-            var8.draw(var60, var16, var17 + 1, 0);
-            var8.draw(var60, var16, var17 - 1, 0);
-            var8.draw(var60, var16, var17, var54);
-            this.minecraft.profiler.pop();
+            if (this.minecraft.player.xpLevel > 0) {
+                this.minecraft.profiler.push("expLevel");
+                boolean var48 = false;
+                int var54 = var48 ? 16777215 : 8453920;
+                String var60 = "" + this.minecraft.player.xpLevel;
+                int var16 = (var6 - var8.getWidth(var60)) / 2;
+                int var17 = var7 - 31 - 4;
+                boolean var18 = false;
+                var8.draw(var60, var16 + 1, var17, 0);
+                var8.draw(var60, var16 - 1, var17, 0);
+                var8.draw(var60, var16, var17 + 1, 0);
+                var8.draw(var60, var16, var17 - 1, 0);
+                var8.draw(var60, var16, var17, var54);
+                this.minecraft.profiler.pop();
+            }
         }
 
         if (this.minecraft.options.itemInHandTooltips) {
@@ -224,7 +226,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 13w19a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w21a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -571,7 +573,7 @@ public class GameGui extends GuiElement {
             this.minecraft.profiler.swap("mountHealth");
             LivingEntity var31 = (LivingEntity)var28;
             int var34 = (int)Math.ceil(var31.getHealth());
-            float var37 = var31.getMountHealth();
+            float var37 = var31.getMaxHealth();
             int var40 = (int)(var37 + 0.5F) / 2;
             if (var40 > 30) {
                 var40 = 30;

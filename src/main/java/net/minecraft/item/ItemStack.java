@@ -1,9 +1,13 @@
 package net.minecraft.item;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import java.io.Serializable;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -14,6 +18,8 @@ import net.minecraft.enchantment.UnbreakingEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -25,6 +31,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.world.World;
 
 public final class ItemStack {
+    public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.###");
     public int size = 0;
     public int popAnimationTime;
     public int id;
@@ -216,7 +223,7 @@ public final class ItemStack {
                     if (var2 instanceof PlayerEntity) {
                         PlayerEntity var3 = (PlayerEntity)var2;
                         var3.incrementStat(Stats.ITEMS_BROKEN[this.id], 1);
-                        if (this.size == 0) {
+                        if (this.size == 0 && this.getItem() instanceof BowItem) {
                             var3.clearItemInHand();
                         }
                     }
@@ -243,10 +250,6 @@ public final class ItemStack {
         if (var7) {
             var6.incrementStat(Stats.ITEMS_USED[this.id], 1);
         }
-    }
-
-    public float getAttackDamage(Entity var1) {
-        return Item.BY_ID[this.id].getAttackDamage(var1);
     }
 
     public boolean canMineBlock(Block var1) {
@@ -386,6 +389,10 @@ public final class ItemStack {
         }
     }
 
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
+    }
+
     @Environment(EnvType.CLIENT)
     public List getTooltip(PlayerEntity var1, boolean var2) {
         ArrayList var3 = new ArrayList();
@@ -414,11 +421,11 @@ public final class ItemStack {
         var3.add(var5);
         var4.addHoverText(this, var1, var3, var2);
         if (this.hasNbt()) {
-            NbtList var10 = this.getEnchantments();
-            if (var10 != null) {
-                for (int var7 = 0; var7 < var10.size(); var7++) {
-                    short var8 = ((NbtCompound)var10.get(var7)).getShort("id");
-                    short var9 = ((NbtCompound)var10.get(var7)).getShort("lvl");
+            NbtList var14 = this.getEnchantments();
+            if (var14 != null) {
+                for (int var7 = 0; var7 < var14.size(); var7++) {
+                    short var8 = ((NbtCompound)var14.get(var7)).getShort("id");
+                    short var9 = ((NbtCompound)var14.get(var7)).getShort("lvl");
                     if (Enchantment.BY_ID[var8] != null) {
                         var3.add(Enchantment.BY_ID[var8].getName(var9));
                     }
@@ -426,22 +433,59 @@ public final class ItemStack {
             }
 
             if (this.nbt.contains("display")) {
-                NbtCompound var11 = this.nbt.getCompound("display");
-                if (var11.contains("color")) {
+                NbtCompound var16 = this.nbt.getCompound("display");
+                if (var16.contains("color")) {
                     if (var2) {
-                        var3.add("Color: #" + Integer.toHexString(var11.getInt("color")).toUpperCase());
+                        var3.add("Color: #" + Integer.toHexString(var16.getInt("color")).toUpperCase());
                     } else {
                         var3.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }
                 }
 
-                if (var11.contains("Lore")) {
-                    NbtList var12 = var11.getList("Lore");
-                    if (var12.size() > 0) {
-                        for (int var13 = 0; var13 < var12.size(); var13++) {
-                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + ((NbtString)var12.get(var13)).value);
+                if (var16.contains("Lore")) {
+                    NbtList var18 = var16.getList("Lore");
+                    if (var18.size() > 0) {
+                        for (int var20 = 0; var20 < var18.size(); var20++) {
+                            var3.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + ((NbtString)var18.get(var20)).value);
                         }
                     }
+                }
+            }
+        }
+
+        Multimap var15 = this.getAttributeModifiers();
+        if (!var15.isEmpty()) {
+            var3.add("");
+
+            for (Entry var19 : var15.entries()) {
+                AttributeModifier var21 = (AttributeModifier)var19.getValue();
+                double var10 = var21.get();
+                double var12;
+                if (var21.getOperation() != 1 && var21.getOperation() != 2) {
+                    var12 = var21.get();
+                } else {
+                    var12 = var21.get() * 100.0;
+                }
+
+                if (var10 > 0.0) {
+                    var3.add(
+                        Formatting.BLUE
+                            + I18n.translate(
+                                "attribute.modifier.plus." + var21.getOperation(),
+                                MODIFIER_FORMAT.format(var12),
+                                I18n.translate("attribute.name." + (String)var19.getKey())
+                            )
+                    );
+                } else if (var10 < 0.0) {
+                    var12 *= -1.0;
+                    var3.add(
+                        Formatting.RED
+                            + I18n.translate(
+                                "attribute.modifier.take." + var21.getOperation(),
+                                MODIFIER_FORMAT.format(var12),
+                                I18n.translate("attribute.name." + (String)var19.getKey())
+                            )
+                    );
                 }
             }
         }
@@ -461,10 +505,6 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
-    }
-
-    public boolean isEnchantable() {
-        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     public void addEnchantment(Enchantment var1, int var2) {
@@ -521,6 +561,23 @@ public final class ItemStack {
         }
 
         this.nbt.putInt("RepairCost", var1);
+    }
+
+    public Multimap getAttributeModifiers() {
+        Multimap var1;
+        if (this.hasNbt() && this.nbt.contains("AttributeModifiers")) {
+            var1 = HashMultimap.create();
+            NbtList var2 = this.nbt.getList("AttributeModifiers");
+
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                NbtCompound var4 = (NbtCompound)var2.get(var3);
+                var1.put(var4.getString("AttributeName"), EntityAttributes.fromNbt(var4));
+            }
+        } else {
+            var1 = this.getItem().getDefaultAttributeModifiers();
+        }
+
+        return var1;
     }
 }
 

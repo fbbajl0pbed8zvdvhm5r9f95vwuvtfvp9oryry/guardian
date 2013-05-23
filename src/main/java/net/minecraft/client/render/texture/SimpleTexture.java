@@ -5,7 +5,7 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.pack.TexturePack;
+import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class SimpleTexture extends AbstractTexture {
@@ -24,11 +24,11 @@ public class SimpleTexture extends AbstractTexture {
     }
 
     @Override
-    public void load(TexturePack var1) {
+    public void load(ResourceManager var1) {
         InputStream var2 = null;
 
         try {
-            var2 = var1.getResource(this.location);
+            var2 = var1.getResource(this.location).asStream();
             BufferedImage var3 = ImageIO.read(var2);
             TextureUtil.upload(this.getGlId(), var3, this.blur, this.mipmap);
         } finally {

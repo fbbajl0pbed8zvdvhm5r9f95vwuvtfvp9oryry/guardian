@@ -17,6 +17,11 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.publish.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         String var3 = MinecraftServer.getInstance().publish(WorldSettings__GameMode.SURVIVAL, false);
         if (var3 != null) {

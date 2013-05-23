@@ -17,6 +17,11 @@ public class TestForCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsage(CommandSource var1) {
+        return "commands.testfor.usage";
+    }
+
+    @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length != 1) {
             throw new IncorrectUsageException("commands.testfor.usage");

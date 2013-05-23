@@ -23,7 +23,7 @@ public class GiveCommand extends AbstractCommand {
 
     @Override
     public String getUsage(CommandSource var1) {
-        return var1.sendMessage("commands.give.usage");
+        return "commands.give.usage";
     }
 
     @Override

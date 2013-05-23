@@ -7,7 +7,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-public class ModifiableEntityAttributeInstance {
+public class ModifiableEntityAttributeInstance implements EntityAttributeInstance {
+    private final AbstractEntityAttributeContainer container;
     private final EntityAttribute attribute;
     private final Map modifiersByOperation = Maps.newHashMap();
     private final Map modifiersByName = Maps.newHashMap();
@@ -16,32 +17,37 @@ public class ModifiableEntityAttributeInstance {
     private boolean dirty = true;
     private double value;
 
-    public ModifiableEntityAttributeInstance(EntityAttribute var1) {
-        this.attribute = var1;
-        this.base = var1.getDefault();
+    public ModifiableEntityAttributeInstance(AbstractEntityAttributeContainer var1, EntityAttribute var2) {
+        this.container = var1;
+        this.attribute = var2;
+        this.base = var2.getDefault();
 
-        for (int var2 = 0; var2 < 3; var2++) {
-            this.modifiersByOperation.put(var2, new HashSet());
+        for (int var3 = 0; var3 < 3; var3++) {
+            this.modifiersByOperation.put(var3, new HashSet());
         }
     }
 
+    @Override
     public EntityAttribute getAttribute() {
         return this.attribute;
     }
 
+    @Override
     public double getBase() {
         return this.base;
     }
 
+    @Override
     public void setBase(double var1) {
         this.base = var1;
-        this.dirty = true;
+        this.markDirty();
     }
 
     public Collection getModifiers(int var1) {
         return (Collection)this.modifiersByOperation.get(var1);
     }
 
+    @Override
     public Collection getModifiers() {
         HashSet var1 = new HashSet();
 
@@ -52,10 +58,12 @@ public class ModifiableEntityAttributeInstance {
         return var1;
     }
 
+    @Override
     public AttributeModifier getModifier(UUID var1) {
         return (AttributeModifier)this.modifiersById.get(var1);
     }
 
+    @Override
     public void addModifier(AttributeModifier var1) {
         if (this.getModifier(var1.getId()) != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
@@ -70,9 +78,15 @@ public class ModifiableEntityAttributeInstance {
         ((Set)this.modifiersByOperation.get(var1.getOperation())).add(var1);
         var2.add(var1);
         this.modifiersById.put(var1.getId(), var1);
-        this.dirty = true;
+        this.markDirty();
     }
 
+    private void markDirty() {
+        this.dirty = true;
+        this.container.track(this);
+    }
+
+    @Override
     public void removeModifier(AttributeModifier var1) {
         for (int var2 = 0; var2 < 3; var2++) {
             Set var3 = (Set)this.modifiersByOperation.get(var2);
@@ -80,25 +94,22 @@ public class ModifiableEntityAttributeInstance {
         }
 
         Set var4 = (Set)this.modifiersByName.get(var1.getName());
-        var4.remove(var1);
-        if (var4.isEmpty()) {
-            this.modifiersByName.remove(var1.getName());
+        if (var4 != null) {
+            var4.remove(var1);
+            if (var4.isEmpty()) {
+                this.modifiersByName.remove(var1.getName());
+            }
         }
 
         this.modifiersById.remove(var1.getId());
-        this.dirty = true;
+        this.markDirty();
     }
 
-    public void removeModifier(UUID var1) {
-        AttributeModifier var2 = this.getModifier(var1);
-        if (var2 != null) {
-            this.removeModifier(var2);
-        }
-    }
-
+    @Override
     public double get() {
         if (this.dirty) {
             this.value = this.computeValue();
+            this.dirty = false;
         }
 
         return this.value;

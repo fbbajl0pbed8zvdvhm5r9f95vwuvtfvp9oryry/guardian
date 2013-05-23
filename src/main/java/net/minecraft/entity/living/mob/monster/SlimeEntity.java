@@ -37,9 +37,8 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.syncedData.update(16, new Byte((byte)var1));
         this.setSize(0.6F * var1, 0.6F * var1);
         this.setPosition(this.x, this.y, this.z);
-        this.getAttributes().get(EntityAttributes.MAX_HEALTH).setBase(var1 * var1);
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(var1 * var1);
         this.setHealth(this.getMaxHealth());
-        this.setMountHealth(this.getMaxHealth());
         this.xpDrop = var1;
     }
 

@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -136,8 +137,8 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void sendMessage(String var1) {
-        Minecraft.getInstance().gui.getChat().addMessage(var1);
+    public void sendMessage(Text var1) {
+        Minecraft.getInstance().gui.getChat().addMessage(var1.buildString(true));
     }
 
     @Override

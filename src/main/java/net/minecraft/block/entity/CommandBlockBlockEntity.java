@@ -8,6 +8,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
@@ -50,17 +51,12 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
     }
 
     @Override
-    public void sendMessage(String var1) {
+    public void sendMessage(Text var1) {
     }
 
     @Override
     public boolean canUseCommand(int var1, String var2) {
         return var1 <= 2;
-    }
-
-    @Override
-    public String sendMessage(String var1, Object... var2) {
-        return var1;
     }
 
     @Override
