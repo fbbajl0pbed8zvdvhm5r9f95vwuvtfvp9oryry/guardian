@@ -59,12 +59,12 @@ public class DamageTracker {
         if (var1 != null && var2.getSource() == DamageSource.FALL) {
             String var6 = var1.getAttackerName();
             if (var1.getSource() == DamageSource.FALL || var1.getSource() == DamageSource.OUT_OF_WORLD) {
-                var3 = Text.translatable("death.fell.accident", this.getFallLocation(var1), this.entity.getDisplayName());
+                var3 = Text.translatable("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
             } else if (var6 != null && (var4 == null || !var6.equals(var4))) {
                 Entity var9 = var1.getSource().getAttacker();
                 ItemStack var8 = var9 instanceof LivingEntity ? ((LivingEntity)var9).getDisplayItemInHand() : null;
                 if (var8 != null && var8.hasCustomHoverName()) {
-                    var3 = Text.translatable("death.fell.assist.item", this.entity.getDisplayName(), var4, var8.getHoverName());
+                    var3 = Text.translatable("death.fell.assist.item", this.entity.getDisplayName(), var6, var8.getHoverName());
                 } else {
                     var3 = Text.translatable("death.fell.assist", this.entity.getDisplayName(), var6);
                 }

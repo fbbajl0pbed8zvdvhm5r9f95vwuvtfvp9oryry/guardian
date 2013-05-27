@@ -985,11 +985,13 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                         }
 
                         var7.size -= var12;
-                        ItemEntity var13 = new ItemEntity(this.world, var3 + var8, var4 + var9, var5 + var10, new ItemStack(var7.id, var12, var7.getMetadata()));
-                        var13.velocityX = (float)this.world.random.nextGaussian() * var11;
-                        var13.velocityY = (float)this.world.random.nextGaussian() * var11 + 0.2F;
-                        var13.velocityZ = (float)this.world.random.nextGaussian() * var11;
-                        this.world.addEntity(var13);
+                        ItemStack var13 = new ItemStack(var7.id, var12, var7.getMetadata());
+                        var13.setNbt(var7.getNbt());
+                        ItemEntity var14 = new ItemEntity(this.world, var3 + var8, var4 + var9, var5 + var10, var13);
+                        var14.velocityX = (float)this.world.random.nextGaussian() * var11;
+                        var14.velocityY = (float)this.world.random.nextGaussian() * var11 + 0.2F;
+                        var14.velocityZ = (float)this.world.random.nextGaussian() * var11;
+                        this.world.addEntity(var14);
                     }
                 }
             }
@@ -1139,6 +1141,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             if (var8 != null && var8.id == Item.SADDLE.id) {
                 this.inventory.setItem(0, var8);
             }
+        } else if (var1.getBoolean("Saddle")) {
+            this.inventory.setItem(0, new ItemStack(Item.SADDLE));
         }
 
         this.updateSaddle();

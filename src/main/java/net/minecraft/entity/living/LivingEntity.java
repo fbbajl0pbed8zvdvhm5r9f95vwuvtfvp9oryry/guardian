@@ -52,7 +52,7 @@ import net.minecraft.world.World;
 
 public abstract class LivingEntity extends Entity {
     private static final UUID SPRINTING_SPEED_MODIFIER_ID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
-    private static final AttributeModifier SPRINTING_SPEED_MODIFIER = new AttributeModifier(SPRINTING_SPEED_MODIFIER_ID, "Sprinting speed boost", 0.3F, 1)
+    private static final AttributeModifier SPRINTING_SPEED_MODIFIER = new AttributeModifier(SPRINTING_SPEED_MODIFIER_ID, "Sprinting speed boost", 0.3F, 2)
         .setSerialized(false);
     private AbstractEntityAttributeContainer attributes = null;
     private final DamageTracker damageTracker = new DamageTracker(this);

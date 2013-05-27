@@ -17,15 +17,13 @@ public class Sounds {
     private final Random random = new Random();
     private final Map sounds = Maps.newHashMap();
     private final ResourceManager resourceManager;
+    private final String name;
     private final boolean trimTrailingDigits;
 
-    public Sounds(ResourceManager var1) {
-        this(var1, true);
-    }
-
-    public Sounds(ResourceManager var1, boolean var2) {
+    public Sounds(ResourceManager var1, String var2, boolean var3) {
         this.resourceManager = var1;
-        this.trimTrailingDigits = var2;
+        this.name = var2;
+        this.trimTrailingDigits = var3;
     }
 
     public Sound load(String var1) {
@@ -45,7 +43,7 @@ public class Sounds {
                 this.sounds.put(var1, var3);
             }
 
-            URL var4 = new URL(null, "minecraft:sound/" + var2, new Sounds__5160525(this));
+            URL var4 = new URL(null, "minecraft:" + this.name + "/" + var2, new Sounds__5160525(this));
             var3.add(new Sound(var2, var4));
             return new Sound(var2, var4);
         } catch (MalformedURLException var5) {
@@ -60,6 +58,10 @@ public class Sounds {
     }
 
     public Sound getRandom() {
+        if (this.sounds.isEmpty()) {
+            return null;
+        }
+
         ArrayList var1 = Lists.newArrayList(this.sounds.keySet());
         return this.getRandom((String)var1.get(this.random.nextInt(var1.size())));
     }

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
+import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -52,35 +53,40 @@ public class HttpUtil {
 
     private static String post(Logger var0, URL var1, String var2, boolean var3) {
         try {
-            HttpURLConnection var4 = (HttpURLConnection)var1.openConnection(MinecraftServer.getInstance().getProxy());
-            var4.setRequestMethod("POST");
-            var4.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            var4.setRequestProperty("Content-Length", "" + var2.getBytes().length);
-            var4.setRequestProperty("Content-Language", "en-US");
-            var4.setUseCaches(false);
-            var4.setDoInput(true);
-            var4.setDoOutput(true);
-            DataOutputStream var5 = new DataOutputStream(var4.getOutputStream());
-            var5.writeBytes(var2);
-            var5.flush();
-            var5.close();
-            BufferedReader var6 = new BufferedReader(new InputStreamReader(var4.getInputStream()));
-            StringBuffer var8 = new StringBuffer();
-
-            String var7;
-            while ((var7 = var6.readLine()) != null) {
-                var8.append(var7);
-                var8.append('\r');
+            Proxy var4 = MinecraftServer.getInstance() == null ? null : MinecraftServer.getInstance().getProxy();
+            if (var4 == null) {
+                var4 = Proxy.NO_PROXY;
             }
 
+            HttpURLConnection var5 = (HttpURLConnection)var1.openConnection(var4);
+            var5.setRequestMethod("POST");
+            var5.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            var5.setRequestProperty("Content-Length", "" + var2.getBytes().length);
+            var5.setRequestProperty("Content-Language", "en-US");
+            var5.setUseCaches(false);
+            var5.setDoInput(true);
+            var5.setDoOutput(true);
+            DataOutputStream var6 = new DataOutputStream(var5.getOutputStream());
+            var6.writeBytes(var2);
+            var6.flush();
             var6.close();
-            return var8.toString();
-        } catch (Exception var9) {
+            BufferedReader var7 = new BufferedReader(new InputStreamReader(var5.getInputStream()));
+            StringBuffer var9 = new StringBuffer();
+
+            String var8;
+            while ((var8 = var7.readLine()) != null) {
+                var9.append(var8);
+                var9.append('\r');
+            }
+
+            var7.close();
+            return var9.toString();
+        } catch (Exception var10) {
             if (!var3) {
                 if (var0 != null) {
-                    var0.severe("Could not post to " + var1, var9);
+                    var0.severe("Could not post to " + var1, var10);
                 } else {
-                    java.util.logging.Logger.getAnonymousLogger().log(Level.SEVERE, "Could not post to " + var1, var9);
+                    java.util.logging.Logger.getAnonymousLogger().log(Level.SEVERE, "Could not post to " + var1, var10);
                 }
             }
 

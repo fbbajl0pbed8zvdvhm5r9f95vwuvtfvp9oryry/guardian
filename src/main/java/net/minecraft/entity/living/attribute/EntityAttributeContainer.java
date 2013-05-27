@@ -3,17 +3,25 @@ package net.minecraft.entity.living.attribute;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import net.minecraft.util.LowercaseMap;
 
 public class EntityAttributeContainer extends AbstractEntityAttributeContainer {
     private final Set tracked = Sets.newHashSet();
+    protected final Map byName = new LowercaseMap();
 
     public ModifiableEntityAttributeInstance get(EntityAttribute var1) {
         return (ModifiableEntityAttributeInstance)super.get(var1);
     }
 
     public ModifiableEntityAttributeInstance get(String var1) {
-        return (ModifiableEntityAttributeInstance)super.get(var1);
+        EntityAttributeInstance var2 = super.get(var1);
+        if (var2 == null) {
+            var2 = (EntityAttributeInstance)this.byName.get(var1);
+        }
+
+        return (ModifiableEntityAttributeInstance)var2;
     }
 
     @Override

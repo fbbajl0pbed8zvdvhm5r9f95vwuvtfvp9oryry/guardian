@@ -251,7 +251,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w21a");
+        Display.setTitle("Minecraft 13w21b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {
@@ -1504,11 +1504,11 @@ public class Minecraft implements SnooperPopulator {
             var2 = var2.substring(var3 + 1);
             if (var2.toLowerCase().endsWith(".ogg")) {
                 if (var4.equalsIgnoreCase("sound")) {
-                    this.soundEngine.loadSound(var2, var1);
+                    this.soundEngine.loadSound(var2);
                 } else if (var4.equalsIgnoreCase("records")) {
-                    this.soundEngine.loadRecord(var2, var1);
+                    this.soundEngine.loadRecord(var2);
                 } else if (var4.equalsIgnoreCase("music")) {
-                    this.soundEngine.loadMusic(var2, var1);
+                    this.soundEngine.loadMusic(var2);
                 }
             } else if (var2.toLowerCase().endsWith(".lang") && var4.equalsIgnoreCase("lang")) {
                 Language.getInstance().loadLanguageFromResource(var2, var1);
