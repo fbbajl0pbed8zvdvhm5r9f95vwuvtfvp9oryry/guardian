@@ -402,7 +402,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.lastBob = this.bob;
         super.mobTick();
         EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-        var1.setBase(this.abilities.getWalkSpeed());
+        if (!this.world.isMultiplayer) {
+            var1.setBase(this.abilities.getWalkSpeed());
+        }
+
         this.flyingSpeed = this.flyingSpeed;
         if (this.isSprinting()) {
             this.flyingSpeed = (float)(this.flyingSpeed + this.flyingSpeed * 0.3);
@@ -1234,6 +1237,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.tickNonRidingMovementRelatedStats(this.x - var3, this.y - var5, this.z - var7);
     }
 
+    @Override
+    public float getSpeed() {
+        return (float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get();
+    }
+
     public void tickNonRidingMovementRelatedStats(double var1, double var3, double var5) {
         if (this.vehicle == null) {
             if (this.isSubmergedIn(Material.WATER)) {
@@ -1317,6 +1325,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getItemSprite(ItemStack var1, int var2) {
@@ -1345,10 +1357,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         return var3;
-    }
-
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
     }
 
     public void increaseXp(int var1) {
@@ -1470,12 +1478,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1495,6 +1497,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         this.enderchest = var1.enderchest;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
     }
 
     @Override
@@ -1536,6 +1544,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1547,19 +1560,14 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
 
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
+    @Environment(EnvType.CLIENT)
+    public boolean hidesCape() {
+        return this.hidesCape(1);
     }
 
     @Override
     public boolean hasLiquidCollision() {
         return !this.abilities.flying;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hidesCape() {
-        return this.hidesCape(1);
     }
 
     public Scoreboard getScoreboard() {

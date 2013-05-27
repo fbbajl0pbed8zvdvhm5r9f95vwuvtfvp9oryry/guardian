@@ -64,5 +64,21 @@ public class AttributeModifier {
     public int hashCode() {
         return this.id != null ? this.id.hashCode() : 0;
     }
+
+    @Override
+    public String toString() {
+        return "AttributeModifier{amount="
+            + this.value
+            + ", operation="
+            + this.operation
+            + ", name='"
+            + this.name
+            + '\''
+            + ", id="
+            + this.id
+            + ", serialize="
+            + this.serialized
+            + '}';
+    }
 }
 

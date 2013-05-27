@@ -1,6 +1,5 @@
 package net.minecraft.client.sound;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -35,9 +34,9 @@ public class SoundEngine {
     private int musicCooldown = this.random.nextInt(12000);
 
     public SoundEngine(ResourceManager var1) {
-        this.sounds = new Sounds(var1);
-        this.records = new Sounds(var1, false);
-        this.music = new Sounds(var1);
+        this.sounds = new Sounds(var1, "sound", true);
+        this.records = new Sounds(var1, "records", false);
+        this.music = new Sounds(var1, "music", true);
     }
 
     public void load(GameOptions var1) {
@@ -91,15 +90,15 @@ public class SoundEngine {
         }
     }
 
-    public void loadSound(String var1, File var2) {
+    public void loadSound(String var1) {
         this.sounds.load(var1);
     }
 
-    public void loadRecord(String var1, File var2) {
+    public void loadRecord(String var1) {
         this.records.load(var1);
     }
 
-    public void loadMusic(String var1, File var2) {
+    public void loadMusic(String var1) {
         this.music.load(var1);
     }
 
@@ -108,39 +107,36 @@ public class SoundEngine {
             if (!system.playing("BgMusic") && !system.playing("streaming")) {
                 if (this.musicCooldown > 0) {
                     this.musicCooldown--;
-                    return;
-                }
-
-                Sound var1 = this.music.getRandom();
-                if (var1 != null) {
-                    this.musicCooldown = this.random.nextInt(12000) + 12000;
-                    system.backgroundMusic("BgMusic", var1.getUrl(), var1.getPath(), false);
-                    system.setVolume("BgMusic", this.options.musicVolume);
-                    system.play("BgMusic");
+                } else {
+                    Sound var1 = this.music.getRandom();
+                    if (var1 != null) {
+                        this.musicCooldown = this.random.nextInt(12000) + 12000;
+                        system.backgroundMusic("BgMusic", var1.getUrl(), var1.getPath(), false);
+                        system.setVolume("BgMusic", this.options.musicVolume);
+                        system.play("BgMusic");
+                    }
                 }
             }
         }
     }
 
     public void update(LivingEntity var1, float var2) {
-        if (started && this.options.soundVolume != 0.0F) {
-            if (var1 != null) {
-                float var3 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;
-                float var4 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
-                double var5 = var1.lastX + (var1.x - var1.lastX) * var2;
-                double var7 = var1.lastY + (var1.y - var1.lastY) * var2;
-                double var9 = var1.lastZ + (var1.z - var1.lastZ) * var2;
-                float var11 = MathHelper.cos(-var4 * (float) (Math.PI / 180.0) - (float) Math.PI);
-                float var12 = MathHelper.sin(-var4 * (float) (Math.PI / 180.0) - (float) Math.PI);
-                float var13 = -var12;
-                float var14 = -MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
-                float var15 = -var11;
-                float var16 = 0.0F;
-                float var17 = 1.0F;
-                float var18 = 0.0F;
-                system.setListenerPosition((float)var5, (float)var7, (float)var9);
-                system.setListenerOrientation(var13, var14, var15, var16, var17, var18);
-            }
+        if (started && this.options.soundVolume != 0.0F && var1 != null) {
+            float var3 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;
+            float var4 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
+            double var5 = var1.lastX + (var1.x - var1.lastX) * var2;
+            double var7 = var1.lastY + (var1.y - var1.lastY) * var2;
+            double var9 = var1.lastZ + (var1.z - var1.lastZ) * var2;
+            float var11 = MathHelper.cos(-var4 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var12 = MathHelper.sin(-var4 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var13 = -var12;
+            float var14 = -MathHelper.sin(-var3 * (float) (Math.PI / 180.0) - (float) Math.PI);
+            float var15 = -var11;
+            float var16 = 0.0F;
+            float var17 = 1.0F;
+            float var18 = 0.0F;
+            system.setListenerPosition((float)var5, (float)var7, (float)var9);
+            system.setListenerOrientation(var13, var14, var15, var16, var17, var18);
         }
     }
 
@@ -166,8 +162,7 @@ public class SoundEngine {
                         system.stop("BgMusic");
                     }
 
-                    float var7 = 16.0F;
-                    system.newStreamingSource(true, var5, var6.getUrl(), var6.getPath(), false, var2, var3, var4, 2, var7 * 4.0F);
+                    system.newStreamingSource(true, var5, var6.getUrl(), var6.getPath(), false, var2, var3, var4, 2, 64.0F);
                     system.setVolume(var5, 0.5F * this.options.soundVolume);
                     system.play(var5);
                 }
@@ -214,42 +209,34 @@ public class SoundEngine {
     }
 
     public void setVolume(Entity var1, float var2) {
-        if (var1 != null && started) {
-            if (started && this.options.soundVolume != 0.0F) {
-                String var3 = "entity_" + var1.networkId;
-                if (system.playing(var3)) {
-                    system.setVolume(var3, var2 * this.options.soundVolume);
-                }
+        if (var1 != null && started && this.options.soundVolume != 0.0F) {
+            String var3 = "entity_" + var1.networkId;
+            if (system.playing(var3)) {
+                system.setVolume(var3, var2 * this.options.soundVolume);
             }
         }
     }
 
     public void setPitch(Entity var1, float var2) {
-        if (var1 != null && started) {
-            if (started && this.options.soundVolume != 0.0F) {
-                String var3 = "entity_" + var1.networkId;
-                if (system.playing(var3)) {
-                    system.setPitch(var3, var2);
-                }
+        if (var1 != null && started && this.options.soundVolume != 0.0F) {
+            String var3 = "entity_" + var1.networkId;
+            if (system.playing(var3)) {
+                system.setPitch(var3, var2);
             }
         }
     }
 
     public void play(String var1, Entity var2, float var3, float var4, boolean var5) {
-        if (var2 != null) {
-            if (started && (this.options.soundVolume != 0.0F || var1 == null)) {
-                String var6 = "entity_" + var2.networkId;
-                if (this.movingEvents.contains(var6)) {
-                    this.updatePositionAndVelocity(var2);
-                } else {
-                    if (system.playing(var6)) {
-                        system.stop(var6);
-                    }
+        if (started && (this.options.soundVolume != 0.0F || var1 == null) && var2 != null) {
+            String var6 = "entity_" + var2.networkId;
+            if (this.movingEvents.contains(var6)) {
+                this.updatePositionAndVelocity(var2);
+            } else {
+                if (system.playing(var6)) {
+                    system.stop(var6);
+                }
 
-                    if (var1 == null) {
-                        return;
-                    }
-
+                if (var1 != null) {
                     Sound var7 = this.sounds.getRandom(var1);
                     if (var7 != null && var3 > 0.0F) {
                         float var8 = 16.0F;
@@ -286,11 +273,11 @@ public class SoundEngine {
                 }
 
                 system.newSource(var5 > 1.0F, var8, var7.getUrl(), var7.getPath(), false, var2, var3, var4, 2, var9);
-                system.setPitch(var8, var6);
                 if (var5 > 1.0F) {
                     var5 = 1.0F;
                 }
 
+                system.setPitch(var8, var6);
                 system.setVolume(var8, var5 * this.options.soundVolume);
                 system.play(var8);
             }
@@ -300,7 +287,7 @@ public class SoundEngine {
     public void play(String var1, float var2, float var3) {
         if (started && this.options.soundVolume != 0.0F) {
             Sound var4 = this.sounds.getRandom(var1);
-            if (var4 != null) {
+            if (var4 != null && var2 > 0.0F) {
                 this.nextSoundEventIndex = (this.nextSoundEventIndex + 1) % 256;
                 String var5 = "sound_" + this.nextSoundEventIndex;
                 system.newSource(false, var5, var4.getUrl(), var4.getPath(), false, 0.0F, 0.0F, 0.0F, 0, 0.0F);
