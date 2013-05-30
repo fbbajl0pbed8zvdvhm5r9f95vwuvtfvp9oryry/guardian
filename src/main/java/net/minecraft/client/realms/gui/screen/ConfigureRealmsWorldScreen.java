@@ -29,6 +29,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     private ButtonWidget inviteButton;
     private ButtonWidget uninviteButton;
     private ButtonWidget subscriptionButton;
+    private ButtonWidget backupButton;
     private boolean opened;
 
     public ConfigureRealmsWorldScreen(Screen var1, RealmsServer var2) {
@@ -111,12 +112,22 @@ public class ConfigureRealmsWorldScreen extends Screen {
                     var1.translate("mco.configure.world.buttons.uninvite")
                 )
             );
-        this.buttons.add(new ButtonWidget(10, this.halfWidth, this.lineairFunc(12), this.buttonDelta, 20, var1.translate("gui.back")));
+        this.buttons
+            .add(
+                this.backupButton = new ButtonWidget(
+                    8, this.halfWidth, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.backup")
+                )
+            );
+        this.buttons
+            .add(
+                new ButtonWidget(10, this.halfWidth + this.buttonDelta / 2 + 2, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("gui.back"))
+            );
         this.instance = new ConfigureRealmsWorldScreen__C_80269589(this);
         this.editButton.active = !this.server.expired;
         this.resetButton.active = !this.server.expired;
         this.inviteButton.active = !this.server.expired;
         this.uninviteButton.active = !this.server.expired;
+        this.backupButton.active = !this.server.expired;
     }
 
     private int lineairFunc(int var1) {
@@ -154,6 +165,8 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.minecraft.openScreen(new ConfigureRealmsServerScreen(this, this.server));
             } else if (var1.id == 7) {
                 this.minecraft.openScreen(new RealmsSubscriptionScreen(this, this.server));
+            } else if (var1.id == 8) {
+                this.minecraft.openScreen(new BackupScreen(this, this.server.id));
             }
         }
     }

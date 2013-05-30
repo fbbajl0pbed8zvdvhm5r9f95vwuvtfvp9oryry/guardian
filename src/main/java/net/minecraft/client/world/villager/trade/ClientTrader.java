@@ -3,6 +3,7 @@ package net.minecraft.client.world.villager.trade;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -40,6 +41,10 @@ public class ClientTrader implements Trader {
 
     @Override
     public void trade(TradeOffer var1) {
+    }
+
+    @Override
+    public void updateOffer(ItemStack var1) {
     }
 }
 

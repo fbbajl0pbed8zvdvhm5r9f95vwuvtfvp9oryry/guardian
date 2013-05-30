@@ -50,9 +50,9 @@ public class Vec3i implements Comparable {
     }
 
     public float squaredDistanceTo(int var1, int var2, int var3) {
-        int var4 = this.x - var1;
-        int var5 = this.y - var2;
-        int var6 = this.z - var3;
+        float var4 = this.x - var1;
+        float var5 = this.y - var2;
+        float var6 = this.z - var3;
         return var4 * var4 + var5 * var5 + var6 * var6;
     }
 

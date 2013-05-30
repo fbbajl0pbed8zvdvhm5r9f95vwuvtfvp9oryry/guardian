@@ -217,7 +217,7 @@ public abstract class PlayerManager {
         this.save(var1);
         ServerWorld var2 = var1.getServerWorld();
         if (var1.vehicle != null) {
-            var2.removeEntity(var1.vehicle);
+            var2.removeEntityNow(var1.vehicle);
             System.out.println("removing player mount");
         }
 
@@ -520,48 +520,43 @@ public abstract class PlayerManager {
 
         List var11 = new ArrayList();
         boolean var12 = var4 < 0;
-        int var13 = var2 * var2;
-        int var14 = var3 * var3;
+        boolean var13 = var9 != null && var9.startsWith("!");
+        boolean var14 = var10 != null && var10.startsWith("!");
+        int var15 = var2 * var2;
+        int var16 = var3 * var3;
         var4 = MathHelper.abs(var4);
+        if (var13) {
+            var9 = var9.substring(1);
+        }
 
-        for (int var15 = 0; var15 < this.players.size(); var15++) {
-            ServerPlayerEntity var16 = (ServerPlayerEntity)this.players.get(var15);
-            if (var9 != null) {
-                boolean var17 = var9.startsWith("!");
-                if (var17) {
-                    var9 = var9.substring(1);
+        if (var14) {
+            var10 = var10.substring(1);
+        }
+
+        for (int var17 = 0; var17 < this.players.size(); var17++) {
+            ServerPlayerEntity var18 = (ServerPlayerEntity)this.players.get(var17);
+            if (var9 == null || var13 != var9.equalsIgnoreCase(var18.getName())) {
+                if (var10 != null) {
+                    Team var19 = var18.getScoreboardTeam();
+                    String var20 = var19 == null ? "" : var19.getName();
+                    if (var14 == var10.equalsIgnoreCase(var20)) {
+                        continue;
+                    }
                 }
 
-                if (var17 == var9.equalsIgnoreCase(var16.getName())) {
-                    continue;
-                }
-            }
-
-            if (var10 != null) {
-                boolean var21 = var10.startsWith("!");
-                if (var21) {
-                    var10 = var10.substring(1);
+                if (var1 != null && (var2 > 0 || var3 > 0)) {
+                    float var22 = var1.squaredDistanceTo(var18.getCommandSourceBlockPos());
+                    if (var2 > 0 && var22 < var15 || var3 > 0 && var22 > var16) {
+                        continue;
+                    }
                 }
 
-                Team var18 = var16.getScoreboardTeam();
-                String var19 = var18 == null ? "" : var18.getName();
-                if (var21 == var10.equalsIgnoreCase(var19)) {
-                    continue;
+                if (this.doesPlayerMatchScores(var18, var8)
+                    && (var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var18.interactionManager.getGameMode().getId())
+                    && (var6 <= 0 || var18.xpLevel >= var6)
+                    && var18.xpLevel <= var7) {
+                    var11.add(var18);
                 }
-            }
-
-            if (var1 != null && (var2 > 0 || var3 > 0)) {
-                float var22 = var1.squaredDistanceTo(var16.getCommandSourceBlockPos());
-                if (var2 > 0 && var22 < var13 || var3 > 0 && var22 > var14) {
-                    continue;
-                }
-            }
-
-            if (this.doesPlayerMatchScores(var16, var8)
-                && (var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var16.interactionManager.getGameMode().getId())
-                && (var6 <= 0 || var16.xpLevel >= var6)
-                && var16.xpLevel <= var7) {
-                var11.add(var16);
             }
         }
 

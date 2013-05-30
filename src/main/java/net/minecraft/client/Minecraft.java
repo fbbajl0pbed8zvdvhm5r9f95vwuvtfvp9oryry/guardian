@@ -251,7 +251,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w21b");
+        Display.setTitle("Minecraft 13w22a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
 
         try {

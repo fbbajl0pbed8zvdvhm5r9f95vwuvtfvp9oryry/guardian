@@ -95,12 +95,7 @@ public class LeadKnotEntity extends DecorationEntity {
     @Override
     public boolean canSurvive() {
         int var1 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-        if (Block.BY_ID[var1] != null && Block.BY_ID[var1].getRenderType() == 11) {
-            return true;
-        }
-
-        System.out.println("can't survive");
-        return false;
+        return Block.BY_ID[var1] != null && Block.BY_ID[var1].getRenderType() == 11;
     }
 
     public static LeadKnotEntity attatch(World var0, int var1, int var2, int var3) {

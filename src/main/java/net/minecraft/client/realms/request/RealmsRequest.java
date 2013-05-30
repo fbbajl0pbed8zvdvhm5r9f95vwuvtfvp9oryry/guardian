@@ -44,6 +44,16 @@ public abstract class RealmsRequest {
         }
     }
 
+    public int getRetryTime() {
+        String var1 = this.connection.getHeaderField("Retry-After");
+
+        try {
+            return Integer.valueOf(var1);
+        } catch (Exception var3) {
+            return 5;
+        }
+    }
+
     public Cookie getCookie() {
         String var1 = this.connection.getHeaderField("Set-Cookie");
         if (var1 != null) {

@@ -369,6 +369,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             }
         } else {
             this.startRiding(null);
+            this.setSneaking(false);
         }
     }
 
@@ -1021,6 +1022,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             if (!var8.isEmpty()) {
                 return PlayerEntity__SleepAllowedStatus.NOT_SAFE;
             }
+        }
+
+        if (this.isRiding()) {
+            this.startRiding(null);
         }
 
         this.setSize(0.2F, 0.2F);

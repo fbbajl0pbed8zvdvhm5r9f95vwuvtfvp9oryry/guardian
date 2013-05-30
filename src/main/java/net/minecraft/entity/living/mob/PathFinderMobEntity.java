@@ -249,13 +249,13 @@ public abstract class PathFinderMobEntity extends MobEntity {
                 this.getNavigation().moveTo(var1, 1.0);
             }
 
-            if (var2 > 6.0F && !this.isDead()) {
+            if (var2 > 6.0F) {
                 double var3 = (var1.x - this.x) / var2;
                 double var5 = (var1.y - this.y) / var2;
                 double var7 = (var1.z - this.z) / var2;
-                this.velocityX += var3 * 0.1;
-                this.velocityY += var5 * 0.1;
-                this.velocityZ += var7 * 0.1;
+                this.velocityX = this.velocityX + var3 * Math.abs(var3) * 0.4;
+                this.velocityY = this.velocityY + var5 * Math.abs(var5) * 0.4;
+                this.velocityZ = this.velocityZ + var7 * Math.abs(var7) * 0.4;
             }
 
             if (var2 > 10.0F) {

@@ -571,7 +571,10 @@ public final class ItemStack {
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 NbtCompound var4 = (NbtCompound)var2.get(var3);
-                var1.put(var4.getString("AttributeName"), EntityAttributes.fromNbt(var4));
+                AttributeModifier var5 = EntityAttributes.fromNbt(var4);
+                if (var5.getId().getLeastSignificantBits() != 0L && var5.getId().getMostSignificantBits() != 0L) {
+                    var1.put(var4.getString("AttributeName"), var5);
+                }
             }
         } else {
             var1 = this.getItem().getDefaultAttributeModifiers();
