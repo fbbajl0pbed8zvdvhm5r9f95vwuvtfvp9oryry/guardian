@@ -83,7 +83,7 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
-        double var2 = this.entity.width * 2.0F * (this.entity.width * 2.0F);
+        double var2 = this.entity.width * 2.0F * (this.entity.width * 2.0F) + var1.width;
         if (!(this.entity.squaredDistanceTo(var1.x, var1.shape.minY, var1.z) > var2)) {
             if (this.attackCooldown <= 0) {
                 this.attackCooldown = 20;

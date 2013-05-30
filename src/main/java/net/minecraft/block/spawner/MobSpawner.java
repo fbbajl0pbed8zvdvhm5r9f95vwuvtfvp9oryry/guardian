@@ -95,13 +95,13 @@ public abstract class MobSpawner {
                         return;
                     }
 
-                    double var15 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    double var14 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
                     double var7 = this.getY() + this.getWorld().random.nextInt(3) - 1;
                     double var9 = this.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
                     MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
-                    var13.setPositionAndAngles(var15, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    var13.setPositionAndAngles(var14, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (var11 == null || var11.canSpawn()) {
-                        var13 = this.prepareEntityForSpawning(var13);
+                        this.prepareEntityForSpawning(var13);
                         this.getWorld().doEvent(2004, this.getX(), this.getY(), this.getZ(), 0);
                         if (var11 != null) {
                             var11.animateSpawn();
@@ -136,7 +136,7 @@ public abstract class MobSpawner {
 
             while (var2.contains("Riding")) {
                 NbtCompound var10 = var2.getCompound("Riding");
-                Entity var5 = Entities.createSilently(var10.getString("id"), this.getWorld());
+                Entity var5 = Entities.createSilently(var10.getString("id"), var1.world);
                 if (var5 != null) {
                     NbtCompound var6 = new NbtCompound();
                     var5.writeNbtIfNotMount(var6);
@@ -147,7 +147,10 @@ public abstract class MobSpawner {
 
                     var5.readNbt(var6);
                     var5.setPositionAndAngles(var9.x, var9.y, var9.z, var9.yaw, var9.pitch);
-                    this.getWorld().addEntity(var5);
+                    if (var1.world != null) {
+                        var1.world.addEntity(var5);
+                    }
+
                     var9.startRiding(var5);
                 }
 

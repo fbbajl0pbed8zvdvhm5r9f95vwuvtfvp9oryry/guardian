@@ -96,6 +96,12 @@ public class RealmsClient {
         return RealmsServer.createServer(var5);
     }
 
+    public BackupList getBackupList(long var1) {
+        String var3 = realmsApiUrl + "worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(var1));
+        String var4 = this.execute(RealmsRequest.get(var3));
+        return BackupList.getBackups(var4);
+    }
+
     public void setServerInfo(long var1, String var3, String var4, int var5, int var6) {
         StringBuilder var7 = new StringBuilder();
         var7.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/$NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$NAME", this.encode(var3)));
@@ -105,6 +111,11 @@ public class RealmsClient {
 
         var7.append("&difficulty=").append(var5).append("&gameMode=").append(var6);
         this.execute(RealmsRequest.put(var7.toString(), ""));
+    }
+
+    public void setBackupId(long var1, String var3) {
+        String var4 = realmsApiUrl + "worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(var1)) + "?backupId=" + var3;
+        this.execute(RealmsRequest.put(var4, ""));
     }
 
     public Boolean open(long var1) {
@@ -150,7 +161,8 @@ public class RealmsClient {
         try {
             int var5 = var1.tryConnect();
             if (var5 == 503) {
-                throw new RetryOperationException(10);
+                int var6 = var1.getRetryTime();
+                throw new RetryOperationException(var6);
             }
 
             if (var5 >= 200 && var5 < 300) {

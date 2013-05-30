@@ -57,7 +57,7 @@ public class EditRealmsWorldScreen extends Screen {
         this.serverMotdTextWidget = new TextFieldWidget(this.textRenderer, this.width, 96, 212, 20);
         this.serverMotdTextWidget.setMaxLength(32);
         this.serverMotdTextWidget.setText(this.server.getMotd());
-        this.editWorldScreenHelper = new EditWorldScreenHelper(this.width, this.height, this.width, 122);
+        this.editWorldScreenHelper = new EditWorldScreenHelper(this.width, this.height, this.width, 122, this.server.difficulty, this.server.gameMode);
         this.buttons.addAll(this.editWorldScreenHelper.buttonList);
     }
 
@@ -93,6 +93,8 @@ public class EditRealmsWorldScreen extends Screen {
             );
             this.server.setName(this.serverNameTextField.getText());
             this.server.setMotd(this.serverMotdTextWidget.getText());
+            this.server.difficulty = this.editWorldScreenHelper.difficulty;
+            this.server.gameMode = this.editWorldScreenHelper.gameMode;
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
         } catch (Exception var3) {
         }

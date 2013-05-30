@@ -825,7 +825,6 @@ public abstract class MobEntity extends LivingEntity {
     public void attachLeash(Entity var1, boolean var2) {
         this.leashed = true;
         this.leashHolder = var1;
-        System.out.println("setting leash holder to " + var1);
         if (!this.world.isMultiplayer && var2 && this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityPacket(1, this, this.leashHolder));
         }

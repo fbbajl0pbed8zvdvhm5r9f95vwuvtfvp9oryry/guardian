@@ -93,14 +93,13 @@ public class Team {
     }
 
     public int packFriendlyFlags() {
-        int var1 = 0;
-        int var2 = 0;
+        byte var1 = 0;
         if (this.allowFriendlyFire()) {
-            var1 |= 1 << var2++;
+            var1 |= 1;
         }
 
         if (this.showFriendlyInvisibles()) {
-            var1 |= 1 << var2++;
+            var1 |= 2;
         }
 
         return var1;
@@ -108,9 +107,8 @@ public class Team {
 
     @Environment(EnvType.CLIENT)
     public void unpackFriendlyFlags(int var1) {
-        int var2 = 0;
-        this.setAllowFriendlyFire((var1 & 1 << var2++) > 0);
-        this.setShowFriendlyInvisibles((var1 & 1 << var2++) > 0);
+        this.setAllowFriendlyFire((var1 & 1) > 0);
+        this.setShowFriendlyInvisibles((var1 & 2) > 0);
     }
 }
 

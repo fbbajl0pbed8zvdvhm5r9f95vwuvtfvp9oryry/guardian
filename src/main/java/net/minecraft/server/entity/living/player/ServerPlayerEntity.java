@@ -588,16 +588,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void setPlayerInput(float var1, float var2, boolean var3, boolean var4) {
-        if (var1 >= -1.0F && var1 <= 1.0F) {
-            this.sidewaysSpeed = var1;
-        }
+        if (this.vehicle != null) {
+            if (var1 >= -1.0F && var1 <= 1.0F) {
+                this.sidewaysSpeed = var1;
+            }
 
-        if (var2 >= -1.0F && var2 <= 1.0F) {
-            this.forwardSpeed = var2;
-        }
+            if (var2 >= -1.0F && var2 <= 1.0F) {
+                this.forwardSpeed = var2;
+            }
 
-        this.jumping = var3;
-        this.setSneaking(var4);
+            this.jumping = var3;
+            this.setSneaking(var4);
+        }
     }
 
     @Override

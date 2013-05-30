@@ -7,7 +7,6 @@ import net.minecraft.block.Block__Sounds;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -78,6 +77,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private float lastAngryAnimationProgress;
     private float eatingAnimationProgress;
     private float lastEatingAnimationProgress;
+    private int soundTicks;
     private String baseTexturePath;
     private String[] armoredTexturePaths = new String[3];
 
@@ -205,7 +205,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     public boolean isTameable() {
-        return this.isTame() && super.isTameable();
+        return !this.isAngryHorse() && super.isTameable();
     }
 
     public boolean hasChest() {
@@ -309,36 +309,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return true;
     }
 
-    public void dropArmor() {
-        if (!this.world.isMultiplayer) {
-            int var1 = this.getArmorTier();
-            if (var1 != 0) {
-                this.world.playSound(this, "armoroff", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
-                Item var2;
-                if (var1 == 3) {
-                    var2 = Item.DIAMOND_HORSE_ARMOR;
-                } else if (var1 == 2) {
-                    var2 = Item.GOLDEN_HORSE_ARMOR;
-                } else {
-                    var2 = Item.IRON_HORSE_ARMOR;
-                }
-
-                ItemEntity var3 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(var2, 1));
-                var3.pickUpDelay = 10;
-                this.world.addEntity(var3);
-                this.setArmorTier(0);
-            }
-        }
-    }
-
     public void dropChest() {
-        if (!this.world.isMultiplayer && this.canHaveChest() && this.hasChest()) {
-            ItemEntity var1 = new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Block.CHEST, 1));
-            float var2 = 0.05F;
-            var1.velocityX = (float)this.world.random.nextGaussian() * var2;
-            var1.velocityY = (float)this.world.random.nextGaussian() * var2 + 0.2F;
-            var1.velocityZ = (float)this.world.random.nextGaussian() * var2;
-            this.world.addEntity(var1);
+        if (!this.world.isMultiplayer && this.hasChest()) {
+            this.dropItem(Block.CHEST.id, 1);
             this.setHasChest(false);
         }
     }
@@ -350,6 +323,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     protected void takeFallDamage(float var1) {
+        if (var1 > 1.0F) {
+            this.playSound("mob.horse.land", 0.4F, 1.0F);
+        }
+
         int var2 = MathHelper.ceil(var1 * 0.5F - 3.0F);
         if (var2 > 0) {
             this.takeDamage(DamageSource.FALL, var2);
@@ -403,7 +380,18 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     public void onInventoryChanged(SimpleInventory var1) {
+        int var2 = this.getArmorTier();
+        boolean var3 = this.isSaddled();
         this.updateSaddle();
+        if (this.ticks > 20) {
+            if (var2 == 0 && var2 != this.getArmorTier()) {
+                this.playSound("mob.horse.armor", 0.5F, 1.0F);
+            }
+
+            if (!var3 && this.isSaddled()) {
+                this.playSound("mob.horse.leather", 0.5F, 1.0F);
+            }
+        }
     }
 
     @Override
@@ -434,12 +422,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     protected String getDeathSound() {
         this.setEating();
-        if (this.isAngryHorse()) {
-            return "horsedyingundead";
-        }
-
         int var1 = this.getType();
-        return var1 != 1 && var1 != 2 ? "horsedying" : "donkeydying";
+        if (var1 == 3) {
+            return "mob.horse.zombie.death";
+        } else if (var1 == 4) {
+            return "mob.horse.skeleton.death";
+        } else {
+            return var1 != 1 && var1 != 2 ? "mob.horse.death" : "mob.horse.donkey.death";
+        }
     }
 
     @Override
@@ -462,12 +452,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.updateAnger();
         }
 
-        if (this.isAngryHorse()) {
-            return "horsehurtundead";
-        }
-
         int var1 = this.getType();
-        return var1 != 1 && var1 != 2 ? "horsehurt" : "donkeyhurt";
+        if (var1 == 3) {
+            return "mob.horse.zombie.hit";
+        } else if (var1 == 4) {
+            return "mob.horse.skeleton.hit";
+        } else {
+            return var1 != 1 && var1 != 2 ? "mob.horse.hit" : "mob.horse.donkey.hit";
+        }
     }
 
     public boolean isSaddled() {
@@ -481,23 +473,52 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.updateAnger();
         }
 
-        if (this.isAngryHorse()) {
-            return "horsegruntundead";
-        }
-
         int var1 = this.getType();
-        return var1 != 1 && var1 != 2 ? "horsegrunt" : "donkeygrunt";
+        if (var1 == 3) {
+            return "mob.horse.zombie.idle";
+        } else if (var1 == 4) {
+            return "mob.horse.skeleton.idle";
+        } else {
+            return var1 != 1 && var1 != 2 ? "mob.horse.idle" : "mob.horse.donkey.idle";
+        }
     }
 
     protected String getAngreType() {
         this.setEating();
         this.updateAnger();
-        if (this.isAngryHorse()) {
-            return "horsemadundead";
+        int var1 = this.getType();
+        if (var1 == 3 || var1 == 4) {
+            return null;
+        } else {
+            return var1 != 1 && var1 != 2 ? "mob.horse.angry" : "mob.horse.donkey.angry";
+        }
+    }
+
+    @Override
+    protected void playStepSound(int var1, int var2, int var3, int var4) {
+        Block__Sounds var5 = Block.BY_ID[var4].sounds;
+        if (this.world.getBlock(var1, var2 + 1, var3) == Block.SNOW_LAYER.id) {
+            var5 = Block.SNOW_LAYER.sounds;
         }
 
-        int var1 = this.getType();
-        return var1 != 1 && var1 != 2 ? "horsemad" : "donkeyhurt";
+        if (!Block.BY_ID[var4].material.isLiquid()) {
+            int var6 = this.getType();
+            if (this.rider != null && var6 != 1 && var6 != 2) {
+                this.soundTicks++;
+                if (this.soundTicks > 5 && this.soundTicks % 3 == 0) {
+                    this.playSound("mob.horse.gallop", var5.getVolume() * 0.15F, var5.getPitch());
+                    if (var6 == 0 && this.random.nextInt(10) == 0) {
+                        this.playSound("mob.horse.breathe", var5.getVolume() * 0.6F, var5.getPitch());
+                    }
+                } else {
+                    this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
+                }
+            } else if (var5 == Block.WOOD_SOUNDS) {
+                this.playSound("mob.horse.soft", var5.getVolume() * 0.15F, var5.getPitch());
+            } else {
+                this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
+            }
+        }
     }
 
     @Override
@@ -537,7 +558,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public void openInventory(PlayerEntity var1) {
-        if (!this.world.isMultiplayer && (this.rider == null || this.rider == var1)) {
+        if (!this.world.isMultiplayer && (this.rider == null || this.rider == var1) && this.isTame()) {
             this.inventory.setCustomName(this.getName());
             var1.openHorseMenu(this, this.inventory);
         }
@@ -699,6 +720,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             if (!this.isTame() && !var3) {
+                if (var2 != null && var2.interact(var1, this)) {
+                    return true;
+                }
+
                 this.playAngrySound();
                 return true;
             }
@@ -789,11 +814,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
         super.mobTick();
         if (!this.world.isMultiplayer) {
-            if (this.random.nextInt(300) == 0 && this.deathTicks == 0) {
+            if (this.random.nextInt(900) == 0 && this.deathTicks == 0) {
                 this.heal(1.0F);
             }
 
-            if (!this.isEatingHay() && this.rider == null && this.random.nextInt(300) == 0) {
+            if (!this.isEatingHay()
+                && this.rider == null
+                && this.random.nextInt(300) == 0
+                && this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z)) == Block.GRASS.id) {
                 this.setEatingHay(true);
             }
 
@@ -944,55 +972,16 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public void dropInventoryAndChest() {
-        this.dropArmor();
-        this.dropSaddle(this, this.world);
-        if (this.canHaveChest()) {
-            this.dropInventory(this, this.inventory);
-            this.dropChest();
-        }
-    }
-
-    private void dropSaddle(HorseBaseEntity var1, World var2) {
-        if (var1.isSaddled() && !var2.isMultiplayer) {
-            ItemEntity var3 = new ItemEntity(var2, var1.x, var1.y, var1.z, new ItemStack(Item.SADDLE, 1));
-            float var4 = 0.05F;
-            var3.velocityX = (float)var2.random.nextGaussian() * var4;
-            var3.velocityY = (float)var2.random.nextGaussian() * var4 + 0.2F;
-            var3.velocityZ = (float)var2.random.nextGaussian() * var4;
-            var2.addEntity(var3);
-            var1.setSaddled(false);
-        }
+        this.dropInventory(this, this.inventory);
+        this.dropChest();
     }
 
     private void dropInventory(Entity var1, AnimalInventory var2) {
         if (var2 != null && !this.world.isMultiplayer) {
-            int var3 = MathHelper.floor(var1.x);
-            int var4 = MathHelper.floor(var1.shape.minY);
-            int var5 = MathHelper.floor(var1.z);
-
-            for (int var6 = 0; var6 < var2.getSize(); var6++) {
-                ItemStack var7 = var2.getItem(var6);
-                if (var7 != null) {
-                    float var8 = this.world.random.nextFloat() * 0.8F + 0.1F;
-                    float var9 = this.world.random.nextFloat() * 0.8F + 0.1F;
-                    float var10 = this.world.random.nextFloat() * 0.8F + 0.1F;
-                    float var11 = 0.05F;
-
-                    while (var7.size > 0) {
-                        int var12 = this.world.random.nextInt(21) + 10;
-                        if (var12 > var7.size) {
-                            var12 = var7.size;
-                        }
-
-                        var7.size -= var12;
-                        ItemStack var13 = new ItemStack(var7.id, var12, var7.getMetadata());
-                        var13.setNbt(var7.getNbt());
-                        ItemEntity var14 = new ItemEntity(this.world, var3 + var8, var4 + var9, var5 + var10, var13);
-                        var14.velocityX = (float)this.world.random.nextGaussian() * var11;
-                        var14.velocityY = (float)this.world.random.nextGaussian() * var11 + 0.2F;
-                        var14.velocityZ = (float)this.world.random.nextGaussian() * var11;
-                        this.world.addEntity(var14);
-                    }
+            for (int var3 = 0; var3 < var2.getSize(); var3++) {
+                ItemStack var4 = var2.getItem(var3);
+                if (var4 != null) {
+                    this.dropItem(var4, 0.0F);
                 }
             }
         }
@@ -1013,8 +1002,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.headYaw = this.bodyYaw = this.yaw;
             var1 = ((LivingEntity)this.rider).sidewaysSpeed * 0.5F;
             var2 = ((LivingEntity)this.rider).forwardSpeed;
-            if (var2 < 0.0F) {
+            if (var2 <= 0.0F) {
                 var2 *= 0.25F;
+                this.soundTicks = 0;
             }
 
             if (this.onGround && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
@@ -1022,7 +1012,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 var2 = 0.0F;
             }
 
-            if (this.jumpStrength > 0.0F && !this.isInAir()) {
+            if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
                 this.velocityY = this.getCustomJumpStrength() * this.jumpStrength;
                 this.setInAir(true);
                 this.velocityDirty = true;
@@ -1031,6 +1021,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     float var4 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
                     this.velocityX = this.velocityX + -0.4F * var3 * this.jumpStrength;
                     this.velocityZ = this.velocityZ + 0.4F * var4 * this.jumpStrength;
+                    this.playSound("mob.horse.jump", 0.4F, 1.0F);
                 }
 
                 this.jumpStrength = 0.0F;
@@ -1039,6 +1030,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.stepHeight = 1.0F;
             this.flyingSpeed = this.getSpeed() * 0.1F;
             if (!this.world.isMultiplayer) {
+                this.setSpeed((float)this.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
                 super.moveRelative(var1, var2);
             }
 
@@ -1267,11 +1259,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return var1;
     }
 
-    @Override
-    protected boolean aiEnabled() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getGrassAnimationProgress(float var1) {
         return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * var1;
@@ -1287,6 +1274,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * var1;
     }
 
+    @Override
+    protected boolean aiEnabled() {
+        return true;
+    }
+
     public void setJumpStrength(int var1) {
         if (var1 < 0) {
             var1 = 0;
@@ -1299,21 +1291,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.jumpStrength = 1.0F;
         } else {
             this.jumpStrength = 0.4F + 0.4F * var1 / 90.0F;
-        }
-    }
-
-    @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float var1 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-            float var2 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
-            float var3 = 0.7F * this.lastAngryAnimationProgress;
-            float var4 = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
-            }
         }
     }
 
@@ -1350,6 +1327,21 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
     }
 
+    @Override
+    public void updateRiderPositon() {
+        super.updateRiderPositon();
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float var1 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
+            float var2 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+            float var3 = 0.7F * this.lastAngryAnimationProgress;
+            float var4 = 0.15F * this.lastAngryAnimationProgress;
+            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
+            if (this.rider instanceof LivingEntity) {
+                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+            }
+        }
+    }
+
     private float getChildHealthBonus() {
         return 15.0F + this.random.nextInt(8) + this.random.nextInt(9);
     }
@@ -1364,6 +1356,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     public static boolean isHorseArmor(int var0) {
         return var0 == Item.IRON_HORSE_ARMOR.id || var0 == Item.GOLDEN_HORSE_ARMOR.id || var0 == Item.DIAMOND_HORSE_ARMOR.id;
+    }
+
+    @Override
+    public boolean isClimbing() {
+        return false;
     }
 }
 

@@ -22,11 +22,13 @@ public class EditWorldScreenHelper {
     int difficulty = 0;
     int gameMode = 0;
 
-    public EditWorldScreenHelper(int var1, int var2, int var3, int var4) {
+    public EditWorldScreenHelper(int var1, int var2, int var3, int var4, int var5, int var6) {
         this.width = var1;
         this.height = var2;
         this.x = var3;
         this.y = var4;
+        this.difficulty = var5;
+        this.gameMode = var6;
         this.createButtons();
     }
 
@@ -39,10 +41,10 @@ public class EditWorldScreenHelper {
     private void populateTranslationArrays() {
         Language var1 = Language.getInstance();
         this.difficultyNameTranslations = new String[]{
-            var1.translate("options.difficulty.normal"),
-            var1.translate("options.difficulty.hard"),
             var1.translate("options.difficulty.peaceful"),
-            var1.translate("options.difficulty.easy")
+            var1.translate("options.difficulty.easy"),
+            var1.translate("options.difficulty.normal"),
+            var1.translate("options.difficulty.hard")
         };
         this.gamemodeNameTranslations = new String[]{
             var1.translate("mco.gameMode.survival"), var1.translate("mco.gameMode.creative"), var1.translate("mco.gameMode.adventure")

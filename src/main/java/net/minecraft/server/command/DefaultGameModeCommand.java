@@ -4,6 +4,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class DefaultGameModeCommand extends GameModeCommand {
@@ -30,7 +31,14 @@ public class DefaultGameModeCommand extends GameModeCommand {
     }
 
     protected void setDefault(WorldSettings__GameMode var1) {
-        MinecraftServer.getInstance().setDefaultGameMode(var1);
+        MinecraftServer var2 = MinecraftServer.getInstance();
+        var2.setDefaultGameMode(var1);
+        if (var2.shouldForceGameMode()) {
+            for (ServerPlayerEntity var4 : MinecraftServer.getInstance().getPlayerManager().players) {
+                var4.setGameMode(var1);
+                var4.fallDistance = 0.0F;
+            }
+        }
     }
 }
 

@@ -1378,19 +1378,21 @@ public class ClientNetworkHandler extends PacketHandler {
     @Override
     public void handleEntityAttributes(EntityAttributesPacket var1) {
         Entity var2 = this.getEntity(var1.getEntityId());
-        if (!(var2 instanceof LivingEntity)) {
-            throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + var2 + ")");
-        }
-
-        ReadOnlyEntityAttributeContainer var3 = (ReadOnlyEntityAttributeContainer)((LivingEntity)var2).getAttributes();
-
-        for (Entry var5 : var1.getEntries().entrySet()) {
-            ReadOnlyEntityAttributeInstance var6 = var3.get((String)var5.getKey());
-            if (var6 == null) {
-                var6 = var3.register(new RangedEntityAttribute((String)var5.getKey(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+        if (var2 != null) {
+            if (!(var2 instanceof LivingEntity)) {
+                throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + var2 + ")");
             }
 
-            var6.set((Double)var5.getValue());
+            ReadOnlyEntityAttributeContainer var3 = (ReadOnlyEntityAttributeContainer)((LivingEntity)var2).getAttributes();
+
+            for (Entry var5 : var1.getEntries().entrySet()) {
+                ReadOnlyEntityAttributeInstance var6 = var3.get((String)var5.getKey());
+                if (var6 == null) {
+                    var6 = var3.register(new RangedEntityAttribute((String)var5.getKey(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+                }
+
+                var6.set((Double)var5.getValue());
+            }
         }
     }
 

@@ -30,45 +30,47 @@ public class RealmsServerLoginTask extends RealmsTask {
         RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
         boolean var2 = false;
         boolean var3 = false;
-        ServerAdressValueObject var4 = null;
+        int var4 = 5;
+        ServerAdressValueObject var5 = null;
 
-        for (int var5 = 0; var5 < 10 && !this.isCancelled(); var5++) {
+        for (int var6 = 0; var6 < 10 && !this.isCancelled(); var6++) {
             try {
-                var4 = var1.joinWorld(this.server.id);
+                var5 = var1.joinWorld(this.server.id);
                 var2 = true;
-            } catch (RetryOperationException var7) {
-            } catch (RealmsException var8) {
+            } catch (RetryOperationException var8) {
+                var4 = var8.retryAfterAmountInSeconds;
+            } catch (RealmsException var9) {
                 var3 = true;
-                this.setMessage(var8.getLocalizedMessage());
+                this.setMessage(var9.getLocalizedMessage());
                 break;
-            } catch (IOException var9) {
-            } catch (Exception var10) {
+            } catch (IOException var10) {
+            } catch (Exception var11) {
                 var3 = true;
-                this.setMessage(var10.getLocalizedMessage());
+                this.setMessage(var11.getLocalizedMessage());
             }
 
             if (var2) {
                 break;
             }
 
-            this.waitUntilRetry();
+            this.waitUntilRetry(var4);
         }
 
         if (!this.isCancelled() && !var3) {
             if (var2) {
-                ServerAddress var11 = ServerAddress.parse(var4.serverAddress);
-                this.login(var11.getAddress(), var11.getPort());
+                ServerAddress var12 = ServerAddress.parse(var5.serverAddress);
+                this.login(var12.getAddress(), var12.getPort());
             } else {
                 this.getMinecraft().openScreen(this.screen);
             }
         }
     }
 
-    private void waitUntilRetry() {
+    private void waitUntilRetry(int var1) {
         try {
-            Thread.sleep(5000L);
-        } catch (InterruptedException var2) {
-            System.err.println(var2);
+            Thread.sleep(var1 * 1000);
+        } catch (InterruptedException var3) {
+            System.err.println(var3);
         }
     }
 

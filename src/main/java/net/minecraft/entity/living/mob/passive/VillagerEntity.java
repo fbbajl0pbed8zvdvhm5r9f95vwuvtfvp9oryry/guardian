@@ -216,17 +216,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.villager.default";
+        return this.hasCustomer() ? "mob.villager.haggle" : "mob.villager.idle";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.villager.defaulthurt";
+        return "mob.villager.hit";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.villager.defaultdeath";
+        return "mob.villager.death";
     }
 
     public void setProfession(int var1) {
@@ -310,6 +310,8 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     public void trade(TradeOffer var1) {
         var1.use();
+        this.ambientSoundDelay = -this.getAmbientSoundInterval();
+        this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
         if (var1.matchesPaymentItems((TradeOffer)this.traderOffers.get(this.traderOffers.size() - 1))) {
             this.levelUpCountdown = 40;
             this.levelUp = true;
@@ -322,6 +324,18 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
         if (var1.getPrimaryPayment().id == Item.EMERALD.id) {
             this.riches = this.riches + var1.getPrimaryPayment().size;
+        }
+    }
+
+    @Override
+    public void updateOffer(ItemStack var1) {
+        if (!this.world.isMultiplayer && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
+            this.ambientSoundDelay = -this.getAmbientSoundInterval();
+            if (var1 != null) {
+                this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
+            } else {
+                this.playSound("mob.villager.no", this.getSoundVolume(), this.getSoundPitch());
+            }
         }
     }
 
@@ -468,15 +482,15 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setOffers(TradeOffers var1) {
+    }
+
     private static void addBuyTradeOffer(TradeOffers var0, int var1, Random var2, float var3) {
         if (var2.nextFloat() < var3) {
             var0.add(new TradeOffer(makeTradeItem(var1, var2), Item.EMERALD));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setOffers(TradeOffers var1) {
     }
 
     private static ItemStack makeTradeItem(int var0, Random var1) {
@@ -522,6 +536,13 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
+    @Override
+    public EntityData initialize(EntityData var1) {
+        super.initialize(var1);
+        this.setProfession(this.world.random.nextInt(5));
+        return var1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -553,13 +574,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                     var7
                 );
         }
-    }
-
-    @Override
-    public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
-        this.setProfession(this.world.random.nextInt(5));
-        return var1;
     }
 
     public void setConvertedZombie() {

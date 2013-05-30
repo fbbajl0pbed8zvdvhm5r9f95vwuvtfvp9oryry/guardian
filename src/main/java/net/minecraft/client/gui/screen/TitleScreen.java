@@ -415,7 +415,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w21b";
+        String var9 = "Minecraft 13w22a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

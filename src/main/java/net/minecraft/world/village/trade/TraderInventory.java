@@ -156,6 +156,8 @@ public class TraderInventory implements Inventory {
                 }
             }
         }
+
+        this.trader.updateOffer(this.getItem(2));
     }
 
     public TradeOffer getOffer() {

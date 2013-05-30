@@ -48,6 +48,10 @@ public abstract class AbstractTexturePack implements TexturePack {
         try {
             var1 = this.getResource("pack.png", false);
             BufferedImage var2 = ImageIO.read(var1);
+            if (var2 == null) {
+                throw new IOException("iconImage is null, image is somehow bad and API spec doesn't cover this!");
+            }
+
             int var3 = var2.getWidth();
             int var4 = var2.getHeight();
             this.icon = new DynamicTexture(var3, var4);

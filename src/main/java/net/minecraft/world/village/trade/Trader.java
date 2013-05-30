@@ -3,6 +3,7 @@ package net.minecraft.world.village.trade;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 
 public interface Trader {
     void setCustomer(PlayerEntity playerEntity);
@@ -15,5 +16,7 @@ public interface Trader {
     void setOffers(TradeOffers tradeOffers);
 
     void trade(TradeOffer tradeOffer);
+
+    void updateOffer(ItemStack itemStack);
 }
 
