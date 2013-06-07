@@ -34,6 +34,10 @@ public class LookAtEntityGoal extends Goal {
             return false;
         }
 
+        if (this.mob.getAttackTarget() != null) {
+            this.targetEntity = this.mob.getAttackTarget();
+        }
+
         if (this.tagetType == PlayerEntity.class) {
             this.targetEntity = this.mob.world.getNearestPlayer(this.mob, this.range);
         } else {

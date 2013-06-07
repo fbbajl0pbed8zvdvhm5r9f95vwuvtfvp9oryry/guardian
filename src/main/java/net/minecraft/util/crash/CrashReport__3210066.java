@@ -68,15 +68,15 @@ class CrashReport__3210066 implements Callable {
                         var6.put(var12, 1);
                     }
 
-                    if (var7 != var12 && var7.length() > 0) {
+                    if (!var7.equals(var12) && var7.length() > 0) {
                         var1.append("], ");
                     }
 
-                    if (!var4 && var7 == var12) {
+                    if (!var4 && var7.equals(var12)) {
                         var1.append(", ");
                     }
 
-                    if (var7 != var12) {
+                    if (!var7.equals(var12)) {
                         var1.append("[");
                         var1.append(var12);
                         var1.append(".");

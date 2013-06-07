@@ -57,13 +57,17 @@ class BackupScreen__InviteList extends RealmsListWidget {
         ServerDataValueObject var6 = (ServerDataValueObject)BackupScreen.m_0072414(this.f_9214797).get(var1);
         this.f_9214797
             .drawString(
-                BackupScreen.m_1964775(this.f_9214797), this.m_8217868(System.currentTimeMillis() - var6.lastModified.getTime()), var2 + 2, var3 + 1, 16777215
+                BackupScreen.m_1964775(this.f_9214797),
+                "Backup (" + this.m_8217868(System.currentTimeMillis() - var6.lastModified.getTime()) + ")",
+                var2 + 2,
+                var3 + 1,
+                16777215
             );
         this.f_9214797.drawString(BackupScreen.m_0995707(this.f_9214797), this.getBackupDate(var6.lastModified), var2 + 2, var3 + 12, 7105644);
     }
 
     private String getBackupDate(Date var1) {
-        return DateFormat.getDateTimeInstance(2, 2).format(var1);
+        return DateFormat.getDateTimeInstance(3, 3).format(var1);
     }
 
     private String m_8217868(Long var1) {

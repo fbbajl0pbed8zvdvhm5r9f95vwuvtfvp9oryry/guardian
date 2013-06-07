@@ -20,6 +20,7 @@ import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
 import net.minecraft.server.command.SeedCommand;
 import net.minecraft.server.command.SpawnPointCommand;
+import net.minecraft.server.command.SpreadPlayersCommand;
 import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TestForCommand;
 import net.minecraft.server.command.TimeCommand;
@@ -70,6 +71,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new GameRuleCommand());
         this.register(new ClearCommand());
         this.register(new TestForCommand());
+        this.register(new SpreadPlayersCommand());
         this.register(new ScoreboardCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());

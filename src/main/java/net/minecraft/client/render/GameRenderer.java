@@ -745,10 +745,6 @@ public class GameRenderer {
                     var11.add("Screen size", new GameRenderer__1732445(this, var13));
                     throw new CrashException(var10);
                 }
-
-                if (this.minecraft.screen != null && this.minecraft.screen.particlesGui != null) {
-                    this.minecraft.screen.particlesGui.render(var1);
-                }
             }
         }
     }

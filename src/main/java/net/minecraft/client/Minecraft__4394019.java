@@ -11,7 +11,7 @@ class Minecraft__4394019 implements Callable {
     }
 
     public String call() {
-        return this.f_2048459.screen.getClass().getCanonicalName();
+        return Minecraft.m_1798673(this.f_2048459);
     }
 }
 

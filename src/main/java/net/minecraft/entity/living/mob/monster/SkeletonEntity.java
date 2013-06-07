@@ -49,7 +49,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 0, true));
         if (var1 != null && !var1.isMultiplayer) {
             this.updateAttackType();
         }

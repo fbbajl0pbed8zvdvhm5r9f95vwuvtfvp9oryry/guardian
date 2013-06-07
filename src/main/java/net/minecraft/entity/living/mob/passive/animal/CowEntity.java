@@ -95,8 +95,8 @@ public class CowEntity extends AnimalEntity {
     @Override
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.id == Item.BUCKET.id) {
-            if (--var2.size <= 0) {
+        if (var2 != null && var2.id == Item.BUCKET.id && !var1.abilities.creativeMode) {
+            if (var2.size-- == 1) {
                 var1.inventory.setItem(var1.inventory.selectedSlot, new ItemStack(Item.MILK_BUCKET));
             } else if (!var1.inventory.addItem(new ItemStack(Item.MILK_BUCKET))) {
                 var1.dropItem(new ItemStack(Item.MILK_BUCKET.id, 1, 0));

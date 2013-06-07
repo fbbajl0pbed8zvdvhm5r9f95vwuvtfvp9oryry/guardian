@@ -3,29 +3,30 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.Tameable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.StringUtils;
 
 public abstract class TrackTargetGoal extends Goal {
     protected PathFinderMobEntity mob;
-    protected float range;
     protected boolean checkVisibility;
     private boolean checkCanNavigate;
     private int canNavigateFlag = 0;
     private int checkCanNavigateCooldown = 0;
     private int timeWithoutVisibility = 0;
 
-    public TrackTargetGoal(PathFinderMobEntity var1, float var2, boolean var3) {
-        this(var1, var2, var3, false);
+    public TrackTargetGoal(PathFinderMobEntity var1, boolean var2) {
+        this(var1, var2, false);
     }
 
-    public TrackTargetGoal(PathFinderMobEntity var1, float var2, boolean var3, boolean var4) {
+    public TrackTargetGoal(PathFinderMobEntity var1, boolean var2, boolean var3) {
         this.mob = var1;
-        this.range = var2;
-        this.checkVisibility = var3;
-        this.checkCanNavigate = var4;
+        this.checkVisibility = var2;
+        this.checkCanNavigate = var3;
     }
 
     @Override
@@ -39,7 +40,8 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (this.mob.squaredDistanceTo(var1) > this.range * this.range) {
+        double var2 = this.getFollowRange();
+        if (this.mob.squaredDistanceTo(var1) > var2 * var2) {
             return false;
         }
 
@@ -52,6 +54,11 @@ public abstract class TrackTargetGoal extends Goal {
         }
 
         return true;
+    }
+
+    protected double getFollowRange() {
+        EntityAttributeInstance var1 = this.mob.getAttribute(EntityAttributes.FOLLOW_RANGE);
+        return var1 == null ? 16.0 : var1.get();
     }
 
     @Override
@@ -83,12 +90,12 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (this.mob instanceof TameableEntity && ((TameableEntity)this.mob).isTamed()) {
-            if (var1 instanceof TameableEntity && ((TameableEntity)var1).isTamed()) {
+        if (this.mob instanceof Tameable && StringUtils.isNotEmpty(((Tameable)this.mob).getOwnerName())) {
+            if (var1 instanceof Tameable && ((Tameable)this.mob).getOwnerName().equals(((Tameable)var1).getOwnerName())) {
                 return false;
             }
 
-            if (var1 == ((TameableEntity)this.mob).getOwner()) {
+            if (var1 == ((Tameable)this.mob).getOwner()) {
                 return false;
             }
         } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {

@@ -9,6 +9,7 @@ import net.minecraft.client.Session;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
+import net.minecraft.client.realms.dto.WorldTemplateValueObject;
 import net.minecraft.client.realms.request.Cookie;
 import net.minecraft.client.realms.request.RealmsRequest;
 import net.minecraft.client.realms.request.RealmsRequestException;
@@ -45,16 +46,17 @@ public class RealmsClient {
 
     public void getWorldByTemplate(String var1, String var2, String var3, String var4) {
         StringBuilder var5 = new StringBuilder();
-        var5.append(realmsApiUrl).append("worlds").append("/$NAME/$LOCATION_ID".replace("$NAME", this.encode(var1)).replace("$LOCATION_ID", var3));
+        var5.append(realmsApiUrl).append("worlds").append("/$NAME/$LOCATION_ID".replace("$NAME", this.encode(var1)));
         HashMap var6 = new HashMap();
         if (var2 != null && !var2.trim().equals("")) {
             var6.put("motd", var2);
         }
 
-        if (var4 != null && !var4.equals("")) {
-            var6.put("seed", var4);
+        if (var3 != null && !var3.equals("")) {
+            var6.put("seed", var3);
         }
 
+        var6.put("template", var4);
         if (!var6.isEmpty()) {
             boolean var7 = true;
 
@@ -118,6 +120,12 @@ public class RealmsClient {
         this.execute(RealmsRequest.put(var4, ""));
     }
 
+    public WorldTemplateValueObject getTemplates() {
+        String var1 = realmsApiUrl + "worlds" + "/templates";
+        String var2 = this.execute(RealmsRequest.get(var1));
+        return WorldTemplateValueObject.getTemplateList(var2);
+    }
+
     public Boolean open(long var1) {
         String var3 = realmsApiUrl + "worlds" + "/$WORLD_ID/open".replace("$WORLD_ID", String.valueOf(var1));
         String var4 = this.execute(RealmsRequest.put(var3, ""));
@@ -135,6 +143,17 @@ public class RealmsClient {
         var4.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(var1)));
         if (var3 != null && var3.length() > 0) {
             var4.append("?seed=").append(this.encode(var3));
+        }
+
+        String var5 = this.execute(RealmsRequest.put(var4.toString(), "", 30000, 80000));
+        return Boolean.valueOf(var5);
+    }
+
+    public Boolean setTemplate(long var1, String var3) {
+        StringBuilder var4 = new StringBuilder();
+        var4.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(var1)));
+        if (var3 != null) {
+            var4.append("?template=").append(var3);
         }
 
         String var5 = this.execute(RealmsRequest.put(var4.toString(), "", 30000, 80000));

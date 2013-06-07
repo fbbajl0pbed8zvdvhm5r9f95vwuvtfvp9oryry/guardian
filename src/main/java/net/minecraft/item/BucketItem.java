@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -109,8 +108,6 @@ public class BucketItem extends Item {
                     return new ItemStack(Item.BUCKET);
                 }
             }
-        } else if (this.liquid == 0 && var5.entity instanceof CowEntity) {
-            return new ItemStack(Item.MILK_BUCKET);
         }
 
         return var1;

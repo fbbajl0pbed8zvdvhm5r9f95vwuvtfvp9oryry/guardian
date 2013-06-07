@@ -47,12 +47,12 @@ public class EditWorldScreenHelper {
             var1.translate("options.difficulty.hard")
         };
         this.gamemodeNameTranslations = new String[]{
-            var1.translate("mco.gameMode.survival"), var1.translate("mco.gameMode.creative"), var1.translate("mco.gameMode.adventure")
+            var1.translate("selectWorld.gameMode.survival"), var1.translate("selectWorld.gameMode.creative"), var1.translate("selectWorld.gameMode.adventure")
         };
         this.gamemodeDescriptionTranslations = new String[][]{
-            {var1.translate("mco.gameMode.survival.line1"), var1.translate("mco.gameMode.survival.line2")},
-            {var1.translate("mco.gameMode.creative.line1"), var1.translate("mco.gameMode.creative.line2")},
-            {var1.translate("mco.gameMode.adventure.line1"), var1.translate("mco.gameMode.adventure.line2")}
+            {var1.translate("selectWorld.gameMode.survival.line1"), var1.translate("selectWorld.gameMode.survival.line2")},
+            {var1.translate("selectWorld.gameMode.creative.line1"), var1.translate("selectWorld.gameMode.creative.line2")},
+            {var1.translate("selectWorld.gameMode.adventure.line1"), var1.translate("selectWorld.gameMode.adventure.line2")}
         };
     }
 
@@ -64,7 +64,7 @@ public class EditWorldScreenHelper {
 
     private String getTranslatedGameMode() {
         Language var1 = Language.getInstance();
-        String var2 = var1.translate("mco.gameMode");
+        String var2 = var1.translate("selectWorld.gameMode");
         return var2 + ": " + this.gamemodeNameTranslations[this.gameMode];
     }
 

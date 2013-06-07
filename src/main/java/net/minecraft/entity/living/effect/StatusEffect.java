@@ -114,7 +114,7 @@ public class StatusEffect {
                 var1.takeDamage(DamageSource.MAGIC, 6 << var2);
             }
         } else {
-            var1.heal(6 << var2);
+            var1.heal(4 << var2);
         }
     }
 
@@ -139,7 +139,10 @@ public class StatusEffect {
     }
 
     public boolean shouldApply(int var1, int var2) {
-        if (this.id == REGENERATION.id || this.id == POISON.id) {
+        if (this.id == REGENERATION.id) {
+            int var5 = 50 >> var2;
+            return var5 > 0 ? var1 % var5 == 0 : true;
+        } else if (this.id == POISON.id) {
             int var4 = 25 >> var2;
             return var4 > 0 ? var1 % var4 == 0 : true;
         } else if (this.id == WITHER.id) {

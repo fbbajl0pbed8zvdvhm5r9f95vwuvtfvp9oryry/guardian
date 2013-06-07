@@ -48,7 +48,7 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 16.0F, 0, false, true, Monster.FILTER));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal(this, MobEntity.class, 0, false, true, Monster.FILTER));
     }
 
     @Override

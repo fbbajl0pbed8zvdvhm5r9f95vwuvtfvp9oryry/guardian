@@ -1,9 +1,12 @@
 package net.minecraft.server.command;
 
+import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.handler.CommandListener;
@@ -57,9 +60,39 @@ public abstract class AbstractCommand implements Command {
 
     public static double parseDouble(CommandSource var0, String var1) {
         try {
-            return Double.parseDouble(var1);
-        } catch (NumberFormatException var3) {
+            double var2 = Double.parseDouble(var1);
+            if (!Doubles.isFinite(var2)) {
+                throw new InvalidNumberException("commands.generic.double.invalid", var1);
+            } else {
+                return var2;
+            }
+        } catch (NumberFormatException var4) {
             throw new InvalidNumberException("commands.generic.double.invalid", var1);
+        }
+    }
+
+    public static double parseDouble(CommandSource var0, String var1, double var2) {
+        return parseDouble(var0, var1, var2, Double.MAX_VALUE);
+    }
+
+    public static double parseDouble(CommandSource var0, String var1, double var2, double var4) {
+        double var6 = parseDouble(var0, var1);
+        if (var6 < var2) {
+            throw new InvalidNumberException("commands.generic.double.tooSmall", var6, var2);
+        } else if (var6 > var4) {
+            throw new InvalidNumberException("commands.generic.double.tooBig", var6, var4);
+        } else {
+            return var6;
+        }
+    }
+
+    public static boolean parseBoolean(CommandSource var0, String var1) {
+        if (var1.equals("true") || var1.equals("1")) {
+            return true;
+        } else if (!var1.equals("false") && !var1.equals("0")) {
+            throw new CommandException("commands.generic.boolean.invalid", var1);
+        } else {
+            return false;
         }
     }
 
@@ -124,6 +157,42 @@ public abstract class AbstractCommand implements Command {
         return var4.toString();
     }
 
+    public static double parseCoordinate(CommandSource var0, double var1, String var3) {
+        return parseCoordinate(var0, var1, var3, -30000000, 30000000);
+    }
+
+    public static double parseCoordinate(CommandSource var0, double var1, String var3, int var4, int var5) {
+        boolean var6 = var3.startsWith("~");
+        if (var6 && Double.isNaN(var1)) {
+            throw new InvalidNumberException("commands.generic.num.invalid", var1);
+        }
+
+        double var7 = var6 ? var1 : 0.0;
+        if (!var6 || var3.length() > 1) {
+            boolean var9 = var3.contains(".");
+            if (var6) {
+                var3 = var3.substring(1);
+            }
+
+            var7 += parseDouble(var0, var3);
+            if (!var9 && !var6) {
+                var7 += 0.5;
+            }
+        }
+
+        if (var4 != 0 || var5 != 0) {
+            if (var7 < var4) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", var7, var4);
+            }
+
+            if (var7 > var5) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", var7, var5);
+            }
+        }
+
+        return var7;
+    }
+
     public static String listArgs(Object[] var0) {
         StringBuilder var1 = new StringBuilder();
 
@@ -144,7 +213,18 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static String listArgs(Collection var0) {
-        return listArgs(var0.toArray(new String[0]));
+        return listArgs(var0.toArray(new String[var0.size()]));
+    }
+
+    public static String listNames(Collection var0) {
+        String[] var1 = new String[var0.size()];
+        int var2 = 0;
+
+        for (LivingEntity var4 : var0) {
+            var1[var2++] = var4.getDisplayName();
+        }
+
+        return listArgs(var1);
     }
 
     public static boolean doesStringStartWith(String var0, String var1) {
