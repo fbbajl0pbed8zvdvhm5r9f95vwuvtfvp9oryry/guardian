@@ -10,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.gui.ParticlesGui;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -29,7 +28,6 @@ public class Screen extends GuiElement {
     protected List buttons = new ArrayList();
     public boolean passEvents = false;
     protected TextRenderer textRenderer;
-    public ParticlesGui particlesGui;
     private ButtonWidget lastClickedButton = null;
     private int lastButton = 0;
     private long lastUpdateTime = 0L;
@@ -96,7 +94,6 @@ public class Screen extends GuiElement {
     }
 
     public void init(Minecraft var1, int var2, int var3) {
-        this.particlesGui = new ParticlesGui(var1);
         this.minecraft = var1;
         this.textRenderer = var1.textRenderer;
         this.width = var2;

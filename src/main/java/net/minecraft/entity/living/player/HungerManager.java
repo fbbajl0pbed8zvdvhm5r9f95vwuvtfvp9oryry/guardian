@@ -40,10 +40,11 @@ public class HungerManager {
             }
         }
 
-        if (this.foodLevel >= 18 && var1.needsHealing()) {
+        if (var1.world.getGameRules().getBoolean("naturalRegeneration") && this.foodLevel >= 18 && var1.needsHealing()) {
             this.starvationTimer++;
             if (this.starvationTimer >= 80) {
                 var1.heal(1.0F);
+                this.addExhaustion(3.0F);
                 this.starvationTimer = 0;
             }
         } else if (this.foodLevel <= 0) {

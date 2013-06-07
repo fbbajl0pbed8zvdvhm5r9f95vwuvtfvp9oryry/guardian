@@ -64,6 +64,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
+import org.apache.commons.lang3.StringUtils;
 
 public class ServerPlayNetworkHandler extends PacketHandler {
     public final Connection connection;
@@ -533,7 +534,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             if (var2.length() > 100) {
                 this.disconnect("Chat message too long");
             } else {
-                var2 = var2.trim();
+                var2 = StringUtils.normalizeSpace(var2);
 
                 for (int var3 = 0; var3 < var2.length(); var3++) {
                     if (!SharedConstants.isValidChatChar(var2.charAt(var3))) {

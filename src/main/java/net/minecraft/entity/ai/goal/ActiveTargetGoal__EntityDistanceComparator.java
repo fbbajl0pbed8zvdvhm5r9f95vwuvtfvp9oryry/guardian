@@ -4,11 +4,10 @@ import java.util.Comparator;
 import net.minecraft.entity.Entity;
 
 public class ActiveTargetGoal__EntityDistanceComparator implements Comparator {
-    private Entity entity;
+    private final Entity entity;
 
-    public ActiveTargetGoal__EntityDistanceComparator(ActiveTargetGoal var1, Entity var2) {
-        this.f_16185569 = var1;
-        this.entity = var2;
+    public ActiveTargetGoal__EntityDistanceComparator(Entity var1) {
+        this.entity = var1;
     }
 
     public int compare(Entity var1, Entity var2) {

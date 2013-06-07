@@ -118,9 +118,10 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.QUARTZ_STAIRS, 4), "#  ", "## ", "###", '#', Block.QUARTZ_BLOCK);
         this.registerShaped(new ItemStack(Item.PAINTING, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Block.WOOL);
         this.registerShaped(new ItemStack(Item.ITEM_FRAME, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Item.LEATHER);
-        this.registerShaped(new ItemStack(Item.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.APPLE);
+        this.registerShaped(new ItemStack(Item.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Item.GOLD_INGOT, 'X', Item.APPLE);
         this.registerShaped(new ItemStack(Item.GOLDEN_APPLE, 1, 1), "###", "#X#", "###", '#', Block.GOLD_BLOCK, 'X', Item.APPLE);
         this.registerShaped(new ItemStack(Item.GOLDEN_CARROT, 1, 0), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.CARROT);
+        this.registerShaped(new ItemStack(Item.SPECKLED_MELON, 1), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.MELON);
         this.registerShaped(new ItemStack(Block.LEVER, 1), "X", "#", '#', Block.COBBLESTONE, 'X', Item.STICK);
         this.registerShaped(new ItemStack(Block.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Block.PLANKS, 'S', Item.STICK, 'I', Item.IRON_INGOT);
         this.registerShaped(new ItemStack(Block.REDSTONE_TORCH, 1), "X", "#", '#', Item.STICK, 'X', Item.REDSTONE);

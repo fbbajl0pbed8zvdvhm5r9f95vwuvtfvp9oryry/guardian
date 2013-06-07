@@ -9,7 +9,7 @@ public class RevengeGoal extends TrackTargetGoal {
     LivingEntity attacker;
 
     public RevengeGoal(PathFinderMobEntity var1, boolean var2) {
-        super(var1, 16.0F, false);
+        super(var1, false);
         this.callOthersForRevenge = var2;
         this.setControls(1);
     }
@@ -24,16 +24,16 @@ public class RevengeGoal extends TrackTargetGoal {
         this.mob.setAttackTarget(this.mob.getAttacker());
         this.attacker = this.mob.getAttacker();
         if (this.callOthersForRevenge) {
-            for (PathFinderMobEntity var3 : this.mob
+            double var1 = this.getFollowRange();
+
+            for (PathFinderMobEntity var5 : this.mob
                 .world
                 .getEntitiesOfType(
                     this.mob.getClass(),
-                    Box.getPool()
-                        .create(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)
-                        .grown(this.range, 10.0, this.range)
+                    Box.getPool().create(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(var1, 10.0, var1)
                 )) {
-                if (this.mob != var3 && var3.getAttackTarget() == null) {
-                    var3.setAttackTarget(this.mob.getAttacker());
+                if (this.mob != var5 && var5.getAttackTarget() == null) {
+                    var5.setAttackTarget(this.mob.getAttacker());
                 }
             }
         }

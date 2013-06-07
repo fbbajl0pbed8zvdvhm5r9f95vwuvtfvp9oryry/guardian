@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.dto.ServerInfoValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
 import net.minecraft.locale.Language;
 
@@ -14,14 +15,14 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
     private final String worldName;
     private final String motd;
     private final String location;
-    private final String f_65370809;
+    private final ServerInfoValueObject serverInfo;
 
-    public CreateRealmsServerScreen__CreateWorldTask(CreateRealmsServerScreen var1, String var2, String var3, String var4, String var5) {
+    public CreateRealmsServerScreen__CreateWorldTask(CreateRealmsServerScreen var1, String var2, String var3, String var4, ServerInfoValueObject var5) {
         this.f_60848643 = var1;
         this.worldName = var2;
         this.motd = var3;
         this.location = var4;
-        this.f_65370809 = var5;
+        this.serverInfo = var5;
     }
 
     @Override
@@ -31,7 +32,12 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
         RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_14083552(this.f_60848643).getSession());
 
         try {
-            var2.getWorldByTemplate(this.worldName, this.motd, this.location, this.f_65370809);
+            if (this.serverInfo != null) {
+                var2.getWorldByTemplate(this.worldName, this.motd, this.location, this.serverInfo.serverId);
+            } else {
+                var2.getWorldByTemplate(this.worldName, this.motd, this.location, "-1");
+            }
+
             CreateRealmsServerScreen.m_70663374(this.f_60848643).openScreen(CreateRealmsServerScreen.m_91082921(this.f_60848643));
         } catch (RealmsException var4) {
             this.setMessage(var4.error);

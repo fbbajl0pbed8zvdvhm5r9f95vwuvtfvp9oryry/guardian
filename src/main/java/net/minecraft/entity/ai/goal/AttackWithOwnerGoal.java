@@ -8,7 +8,7 @@ public class AttackWithOwnerGoal extends TrackTargetGoal {
     LivingEntity targetEntity;
 
     public AttackWithOwnerGoal(TameableEntity var1) {
-        super(var1, 32.0F, false);
+        super(var1, false);
         this.pet = var1;
         this.setControls(1);
     }

@@ -2,35 +2,32 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 
 public class ActiveTargetGoal extends TrackTargetGoal {
-    LivingEntity target;
-    Class targetType;
-    int chanceToStartGoal;
+    private final Class targetType;
+    private final int chanceToStartGoal;
+    private final ActiveTargetGoal__EntityDistanceComparator comparator;
     private final EntityFilter targetFilter;
-    private ActiveTargetGoal__EntityDistanceComparator comparator;
+    private LivingEntity target;
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, float var3, int var4, boolean var5) {
-        this(var1, var2, var3, var4, var5, false);
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, int var3, boolean var4) {
+        this(var1, var2, var3, var4, false);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6) {
-        this(var1, var2, var3, var4, var5, var6, null);
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, int var3, boolean var4, boolean var5) {
+        this(var1, var2, var3, var4, var5, null);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, float var3, int var4, boolean var5, boolean var6, EntityFilter var7) {
-        super(var1, var3, var5, var6);
+    public ActiveTargetGoal(PathFinderMobEntity var1, Class var2, int var3, boolean var4, boolean var5, EntityFilter var6) {
+        super(var1, var4, var5);
         this.targetType = var2;
-        this.range = var3;
-        this.chanceToStartGoal = var4;
-        this.comparator = new ActiveTargetGoal__EntityDistanceComparator(this, var1);
-        this.targetFilter = var7;
+        this.chanceToStartGoal = var3;
+        this.comparator = new ActiveTargetGoal__EntityDistanceComparator(var1);
         this.setControls(1);
+        this.targetFilter = new ActiveTargetGoal__87413105(this, var6);
     }
 
     @Override
@@ -39,26 +36,15 @@ public class ActiveTargetGoal extends TrackTargetGoal {
             return false;
         }
 
-        if (this.targetType == PlayerEntity.class) {
-            PlayerEntity var1 = this.mob.world.getNearestPlayerToAttack(this.mob, this.range);
-            if (this.canTarget(var1, false)) {
-                this.target = var1;
-                return true;
-            }
-        } else {
-            List var5 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(this.range, 4.0, this.range), this.targetFilter);
-            Collections.sort(var5, this.comparator);
-
-            for (Entity var3 : var5) {
-                LivingEntity var4 = (LivingEntity)var3;
-                if (this.canTarget(var4, false)) {
-                    this.target = var4;
-                    return true;
-                }
-            }
+        double var1 = this.getFollowRange();
+        List var3 = this.mob.world.getEntitiesOfType(this.targetType, this.mob.shape.grown(var1, 4.0, var1), this.targetFilter);
+        Collections.sort(var3, this.comparator);
+        if (var3.isEmpty()) {
+            return false;
         }
 
-        return false;
+        this.target = (LivingEntity)var3.get(0);
+        return true;
     }
 
     @Override

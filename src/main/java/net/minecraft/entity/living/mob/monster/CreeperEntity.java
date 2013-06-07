@@ -37,7 +37,7 @@ public class CreeperEntity extends MonsterEntity {
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
-        this.targetSelector.addGoal(1, new ActiveTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        this.targetSelector.addGoal(1, new ActiveTargetGoal(this, PlayerEntity.class, 0, true));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
     }
 

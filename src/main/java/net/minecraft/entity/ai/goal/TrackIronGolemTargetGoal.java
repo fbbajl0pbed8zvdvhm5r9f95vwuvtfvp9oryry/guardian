@@ -9,7 +9,7 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     LivingEntity target;
 
     public TrackIronGolemTargetGoal(IronGolemEntity var1) {
-        super(var1, 16.0F, false, true);
+        super(var1, false, true);
         this.golem = var1;
         this.setControls(1);
     }

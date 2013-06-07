@@ -35,7 +35,7 @@ public class SoundEventPacket extends Packet {
 
     @Override
     public void read(DataInput var1) {
-        this.name = readString(var1, 32);
+        this.name = readString(var1, 256);
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();

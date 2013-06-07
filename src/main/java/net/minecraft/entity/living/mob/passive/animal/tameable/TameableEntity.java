@@ -8,7 +8,7 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
-public abstract class TameableEntity extends AnimalEntity {
+public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected SitGoal sitGoal = new SitGoal(this);
 
     public TameableEntity(World var1) {
@@ -108,6 +108,7 @@ public abstract class TameableEntity extends AnimalEntity {
         }
     }
 
+    @Override
     public String getOwnerName() {
         return this.syncedData.getString(17);
     }

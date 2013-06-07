@@ -386,7 +386,7 @@ public abstract class LivingEntity extends Entity {
         this.damagedTimer = var1.getShort("HurtTime");
         this.deathTicks = var1.getShort("DeathTime");
         this.attackTimer = var1.getShort("AttackTime");
-        if (var1.contains("Attributes")) {
+        if (var1.contains("Attributes") && this.world != null && !this.world.isMultiplayer) {
             EntityAttributes.readNbt(this.getAttributes(), var1.getList("Attributes"), this.world == null ? null : this.world.getLogger());
         }
 

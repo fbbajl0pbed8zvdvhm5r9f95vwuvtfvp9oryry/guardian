@@ -843,7 +843,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
             return false;
         } else {
-            if (var2 != null) {
+            if (var2 != null && var2 == this.getItemInHand()) {
                 if (var2.size <= 0 && !this.abilities.creativeMode) {
                     this.clearItemInHand();
                 } else if (var2.size < var3.size && this.abilities.creativeMode) {
