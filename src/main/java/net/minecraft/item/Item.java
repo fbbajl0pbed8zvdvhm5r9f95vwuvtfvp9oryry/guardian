@@ -509,7 +509,7 @@ public class Item {
 
     static {
         WHEAT_SEEDS = new WheatSeedsItem(39, Block.WHEAT.id, Block.FARMLAND.id).setKey("seeds");
-        GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false).setAlwaysEdible().setStatusEffect(StatusEffect.REGENERATION.id, 5, 0, 1.0F).setKey("appleGold");
+        GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false).setAlwaysEdible().setStatusEffect(StatusEffect.REGENERATION.id, 10, 1, 1.0F).setKey("appleGold");
         WATER_BUCKET = new BucketItem(70, Block.FLOWING_WATER.id).setKey("bucketWater").setRecipeRemainder(BUCKET);
         LAVA_BUCKET = new BucketItem(71, Block.FLOWING_LAVA.id).setKey("bucketLava").setRecipeRemainder(BUCKET);
         PUMPKIN_SEEDS = new WheatSeedsItem(105, Block.PUMPKIN_STEM.id, Block.FARMLAND.id).setKey("seeds_pumpkin");

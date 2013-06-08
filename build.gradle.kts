@@ -32,7 +32,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
-    implementation("net.sf.jopt-simple:jopt-simple:4.4")
+    implementation("net.sf.jopt-simple:jopt-simple:4.5")
     implementation("com.paulscode:codecjorbis:20101023")
     implementation("com.paulscode:codecwav:20101023")
     implementation("com.paulscode:libraryjavasound:20101123")

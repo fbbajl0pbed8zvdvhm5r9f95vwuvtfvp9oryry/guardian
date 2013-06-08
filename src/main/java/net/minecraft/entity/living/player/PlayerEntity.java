@@ -799,6 +799,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             float var3 = this.getHealth();
             this.setHealth(this.getHealth() - var2);
             this.getDamageTracker().recordDamage(var1, var3, var2);
+            this.setAbsorption(this.getAbsorption() - var2);
         }
     }
 

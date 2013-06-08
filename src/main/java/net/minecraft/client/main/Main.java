@@ -7,6 +7,7 @@ import java.net.Proxy;
 import java.net.Proxy.Type;
 import java.util.List;
 import joptsimple.ArgumentAcceptingOptionSpec;
+import joptsimple.NonOptionArgumentSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import net.fabricmc.api.EnvType;
@@ -19,6 +20,7 @@ public class Main {
     public static void main(String[] var0) {
         System.setProperty("java.net.preferIPv4Stack", "true");
         OptionParser var1 = new OptionParser();
+        var1.allowsUnrecognizedOptions();
         var1.accepts("demo");
         var1.accepts("fullscreen");
         ArgumentAcceptingOptionSpec var2 = var1.accepts("server").withRequiredArg();
@@ -31,33 +33,34 @@ public class Main {
         ArgumentAcceptingOptionSpec var9 = var1.accepts("username").withRequiredArg().defaultsTo("Player" + Minecraft.getTime() % 1000L);
         ArgumentAcceptingOptionSpec var10 = var1.accepts("session").withRequiredArg();
         ArgumentAcceptingOptionSpec var11 = var1.accepts("version").withRequiredArg().required();
-        OptionSet var12 = var1.parse(var0);
-        List var13 = var12.nonOptionArguments();
-        String var14 = var12.valueOf(var5);
-        Proxy var15 = Proxy.NO_PROXY;
-        if (var14 != null) {
+        NonOptionArgumentSpec var12 = var1.nonOptions();
+        OptionSet var13 = var1.parse(var0);
+        List var14 = var13.valuesOf(var12);
+        String var15 = var13.valueOf(var5);
+        Proxy var16 = Proxy.NO_PROXY;
+        if (var15 != null) {
             try {
-                var15 = new Proxy(Type.SOCKS, new InetSocketAddress(var14, var12.valueOf(var6)));
-            } catch (Exception var21) {
+                var16 = new Proxy(Type.SOCKS, new InetSocketAddress(var15, var13.valueOf(var6)));
+            } catch (Exception var22) {
             }
         }
 
-        String var16 = var12.valueOf(var7);
-        String var17 = var12.valueOf(var8);
-        if (!var15.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var16) && isNotNullOrEmpty(var17)) {
-            Authenticator.setDefault(new Main__6394874(var16, var17));
+        String var17 = var13.valueOf(var7);
+        String var18 = var13.valueOf(var8);
+        if (!var16.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var17) && isNotNullOrEmpty(var18)) {
+            Authenticator.setDefault(new Main__6394874(var17, var18));
         }
 
-        Session var18 = new Session((String)var9.value(var12), (String)var10.value(var12));
-        Minecraft var19 = new Minecraft(var18, 854, 480, var12.has("fullscreen"), var12.has("demo"), var12.valueOf(var4), var15, var12.valueOf(var11));
-        String var20 = var12.valueOf(var2);
-        if (var20 != null) {
-            var19.setStartupServer(var20, var12.valueOf(var3));
+        Session var19 = new Session((String)var9.value(var13), (String)var10.value(var13));
+        Minecraft var20 = new Minecraft(var19, 854, 480, var13.has("fullscreen"), var13.has("demo"), var13.valueOf(var4), var16, var13.valueOf(var11));
+        String var21 = var13.valueOf(var2);
+        if (var21 != null) {
+            var20.setStartupServer(var21, var13.valueOf(var3));
         }
 
         Runtime.getRuntime().addShutdownHook(new Main__7711981());
         Thread.currentThread().setName("Minecraft main thread");
-        var19.run();
+        var20.run();
     }
 
     private static boolean isNotNullOrEmpty(String var0) {

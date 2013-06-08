@@ -54,7 +54,10 @@ public class StatusEffect {
         .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 2.0, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);
     public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setKey("potion.wither").setIcon(1, 2).setDurationMultiplier(0.25);
-    public static final StatusEffect f_1671420 = null;
+    public static final StatusEffect HEALTH_BOOST = new AbsorptionStatusEffect(21, false, 16284963)
+        .setKey("potion.healthBoost")
+        .setIcon(2, 2)
+        .addModifier(EntityAttributes.MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, 0);
     public static final StatusEffect f_6259213 = null;
     public static final StatusEffect f_1286878 = null;
     public static final StatusEffect f_7316943 = null;
@@ -210,11 +213,11 @@ public class StatusEffect {
         return this;
     }
 
-    public void removeModifiers(AbstractEntityAttributeContainer var1) {
-        for (Entry var3 : this.modifiers.entrySet()) {
-            EntityAttributeInstance var4 = var1.get((EntityAttribute)var3.getKey());
-            if (var4 != null) {
-                var4.removeModifier((AttributeModifier)var3.getValue());
+    public void removeModifiers(LivingEntity var1, AbstractEntityAttributeContainer var2) {
+        for (Entry var4 : this.modifiers.entrySet()) {
+            EntityAttributeInstance var5 = var2.get((EntityAttribute)var4.getKey());
+            if (var5 != null) {
+                var5.removeModifier((AttributeModifier)var4.getValue());
             }
         }
     }
@@ -224,13 +227,13 @@ public class StatusEffect {
         return this.modifiers;
     }
 
-    public void addModifiers(AbstractEntityAttributeContainer var1, int var2) {
-        for (Entry var4 : this.modifiers.entrySet()) {
-            EntityAttributeInstance var5 = var1.get((EntityAttribute)var4.getKey());
-            if (var5 != null) {
-                AttributeModifier var6 = (AttributeModifier)var4.getValue();
-                var5.removeModifier(var6);
-                var5.addModifier(new AttributeModifier(var6.getId(), this.getTranslationKey() + " " + var2, this.getModifier(var2, var6), var6.getOperation()));
+    public void addModifiers(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
+        for (Entry var5 : this.modifiers.entrySet()) {
+            EntityAttributeInstance var6 = var2.get((EntityAttribute)var5.getKey());
+            if (var6 != null) {
+                AttributeModifier var7 = (AttributeModifier)var5.getValue();
+                var6.removeModifier(var7);
+                var6.addModifier(new AttributeModifier(var7.getId(), this.getTranslationKey() + " " + var3, this.getModifier(var3, var7), var7.getOperation()));
             }
         }
     }
