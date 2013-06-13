@@ -183,7 +183,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("piston_top");
+        this.sprite = var1.registerSprite("piston_top_normal");
     }
 }
 

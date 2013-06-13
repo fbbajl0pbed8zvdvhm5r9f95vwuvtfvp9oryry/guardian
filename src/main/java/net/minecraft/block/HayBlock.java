@@ -27,8 +27,8 @@ public class HayBlock extends AxisBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.topSprite = var1.registerSprite("hayBlock_top");
-        super.registerSprites(var1);
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
     }
 }
 

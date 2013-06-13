@@ -6,11 +6,13 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.block.entity.SignModel;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer extends BlockEntityRenderer {
-    private SignModel model = new SignModel();
+    private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/entity/sign.png");
+    private final SignModel model = new SignModel();
 
     public void render(SignBlockEntity var1, double var2, double var4, double var6, float var8) {
         Block var9 = var1.getBlock();
@@ -42,7 +44,7 @@ public class SignRenderer extends BlockEntityRenderer {
             this.model.pole.visible = false;
         }
 
-        this.bindTexture("item/sign.png");
+        this.bindTexture(BACKGROUND_LOCATION);
         GL11.glPushMatrix();
         GL11.glScalef(var10, -var10, -var10);
         this.model.render();

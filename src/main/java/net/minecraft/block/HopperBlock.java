@@ -203,17 +203,17 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.hopperOutsideSprite = var1.registerSprite("hopper");
+        this.hopperOutsideSprite = var1.registerSprite("hopper_outside");
         this.hopperTopSprite = var1.registerSprite("hopper_top");
         this.hopperInsideSprite = var1.registerSprite("hopper_inside");
     }
 
     @Environment(EnvType.CLIENT)
     public static Sprite getSprite(String var0) {
-        if (var0 == "hopper") {
+        if (var0.equals("hopper_outside")) {
             return Block.HOPPER.hopperOutsideSprite;
         } else {
-            return var0 == "hopper_inside" ? Block.HOPPER.hopperInsideSprite : null;
+            return var0.equals("hopper_inside") ? Block.HOPPER.hopperInsideSprite : null;
         }
     }
 

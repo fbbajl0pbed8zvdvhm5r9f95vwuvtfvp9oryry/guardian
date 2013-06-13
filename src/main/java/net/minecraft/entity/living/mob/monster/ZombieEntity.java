@@ -44,7 +44,6 @@ public class ZombieEntity extends MonsterEntity {
 
     public ZombieEntity(World var1) {
         super(var1);
-        this.texture = "mob/zombie.png";
         this.getNavigation().setCanOpenDoors(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new BreakDoorGoal(this));
@@ -75,12 +74,6 @@ public class ZombieEntity extends MonsterEntity {
         this.getSyncedData().register(12, (byte)0);
         this.getSyncedData().register(13, (byte)0);
         this.getSyncedData().register(14, (byte)0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        return this.isVillager() ? "mob/zombie_villager.png" : "mob/zombie.png";
     }
 
     @Override
@@ -328,7 +321,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
+        var1 = super.initialize(var1);
         float var2 = this.world.getLocalDifficulty(this.x, this.y, this.z);
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * var2);
         if (this.world.random.nextFloat() < 0.05F) {

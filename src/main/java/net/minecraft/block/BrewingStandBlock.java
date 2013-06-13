@@ -151,7 +151,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         super.registerSprites(var1);
-        this.baseSprite = var1.registerSprite("brewingStand_base");
+        this.baseSprite = var1.registerSprite(this.getSpriteName() + "_base");
     }
 
     @Environment(EnvType.CLIENT)

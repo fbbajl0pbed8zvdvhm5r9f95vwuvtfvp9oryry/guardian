@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
-    public static final String[] PLAYER_SKULL_TYPES = new String[]{"skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"};
+    public static final String[] PLAYER_SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "steve", "creeper"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -133,7 +133,7 @@ public class SkullItem extends Item {
         this.sprites = new Sprite[PLAYER_SKULL_TYPES.length];
 
         for (int var2 = 0; var2 < PLAYER_SKULL_TYPES.length; var2++) {
-            this.sprites[var2] = var1.registerSprite(PLAYER_SKULL_TYPES[var2]);
+            this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + PLAYER_SKULL_TYPES[var2]);
         }
     }
 }

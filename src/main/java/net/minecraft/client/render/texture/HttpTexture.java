@@ -3,6 +3,7 @@ package net.minecraft.client.render.texture;
 import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -14,7 +15,7 @@ public class HttpTexture extends AbstractTexture {
     private SimpleTexture texture;
     private boolean uploaded = false;
 
-    public HttpTexture(String var1, String var2, HttpImageProcessor var3) {
+    public HttpTexture(String var1, Identifier var2, HttpImageProcessor var3) {
         this.url = var1;
         this.processor = var3;
         this.texture = var2 != null ? new SimpleTexture(var2) : null;

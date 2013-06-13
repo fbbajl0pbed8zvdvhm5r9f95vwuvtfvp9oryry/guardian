@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.widget;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -94,9 +94,9 @@ public abstract class ListWidget {
         return var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.size() ? var6 : -1;
     }
 
-    public void setScrollButtonIds(List var1, int var2, int var3) {
-        this.upButtonId = var2;
-        this.downButtonId = var3;
+    public void setScrollButtonIds(int var1, int var2) {
+        this.upButtonId = var1;
+        this.downButtonId = var2;
     }
 
     private void capScrolling() {
@@ -217,7 +217,7 @@ public abstract class ListWidget {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tesselator var17 = Tesselator.INSTANCE;
-        this.minecraft.getTextureManager().bind("gui/background.png");
+        this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var18 = 32.0F;
         var17.begin();
@@ -338,7 +338,7 @@ public abstract class ListWidget {
 
     private void renderHoleBackground(int var1, int var2, int var3, int var4) {
         Tesselator var5 = Tesselator.INSTANCE;
-        this.minecraft.getTextureManager().bind("gui/background.png");
+        this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var6 = 32.0F;
         var5.begin();

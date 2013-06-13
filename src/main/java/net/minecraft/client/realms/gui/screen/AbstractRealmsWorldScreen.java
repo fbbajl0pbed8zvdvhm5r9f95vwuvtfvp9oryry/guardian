@@ -3,6 +3,7 @@ package net.minecraft.client.realms.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -143,7 +144,7 @@ public abstract class AbstractRealmsWorldScreen {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tesselator var17 = Tesselator.INSTANCE;
-        this.minecraft.getTextureManager().bind("gui/background.png");
+        this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var18 = 32.0F;
         var17.begin();

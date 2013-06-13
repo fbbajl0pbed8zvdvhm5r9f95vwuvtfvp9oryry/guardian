@@ -6,6 +6,7 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -23,7 +24,7 @@ public class LayeredTexture extends AbstractTexture {
         try {
             for (String var6 : this.paths) {
                 if (var6 != null) {
-                    InputStream var7 = var1.getResource(var6).asStream();
+                    InputStream var7 = var1.getResource(new Identifier(var6)).asStream();
                     BufferedImage var8 = ImageIO.read(var7);
                     if (var2 == null) {
                         var2 = new BufferedImage(var8.getWidth(), var8.getHeight(), 2);

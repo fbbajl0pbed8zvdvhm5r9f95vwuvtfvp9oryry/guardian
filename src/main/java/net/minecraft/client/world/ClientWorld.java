@@ -52,7 +52,10 @@ public class ClientWorld extends World {
     public void tick() {
         super.tick();
         this.setTime(this.getTime() + 1L);
-        this.setTimeOfDay(this.getTimeOfDay() + 1L);
+        if (this.getGameRules().getBoolean("doDaylightCycle")) {
+            this.setTimeOfDay(this.getTimeOfDay() + 1L);
+        }
+
         this.profiler.push("reEntryProcessing");
 
         for (int var1 = 0; var1 < 10 && !this.pendingEntities.isEmpty(); var1++) {
@@ -328,6 +331,18 @@ public class ClientWorld extends World {
 
     public void setScoreboard(Scoreboard var1) {
         this.scoreboard = var1;
+    }
+
+    @Override
+    public void setTimeOfDay(long var1) {
+        if (var1 < 0L) {
+            var1 = -var1;
+            this.getGameRules().set("doDaylightCycle", "false");
+        } else {
+            this.getGameRules().set("doDaylightCycle", "true");
+        }
+
+        super.setTimeOfDay(var1);
     }
 }
 

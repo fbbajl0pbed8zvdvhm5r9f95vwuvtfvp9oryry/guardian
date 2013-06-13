@@ -260,7 +260,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public String getItemSpriteName() {
-        return SkullItem.PLAYER_SKULL_TYPES[0];
+        return this.getSpriteName() + "_" + SkullItem.PLAYER_SKULL_TYPES[0];
     }
 }
 

@@ -60,7 +60,7 @@ public class SelectWorldScreen extends Screen {
         this.gameModeTexts[WorldSettings__GameMode.CREATIVE.getId()] = var1.translate("gameMode.creative");
         this.gameModeTexts[WorldSettings__GameMode.ADVENTURE.getId()] = var1.translate("gameMode.adventure");
         this.worldList = new SelectWorldScreen__WorldListWidget(this);
-        this.worldList.setScrollButtonIds(this.buttons, 4, 5);
+        this.worldList.setScrollButtonIds(4, 5);
         this.addButtons();
     }
 

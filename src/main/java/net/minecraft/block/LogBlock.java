@@ -13,9 +13,10 @@ import net.minecraft.world.World;
 
 public class LogBlock extends AxisBlock {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
-    public static final String[] SPRITE_NAMES = new String[]{"tree_side", "tree_spruce", "tree_birch", "tree_jungle"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sideSprites;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] topSprites;
 
     protected LogBlock(int var1) {
         super(var1, Material.WOOD);
@@ -59,6 +60,12 @@ public class LogBlock extends AxisBlock {
         return this.sideSprites[var1];
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    protected Sprite getTopSprite(int var1) {
+        return this.topSprites[var1];
+    }
+
     public static int getLogAxis(int var0) {
         return var0 & 3;
     }
@@ -75,11 +82,12 @@ public class LogBlock extends AxisBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.topSprite = var1.registerSprite("tree_top");
-        this.sideSprites = new Sprite[SPRITE_NAMES.length];
+        this.sideSprites = new Sprite[VARIANTS.length];
+        this.topSprites = new Sprite[VARIANTS.length];
 
         for (int var2 = 0; var2 < this.sideSprites.length; var2++) {
-            this.sideSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.sideSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
+            this.topSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2] + "_top");
         }
     }
 }

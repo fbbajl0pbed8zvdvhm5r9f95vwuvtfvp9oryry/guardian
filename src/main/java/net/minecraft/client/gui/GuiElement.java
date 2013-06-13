@@ -5,10 +5,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GuiElement {
+    public static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/options_background.png");
+    public static final Identifier STATS_ICONS_LOCATION = new Identifier("textures/gui/container/stats_icons.png");
+    public static final Identifier ICONS_LOCATION = new Identifier("textures/gui/icons.png");
     protected float drawOffset = 0.0F;
 
     protected void drawHorizontalLine(int var1, int var2, int var3, int var4) {

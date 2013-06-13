@@ -62,10 +62,10 @@ public class PistonHeadBlock extends Block {
             if (this.forcedSprite != null) {
                 return this.forcedSprite;
             } else {
-                return (var2 & 8) != 0 ? PistonBaseBlock.getSprites("piston_top_sticky") : PistonBaseBlock.getSprites("piston_top");
+                return (var2 & 8) != 0 ? PistonBaseBlock.getSprites("piston_top_sticky") : PistonBaseBlock.getSprites("piston_top_normal");
             }
         } else {
-            return var3 < 6 && var1 == Directions.OPPOSITE[var3] ? PistonBaseBlock.getSprites("piston_top") : PistonBaseBlock.getSprites("piston_side");
+            return var3 < 6 && var1 == Directions.OPPOSITE[var3] ? PistonBaseBlock.getSprites("piston_top_normal") : PistonBaseBlock.getSprites("piston_side");
         }
     }
 

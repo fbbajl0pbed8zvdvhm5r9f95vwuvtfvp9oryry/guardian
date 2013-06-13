@@ -43,13 +43,17 @@ public class Sounds {
                 this.sounds.put(var1, var3);
             }
 
-            URL var4 = new URL(null, "minecraft:" + this.name + "/" + var2, new Sounds__5160525(this));
+            URL var4 = this.getSoundUrl(var2);
             var3.add(new Sound(var2, var4));
             return new Sound(var2, var4);
         } catch (MalformedURLException var5) {
             var5.printStackTrace();
             throw new RuntimeException(var5);
         }
+    }
+
+    private URL getSoundUrl(String var1) {
+        return new URL(null, "minecraft:" + this.name + "/" + var1, new Sounds__5160525(this));
     }
 
     public Sound getRandom(String var1) {

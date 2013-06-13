@@ -37,9 +37,9 @@ public class EndPortalFrameBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("endframe_side");
-        this.spriteTop = var1.registerSprite("endframe_top");
-        this.spriteEye = var1.registerSprite("endframe_eye");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteEye = var1.registerSprite(this.getSpriteName() + "_eye");
     }
 
     @Environment(EnvType.CLIENT)

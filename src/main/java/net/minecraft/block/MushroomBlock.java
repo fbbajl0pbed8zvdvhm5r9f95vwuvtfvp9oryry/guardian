@@ -9,7 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    private static final String[] SPRITE_NAMES = new String[]{"mushroom_skin_brown", "mushroom_skin_red"};
+    private static final String[] SPRITE_NAMES = new String[]{"skin_brown", "skin_red"};
     private final int variant;
     @Environment(EnvType.CLIENT)
     private Sprite[] skinSprites;
@@ -72,11 +72,11 @@ public class MushroomBlock extends Block {
         this.skinSprites = new Sprite[SPRITE_NAMES.length];
 
         for (int var2 = 0; var2 < this.skinSprites.length; var2++) {
-            this.skinSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.skinSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + SPRITE_NAMES[var2]);
         }
 
-        this.insideSprite = var1.registerSprite("mushroom_inside");
-        this.skinStemSprite = var1.registerSprite("mushroom_skin_stem");
+        this.insideSprite = var1.registerSprite(this.getSpriteName() + "_" + "inside");
+        this.skinStemSprite = var1.registerSprite(this.getSpriteName() + "_" + "skin_stem");
     }
 }
 

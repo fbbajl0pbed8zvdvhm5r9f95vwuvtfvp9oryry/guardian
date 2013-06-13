@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URI;
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -21,12 +20,14 @@ import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.locale.Language;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
+import org.apache.commons.io.Charsets;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
 
@@ -44,13 +45,15 @@ public class TitleScreen extends Screen {
     private final Object threadedLock = new Object();
     private String outdatedGpuWarning;
     private String warningInfoLink;
-    private static final String[] PANORAMA_LOCATIONS = new String[]{
-        "title/bg/panorama0.png",
-        "title/bg/panorama1.png",
-        "title/bg/panorama2.png",
-        "title/bg/panorama3.png",
-        "title/bg/panorama4.png",
-        "title/bg/panorama5.png"
+    private static final Identifier SPLASHES_LOCATION = new Identifier("texts/splashes.txt");
+    private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
+    private static final Identifier[] PANORAMA_LOCATIONS = new Identifier[]{
+        new Identifier("textures/gui/title/background/panorama_0.png"),
+        new Identifier("textures/gui/title/background/panorama_1.png"),
+        new Identifier("textures/gui/title/background/panorama_2.png"),
+        new Identifier("textures/gui/title/background/panorama_3.png"),
+        new Identifier("textures/gui/title/background/panorama_4.png"),
+        new Identifier("textures/gui/title/background/panorama_5.png")
     };
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int warningTextWidth;
@@ -59,7 +62,7 @@ public class TitleScreen extends Screen {
     private int y1;
     private int x2;
     private int y2;
-    private String backgroundLocation;
+    private Identifier backgroundLocation;
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -67,12 +70,14 @@ public class TitleScreen extends Screen {
 
         try {
             ArrayList var2 = new ArrayList();
-            var1 = new BufferedReader(new InputStreamReader(TitleScreen.class.getResourceAsStream("/title/splashes.txt"), Charset.forName("UTF-8")));
+            var1 = new BufferedReader(
+                new InputStreamReader(Minecraft.getInstance().getResourceManager().getResource(SPLASHES_LOCATION).asStream(), Charsets.UTF_8)
+            );
 
             String var3;
             while ((var3 = var1.readLine()) != null) {
                 var3 = var3.trim();
-                if (var3.length() > 0) {
+                if (!var3.isEmpty()) {
                     var2.add(var3);
                 }
             }
@@ -393,7 +398,7 @@ public class TitleScreen extends Screen {
         byte var7 = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
-        this.minecraft.getTextureManager().bind("title/mclogo.png");
+        this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
             this.drawTexture(var6 + 0, var7 + 0, 0, 0, 99, 44);
@@ -415,7 +420,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w23b";
+        String var9 = "Minecraft 13w24a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

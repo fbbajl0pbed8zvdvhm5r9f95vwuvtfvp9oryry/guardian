@@ -379,7 +379,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     protected void checkDespawn() {
-        if (!this.persistent) {
+        if (this.persistent) {
+            this.farFromPlayerTicks = 0;
+        } else {
             PlayerEntity var1 = this.world.getNearestPlayer(this, -1.0);
             if (var1 != null) {
                 double var2 = var1.x - this.x;

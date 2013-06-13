@@ -90,7 +90,6 @@ public abstract class LivingEntity extends Entity {
     protected float walkProgress;
     protected float totalWalkDistance;
     protected float lastTotalWalkDistance;
-    protected String texture = "mob/char.png";
     protected float rotationOffset = 0.0F;
     protected int score = 0;
     protected float lastDamageTaken = 0.0F;
@@ -255,12 +254,6 @@ public abstract class LivingEntity extends Entity {
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
         this.world.profiler.pop();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        return this.texture;
     }
 
     public boolean isBaby() {

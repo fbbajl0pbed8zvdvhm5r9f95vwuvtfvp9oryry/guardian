@@ -5,12 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.model.entity.IronGolemModel;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemRenderer extends MobRenderer {
-    private IronGolemModel model = (IronGolemModel)this.model;
+    private static final Identifier IRON_GOLEM_LOCATION = new Identifier("textures/entity/iron_golem.png");
+    private final IronGolemModel model = (IronGolemModel)this.model;
 
     public IronGolemRenderer() {
         super(new IronGolemModel(), 0.5F);
@@ -18,6 +21,10 @@ public class IronGolemRenderer extends MobRenderer {
 
     public void render(IronGolemEntity var1, double var2, double var4, double var6, float var8, float var9) {
         super.render(var1, var2, var4, var6, var8, var9);
+    }
+
+    protected Identifier getTextureLocation(IronGolemEntity var1) {
+        return IRON_GOLEM_LOCATION;
     }
 
     protected void applyRotation(IronGolemEntity var1, float var2, float var3, float var4) {
@@ -46,7 +53,7 @@ public class IronGolemRenderer extends MobRenderer {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.bindTexture("terrain.png");
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             this.blockRenderer.renderAsItem(Block.RED_FLOWER, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);

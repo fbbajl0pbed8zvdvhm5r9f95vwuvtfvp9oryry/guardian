@@ -5,12 +5,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.entity.SnowGolemModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SnowGolemRenderer extends MobRenderer {
+    private static final Identifier SNOW_GOLEM_LOCATION = new Identifier("textures/entity/snowman.png");
     private SnowGolemModel model = (SnowGolemModel)this.model;
 
     public SnowGolemRenderer() {
@@ -34,6 +36,10 @@ public class SnowGolemRenderer extends MobRenderer {
             this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
             GL11.glPopMatrix();
         }
+    }
+
+    protected Identifier getTextureLocation(SnowGolemEntity var1) {
+        return SNOW_GOLEM_LOCATION;
     }
 }
 

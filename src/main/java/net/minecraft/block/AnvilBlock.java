@@ -17,7 +17,7 @@ import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
-    private static final String[] TOP_SPRITE_NAMES = new String[]{"anvil_top", "anvil_top_damaged_1", "anvil_top_damaged_2"};
+    private static final String[] TOP_SPRITE_NAMES = new String[]{"anvil_top_damaged_0", "anvil_top_damaged_1", "anvil_top_damaged_2"};
     public int currentRenderPart = 0;
     @Environment(EnvType.CLIENT)
     private Sprite[] topSprites;

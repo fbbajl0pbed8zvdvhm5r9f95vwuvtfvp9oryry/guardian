@@ -4,16 +4,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
-    private final String textureLocation;
+    private final Identifier textureLocation;
     private final int u;
     private final int v;
     private boolean disabled;
 
-    protected BeaconScreen__BeaconButtonWidget(int var1, int var2, int var3, String var4, int var5, int var6) {
+    protected BeaconScreen__BeaconButtonWidget(int var1, int var2, int var3, Identifier var4, int var5, int var6) {
         super(var1, var2, var3, 22, 22, "");
         this.textureLocation = var4;
         this.u = var5;
@@ -23,7 +24,7 @@ class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
     @Override
     public void render(Minecraft var1, int var2, int var3) {
         if (this.visible) {
-            var1.getTextureManager().bind("gui/beacon.png");
+            var1.getTextureManager().bind(BeaconScreen.getTexture());
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             short var4 = 219;
@@ -37,7 +38,7 @@ class BeaconScreen__BeaconButtonWidget extends ButtonWidget {
             }
 
             this.drawTexture(this.x, this.y, var5, var4, this.width, this.height);
-            if (!"gui/beacon.png".equals(this.textureLocation)) {
+            if (!BeaconScreen.getTexture().equals(this.textureLocation)) {
                 var1.getTextureManager().bind(this.textureLocation);
             }
 

@@ -33,11 +33,11 @@ public class StatsScreen extends Screen {
     public void init() {
         this.title = I18n.translate("gui.stats");
         this.generalStats = new StatsScreen__GeneralStatsListWidget(this);
-        this.generalStats.setScrollButtonIds(this.buttons, 1, 1);
+        this.generalStats.setScrollButtonIds(1, 1);
         this.itemStats = new StatsScreen__ItemStatsListWidget(this);
-        this.itemStats.setScrollButtonIds(this.buttons, 1, 1);
+        this.itemStats.setScrollButtonIds(1, 1);
         this.blockStats = new StatsScreen__StatsListWidget(this);
-        this.blockStats.setScrollButtonIds(this.buttons, 1, 1);
+        this.blockStats.setScrollButtonIds(1, 1);
         this.selectedStatsList = this.generalStats;
         this.createButtons();
     }
@@ -98,7 +98,7 @@ public class StatsScreen extends Screen {
 
     private void renderSlot(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind("gui/slot.png");
+        this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;

@@ -3,7 +3,6 @@ package net.minecraft.network.encryption;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
-import java.nio.charset.Charset;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.KeyFactory;
@@ -37,8 +36,6 @@ import org.bouncycastle.crypto.params.ParametersWithIV;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 public class EncryptionUtils {
-    public static final Charset ISO_8859_1 = Charset.forName("ISO_8859_1");
-
     @Environment(EnvType.CLIENT)
     public static SecretKey generateSecretKey() {
         CipherKeyGenerator var0 = new CipherKeyGenerator();

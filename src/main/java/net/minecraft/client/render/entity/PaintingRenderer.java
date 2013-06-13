@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.decoration.PaintingEntity__Motive;
 import net.minecraft.util.math.MathHelper;
@@ -11,18 +12,24 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PaintingRenderer extends EntityRenderer {
+    private static final Identifier PAINTINGS_LOCATION = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
+
     public void render(PaintingEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glRotatef(var8, 0.0F, 1.0F, 0.0F);
         GL11.glEnable(32826);
-        this.bindTexture("art/kz.png");
+        this.bindTexture(var1);
         PaintingEntity__Motive var10 = var1.motive;
         float var11 = 0.0625F;
         GL11.glScalef(var11, var11, var11);
         this.renderPainting(var1, var10.width, var10.height, var10.u, var10.v);
         GL11.glDisable(32826);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTextureLocation(PaintingEntity var1) {
+        return PAINTINGS_LOCATION;
     }
 
     private void renderPainting(PaintingEntity var1, int var2, int var3, int var4, int var5) {

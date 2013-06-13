@@ -17,7 +17,9 @@ import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
@@ -41,6 +43,9 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GameGui extends GuiElement {
+    private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
+    private static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    private static final Identifier PUMPKIN_BLUR_LOCATION = new Identifier("textures/misc/pumpkinblur.png");
     private static final ItemRenderer ITEM_RENDERER = new ItemRenderer();
     private final Random random = new Random();
     private final Minecraft minecraft;
@@ -85,12 +90,12 @@ public class GameGui extends GuiElement {
 
         if (!this.minecraft.interactionManager.hidesGui()) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.minecraft.getTextureManager().bind("gui/gui.png");
+            this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             PlayerInventory var31 = this.minecraft.player.inventory;
             this.drawOffset = -90.0F;
             this.drawTexture(var6 / 2 - 91, var7 - 22, 0, 0, 182, 22);
             this.drawTexture(var6 / 2 - 91 - 1 + var31.selectedSlot * 20, var7 - 22 - 1, 0, 22, 24, 22);
-            this.minecraft.getTextureManager().bind("gui/icons.png");
+            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
             GL11.glEnable(3042);
             GL11.glBlendFunc(775, 769);
             this.drawTexture(var6 / 2 - 7, var7 / 2 - 7, 0, 0, 16, 16);
@@ -140,7 +145,7 @@ public class GameGui extends GuiElement {
         int var35 = var6 / 2 - 91;
         if (this.minecraft.player.isRidingRideableMob()) {
             this.minecraft.profiler.push("jumpBar");
-            this.minecraft.getTextureManager().bind("gui/icons.png");
+            this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
             float var37 = this.minecraft.player.getRidingJumpProgress();
             short var46 = 182;
             int var14 = (int)(var37 * (var46 + 1));
@@ -153,7 +158,7 @@ public class GameGui extends GuiElement {
             this.minecraft.profiler.pop();
         } else if (this.minecraft.interactionManager.hasXpBar()) {
             this.minecraft.profiler.push("expBar");
-            this.minecraft.getTextureManager().bind("gui/icons.png");
+            this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
             int var38 = this.minecraft.player.getNextLevelExperience();
             if (var38 > 0) {
                 short var47 = 182;
@@ -228,7 +233,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 13w23b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w24a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -374,7 +379,7 @@ public class GameGui extends GuiElement {
                     }
 
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.minecraft.getTextureManager().bind("gui/icons.png");
+                    this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
                     byte var76 = 0;
                     byte var77 = 0;
                     if (var73.ping < 0) {
@@ -652,7 +657,7 @@ public class GameGui extends GuiElement {
             String var8 = BossBar.name;
             var1.drawWithShadow(var8, var3 / 2 - var1.getWidth(var8) / 2, var7 - 10, 16777215);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.minecraft.getTextureManager().bind("gui/icons.png");
+            this.minecraft.getTextureManager().bind(STATS_ICONS_LOCATION);
         }
     }
 
@@ -662,7 +667,7 @@ public class GameGui extends GuiElement {
         GL11.glBlendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(3008);
-        this.minecraft.getTextureManager().bind("misc/pumpkinblur.png");
+        this.minecraft.getTextureManager().bind(PUMPKIN_BLUR_LOCATION);
         Tesselator var3 = Tesselator.INSTANCE;
         var3.begin();
         var3.vertex(0.0, var2, -90.0, 0.0, 1.0);
@@ -691,7 +696,7 @@ public class GameGui extends GuiElement {
         GL11.glDepthMask(false);
         GL11.glBlendFunc(0, 769);
         GL11.glColor4f(this.vignetteBrightness, this.vignetteBrightness, this.vignetteBrightness, 1.0F);
-        this.minecraft.getTextureManager().bind("misc/vignette.png");
+        this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         Tesselator var4 = Tesselator.INSTANCE;
         var4.begin();
         var4.vertex(0.0, var3, -90.0, 0.0, 1.0);
@@ -717,7 +722,7 @@ public class GameGui extends GuiElement {
         GL11.glDepthMask(false);
         GL11.glBlendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
-        this.minecraft.getTextureManager().bind("terrain.png");
+        this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Sprite var4 = Block.NETHER_PORTAL.getSprite(1);
         float var5 = var4.getUMin();
         float var6 = var4.getVMin();

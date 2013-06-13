@@ -50,8 +50,8 @@ public class StoneSlabBlock extends SlabBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("stoneslab_top");
-        this.topSprite = var1.registerSprite("stoneslab_side");
+        this.sprite = var1.registerSprite("stone_slab_top");
+        this.topSprite = var1.registerSprite("stone_slab_side");
     }
 
     @Override

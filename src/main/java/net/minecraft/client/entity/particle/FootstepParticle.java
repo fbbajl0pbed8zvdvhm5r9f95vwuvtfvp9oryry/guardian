@@ -4,12 +4,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FootstepParticle extends Particle {
+    private static final Identifier FOOTPRINT_LOCATION = new Identifier("textures/particle/footprint.png");
     private int age = 0;
     private int maxAge = 0;
     private TextureManager textureManager;
@@ -37,7 +39,7 @@ public class FootstepParticle extends Particle {
         float var12 = (float)(this.y - lerpCameraY);
         float var13 = (float)(this.z - lerpCameraZ);
         float var14 = this.world.getBrightness(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
-        this.textureManager.bind("misc/footprint.png");
+        this.textureManager.bind(FOOTPRINT_LOCATION);
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
         var1.begin();

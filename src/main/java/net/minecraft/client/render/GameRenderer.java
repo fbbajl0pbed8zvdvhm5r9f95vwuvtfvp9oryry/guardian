@@ -18,8 +18,10 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -43,6 +45,8 @@ import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class GameRenderer {
+    private static final Identifier RAIN_TEXTURE_LOCATION = new Identifier("textures/environment/rain.png");
+    private static final Identifier SNOW_TEXTURE_LOCATION = new Identifier("textures/environment/snow.png");
     public static boolean anaglyphEnabled = false;
     public static int anaglyphFilter;
     private Minecraft minecraft;
@@ -73,7 +77,7 @@ public class GameRenderer {
     private float newCamRoll = 0.0F;
     private final DynamicTexture lightmapTexture;
     private final int[] lightMapPixels;
-    private final String lightMapTexturePath;
+    private final Identifier lightMapTextureLocation;
     private float movementFovMultiplier;
     private float lastFov;
     private float fov;
@@ -108,7 +112,7 @@ public class GameRenderer {
         this.minecraft = var1;
         this.itemInHandRenderer = new ItemInHandRenderer(var1);
         this.lightmapTexture = new DynamicTexture(16, 16);
-        this.lightMapTexturePath = var1.getTextureManager().register(this.lightmapTexture, "lightMap");
+        this.lightMapTextureLocation = var1.getTextureManager().register(this.lightmapTexture, "lightMap");
         this.lightMapPixels = this.lightmapTexture.getPixels();
     }
 
@@ -517,7 +521,7 @@ public class GameRenderer {
         GL11.glScalef(var3, var3, var3);
         GL11.glTranslatef(8.0F, 8.0F, 8.0F);
         GL11.glMatrixMode(5888);
-        this.minecraft.getTextureManager().bind(this.lightMapTexturePath);
+        this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
         GL11.glTexParameteri(3553, 10241, 9729);
         GL11.glTexParameteri(3553, 10240, 9729);
         GL11.glTexParameteri(3553, 10241, 9729);
@@ -825,7 +829,7 @@ public class GameRenderer {
             this.minecraft.profiler.swap("prepareterrain");
             this.setupFog(0, var1);
             GL11.glEnable(2912);
-            this.minecraft.getTextureManager().bind("terrain.png");
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
             this.minecraft.profiler.swap("terrain");
             var5.render(var4, 0, var1);
@@ -862,7 +866,7 @@ public class GameRenderer {
             this.setupFog(0, var1);
             GL11.glEnable(3042);
             GL11.glDisable(2884);
-            this.minecraft.getTextureManager().bind("terrain.png");
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             if (this.minecraft.options.fancyGraphics) {
                 this.minecraft.profiler.swap("water");
                 if (this.minecraft.options.ambientOcclusion != 0) {
@@ -1043,7 +1047,7 @@ public class GameRenderer {
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 771);
             GL11.glAlphaFunc(516, 0.01F);
-            this.minecraft.getTextureManager().bind("environment/snow.png");
+            this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
             double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
             double var11 = var41.prevY + (var41.y - var41.prevY) * var1;
             double var13 = var41.prevZ + (var41.z - var41.prevZ) * var1;
@@ -1097,7 +1101,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 0;
-                                    this.minecraft.getTextureManager().bind("environment/rain.png");
+                                    this.minecraft.getTextureManager().bind(RAIN_TEXTURE_LOCATION);
                                     var8.begin();
                                 }
 
@@ -1123,7 +1127,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 1;
-                                    this.minecraft.getTextureManager().bind("environment/snow.png");
+                                    this.minecraft.getTextureManager().bind(new Identifier("textures/environment/snow.png"));
                                     var8.begin();
                                 }
 

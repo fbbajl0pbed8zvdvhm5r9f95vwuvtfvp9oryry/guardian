@@ -11,13 +11,15 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class LivingEntityRenderer extends EntityRenderer {
+public abstract class LivingEntityRenderer extends EntityRenderer {
+    private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
     protected Model model;
     protected Model decorationModel;
 
@@ -100,7 +102,7 @@ public class LivingEntityRenderer extends EntityRenderer {
 
                     if ((var18 & 15) == 15) {
                         float var19 = var1.ticks + var9;
-                        this.bindTexture("misc/glint.png");
+                        this.bindTexture(ENCHANTMENT_GLINT_LOCATION);
                         GL11.glEnable(3042);
                         float var20 = 0.5F;
                         GL11.glColor4f(var20, var20, var20, 1.0F);
@@ -217,10 +219,6 @@ public class LivingEntityRenderer extends EntityRenderer {
         } else {
             this.model.setupAnimation(var2, var3, var4, var5, var6, var7, var1);
         }
-    }
-
-    protected void bindTexture(LivingEntity var1) {
-        this.bindTexture(var1.getTexture());
     }
 
     protected void applyTranslation(LivingEntity var1, double var2, double var4, double var6) {

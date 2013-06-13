@@ -132,8 +132,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.sprites = new Sprite[2];
-        this.sprites[0] = var1.registerSprite("detectorRail");
-        this.sprites[1] = var1.registerSprite("detectorRail_on");
+        this.sprites[0] = var1.registerSprite(this.getSpriteName());
+        this.sprites[1] = var1.registerSprite(this.getSpriteName() + "_powered");
     }
 
     @Environment(EnvType.CLIENT)

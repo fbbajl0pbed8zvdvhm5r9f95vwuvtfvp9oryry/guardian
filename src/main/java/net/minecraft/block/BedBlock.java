@@ -121,9 +121,9 @@ public class BedBlock extends HorizontalFacingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.spritesTop = new Sprite[]{var1.registerSprite("bed_feet_top"), var1.registerSprite("bed_head_top")};
-        this.spritesEnd = new Sprite[]{var1.registerSprite("bed_feet_end"), var1.registerSprite("bed_head_end")};
-        this.spritesSide = new Sprite[]{var1.registerSprite("bed_feet_side"), var1.registerSprite("bed_head_side")};
+        this.spritesTop = new Sprite[]{var1.registerSprite(this.getSpriteName() + "_feet_top"), var1.registerSprite(this.getSpriteName() + "_head_top")};
+        this.spritesEnd = new Sprite[]{var1.registerSprite(this.getSpriteName() + "_feet_end"), var1.registerSprite(this.getSpriteName() + "_head_end")};
+        this.spritesSide = new Sprite[]{var1.registerSprite(this.getSpriteName() + "_feet_side"), var1.registerSprite(this.getSpriteName() + "_head_side")};
     }
 
     @Override

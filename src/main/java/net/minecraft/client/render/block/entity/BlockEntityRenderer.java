@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -13,7 +14,7 @@ public abstract class BlockEntityRenderer {
 
     public abstract void render(BlockEntity blockEntity, double d, double e, double f, float g);
 
-    protected void bindTexture(String var1) {
+    protected void bindTexture(Identifier var1) {
         TextureManager var2 = this.dispatcher.textureManager;
         if (var2 != null) {
             var2.bind(var1);

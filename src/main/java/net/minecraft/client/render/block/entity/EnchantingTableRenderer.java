@@ -4,11 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnchantingTableRenderer extends BlockEntityRenderer {
+    private static final Identifier BOOK_LOCATION = new Identifier("textures/entity/enchanting_table_book.png");
     private EnchantingTableBookModel bookModel = new EnchantingTableBookModel();
 
     public void render(EnchantingTableBlockEntity var1, double var2, double var4, double var6, float var8) {
@@ -29,7 +31,7 @@ public class EnchantingTableRenderer extends BlockEntityRenderer {
         float var11 = var1.lastPageRotation + var10 * var8;
         GL11.glRotatef(-var11 * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(80.0F, 0.0F, 0.0F, 1.0F);
-        this.bindTexture("item/book.png");
+        this.bindTexture(BOOK_LOCATION);
         float var12 = var1.lastPageAngle + (var1.pageAngle - var1.lastPageAngle) * var8 + 0.25F;
         float var13 = var1.lastPageAngle + (var1.pageAngle - var1.lastPageAngle) * var8 + 0.75F;
         var12 = (var12 - MathHelper.fastFloor(var12)) * 1.6F - 0.3F;

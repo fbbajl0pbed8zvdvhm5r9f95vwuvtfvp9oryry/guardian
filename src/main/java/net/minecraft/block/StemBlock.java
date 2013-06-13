@@ -226,8 +226,8 @@ public class StemBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("stem_straight");
-        this.connectedSprite = var1.registerSprite("stem_bent");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_disconnected");
+        this.connectedSprite = var1.registerSprite(this.getSpriteName() + "_connected");
     }
 
     @Environment(EnvType.CLIENT)

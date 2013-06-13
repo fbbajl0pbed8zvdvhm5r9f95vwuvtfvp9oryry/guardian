@@ -39,7 +39,6 @@ import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
@@ -96,7 +95,6 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.network.Connection;
 import net.minecraft.network.LocalConnection;
 import net.minecraft.network.PacketHandler;
@@ -1254,33 +1252,15 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleCustomPayload(CustomPayloadPacket var1) {
-        if ("MC|TPack".equals(var1.channel)) {
-            String[] var2 = new String(var1.data).split("\u0000");
-            String var3 = var2[0];
-            if (var2[1].equals("16")) {
-                if (this.minecraft.texturePacks.acceptTextures()) {
-                    this.minecraft.texturePacks.selectServerPack(var3);
-                } else if (this.minecraft.texturePacks.mustAcceptTextures()) {
-                    this.minecraft
-                        .openScreen(
-                            new ConfirmScreen(
-                                new ClientNetworkHandler__4518032(this, var3),
-                                Language.getInstance().translate("multiplayer.texturePrompt.line1"),
-                                Language.getInstance().translate("multiplayer.texturePrompt.line2"),
-                                0
-                            )
-                        );
-                }
-            }
-        } else if ("MC|TrList".equals(var1.channel)) {
-            DataInputStream var8 = new DataInputStream(new ByteArrayInputStream(var1.data));
+        if ("MC|TrList".equals(var1.channel)) {
+            DataInputStream var2 = new DataInputStream(new ByteArrayInputStream(var1.data));
 
             try {
-                int var9 = var8.readInt();
+                int var3 = var2.readInt();
                 Screen var4 = this.minecraft.screen;
-                if (var4 != null && var4 instanceof VillagerScreen && var9 == this.minecraft.player.menu.networkId) {
+                if (var4 != null && var4 instanceof VillagerScreen && var3 == this.minecraft.player.menu.networkId) {
                     Trader var5 = ((VillagerScreen)var4).getTrader();
-                    TradeOffers var6 = TradeOffers.deserialize(var8);
+                    TradeOffers var6 = TradeOffers.deserialize(var2);
                     var5.setOffers(var6);
                 }
             } catch (IOException var7) {

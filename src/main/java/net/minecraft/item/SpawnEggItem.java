@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entities;
@@ -15,6 +16,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.util.math.Directions;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.HitResult;
+import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
@@ -90,6 +93,46 @@ public class SpawnEggItem extends Item {
         return true;
     }
 
+    @Override
+    public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
+        if (var2.isMultiplayer) {
+            return var1;
+        }
+
+        HitResult var4 = this.getUseTarget(var2, var3, true);
+        if (var4 == null) {
+            return var1;
+        }
+
+        if (var4.type == HitResult__Type.BLOCK) {
+            int var5 = var4.x;
+            int var6 = var4.y;
+            int var7 = var4.z;
+            if (!var2.canModify(var3, var5, var6, var7)) {
+                return var1;
+            }
+
+            if (!var3.canUseItemOn(var5, var6, var7, var4.face, var1)) {
+                return var1;
+            }
+
+            if (var2.getMaterial(var5, var6, var7) == Material.WATER) {
+                Entity var8 = spawnEntity(var2, var1.getMetadata(), var5, var6, var7);
+                if (var8 != null) {
+                    if (var8 instanceof LivingEntity && var1.hasCustomHoverName()) {
+                        ((MobEntity)var8).setCustomName(var1.getHoverName());
+                    }
+
+                    if (!var3.abilities.creativeMode) {
+                        var1.size--;
+                    }
+                }
+            }
+        }
+
+        return var1;
+    }
+
     public static Entity spawnEntity(World var0, int var1, double var2, double var4, double var6) {
         if (!Entities.SPAWN_EGG_DATA.containsKey(var1)) {
             return null;
@@ -125,7 +168,7 @@ public class SpawnEggItem extends Item {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         super.registerSprites(var1);
-        this.texture = var1.registerSprite("monsterPlacer_overlay");
+        this.texture = var1.registerSprite(this.getSpriteName() + "_overlay");
     }
 }
 

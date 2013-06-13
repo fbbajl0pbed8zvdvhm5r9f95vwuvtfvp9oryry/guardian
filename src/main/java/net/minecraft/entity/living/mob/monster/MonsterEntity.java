@@ -131,7 +131,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public boolean canSpawn() {
-        return this.canSpawnAtLightLevel() && super.canSpawn();
+        return this.world.difficulty > 0 && this.canSpawnAtLightLevel() && super.canSpawn();
     }
 
     @Override

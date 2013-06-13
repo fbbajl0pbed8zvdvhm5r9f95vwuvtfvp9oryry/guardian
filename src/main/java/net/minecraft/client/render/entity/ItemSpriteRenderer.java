@@ -3,7 +3,9 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.projectile.PotionEntity;
@@ -33,16 +35,16 @@ public class ItemSpriteRenderer extends EntityRenderer {
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
             GL11.glEnable(32826);
             GL11.glScalef(0.5F, 0.5F, 0.5F);
-            this.bindTexture("gui/items.png");
+            this.bindTexture(var1);
             Tesselator var11 = Tesselator.INSTANCE;
-            if (var10 == PotionItem.getPotionSprite("potion_splash")) {
+            if (var10 == PotionItem.getPotionSprite("bottle_splash")) {
                 int var12 = PotionHelper.getColor(((PotionEntity)var1).getStatusEffect(), false);
                 float var13 = (var12 >> 16 & 0xFF) / 255.0F;
                 float var14 = (var12 >> 8 & 0xFF) / 255.0F;
                 float var15 = (var12 & 0xFF) / 255.0F;
                 GL11.glColor3f(var13, var14, var15);
                 GL11.glPushMatrix();
-                this.renderSprite(var11, PotionItem.getPotionSprite("potion_contents"));
+                this.renderSprite(var11, PotionItem.getPotionSprite("overlay"));
                 GL11.glPopMatrix();
                 GL11.glColor3f(1.0F, 1.0F, 1.0F);
             }
@@ -51,6 +53,11 @@ public class ItemSpriteRenderer extends EntityRenderer {
             GL11.glDisable(32826);
             GL11.glPopMatrix();
         }
+    }
+
+    @Override
+    protected Identifier getTextureLocation(Entity var1) {
+        return TextureAtlas.ITEMS_LOCATION;
     }
 
     private void renderSprite(Tesselator var1, Sprite var2) {

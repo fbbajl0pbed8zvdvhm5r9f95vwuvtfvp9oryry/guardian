@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Facings;
@@ -61,12 +60,6 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         } else {
             return var1 == 1 ? this.sprite : Block.DOUBLE_STONE_SLAB.getSprite(1);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.powered ? "repeater_lit" : "repeater");
     }
 
     @Environment(EnvType.CLIENT)

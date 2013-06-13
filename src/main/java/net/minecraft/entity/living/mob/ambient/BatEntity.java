@@ -14,7 +14,6 @@ public class BatEntity extends AmbientMobEntity {
 
     public BatEntity(World var1) {
         super(var1);
-        this.texture = "mob/bat.png";
         this.setSize(0.5F, 0.9F);
         this.setRoosting(true);
     }

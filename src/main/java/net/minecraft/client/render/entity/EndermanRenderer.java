@@ -6,11 +6,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.model.entity.EndermanModel;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EndermanRenderer extends MobRenderer {
+    private static final Identifier ENDERMAN_EYES_LOCATION = new Identifier("textures/entity/enderman/enderman_eyes.png");
+    private static final Identifier ENDERMAN_LOCATION = new Identifier("textures/entity/enderman/enderman.png");
     private EndermanModel model;
     private Random random = new Random();
 
@@ -32,6 +36,10 @@ public class EndermanRenderer extends MobRenderer {
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
+    protected Identifier getTextureLocation(EndermanEntity var1) {
+        return ENDERMAN_LOCATION;
+    }
+
     protected void renderMore(EndermanEntity var1, float var2) {
         super.renderMore(var1, var2);
         if (var1.getCarriedBlock() > 0) {
@@ -49,7 +57,7 @@ public class EndermanRenderer extends MobRenderer {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.bindTexture("terrain.png");
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             this.blockRenderer.renderAsItem(Block.BY_ID[var1.getCarriedBlock()], var1.getCarriedBlockMetadata(), 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
@@ -61,7 +69,7 @@ public class EndermanRenderer extends MobRenderer {
             return -1;
         }
 
-        this.bindTexture("mob/enderman_eyes.png");
+        this.bindTexture(ENDERMAN_EYES_LOCATION);
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);

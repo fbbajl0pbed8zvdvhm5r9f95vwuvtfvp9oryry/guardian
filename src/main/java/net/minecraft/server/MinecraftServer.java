@@ -427,7 +427,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 this.profiler.pop();
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
-                    this.playerManager.sendPacket(new WorldTimePacket(var4.getTime(), var4.getTimeOfDay()), var4.dimension.id);
+                    this.playerManager
+                        .sendPacket(
+                            new WorldTimePacket(var4.getTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")), var4.dimension.id
+                        );
                     this.profiler.pop();
                 }
 
@@ -602,7 +605,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w23b";
+        return "13w24a";
     }
 
     public int getPlayerCount() {

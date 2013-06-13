@@ -1,11 +1,14 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
@@ -19,7 +22,8 @@ public class UndeadMobRenderer extends MobRenderer {
     protected float size;
     protected HumanoidModel model1;
     protected HumanoidModel model2;
-    private static final String[] MATERIALS = new String[]{"cloth", "chain", "iron", "diamond", "gold"};
+    private static final Map TEXTURE_LOCATIONS = Maps.newHashMap();
+    private static final String[] MATERIALS = new String[]{"leather", "chainmail", "iron", "diamond", "gold"};
 
     public UndeadMobRenderer(HumanoidModel var1, float var2) {
         this(var1, var2, 1.0F);
@@ -37,13 +41,30 @@ public class UndeadMobRenderer extends MobRenderer {
         this.model2 = new HumanoidModel(0.5F);
     }
 
+    public static Identifier getTextureLocation(ArmorItem var0, int var1) {
+        return getTextureLocation(var0, var1, null);
+    }
+
+    public static Identifier getTextureLocation(ArmorItem var0, int var1, String var2) {
+        String var3 = String.format(
+            "textures/models/armor/%s_layer_%d%s.png", MATERIALS[var0.material], var1 == 2 ? 2 : 1, var2 == null ? "" : String.format("_%s", var2)
+        );
+        Identifier var4 = (Identifier)TEXTURE_LOCATIONS.get(var3);
+        if (var4 == null) {
+            var4 = new Identifier(var3);
+            TEXTURE_LOCATIONS.put(var3, var4);
+        }
+
+        return var4;
+    }
+
     protected int bindTexture(MobEntity var1, int var2, float var3) {
         ItemStack var4 = var1.getArmor(3 - var2);
         if (var4 != null) {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
                 ArmorItem var6 = (ArmorItem)var5;
-                this.bindTexture("armor/" + MATERIALS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + ".png");
+                this.bindTexture(getTextureLocation(var6, var2));
                 HumanoidModel var7 = var2 == 2 ? this.model2 : this.model1;
                 var7.head.visible = var2 == 0;
                 var7.hat.visible = var2 == 0;
@@ -53,18 +74,9 @@ public class UndeadMobRenderer extends MobRenderer {
                 var7.rightLeg.visible = var2 == 2 || var2 == 3;
                 var7.leftLeg.visible = var2 == 2 || var2 == 3;
                 this.setDecorationModel(var7);
-                if (var7 != null) {
-                    var7.attackAnimationProgress = this.model.attackAnimationProgress;
-                }
-
-                if (var7 != null) {
-                    var7.riding = this.model.riding;
-                }
-
-                if (var7 != null) {
-                    var7.isBaby = this.model.isBaby;
-                }
-
+                var7.attackAnimationProgress = this.model.attackAnimationProgress;
+                var7.riding = this.model.riding;
+                var7.isBaby = this.model.isBaby;
                 float var8 = 1.0F;
                 if (var6.getTier() == ArmorItem__Tier.CLOTH) {
                     int var9 = var6.getColor(var4);
@@ -96,10 +108,9 @@ public class UndeadMobRenderer extends MobRenderer {
         if (var4 != null) {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
-                ArmorItem var6 = (ArmorItem)var5;
-                this.bindTexture("armor/" + MATERIALS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + "_b.png");
-                float var7 = 1.0F;
-                GL11.glColor3f(var7, var7, var7);
+                this.bindTexture(getTextureLocation((ArmorItem)var5, var2, "overlay"));
+                float var6 = 1.0F;
+                GL11.glColor3f(var6, var6, var6);
             }
         }
     }
@@ -119,6 +130,10 @@ public class UndeadMobRenderer extends MobRenderer {
         this.model1.aimingBow = this.model2.aimingBow = this.model.aimingBow = false;
         this.model1.sneaking = this.model2.sneaking = this.model.sneaking = false;
         this.model1.itemInRightHand = this.model2.itemInRightHand = this.model.itemInRightHand = 0;
+    }
+
+    protected Identifier getTextureLocation(MobEntity var1) {
+        return null;
     }
 
     protected void setupAnimation(MobEntity var1, ItemStack var2) {

@@ -8,6 +8,7 @@ import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -20,7 +21,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
         Block var9 = Block.BY_ID[var1.getMovedBlock()];
         if (var9 != null && var1.getProgress(var8) < 1.0F) {
             Tesselator var10 = Tesselator.INSTANCE;
-            this.bindTexture("terrain.png");
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
             GL11.glBlendFunc(770, 771);
             GL11.glEnable(3042);

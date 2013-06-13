@@ -1,8 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Calendar;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -41,7 +39,6 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     public SkeletonEntity(World var1) {
         super(var1);
-        this.texture = "mob/skeleton.png";
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new AvoidSunlightGoal(this));
         this.goalSelector.addGoal(3, new EscapeSunlightGoal(this, 1.0));
@@ -207,15 +204,9 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.setEquipment(0, new ItemStack(Item.BOW));
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        return this.getType() == 1 ? "mob/skeleton_wither.png" : super.getTexture();
-    }
-
     @Override
     public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
+        var1 = super.initialize(var1);
         if (this.world.dimension instanceof NetherDimension && this.getRandom().nextInt(5) > 0) {
             this.goalSelector.addGoal(4, this.meleeAttackGoal);
             this.setType(1);

@@ -8,16 +8,18 @@ import net.minecraft.client.render.texture.HttpTexture;
 import net.minecraft.client.render.texture.SkinImageProcessor;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.StringUtils;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity {
+    public static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
     private HttpTexture skinTexture;
     private HttpTexture capeTexture;
-    private String skinLocation;
-    private String capeLocation;
+    private Identifier skinLocation;
+    private Identifier capeLocation;
 
     public ClientPlayerEntity(World var1, String var2) {
         super(var1, var2);
@@ -42,23 +44,23 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return this.capeTexture;
     }
 
-    public String getSkinTextureLocation() {
+    public Identifier getSkinTextureLocation() {
         return this.skinLocation;
     }
 
-    public String getCapeTextureLocation() {
+    public Identifier getCapeTextureLocation() {
         return this.capeLocation;
     }
 
-    public static HttpTexture loadSkinTexture(String var0, String var1) {
-        return loadTexture(var0, getSkinTextureUrl(var1), "mob/char.png", new SkinImageProcessor());
+    public static HttpTexture loadSkinTexture(Identifier var0, String var1) {
+        return loadTexture(var0, getSkinTextureUrl(var1), STEVE_LOCATION, new SkinImageProcessor());
     }
 
-    public static HttpTexture loadCapeTexture(String var0, String var1) {
+    public static HttpTexture loadCapeTexture(Identifier var0, String var1) {
         return loadTexture(var0, getCapeTextureUrl(var1), null, null);
     }
 
-    private static HttpTexture loadTexture(String var0, String var1, String var2, HttpImageProcessor var3) {
+    private static HttpTexture loadTexture(Identifier var0, String var1, Identifier var2, HttpImageProcessor var3) {
         TextureManager var4 = Minecraft.getInstance().getTextureManager();
         Texture var5 = var4.get(var0);
         if (var5 == null) {
@@ -77,16 +79,16 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return String.format("http://skins.minecraft.net/MinecraftCloaks/%s.png", StringUtils.stripFormatting(var0));
     }
 
-    public static String getSkinTextureLocation(String var0) {
-        return "skins/" + StringUtils.stripFormatting(var0);
+    public static Identifier getSkinTextureLocation(String var0) {
+        return new Identifier("skins/" + StringUtils.stripFormatting(var0));
     }
 
-    public static String getCapeTextureLocation(String var0) {
-        return "cloaks/" + StringUtils.stripFormatting(var0);
+    public static Identifier getCapeTextureLocation(String var0) {
+        return new Identifier("cloaks/" + StringUtils.stripFormatting(var0));
     }
 
-    public static String getHeadTextureLocation(String var0) {
-        return "skull/" + StringUtils.stripFormatting(var0);
+    public static Identifier getHeadTextureLocation(String var0) {
+        return new Identifier("skull/" + StringUtils.stripFormatting(var0));
     }
 }
 

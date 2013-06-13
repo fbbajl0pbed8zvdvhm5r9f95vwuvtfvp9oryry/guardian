@@ -3,7 +3,9 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
 import org.lwjgl.opengl.GL11;
@@ -23,7 +25,6 @@ public class ProjectileRenderer extends EntityRenderer {
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
         Sprite var11 = Item.FIRE_CHARGE.getSprite(0);
-        this.bindTexture("gui/items.png");
         Tesselator var12 = Tesselator.INSTANCE;
         float var13 = var11.getUMin();
         float var14 = var11.getUMax();
@@ -43,6 +44,10 @@ public class ProjectileRenderer extends EntityRenderer {
         var12.end();
         GL11.glDisable(32826);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTextureLocation(ProjectileEntity var1) {
+        return TextureAtlas.ITEMS_LOCATION;
     }
 }
 

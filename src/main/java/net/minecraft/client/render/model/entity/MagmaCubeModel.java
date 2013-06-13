@@ -33,10 +33,6 @@ public class MagmaCubeModel extends Model {
         this.body.addBox(-2.0F, 18.0F, -2.0F, 4, 4, 4);
     }
 
-    public int getVersion() {
-        return 5;
-    }
-
     @Override
     public void prepare(LivingEntity var1, float var2, float var3, float var4) {
         MagmaCubeEntity var5 = (MagmaCubeEntity)var1;

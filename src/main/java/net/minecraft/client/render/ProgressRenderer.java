@@ -3,6 +3,7 @@ package net.minecraft.client.render;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.ProgressListener;
 import org.lwjgl.opengl.Display;
@@ -20,8 +21,7 @@ public class ProgressRenderer implements ProgressListener {
         this.minecraft = var1;
     }
 
-    @Override
-    public void progressStart(String var1) {
+    public void m_3044954(String var1) {
         this.noAbort = false;
         this.start(var1);
     }
@@ -86,7 +86,7 @@ public class ProgressRenderer implements ProgressListener {
                 GL11.glTranslatef(0.0F, 0.0F, -200.0F);
                 GL11.glClear(16640);
                 Tesselator var7 = Tesselator.INSTANCE;
-                this.minecraft.getTextureManager().bind("gui/background.png");
+                this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
                 float var8 = 32.0F;
                 var7.begin();
                 var7.color(4210752);
@@ -130,10 +130,6 @@ public class ProgressRenderer implements ProgressListener {
                 }
             }
         }
-    }
-
-    @Override
-    public void progressDone() {
     }
 }
 

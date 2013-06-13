@@ -11,9 +11,7 @@ import net.minecraft.item.ItemStack;
 
 public class StonebrickBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "mossy", "cracked", "chiseled"};
-    public static final String[] SPRITE_NAMES = new String[]{
-        "stonebricksmooth", "stonebricksmooth_mossy", "stonebricksmooth_cracked", "stonebricksmooth_carved"
-    };
+    public static final String[] SPRITE_NAMES = new String[]{null, "mossy", "cracked", "carved"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -51,7 +49,12 @@ public class StonebrickBlock extends Block {
         this.sprites = new Sprite[SPRITE_NAMES.length];
 
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
-            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            String var3 = this.getSpriteName();
+            if (SPRITE_NAMES[var2] != null) {
+                var3 = var3 + "_" + SPRITE_NAMES[var2];
+            }
+
+            this.sprites[var2] = var1.registerSprite(var3);
         }
     }
 }

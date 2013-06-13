@@ -4,11 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.SpiderModel;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SpiderRenderer extends MobRenderer {
+    private static final Identifier SPIDER_EYES_LOCATION = new Identifier("textures/entity/spider_eyes.png");
+    private static final Identifier SPIDER_LOCATION = new Identifier("textures/entity/spider/spider.png");
+
     public SpiderRenderer() {
         super(new SpiderModel(), 1.0F);
         this.setDecorationModel(new SpiderModel());
@@ -23,7 +27,7 @@ public class SpiderRenderer extends MobRenderer {
             return -1;
         }
 
-        this.bindTexture("mob/spider_eyes.png");
+        this.bindTexture(SPIDER_EYES_LOCATION);
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);
@@ -43,9 +47,8 @@ public class SpiderRenderer extends MobRenderer {
         return 1;
     }
 
-    protected void applyScale(SpiderEntity var1, float var2) {
-        float var3 = var1.spiderScale();
-        GL11.glScalef(var3, var3, var3);
+    protected Identifier getTextureLocation(SpiderEntity var1) {
+        return SPIDER_LOCATION;
     }
 }
 

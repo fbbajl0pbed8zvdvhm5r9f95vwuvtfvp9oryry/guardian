@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.PrimedTntEntity;
 import org.lwjgl.opengl.GL11;
 
@@ -35,7 +37,7 @@ public class PrimedTntRenderer extends EntityRenderer {
         }
 
         float var14 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
-        this.bindTexture("terrain.png");
+        this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         this.blockRenderer.renderAsItem(Block.TNT, 0, var1.getBrightness(var9));
         if (var1.fuseTimer / 5 % 2 == 0) {
             GL11.glDisable(3553);
@@ -51,6 +53,10 @@ public class PrimedTntRenderer extends EntityRenderer {
         }
 
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTextureLocation(PrimedTntEntity var1) {
+        return TextureAtlas.BLOCKS_LOCATION;
     }
 }
 

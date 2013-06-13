@@ -5,12 +5,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DemoScreen extends Screen {
+    private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/demo_background.png");
+
     @Override
     public void init() {
         this.buttons.clear();
@@ -48,7 +51,7 @@ public class DemoScreen extends Screen {
     public void renderBackground() {
         super.renderBackground();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind("gui/demo_bg.png");
+        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         int var1 = (this.width - 248) / 2;
         int var2 = (this.height - 166) / 2;
         this.drawTexture(var1, var2, 0, 0, 248, 166);

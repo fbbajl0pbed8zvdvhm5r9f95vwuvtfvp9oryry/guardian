@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
-    private static final String[] SPRITE_NAMES = new String[]{"netherStalk_0", "netherStalk_1", "netherStalk_2"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -93,10 +92,10 @@ public class NetherWartBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprites = new Sprite[SPRITE_NAMES.length];
+        this.sprites = new Sprite[3];
 
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
-            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
     }
 }

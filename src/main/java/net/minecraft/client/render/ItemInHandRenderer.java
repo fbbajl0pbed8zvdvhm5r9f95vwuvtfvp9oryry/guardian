@@ -14,7 +14,9 @@ import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -25,6 +27,9 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandRenderer {
+    private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
+    private static final Identifier MAP_BACKGROUND_LOCATION = new Identifier("textures/map/map_background.png");
+    private static final Identifier UNDERWATER_LOCATION = new Identifier("textures/misc/underwater.png");
     private Minecraft minecraft;
     private ItemStack itemInHand = null;
     private float handHeight = 0.0F;
@@ -41,7 +46,7 @@ public class ItemInHandRenderer {
     public void render(LivingEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
         if (var2.getAtlasType() == 0 && Block.BY_ID[var2.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
-            this.minecraft.getTextureManager().bind("terrain.png");
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             this.blockRenderer.renderAsItem(Block.BY_ID[var2.id], var2.getMetadata(), 1.0F);
         } else {
             Sprite var4 = var1.getItemSprite(var2, var3);
@@ -51,9 +56,9 @@ public class ItemInHandRenderer {
             }
 
             if (var2.getAtlasType() == 0) {
-                this.minecraft.getTextureManager().bind("terrain.png");
+                this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             } else {
-                this.minecraft.getTextureManager().bind("gui/items.png");
+                this.minecraft.getTextureManager().bind(TextureAtlas.ITEMS_LOCATION);
             }
 
             Tesselator var5 = Tesselator.INSTANCE;
@@ -74,7 +79,7 @@ public class ItemInHandRenderer {
             if (var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
-                this.minecraft.getTextureManager().bind("misc/glint.png");
+                this.minecraft.getTextureManager().bind(ENCHANTMENT_GLINT_LOCATION);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(768, 1);
                 float var13 = 0.76F;
@@ -266,7 +271,7 @@ public class ItemInHandRenderer {
             GL11.glTranslatef(-1.0F, -1.0F, 0.0F);
             float var66 = 0.015625F;
             GL11.glScalef(var66, var66, var66);
-            this.minecraft.getTextureManager().bind("misc/mapbg.png");
+            this.minecraft.getTextureManager().bind(MAP_BACKGROUND_LOCATION);
             Tesselator var69 = Tesselator.INSTANCE;
             GL11.glNormal3f(0.0F, 0.0F, -1.0F);
             var69.begin();
@@ -408,7 +413,7 @@ public class ItemInHandRenderer {
     public void renderScreenEffects(float var1) {
         GL11.glDisable(3008);
         if (this.minecraft.player.isOnFire()) {
-            this.minecraft.getTextureManager().bind("terrain.png");
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             this.renderOnFireEffect(var1);
         }
 
@@ -416,7 +421,7 @@ public class ItemInHandRenderer {
             int var2 = MathHelper.floor(this.minecraft.player.x);
             int var3 = MathHelper.floor(this.minecraft.player.y);
             int var4 = MathHelper.floor(this.minecraft.player.z);
-            this.minecraft.getTextureManager().bind("terrain.png");
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             int var5 = this.minecraft.world.getBlock(var2, var3, var4);
             if (this.minecraft.world.isSolidBlock(var2, var3, var4)) {
                 this.renderInWallEffect(var1, Block.BY_ID[var5].getSprite(2));
@@ -440,7 +445,6 @@ public class ItemInHandRenderer {
         }
 
         if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
-            this.minecraft.getTextureManager().bind("misc/water.png");
             this.renderInWaterEffect(var1);
         }
 
@@ -472,6 +476,7 @@ public class ItemInHandRenderer {
     }
 
     private void renderInWaterEffect(float var1) {
+        this.minecraft.getTextureManager().bind(UNDERWATER_LOCATION);
         Tesselator var2 = Tesselator.INSTANCE;
         float var3 = this.minecraft.player.getBrightness(var1);
         GL11.glColor4f(var3, var3, var3, 0.5F);

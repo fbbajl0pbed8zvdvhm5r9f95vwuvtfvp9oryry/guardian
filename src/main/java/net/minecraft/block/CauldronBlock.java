@@ -43,18 +43,18 @@ public class CauldronBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.spriteInner = var1.registerSprite("cauldron_inner");
-        this.spriteTop = var1.registerSprite("cauldron_top");
-        this.spriteBottom = var1.registerSprite("cauldron_bottom");
-        this.sprite = var1.registerSprite("cauldron_side");
+        this.spriteInner = var1.registerSprite(this.getSpriteName() + "_" + "inner");
+        this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
     }
 
     @Environment(EnvType.CLIENT)
     public static Sprite getHorizontalSprite(String var0) {
-        if (var0 == "cauldron_inner") {
+        if (var0.equals("inner")) {
             return Block.CAULDRON.spriteInner;
         } else {
-            return var0 == "cauldron_bottom" ? Block.CAULDRON.spriteBottom : null;
+            return var0.equals("bottom") ? Block.CAULDRON.spriteBottom : null;
         }
     }
 

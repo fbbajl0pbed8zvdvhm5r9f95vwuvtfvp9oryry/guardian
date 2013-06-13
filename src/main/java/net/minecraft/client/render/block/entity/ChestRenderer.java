@@ -8,10 +8,17 @@ import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.client.render.model.block.entity.ChestModel;
 import net.minecraft.client.render.model.block.entity.LargeChestModel;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChestRenderer extends BlockEntityRenderer {
+    private static final Identifier TRAPPED_DOUBLE_CHEST_LOCATION = new Identifier("textures/entity/chest/trapped_double.png");
+    private static final Identifier CHRISTMAS_DOUBLE_CHEST_LOCATION = new Identifier("textures/entity/chest/christmas_double.png");
+    private static final Identifier DOUBLE_CHEST_LOCATION = new Identifier("textures/entity/chest/normal_double.png");
+    private static final Identifier TRAPPED_CHEST_LOCATION = new Identifier("textures/entity/chest/trapped.png");
+    private static final Identifier CHRISTMAS_CHEST_LOCATION = new Identifier("textures/entity/chest/christmas.png");
+    private static final Identifier CHEST_LOCATION = new Identifier("textures/entity/chest/normal.png");
     private ChestModel singleChestModel = new ChestModel();
     private ChestModel doubleChestModel = new LargeChestModel();
     private boolean isChristmas;
@@ -43,20 +50,20 @@ public class ChestRenderer extends BlockEntityRenderer {
             if (var1.eastNeighbor == null && var1.southNeighbor == null) {
                 var14 = this.singleChestModel;
                 if (var1.getChestType() == 1) {
-                    this.bindTexture("item/chests/trap_small.png");
+                    this.bindTexture(TRAPPED_CHEST_LOCATION);
                 } else if (this.isChristmas) {
-                    this.bindTexture("item/xmaschest.png");
+                    this.bindTexture(CHRISTMAS_CHEST_LOCATION);
                 } else {
-                    this.bindTexture("item/chest.png");
+                    this.bindTexture(CHEST_LOCATION);
                 }
             } else {
                 var14 = this.doubleChestModel;
                 if (var1.getChestType() == 1) {
-                    this.bindTexture("item/chests/trap_large.png");
+                    this.bindTexture(TRAPPED_DOUBLE_CHEST_LOCATION);
                 } else if (this.isChristmas) {
-                    this.bindTexture("item/largexmaschest.png");
+                    this.bindTexture(CHRISTMAS_DOUBLE_CHEST_LOCATION);
                 } else {
-                    this.bindTexture("item/largechest.png");
+                    this.bindTexture(DOUBLE_CHEST_LOCATION);
                 }
             }
 

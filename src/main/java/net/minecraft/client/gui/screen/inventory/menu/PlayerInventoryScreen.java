@@ -50,7 +50,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
             for (StatusEffectInstance var7 : this.minecraft.player.getStatusEffects()) {
                 StatusEffect var8 = StatusEffect.BY_ID[var7.getId()];
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                this.minecraft.getTextureManager().bind("gui/inventory.png");
+                this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 this.drawTexture(var1, var2, 0, 166, 140, 32);
                 if (var8.hasIcon()) {
                     int var9 = var8.getIconIndex();

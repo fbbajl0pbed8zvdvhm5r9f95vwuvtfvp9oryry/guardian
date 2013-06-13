@@ -17,7 +17,6 @@ public class BlazeEntity extends MonsterEntity {
 
     public BlazeEntity(World var1) {
         super(var1);
-        this.texture = "mob/fire.png";
         this.immuneToFire = true;
         this.xpDrop = 10;
     }

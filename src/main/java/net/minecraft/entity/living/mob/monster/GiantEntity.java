@@ -6,7 +6,6 @@ import net.minecraft.world.World;
 public class GiantEntity extends MonsterEntity {
     public GiantEntity(World var1) {
         super(var1);
-        this.texture = "mob/zombie.png";
         this.eyeHeight *= 6.0F;
         this.setSize(this.width * 6.0F, this.height * 6.0F);
     }

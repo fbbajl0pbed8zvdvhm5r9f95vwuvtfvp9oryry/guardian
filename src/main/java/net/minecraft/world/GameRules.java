@@ -16,6 +16,7 @@ public class GameRules {
         this.add("doTileDrops", "true");
         this.add("commandBlockOutput", "true");
         this.add("naturalRegeneration", "true");
+        this.add("doDaylightCycle", "true");
     }
 
     public void add(String var1, String var2) {

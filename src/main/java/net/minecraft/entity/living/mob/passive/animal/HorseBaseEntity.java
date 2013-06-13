@@ -42,22 +42,29 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         .setDisplayName("Jump Strength")
         .setTrackable(true);
     private static final String[] HORSE_ARMOR_TEXTURE_PATHS = new String[]{
-        null, "mob/horse/armor_metal.png", "mob/horse/armor_gold.png", "mob/horse/armor_diamond.png"
+        null,
+        "textures/entity/horse/armor/horse_armor_iron.png",
+        "textures/entity/horse/armor/horse_armor_gold.png",
+        "textures/entity/horse/armor/horse_armor_diamond.png"
     };
     private static final String[] HORSE_ARMOR_HASHES = new String[]{"", "meo", "goo", "dio"};
     private static final int[] HORSE_ARMOR_PROTECTION = new int[]{0, 5, 7, 11};
     private static final String[] HORSE_VARIANT_TEXTURE_PATHS = new String[]{
-        "mob/horse/horse_white.png",
-        "mob/horse/horse_creamy.png",
-        "mob/horse/horse_chestnut.png",
-        "mob/horse/horse_brown.png",
-        "mob/horse/horse_black.png",
-        "mob/horse/horse_gray.png",
-        "mob/horse/horse_darkbrown.png"
+        "textures/entity/horse/horse_white.png",
+        "textures/entity/horse/horse_creamy.png",
+        "textures/entity/horse/horse_chestnut.png",
+        "textures/entity/horse/horse_brown.png",
+        "textures/entity/horse/horse_black.png",
+        "textures/entity/horse/horse_gray.png",
+        "textures/entity/horse/horse_darkbrown.png"
     };
     private static final String[] HORSE_VARIANT_HASHES = new String[]{"hwh", "hcr", "hch", "hbr", "hbl", "hgr", "hdb"};
     private static final String[] HORSE_MARKINGS_TEXTURE_PATHS = new String[]{
-        null, "mob/horse/mark_white.png", "mob/horse/mark_whitefield.png", "mob/horse/mark_whitedots.png", "mob/horse/mark_blackdots.png"
+        null,
+        "textures/entity/horse/horse_markings_white.png",
+        "textures/entity/horse/horse_markings_whitefield.png",
+        "textures/entity/horse/horse_markings_whitedots.png",
+        "textures/entity/horse/horse_markings_blackdots.png"
     };
     private static final String[] HORSE_MARKINGS_HASHES = new String[]{"", "wo_", "wmo", "wdo", "bdo"};
     private int eatingGrassTicks;
@@ -567,7 +574,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Environment(EnvType.CLIENT)
     private void updateTexturePaths() {
         this.baseTexturePath = "horse/";
-        this.armoredTexturePaths[0] = this.armoredTexturePaths[1] = this.armoredTexturePaths[2] = null;
+        this.armoredTexturePaths[0] = null;
+        this.armoredTexturePaths[1] = null;
+        this.armoredTexturePaths[2] = null;
         int var1 = this.getType();
         int var2 = this.getVariant();
         if (var1 == 0) {
@@ -578,14 +587,22 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.armoredTexturePaths[1] = HORSE_MARKINGS_TEXTURE_PATHS[var4];
             this.baseTexturePath = this.baseTexturePath + HORSE_MARKINGS_HASHES[var4];
         } else {
-            this.armoredTexturePaths[0] = this.getTexture();
+            this.armoredTexturePaths[0] = "";
             this.baseTexturePath = this.baseTexturePath + "_" + var1 + "_";
         }
 
         int var5 = this.getArmorTier();
         this.armoredTexturePaths[2] = HORSE_ARMOR_TEXTURE_PATHS[var5];
         this.baseTexturePath = this.baseTexturePath + HORSE_ARMOR_HASHES[var5];
-        this.texture = this.baseTexturePath;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getBaseTexturePath() {
+        if (this.baseTexturePath == null) {
+            this.updateTexturePaths();
+        }
+
+        return this.baseTexturePath;
     }
 
     @Environment(EnvType.CLIENT)
@@ -595,32 +612,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         return this.armoredTexturePaths;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        if (this.baseTexturePath == null) {
-            this.updateTexturePaths();
-        }
-
-        if (this.hasArmor()) {
-            return this.texture;
-        }
-
-        switch (this.getType()) {
-            case 0:
-            default:
-                return "mob/horse/horse_white.png";
-            case 1:
-                return "mob/horse/donkey.png";
-            case 2:
-                return "mob/horse/mule.png";
-            case 3:
-                return "mob/horse/undead.png";
-            case 4:
-                return "mob/horse/skeleton.png";
-        }
     }
 
     @Override
@@ -1212,10 +1203,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
+        var1 = super.initialize(var1);
         int var2 = 0;
         int var3 = 0;
-        if (var1 != null && var1 instanceof HorseBaseEntity__Data) {
+        if (var1 instanceof HorseBaseEntity__Data) {
             var2 = ((HorseBaseEntity__Data)var1).type;
             var3 = ((HorseBaseEntity__Data)var1).variant & 0xFF | this.random.nextInt(5) << 8;
         } else {

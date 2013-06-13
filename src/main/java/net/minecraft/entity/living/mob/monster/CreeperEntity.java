@@ -29,7 +29,6 @@ public class CreeperEntity extends MonsterEntity {
 
     public CreeperEntity(World var1) {
         super(var1);
-        this.texture = "mob/creeper.png";
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new CreeperIgniteGoal(this));
         this.goalSelector.addGoal(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 1.0, 1.2));

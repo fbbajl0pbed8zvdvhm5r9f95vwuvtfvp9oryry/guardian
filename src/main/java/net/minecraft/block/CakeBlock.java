@@ -75,10 +75,10 @@ public class CakeBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("cake_side");
-        this.spriteInner = var1.registerSprite("cake_inner");
-        this.spriteTop = var1.registerSprite("cake_top");
-        this.spriteBottom = var1.registerSprite("cake_bottom");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.spriteInner = var1.registerSprite(this.getSpriteName() + "_inner");
+        this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_bottom");
     }
 
     @Override

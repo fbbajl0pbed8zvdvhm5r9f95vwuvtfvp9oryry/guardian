@@ -35,9 +35,9 @@ public class CraftingTableBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("workbench_side");
-        this.spriteSide = var1.registerSprite("workbench_top");
-        this.spriteFront = var1.registerSprite("workbench_front");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.spriteSide = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteFront = var1.registerSprite(this.getSpriteName() + "_front");
     }
 
     @Override

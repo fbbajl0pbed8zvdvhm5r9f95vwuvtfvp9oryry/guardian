@@ -5,10 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.model.entity.ZombieVillagerModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 
 @Environment(EnvType.CLIENT)
 public class ZombieRenderer extends UndeadMobRenderer {
+    private static final Identifier ZOMBIE_PIGMAN_LOCATION = new Identifier("textures/entity/zombie_pigman.png");
+    private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
+    private static final Identifier ZOMBIE_VILLAGER_LOCATION = new Identifier("textures/entity/zombie/zombie_villager.png");
     private HumanoidModel zombieModel;
     private ZombieVillagerModel zombieVillagerModel;
     protected HumanoidModel zombieModel1;
@@ -41,6 +46,14 @@ public class ZombieRenderer extends UndeadMobRenderer {
     public void render(ZombieEntity var1, double var2, double var4, double var6, float var8, float var9) {
         this.updateModels(var1);
         super.render(var1, var2, var4, var6, var8, var9);
+    }
+
+    protected Identifier getTextureLocation(ZombieEntity var1) {
+        if (var1 instanceof ZombiePigmanEntity) {
+            return ZOMBIE_PIGMAN_LOCATION;
+        } else {
+            return var1.isVillager() ? ZOMBIE_VILLAGER_LOCATION : ZOMBIE_LOCATION;
+        }
     }
 
     protected void renderMore(ZombieEntity var1, float var2) {

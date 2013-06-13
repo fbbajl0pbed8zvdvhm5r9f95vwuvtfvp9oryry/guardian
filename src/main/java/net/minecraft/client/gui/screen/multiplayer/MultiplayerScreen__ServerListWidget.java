@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.LanServer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.options.ServerListEntry;
@@ -32,7 +33,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
             ServerListEntry var4 = MultiplayerScreen.m_0880701(this.f_3225373).size() > var1 ? MultiplayerScreen.m_0880701(this.f_3225373).get(var1) : null;
             boolean var5 = MultiplayerScreen.m_8537850(this.f_3225373) >= 0
                 && MultiplayerScreen.m_8537850(this.f_3225373) < this.size()
-                && (var4 == null || var4.protocol == 68);
+                && (var4 == null || var4.protocol == 69);
             boolean var6 = MultiplayerScreen.m_8537850(this.f_3225373) < MultiplayerScreen.m_0880701(this.f_3225373).size();
             MultiplayerScreen.m_2910631(this.f_3225373).active = var5;
             MultiplayerScreen.m_6229974(this.f_3225373).active = var6;
@@ -114,8 +115,8 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
             }
         }
 
-        boolean var7 = var6.protocol > 68;
-        boolean var8 = var6.protocol < 68;
+        boolean var7 = var6.protocol > 69;
+        boolean var8 = var6.protocol < 69;
         boolean var9 = var7 || var8;
         this.f_3225373.drawString(this.f_3225373.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.f_3225373.drawString(this.f_3225373.textRenderer, var6.motd, var2 + 2, var3 + 12, 8421504);
@@ -132,7 +133,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.f_3225373.minecraft.getTextureManager().bind("gui/icons.png");
+        this.f_3225373.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
         byte var15 = 0;
         int var11 = 0;
         String var12 = "";

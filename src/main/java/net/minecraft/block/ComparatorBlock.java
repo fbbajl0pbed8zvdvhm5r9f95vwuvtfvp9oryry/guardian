@@ -7,7 +7,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Facings;
@@ -201,12 +200,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         super.doEvent(var1, var2, var3, var4, var5, var6);
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
         return var7 != null ? var7.doEvent(var5, var6) : false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.powered ? "comparator_lit" : "comparator");
     }
 
     @Override

@@ -5,22 +5,17 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.metadata.TextureMetadata;
 
 @Environment(EnvType.CLIENT)
 public class SimpleTexture extends AbstractTexture {
-    private final String location;
-    private final boolean blur;
-    private final boolean mipmap;
+    private final Identifier location;
 
-    public SimpleTexture(String var1) {
-        this(var1, false, false);
-    }
-
-    public SimpleTexture(String var1, boolean var2, boolean var3) {
+    public SimpleTexture(Identifier var1) {
         this.location = var1;
-        this.blur = var2;
-        this.mipmap = var3;
     }
 
     @Override
@@ -28,9 +23,22 @@ public class SimpleTexture extends AbstractTexture {
         InputStream var2 = null;
 
         try {
-            var2 = var1.getResource(this.location).asStream();
-            BufferedImage var3 = ImageIO.read(var2);
-            TextureUtil.upload(this.getGlId(), var3, this.blur, this.mipmap);
+            Resource var3 = var1.getResource(this.location);
+            var2 = var3.asStream();
+            BufferedImage var4 = ImageIO.read(var2);
+            boolean var5 = false;
+            boolean var6 = false;
+            if (var3.hasMetadata()) {
+                try {
+                    TextureMetadata var7 = (TextureMetadata)var3.getMetadata("texture");
+                    var5 = var7.hasBlur();
+                    var6 = var7.isClamped();
+                } catch (RuntimeException var11) {
+                    throw new RuntimeException("Failed reading metadata of: " + this.location, var11);
+                }
+            }
+
+            TextureUtil.upload(this.getGlId(), var4, var5, var6);
         } finally {
             if (var2 != null) {
                 var2.close();

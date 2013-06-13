@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -14,9 +13,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class BeaconBlock extends BlockWithBlockEntity {
-    @Environment(EnvType.CLIENT)
-    private Sprite sprite;
-
     public BeaconBlock(int var1) {
         super(var1, Material.GLASS);
         this.setStrength(3.0F);
@@ -61,12 +57,6 @@ public class BeaconBlock extends BlockWithBlockEntity {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         super.registerSprites(var1);
-        this.sprite = var1.registerSprite("beacon");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getSprite() {
-        return this.sprite;
     }
 
     @Override

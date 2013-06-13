@@ -4,12 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.model.entity.WitherModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WitherRenderer extends MobRenderer {
+    private static final Identifier WITHER_INVULNERABLE_LOCATION = new Identifier("textures/entity/wither/wither_invulnerable.png");
+    private static final Identifier WITHER_LOCATION = new Identifier("textures/entity/wither/wither.png");
     private int handModel = ((WitherModel)this.model).maxHands();
 
     public WitherRenderer() {
@@ -25,6 +28,11 @@ public class WitherRenderer extends MobRenderer {
         }
 
         super.render(var1, var2, var4, var6, var8, var9);
+    }
+
+    protected Identifier getTextureLocation(WitherEntity var1) {
+        int var2 = var1.getInvulnerabilityTimer();
+        return var2 > 0 && (var2 > 80 || var2 / 5 % 2 != 1) ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 
     protected void applyScale(WitherEntity var1, float var2) {
@@ -47,7 +55,7 @@ public class WitherRenderer extends MobRenderer {
 
             if (var2 == 1) {
                 float var4 = var1.ticks + var3;
-                this.bindTexture("armor/witherarmor.png");
+                this.bindTexture(WITHER_INVULNERABLE_LOCATION);
                 GL11.glMatrixMode(5890);
                 GL11.glLoadIdentity();
                 float var5 = MathHelper.cos(var4 * 0.02F) * 3.0F;

@@ -982,11 +982,6 @@ public abstract class Entity {
         return var1 < var3 * var3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getTexture() {
-        return null;
-    }
-
     public boolean writeNbtIfNotMount(NbtCompound var1) {
         String var2 = this.getTypeId();
         if (!this.removed && var2 != null && this.rider == null) {

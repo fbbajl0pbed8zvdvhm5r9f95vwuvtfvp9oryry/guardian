@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -40,7 +41,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
 
     private void renderIcon(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.parent.minecraft.getTextureManager().bind("gui/slot.png");
+        this.parent.minecraft.getTextureManager().bind(GuiElement.STATS_ICONS_LOCATION);
         float var5 = 0.0078125F;
         float var6 = 0.0078125F;
         byte var7 = 18;

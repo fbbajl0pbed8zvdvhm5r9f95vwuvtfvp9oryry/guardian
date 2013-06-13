@@ -12,6 +12,7 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Item;
@@ -23,12 +24,13 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemFrameRenderer extends EntityRenderer {
+    private static final Identifier MAP_BACKGROUND_LOCATION = new Identifier("textures/map/map_background.png");
     private final BlockRenderer blockRenderer = new BlockRenderer();
     private Sprite backgroundSprite;
 
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.backgroundSprite = var1.registerSprite("itemframe_back");
+        this.backgroundSprite = var1.registerSprite("itemframe_background");
     }
 
     public void render(ItemFrameEntity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -45,9 +47,13 @@ public class ItemFrameRenderer extends EntityRenderer {
         GL11.glPopMatrix();
     }
 
+    protected Identifier getTextureLocation(ItemFrameEntity var1) {
+        return null;
+    }
+
     private void renderItemFrame(ItemFrameEntity var1) {
         GL11.glPushMatrix();
-        this.dispatcher.textureManager.bind("terrain.png");
+        this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
         Block var2 = Block.PLANKS;
         float var3 = 0.0625F;
@@ -104,7 +110,7 @@ public class ItemFrameRenderer extends EntityRenderer {
             }
 
             if (var3.getItem().getItem() == Item.FILLED_MAP) {
-                this.dispatcher.textureManager.bind("misc/mapbg.png");
+                this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 Tesselator var4 = Tesselator.INSTANCE;
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
@@ -126,8 +132,9 @@ public class ItemFrameRenderer extends EntityRenderer {
             } else {
                 if (var3.getItem().getItem() == Item.COMPASS) {
                     TextureManager var11 = Minecraft.getInstance().getTextureManager();
-                    var11.bind("gui/items.png");
-                    TextureAtlasSprite var13 = ((TextureAtlas)var11.get("gui/items.png")).getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
+                    var11.bind(TextureAtlas.ITEMS_LOCATION);
+                    TextureAtlasSprite var13 = ((TextureAtlas)var11.get(TextureAtlas.ITEMS_LOCATION))
+                        .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
                     if (var13 instanceof CompassSprite) {
                         CompassSprite var14 = (CompassSprite)var13;
                         double var7 = var14.angle;
@@ -144,7 +151,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.forceRotation = false;
                 if (var3.getItem().getItem() == Item.COMPASS) {
-                    TextureAtlasSprite var12 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get("gui/items.png"))
+                    TextureAtlasSprite var12 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.ITEMS_LOCATION))
                         .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
                     if (var12.getFrameCount() > 0) {
                         var12.tick();

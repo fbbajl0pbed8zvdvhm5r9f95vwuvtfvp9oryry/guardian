@@ -15,16 +15,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
+    private static final Identifier[] UNICODE_PAGE_LOCATIONS = new Identifier[256];
     private int[] characterWidths = new int[256];
     public int fontHeight = 9;
     public Random random = new Random();
     private byte[] glyphSizes = new byte[65536];
     private int[] colors = new int[32];
-    private final String fontPath;
+    private final Identifier fontLocation;
     private final TextureManager textureManager;
     private float x;
     private float y;
@@ -41,17 +43,12 @@ public class TextRenderer {
     private boolean underlined = false;
     private boolean strikethrough = false;
 
-    TextRenderer() {
-        this.textureManager = null;
-        this.fontPath = null;
-    }
-
-    public TextRenderer(GameOptions var1, String var2, TextureManager var3, boolean var4) {
-        this.fontPath = var2;
+    public TextRenderer(GameOptions var1, Identifier var2, TextureManager var3, boolean var4) {
+        this.fontLocation = var2;
         this.textureManager = var3;
         this.unicode = var4;
         this.reload();
-        var3.bind(var2);
+        var3.bind(this.fontLocation);
 
         for (int var5 = 0; var5 < 32; var5++) {
             int var6 = (var5 >> 3 & 1) * 85;
@@ -89,7 +86,7 @@ public class TextRenderer {
     private void init() {
         BufferedImage var1;
         try {
-            var1 = ImageIO.read(TextRenderer.class.getResourceAsStream("/" + this.fontPath));
+            var1 = ImageIO.read(Minecraft.getInstance().getResourceManager().getResource(this.fontLocation).asStream());
         } catch (IOException var14) {
             throw new RuntimeException(var14);
         }
@@ -131,7 +128,7 @@ public class TextRenderer {
 
     private void initGlyphSizes() {
         try {
-            InputStream var1 = Minecraft.getInstance().texturePacks.getSelected().getResource("font/glyph_sizes.bin");
+            InputStream var1 = Minecraft.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).asStream();
             var1.read(this.glyphSizes);
         } catch (IOException var2) {
             throw new RuntimeException(var2);
@@ -150,7 +147,7 @@ public class TextRenderer {
         float var3 = var1 % 16 * 8;
         float var4 = var1 / 16 * 8;
         float var5 = var2 ? 1.0F : 0.0F;
-        this.textureManager.bind(this.fontPath);
+        this.textureManager.bind(this.fontLocation);
         float var6 = this.characterWidths[var1] - 0.01F;
         GL11.glBegin(5);
         GL11.glTexCoord2f(var3 / 128.0F, var4 / 128.0F);
@@ -165,9 +162,16 @@ public class TextRenderer {
         return this.characterWidths[var1];
     }
 
+    private Identifier getFontPage(int var1) {
+        if (UNICODE_PAGE_LOCATIONS[var1] == null) {
+            UNICODE_PAGE_LOCATIONS[var1] = new Identifier(String.format("textures/font/unicode_page_%02x.png", var1));
+        }
+
+        return UNICODE_PAGE_LOCATIONS[var1];
+    }
+
     private void bindFontPageTexture(int var1) {
-        String var2 = String.format("font/glyph_%02X.png", var1);
-        this.textureManager.bind(var2);
+        this.textureManager.bind(this.getFontPage(var1));
     }
 
     private float drawUnicodeGlyph(char var1, boolean var2) {

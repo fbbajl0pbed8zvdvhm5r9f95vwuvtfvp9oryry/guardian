@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.water;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -41,7 +40,7 @@ public abstract class WaterMobEntity extends PathFinderMobEntity implements Spaw
     public void baseTick() {
         int var1 = this.getBreath();
         super.baseTick();
-        if (this.isAlive() && !this.isSubmergedIn(Material.WATER)) {
+        if (this.isAlive() && !this.isInWater()) {
             this.setBreath(--var1);
             if (this.getBreath() == -20) {
                 this.setBreath(0);

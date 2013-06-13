@@ -1,7 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.LivingEntity;
@@ -13,7 +11,6 @@ import net.minecraft.world.World;
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World var1) {
         super(var1);
-        this.texture = "mob/cavespider.png";
         this.setSize(0.7F, 0.5F);
     }
 
@@ -21,12 +18,6 @@ public class CaveSpiderEntity extends SpiderEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(12.0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float spiderScale() {
-        return 0.7F;
     }
 
     @Override

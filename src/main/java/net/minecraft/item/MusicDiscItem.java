@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -66,12 +65,6 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     public static MusicDiscItem getByName(String var0) {
         return (MusicDiscItem)RECORD_TYPES.get(var0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("record_" + this.record);
     }
 }
 

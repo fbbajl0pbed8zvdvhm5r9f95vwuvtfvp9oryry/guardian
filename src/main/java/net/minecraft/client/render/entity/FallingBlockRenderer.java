@@ -6,7 +6,9 @@ import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.DragonEggBlock;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -14,7 +16,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderer extends EntityRenderer {
-    private BlockRenderer blockRenderer = new BlockRenderer();
+    private final BlockRenderer blockRenderer = new BlockRenderer();
 
     public FallingBlockRenderer() {
         this.shadowSize = 0.5F;
@@ -26,7 +28,7 @@ public class FallingBlockRenderer extends EntityRenderer {
         if (var10.getBlock(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z)) != var1.block) {
             GL11.glPushMatrix();
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
-            this.bindTexture("terrain.png");
+            this.bindTexture(var1);
             GL11.glDisable(2896);
             if (var11 instanceof AnvilBlock && var11.getRenderType() == 35) {
                 this.blockRenderer.world = var10;
@@ -54,6 +56,10 @@ public class FallingBlockRenderer extends EntityRenderer {
             GL11.glEnable(2896);
             GL11.glPopMatrix();
         }
+    }
+
+    protected Identifier getTextureLocation(FallingBlockEntity var1) {
+        return TextureAtlas.BLOCKS_LOCATION;
     }
 }
 

@@ -1,7 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
@@ -15,7 +13,6 @@ import net.minecraft.world.World;
 public class SpiderEntity extends MonsterEntity {
     public SpiderEntity(World var1) {
         super(var1);
-        this.texture = "mob/spider.png";
         this.setSize(1.4F, 0.9F);
     }
 
@@ -112,11 +109,6 @@ public class SpiderEntity extends MonsterEntity {
     public void onCobwebCollision() {
     }
 
-    @Environment(EnvType.CLIENT)
-    public float spiderScale() {
-        return 1.0F;
-    }
-
     @Override
     public MobType getMobType() {
         return MobType.ARTHROPOD;
@@ -144,13 +136,27 @@ public class SpiderEntity extends MonsterEntity {
 
     @Override
     public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
+        var1 = super.initialize(var1);
         if (this.world.random.nextInt(100) == 0) {
             SkeletonEntity var2 = new SkeletonEntity(this.world);
             var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
             var2.initialize(null);
             this.world.addEntity(var2);
             var2.startRiding(this);
+        }
+
+        if (var1 == null) {
+            var1 = new SpiderEntity__Data();
+            if (this.world.difficulty > 2 && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
+                ((SpiderEntity__Data)var1).setEffect(this.world.random);
+            }
+        }
+
+        if (var1 instanceof SpiderEntity__Data) {
+            int var4 = ((SpiderEntity__Data)var1).effect;
+            if (var4 > 0 && StatusEffect.BY_ID[var4] != null) {
+                this.addStatusEffect(new StatusEffectInstance(var4, Integer.MAX_VALUE));
+            }
         }
 
         return var1;

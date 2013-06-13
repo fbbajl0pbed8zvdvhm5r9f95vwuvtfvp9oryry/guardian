@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.global.LightningBoltEntity;
 import org.lwjgl.opengl.GL11;
 
@@ -102,6 +103,10 @@ public class LightningBoltRenderer extends EntityRenderer {
         GL11.glDisable(3042);
         GL11.glEnable(2896);
         GL11.glEnable(3553);
+    }
+
+    protected Identifier getTextureLocation(LightningBoltEntity var1) {
+        return null;
     }
 }
 

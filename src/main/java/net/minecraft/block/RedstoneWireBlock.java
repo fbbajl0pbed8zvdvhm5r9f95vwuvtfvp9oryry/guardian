@@ -392,23 +392,23 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.crossSprite = var1.registerSprite("redstoneDust_cross");
-        this.lineSprite = var1.registerSprite("redstoneDust_line");
-        this.crossOverlaySprite = var1.registerSprite("redstoneDust_cross_overlay");
-        this.lineOverlaySprite = var1.registerSprite("redstoneDust_line_overlay");
+        this.crossSprite = var1.registerSprite(this.getSpriteName() + "_" + "cross");
+        this.lineSprite = var1.registerSprite(this.getSpriteName() + "_" + "line");
+        this.crossOverlaySprite = var1.registerSprite(this.getSpriteName() + "_" + "cross_overlay");
+        this.lineOverlaySprite = var1.registerSprite(this.getSpriteName() + "_" + "line_overlay");
         this.sprite = this.crossSprite;
     }
 
     @Environment(EnvType.CLIENT)
     public static Sprite getSprite(String var0) {
-        if (var0 == "redstoneDust_cross") {
+        if (var0.equals("cross")) {
             return Block.REDSTONE_WIRE.crossSprite;
-        } else if (var0 == "redstoneDust_line") {
+        } else if (var0.equals("line")) {
             return Block.REDSTONE_WIRE.lineSprite;
-        } else if (var0 == "redstoneDust_cross_overlay") {
+        } else if (var0.equals("cross_overlay")) {
             return Block.REDSTONE_WIRE.crossOverlaySprite;
         } else {
-            return var0 == "redstoneDust_line_overlay" ? Block.REDSTONE_WIRE.lineOverlaySprite : null;
+            return var0.equals("line_overlay") ? Block.REDSTONE_WIRE.lineOverlaySprite : null;
         }
     }
 }

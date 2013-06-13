@@ -86,7 +86,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite("furnace_side");
-        this.furnaceFrontSprite = var1.registerSprite(this.lit ? "furnace_front_lit" : "furnace_front");
+        this.furnaceFrontSprite = var1.registerSprite(this.lit ? "furnace_front_on" : "furnace_front_off");
         this.furnaceTopSprite = var1.registerSprite("furnace_top");
     }
 

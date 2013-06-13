@@ -1,0 +1,79 @@
+package net.minecraft.client.resource.pack;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.awt.image.BufferedImage;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import javax.imageio.ImageIO;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
+import net.minecraft.client.resource.metadata.ResourcePackMetadata;
+import net.minecraft.util.Logger;
+import org.apache.commons.io.IOUtils;
+
+@Environment(EnvType.CLIENT)
+public abstract class CustomResourcePack implements ResourcePack {
+    protected static final Logger LOGGER = Minecraft.getInstance().getLogger();
+    protected final File file;
+
+    public CustomResourcePack(File var1) {
+        this.file = var1;
+    }
+
+    private static String getPathToResource(Identifier var0) {
+        return String.format("%s/%s/%s", "assets", var0.getNamespace(), var0.getPath());
+    }
+
+    protected static String relativize(File var0, File var1) {
+        return var0.toURI().relativize(var1.toURI()).getPath();
+    }
+
+    @Override
+    public InputStream getResource(Identifier var1) {
+        return this.openResource(getPathToResource(var1));
+    }
+
+    @Override
+    public boolean hasResource(Identifier var1) {
+        return this.hasResource(getPathToResource(var1));
+    }
+
+    protected abstract InputStream openResource(String string);
+
+    protected abstract boolean hasResource(String string);
+
+    protected void warnNonLowercaseNamespace(String var1) {
+        LOGGER.warning("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.file);
+    }
+
+    @Override
+    public ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry var1) {
+        return getMetadataSection(var1, this.openResource("pack.mcmeta"));
+    }
+
+    static ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry var0, InputStream var1) {
+        JsonObject var2 = null;
+        BufferedReader var3 = null;
+
+        try {
+            var3 = new BufferedReader(new InputStreamReader(var1));
+            var2 = new JsonParser().parse(var3).getAsJsonObject();
+        } finally {
+            IOUtils.closeQuietly(var3);
+        }
+
+        return (ResourcePackMetadata)var0.readMetadata("pack", var2);
+    }
+
+    @Override
+    public BufferedImage getIcon() {
+        return ImageIO.read(this.openResource("pack.png"));
+    }
+}
+

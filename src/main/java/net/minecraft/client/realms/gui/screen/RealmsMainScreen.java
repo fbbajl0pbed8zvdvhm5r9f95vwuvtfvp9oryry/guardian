@@ -201,7 +201,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void renderServerExpiredPrompt(int var1, int var2, int var3, int var4) {
-        this.minecraft.getTextureManager().bind("gui/gui.png");
+        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -214,7 +214,7 @@ public class RealmsMainScreen extends Screen {
 
     private void renderServerExpiresSoonPrompt(int var1, int var2, int var3, int var4, int var5) {
         if (this.tick % 20 < 10) {
-            this.minecraft.getTextureManager().bind("gui/gui.png");
+            this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glPushMatrix();
             GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -232,7 +232,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void renderServerOpenPrompt(int var1, int var2, int var3, int var4) {
-        this.minecraft.getTextureManager().bind("gui/gui.png");
+        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -244,7 +244,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void renderServerClosedPrompt(int var1, int var2, int var3, int var4) {
-        this.minecraft.getTextureManager().bind("gui/gui.png");
+        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -270,7 +270,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 68;
+        var1.serverId = 69;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -314,7 +314,7 @@ public class RealmsMainScreen extends Screen {
                     }
                 } else {
                     var1.f_7995000 = "???";
-                    var1.serverId = 69;
+                    var1.serverId = 70;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -337,7 +337,7 @@ public class RealmsMainScreen extends Screen {
                 }
 
                 var1.f_7995000 = "1.3";
-                var1.serverId = 67;
+                var1.serverId = 68;
             }
         } finally {
             try {

@@ -24,7 +24,7 @@ public class RailBlock extends AbstractRailBlock {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         super.registerSprites(var1);
-        this.turnedSprite = var1.registerSprite("rail_turn");
+        this.turnedSprite = var1.registerSprite(this.getSpriteName() + "_turned");
     }
 
     @Override

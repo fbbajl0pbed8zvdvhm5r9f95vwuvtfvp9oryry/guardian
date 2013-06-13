@@ -11,7 +11,6 @@ import net.minecraft.locale.Language;
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
     protected Screen parent;
-    private int reloadTimer = -1;
     private LanguageOptionsScreen__LanguageSelectionListWidget languageSelectionListWidget;
     private final GameOptions options;
     private OptionButtonWidget doneButton;
@@ -26,7 +25,7 @@ public class LanguageOptionsScreen extends Screen {
         Language var1 = Language.getInstance();
         this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 75, this.height - 38, var1.translate("gui.done")));
         this.languageSelectionListWidget = new LanguageOptionsScreen__LanguageSelectionListWidget(this);
-        this.languageSelectionListWidget.setScrollButtonIds(this.buttons, 7, 8);
+        this.languageSelectionListWidget.setScrollButtonIds(7, 8);
     }
 
     @Override
@@ -47,21 +46,10 @@ public class LanguageOptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.languageSelectionListWidget.render(var1, var2, var3);
-        if (this.reloadTimer <= 0) {
-            this.minecraft.texturePacks.reload();
-            this.reloadTimer += 20;
-        }
-
         Language var4 = Language.getInstance();
         this.drawCenteredString(this.textRenderer, var4.translate("options.language"), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.textRenderer, "(" + var4.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
         super.render(var1, var2, var3);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        this.reloadTimer--;
     }
 }
 

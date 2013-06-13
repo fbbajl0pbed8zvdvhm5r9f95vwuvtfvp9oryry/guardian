@@ -1,20 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
 
 public class MushroomPlantBlock extends PlantBlock {
-    private final String spriteName;
-
-    protected MushroomPlantBlock(int var1, String var2) {
+    protected MushroomPlantBlock(int var1) {
         super(var1);
-        this.spriteName = var2;
-        float var3 = 0.2F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 2.0F, 0.5F + var3);
+        float var2 = 0.2F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 2.0F, 0.5F + var2);
         this.setTicksRandomly(true);
     }
 
@@ -92,12 +86,6 @@ public class MushroomPlantBlock extends PlantBlock {
 
         var1.setBlockWithMetadata(var2, var3, var4, this.id, var6, 3);
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.spriteName);
     }
 }
 

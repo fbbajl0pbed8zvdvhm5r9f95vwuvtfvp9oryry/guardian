@@ -11,7 +11,6 @@ import net.minecraft.world.World;
 public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World var1) {
         super(var1);
-        this.texture = "mob/redcow.png";
         this.setSize(0.9F, 1.3F);
     }
 

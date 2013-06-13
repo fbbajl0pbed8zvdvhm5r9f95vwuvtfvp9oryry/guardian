@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -15,22 +17,26 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class GhastEntity extends FlyingMobEntity implements Monster {
-    public int collisionCheckCooldown = 0;
+    public int collisionCheckCooldown;
     public double floatTargetX;
     public double floatTargetY;
     public double floatTargetZ;
-    private Entity target = null;
-    private int findTargetTimer = 0;
-    public int lastChargeTicks = 0;
-    public int chargeTicks = 0;
+    private Entity target;
+    private int findTargetTimer;
+    public int lastChargeTicks;
+    public int chargeTicks;
     private int fireballStrength = 1;
 
     public GhastEntity(World var1) {
         super(var1);
-        this.texture = "mob/ghast.png";
         this.setSize(4.0F, 4.0F);
         this.immuneToFire = true;
         this.xpDrop = 5;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isCharging() {
+        return this.syncedData.getByte(16) != 0;
     }
 
     @Override
@@ -56,13 +62,6 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        byte var1 = this.syncedData.getByte(16);
-        this.texture = var1 == 1 ? "mob/ghast_fire.png" : "mob/ghast.png";
     }
 
     @Override
